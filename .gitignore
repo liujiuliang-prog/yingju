@@ -38,3 +38,9 @@ yingju-demo/static/_shot_*.html
 
 # 部署凭证（本地，严禁提交）
 deploy/secrets.local.env
+
+# 部署工具缓存
+.wrangler/
+yingju-demo/cloud/.venv-workers/
+yingju-demo/cloud/python_modules/
+yingju-demo/cloud/pylock.toml
