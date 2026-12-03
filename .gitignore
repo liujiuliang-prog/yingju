@@ -35,3 +35,6 @@ yingju-demo/static/_shot_*.html
 
 # 日志
 *.log
+
+# 部署凭证（本地，严禁提交）
+deploy/secrets.local.env
