@@ -27,6 +27,13 @@ Pages 静态 H5（webapp.html，三端共用）
 \* D1 单条 SQL 耗时；宫格需 900 次标签查询，实际 419ms
 \** CPython + uvicorn HTTP 端到端耗时；Workers 计费只算纯 CPU（不含 I/O/序列化），实际业务计算 <2ms
 
+### Demo 精简门槛（TMDB ≥ 7.0）
+
+默认快照只收录 TMDB 评分 ≥ 7.0 的影片（8575 部），原库 `mirror.db` 保留全部 21341 部，不删数据。
+- 快照体积：catalog 7.79MB（gz 3.29MB）、light 3.27MB（gz 0.77MB），较全量缩小约 60%
+- 调整门槛：设环境变量 `SNAPSHOT_MIN_VOTE`，例如 `0` 即恢复全量
+- 冷启动 103 题、各域推荐池均不受影响
+
 ### 关键优化
 
 - `pools.json`（290KB）：900 部候选影片带标签，宫格纯内存点积，零 SQL

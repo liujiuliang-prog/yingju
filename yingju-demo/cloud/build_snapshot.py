@@ -13,7 +13,7 @@
 产物：cloud/snapshot/*.json（gzip 可选，产物直接上传 R2）
 运行期 worker.py 只读这些文件，不再加载 82MB SQLite。
 """
-import os, sys, json, gzip, math, unicodedata, re, argparse
+import os, sys, json, gzip, math, unicodedata, re, argparse, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEMO = os.path.dirname(HERE)
@@ -26,6 +26,10 @@ OUT = os.path.join(HERE, "snapshot")
 
 POOL_PER_DOMAIN = 150   # 每域推荐候选数，6 域共 900 部（宫格只需 12）
 SEARCH_LIMIT = 24
+
+# Demo 精简：快照只收 TMDB 评分 >= 此值的影片；原库 mirror.db 不受影响。
+# 想恢复全量时设 SNAPSHOT_MIN_VOTE=0 即可。
+MIN_VOTE = float(os.environ.get("SNAPSHOT_MIN_VOTE", "7.0"))
 
 
 def norm(s):
@@ -59,11 +63,11 @@ def build():
     db = sqlite3.connect(f"file:{MIRROR}?mode=ro&immutable=1", uri=True)
     db.row_factory = sqlite3.Row
 
-    # ---------- 1. 影片主表 ----------
+    # ---------- 1. 影片主表（Demo 门槛过滤） ----------
     cols = ("tmdb_id, title_cn, title_orig, year, domain, vote_avg, vote_count, "
             "douban_score, poster_path, genres, runtime, overview, quality_tier")
     catalog = []
-    for r in db.execute(f"SELECT {cols} FROM movie"):
+    for r in db.execute(f"SELECT {cols} FROM movie WHERE COALESCE(vote_avg,0) >= ?", (MIN_VOTE,)):
         m = dict(r)
         m["_n_cn"] = norm(m["title_cn"])
         m["_n_orig"] = norm(m["title_orig"])
@@ -72,6 +76,8 @@ def build():
         m["_dec"] = decade_of(m["year"])
         catalog.append(m)
     by_id = {m["tmdb_id"]: m for m in catalog}
+    allowed = set(by_id)   # 派生数据只保留入选影片，避免孤立 id
+    print(f"  Demo 门槛 TMDB >= {MIN_VOTE}：入选 {len(catalog)} 部", flush=True)
     jdump(catalog, "catalog")
 
     # 1a. 精简影片表（去掉 overview 长文本，供筛选/搜索；约 4MB）
@@ -92,7 +98,8 @@ def build():
         for band in (f"{int(s//10*10):02d}", f"{int(s//5*5):02d}"):
             inv_score.setdefault(band, []).append(mid)
     for t in db.execute("SELECT movie_id, dimension, code FROM tag"):
-        inv_dim.setdefault(t["dimension"] + "|" + t["code"], []).append(t["movie_id"])
+        if t["movie_id"] in allowed:
+            inv_dim.setdefault(t["dimension"] + "|" + t["code"], []).append(t["movie_id"])
     # 归一片名 → id（精确匹配）；2 字前缀 → id（包含匹配先粗筛，限制每条 40 部防爆体积）
     name_exact, name_p2 = {}, {}
     for m in catalog:
@@ -109,12 +116,16 @@ def build():
     # ---------- 2. 标签 ----------
     tags = {}
     for t in db.execute("SELECT movie_id, dimension, code FROM tag"):
+        if t["movie_id"] not in allowed:
+            continue
         tags.setdefault(t["movie_id"], {}).setdefault(t["dimension"], []).append(t["code"])
     jdump(tags, "tags")
 
     # ---------- 3. 人物倒排 ----------
     dirs, casts = {}, {}
     for p in db.execute("SELECT movie_id, role, name, ord FROM people ORDER BY ord"):
+        if p["movie_id"] not in allowed:
+            continue
         if p["role"] == "director":
             dirs.setdefault(p["name"], []).append(p["movie_id"])
         elif p["role"] == "cast":
@@ -133,6 +144,8 @@ def build():
         "SELECT tmdb_id, title, year, domain, batch_no FROM coldstart_item")]
     coldout = []
     for r in cold:
+        if r["tmdb_id"] not in allowed:
+            continue
         m = by_id.get(r["tmdb_id"])
         coldout.append({
             "id": r["tmdb_id"], "title": r["title"], "year": r["year"],
@@ -145,12 +158,15 @@ def build():
     # ---------- 5. 元数据 + 全局 facets ----------
     exp, exp_n = {}, {}
     for dim in DIM_EXPERIENCE:
-        vals = [{"code": r[0], "n": r[1]} for r in db.execute(
-            "SELECT code, COUNT(*) FROM tag WHERE dimension=? GROUP BY code ORDER BY COUNT(*) DESC", (dim,))]
+        # 用过滤后的 tags 字典统计，保证与入选影片一致
+        cnt = collections.Counter()
+        for td in tags.values():
+            for code in td.get(dim, []):
+                cnt[code] += 1
+        vals = [{"code": c, "n": n} for c, n in cnt.most_common()]
         if vals:
             exp[dim] = vals
-            exp_n[dim] = db.execute(
-                "SELECT COUNT(DISTINCT movie_id) FROM tag WHERE dimension=?", (dim,)).fetchone()[0]
+            exp_n[dim] = sum(1 for td in tags.values() if td.get(dim))
     gdist = {}
     for m in catalog:
         for g in m["_gs"]:
@@ -159,8 +175,9 @@ def build():
         if m["_dec"]:
             gdist["年代|" + m["_dec"]] = gdist.get("年代|" + m["_dec"], 0) + 1
     subdist = {}
-    for t in db.execute("SELECT code, COUNT(DISTINCT movie_id) n FROM tag WHERE dimension='题材子类' GROUP BY code"):
-        subdist[t["code"]] = t["n"]
+    for t in db.execute("SELECT movie_id, code FROM tag WHERE dimension='题材子类'"):
+        if t["movie_id"] in allowed:
+            subdist[t["code"]] = subdist.get(t["code"], 0) + 1
     meta = {
         "domains": [{"id": k, "name": v} for k, v in DOMAIN_NAME.items()],
         "decades": ["1980s前", "1980s", "1990s", "2000s", "2010s", "2020s"],

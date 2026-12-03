@@ -62,7 +62,9 @@ jobs:
               print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[4:10])
           PY
 
-      - name: 重建云端快照
+      - name: 重建云端快照（Demo：TMDB ≥ 7.0）
+        env:
+          SNAPSHOT_MIN_VOTE: '7.0'
         run: |
           cd yingju-demo/cloud
           python3 build_snapshot.py
