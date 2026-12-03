@@ -37,7 +37,7 @@ D1_NAME = "yingju-users"
 PAGES_PROJECT = "yingju-web"
 
 
-def load_secrets():
+def load_secrets(github_only=False):
     if not os.path.isfile(SECRET_FILE):
         raise SystemExit(f"未找到凭证文件：{SECRET_FILE}\n请把 Token 按模板填入后再运行。")
     env = {}
@@ -47,7 +47,8 @@ def load_secrets():
             continue
         k, v = line.split("=", 1)
         env[k.strip()] = v.strip().strip('"').strip("'")
-    need = ["GITHUB_TOKEN", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
+    need = ["GITHUB_TOKEN"] if github_only else [
+        "GITHUB_TOKEN", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
     miss = [k for k in need if not env.get(k)]
     if miss:
         raise SystemExit(f"凭证文件缺少：{', '.join(miss)}")
@@ -112,9 +113,16 @@ def step_github(env):
         raise SystemExit(f"检查仓库失败：{r.status_code} {r.text[:200]}")
 
     # push（token 只出现在本次命令，不写进 .git/config）
+    run(["git", "branch", "-M", "main"])
     url = f"https://x-access-token:{tok}@github.com/{user}/{REPO_NAME}.git"
     run(["git", "remote", "remove", "origin"], check=False)
     run(["git", "remote", "add", "origin", url])
+    # 提交可能尚未提交的改动（例如脚本自身的调整）
+    run(["git", "add", "-A"])
+    r = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
+    if r.returncode != 0:
+        run(["git", "-c", "user.name=Yingju Bot", "-c",
+             "user.email=bot@local", "commit", "-q", "-m", "chore: 部署脚本调整"])
     run(["git", "push", "-u", "origin", "main"])
     # 把 remote 换回不带 token 的地址
     run(["git", "remote", "set-url", "origin", f"https://github.com/{user}/{REPO_NAME}.git"])
@@ -126,11 +134,13 @@ def step_github(env):
         raise SystemExit(f"读取 Secrets 公钥失败：{r.status_code} {r.text[:200]}")
     key_data = r.json()
     pub = PublicKey(base64.b64decode(key_data["key"]))
-    secrets = {
-        "TMDB_API_KEY": tmdb_key(),
-        "CLOUDFLARE_API_TOKEN": env["CLOUDFLARE_API_TOKEN"],
-        "CLOUDFLARE_ACCOUNT_ID": env["CLOUDFLARE_ACCOUNT_ID"],
-    }
+    secrets = {"TMDB_API_KEY": tmdb_key()}
+    # Cloudflare 凭证未填时先跳过，等用户配置后再补写（脚本可重复运行）
+    for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
+        if env.get(name):
+            secrets[name] = env[name]
+        else:
+            print(f"[GitHub] Secret {name} 尚未填写，跳过", flush=True)
     for name, value in secrets.items():
         enc = base64.b64encode(SealedBox(pub).encrypt(value.encode("utf-8"))).decode()
         r = s.put(GH_API + f"/repos/{user}/{REPO_NAME}/actions/secrets/{name}",
@@ -184,8 +194,11 @@ def step_cloudflare(env):
     if text2 != text:
         open(p, "w", encoding="utf-8").write(text2)
         run(["git", "add", "yingju-demo/cloud/wrangler.toml"])
-        run(["git", "commit", "-m", "chore: 写入 D1 database_id"])
-        run(["git", "push", "origin", "main"])
+        run(["git", "-c", "user.name=Yingju Bot", "-c",
+             "user.email=bot@local", "commit", "-q", "-m", "chore: 写入 D1 database_id"])
+        # 用带 token 的临时 URL 推送，避免 origin 无凭证
+        url = f"https://x-access-token:{tok}@github.com/{env['_gh_user']}/{REPO_NAME}.git"
+        run(["git", "push", url, "main"])
         print("[Cloudflare] database_id 已写回并推送", flush=True)
 
     cf_env = dict(os.environ)
@@ -209,8 +222,15 @@ def step_cloudflare(env):
 
 
 def main():
-    env = load_secrets()
+    github_only = "--github-only" in sys.argv
+    env = load_secrets(github_only=github_only)
     user = step_github(env)
+    env["_gh_user"] = user
+    if github_only:
+        print(f"\n=== GitHub 授权完成 ===", flush=True)
+        print(f"仓库：https://github.com/{user}/{REPO_NAME}", flush=True)
+        print("待 Cloudflare Token 填好后重跑 python3 deploy/bootstrap_cloud.py 完成云端部署", flush=True)
+        return
     step_cloudflare(env)
     print(f"\n=== 部署完成 ===", flush=True)
     print(f"仓库：https://github.com/{user}/{REPO_NAME}", flush=True)
