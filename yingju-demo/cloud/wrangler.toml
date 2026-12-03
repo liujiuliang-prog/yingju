@@ -3,9 +3,9 @@
 # 不使用 R2，无需绑卡。
 
 name = "yingju-api"
-main = "src/kv_worker.py"
+main = "src/worker_entry.py"
 compatibility_date = "2026-12-03"
-compatibility_flags = ["python_workers"]
+compatibility_flags = ["python_workers", "disable_python_external_sdk"]
 
 # D1：只存用户与标记，影片数据全部在 KV 快照
 [[d1_databases]]
