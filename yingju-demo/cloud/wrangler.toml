@@ -11,12 +11,12 @@ compatibility_flags = ["python_workers"]
 [[d1_databases]]
 binding = "DB"
 database_name = "yingju-users"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "efe14b51-96f5-44c8-8fe7-457702ec9e42"
 
 # KV：快照数据（catalog/light/index/tags/people/pools/meta/coldstart）
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "fb1a47682abb475cba766bab183d9447"
 
 # 数据更新由 GitHub Actions 北京时间 00:00 驱动（增量 + 快照 + KV 上传），
 # Worker 不跑定时重建，避免重复与 CPU 限制。
