@@ -404,8 +404,9 @@ mark{background:rgba(255,179,92,.3);color:var(--amber);border-radius:2px}
   <div id="toast"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
-const API="";
+const API=window.YJ_API_BASE||"";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

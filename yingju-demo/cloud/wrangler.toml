@@ -1,39 +1,31 @@
 # 影视荐 · Cloudflare Workers 配置
-# 免费额度：Workers 10万请求/天 · R2 10GB · D1 5GB · Pages 静态不限量
+# 免费额度：Workers 10万请求/天 · KV 1GB/10万读/天 · D1 5GB · Pages 静态不限量
+# 不使用 R2，无需绑卡。
 
 name = "yingju-api"
-main = "src/fast_worker.py"
+main = "src/kv_worker.py"
 compatibility_date = "2026-12-03"
 compatibility_flags = ["python_workers"]
 
-# Python Workers 入口（ASGI）
-# 注意：部署时需用 workers-py 工具链（pip install workers-py），
-# pywrangler 会自动生成 ASGI 包装。本地开发仍用 uvicorn。
-
-# D1：用户态数据（user / mark / answer_log）
+# D1：只存用户与标记，影片数据全部在 KV 快照
 [[d1_databases]]
 binding = "DB"
 database_name = "yingju-users"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
-# R2：快照数据 + 海报
-[[r2_buckets]]
-binding = "SNAPSHOT"
-bucket_name = "yingju-snapshot"
+# KV：快照数据（catalog/light/index/tags/people/pools/meta/coldstart）
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
-[[r2_buckets]]
-binding = "POSTERS"
-bucket_name = "yingju-posters"
-
-# 数据更新由 GitHub Actions 北京时间 00:00 驱动（增量 + 快照 + R2 上传），
-# Worker 本身不跑定时重建，避免重复与 10ms CPU 限制。
+# 数据更新由 GitHub Actions 北京时间 00:00 驱动（增量 + 快照 + KV 上传），
+# Worker 不跑定时重建，避免重复与 CPU 限制。
 
 [vars]
 API_TITLE = "影视荐 API"
 
 # 部署命令：
 #   npx wrangler d1 create yingju-users
-#   npx wrangler r2 bucket create yingju-snapshot
-#   npx wrangler r2 bucket create yingju-posters
-#   npx wrangler d1 execute yingju-users --file=snapshot/d1.sqlite  # 或上传 .sqlite
+#   npx wrangler kv namespace create yingju-snapshot-kv
+#   npx wrangler d1 execute yingju-users --remote --file=schema_user.sql
 #   npx wrangler deploy

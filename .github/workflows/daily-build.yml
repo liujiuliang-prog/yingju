@@ -1,4 +1,4 @@
-name: 影视荐 · 每日电影库增量构建
+name: 影视荐 · 每日电影库增量构建（KV 版）
 
 on:
   schedule:
@@ -31,18 +31,22 @@ jobs:
           echo "TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}" > yingju-m1/config.env
           chmod 600 yingju-m1/config.env
 
-      - name: 安装 Wrangler
-        run: npm install -g wrangler
+      - name: 恢复电影库（GitHub Cache 优先，仓库引导包兜底）
+        uses: actions/cache/restore@v4
+        id: cache-db
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-${{ github.run_id }}
+          restore-keys: mirror-db-
 
-      - name: 恢复电影库（R2 备份优先，仓库引导包兜底）
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 解压电影库
         run: |
           set -e
           mkdir -p yingju-m1/data
-          if ! npx wrangler r2 object get yingju-backup/mirror.db.gz --file=yingju-m1/data/mirror.db.gz 2>/dev/null; then
-            echo "R2 无备份，使用仓库初始引导包"
+          if [ -f yingju-m1/data/mirror.db.gz ]; then
+            echo "已从 Actions Cache 恢复电影库"
+          else
+            echo "缓存未命中，使用仓库初始引导包"
             cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
           fi
           gunzip -f yingju-m1/data/mirror.db.gz
@@ -70,30 +74,28 @@ jobs:
           python3 build_snapshot.py
           echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
 
-      - name: 上传快照到 R2
+      - name: 上传快照到 Cloudflare KV
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          cd yingju-demo/cloud/snapshot
-          for f in pools light index tags people meta coldstart; do
-            src="$f.json"
-            if [ -f "$f.json.gz" ]; then src="$f.json.gz"; fi
-            npx wrangler r2 object put yingju-snapshot/$f --file="$src"
-          done
+        run: python3 deploy/kv_upload.py
 
-      - name: 备份更新后的电影库到 R2
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 压缩电影库供下次增量使用
         run: |
-          gzip -9 -c yingju-m1/data/mirror.db > mirror.db.gz
-          npx wrangler r2 object put yingju-backup/mirror.db.gz --file=mirror.db.gz
+          gzip -9 -c yingju-m1/data/mirror.db > yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db.gz
 
       - name: 部署网页版到 Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx wrangler pages deploy yingju-demo/static \
+          npm install -g wrangler
+          wrangler pages deploy yingju-demo/static \
             --project-name=yingju-web --branch=main
+
+      - name: 保存电影库缓存
+        uses: actions/cache/save@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-${{ github.run_id }}

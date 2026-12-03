@@ -293,8 +293,9 @@ mark{background:var(--accent);color:#04211D;border-radius:3px;padding:0 2px;font
   <div id="toast"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
-const API="";
+const API=window.YJ_API_BASE||"";
 const S={uid:localStorage.getItem('yj_uid')||"",page:'rec',rec:[],marks:{},detailId:null,
   filter:{genres:[],subs:[],domains:[],decades:[],score_min:0,score_max:10,dims:{},sort:'mix',limit:60,offset:0},
   meta:null,facets:null,cold:{items:[],i:0,eff:0,answered:0},open:new Set(['genres','domains','decades','score']),

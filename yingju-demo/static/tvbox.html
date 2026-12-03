@@ -451,8 +451,9 @@ mark{background:rgba(47,224,201,.92);color:#04211D;border-radius:3px;padding:0 3
 
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
-const API = "";
+const API = window.YJ_API_BASE || "";
 const S = {
   uid: localStorage.getItem('yj_uid') || "",
   page: 'rec',
