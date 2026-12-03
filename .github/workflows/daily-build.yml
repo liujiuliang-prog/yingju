@@ -1,0 +1,97 @@
+name: 影视荐 · 每日电影库增量构建
+
+on:
+  schedule:
+    # UTC 16:00 = 北京时间次日 00:00
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: yingju-daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 写入 TMDB 凭证
+        run: |
+          echo "TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}" > yingju-m1/config.env
+          chmod 600 yingju-m1/config.env
+
+      - name: 安装 Wrangler
+        run: npm install -g wrangler
+
+      - name: 恢复电影库（R2 备份优先，仓库引导包兜底）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if ! npx wrangler r2 object get yingju-backup/mirror.db.gz --file=yingju-m1/data/mirror.db.gz 2>/dev/null; then
+            echo "R2 无备份，使用仓库初始引导包"
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db
+
+      - name: 电影库增量更新（TMDB /movie/changes）
+        run: |
+          cd yingju-m1/pipeline
+          python3 daily_incremental.py
+          echo "### 增量结果" >> $GITHUB_STEP_SUMMARY
+          python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import sqlite3
+          c=sqlite3.connect('../data/mirror.db')
+          print('- 电影总数：%d 部' % c.execute('select count(*) from movie').fetchone()[0])
+          r=c.execute('select * from sync_log order by id desc limit 1').fetchone()
+          if r:
+              print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[4:10])
+          PY
+
+      - name: 重建云端快照
+        run: |
+          cd yingju-demo/cloud
+          python3 build_snapshot.py
+          echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
+
+      - name: 上传快照到 R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cd yingju-demo/cloud/snapshot
+          for f in pools light index tags people meta coldstart; do
+            src="$f.json"
+            if [ -f "$f.json.gz" ]; then src="$f.json.gz"; fi
+            npx wrangler r2 object put yingju-snapshot/$f --file="$src"
+          done
+
+      - name: 备份更新后的电影库到 R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          gzip -9 -c yingju-m1/data/mirror.db > mirror.db.gz
+          npx wrangler r2 object put yingju-backup/mirror.db.gz --file=mirror.db.gz
+
+      - name: 部署网页版到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler pages deploy yingju-demo/static \
+            --project-name=yingju-web --branch=main

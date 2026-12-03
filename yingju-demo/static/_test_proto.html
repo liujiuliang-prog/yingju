@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>影视荐 · 冷启动交互原型（图形化四向表态）</title>
+<style>
+:root{
+  --bg:#070A0F;--card:#101720;--line:#1E2A38;
+  --text:#E8EEF5;--dim:#7E8C9A;--dim2:#556473;
+  --like:#21E6C1;--dislike:#FF5C7A;--meh:#6EA8FF;--unknown:#9AA7B5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(900px 520px at 50% -20%,#0E2029,transparent 60%),var(--bg);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:14px;user-select:none}
+#app{height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* ===== 顶栏 ===== */
+#top{flex:none;height:52px;display:flex;align-items:center;gap:14px;padding:0 22px;
+  border-bottom:1px solid var(--line);background:rgba(7,10,15,.72);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--like);box-shadow:0 0 12px var(--like)}
+.brand span{font-size:16px}
+.proto-tag{font-size:10px;color:#04211D;background:var(--like);padding:2px 7px;border-radius:5px;font-weight:800;white-space:nowrap}
+.spacer{flex:1}
+.counter{font-size:12px;color:var(--dim);white-space:nowrap}
+.counter b{color:var(--text);font-size:14px}
+.dots{display:flex;gap:5px;margin-left:4px}
+.dots i{width:14px;height:5px;border-radius:3px;background:#26313E;transition:background .25s,box-shadow .25s}
+.dots i.eff{background:var(--like);box-shadow:0 0 8px rgba(33,230,193,.5)}
+.dots i.ans:not(.eff){background:#4B5B6B}
+
+/* ===== 舞台：海报 + 四周图形 ===== */
+#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#stage::before{content:"";position:absolute;width:min(70vh,660px);height:min(70vh,660px);border-radius:50%;
+  background:radial-gradient(circle,rgba(33,230,193,.05),transparent 65%);pointer-events:none}
+
+.direction{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;z-index:4;transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.direction .bubble{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;
+  background:rgba(18,26,36,.9);border:1.5px solid var(--line);
+  transition:transform .18s,box-shadow .22s,border-color .22s,background .22s;position:relative}
+.direction .bubble svg{width:34px;height:34px;transition:transform .18s}
+.direction .lbl{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.5px;transition:color .2s}
+.direction .hint{font-size:10px;color:var(--dim2)}
+/* 用户指定语义：上=无感 下=没看过 左=不喜欢 右=喜欢 */
+.direction[data-st="neutral"]{top:calc(50% - 238px);left:50%;transform:translateX(-50%)}
+.direction[data-st="unseen"]{top:calc(50% + 236px);left:50%;transform:translateX(-50%)}
+.direction[data-st="not_watch"]{left:calc(50% - 196px);top:50%;transform:translateY(-50%)}
+.direction[data-st="want_watch"]{left:calc(50% + 196px);top:50%;transform:translateY(-50%)}
+/* 各方向主色 */
+.direction[data-st="want_watch"]{--c:var(--like)}
+.direction[data-st="not_watch"]{--c:var(--dislike)}
+.direction[data-st="neutral"]{--c:var(--meh)}
+.direction[data-st="unseen"]{--c:var(--unknown)}
+.direction[data-st="want_watch"] .bubble svg{color:var(--like)}
+.direction[data-st="not_watch"] .bubble svg{color:var(--dislike)}
+.direction[data-st="neutral"] .bubble svg{color:var(--meh)}
+.direction[data-st="unseen"] .bubble svg{color:var(--unknown)}
+/* 激活态：放大 + 方向光晕 */
+.direction.active .bubble{transform:scale(1.28);border-color:var(--c);
+  background:color-mix(in srgb,var(--c) 16%,#121A24);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent),0 0 38px color-mix(in srgb,var(--c) 55%,transparent)}
+.direction.active .bubble svg{transform:scale(1.12)}
+.direction.active .lbl{color:var(--c)}
+.direction .ray{position:absolute;width:44px;height:2px;background:linear-gradient(90deg,transparent,var(--c));
+  opacity:0;transition:opacity .2s;pointer-events:none}
+.direction.active .ray{opacity:.9}
+/* 垂直方向（上=无感、下=没看过）：竖射线，从图标指向中心海报 */
+.direction[data-st="neutral"] .ray,.direction[data-st="unseen"] .ray{left:50%;width:2px;height:36px;transform:translateX(-50%)}
+.direction[data-st="neutral"] .ray{bottom:76px;background:linear-gradient(0deg,var(--c),transparent)}      /* 上图标：射线向下 */
+.direction[data-st="unseen"] .ray{top:76px;background:linear-gradient(180deg,var(--c),transparent)}        /* 下图标：射线向上 */
+/* 水平方向（左=不喜欢、右=喜欢）：横射线，从图标指向中心海报 */
+.direction[data-st="not_watch"] .ray,.direction[data-st="want_watch"] .ray{top:50%;transform:translateY(-50%)}
+.direction[data-st="not_watch"] .ray{right:76px;background:linear-gradient(270deg,var(--c),transparent)}   /* 左图标：射线向右 */
+.direction[data-st="want_watch"] .ray{left:76px;background:linear-gradient(90deg,var(--c),transparent)}    /* 右图标：射线向左 */
+
+/* ===== 中央海报卡片 ===== */
+#card{position:relative;width:min(31vh,210px);aspect-ratio:2/3;z-index:3;border-radius:16px;overflow:hidden;
+  background:#12161E;box-shadow:0 26px 60px rgba(0,0,0,.75);border:2px solid rgba(255,255,255,.08);
+  touch-action:none;cursor:grab;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .3s}
+#card.drag{transition:none;cursor:grabbing}
+#card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#card .shade{position:absolute;inset:auto 0 0 0;height:52%;
+  background:linear-gradient(transparent,rgba(4,8,12,.94));pointer-events:none}
+#card .info{position:absolute;left:0;right:0;bottom:0;padding:14px 13px 13px;pointer-events:none}
+#card .info .t{font-size:17px;font-weight:800;line-height:1.25;text-shadow:0 2px 8px #000}
+#card .info .m{font-size:11px;color:#B9C6D4;margin-top:5px}
+#card .verdict{position:absolute;top:16px;left:16px;right:16px;padding:7px 0;text-align:center;
+  font-size:17px;font-weight:900;letter-spacing:2px;border:3px solid currentColor;border-radius:8px;
+  opacity:0;transform:rotate(-8deg);pointer-events:none;background:rgba(7,10,15,.55)}
+#card.fly{transition:transform .42s cubic-bezier(.3,.7,.4,1),opacity .42s}
+
+/* ===== 底部 ===== */
+#bottom{flex:none;padding:10px 20px 16px;text-align:center;color:var(--dim2);font-size:11.5px;z-index:5;
+  border-top:1px solid rgba(30,42,56,.5)}
+#bottom b{color:var(--dim)}
+#bottom .keys{display:inline-flex;gap:14px;margin-left:6px}
+#bottom .keys span{color:var(--dim)}
+#bottom .keys kbd{background:#1B2430;border:1px solid #2C3A4A;border-bottom-width:2px;border-radius:5px;
+  padding:1px 6px;font-family:inherit;font-size:10.5px;color:var(--text)}
+
+/* 完成层 */
+#done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;background:rgba(7,10,15,.92);backdrop-filter:blur(10px);z-index:20}
+#done.on{display:flex}
+#done .big{font-size:30px;font-weight:900;color:var(--like)}
+#done .sub{color:var(--dim);font-size:13px}
+#done button{padding:12px 28px;border:none;border-radius:10px;background:var(--like);color:#04211D;
+  font-weight:800;font-size:14px;cursor:pointer}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);font-size:13px;z-index:30;background:var(--bg)}
+
+/* 窄屏兜底：缩小间距 */
+@media(max-height:560px){
+  .direction[data-st="neutral"]{top:calc(50% - 196px)}
+  .direction[data-st="unseen"]{top:calc(50% + 196px)}
+  .direction[data-st="not_watch"]{left:calc(50% - 168px)}
+  .direction[data-st="want_watch"]{left:calc(50% + 168px)}
+  .direction .bubble{width:56px;height:56px;border-radius:16px}
+  .direction .bubble svg{width:28px;height:28px}
+  #card{width:min(38vh,150px)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="brand"><i></i><span>影视荐</span></div>
+    <span class="proto-tag">交互原型</span>
+    <div class="spacer"></div>
+    <div class="counter">已答 <b id="done-n">0</b> · 有效 <b id="eff-n">0</b>/10</div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div id="stage">
+    <!-- 上：无感 -->
+    <div class="direction" data-st="neutral" tabindex="0">
+      <div class="ray"></div>
+      <div class="bubble">
+        <!-- 面无表情：圆脸 + 两点眼 + 直线嘴 -->
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity="0.10"/>
+          <circle cx="18" cy="20" r="1.9" fill="currentColor" stroke="none"/>
+          <circle cx="30" cy="20" r="1.9" fill="currentColor" stroke="none"/>
+          <line x1="17" y1="30" x2="31" y2="30"/>
+        </svg>
+      </div>
+      <div class="lbl">无感</div>
+      <div class="hint">一般般</div>
+    </div>
+    <!-- 下：没看过 -->
+    <div class="direction" data-st="unseen" tabindex="0">
+      <div class="ray"></div>
+      <div class="bubble">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity="0.10"/>
+          <path d="M19 18.5c0-2.6 2.2-4.5 5.2-4.5 3 0 5.2 1.8 5.2 4.3 0 2-1.4 3.1-3.4 4.4-1.6 1-2.2 1.9-2.2 3.6"/>
+          <circle cx="24" cy="34" r="1.7" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="lbl">没看过</div>
+      <div class="hint">不认识</div>
+    </div>
+    <!-- 左：不喜欢（碎心） -->
+    <div class="direction" data-st="not_watch" tabindex="0">
+      <div class="ray"></div>
+      <div class="bubble">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 40C14 32 8 26 8 19c0-5 3.6-9 8.4-9 3 0 5.5 1.6 7.6 4 2.1-2.4 4.6-4 7.6-4 4.8 0 8.4 4 8.4 9 0 7-6 13-16 21Z" fill="currentColor" fill-opacity="0.10"/>
+          <path d="M24 14l-4 8h5l-3 8 8-10h-5l3-6" stroke="currentColor" stroke-width="2.4"/>
+        </svg>
+      </div>
+      <div class="lbl">不喜欢</div>
+      <div class="hint">左滑</div>
+    </div>
+    <!-- 右：喜欢（爱心） -->
+    <div class="direction" data-st="want_watch" tabindex="0">
+      <div class="ray"></div>
+      <div class="bubble">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 41C13 33 6 27 6 19.5 6 14 10 10 15.2 10c3.2 0 6.1 1.7 8.8 4.4C26.7 11.7 29.6 10 32.8 10 38 10 42 14 42 19.5 42 27 35 33 24 41Z" fill="currentColor" fill-opacity="0.20"/>
+        </svg>
+      </div>
+      <div class="lbl">喜欢</div>
+      <div class="hint">右滑</div>
+    </div>
+
+    <div id="card">
+      <img id="poster" src="" alt="">
+      <div class="shade"></div>
+      <div class="info"><div class="t" id="c-title">—</div><div class="m" id="c-meta"></div></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div id="loading">连接影视荐数据服务…</div>
+  </div>
+
+  <div id="bottom">
+    <b>拖动画面中的海报</b>朝对应方向表态，或直接点四周图标
+    <span class="keys">
+      <span><kbd>→</kbd>喜欢</span><span><kbd>←</kbd>不喜欢</span>
+      <span><kbd>↑</kbd>无感</span><span><kbd>↓</kbd>没看过</span>
+    </span>
+  </div>
+
+  <div id="done">
+    <div class="big">口味已校准 ✓</div>
+    <div class="sub" id="done-sub">有效表态已满，可以进入推荐了</div>
+    <button id="restart">重新体验</button>
+  </div>
+</div>
+
+<script>
+const API = "";
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+const ST = {
+  want_watch:{label:'喜 欢', color:'var(--like)',    dx:1,  dy:0},
+  not_watch: {label:'不喜欢', color:'var(--dislike)', dx:-1, dy:0},
+  neutral:   {label:'无 感', color:'var(--meh)',     dx:0,  dy:-1},
+  unseen:    {label:'没看过', color:'var(--unknown)', dx:0,  dy:1}
+};
+
+let S = {uid:'', items:[], i:0, eff:0, answered:0, busy:false};
+
+async function api(p,opt){const r=await fetch(API+p,opt);if(!r.ok)throw Error(p+' '+r.status);return r.json()}
+async function ensureUser(){
+  let uid=localStorage.getItem('proto_uid');
+  if(uid){ try{ await api('/v1/user/marks?user_id='+uid); return uid; }catch(e){} }
+  const u=await api('/v1/auth/auto-register',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  uid=u.user_id; localStorage.setItem('proto_uid',uid); return uid;
+}
+async function loadBatch(){
+  const d=await api(`/v1/coldstart/batch?user_id=${S.uid}&limit=10`);
+  S.items=d.items; S.i=0; S.eff=d.effective_count||0; S.answered=d.answered||0;
+  renderHUD(); renderCard();
+}
+function renderHUD(){
+  $('#done-n').textContent=S.answered;
+  $('#eff-n').textContent=S.eff;
+  $('#dots').innerHTML=Array.from({length:10},(_,i)=>
+    `<i class="${i<S.eff?'eff':(i<S.answered?'ans':'')}"></i>`).join('');
+}
+function renderCard(){
+  const it=S.items[S.i];
+  if(!it){ finish(); return; }
+  $('#poster').src=it.poster||'';
+  $('#c-title').textContent=it.title;
+  $('#c-meta').textContent=[it.year,it.domain_name].filter(Boolean).join('  ·  ');
+  $('#verdict').style.opacity='0';
+  const card=$('#card');
+  card.className=''; card.style.transform='translate(0,0) rotate(0)';
+}
+function finish(){
+  $('#done').classList.add('on');
+  $('#done-sub').textContent=`共表态 ${S.answered} 部，其中有效 ${S.eff} 部 · 推荐口味已生成`;
+}
+
+/* ---------- 高亮方向 ---------- */
+function highlight(st){
+  $$('.direction').forEach(d=>d.classList.toggle('active', d.dataset.st===st && !!st));
+}
+function showVerdict(st){
+  const v=$('#verdict');
+  v.textContent=ST[st].label;
+  v.style.color=ST[st].color;
+  v.style.opacity='1';
+}
+
+/* ---------- 提交表态 ---------- */
+async function answer(st){
+  if(S.busy) return;
+  S.busy=true; highlight(null);
+  const it=S.items[S.i];
+  showVerdict(st);
+  const {dx,dy}=ST[st];
+  const card=$('#card');
+  card.className='fly';
+  card.style.transform=`translate(${dx*130}px,${dy*130}px) rotate(${dx*22}deg)`;
+  card.style.opacity='0';
+  try{
+    const r=await api('/v1/coldstart/answer',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:S.uid,movie_id:it.id,state:st})});
+    S.eff=r.effective_count; S.answered++;
+  }catch(e){ /* 原型阶段不中断 */ }
+  renderHUD();
+  await sleep(300);
+  S.i++;
+  if(S.i>=S.items.length){ finish(); S.busy=false; return; }
+  // 复位卡片再载入下一张
+  card.style.opacity='1'; card.style.transform='translate(0,0) rotate(0)';
+  await sleep(120);
+  renderCard();
+  S.busy=false;
+}
+
+/* ---------- 拖拽（鼠标 + 触摸统一 pointer 事件） ---------- */
+const card=$('#card');
+let drag=null;
+const THRESH=62;
+card.addEventListener('pointerdown',e=>{
+  if(S.busy) return;
+  drag={sx:e.clientX,sy:e.clientY,st:null};
+  card.setPointerCapture(e.pointerId);
+  card.classList.add('drag');
+});
+card.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  let dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+  card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*0.06}deg)`;
+  let st=null;
+  if(Math.abs(dx)>Math.abs(dy)){ if(Math.abs(dx)>THRESH) st=dx>0?'want_watch':'not_watch'; }
+  else { if(Math.abs(dy)>THRESH) st=dy>0?'unseen':'neutral'; }
+  drag.st=st; highlight(st);
+  if(st) showVerdict(st); else $('#verdict').style.opacity='0';
+});
+function endDrag(e){
+  if(!drag) return;
+  const st=drag.st; drag=null;
+  card.classList.remove('drag');
+  highlight(null);
+  if(st){ answer(st); }
+  else { card.style.transform='translate(0,0) rotate(0)'; $('#verdict').style.opacity='0'; }
+}
+card.addEventListener('pointerup',endDrag);
+card.addEventListener('pointercancel',endDrag);
+
+/* ---------- 点击四周图标 ---------- */
+$$('.direction').forEach(d=>{
+  d.addEventListener('click',()=>answer(d.dataset.st));
+  d.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(d.dataset.st)} });
+});
+
+/* ---------- 键盘方向键 ---------- */
+document.addEventListener('keydown',e=>{
+  const map={ArrowRight:'want_watch',ArrowLeft:'not_watch',ArrowUp:'neutral',ArrowDown:'unseen'};
+  if(map[e.key]){ e.preventDefault(); answer(map[e.key]); }
+});
+
+$('#restart').onclick=async()=>{
+  $('#done').classList.remove('on');
+  localStorage.removeItem('proto_uid');
+  S.uid=await ensureUser();
+  await loadBatch();
+};
+
+/* ---------- 启动 ---------- */
+(async function(){
+  try{
+    S.uid=await ensureUser();
+    await loadBatch();
+    $('#loading').style.display='none';
+  }catch(e){
+    $('#loading').textContent='数据服务未连接：请通过 http://127.0.0.1:8000/static/coldstart-proto.html 打开';
+  }
+})();
+</script>
+<script>
+(async function(){
+  const log=(k,v)=>{const d=document.createElement('div');d.id='T_'+k;d.style.cssText='position:fixed;left:-9999px';d.textContent=v;document.body.appendChild(d)};
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  await sleep(1600);
+  log('title0', document.getElementById('c-title').textContent);
+  const eff0=document.getElementById('eff-n').textContent;
+  // 键盘右=喜欢
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  await sleep(900);
+  log('title1', document.getElementById('c-title').textContent);
+  log('effKeyboard', 'before='+eff0+' after='+document.getElementById('eff-n').textContent);
+  // 点击左图标=不喜欢
+  const before=document.getElementById('eff-n').textContent;
+  document.querySelector('.direction[data-st=not_watch]').click();
+  await sleep(900);
+  log('effClick', 'before='+before+' after='+document.getElementById('eff-n').textContent);
+  log('answered', document.getElementById('done-n').textContent);
+  log('DONE','1');
+})();
+</script></body>
+</html>

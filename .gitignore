@@ -1,0 +1,37 @@
+# 用户数据 / 生成物
+yingju-demo/demo.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+
+# 大体积数据（保留在磁盘，不纳入版本控制）
+yingju-m1/data/raw/
+yingju-m1/data/posters/
+
+# 凭证（严禁提交）
+yingju-m1/config.env
+**/config.env
+**/tmdb.env
+*.pem
+*.key
+
+# 运行时数据库不入库；初始引导包单独保留
+yingju-m1/data/*.db
+yingju-m1/data/*.db-shm
+yingju-m1/data/*.db-wal
+yingju-m1/data/*.db.gz
+!bootstrap/mirror.db.gz
+
+# 云端快照为构建产物，由 Actions 重建后上传 R2
+yingju-demo/cloud/snapshot/
+
+# 剧集/综艺暂不上线
+yingju-demo/static/data/series.json
+
+# 本地调试产物
+yingju-demo/static/_test_*.html
+yingju-demo/static/_shot_*.html
+
+# 日志
+*.log
