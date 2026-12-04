@@ -50,7 +50,7 @@ curl http://127.0.0.1:8103/health
 2. 创建 D1 数据库 `yingju-users` 并用 `schema_user.sql` 初始化用户表
 3. 用 REST API 上传 8 个快照 JSON 到 KV
 4. 把资源 ID 写回 `wrangler.toml`
-5. 部署 Python Worker（`src/kv_worker.py`）到 `yingju-api.<subdomain>.workers.dev`
+5. 部署原生 Python Worker（`src/worker_entry.py`）到 `yingju-api.<subdomain>.workers.dev`
 6. 生成 `static/config.js`，部署 Pages 项目 `yingju-web`
 
 ### 手动等价命令
@@ -92,7 +92,7 @@ npx wrangler pages deploy ../static --project-name=yingju-web
 
 ## 用户态说明
 
-`src/kv_worker.py` 的所有用户态操作直接走 D1：
+`src/worker_entry.py` 的所有用户态操作直接走 D1：
 - `app_user` / `mark` / `answer_log`（见 `schema_user.sql`）
 - 影片数据不进 D1，详情/筛选/搜索全部读 KV 快照
-- 老版 `fast_worker.py` 保留为本地调试用，云端不使用
+- 老版 `fast_worker.py` / `kv_worker.py` 保留为本地调试参考，云端不使用

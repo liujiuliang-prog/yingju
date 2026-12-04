@@ -5,6 +5,7 @@
 所有数据来自 KV 快照；用户态来自 D1。用普通 `wrangler deploy` 即可部署，
 不需要 pywrangler / uv / FastAPI 打包。
 """
+import hashlib
 import json
 import math
 import re
@@ -123,17 +124,138 @@ def domain_names(meta):
     return {int(d["id"]): d["name"] for d in meta.get("domains", [])}
 
 
+CORS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+}
+
+
 def J(data, status=200):
-    return Response.json(data, status=status)
+    return Response.json(data, status=status, headers=CORS)
+
+
+def OPTIONS():
+    return Response("", status=204, headers=CORS)
 
 
 # ------------------------------------------------------------------ 业务
+def pw_encode(pw, salt=None):
+    """轻量加盐摘要（Worker CPU 有限，不引入第三方库）。"""
+    salt = salt or uuid.uuid4().hex[:12]
+    h = hashlib.sha256((salt + "|" + pw).encode("utf-8")).hexdigest()
+    for _ in range(800):
+        h = hashlib.sha256((h + salt).encode("utf-8")).hexdigest()
+    return salt + "$" + h
+
+
+def pw_verify(pw, stored):
+    if not stored or "$" not in stored:
+        return False
+    salt = stored.split("$", 1)[0]
+    return pw_encode(pw, salt) == stored
+
+
+def valid_username(name):
+    s = str(name or "").strip()
+    return 2 <= len(s) <= 20 and bool(re.fullmatch(r"[\w\u4e00-\u9fa5.-]+", s))
+
+
+async def user_by_name(env, name):
+    rows = await d1_all(env,
+        "SELECT id,auto_id,username,password_hash,email,phone,calibrated FROM app_user "
+        "WHERE username=? COLLATE NOCASE", (name,))
+    return rows[0] if rows else None
+
+
+async def new_session(env, uid):
+    token = uuid.uuid4().hex + uuid.uuid4().hex[:8]
+    await d1_run(env,
+        "INSERT INTO session(token,user_id,created_at,expires_at) "
+        "VALUES(?,?,datetime('now'),datetime('now','+180 day'))", (token, uid))
+    return token
+
+
+def auth_payload(r):
+    return {"user_id": r["id"], "auto_id": r["auto_id"], "username": r["username"],
+            "calibrated": int(r["calibrated"] or 0),
+            "email": r["email"] or "", "phone": r["phone"] or ""}
+
+
 async def auto_register(env):
     uid = "u" + uuid.uuid4().hex[:10]
     aid = "YJ" + uuid.uuid4().hex[:8].upper()
     name = "观影者" + aid[-4:]
     await d1_run(env, "INSERT INTO app_user(id,auto_id,username) VALUES(?,?,?)", (uid, aid, name))
-    return J({"user_id": uid, "auto_id": aid, "username": name})
+    return J({"user_id": uid, "auto_id": aid, "username": name, "calibrated": 0, "guest": True})
+
+
+async def register(env, b):
+    name = str(b.get("username") or "").strip()
+    pw = str(b.get("password") or "")
+    pw2 = str(b.get("password2") or "")
+    if not valid_username(name):
+        return J({"error": "用户名需 2-20 位，仅限中英文、数字、点、横线"}, 400)
+    if len(pw) < 6:
+        return J({"error": "密码至少 6 位"}, 400)
+    if pw != pw2:
+        return J({"error": "两次输入的密码不一致"}, 400)
+    if await user_by_name(env, name):
+        return J({"error": "用户名已被占用"}, 409)
+    uid = "u" + uuid.uuid4().hex[:10]
+    aid = "YJ" + uuid.uuid4().hex[:8].upper()
+    email = str(b.get("email") or "").strip()[:120]
+    phone = str(b.get("phone") or "").strip()[:30]
+    if email:
+        dup = await d1_all(env, "SELECT id FROM app_user WHERE email=? LIMIT 1", (email,))
+        if dup:
+            return J({"error": "邮箱已被注册"}, 409)
+    if phone:
+        dup = await d1_all(env, "SELECT id FROM app_user WHERE phone=? LIMIT 1", (phone,))
+        if dup:
+            return J({"error": "手机号已被注册"}, 409)
+    await d1_run(env,
+        "INSERT INTO app_user(id,auto_id,username,password_hash,email,phone,calibrated) "
+        "VALUES(?,?,?,?,?,?,0)", (uid, aid, name, pw_encode(pw), email, phone))
+    token = await new_session(env, uid)
+    return J({**auth_payload({"id": uid, "auto_id": aid, "username": name,
+                              "calibrated": 0, "email": email, "phone": phone}),
+              "token": token})
+
+
+async def login(env, b):
+    name = str(b.get("username") or "").strip()
+    pw = str(b.get("password") or "")
+    r = await user_by_name(env, name)
+    if not r or not pw_verify(pw, r.get("password_hash") or ""):
+        return J({"error": "用户名或密码错误"}, 401)
+    token = await new_session(env, r["id"])
+    return J({**auth_payload(r), "token": token})
+
+
+async def session_user(env, token):
+    rows = await d1_all(env,
+        "SELECT u.id,u.auto_id,u.username,u.email,u.phone,u.calibrated "
+        "FROM session s JOIN app_user u ON u.id=s.user_id "
+        "WHERE s.token=? AND s.expires_at>datetime('now')", (token,))
+    return rows[0] if rows else None
+
+
+async def set_calibrated(env, uid, flag):
+    await d1_run(env, "UPDATE app_user SET calibrated=? WHERE id=?", (1 if flag else 0, uid))
+    return J({"ok": True, "calibrated": 1 if flag else 0})
+
+
+async def profile(env, uid):
+    r = await d1_all(env,
+        "SELECT username,email,phone,calibrated,created_at FROM app_user WHERE id=?", (uid,))
+    if not r:
+        return J({"error": "用户不存在"}, 404)
+    out = dict(r[0])
+    out["calibrated"] = int(out.get("calibrated") or 0)
+    out["marks"] = len(await marks_of(env, uid))
+    return J(out)
 
 
 async def get_marks(env, uid):
@@ -142,7 +264,8 @@ async def get_marks(env, uid):
 
 
 async def user_list(env, uid, kind, limit):
-    want = "want_watch" if kind == "watchlist" else "watched"
+    # 前端传 kind=want / kind=hist；兼容旧的 watchlist
+    want = "watched" if kind in ("hist", "watched", "history") else "want_watch"
     rows = await d1_all(env, "SELECT movie_id FROM mark WHERE user_id=? AND state=?", (uid, want))
     ids = [int(r["movie_id"]) for r in rows]
     _, meta, _, _, by_id = await light_ctx(env)
@@ -373,6 +496,8 @@ class Default(WorkerEntrypoint):
         q = parse_qs(u.query)
         g = lambda k, d="": (q.get(k) or [d])[0]
         method = request.method.upper()
+        if method == "OPTIONS":
+            return OPTIONS()
 
         if path == "/health":
             return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE)})
@@ -380,6 +505,18 @@ class Default(WorkerEntrypoint):
             return await filter_options(env)
         if method == "POST" and path == "/v1/auth/auto-register":
             return await auto_register(env)
+        if method == "POST" and path == "/v1/auth/register":
+            return await register(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/auth/login":
+            return await login(env, to_py(await request.json()))
+        if path == "/v1/auth/session":
+            r = await session_user(env, g("token"))
+            return J(auth_payload(r)) if r else J({"error": "会话无效"}, 401)
+        if path == "/v1/user/profile":
+            return await profile(env, g("user_id"))
+        if method == "POST" and path == "/v1/user/calibrated":
+            b = to_py(await request.json())
+            return await set_calibrated(env, b.get("user_id"), b.get("calibrated", True))
         if method == "POST" and path == "/v1/marks":
             b = to_py(await request.json())
             await set_mark(env, b["user_id"], b["movie_id"], b.get("state"), b.get("scene", "detail"))
@@ -387,7 +524,7 @@ class Default(WorkerEntrypoint):
         if path == "/v1/user/marks":
             return await get_marks(env, g("user_id"))
         if path == "/v1/user/list":
-            return await user_list(env, g("user_id"), g("type", "watchlist"),
+            return await user_list(env, g("user_id"), g("kind", g("type", "watchlist")),
                                    int(g("limit", "120")))
         if path == "/v1/coldstart/batch":
             return await cold_batch(env, g("user_id"), int(g("limit", "10")))

@@ -34,6 +34,10 @@ KV_NAMESPACE = "yingju-snapshot-kv"
 D1_NAME = "yingju-users"
 WORKER_NAME = "yingju-api"
 PAGES_PROJECT = "yingju-web"
+ZONE_NAME = "truegrid.cc.cd"
+CUSTOM_WEB_HOST = "truegrid.cc.cd"
+CUSTOM_WWW_HOST = "www.truegrid.cc.cd"
+CUSTOM_API_HOST = "api.truegrid.cc.cd"
 SNAPSHOT_KEYS = ["catalog", "light", "index", "tags", "people", "pools", "meta", "coldstart"]
 
 SECRETS_TO_REDACT = []
@@ -226,6 +230,21 @@ def upload_kv(s, tok, acc, ns_id):
         print(f"[Cloudflare] KV {key} 已上传（{size / 1048576:.2f}MB）", flush=True)
 
 
+def api_put_file(user, tok, path, message):
+    """用 GitHub Contents API 写单文件，避免带 Token 的 git push 命令。"""
+    url = f"{GH_API}/repos/{user}/{REPO_NAME}/contents/{path}"
+    s = requests.Session()
+    r = s.get(url, headers=gh_headers(tok), timeout=30)
+    payload = {"message": message,
+               "content": base64.b64encode(open(os.path.join(ROOT, path), "rb").read()).decode()}
+    if r.status_code == 200:
+        payload["sha"] = r.json()["sha"]
+    r2 = s.put(url, headers=gh_headers(tok), json=payload, timeout=60)
+    if r2.status_code not in (200, 201):
+        raise SystemExit(f"同步远端文件 {path} 失败：{r2.status_code} {r2.text[:200]}")
+    print(f"[GitHub] 远端文件 {path} 已同步", flush=True)
+
+
 def write_bindings(user, tok, db_id, kv_id):
     p = os.path.join(ROOT, "yingju-demo", "cloud", "wrangler.toml")
     text = open(p, encoding="utf-8").read()
@@ -233,35 +252,82 @@ def write_bindings(user, tok, db_id, kv_id):
     text2 = re.sub(r'(\nid\s*=\s*")[^"]*(")', rf"\g<1>{kv_id}\g<2>", text2, count=1)
     if text2 != text:
         open(p, "w", encoding="utf-8").write(text2)
-        run(["git", "add", "yingju-demo/cloud/wrangler.toml"])
-        commit_and_push(user, tok, "chore: 写入 D1 与 KV 资源 ID")
-        print("[Cloudflare] 资源 ID 已写回并推送", flush=True)
+    api_put_file(user, tok, "yingju-demo/cloud/wrangler.toml", "chore: 写入 D1 与 KV 资源 ID")
+    print("[Cloudflare] 资源 ID 已写回", flush=True)
 
 
 def worker_subdomain(s, tok, acc):
-    r = s.get(f"{CF_API}/accounts/{acc}/workers/subdomain",
-              headers=cf_headers(tok), timeout=30)
+    url = f"{CF_API}/accounts/{acc}/workers/subdomain"
+    r = s.get(url, headers=cf_headers(tok), timeout=30)
     if r.status_code == 200:
         try:
             return r.json()["result"]["subdomain"]
         except Exception:
             pass
+    candidates = ["yingju-liujiuliang", "yingju-demo-" + acc[:6], "yingju-" + acc[:8]]
+    for cand in candidates:
+        r = s.put(url, headers=cf_headers(tok), json={"subdomain": cand}, timeout=30)
+        if r.status_code == 200 and r.json().get("success"):
+            sub = r.json()["result"]["subdomain"]
+            print(f"[Cloudflare] workers.dev 子域已创建：{sub}", flush=True)
+            return sub
     return None
 
 
-def write_api_config(user, tok, subdomain):
-    if not subdomain:
-        print("[Cloudflare] 未取得 workers.dev 子域，前端 API 地址留空", flush=True)
+def ensure_custom_domains(s, tok, acc):
+    """绑定自有域名：Pages 根域 + Worker API 子域。返回前端访问地址。"""
+    try:
+        z = s.get(f"{CF_API}/zones", headers=cf_headers(tok),
+                  params={"name": ZONE_NAME}, timeout=30).json().get("result") or []
+        if not z or z[0].get("status") != "active":
+            print(f"[Cloudflare] 域名 {ZONE_NAME} 未激活，跳过自定义域绑定", flush=True)
+            return None
+        zid = z[0]["id"]
+    except Exception as e:
+        print(f"[Cloudflare] 查询域名失败：{e}", flush=True)
         return None
-    base = f"https://{WORKER_NAME}.{subdomain}.workers.dev"
+
+    for host in (CUSTOM_WEB_HOST, CUSTOM_WWW_HOST):
+        r = s.post(f"{CF_API}/accounts/{acc}/pages/projects/{PAGES_PROJECT}/domains",
+                   headers=cf_headers(tok), json={"name": host}, timeout=60)
+        if r.status_code in (200, 201):
+            print(f"[Cloudflare] Pages 域名已登记：{host}", flush=True)
+        else:
+            print(f"[Cloudflare] Pages 域名登记失败：{host} {r.status_code} {r.text[:160]}", flush=True)
+
+    r = s.put(f"{CF_API}/accounts/{acc}/workers/domains", headers=cf_headers(tok),
+              json={"hostname": CUSTOM_API_HOST, "service": WORKER_NAME,
+                    "environment": "production", "zone_id": zid}, timeout=60)
+    if r.status_code in (200, 201):
+        print(f"[Cloudflare] Worker API 域名已登记：{CUSTOM_API_HOST}", flush=True)
+    else:
+        print(f"[Cloudflare] Worker API 域名登记失败：{r.status_code} {r.text[:160]}", flush=True)
+    return f"https://{CUSTOM_WEB_HOST}/"
+
+
+def write_api_config(user, tok, subdomain, custom_base=None):
+    base = custom_base or (
+        f"https://{WORKER_NAME}.{subdomain}.workers.dev" if subdomain else None)
+    if not base:
+        print("[Cloudflare] 未取得 API 地址，前端配置留空", flush=True)
+        return None
     p = os.path.join(ROOT, "yingju-demo", "static", "config.js")
     open(p, "w", encoding="utf-8").write(
         "// 部署脚本自动生成，指向云端 API Worker\n"
-        f"window.YJ_API_BASE = {json.dumps(base)};\n")
-    run(["git", "add", "yingju-demo/static/config.js"])
-    commit_and_push(user, tok, "chore: 写入云端 API 地址")
+        f"window.YJ_API_BASE = {json.dumps(base.rstrip('/'))};\n")
+    api_put_file(user, tok, "yingju-demo/static/config.js", "chore: 写入云端 API 地址")
     print(f"[Cloudflare] 前端 API 地址：{base}", flush=True)
     return base
+
+
+def wrangler_cmd():
+    try:
+        if subprocess.run(["wrangler", "--version"], stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL).returncode == 0:
+            return ["wrangler"]
+    except FileNotFoundError:
+        pass
+    return ["npx", "--yes", "wrangler@latest"]
 
 
 def step_cloudflare(env, user):
@@ -281,19 +347,19 @@ def step_cloudflare(env, user):
     cf_env = dict(os.environ)
     cf_env["CLOUDFLARE_API_TOKEN"] = tok
     cf_env["CLOUDFLARE_ACCOUNT_ID"] = acc
-    cloud_dir = os.path.join(ROOT, "yingju-demo", "cloud")
-    wrangler = "wrangler" if subprocess.run(["wrangler", "--version"],
-                                            stdout=subprocess.DEVNULL,
-                                            stderr=subprocess.DEVNULL).returncode == 0 else "npx"
-    cmd = ([wrangler] if wrangler == "wrangler" else
-           [wrangler, "--yes", "wrangler@latest"]) + ["deploy"]
-    run(cmd, cwd=cloud_dir, env=cf_env, check=False)
-    print("[Cloudflare] Worker 部署命令已执行", flush=True)
+    w = wrangler_cmd()
+    run(w + ["deploy"], cwd=os.path.join(ROOT, "yingju-demo", "cloud"), env=cf_env)
+    print("[Cloudflare] Worker 已部署", flush=True)
 
-    base = write_api_config(user, tok, worker_subdomain(s, tok, acc))
-    run([wrangler, "pages", "deploy", "yingju-demo/static",
-         "--project-name", PAGES_PROJECT, "--branch=main"], env=cf_env, check=False)
-    print("[Cloudflare] Pages 部署命令已执行", flush=True)
+    custom_base = ensure_custom_domains(s, tok, acc)
+    base = write_api_config(user, tok, worker_subdomain(s, tok, acc),
+                            custom_base=f"https://{CUSTOM_API_HOST}" if custom_base else None)
+    # 项目已存在时 create 会报错，忽略即可
+    run(w + ["pages", "project", "create", PAGES_PROJECT,
+             "--production-branch=main"], env=cf_env, check=False)
+    run(w + ["pages", "deploy", "yingju-demo/static",
+             "--project-name", PAGES_PROJECT, "--branch=main"], env=cf_env)
+    print("[Cloudflare] Pages 已部署", flush=True)
     return base
 
 

@@ -2,492 +2,856 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>影视荐 · Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>影视荐 · 横版网页版</title>
 <style>
 :root{
-  --bg:#070A0F; --bg2:#0B1017; --card:#101720; --card2:#151E29;
-  --line:#1E2A38; --text:#E8EEF5; --dim:#7E8C9A; --dim2:#556473;
-  --accent:#21E6C1; --accent2:#0FB79B; --warn:#FFB35C; --danger:#FF6B6B;
-  --r:14px;
+  --bg:#070A0F;--card:#101720;--card2:#151E29;--line:#1E2A38;
+  --text:#E8EEF5;--dim:#7E8C9A;--dim2:#556473;
+  --accent:#21E6C1;--accent2:#0FB79B;--red:#FF5C7A;--amber:#FFB35C;--blue:#6EA8FF;--unknown:#9AA7B5;
+  --nav-w:172px;--head-h:52px;--hint-h:28px;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  background:radial-gradient(1200px 600px at 20% -10%, #10202B 0%, transparent 60%),
-             radial-gradient(900px 500px at 100% 0%, #0E1F22 0%, transparent 55%), var(--bg);
-  color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
-  overflow:hidden;font-size:16px;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:13px;user-select:none}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;
+  background:radial-gradient(900px 420px at 92% -12%,#0F2630,transparent 60%),var(--bg)}
+
+/* ===== 顶栏 ===== */
+#hdr{flex:none;height:var(--head-h);display:flex;align-items:center;gap:12px;padding:0 16px;
+  border-bottom:1px solid var(--line);background:rgba(7,10,15,.86);backdrop-filter:blur(10px);z-index:8}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.brand span{font-size:16px}
+.spacer{flex:1}
+#uname{font-size:11px;color:var(--dim2);white-space:nowrap}
+.hbtn{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:#121A24;color:var(--dim);
+  font-size:11.5px;cursor:pointer;white-space:nowrap}
+.hbtn:hover{border-color:var(--accent);color:var(--text)}
+.hbtn.focused{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 2px rgba(33,230,193,.2)}
+
+/* ===== 主体：左导航 + 主区 ===== */
+#shell{flex:1;min-height:0;display:flex}
+#nav{width:var(--nav-w);flex:none;border-right:1px solid var(--line);background:rgba(12,17,24,.7);
+  padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+#nav .item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;border:1px solid transparent;
+  color:var(--dim);font-size:13px;cursor:pointer;white-space:nowrap}
+#nav .item i{font-style:normal;font-size:16px;width:20px;text-align:center}
+#nav .item:hover{background:rgba(33,230,193,.06);color:var(--text)}
+#nav .item.on{background:rgba(33,230,193,.13);border-color:rgba(33,230,193,.3);color:var(--accent);font-weight:700}
+#nav .item.focused{border-color:var(--accent);box-shadow:0 0 0 2px rgba(33,230,193,.18)}
+#nav .item .badge{margin-left:auto;font-size:10px;background:#26313E;color:var(--dim);padding:1px 6px;border-radius:8px}
+#nav .foot{margin-top:auto;font-size:10px;color:var(--dim2);line-height:1.6;padding:0 6px}
+#main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 18px}
+.page{display:none}
+.page.on{display:block}
+.page-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.page-h h2{font-size:18px;font-weight:800}
+.page-h .sub{font-size:11.5px;color:var(--dim)}
+
+/* ===== 卡片网格 ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.card{position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:#12161E;cursor:pointer;
+  box-shadow:0 8px 20px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.06);transition:transform .16s,box-shadow .16s}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .shade{position:absolute;inset:auto 0 0 0;height:56%;background:linear-gradient(transparent,rgba(4,8,12,.95))}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:9px 8px}
+.card .cap .t{font-size:12px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cap .m{font-size:9.5px;color:#AEBCCB;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .star{color:var(--amber)}
+.card .badge{position:absolute;top:7px;left:7px;font-size:9px;padding:2px 6px;border-radius:5px;background:var(--accent);color:#04211D;font-weight:800}
+.card .badge.alt{background:rgba(110,168,255,.9);color:#061428}
+.card:hover,.card.focused{transform:translateY(-3px);box-shadow:0 0 0 1px var(--accent),0 14px 30px rgba(33,230,193,.2);border-color:var(--accent)}
+.empty-tip{color:var(--dim2);font-size:12px;padding:30px 0;text-align:center}
+
+/* ===== 筛选页 ===== */
+#filter-wrap{display:flex;gap:16px;align-items:flex-start}
+#fpanel{width:min(46%,420px);flex:none;max-height:calc(100dvh - var(--head-h) - var(--hint-h) - 70px);overflow-y:auto;padding-right:8px}
+.fgroup{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:rgba(16,23,32,.6);overflow:hidden}
+.fgroup>h4{display:flex;align-items:center;padding:10px 12px;font-size:12.5px;cursor:pointer;color:var(--text);font-weight:700}
+.fgroup>h4 em{margin-left:auto;font-style:normal;font-size:10px;color:var(--accent);font-weight:400}
+.fgroup>h4::before{content:"▸";margin-right:7px;color:var(--dim2);transition:transform .18s}
+.fgroup.open>h4::before{transform:rotate(90deg)}
+.fbody{display:none;padding:0 12px 11px;flex-wrap:wrap;gap:6px}
+.fgroup.open .fbody{display:flex}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:#121A24;font-size:11px;color:var(--dim);cursor:pointer}
+.chip small{font-size:9px;color:var(--dim2)}
+.chip:hover{background:#1D222C;color:var(--text)}
+.chip.on{border-color:var(--accent);background:rgba(33,230,193,.14);color:var(--accent)}
+.chip.on small{color:var(--accent)}
+.chip.zero{opacity:.42}
+.chip.focused{box-shadow:0 0 0 2px rgba(33,230,193,.3)}
+.range-row{display:flex;align-items:center;gap:8px;width:100%;font-size:11px;color:var(--dim)}
+.range-row input[type=range]{flex:1;accent-color:var(--accent)}
+#f-right{flex:1;min-width:0}
+#f-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+#f-count{font-size:11.5px;color:var(--dim)}
+.sbtn{padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:#121A24;color:var(--dim);font-size:11px;cursor:pointer}
+.sbtn.on{border-color:var(--accent);color:var(--accent);background:rgba(33,230,193,.12)}
+#f-result .grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+
+/* ===== 剧集 / 综艺档位 ===== */
+.sbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.sbar .sbtn{padding:7px 13px}
+#s-grid .card .badge{background:#6EA8FF;color:#061428}
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52vh;
+  border:1px dashed #33404F;border-radius:16px;background:rgba(18,26,36,.5);text-align:center;padding:40px}
+.placeholder .ph-icon{font-size:64px;color:#3B4A5C;line-height:1;margin-bottom:18px}
+.placeholder .ph-title{font-size:19px;font-weight:800;color:#C8D4E0;margin-bottom:12px}
+.placeholder .ph-desc{font-size:12.5px;color:var(--dim);line-height:1.9;max-width:520px}
+.placeholder .ph-tags{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.placeholder .ph-tags span{font-size:10.5px;color:#8FA2B5;border:1px solid #33404F;border-radius:12px;padding:4px 11px}
+
+/* ===== 搜索页 ===== */
+.searchbar{display:flex;gap:8px;max-width:560px;margin-bottom:16px}
+.searchbar input{flex:1;padding:11px 14px;border-radius:9px;border:1px solid var(--line);background:#121A24;color:var(--text);outline:none}
+.searchbar input:focus,.searchbar input.focused{border-color:var(--accent);box-shadow:0 0 0 3px rgba(33,230,193,.12)}
+.searchbar button{padding:0 18px;border-radius:9px;border:none;background:var(--accent);color:#04211D;font-weight:800;cursor:pointer}
+.rgroup{margin-bottom:20px}
+.rgroup h3{font-size:13px;color:var(--dim);margin-bottom:10px;border-left:3px solid var(--accent);padding-left:9px}
+mark{background:rgba(255,179,92,.3);color:var(--amber);border-radius:2px}
+
+/* ===== 底部提示条 ===== */
+#hint{flex:none;height:var(--hint-h);display:flex;align-items:center;padding:0 16px;font-size:10.5px;color:var(--dim2);
+  border-top:1px solid var(--line);background:rgba(7,10,15,.9);z-index:6}
+#hint b{color:var(--dim)}
+
+/* ===== 引导层 ===== */
+#boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:40;
+  background:radial-gradient(700px 400px at 50% 40%,#102A33,transparent 60%),rgba(7,10,15,.97)}
+#boot.off{display:none}
+.boot-in{text-align:center;max-width:560px;padding:30px}
+.boot-in .logo{font-size:44px;font-weight:900;letter-spacing:3px;margin-bottom:6px}
+.boot-in .logo i{color:var(--accent);font-style:normal}
+.boot-in .tagline{color:var(--dim);font-size:14px;margin-bottom:26px;line-height:1.8}
+.boot-in .feat{display:flex;gap:12px;justify-content:center;margin-bottom:30px;flex-wrap:wrap}
+.boot-in .feat span{padding:8px 14px;border:1px solid var(--line);border-radius:20px;color:var(--dim);font-size:11.5px}
+.boot-in button{padding:14px 40px;border:none;border-radius:12px;background:var(--accent);color:#04211D;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 10px 34px rgba(33,230,193,.32)}
+.boot-in button.focused,.boot-in button:hover{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(33,230,193,.35),0 16px 40px rgba(33,230,193,.4)}
+.boot-in .skip{display:inline-block;margin-top:16px;color:var(--dim2);font-size:12px;cursor:pointer}
+.boot-in .skip.focused,.boot-in .skip:hover{color:var(--accent)}
+
+/* ===== 冷启动层（图形化四向表态） ===== */
+#cold{position:absolute;inset:0;display:none;flex-direction:column;z-index:35;
+  background:radial-gradient(900px 520px at 50% -10%,#0E2029,transparent 60%),rgba(7,10,15,.985)}
+#cold.on{display:flex}
+.cold-top{flex:none;height:50px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line)}
+.cold-top .t{font-size:13px;color:var(--dim)}
+.cold-top .t b{color:var(--text)}
+.dots{display:flex;gap:5px}
+.dots i{width:16px;height:5px;border-radius:3px;background:#26313E}
+.dots i.eff{background:var(--accent);box-shadow:0 0 8px rgba(33,230,193,.5)}
+.dots i.ans:not(.eff){background:#4B5B6B}
+#cold-stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#cold-stage::before{content:"";position:absolute;width:min(66vh,620px);height:min(66vh,620px);border-radius:50%;
+  background:radial-gradient(circle,rgba(33,230,193,.05),transparent 65%);pointer-events:none}
+.dir{position:absolute;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;z-index:4;
+  transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.dir .bubble{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;background:rgba(18,26,36,.92);
+  border:1.5px solid var(--line);transition:transform .18s,box-shadow .22s,border-color .22s,background .22s;position:relative}
+.dir .bubble svg{width:34px;height:34px;transition:transform .18s}
+.dir .lbl{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.5px;transition:color .2s}
+.dir .hint{font-size:9.5px;color:var(--dim2)}
+.dir[data-st="neutral"]{--c:var(--blue)} .dir[data-st="unseen"]{--c:var(--unknown)}
+.dir[data-st="not_watch"]{--c:var(--red)} .dir[data-st="want_watch"]{--c:var(--accent)}
+.dir[data-st="neutral"] .bubble svg{color:var(--blue)} .dir[data-st="unseen"] .bubble svg{color:var(--unknown)}
+.dir[data-st="not_watch"] .bubble svg{color:var(--red)} .dir[data-st="want_watch"] .bubble svg{color:var(--accent)}
+.dir[data-st="neutral"]{top:calc(50% - 224px);left:50%;transform:translate(-50%,-50%)}
+.dir[data-st="unseen"]{top:calc(50% + 224px);left:50%;transform:translate(-50%,-50%)}
+.dir[data-st="not_watch"]{left:calc(50% - 200px);top:50%;transform:translateY(-50%)}
+.dir[data-st="want_watch"]{left:calc(50% + 200px);top:50%;transform:translateY(-50%)}
+.dir.active .bubble{transform:scale(1.3);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#121A24);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent),0 0 40px color-mix(in srgb,var(--c) 55%,transparent)}
+.dir.active .bubble svg{transform:scale(1.12)}
+.dir.active .lbl{color:var(--c)}
+.dir.focused .bubble{border-color:var(--accent);box-shadow:0 0 0 3px rgba(33,230,193,.2)}
+.dir .ray{position:absolute;width:44px;height:2px;opacity:0;transition:opacity .2s;pointer-events:none;background:linear-gradient(90deg,transparent,var(--c))}
+.dir.active .ray{opacity:.9}
+.dir[data-st="neutral"] .ray,.dir[data-st="unseen"] .ray{left:50%;width:2px;height:34px;transform:translateX(-50%)}
+.dir[data-st="neutral"] .ray{bottom:76px;background:linear-gradient(0deg,var(--c),transparent)}
+.dir[data-st="unseen"] .ray{top:76px;background:linear-gradient(180deg,var(--c),transparent)}
+.dir[data-st="not_watch"] .ray,.dir[data-st="want_watch"] .ray{top:50%;transform:translateY(-50%)}
+.dir[data-st="not_watch"] .ray{right:76px;background:linear-gradient(270deg,var(--c),transparent)}
+.dir[data-st="want_watch"] .ray{left:76px;background:linear-gradient(90deg,var(--c),transparent)}
+
+#swipe-card{position:relative;width:min(30vh,206px);aspect-ratio:2/3;z-index:3;border-radius:16px;overflow:hidden;
+  background:#12161E;box-shadow:0 26px 60px rgba(0,0,0,.75);border:2px solid rgba(255,255,255,.08);
+  touch-action:none;cursor:grab;will-change:transform;transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .3s}
+#swipe-card.drag{transition:none;cursor:grabbing}
+#swipe-card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#swipe-card .shade{position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(transparent,rgba(4,8,12,.94))}
+#swipe-card .info{position:absolute;left:0;right:0;bottom:0;padding:14px 13px}
+#swipe-card .info .t{font-size:17px;font-weight:800;text-shadow:0 2px 8px #000;line-height:1.25}
+#swipe-card .info .m{font-size:11px;color:#B9C6D4;margin-top:5px}
+#swipe-card .verdict{position:absolute;top:16px;left:14px;right:14px;padding:7px 0;text-align:center;font-size:17px;font-weight:900;
+  letter-spacing:2px;border:3px solid currentColor;border-radius:8px;opacity:0;transform:rotate(-8deg);background:rgba(7,10,15,.55)}
+#swipe-card.fly{transition:transform .42s cubic-bezier(.3,.7,.4,1),opacity .42s}
+.cold-bot{flex:none;padding:10px 20px 14px;display:flex;align-items:center;justify-content:center;gap:14px;
+  border-top:1px solid var(--line);font-size:11px;color:var(--dim2);min-height:44px}
+.cold-bot kbd{background:#1B2430;border:1px solid #2C3A4A;border-radius:5px;padding:1px 6px;font-family:inherit;font-size:10px;color:var(--text)}
+#cold-early{display:none;align-items:center;gap:12px;padding:6px 8px 6px 14px;border-radius:10px;
+  background:rgba(33,230,193,.09);border:1px solid rgba(33,230,193,.3)}
+#cold-early.on{display:flex}
+#cold-early .t{font-size:11px;color:var(--accent)}
+#cold-early button{padding:8px 16px;border:none;border-radius:7px;background:var(--accent);color:#04211D;font-weight:800;font-size:11px;cursor:pointer}
+#cold-early button.focused{box-shadow:0 0 0 3px rgba(33,230,193,.4)}
+
+/* ===== 详情层 ===== */
+#detail{position:absolute;inset:0;display:none;z-index:45;background:rgba(5,8,12,.94);backdrop-filter:blur(8px)}
+#detail.on{display:flex;flex-direction:column}
+.d-top{flex:none;height:46px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.d-top .back{margin-left:auto;padding:6px 14px;border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--text)}
+.d-top .back:hover{border-color:var(--accent)}
+#d-body{flex:1;min-height:0;display:flex;gap:22px;padding:20px 28px;overflow-y:auto}
+#d-left{width:min(30%,230px);flex:none}
+#d-img{width:100%;border-radius:13px;box-shadow:0 20px 44px rgba(0,0,0,.7)}
+#d-right{flex:1;min-width:0}
+#d-title{font-size:26px;font-weight:900;margin-bottom:5px}
+#d-orig{font-size:12px;color:var(--dim);margin-bottom:12px}
+#d-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pill{padding:4px 9px;border-radius:6px;background:#182230;font-size:10.5px;color:var(--dim)}
+.pill.hi{background:rgba(255,179,92,.14);color:var(--amber)}
+.pill.db{background:rgba(33,230,193,.14);color:var(--accent)}
+.trow{display:flex;gap:10px;margin-bottom:7px;font-size:11px;align-items:flex-start}
+.trow .k{width:60px;flex:none;color:var(--dim2);padding-top:2px}
+.trow .v{display:flex;flex-wrap:wrap;gap:5px}
+.ttag{padding:3px 8px;border-radius:5px;background:#151E29;border:1px solid var(--line);color:var(--dim)}
+#d-ov{color:var(--dim);font-size:12px;line-height:1.75;margin:16px 0;max-width:760px}
+#d-people{font-size:11.5px;color:var(--dim);line-height:1.9;margin-bottom:16px}
+#d-people b{color:var(--text);font-weight:600}
+#d-act{display:flex;gap:9px;flex-wrap:wrap}
+#d-act .btn{padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:#151E29;color:var(--text);font-size:12px;cursor:pointer}
+#d-act .btn.pri{background:var(--accent);color:#04211D;border-color:var(--accent);font-weight:800}
+#d-act .btn.sel{background:rgba(33,230,193,.16);border-color:var(--accent);color:var(--accent)}
+#d-act .btn:hover{border-color:var(--accent)}
+#d-act .btn.focused{box-shadow:0 0 0 2px rgba(33,230,193,.3)}
+
+/* toast */
+#toast{position:absolute;left:50%;bottom:46px;transform:translateX(-50%) translateY(10px);padding:11px 20px;
+  border-radius:9px;background:#182230;border:1px solid var(--line);font-size:12px;z-index:60;opacity:0;
+  transition:opacity .2s,transform .2s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 登录 / 注册 ===== */
+#auth{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;
+  background:radial-gradient(760px 460px at 50% 28%,#102A33,transparent 62%),rgba(7,10,15,.98);padding:16px;overflow:auto}
+#auth.off{display:none}
+.auth-card{width:min(94vw,410px);background:#0E1620;border:1px solid var(--line);border-radius:18px;
+  padding:26px 26px 22px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.auth-logo{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;margin-bottom:4px}
+.auth-logo i{color:var(--accent);font-style:normal}
+.auth-sub{text-align:center;color:var(--dim);font-size:11.5px;margin-bottom:20px;line-height:1.7}
+.auth-tabs{display:flex;gap:6px;background:#121A24;border-radius:10px;padding:4px;margin-bottom:18px}
+.auth-tabs button{flex:1;padding:9px 0;border:none;border-radius:7px;background:transparent;color:var(--dim);font-size:12.5px;cursor:pointer;font-weight:700}
+.auth-tabs button.on{background:rgba(33,230,193,.14);color:var(--accent)}
+.auth-form{display:flex;flex-direction:column;gap:11px}
+.auth-form label{font-size:11px;color:var(--dim);display:block;margin-bottom:5px}
+.auth-form input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#121A24;
+  color:var(--text);outline:none;font-size:13px}
+.auth-form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(33,230,193,.12)}
+.auth-form .two{display:flex;gap:10px}
+.auth-form .two>div{flex:1;min-width:0}
+.auth-form .go{margin-top:8px;padding:12px 0;border:none;border-radius:10px;background:var(--accent);
+  color:#04211D;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 10px 28px rgba(33,230,193,.25)}
+.auth-form .go:hover{filter:brightness(1.08)}
+.auth-err{min-height:16px;color:var(--red);font-size:11px;text-align:center}
+.auth-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--dim2)}
+.auth-foot span{cursor:pointer}
+.auth-foot span:hover{color:var(--accent)}
+.auth-note{margin-top:12px;font-size:10px;color:var(--dim2);line-height:1.7;text-align:center}
+#btn-logout{border-color:#33404F}
+
+@media(max-width:720px){
+  :root{--head-h:46px;--hint-h:0px}
+  #hint{display:none}
+  .brand span{font-size:14px}
+  .hbtn{padding:6px 9px;font-size:10.5px}
+  #uname{font-size:10px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+  #shell{flex-direction:column-reverse}
+  #nav{width:100%;height:auto;flex-direction:row;overflow-x:auto;border-right:none;border-top:1px solid var(--line);
+    padding:5px 6px;gap:3px;scrollbar-width:none}
+  #nav::-webkit-scrollbar{display:none}
+  #nav .item{padding:7px 9px;font-size:11px;gap:4px;flex:none}
+  #nav .item i{font-size:14px;width:auto}
+  #nav .foot{display:none}
+  #main{padding:10px 10px 18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+  .page-h h2{font-size:16px}
+  #filter-wrap{flex-direction:column;gap:10px}
+  #fpanel{width:100%;max-height:none;padding-right:0}
+  #f-result .grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}
+  #d-body{flex-direction:column;padding:12px;gap:12px}
+  #d-left{width:min(42vw,150px);align-self:center;flex:none}
+  #d-title{font-size:20px}
+  #d-ov{font-size:11.5px}
+  .dir .bubble{width:54px;height:54px;border-radius:15px}
+  .dir .bubble svg{width:26px;height:26px}
+  .dir .lbl{font-size:10px}
+  .dir .hint{font-size:8px}
+  .dir[data-st="neutral"]{top:calc(50% - 148px)} .dir[data-st="unseen"]{top:calc(50% + 148px)}
+  .dir[data-st="not_watch"]{left:calc(50% - 128px)} .dir[data-st="want_watch"]{left:calc(50% + 128px)}
+  #swipe-card{width:min(32vh,138px)}
+  .cold-top{padding:0 12px;height:44px}
+  .cold-bot{flex-direction:column;gap:6px;padding:8px;text-align:center}
+  .boot-in .logo{font-size:34px}
+  .boot-in .tagline{font-size:12px}
+  .auth-card{padding:20px 18px}
 }
-#app{height:100%;display:flex;flex-direction:column}
-header{
-  height:76px;display:flex;align-items:center;gap:28px;padding:0 44px;flex:0 0 auto;
-  background:linear-gradient(180deg,rgba(7,10,15,.95),rgba(7,10,15,.4));
-  border-bottom:1px solid rgba(30,42,56,.6);position:relative;z-index:20;
+
+@media(max-height:600px){
+  :root{--nav-w:150px}
+  .dir[data-st="neutral"]{top:calc(50% - 184px)} .dir[data-st="unseen"]{top:calc(50% + 184px)}
+  .dir[data-st="not_watch"]{left:calc(50% - 172px)} .dir[data-st="want_watch"]{left:calc(50% + 172px)}
+  .dir .bubble{width:58px;height:58px;border-radius:16px}.dir .bubble svg{width:28px;height:28px}
+  #swipe-card{width:min(34vh,150px)}
 }
-.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:1px}
-.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
-.logo small{font-weight:400;font-size:12px;color:var(--dim);letter-spacing:2px;margin-left:2px}
-nav{display:flex;gap:6px;margin-left:18px}
-nav button{
-  background:transparent;border:none;color:var(--dim);font-size:17px;padding:10px 18px;border-radius:10px;
-  cursor:pointer;font-family:inherit;transition:.18s;
-}
-nav button.on{color:#04110E;background:var(--accent);font-weight:600}
-nav button:hover{color:var(--text)}
-.userchip{margin-left:auto;color:var(--dim);font-size:13px;display:flex;align-items:center;gap:10px}
-.userchip b{color:var(--text);font-weight:600}
-main{flex:1;overflow:hidden;position:relative}
-.view{position:absolute;inset:0;overflow-y:auto;padding:34px 44px 60px;display:none;scrollbar-width:thin}
-.view.on{display:block;animation:fade .22s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-/* ---------- 冷启动 ---------- */
-#v-cold{display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 44px 40px}
-#v-cold.on{display:flex}
-.cold-top{position:absolute;top:26px;left:0;right:0;text-align:center}
-.cold-top h2{font-size:26px;font-weight:600;letter-spacing:1px}
-.cold-top p{color:var(--dim);margin-top:8px;font-size:14px}
-.cold-stage{display:flex;align-items:center;gap:56px;margin-top:34px}
-.cold-poster{width:330px;aspect-ratio:2/3;border-radius:18px;overflow:hidden;background:var(--card);
-  box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(33,230,193,.10);position:relative}
-.cold-poster img{width:100%;height:100%;object-fit:cover;display:block}
-.cold-info{width:380px}
-.cold-info h1{font-size:34px;line-height:1.25;font-weight:700}
-.cold-info .sub{color:var(--dim);margin-top:12px;font-size:15px;letter-spacing:.5px}
-.cold-info .quote{margin-top:22px;color:var(--dim2);font-size:14px;line-height:1.7}
-.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:34px}
-.key{
-  display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;cursor:pointer;
-  background:var(--card);border:1px solid var(--line);transition:.16s;user-select:none;
-}
-.key:hover{border-color:var(--accent);transform:translateY(-1px)}
-.key .arr{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
-  background:rgba(33,230,193,.12);color:var(--accent);font-size:16px;font-weight:700}
-.key b{font-size:15px;font-weight:600}
-.key span{display:block;color:var(--dim);font-size:12px;margin-top:2px}
-.progress{position:absolute;bottom:28px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.pdots{display:flex;gap:7px}
-.pdot{width:9px;height:9px;border-radius:50%;background:#233040}
-.pdot.on{background:var(--accent);box-shadow:0 0 8px rgba(33,230,193,.7)}
-.pbar-label{color:var(--dim);font-size:13px;letter-spacing:.5px}
-.pbar-label b{color:var(--accent)}
-.early{
-  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
-  background:#0F2A26;border:1px solid rgba(33,230,193,.45);color:var(--text);
-  padding:16px 22px;border-radius:14px;display:flex;align-items:center;gap:18px;
-  box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.28s;z-index:60;
-}
-.early.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-.early button{background:var(--accent);color:#04110E;border:none;padding:10px 18px;border-radius:10px;
-  font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
-
-/* ---------- 首页 12 宫格 ---------- */
-.section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
-.section-head h2{font-size:26px;font-weight:700;letter-spacing:.5px}
-.section-head .hint{color:var(--dim2);font-size:13px;margin-left:auto}
-.grid12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
-.card{cursor:pointer;position:relative;transition:.18s;outline:none}
-.card .ph{position:relative;height:calc((100vh - 386px)/2);max-height:294px;aspect-ratio:2/3;width:auto;
-  margin:0 auto;border-radius:12px;overflow:hidden;background:var(--card);
-  box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
-.card:hover .ph{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.6)}
-.card:focus .ph{box-shadow:0 0 0 3px var(--accent),0 18px 40px rgba(0,0,0,.6)}
-.card .badge{position:absolute;top:8px;left:8px;font-size:11px;padding:3px 8px;border-radius:6px;
-  background:rgba(4,10,9,.75);color:var(--accent);border:1px solid rgba(33,230,193,.35);backdrop-filter:blur(4px)}
-.card .score{position:absolute;right:8px;bottom:8px;font-size:13px;font-weight:700;color:#FFD166;
-  text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.card .t{margin-top:9px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .m{color:var(--dim2);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .reason{margin-top:4px;color:var(--accent2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* ---------- 筛选 ---------- */
-.filter-panel{display:flex;flex-direction:column;gap:18px;margin-bottom:26px}
-.frow{display:flex;align-items:flex-start;gap:16px}
-.frow .lab{width:64px;flex:0 0 64px;color:var(--dim);font-size:14px;padding-top:9px}
-.chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{padding:8px 15px;border-radius:9px;background:var(--card);border:1px solid var(--line);
-  color:var(--dim);font-size:14px;cursor:pointer;transition:.15s;user-select:none}
-.chip:hover{border-color:#2C4256;color:var(--text)}
-.chip.on{background:rgba(33,230,193,.14);border-color:var(--accent);color:var(--accent);font-weight:600}
-.chip.sub{font-size:13px;padding:6px 12px;background:transparent}
-.result-count{color:var(--dim2);font-size:13px;margin:6px 0 18px}
-
-/* ---------- 搜索 ---------- */
-.search-box{display:flex;gap:14px;margin-bottom:26px;max-width:760px}
-.search-box input{
-  flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:16px 20px;color:var(--text);font-size:17px;outline:none;font-family:inherit;
-}
-.search-box input:focus{border-color:var(--accent)}
-.btn{background:var(--accent);color:#04110E;border:none;border-radius:12px;padding:0 26px;
-  font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
-.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
-h3.group{font-size:15px;color:var(--dim);font-weight:500;margin:26px 0 14px;letter-spacing:1px}
-.empty{color:var(--dim2);padding:60px 0;text-align:center;font-size:15px}
-
-/* ---------- 详情浮层 ---------- */
-#detail{position:fixed;inset:0;background:rgba(4,7,10,.82);backdrop-filter:blur(10px);
-  display:none;z-index:80;align-items:center;justify-content:center;padding:40px}
-#detail.on{display:flex;animation:fade .2s ease}
-.dbox{width:min(1080px,94vw);max-height:88vh;background:linear-gradient(160deg,#0D141C,#0A1016);
-  border:1px solid var(--line);border-radius:20px;display:flex;gap:34px;padding:34px;overflow:auto}
-.dbox .left{flex:0 0 300px}
-.dbox .left img{width:100%;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.dbox .right{flex:1;min-width:0}
-.dbox h2{font-size:30px;font-weight:700;line-height:1.3}
-.dbox .orig{color:var(--dim2);font-size:14px;margin-top:6px}
-.meta-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;color:var(--dim);font-size:14px}
-.pill{padding:4px 10px;border-radius:7px;background:var(--card2);border:1px solid var(--line);font-size:12.5px}
-.pill.gold{color:#FFD166;border-color:rgba(255,209,102,.35)}
-.pill.cyan{color:var(--accent);border-color:rgba(33,230,193,.3)}
-.overview{color:#B9C6D3;font-size:14.5px;line-height:1.85;margin-top:18px;max-height:150px;overflow:auto}
-.taggroup{margin-top:16px;display:flex;gap:10px;align-items:flex-start}
-.taggroup .lab{flex:0 0 52px;color:var(--dim2);font-size:12.5px;padding-top:5px}
-.taglist{display:flex;flex-wrap:wrap;gap:7px}
-.tag{padding:4px 10px;border-radius:6px;background:rgba(33,230,193,.08);border:1px solid rgba(33,230,193,.18);
-  color:#9FE8DA;font-size:12px}
-.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
-.act{padding:12px 22px;border-radius:11px;border:1px solid var(--line);background:var(--card);
-  color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;transition:.15s;display:flex;align-items:center;gap:8px}
-.act:hover{border-color:var(--accent)}
-.act.on{background:rgba(33,230,193,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
-.act.primary{background:var(--accent);color:#04110E;border-color:var(--accent);font-weight:700}
-.close-x{position:absolute;top:22px;right:26px;background:var(--card);border:1px solid var(--line);
-  color:var(--dim);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:18px}
-
-/* ---------- toast ---------- */
-#toast{position:fixed;left:50%;bottom:56px;transform:translate(-50%,14px);background:#122029;
-  border:1px solid rgba(33,230,193,.35);color:var(--text);padding:13px 22px;border-radius:11px;
-  font-size:14px;opacity:0;pointer-events:none;transition:.24s;z-index:99}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* boot */
-#v-boot{display:none;align-items:center;justify-content:center;flex-direction:column;gap:30px}
-#v-boot.on{display:flex}
-.boot-logo{font-size:64px;font-weight:800;letter-spacing:8px;
-  background:linear-gradient(120deg,#EAF7F5,#21E6C1);-webkit-background-clip:text;background-clip:text;color:transparent}
-.boot-sub{color:var(--dim);letter-spacing:4px;font-size:15px}
-.boot-btn{margin-top:14px;padding:16px 56px;border-radius:14px;background:var(--accent);color:#04110E;
-  border:none;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(33,230,193,.25)}
-.foot-hint{position:fixed;right:26px;bottom:18px;color:var(--dim2);font-size:12px;letter-spacing:.5px}
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
-    <div class="logo"><span class="dot"></span>影视荐<small>YINGJU</small></div>
-    <nav>
-      <button id="nav-reco" class="on" onclick="go('home')">推荐</button>
-      <button id="nav-filter" onclick="go('filter')">筛选</button>
-      <button id="nav-search" onclick="go('search')">搜索</button>
-    </nav>
-    <div class="userchip" id="userchip"></div>
+  <header id="hdr">
+    <div class="brand"><i></i><span>影视荐</span></div>
+    <div class="spacer"></div>
+    <span id="uname"></span>
+    <button class="hbtn" id="btn-calibrate" tabindex="0">冷启动</button>
+    <button class="hbtn" id="btn-logout" tabindex="0" style="display:none">退出</button>
   </header>
-  <main>
-    <section class="view" id="v-boot">
-      <div class="boot-logo">影视荐</div>
-      <div class="boot-sub">不追热度 · 不看榜单 · 只懂你</div>
-      <button class="boot-btn" onclick="start()">开始</button>
-    </section>
 
-    <section class="view" id="v-cold">
-      <div class="cold-top">
-        <h2>先认识一下你的口味</h2>
-        <p>方向键一键表态，约 10 部即可完成校准</p>
-      </div>
-      <div class="cold-stage">
-        <div class="cold-poster"><img id="cold-img" alt=""></div>
-        <div class="cold-info">
-          <h1 id="cold-title">-</h1>
-          <div class="sub" id="cold-sub">-</div>
-          <div class="keys">
-            <div class="key" onclick="answer('want_watch')"><div class="arr">↑</div><div><b>想看</b><span>有点兴趣，加入片单</span></div></div>
-            <div class="key" onclick="answer('not_watch')"><div class="arr">↓</div><div><b>不想看</b><span>不喜欢这类</span></div></div>
-            <div class="key" onclick="answer('neutral')"><div class="arr">←</div><div><b>无感</b><span>谈不上喜欢</span></div></div>
-            <div class="key" onclick="answer('unknown')"><div class="arr">→</div><div><b>没看过</b><span>跳过这部</span></div></div>
+  <div id="shell">
+    <nav id="nav">
+      <div class="item on" data-page="rec" tabindex="0"><i>◎</i>为你推荐</div>
+      <div class="item" data-page="filter" tabindex="0"><i>≡</i>精确筛选</div>
+      <div class="item" data-page="search" tabindex="0"><i>⌕</i>搜索</div>
+      <div class="item" data-page="series" tabindex="0"><i>▤</i>剧集<span class="badge alt" style="background:#3A4452;color:#9FB0C2">暂空</span></div>
+      <div class="item" data-page="variety" tabindex="0"><i>◫</i>综艺<span class="badge alt" style="background:#3A4452;color:#9FB0C2">暂空</span></div>
+      <div class="item" data-page="want" tabindex="0"><i>♡</i>想看<span class="badge" id="b-want" style="display:none"></span></div>
+      <div class="item" data-page="hist" tabindex="0"><i>✓</i>看过<span class="badge" id="b-hist" style="display:none"></span></div>
+      <div class="foot">中立算法 · 个人偏好驱动<br>评分准入 · 剔烂片</div>
+    </nav>
+
+    <main id="main">
+      <!-- 推荐 -->
+      <section class="page on" id="page-rec">
+        <div class="page-h"><h2>为你推荐</h2><span class="sub" id="rec-sub"></span></div>
+        <div class="grid" id="grid-rec"></div>
+      </section>
+      <!-- 筛选 -->
+      <section class="page" id="page-filter">
+        <div class="page-h"><h2>精确筛选</h2><span class="sub" id="f-count">选择条件，结果实时更新</span></div>
+        <div id="filter-wrap">
+          <div id="fpanel"></div>
+          <div id="f-right">
+            <div id="f-toolbar">
+              <span class="sbtn on" data-sort="mix" tabindex="0">综合</span>
+              <span class="sbtn" data-sort="score" tabindex="0">评分</span>
+              <span class="sbtn" data-sort="year" tabindex="0">最新</span>
+              <span class="sbtn" data-sort="hot" tabindex="0">热度</span>
+              <button class="hbtn" id="f-reset" style="margin-left:auto">重置</button>
+            </div>
+            <div id="f-result"><div class="grid" id="f-grid"></div></div>
           </div>
         </div>
-      </div>
-      <div class="progress">
-        <div class="pdots" id="pdots"></div>
-        <div class="pbar-label">已完成校准 <b id="eff">0</b> / 10 部</div>
-      </div>
-      <div class="early" id="early">
-        <span>口味画像已经有轮廓了，可以进入首页，也可以继续校准。</span>
-        <button onclick="go('home')">进入首页</button>
-      </div>
-    </section>
+      </section>
+      <!-- 搜索 -->
+      <section class="page" id="page-search">
+        <div class="page-h"><h2>搜索</h2><span class="sub">片名 / 导演 / 演员</span></div>
+        <div class="searchbar"><input id="q" placeholder="输入片名、导演或演员…" autocomplete="off" tabindex="0"><button id="q-go">搜索</button></div>
+        <div id="results"><div class="empty-tip">输入关键词开始搜索</div></div>
+      </section>
+      <!-- 剧集（档位保留，数据暂空） -->
+      <section class="page" id="page-series">
+        <div class="page-h"><h2>剧集</h2><span class="sub">档位预留 · 数据暂空</span></div>
+        <div class="placeholder">
+          <div class="ph-icon">▤</div>
+          <div class="ph-title">剧集内容暂空</div>
+          <div class="ph-desc">当前阶段只上线<b>电影</b>推荐，剧集（美剧 / 英剧 / 日剧 / 华语 / 韩剧）<br>筛选方案尚未确定，此处仅保留栏目档位，确认后数据将直接填入本页。</div>
+          <div class="ph-tags"><span>美剧</span><span>英剧</span><span>日剧</span><span>华语剧</span><span>韩剧</span></div>
+        </div>
+      </section>
+      <!-- 综艺（档位保留） -->
+      <section class="page" id="page-variety">
+        <div class="page-h"><h2>综艺</h2><span class="sub">档位预留 · 数据筹备中</span></div>
+        <div class="placeholder">
+          <div class="ph-icon">◫</div>
+          <div class="ph-title">综艺内容筹备中</div>
+          <div class="ph-desc">综艺筛选方案（Reality / Talk 分类、季数衰减、嘉宾维度）<br>尚未确定，此处仅保留入口档位。确认后数据将直接填入本页。</div>
+          <div class="ph-tags"><span>地区</span><span>季数</span><span>集数</span><span>嘉宾</span><span>口碑</span></div>
+        </div>
+      </section>
+      <!-- 想看 -->
+      <section class="page" id="page-want">
+        <div class="page-h"><h2>想看清单</h2><span class="sub" id="want-sub"></span></div>
+        <div class="grid" id="want-grid"></div>
+      </section>
+      <!-- 看过 -->
+      <section class="page" id="page-hist">
+        <div class="page-h"><h2>看过清单</h2><span class="sub" id="hist-sub"></span></div>
+        <div class="grid" id="hist-grid"></div>
+      </section>
+    </main>
+  </div>
 
-    <section class="view" id="v-home">
-      <div class="section-head">
-        <h2>为你精选</h2>
-        <span class="hint">10 部稳推 + 2 部探索 · 按 R 换一批</span>
-        <button class="btn ghost" style="margin-left:16px;height:40px" onclick="loadGrid()">换一批</button>
+  <div id="hint">影视荐 · 横版网页版 &nbsp;|&nbsp; <b>方向键</b>移动焦点 · <b>Enter</b>激活 · <b>鼠标</b>移动跟随+点击 · <b>/</b> 搜索</div>
+
+  <!-- 登录 / 注册 -->
+  <div id="auth">
+    <div class="auth-card">
+      <div class="auth-logo">影视<i>荐</i></div>
+      <div class="auth-sub">8,575 部精选 · 12 维体验标签 · 中立推荐<br>登录后自动保存你的偏好与观看记录</div>
+      <div class="auth-tabs">
+        <button class="on" data-mode="login" tabindex="0">登录</button>
+        <button data-mode="register" tabindex="0">注册新账号</button>
       </div>
-      <div class="grid12" id="grid12"></div>
-    </section>
+      <div class="auth-form" id="auth-form"></div>
+      <div class="auth-note">系统自动分配用户 ID · 邮箱与手机号选填<br>将来支持邮箱 / 手机验证找回密码</div>
+    </div>
+  </div>
 
-    <section class="view" id="v-filter">
-      <div class="section-head"><h2>筛选</h2><span class="hint">类型多选取交集 · 地区/年代取并集</span></div>
-      <div class="filter-panel" id="filter-panel"></div>
-      <div class="result-count" id="filter-count"></div>
-      <div class="grid12" id="filter-grid"></div>
-    </section>
-
-    <section class="view" id="v-search">
-      <div class="section-head"><h2>搜索</h2><span class="hint">严格匹配：片名精确 / 原文名精确</span></div>
-      <div class="search-box">
-        <input id="q" placeholder="输入片名，如：无间道 / 千与千寻" onkeydown="if(event.key==='Enter')doSearch()">
-        <button class="btn" onclick="doSearch()">搜索</button>
+  <!-- 冷启动 -->
+  <div id="cold">
+    <div class="cold-top">
+      <span class="t">口味校准 · 已答 <b id="c-done">0</b> · 有效 <b id="c-eff">0</b>/10</span>
+      <div class="dots" id="c-dots"></div>
+    </div>
+    <div id="cold-stage">
+      <div class="dir" data-st="neutral" tabindex="0">
+        <div class="ray"></div>
+        <div class="bubble"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity=".1"/>
+          <circle cx="18" cy="20" r="1.9" fill="currentColor" stroke="none"/><circle cx="30" cy="20" r="1.9" fill="currentColor" stroke="none"/>
+          <line x1="17" y1="30" x2="31" y2="30"/></svg></div>
+        <div class="lbl">无感</div><div class="hint">↑ 一般般</div>
       </div>
-      <div id="search-results"></div>
-    </section>
-  </main>
-</div>
+      <div class="dir" data-st="unseen" tabindex="0">
+        <div class="ray"></div>
+        <div class="bubble"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="18" fill="currentColor" fill-opacity=".1"/>
+          <path d="M19 18.5c0-2.6 2.2-4.5 5.2-4.5 3 0 5.2 1.8 5.2 4.3 0 2-1.4 3.1-3.4 4.4-1.6 1-2.2 1.9-2.2 3.6"/>
+          <circle cx="24" cy="34" r="1.7" fill="currentColor" stroke="none"/></svg></div>
+        <div class="lbl">没看过</div><div class="hint">↓ 不认识</div>
+      </div>
+      <div class="dir" data-st="not_watch" tabindex="0">
+        <div class="ray"></div>
+        <div class="bubble"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 40C14 32 8 26 8 19c0-5 3.6-9 8.4-9 3 0 5.5 1.6 7.6 4 2.1-2.4 4.6-4 7.6-4 4.8 0 8.4 4 8.4 9 0 7-6 13-16 21Z" fill="currentColor" fill-opacity=".1"/>
+          <path d="M24 14l-4 8h5l-3 8 8-10h-5l3-6" stroke-width="2.4"/></svg></div>
+        <div class="lbl">不喜欢</div><div class="hint">← 左滑</div>
+      </div>
+      <div class="dir" data-st="want_watch" tabindex="0">
+        <div class="ray"></div>
+        <div class="bubble"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 41C13 33 6 27 6 19.5 6 14 10 10 15.2 10c3.2 0 6.1 1.7 8.8 4.4C26.7 11.7 29.6 10 32.8 10 38 10 42 14 42 19.5 42 27 35 33 24 41Z" fill="currentColor" fill-opacity=".2"/></svg></div>
+        <div class="lbl">喜欢</div><div class="hint">→ 右滑</div>
+      </div>
 
-<div id="detail">
-  <div class="dbox" style="position:relative">
-    <button class="close-x" onclick="closeDetail()">✕</button>
-    <div class="left"><img id="d-img" alt=""></div>
-    <div class="right">
-      <h2 id="d-title"></h2>
-      <div class="orig" id="d-orig"></div>
-      <div class="meta-row" id="d-meta"></div>
-      <div class="overview" id="d-overview"></div>
-      <div id="d-tags"></div>
-      <div class="actions">
-        <button class="act" id="act-want" onclick="mark('want_watch')">＋ 想看</button>
-        <button class="act" id="act-watched" onclick="mark('watched')">✓ 看过</button>
-        <button class="act" id="act-not" onclick="mark('not_watch')">✕ 不想看</button>
-        <button class="act primary" onclick="play()">▶ 播放</button>
+      <div id="swipe-card">
+        <img id="c-poster" src="" alt="">
+        <div class="shade"></div>
+        <div class="info"><div class="t" id="c-title">—</div><div class="m" id="c-meta"></div></div>
+        <div class="verdict" id="c-verdict"></div>
+      </div>
+    </div>
+    <div class="cold-bot">
+      <span>拖海报或按方向键表态 · 有效表态满 10 部提前进入</span>
+      <div id="cold-early"><span class="t">口味已校准</span><button id="cold-early-go" tabindex="0">进入首页 →</button></div>
+    </div>
+  </div>
+
+  <!-- 详情 -->
+  <div id="detail">
+    <div class="d-top"><span>影视荐 · 详情</span><span class="back" id="d-back">✕ 返回</span></div>
+    <div id="d-body">
+      <div id="d-left"><img id="d-img" src="" alt=""></div>
+      <div id="d-right">
+        <div id="d-title"></div><div id="d-orig"></div><div id="d-meta"></div>
+        <div id="d-tags"></div><div id="d-ov"></div><div id="d-people"></div><div id="d-act"></div>
       </div>
     </div>
   </div>
+
+  <div id="toast"></div>
 </div>
-<div id="toast"></div>
-<div class="foot-hint">DPAD ↑↓←→ 操作 · Enter 打开 · Esc 返回</div>
 
+<script src="config.js"></script>
 <script>
-const API = '';
-let S = { user:null, view:'boot', cold:[], coldIdx:0, eff:0, detailId:null, myState:null,
-          filters:{genres:[], subs:[], domains:[], decades:[], smin:6.5} , lastGrid:[] };
+const API=window.YJ_API_BASE||"";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DOM={1:'中国大陆',2:'中国香港·台湾',3:'日本',4:'韩国',5:'北美',6:'欧洲'};
+const ST={want_watch:{label:'喜 欢',color:'var(--accent)',dx:1,dy:0},
+  not_watch:{label:'不喜欢',color:'var(--red)',dx:-1,dy:0},
+  neutral:{label:'无 感',color:'var(--blue)',dx:0,dy:-1},
+  unseen:{label:'没看过',color:'var(--unknown)',dx:0,dy:1}};
 
-async function j(url, opt){ const r = await fetch(API+url, opt); if(!r.ok) throw new Error(url); return r.json(); }
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900); }
-function poster(u){ return u || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="%23101720"/></svg>'; }
+const S={uid:localStorage.getItem('yj_uid')||'',token:localStorage.getItem('yj_token')||'',
+  user:null,page:'rec',marks:{},detailId:null,
+  filter:{genres:[],subs:[],domains:[],decades:[],score_min:0,score_max:10,dims:{},sort:'mix',limit:60,offset:0},
+  meta:null,facets:null,cold:{items:[],i:0,eff:0,answered:0},open:new Set(['genres','domains','decades','score']),focusables:[]};
+let answering=false,coldAnswering=false,stimer;
 
-/* ---------- 启动 ---------- */
-async function start(){
-  const u = await j('/v1/auth/auto-register', {method:'POST'});
-  S.user = u;
-  document.getElementById('userchip').innerHTML = `自动账号 <b>${u.auto_id}</b>`;
-  localStorage.setItem('yj_user', JSON.stringify(u));
-  const b = await j(`/v1/coldstart/batch?user_id=${u.user_id}&batch_no=1&limit=20`);
-  S.cold = b.items; S.coldIdx = 0; S.eff = b.effective_count;
-  renderCold(); show('cold');
+async function api(p,o){
+  const r=await fetch(API+p,o);
+  if(!r.ok){let msg='';try{const d=await r.json();msg=d.error||d.detail||''}catch(e){}
+    throw new Error(msg||('请求失败 '+r.status))}
+  return r.json();
 }
-function show(v){
-  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
-  document.getElementById('v-'+v).classList.add('on');
-  S.view=v;
-  document.getElementById('nav-reco').classList.toggle('on', v==='home');
-  document.getElementById('nav-filter').classList.toggle('on', v==='filter');
-  document.getElementById('nav-search').classList.toggle('on', v==='search');
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1700)}
+
+/* ---------- 焦点引擎（鼠标/键盘/触摸三通道共用） ---------- */
+const FSEL='#nav .item,.hbtn,#main .page.on .card,#main .page.on .chip,#main .page.on .sbtn,#main .page.on button,#main .page.on input,#d-act .btn,#cold-early button,.dir,.auth-tabs button,#auth-form input,#auth-form .go';
+function collectFocusables(){S.focusables=$$(FSEL).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})}
+function clearFocus(){$$('.focused').forEach(e=>e.classList.remove('focused'))}
+function focusEl(el){if(!el||el===document.body)return;clearFocus();el.classList.add('focused');try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+function moveFocus(dir){
+  collectFocusables();
+  const inAuth=!$('#auth').classList.contains('off');
+  const list=S.focusables.filter(e=>inAuth?!!e.closest('#auth'):(!e.closest('#detail')&&!e.closest('#cold')&&!e.closest('#auth')));
+  if(!list.length)return;
+  const cur=document.querySelector('.focused');
+  if(!cur||!list.includes(cur)){focusEl(list[0]);return}
+  const a=cur.getBoundingClientRect();let best=null,bestD=1e9;
+  for(const el of list){if(el===cur)continue;const b=el.getBoundingClientRect();
+    const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+    if(dir==='left'&&dx>=0||dir==='right'&&dx<=0||dir==='up'&&dy>=0||dir==='down'&&dy<=0)continue;
+    const main=dir==='left'||dir==='right'?Math.abs(dx):Math.abs(dy),cross=dir==='left'||dir==='right'?Math.abs(dy):Math.abs(dx);
+    const d=main+cross*2.2;if(d<bestD){bestD=d;best=el}}
+  if(best)focusEl(best);
 }
-function go(v){
-  if(v==='home' && !S.lastGrid.length) loadGrid();
-  if(v==='filter') buildFilter(); if(v==='filter' && !S.filters._done){ doFilter(); }
-  show(v);
+let lastPointer='';
+document.addEventListener('pointermove',e=>{lastPointer=e.pointerType||''},{passive:true});
+document.addEventListener('mousemove',e=>{
+  if(lastPointer&&lastPointer!=='mouse')return;
+  if(document.activeElement&&document.activeElement.id==='q')return;
+  const el=e.target.closest(FSEL);if(el&&!el.classList.contains('focused'))focusEl(el)
+},{passive:true});
+
+/* ---------- 卡片 ---------- */
+function cardHTML(m,opt={}){
+  const badge=opt.badge?`<span class="badge ${opt.badge==='探索'?'':'alt'}">${opt.badge}</span>`:'';
+  const score=m.douban?`<span class="star">★${m.douban.toFixed(1)}</span>`:`<span class="star">★${(+m.vote_avg||0).toFixed(1)}</span>`;
+  return `<div class="card" data-id="${m.id}" tabindex="0">${m.poster?`<img src="${m.poster}" loading="lazy" alt="">`:''}<div class="shade"></div>${badge}
+    <div class="cap"><div class="t">${esc(m.title)}</div><div class="m">${m.year||''} ${DOM[m.domain]||m.domain_name||''} ${score}</div></div></div>`;
+}
+function bindCards(root){root.querySelectorAll('.card').forEach(el=>el.onclick=()=>openDetail(+el.dataset.id))}
+
+/* ---------- 导航 ---------- */
+const HINTS={rec:'为你推荐 · <b>10 稳推 + 2 探索</b> · 点击卡片看详情',filter:'筛选条件在左 · 结果在右 · 实时更新',
+  search:'输入片名 / 导演 / 演员 · <b>Enter</b> 搜索',
+  series:'档位预留 · 数据暂空',variety:'档位预留 · 数据暂空',
+  want:'想看清单',hist:'看过清单'};
+
+/* ---------- 剧集/综艺暂为档位，只上线电影 ---------- */
+function goto(page){
+  S.page=page;
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+page));
+  $$('#nav .item').forEach(t=>t.classList.toggle('on',t.dataset.page===page));
+  $('#hint').innerHTML='影视荐 · 横版网页版 &nbsp;|&nbsp; '+HINTS[page];
+  $('#main').scrollTop=0;
+  if(page==='want')loadList('want','#want-grid','#want-sub');
+  if(page==='hist')loadList('hist','#hist-grid','#hist-sub');
+  if(page==='filter'&&!S.meta)initFilter();
+  if(page==='search')setTimeout(()=>focusEl($('#q')),80);
+  collectFocusables();
+}
+$$('#nav .item').forEach(t=>t.onclick=()=>goto(t.dataset.page));
+
+/* ---------- 账号：注册 / 登录 / 会话 ---------- */
+let authMode='login';
+function renderAuth(){
+  $$('.auth-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===authMode));
+  const reg=authMode==='register';
+  $('#auth-form').innerHTML=`
+    <div><label>用户名（唯一）</label><input id="a-user" placeholder="2-20 位，中英文 / 数字" autocomplete="username" tabindex="0"></div>
+    <div><label>密码${reg?'（至少 6 位）':''}</label><input id="a-pw" type="password" placeholder="请输入密码" autocomplete="${reg?'new-password':'current-password'}" tabindex="0"></div>
+    ${reg?`<div><label>确认密码</label><input id="a-pw2" type="password" placeholder="请再输入一次密码" autocomplete="new-password" tabindex="0"></div>
+    <div class="two"><div><label>邮箱（选填）</label><input id="a-mail" type="email" placeholder="用于将来找回" tabindex="0"></div>
+    <div><label>手机号（选填）</label><input id="a-phone" placeholder="用于将来找回" tabindex="0"></div></div>`:''}
+    <div class="auth-err" id="a-err"></div>
+    <button class="go" id="a-go" tabindex="0">${reg?'注册并进入':'登录'}</button>`;
+  $$('.auth-tabs button').forEach(b=>b.onclick=()=>{authMode=b.dataset.mode;renderAuth();focusEl($('#a-user'))});
+  $('#a-go').onclick=doAuth;
+  ['a-user','a-pw','a-pw2','a-mail','a-phone'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();doAuth()}})});
+  focusEl($('#a-user'));
+}
+async function doAuth(){
+  const err=$('#a-err');err.textContent='';
+  const username=$('#a-user').value.trim(),password=$('#a-pw').value;
+  if(!username||!password){err.textContent='请填写用户名和密码';return}
+  const btn=$('#a-go');btn.disabled=true;btn.textContent=authMode==='register'?'注册中…':'登录中…';
+  try{
+    const body={username,password};
+    if(authMode==='register'){
+      body.password2=$('#a-pw2').value;body.email=$('#a-mail').value.trim();body.phone=$('#a-phone').value.trim();
+      if(password!==body.password2){err.textContent='两次输入的密码不一致';btn.disabled=false;btn.textContent='注册并进入';return}
+    }
+    const u=await post(authMode==='register'?'/v1/auth/register':'/v1/auth/login',body);
+    S.uid=u.user_id;S.token=u.token;S.user=u;
+    localStorage.setItem('yj_uid',S.uid);localStorage.setItem('yj_token',S.token);
+    $('#uname').textContent=u.username||'';$('#btn-logout').style.display='';
+    await afterLogin();
+  }catch(e){
+    const msg=e.message||'操作失败';
+    err.textContent=msg;btn.disabled=false;btn.textContent=authMode==='register'?'注册并进入':'登录';
+  }
+}
+async function restoreSession(){
+  if(!S.token||!S.uid){$('#auth').classList.remove('off');renderAuth();return false}
+  try{
+    const u=await api('/v1/auth/session?token='+encodeURIComponent(S.token));
+    S.uid=u.user_id;S.user=u;$('#uname').textContent=u.username||'';$('#btn-logout').style.display='';
+    return true;
+  }catch(e){localStorage.removeItem('yj_token');localStorage.removeItem('yj_uid');S.token='';S.uid='';
+    $('#auth').classList.remove('off');renderAuth();return false}
+}
+async function afterLogin(){
+  $('#auth').classList.add('off');
+  await loadMarks();
+  // 首次用户（calibrated=0）自动进入冷启动；老用户直接看推荐
+  const isNew=!(S.user&&S.user.calibrated);
+  if(isNew){await startCold(10,true)}
+  else{await loadRec();collectFocusables()}
+}
+function logout(){
+  localStorage.removeItem('yj_token');localStorage.removeItem('yj_uid');
+  S.token='';S.uid='';S.user=null;S.marks={};
+  $('#uname').textContent='';$('#btn-logout').style.display='none';
+  $('#cold').classList.remove('on');$('#detail').classList.remove('on');
+  authMode='login';$('#auth').classList.remove('off');renderAuth();
+}
+$('#btn-logout').onclick=()=>{if(confirm('退出登录？本地浏览记录将保留在云端'))logout()};
+async function loadMarks(){
+  try{
+    const ms=await api('/v1/user/marks?user_id='+S.uid);
+    S.marks={};ms.forEach(m=>S.marks[m.movie_id]=m.state);
+    const w=ms.filter(m=>m.state==='want_watch').length,h=ms.filter(m=>m.state==='watched').length;
+    for(const [id,n] of [['#b-want',w],['#b-hist',h]]){const e=$(id);e.textContent=n||'';e.style.display=n?'':'none'}
+    $('#want-sub').textContent=w?`${w} 部待看`:'还没有标记想看的影片';
+    $('#hist-sub').textContent=h?`${h} 部已看`:'还没有标记看过的影片';
+  }catch(e){}
+}
+async function loadList(kind,sel,sub){
+  const ms=await api('/v1/user/list?user_id='+S.uid+'&kind='+kind).catch(()=>({items:[]}));
+  const items=ms.items||[];
+  $(sel).innerHTML=items.length?items.map(m=>cardHTML(m)).join(''):`<div class="empty-tip" style="grid-column:1/-1">${kind==='want'?'还没有想看的影片':'还没有看过的影片'}</div>`;
+  bindCards($(sel));collectFocusables();
 }
 
-/* ---------- 冷启动 ---------- */
-function renderCold(){
-  const it = S.cold[S.coldIdx];
-  if(!it){ toast('题库答完了，直接进首页吧'); go('home'); return; }
-  document.getElementById('cold-img').src = poster(it.poster);
-  document.getElementById('cold-title').textContent = it.title;
-  document.getElementById('cold-sub').textContent = [it.year, it.domain_name].filter(Boolean).join(' · ');
-  const dots = document.getElementById('pdots');
-  dots.innerHTML = Array.from({length:10},(_,i)=>`<span class="pdot ${i<S.eff?'on':''}"></span>`).join('');
-  document.getElementById('eff').textContent = S.eff;
-}
-async function answer(state){
-  const it = S.cold[S.coldIdx]; if(!it) return;
-  const r = await j('/v1/coldstart/answer', {method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({user_id:S.user.user_id, movie_id:S.cold[S.coldIdx].id, state})});
-  S.eff = r.effective_count;
-  S.coldIdx++;
-  renderCold();
-  if(r.early_stop && S.eff===10){ document.getElementById('early').classList.add('show'); }
-  if(S.eff>10) document.getElementById('early').classList.remove('show');
-}
-
-/* ---------- 首页 ---------- */
-async function loadGrid(){
-  const r = await j(`/v1/home/grid?user_id=${S.user.user_id}`);
-  S.lastGrid = r.items;
-  const g = document.getElementById('grid12');
-  g.innerHTML = r.items.map((m,i)=>`
-    <div class="card" tabindex="0" data-i="${i}" onclick="openDetail(${m.id})">
-      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
-        ${m.slot==='探索'?'<span class="badge">探索</span>':''}
-        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
-      <div class="t">${m.title}</div>
-      <div class="m">${m.year||''} · ${m.domain_name} · ${m.genres.slice(0,2).join('/')}</div>
-      <div class="reason">${m.reason||''}</div>
-    </div>`).join('');
-  show('home');
-  const first = g.querySelector('.card'); if(first) first.focus();
+/* ---------- 推荐 ---------- */
+async function loadRec(){
+  $('#grid-rec').innerHTML='<div class="empty-tip" style="grid-column:1/-1">正在生成推荐…</div>';
+  try{
+    const d=await api('/v1/home/grid?user_id='+S.uid);
+    $('#rec-sub').textContent=d.profile_size>0?`${d.profile_size} 个偏好维度 · 10 稳推 + 2 探索`:'尚未校准口味 · 当前为高分精选';
+    $('#grid-rec').innerHTML=d.items.map((m,i)=>cardHTML(m,{badge:i>=10?'探索':''})).join('');
+    bindCards($('#grid-rec'));collectFocusables();
+  }catch(e){$('#grid-rec').innerHTML='<div class="empty-tip" style="grid-column:1/-1">推荐加载失败</div>'}
 }
 
 /* ---------- 筛选 ---------- */
-async function buildFilter(){
-  const opt = await j('/v1/meta/filter-options');
-  S.opt = opt;
-  const p = document.getElementById('filter-panel');
-  p.innerHTML = `
-    <div class="frow"><div class="lab">类型</div><div class="chips" id="fg">${opt.genres.map(g=>`<span class="chip" data-g="${g}" onclick="tg('genres','${g}',this)">${g}</span>`).join('')}</div></div>
-    <div class="frow" id="subrow" style="display:none"><div class="lab">子类</div><div class="chips" id="fs"></div></div>
-    <div class="frow"><div class="lab">地区</div><div class="chips" id="fd">${opt.domains.map(d=>`<span class="chip" data-d="${d.id}" onclick="tg('domains',${d.id},this)">${d.name}</span>`).join('')}</div></div>
-    <div class="frow"><div class="lab">年代</div><div class="chips" id="fy">${opt.decades.map(d=>`<span class="chip" data-y="${d}" onclick="tg('decades','${d}',this)">${d}</span>`).join('')}</div></div>
-    <div class="frow"><div class="lab">评分</div><div class="chips" id="fsm">${[6.5,7,7.5,8,8.5].map(s=>`<span class="chip ${s===6.5?'on':''}" data-s="${s}" onclick="setScore(${s},this)">≥${s}</span>`).join('')}</div></div>`;
-  S.filters._done = true;
+async function initFilter(){S.meta=await api('/v1/meta/filter-options');renderFilter();await refreshFilter()}
+function chip(label,on,n,attr){return `<div class="chip ${on?'on':''} ${n===0&&!on?'zero':''}" tabindex="0" ${attr}>${esc(label)}${n!==null&&n!==undefined?`<small>${n}</small>`:''}</div>`}
+function num(dim,v){if(!S.facets)return null;if(dim==='题材')return S.facets['题材']?.[v];if(dim==='地域')return S.facets['地域']?.[DOM[v]||v];if(dim==='年代')return S.facets['年代']?.[v];if(dim==='题材子类')return S.facets['题材子类']?.[v];return S.facets['体验']?.[dim]?.[v]}
+function grp(title,key,body,count){return `<div class="fgroup ${S.open.has(key)?'open':''}"><h4 data-g="${key}">${title}<em>${count||''}</em></h4><div class="fbody">${body}</div></div>`}
+function renderFilter(){
+  const m=S.meta,f=S.filter;if(!m)return;
+  let h='';
+  h+=grp('题材 · 多选取交集','genres',m.genres.map(g=>chip(g,f.genres.includes(g),num('题材',g),`data-k="genre" data-v="${esc(g)}"`)).join(''),`已选 ${f.genres.length}`);
+  h+=grp('地域 · 多选取并集','domains',m.domains.map(d=>chip(d.name,f.domains.includes(d.id),num('地域',d.id),`data-k="domain" data-v="${d.id}"`)).join(''),`已选 ${f.domains.length}`);
+  h+=grp('年代 · 多选取并集','decades',m.decades.map(d=>chip(d,f.decades.includes(d),num('年代',d),`data-k="decade" data-v="${esc(d)}"`)).join(''),`已选 ${f.decades.length}`);
+  h+=grp('评分','score',`<div class="range-row">最低 <input type="range" id="smin" min="0" max="9" step="0.5" value="${f.score_min}" tabindex="0"><b id="smin-v" style="color:var(--accent)">${f.score_min}</b></div><div class="range-row" style="margin-top:7px">最高 <input type="range" id="smax" min="5" max="10" step="0.5" value="${f.score_max}" tabindex="0"><b id="smax-v" style="color:var(--accent)">${f.score_max}</b></div>`,`${f.score_min} – ${f.score_max}`);
+  const subs=[...new Set(Object.values(m.subs).flat())];
+  h+=grp('细分题材','subs',subs.slice(0,30).map(s=>chip(s,f.subs.includes(s),num('题材子类',s),`data-k="sub" data-v="${esc(s)}"`)).join(''),`已选 ${f.subs.length}`);
+  for(const dim of Object.keys(m.experience||{})){
+    const vals=m.experience[dim].slice(0,14);
+    h+=grp(dim,'dim-'+dim,vals.map(v=>chip(v.code,(f.dims[dim]||[]).includes(v.code),num(dim,v.code),`data-k="dim" data-d="${esc(dim)}" data-v="${esc(v.code)}"`)).join(''),`覆盖 ${m.counts?.[dim]||0} 部`);
+  }
+  $('#fpanel').innerHTML=h;
+  $('#fpanel').querySelectorAll('.fgroup>h4').forEach(x=>x.onclick=()=>{const k=x.dataset.g;S.open.has(k)?S.open.delete(k):S.open.add(k);renderFilter()});
+  $('#fpanel').querySelectorAll('.chip[data-k]').forEach(x=>x.onclick=()=>{
+    const k=x.dataset.k,v=x.dataset.v;
+    if(k==='genre')toggle(f.genres,v);else if(k==='domain')toggle(f.domains,+v);else if(k==='decade')toggle(f.decades,v);
+    else if(k==='sub')toggle(f.subs,v);else if(k==='dim'){const a=f.dims[x.dataset.d]||[];toggle(a,v);f.dims[x.dataset.d]=a}
+    refreshFilter();
+  });
+  const sm=$('#smin'),sx=$('#smax');
+  if(sm)sm.oninput=()=>{f.score_min=+sm.value;$('#smin-v').textContent=sm.value;refreshFilter()};
+  if(sx)sx.oninput=()=>{f.score_max=+sx.value;$('#smax-v').textContent=sx.value;refreshFilter()};
+  collectFocusables();
 }
-function tg(key, val, el){
-  const arr = S.filters[key];
-  const i = arr.indexOf(val);
-  if(i>=0) arr.splice(i,1); else arr.push(val);
-  el.classList.toggle('on');
-  if(key==='genres') renderSubs();
-  doFilter();
+function toggle(a,v){const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}
+async function refreshFilter(){
+  try{
+    S.facets=await post('/v1/filter/facets',S.filter);
+    const d=await post('/v1/filter/query',S.filter);
+    $('#f-count').textContent=`共 ${d.total.toLocaleString()} 部 · 显示 ${d.items.length} 部`;
+    $('#f-grid').innerHTML=d.items.length?d.items.map(m=>cardHTML(m)).join(''):'<div class="empty-tip" style="grid-column:1/-1">没有符合条件的影片</div>';
+    bindCards($('#f-grid'));renderFilter();
+  }catch(e){console.warn(e)}
 }
-function renderSubs(){
-  const row = document.getElementById('subrow'), box = document.getElementById('fs');
-  const gs = S.filters.genres;
-  if(!gs.length){ row.style.display='none'; S.filters.subs=[]; return; }
-  row.style.display='flex';
-  box.innerHTML = gs.flatMap(g=>(S.opt.subs[g]||[]).map(s=>`<span class="chip sub ${S.filters.subs.includes(s)?'on':''}" data-s="${s}" onclick="tg('subs','${s}',this)">${s}</span>`)).join('');
-}
-function setScore(s, el){
-  S.filters.smin = s;
-  document.querySelectorAll('#fsm .chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on'); doFilter();
-}
-async function doFilter(){
-  const f = S.filters;
-  const r = await j('/v1/filter/query', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({genres:f.genres, subs:f.subs, domains:f.domains, decades:f.decades, score_min:f.smin})});
-  document.getElementById('filter-count').textContent = `共 ${r.total} 部`;
-  document.getElementById('filter-grid').innerHTML = r.items.map(m=>`
-    <div class="card" tabindex="0" onclick="openDetail(${m.id})">
-      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
-        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
-      <div class="t">${m.title}</div>
-      <div class="m">${m.year||''} · ${m.domain_name}</div>
-    </div>`).join('') || '<div class="empty">没有符合条件的结果，放宽一些试试</div>';
-}
+$$('#f-toolbar .sbtn').forEach(b=>b.onclick=()=>{S.filter.sort=b.dataset.sort;$$('#f-toolbar .sbtn').forEach(x=>x.classList.toggle('on',x===b));refreshFilter()});
+$('#f-reset').onclick=()=>{S.filter={genres:[],subs:[],domains:[],decades:[],score_min:0,score_max:10,dims:{},sort:'mix',limit:60,offset:0};$$('#f-toolbar .sbtn').forEach((x,i)=>x.classList.toggle('on',i===0));renderFilter();refreshFilter()};
 
 /* ---------- 搜索 ---------- */
 async function doSearch(){
-  const q = document.getElementById('q').value.trim();
-  if(!q) return;
-  const r = await j('/v1/search?q='+encodeURIComponent(q));
-  const box = document.getElementById('search-results');
-  const card = m=>`<div class="card" tabindex="0" onclick="openDetail(${m.id})">
-      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
-        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
-      <div class="t">${m.title}</div><div class="m">${m.year||''} · ${m.domain_name}</div></div>`;
-  if(!r.strict.length && !r.near.length){ box.innerHTML = '<div class="empty">没有找到「'+q+'」</div>'; return; }
-  box.innerHTML = (r.strict.length? `<h3 class="group">精确结果 · ${r.strict.length}</h3><div class="grid12">${r.strict.map(card).join('')}</div>`:'') +
-                  (r.near.length? `<h3 class="group">近似结果 · ${r.near.length}（未混入上方）</h3><div class="grid12">${r.near.map(card).join('')}</div>`:'');
+  const q=$('#q').value.trim();if(!q){$('#results').innerHTML='<div class="empty-tip">输入片名或人名开始搜索</div>';return}
+  const d=await api('/v1/search?q='+encodeURIComponent(q));
+  const g=(t,arr,tag)=>arr&&arr.length?`<div class="rgroup"><h3>${t} · ${arr.length}</h3><div class="grid">${arr.map(m=>cardHTML(m,{badge:tag})).join('')}</div></div>`:'';
+  let h=g('精确匹配',d.exact)+g('片名相关',d.title)+g('导演 / 演员作品',d.people);
+  $('#results').innerHTML=h||'<div class="empty-tip">没有找到相关影片</div>';
+  bindCards($('#results'));
+  $$('#results .t').forEach(el=>{el.innerHTML=el.innerHTML.replace(new RegExp(esc(q),'gi'),x=>`<mark>${x}</mark>`)});
+  collectFocusables();
 }
+$('#q').addEventListener('input',()=>{clearTimeout(stimer);stimer=setTimeout(doSearch,320)});
+$('#q-go').onclick=doSearch;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(stimer);doSearch()}});
 
 /* ---------- 详情 ---------- */
 async function openDetail(id){
-  const d = await j(`/v1/movies/${id}?user_id=${S.user.user_id}`);
-  S.detailId = id; S.myState = d.my_state;
-  document.getElementById('d-img').src = poster(d.poster);
-  document.getElementById('d-title').textContent = d.title;
-  document.getElementById('d-orig').textContent = d.title_orig || '';
-  document.getElementById('d-meta').innerHTML = [
-    d.year? `<span class="pill">${d.year}</span>`:'',
-    `<span class="pill">${d.domain_name}</span>`,
-    d.runtime? `<span class="pill">${d.runtime} 分钟</span>`:'',
-    d.douban? `<span class="pill gold">豆瓣 ${d.douban.toFixed(1)}</span>`:'',
-    `<span class="pill cyan">TMDB ${d.vote_avg.toFixed(1)}</span>`,
-    d.quality_tier? '<span class="pill gold">精品档</span>':'',
-  ].join('');
-  document.getElementById('d-overview').textContent = d.overview || '暂无简介';
-  const order = ['题材','题材子类','节奏','基调','情绪反应','场面','叙事','深度','尺度'];
-  document.getElementById('d-tags').innerHTML = order.filter(k=>d.tags[k]).map(k=>`
-    <div class="taggroup"><div class="lab">${k}</div><div class="taglist">${d.tags[k].map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join('');
-  paintActs();
-  document.getElementById('detail').classList.add('on');
-}
-function paintActs(){
-  ['want_watch','watched','not_watch'].forEach(s=>{
-    const el = document.getElementById({want_watch:'act-want',watched:'act-watched',not_watch:'act-not'}[s]);
-    el.classList.toggle('on', S.myState===s);
+  S.detailId=id;
+  const d=await api(`/v1/movies/${id}?user_id=${S.uid}`);
+  $('#d-img').style.display=d.poster?'block':'none';if(d.poster)$('#d-img').src=d.poster;
+  $('#d-title').textContent=d.title;
+  $('#d-orig').textContent=[d.title_orig,d.year,DOM[d.domain]||d.domain_name].filter(Boolean).join(' · ');
+  $('#d-meta').innerHTML=(d.douban?`<span class="pill db">豆瓣 ${d.douban.toFixed(1)}</span>`:'')+
+    `<span class="pill hi">TMDB ${(+d.vote_avg||0).toFixed(1)}</span><span class="pill">${(d.vote_count||0).toLocaleString()} 人评分</span>`+
+    (d.runtime?`<span class="pill">${d.runtime} 分钟</span>`:'')+(d.genres||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join('');
+  const order=['题材','题材子类','基调','情绪反应','节奏','场面','叙事','深度','尺度','片长'];
+  $('#d-tags').innerHTML=order.filter(k=>d.tags[k]&&d.tags[k].length).map(k=>
+    `<div class="trow"><span class="k">${k}</span><span class="v">${d.tags[k].map(v=>`<span class="ttag">${esc(v)}</span>`).join('')}</span></div>`).join('')||'<div style="color:var(--dim2);font-size:11px">暂无标签</div>';
+  $('#d-ov').textContent=d.overview||'暂无简介';
+  $('#d-people').innerHTML=((d.directors||[]).length?`导演 <b>${d.directors.map(esc).join(' / ')}</b>`:'')+((d.cast||[]).length?`<br>主演 <b>${d.cast.slice(0,8).map(esc).join(' / ')}</b>`:'');
+  const st=d.my_state;
+  $('#d-act').innerHTML=`<div class="btn pri" data-act="play">▶ 播放（需配源）</div>
+    <div class="btn ${st==='want_watch'?'sel':''}" data-act="want_watch">${st==='want_watch'?'✓ 已想看':'♡ 想看'}</div>
+    <div class="btn ${st==='watched'?'sel':''}" data-act="watched">${st==='watched'?'✓ 已看过':'✓ 看过'}</div>
+    <div class="btn ${st==='not_watch'?'sel':''}" data-act="not_watch">${st==='not_watch'?'✓ 不想看':'✕ 不想看'}</div>
+    <div class="btn" data-act="close">返回</div>`;
+  $('#d-act').querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.act;
+    if(a==='close'){closeDetail();return}
+    if(a==='play'){toast('播放器接口已预留，接入片源后可用');return}
+    const next=(S.marks[id]===a)?null:a;
+    await post('/v1/marks',{user_id:S.uid,movie_id:id,state:next,scene:'detail'});
+    if(next)S.marks[id]=next;else delete S.marks[id];
+    await loadMarks();toast(next==='want_watch'?'已加入想看':next==='watched'?'已标记看过':next==='not_watch'?'已减少此类推荐':'已取消标记');
+    openDetail(id);
   });
+  $('#detail').classList.add('on');
+  setTimeout(()=>{const f=$('#d-act [data-act]');if(f)focusEl(f)},40);
 }
-async function mark(state){
-  if(!S.detailId) return;
-  const next = S.myState===state ? null : state;
-  await j('/v1/marks', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({user_id:S.user.user_id, movie_id:S.detailId, state:next, scene:'detail'})});
-  S.myState = next; paintActs();
-  toast(next==='want_watch'?'已加入想看':next==='watched'?'已标记看过，不再重复推荐':next==='not_watch'?'已减少此类推荐':'已取消标记');
-}
-function play(){ toast('Demo：播放器待接入（工具中立 · 用户源配置）'); }
-function closeDetail(){ document.getElementById('detail').classList.remove('on'); }
+function closeDetail(){$('#detail').classList.remove('on');S.detailId=null;
+  const last=document.querySelector('.page.on .card.focused')||document.querySelector('.page.on .card');if(last)focusEl(last);else collectFocusables()}
+$('#d-back').onclick=closeDetail;
 
-/* ---------- 键盘（DPAD） ---------- */
-document.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ if(document.getElementById('detail').classList.contains('on')) closeDetail(); return; }
-  if(S.view==='cold' && !document.getElementById('early').classList.contains('show')){
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
-      e.preventDefault();
-      answer({ArrowUp:'want_watch',ArrowDown:'not_watch',ArrowLeft:'neutral',ArrowRight:'unknown'}[e.key]);
+/* ---------- 冷启动（图形化四向表态） ---------- */
+async function startCold(limit=10,firstRun=false){
+  if(!S.uid){toast('请先登录');return}
+  try{
+    const d=await api(`/v1/coldstart/batch?user_id=${S.uid}&limit=${limit}`);
+    if(!d.items.length){toast('题库已答完');await finishCold();return}
+    S.cold={items:d.items,i:0,eff:d.effective_count,answered:d.answered,firstRun};
+    $('#cold').classList.add('on');$('#cold-early').classList.remove('on');
+    renderCold();
+  }catch(e){toast('加载冷启动失败，请重试')}
+}
+function renderCold(){
+  const c=S.cold,it=c.items[c.i];if(!it){finishCold();return}
+  $('#c-poster').src=it.poster||'';
+  $('#c-title').textContent=it.title;
+  $('#c-meta').textContent=[it.year,DOM[it.domain]||it.domain_name].filter(Boolean).join(' · ');
+  $('#c-eff').textContent=c.eff;$('#c-done').textContent=c.answered;
+  $('#c-dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<c.eff?'eff':(i<c.answered?'ans':'')}"></i>`).join('');
+  const card=$('#swipe-card');card.className='';card.style.transform='translate(0,0) rotate(0)';card.style.opacity='1';
+  $('#c-verdict').style.opacity='0';highlight(null);
+}
+function highlight(st){$$('.dir').forEach(d=>d.classList.toggle('active',d.dataset.st===st&&!!st))}
+function showVerdict(st){const v=$('#c-verdict');v.textContent=ST[st].label;v.style.color=ST[st].color;v.style.opacity='1'}
+function gestureDir(dx,dy){if(Math.abs(dx)>Math.abs(dy))return dx>0?'want_watch':'not_watch';return dy>0?'unseen':'neutral'}
+
+async function answer(st){
+  if(coldAnswering)return;coldAnswering=true;highlight(null);
+  const c=S.cold,it=c.items[c.i];if(!it){coldAnswering=false;return}
+  showVerdict(st);
+  const {dx,dy}=ST[st],card=$('#swipe-card');
+  card.className='fly';card.style.transform=`translate(${dx*150}px,${dy*150}px) rotate(${dx*22}deg)`;card.style.opacity='0';
+  try{
+    const r=await post('/v1/coldstart/answer',{user_id:S.uid,movie_id:it.id,state:st});
+    c.eff=r.effective_count;c.answered++;
+    if(st==='want_watch')S.marks[it.id]=st;
+    await sleep(180);c.i++;
+    if(r.early_stop&&!$('#cold-early').classList.contains('on'))$('#cold-early').classList.add('on');
+    if(c.i>=c.items.length){if(!$('#cold-early').classList.contains('on'))finishCold();else{coldAnswering=false;return}}
+    else renderCold();
+  }catch(e){toast('提交失败，请重试');card.style.opacity='1';card.style.transform='translate(0,0) rotate(0)'}
+  coldAnswering=false;
+}
+async function finishCold(){
+  $('#cold').classList.remove('on');
+  try{await post('/v1/user/calibrated',{user_id:S.uid,calibrated:true});if(S.user)S.user.calibrated=1}catch(e){}
+  await loadMarks();goto('rec');await loadRec();
+}
+
+/* 拖拽海报（pointer 统一鼠标/触摸） */
+const card=$('#swipe-card');
+let drag=null;const THRESH=62;
+card.addEventListener('pointerdown',e=>{
+  if(coldAnswering)return;drag={sx:e.clientX,sy:e.clientY,st:null};card.setPointerCapture(e.pointerId);card.classList.add('drag')
+});
+card.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*0.06}deg)`;
+  let st=null;
+  if(Math.hypot(dx,dy)>26)st=gestureDir(dx,dy);
+  drag.st=(Math.abs(dx)>THRESH||Math.abs(dy)>THRESH)?st:null;
+  highlight(drag.st);
+  if(st&&Math.hypot(dx,dy)>26)showVerdict(st);else $('#c-verdict').style.opacity='0';
+});
+function endDrag(){if(!drag)return;const st=drag.st;drag=null;card.classList.remove('drag');highlight(null);
+  if(st)answer(st);else{card.style.transform='translate(0,0) rotate(0)';$('#c-verdict').style.opacity='0'}}
+card.addEventListener('pointerup',endDrag);card.addEventListener('pointercancel',endDrag);
+$$('.dir').forEach(d=>{
+  d.onclick=()=>answer(d.dataset.st);
+  d.addEventListener('focus',()=>{/* 焦点高亮由 .focused 样式处理 */});
+});
+$('#cold-early-go').onclick=finishCold;
+
+/* ---------- 全局键盘 ---------- */
+document.addEventListener('keydown',e=>{
+  if($('#cold').classList.contains('on')){
+    const map={ArrowRight:'want_watch',ArrowLeft:'not_watch',ArrowUp:'neutral',ArrowDown:'unseen'};
+    if(map[e.key]){e.preventDefault();answer(map[e.key]);return}
+    if(e.key==='Enter'){
+      if($('#cold-early').classList.contains('on')){e.preventDefault();finishCold();return}
+      const k=document.querySelector('.dir.focused');if(k){e.preventDefault();answer(k.dataset.st)}
     }
     return;
   }
-  if(e.key==='r'||e.key==='R'){ if(S.view==='home') loadGrid(); return; }
-  if(document.getElementById('detail').classList.contains('on')) return;
-  const cards = [...document.querySelectorAll('.view.on .card')];
-  if(!cards.length) return;
-  let idx = cards.findIndex(c=>c===document.activeElement);
-  let cols = 6;
-  const n = cards.length;
-  if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
-    e.preventDefault();
-    if(idx<0) idx=0;
-    if(e.key==='ArrowRight') idx=Math.min(idx+1,n-1);
-    if(e.key==='ArrowLeft') idx=Math.max(idx-1,0);
-    if(e.key==='ArrowDown') idx=Math.min(idx+cols,n-1);
-    if(e.key==='ArrowUp') idx=Math.max(idx-cols,0);
-    cards[idx].focus();
+  if(!$('#auth').classList.contains('off')){
+    if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='a-go'){e.preventDefault();doAuth()}
+    return;
   }
-  if(e.key==='Enter' && idx>=0){ cards[idx].click(); }
+  if($('#detail').classList.contains('on')){
+    if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();closeDetail()}
+    else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();moveFocus(e.key.replace('Arrow','').toLowerCase())}
+    else if(e.key==='Enter'&&document.activeElement&&document.activeElement.dataset.act){document.activeElement.click()}
+    return;
+  }
+  if(e.key==='/'){e.preventDefault();goto('search');return}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();moveFocus(e.key.replace('Arrow','').toLowerCase());return}
+  if(e.key==='Enter'){const el=document.querySelector('.focused');if(el&&el!==$('#q')){e.preventDefault();el.click()}}
 });
 
-/* 恢复会话 */
-(async function boot(){
-  const saved = localStorage.getItem('yj_user');
-  if(saved){
-    try{
-      S.user = JSON.parse(saved);
-      document.getElementById('userchip').innerHTML = `自动账号 <b>${S.user.auto_id}</b>`;
-      const b = await j(`/v1/coldstart/batch?user_id=${S.user.user_id}&batch_no=1&limit=20`);
-      S.cold = b.items; S.eff = b.effective_count; renderCold();
-      if(b.answered>0 && b.effective_count<10) show('cold'); else { await loadGrid(); }
-      return;
-    }catch(e){}
-  }
-  show('boot');
+/* ---------- 启动 ---------- */
+$('#btn-calibrate').onclick=()=>{startCold(10,false)};
+(async function(){
+  const ok=await restoreSession();
+  if(ok)await afterLogin();
+  collectFocusables();
 })();
 </script>
 </body>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影视荐 · Demo</title>
+<style>
+:root{
+  --bg:#070A0F; --bg2:#0B1017; --card:#101720; --card2:#151E29;
+  --line:#1E2A38; --text:#E8EEF5; --dim:#7E8C9A; --dim2:#556473;
+  --accent:#21E6C1; --accent2:#0FB79B; --warn:#FFB35C; --danger:#FF6B6B;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%, #10202B 0%, transparent 60%),
+             radial-gradient(900px 500px at 100% 0%, #0E1F22 0%, transparent 55%), var(--bg);
+  color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  overflow:hidden;font-size:16px;
+}
+#app{height:100%;display:flex;flex-direction:column}
+header{
+  height:76px;display:flex;align-items:center;gap:28px;padding:0 44px;flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(7,10,15,.95),rgba(7,10,15,.4));
+  border-bottom:1px solid rgba(30,42,56,.6);position:relative;z-index:20;
+}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:1px}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.logo small{font-weight:400;font-size:12px;color:var(--dim);letter-spacing:2px;margin-left:2px}
+nav{display:flex;gap:6px;margin-left:18px}
+nav button{
+  background:transparent;border:none;color:var(--dim);font-size:17px;padding:10px 18px;border-radius:10px;
+  cursor:pointer;font-family:inherit;transition:.18s;
+}
+nav button.on{color:#04110E;background:var(--accent);font-weight:600}
+nav button:hover{color:var(--text)}
+.userchip{margin-left:auto;color:var(--dim);font-size:13px;display:flex;align-items:center;gap:10px}
+.userchip b{color:var(--text);font-weight:600}
+main{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:34px 44px 60px;display:none;scrollbar-width:thin}
+.view.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 冷启动 ---------- */
+#v-cold{display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 44px 40px}
+#v-cold.on{display:flex}
+.cold-top{position:absolute;top:26px;left:0;right:0;text-align:center}
+.cold-top h2{font-size:26px;font-weight:600;letter-spacing:1px}
+.cold-top p{color:var(--dim);margin-top:8px;font-size:14px}
+.cold-stage{display:flex;align-items:center;gap:56px;margin-top:34px}
+.cold-poster{width:330px;aspect-ratio:2/3;border-radius:18px;overflow:hidden;background:var(--card);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(33,230,193,.10);position:relative}
+.cold-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.cold-info{width:380px}
+.cold-info h1{font-size:34px;line-height:1.25;font-weight:700}
+.cold-info .sub{color:var(--dim);margin-top:12px;font-size:15px;letter-spacing:.5px}
+.cold-info .quote{margin-top:22px;color:var(--dim2);font-size:14px;line-height:1.7}
+.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:34px}
+.key{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);transition:.16s;user-select:none;
+}
+.key:hover{border-color:var(--accent);transform:translateY(-1px)}
+.key .arr{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(33,230,193,.12);color:var(--accent);font-size:16px;font-weight:700}
+.key b{font-size:15px;font-weight:600}
+.key span{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.progress{position:absolute;bottom:28px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pdots{display:flex;gap:7px}
+.pdot{width:9px;height:9px;border-radius:50%;background:#233040}
+.pdot.on{background:var(--accent);box-shadow:0 0 8px rgba(33,230,193,.7)}
+.pbar-label{color:var(--dim);font-size:13px;letter-spacing:.5px}
+.pbar-label b{color:var(--accent)}
+.early{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:#0F2A26;border:1px solid rgba(33,230,193,.45);color:var(--text);
+  padding:16px 22px;border-radius:14px;display:flex;align-items:center;gap:18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.28s;z-index:60;
+}
+.early.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.early button{background:var(--accent);color:#04110E;border:none;padding:10px 18px;border-radius:10px;
+  font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+
+/* ---------- 首页 12 宫格 ---------- */
+.section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.section-head h2{font-size:26px;font-weight:700;letter-spacing:.5px}
+.section-head .hint{color:var(--dim2);font-size:13px;margin-left:auto}
+.grid12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
+.card{cursor:pointer;position:relative;transition:.18s;outline:none}
+.card .ph{position:relative;height:calc((100vh - 386px)/2);max-height:294px;aspect-ratio:2/3;width:auto;
+  margin:0 auto;border-radius:12px;overflow:hidden;background:var(--card);
+  box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
+.card:hover .ph{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.card:focus .ph{box-shadow:0 0 0 3px var(--accent),0 18px 40px rgba(0,0,0,.6)}
+.card .badge{position:absolute;top:8px;left:8px;font-size:11px;padding:3px 8px;border-radius:6px;
+  background:rgba(4,10,9,.75);color:var(--accent);border:1px solid rgba(33,230,193,.35);backdrop-filter:blur(4px)}
+.card .score{position:absolute;right:8px;bottom:8px;font-size:13px;font-weight:700;color:#FFD166;
+  text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.card .t{margin-top:9px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{color:var(--dim2);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .reason{margin-top:4px;color:var(--accent2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 筛选 ---------- */
+.filter-panel{display:flex;flex-direction:column;gap:18px;margin-bottom:26px}
+.frow{display:flex;align-items:flex-start;gap:16px}
+.frow .lab{width:64px;flex:0 0 64px;color:var(--dim);font-size:14px;padding-top:9px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:8px 15px;border-radius:9px;background:var(--card);border:1px solid var(--line);
+  color:var(--dim);font-size:14px;cursor:pointer;transition:.15s;user-select:none}
+.chip:hover{border-color:#2C4256;color:var(--text)}
+.chip.on{background:rgba(33,230,193,.14);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip.sub{font-size:13px;padding:6px 12px;background:transparent}
+.result-count{color:var(--dim2);font-size:13px;margin:6px 0 18px}
+
+/* ---------- 搜索 ---------- */
+.search-box{display:flex;gap:14px;margin-bottom:26px;max-width:760px}
+.search-box input{
+  flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;color:var(--text);font-size:17px;outline:none;font-family:inherit;
+}
+.search-box input:focus{border-color:var(--accent)}
+.btn{background:var(--accent);color:#04110E;border:none;border-radius:12px;padding:0 26px;
+  font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+h3.group{font-size:15px;color:var(--dim);font-weight:500;margin:26px 0 14px;letter-spacing:1px}
+.empty{color:var(--dim2);padding:60px 0;text-align:center;font-size:15px}
+
+/* ---------- 详情浮层 ---------- */
+#detail{position:fixed;inset:0;background:rgba(4,7,10,.82);backdrop-filter:blur(10px);
+  display:none;z-index:80;align-items:center;justify-content:center;padding:40px}
+#detail.on{display:flex;animation:fade .2s ease}
+.dbox{width:min(1080px,94vw);max-height:88vh;background:linear-gradient(160deg,#0D141C,#0A1016);
+  border:1px solid var(--line);border-radius:20px;display:flex;gap:34px;padding:34px;overflow:auto}
+.dbox .left{flex:0 0 300px}
+.dbox .left img{width:100%;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.dbox .right{flex:1;min-width:0}
+.dbox h2{font-size:30px;font-weight:700;line-height:1.3}
+.dbox .orig{color:var(--dim2);font-size:14px;margin-top:6px}
+.meta-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+.pill{padding:4px 10px;border-radius:7px;background:var(--card2);border:1px solid var(--line);font-size:12.5px}
+.pill.gold{color:#FFD166;border-color:rgba(255,209,102,.35)}
+.pill.cyan{color:var(--accent);border-color:rgba(33,230,193,.3)}
+.overview{color:#B9C6D3;font-size:14.5px;line-height:1.85;margin-top:18px;max-height:150px;overflow:auto}
+.taggroup{margin-top:16px;display:flex;gap:10px;align-items:flex-start}
+.taggroup .lab{flex:0 0 52px;color:var(--dim2);font-size:12.5px;padding-top:5px}
+.taglist{display:flex;flex-wrap:wrap;gap:7px}
+.tag{padding:4px 10px;border-radius:6px;background:rgba(33,230,193,.08);border:1px solid rgba(33,230,193,.18);
+  color:#9FE8DA;font-size:12px}
+.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.act{padding:12px 22px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;transition:.15s;display:flex;align-items:center;gap:8px}
+.act:hover{border-color:var(--accent)}
+.act.on{background:rgba(33,230,193,.16);border-color:var(--accent);color:var(--accent);font-weight:600}
+.act.primary{background:var(--accent);color:#04110E;border-color:var(--accent);font-weight:700}
+.close-x{position:absolute;top:22px;right:26px;background:var(--card);border:1px solid var(--line);
+  color:var(--dim);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:18px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:56px;transform:translate(-50%,14px);background:#122029;
+  border:1px solid rgba(33,230,193,.35);color:var(--text);padding:13px 22px;border-radius:11px;
+  font-size:14px;opacity:0;pointer-events:none;transition:.24s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* boot */
+#v-boot{display:none;align-items:center;justify-content:center;flex-direction:column;gap:30px}
+#v-boot.on{display:flex}
+.boot-logo{font-size:64px;font-weight:800;letter-spacing:8px;
+  background:linear-gradient(120deg,#EAF7F5,#21E6C1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.boot-sub{color:var(--dim);letter-spacing:4px;font-size:15px}
+.boot-btn{margin-top:14px;padding:16px 56px;border-radius:14px;background:var(--accent);color:#04110E;
+  border:none;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 14px 40px rgba(33,230,193,.25)}
+.foot-hint{position:fixed;right:26px;bottom:18px;color:var(--dim2);font-size:12px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="dot"></span>影视荐<small>YINGJU</small></div>
+    <nav>
+      <button id="nav-reco" class="on" onclick="go('home')">推荐</button>
+      <button id="nav-filter" onclick="go('filter')">筛选</button>
+      <button id="nav-search" onclick="go('search')">搜索</button>
+    </nav>
+    <div class="userchip" id="userchip"></div>
+  </header>
+  <main>
+    <section class="view" id="v-boot">
+      <div class="boot-logo">影视荐</div>
+      <div class="boot-sub">不追热度 · 不看榜单 · 只懂你</div>
+      <button class="boot-btn" onclick="start()">开始</button>
+    </section>
+
+    <section class="view" id="v-cold">
+      <div class="cold-top">
+        <h2>先认识一下你的口味</h2>
+        <p>方向键一键表态，约 10 部即可完成校准</p>
+      </div>
+      <div class="cold-stage">
+        <div class="cold-poster"><img id="cold-img" alt=""></div>
+        <div class="cold-info">
+          <h1 id="cold-title">-</h1>
+          <div class="sub" id="cold-sub">-</div>
+          <div class="keys">
+            <div class="key" onclick="answer('want_watch')"><div class="arr">↑</div><div><b>想看</b><span>有点兴趣，加入片单</span></div></div>
+            <div class="key" onclick="answer('not_watch')"><div class="arr">↓</div><div><b>不想看</b><span>不喜欢这类</span></div></div>
+            <div class="key" onclick="answer('neutral')"><div class="arr">←</div><div><b>无感</b><span>谈不上喜欢</span></div></div>
+            <div class="key" onclick="answer('unknown')"><div class="arr">→</div><div><b>没看过</b><span>跳过这部</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="pdots" id="pdots"></div>
+        <div class="pbar-label">已完成校准 <b id="eff">0</b> / 10 部</div>
+      </div>
+      <div class="early" id="early">
+        <span>口味画像已经有轮廓了，可以进入首页，也可以继续校准。</span>
+        <button onclick="go('home')">进入首页</button>
+      </div>
+    </section>
+
+    <section class="view" id="v-home">
+      <div class="section-head">
+        <h2>为你精选</h2>
+        <span class="hint">10 部稳推 + 2 部探索 · 按 R 换一批</span>
+        <button class="btn ghost" style="margin-left:16px;height:40px" onclick="loadGrid()">换一批</button>
+      </div>
+      <div class="grid12" id="grid12"></div>
+    </section>
+
+    <section class="view" id="v-filter">
+      <div class="section-head"><h2>筛选</h2><span class="hint">类型多选取交集 · 地区/年代取并集</span></div>
+      <div class="filter-panel" id="filter-panel"></div>
+      <div class="result-count" id="filter-count"></div>
+      <div class="grid12" id="filter-grid"></div>
+    </section>
+
+    <section class="view" id="v-search">
+      <div class="section-head"><h2>搜索</h2><span class="hint">严格匹配：片名精确 / 原文名精确</span></div>
+      <div class="search-box">
+        <input id="q" placeholder="输入片名，如：无间道 / 千与千寻" onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="btn" onclick="doSearch()">搜索</button>
+      </div>
+      <div id="search-results"></div>
+    </section>
+  </main>
+</div>
+
+<div id="detail">
+  <div class="dbox" style="position:relative">
+    <button class="close-x" onclick="closeDetail()">✕</button>
+    <div class="left"><img id="d-img" alt=""></div>
+    <div class="right">
+      <h2 id="d-title"></h2>
+      <div class="orig" id="d-orig"></div>
+      <div class="meta-row" id="d-meta"></div>
+      <div class="overview" id="d-overview"></div>
+      <div id="d-tags"></div>
+      <div class="actions">
+        <button class="act" id="act-want" onclick="mark('want_watch')">＋ 想看</button>
+        <button class="act" id="act-watched" onclick="mark('watched')">✓ 看过</button>
+        <button class="act" id="act-not" onclick="mark('not_watch')">✕ 不想看</button>
+        <button class="act primary" onclick="play()">▶ 播放</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<div class="foot-hint">DPAD ↑↓←→ 操作 · Enter 打开 · Esc 返回</div>
+
+<script>
+const API = '';
+let S = { user:null, view:'boot', cold:[], coldIdx:0, eff:0, detailId:null, myState:null,
+          filters:{genres:[], subs:[], domains:[], decades:[], smin:6.5} , lastGrid:[] };
+
+async function j(url, opt){ const r = await fetch(API+url, opt); if(!r.ok) throw new Error(url); return r.json(); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900); }
+function poster(u){ return u || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="%23101720"/></svg>'; }
+
+/* ---------- 启动 ---------- */
+async function start(){
+  const u = await j('/v1/auth/auto-register', {method:'POST'});
+  S.user = u;
+  document.getElementById('userchip').innerHTML = `自动账号 <b>${u.auto_id}</b>`;
+  localStorage.setItem('yj_user', JSON.stringify(u));
+  const b = await j(`/v1/coldstart/batch?user_id=${u.user_id}&batch_no=1&limit=20`);
+  S.cold = b.items; S.coldIdx = 0; S.eff = b.effective_count;
+  renderCold(); show('cold');
+}
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  S.view=v;
+  document.getElementById('nav-reco').classList.toggle('on', v==='home');
+  document.getElementById('nav-filter').classList.toggle('on', v==='filter');
+  document.getElementById('nav-search').classList.toggle('on', v==='search');
+}
+function go(v){
+  if(v==='home' && !S.lastGrid.length) loadGrid();
+  if(v==='filter') buildFilter(); if(v==='filter' && !S.filters._done){ doFilter(); }
+  show(v);
+}
+
+/* ---------- 冷启动 ---------- */
+function renderCold(){
+  const it = S.cold[S.coldIdx];
+  if(!it){ toast('题库答完了，直接进首页吧'); go('home'); return; }
+  document.getElementById('cold-img').src = poster(it.poster);
+  document.getElementById('cold-title').textContent = it.title;
+  document.getElementById('cold-sub').textContent = [it.year, it.domain_name].filter(Boolean).join(' · ');
+  const dots = document.getElementById('pdots');
+  dots.innerHTML = Array.from({length:10},(_,i)=>`<span class="pdot ${i<S.eff?'on':''}"></span>`).join('');
+  document.getElementById('eff').textContent = S.eff;
+}
+async function answer(state){
+  const it = S.cold[S.coldIdx]; if(!it) return;
+  const r = await j('/v1/coldstart/answer', {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({user_id:S.user.user_id, movie_id:S.cold[S.coldIdx].id, state})});
+  S.eff = r.effective_count;
+  S.coldIdx++;
+  renderCold();
+  if(r.early_stop && S.eff===10){ document.getElementById('early').classList.add('show'); }
+  if(S.eff>10) document.getElementById('early').classList.remove('show');
+}
+
+/* ---------- 首页 ---------- */
+async function loadGrid(){
+  const r = await j(`/v1/home/grid?user_id=${S.user.user_id}`);
+  S.lastGrid = r.items;
+  const g = document.getElementById('grid12');
+  g.innerHTML = r.items.map((m,i)=>`
+    <div class="card" tabindex="0" data-i="${i}" onclick="openDetail(${m.id})">
+      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
+        ${m.slot==='探索'?'<span class="badge">探索</span>':''}
+        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
+      <div class="t">${m.title}</div>
+      <div class="m">${m.year||''} · ${m.domain_name} · ${m.genres.slice(0,2).join('/')}</div>
+      <div class="reason">${m.reason||''}</div>
+    </div>`).join('');
+  show('home');
+  const first = g.querySelector('.card'); if(first) first.focus();
+}
+
+/* ---------- 筛选 ---------- */
+async function buildFilter(){
+  const opt = await j('/v1/meta/filter-options');
+  S.opt = opt;
+  const p = document.getElementById('filter-panel');
+  p.innerHTML = `
+    <div class="frow"><div class="lab">类型</div><div class="chips" id="fg">${opt.genres.map(g=>`<span class="chip" data-g="${g}" onclick="tg('genres','${g}',this)">${g}</span>`).join('')}</div></div>
+    <div class="frow" id="subrow" style="display:none"><div class="lab">子类</div><div class="chips" id="fs"></div></div>
+    <div class="frow"><div class="lab">地区</div><div class="chips" id="fd">${opt.domains.map(d=>`<span class="chip" data-d="${d.id}" onclick="tg('domains',${d.id},this)">${d.name}</span>`).join('')}</div></div>
+    <div class="frow"><div class="lab">年代</div><div class="chips" id="fy">${opt.decades.map(d=>`<span class="chip" data-y="${d}" onclick="tg('decades','${d}',this)">${d}</span>`).join('')}</div></div>
+    <div class="frow"><div class="lab">评分</div><div class="chips" id="fsm">${[6.5,7,7.5,8,8.5].map(s=>`<span class="chip ${s===6.5?'on':''}" data-s="${s}" onclick="setScore(${s},this)">≥${s}</span>`).join('')}</div></div>`;
+  S.filters._done = true;
+}
+function tg(key, val, el){
+  const arr = S.filters[key];
+  const i = arr.indexOf(val);
+  if(i>=0) arr.splice(i,1); else arr.push(val);
+  el.classList.toggle('on');
+  if(key==='genres') renderSubs();
+  doFilter();
+}
+function renderSubs(){
+  const row = document.getElementById('subrow'), box = document.getElementById('fs');
+  const gs = S.filters.genres;
+  if(!gs.length){ row.style.display='none'; S.filters.subs=[]; return; }
+  row.style.display='flex';
+  box.innerHTML = gs.flatMap(g=>(S.opt.subs[g]||[]).map(s=>`<span class="chip sub ${S.filters.subs.includes(s)?'on':''}" data-s="${s}" onclick="tg('subs','${s}',this)">${s}</span>`)).join('');
+}
+function setScore(s, el){
+  S.filters.smin = s;
+  document.querySelectorAll('#fsm .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); doFilter();
+}
+async function doFilter(){
+  const f = S.filters;
+  const r = await j('/v1/filter/query', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({genres:f.genres, subs:f.subs, domains:f.domains, decades:f.decades, score_min:f.smin})});
+  document.getElementById('filter-count').textContent = `共 ${r.total} 部`;
+  document.getElementById('filter-grid').innerHTML = r.items.map(m=>`
+    <div class="card" tabindex="0" onclick="openDetail(${m.id})">
+      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
+        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
+      <div class="t">${m.title}</div>
+      <div class="m">${m.year||''} · ${m.domain_name}</div>
+    </div>`).join('') || '<div class="empty">没有符合条件的结果，放宽一些试试</div>';
+}
+
+/* ---------- 搜索 ---------- */
+async function doSearch(){
+  const q = document.getElementById('q').value.trim();
+  if(!q) return;
+  const r = await j('/v1/search?q='+encodeURIComponent(q));
+  const box = document.getElementById('search-results');
+  const card = m=>`<div class="card" tabindex="0" onclick="openDetail(${m.id})">
+      <div class="ph"><img src="${poster(m.poster)}" loading="lazy" alt="">
+        <span class="score">${m.douban? '★'+m.douban.toFixed(1) : '☆'+m.vote_avg.toFixed(1)}</span></div>
+      <div class="t">${m.title}</div><div class="m">${m.year||''} · ${m.domain_name}</div></div>`;
+  if(!r.strict.length && !r.near.length){ box.innerHTML = '<div class="empty">没有找到「'+q+'」</div>'; return; }
+  box.innerHTML = (r.strict.length? `<h3 class="group">精确结果 · ${r.strict.length}</h3><div class="grid12">${r.strict.map(card).join('')}</div>`:'') +
+                  (r.near.length? `<h3 class="group">近似结果 · ${r.near.length}（未混入上方）</h3><div class="grid12">${r.near.map(card).join('')}</div>`:'');
+}
+
+/* ---------- 详情 ---------- */
+async function openDetail(id){
+  const d = await j(`/v1/movies/${id}?user_id=${S.user.user_id}`);
+  S.detailId = id; S.myState = d.my_state;
+  document.getElementById('d-img').src = poster(d.poster);
+  document.getElementById('d-title').textContent = d.title;
+  document.getElementById('d-orig').textContent = d.title_orig || '';
+  document.getElementById('d-meta').innerHTML = [
+    d.year? `<span class="pill">${d.year}</span>`:'',
+    `<span class="pill">${d.domain_name}</span>`,
+    d.runtime? `<span class="pill">${d.runtime} 分钟</span>`:'',
+    d.douban? `<span class="pill gold">豆瓣 ${d.douban.toFixed(1)}</span>`:'',
+    `<span class="pill cyan">TMDB ${d.vote_avg.toFixed(1)}</span>`,
+    d.quality_tier? '<span class="pill gold">精品档</span>':'',
+  ].join('');
+  document.getElementById('d-overview').textContent = d.overview || '暂无简介';
+  const order = ['题材','题材子类','节奏','基调','情绪反应','场面','叙事','深度','尺度'];
+  document.getElementById('d-tags').innerHTML = order.filter(k=>d.tags[k]).map(k=>`
+    <div class="taggroup"><div class="lab">${k}</div><div class="taglist">${d.tags[k].map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join('');
+  paintActs();
+  document.getElementById('detail').classList.add('on');
+}
+function paintActs(){
+  ['want_watch','watched','not_watch'].forEach(s=>{
+    const el = document.getElementById({want_watch:'act-want',watched:'act-watched',not_watch:'act-not'}[s]);
+    el.classList.toggle('on', S.myState===s);
+  });
+}
+async function mark(state){
+  if(!S.detailId) return;
+  const next = S.myState===state ? null : state;
+  await j('/v1/marks', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({user_id:S.user.user_id, movie_id:S.detailId, state:next, scene:'detail'})});
+  S.myState = next; paintActs();
+  toast(next==='want_watch'?'已加入想看':next==='watched'?'已标记看过，不再重复推荐':next==='not_watch'?'已减少此类推荐':'已取消标记');
+}
+function play(){ toast('Demo：播放器待接入（工具中立 · 用户源配置）'); }
+function closeDetail(){ document.getElementById('detail').classList.remove('on'); }
+
+/* ---------- 键盘（DPAD） ---------- */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(document.getElementById('detail').classList.contains('on')) closeDetail(); return; }
+  if(S.view==='cold' && !document.getElementById('early').classList.contains('show')){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      answer({ArrowUp:'want_watch',ArrowDown:'not_watch',ArrowLeft:'neutral',ArrowRight:'unknown'}[e.key]);
+    }
+    return;
+  }
+  if(e.key==='r'||e.key==='R'){ if(S.view==='home') loadGrid(); return; }
+  if(document.getElementById('detail').classList.contains('on')) return;
+  const cards = [...document.querySelectorAll('.view.on .card')];
+  if(!cards.length) return;
+  let idx = cards.findIndex(c=>c===document.activeElement);
+  let cols = 6;
+  const n = cards.length;
+  if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();
+    if(idx<0) idx=0;
+    if(e.key==='ArrowRight') idx=Math.min(idx+1,n-1);
+    if(e.key==='ArrowLeft') idx=Math.max(idx-1,0);
+    if(e.key==='ArrowDown') idx=Math.min(idx+cols,n-1);
+    if(e.key==='ArrowUp') idx=Math.max(idx-cols,0);
+    cards[idx].focus();
+  }
+  if(e.key==='Enter' && idx>=0){ cards[idx].click(); }
+});
+
+/* 恢复会话 */
+(async function boot(){
+  const saved = localStorage.getItem('yj_user');
+  if(saved){
+    try{
+      S.user = JSON.parse(saved);
+      document.getElementById('userchip').innerHTML = `自动账号 <b>${S.user.auto_id}</b>`;
+      const b = await j(`/v1/coldstart/batch?user_id=${S.user.user_id}&batch_no=1&limit=20`);
+      S.cold = b.items; S.eff = b.effective_count; renderCold();
+      if(b.answered>0 && b.effective_count<10) show('cold'); else { await loadGrid(); }
+      return;
+    }catch(e){}
+  }
+  show('boot');
+})();
+</script>
+</body>
+</html>
