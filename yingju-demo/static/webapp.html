@@ -457,10 +457,15 @@ img{display:block;max-width:100%}
 .crew-row{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 8px;border-radius:9px}
 .crew-row:hover{background:var(--navon)}
 .crew-av{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--panel2);flex:none;color:var(--dim2);display:grid;place-items:center;font-size:12px;font-weight:900;overflow:hidden}
+.crew-av img{width:100%;height:100%;object-fit:cover}
 .crew-av span{line-height:1}
-.crew-name{border:0;background:transparent;color:#EDF1F6;font-size:13px;font-weight:700;text-align:left;padding:0;cursor:pointer;flex:1;min-width:0;outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crew-name.plain{color:var(--dim);pointer-events:none;text-decoration:none} /* v0.9.0：无人物资料＝不加链接、低调显示 */
+.crew-name.plain:hover{color:var(--dim);text-decoration:none}
+.crew-name{border:0;background:transparent;color:#EDF1F6;font-size:13px;font-weight:700;text-align:left;padding:0;cursor:pointer;flex:0 1 auto;min-width:0;max-width:calc(100% - 40px);outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crew-name:hover,.crew-name:focus{color:var(--accent2);text-decoration:underline}
-.crew-heart{border:0;background:transparent;color:#5a6272;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer;flex:none;outline:none}
+.crew-heart{border:0;background:transparent;color:#5a6272;font-size:18px;line-height:1;padding:2px 2px 2px 5px;margin-left:1px;cursor:pointer;flex:none;outline:none}
+.crew-tip{font-size:11px;color:var(--dim2);line-height:1.5;padding:0 8px 7px}
+.crew-tip b{color:var(--accent2);font-weight:800}
 .crew-heart.on{color:#e8506a}
 .crew-heart:hover{transform:scale(1.15)}
 .crew-role-tag{font-size:10px;color:var(--dim2);border:1px solid var(--line);border-radius:999px;padding:1px 6px;flex:none}
@@ -1042,6 +1047,8 @@ const I18N = {
     '详情': '详情',
     '关闭': '关闭',
     '发行时间': '发行时间',
+    '喜欢就点心': '喜欢的影人，点名字后面的 ♡ 就能加入偏好，让推荐更懂你',
+    '喜欢这位影人': '喜欢这位影人',
     '导演': '导演',
     '主演': '主演',
     '片花 / 影评': '预告 / 影评',
@@ -1334,6 +1341,8 @@ const I18N = {
     '详情': '詳情',
     '关闭': '關閉',
     '发行时间': '發行時間',
+    '喜歡就點心': '喜歡的影人，點名字後面的 ♡ 就能加入偏好，讓推薦更懂你',
+    '喜欢这位影人': '喜歡這位影人',
     '导演': '導演',
     '主演': '主演',
     '片花 / 影评': '預告 / 影評',
@@ -1626,6 +1635,8 @@ const I18N = {
     '详情': 'Details',
     '关闭': 'Close',
     '发行时间': 'Release date',
+    '喜欢就点心': 'Like a person? Tap the ♡ after their name to add them to your preferences.',
+    '喜欢这位影人': 'Like this person',
     '导演': 'Director',
     '主演': 'Cast',
     '片花 / 影评': 'Trailers & reviews',
@@ -1918,6 +1929,8 @@ const I18N = {
     '详情': '詳細',
     '关闭': '閉じる',
     '发行时间': '公開日',
+    '喜欢就点心': '気になる人物は名前の横の ♡ をタップすると好みに追加され、おすすめがより合うようになります',
+    '喜欢这位影人': 'この人物が好き',
     '导演': '監督',
     '主演': '出演',
     '片花 / 影评': '予告編・レビュー',
@@ -2211,6 +2224,8 @@ const I18N = {
     '详情': '상세',
     '关闭': '닫기',
     '发行时间': '개봉일',
+    '喜欢就点心': '좋아하는 인물이 있다면 이름 옆의 ♡를 눌러 선호에 추가하세요. 추천이 더 정확해집니다.',
+    '喜欢这位影人': '이 인물 좋아하기',
     '导演': '감독',
     '主演': '출연',
     '片花 / 影评': '예고편 / 리뷰',
@@ -2988,11 +3003,11 @@ function savePrefsLocal(p){
 // v0.8.7：推荐曝光历史跨会话保留，换一批/重进主页都用真实历史参与排除。
 function loadRecSeen(){
   try{const a=JSON.parse(localStorage.getItem('yj_rec_seen_v1')||'[]');
-    return Array.isArray(a)?a.map(Number).filter(x=>x>0).slice(-160):[];
+    return Array.isArray(a)?a.map(Number).filter(x=>x>0).slice(-24):[]; // v0.9.0：只记最近约2批，保证换批有内容
   }catch(e){ return []; }
 }
 function saveRecSeen(ids){
-  try{localStorage.setItem('yj_rec_seen_v1',JSON.stringify((ids||[]).slice(-160)));}catch(e){}
+  try{localStorage.setItem('yj_rec_seen_v1',JSON.stringify((ids||[]).slice(-24)));}catch(e){}
 }
 function loadMarks(key){
   try{ return JSON.parse(localStorage.getItem(key||'yj_marks_v3')||'{}') || {}; }catch(e){ return {}; }
@@ -3622,15 +3637,15 @@ async function loadBoard(key){
       const marked=Object.values(state.marks||{}).map(m=>backendWorkId(m.card||m)).filter(x=>x>0);
       // 上一批推荐的 id 也排除——只靠 offset 换批每次仅变 1-2 部，用户会觉得"没换"。
       // v0.8.7：换一批＝当前这批没有想看的/看过/不感兴趣，必须换成全新的。
-      // 曝光历史跨会话保存，重新进入画面也排除；exclude 取最近的 160 部（后端上限 200）。
+      // 曝光历史只短期保留最近约 2 批（24 部）：保证每次换批都有内容，同时避免连续重复。
       const prev=[...(state.recSeen||[]),...(state.recShownIds||[]),...(state.lastRecIds||[])];
-      const exclude=[...new Set([...marked,...prev])].filter(x=>x>0).slice(-160);
+      const exclude=[...new Set([...marked,...prev])].filter(x=>x>0).slice(-24);
       const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
       // recPage 由进入主页 / 点「换一批」时递增（见 goto 与 taste rail 按钮），
       // 这里只读取，避免重复递增。offset 走后端分页，换页即换一批。
       const offset=((state.recPage||0)*12)%240;
       let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
-        +'&limit=10&offset='+offset;
+        +'&limit=12&offset='+offset;
       if(exclude.length)qs+='&exclude='+encodeURIComponent(exclude.join(','));
       // 推荐算法 v2：5 策略召回（A锚定/B覆盖度/C时效/D大冒险/E美好回忆）
       let d=null;
@@ -3642,7 +3657,7 @@ async function loadBoard(key){
         items=d.items.map(normCard).filter(c=>!markState(c));
       }else{
         // 降级：新接口不可用时回退旧 home/grid，不出现空页
-        const g=await api('/v1/home/grid?'+qs.replace('limit=10','limit=12'));
+        const g=await api('/v1/home/grid?'+qs);
         items=(g.items||[]).map(normCard).filter(c=>!markState(c));
         state.recBatch=''; state.recNostalgia=[]; state.recMeta={};
       }
@@ -3655,14 +3670,28 @@ async function loadBoard(key){
           const d2=await api('/v1/recommend?'+qs2);
           const more=(d2?.items||[]).map(normCard).filter(c=>!markState(c)
             &&!exclude.includes(backendWorkId(c))&&!fresh.some(f=>backendWorkId(f)===backendWorkId(c)));
-          fresh.push(...more.slice(0,10-fresh.length));
+          fresh.push(...more.slice(0,12-fresh.length));
         }catch(e){}
       }
-      items=fresh.slice(0,10);
+      // v0.9.0 保底：连续换批后若仍不足 8 部，用「只排除当前批」重新拉一次，
+      // 优先保证用户每次都能看到约 12 部（宁可跨批复用，也不出现空推荐）。
+      if(fresh.length<8){
+        try{
+          const onlyCur=[...new Set([...(state.lastRecIds||[])])].filter(x=>x>0);
+          let q3='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
+            +'&limit=12&offset='+((offset+53)%240);
+          if(onlyCur.length)q3+='&exclude='+encodeURIComponent(onlyCur.join(','));
+          const d3=await api('/v1/recommend?'+q3);
+          const more3=(d3?.items||[]).map(normCard).filter(c=>!markState(c)
+            &&!onlyCur.includes(backendWorkId(c))&&!fresh.some(f=>backendWorkId(f)===backendWorkId(c)));
+          fresh.push(...more3.slice(0,12-fresh.length));
+        }catch(e){}
+      }
+      items=fresh.slice(0,12);
       state.lastRecIds=items.map(c=>backendWorkId(c)).filter(x=>x>0).slice(0,12);
       // 曝光历史写本地，下次进入同一画面仍然排除（最多 160 部）。
-      state.recShownIds=[...new Set([...(state.recShownIds||[]),...state.lastRecIds])].slice(-160);
-      state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-160);
+      state.recShownIds=[...new Set([...(state.recShownIds||[]),...state.lastRecIds])].slice(-24);
+      state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-24);
       saveRecSeen(state.recSeen);
     } else if(b.kind==='hot'){
       const d=await api('/v1/hot?group='+encodeURIComponent(b.group)
@@ -4993,11 +5022,14 @@ async function openDetail(card,source=''){
 function detailHTML(c,m={}){
   const sc=scoreText(c), genres=(c.genres||[]).slice(0,8).map(g=>`<span>${esc(typeof g==='object'?(g.name||''):g)}</span>`).join('');
   const backdrop=c.backdrop?`url("${esc(c.backdrop)}")`:'var(--bg2)';
-  const synopsis=c.synopsis||t('暂无简介');
+  const synopsis=c.synopsis||c.overview||t('暂无简介'); // v0.9.0：列表卡片无 synopsis 但详情/快照有 overview
   const typeLabel=c._type==='series'?t('电视剧'):c._type==='variety'?t('综艺'):t('电影');
   const meta=[];
   if(c.runtime)meta.push(`<span>${esc(c.runtime)}min</span>`);
   if(c.year)meta.push(`<span>${c.year}</span>`);
+  // v0.9.0：影片地区（domain_name 来自详情/列表快照；regions 兜底）
+  const area=c.domain_name||((c.regions||[])[0])||'';
+  if(area)meta.push(`<span>${esc(area)}</span>`);
   if(sc)meta.push(`<span class="score">★ ${sc}</span>`);
   meta.push(`<span>${esc(typeLabel)}</span>`);
   if(c.rating_source)meta.push(`<span class="src">${esc(c.rating_source)}</span>`);
@@ -5009,14 +5041,23 @@ function detailHTML(c,m={}){
   const crewRows=(arr,role,max)=>{
     const a=(arr||[]).slice(0,max);
     if(!a.length)return `<span class="pill muted">${t('未标注')}</span>`;
-    return a.map(x=>{
-      const nm=String(x||'').trim(); if(!nm)return '';
+    // v0.9.0：结构化 crew（TMDB id/头像），无资料时回退为字符串名字
+    const structured=(c.crew&&Array.isArray(c.crew[role])&&c.crew[role].length)
+      ? c.crew[role].slice(0,max) : null;
+    return a.map((x,i)=>{
+      const obj=structured&&structured[i];
+      const nm=String((obj&&obj.name)||x||'').trim(); if(!nm)return '';
+      const photo=(obj&&obj.photo)||'';
+      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm]);
       const inSeed=!!(state.seedTalents&&state.seedTalents[nm]);
-      const liked=!!state.personLikes[nm];
+      const liked=!!state.personLikes[canonName(nm)];
+      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
+      const nameBtn=canOpen
+        ? `<button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>`
+        : `<span class="crew-name plain" title="${esc(nm)}">${esc(nm)}</span>`;
       return `<div class="crew-row" data-crew-name="${esc(nm)}" data-crew-role="${role}">
-        <span class="crew-av"><span>${esc(nm.slice(0,1))}</span></span>
-        <button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>
-        ${inSeed?`<button class="crew-heart focusable ${liked?'on':''}" data-crew-like="${esc(nm)}" data-role="${role}" aria-pressed="${liked}" title="${t('喜欢这位影人')}">${liked?'♥':'♡'}</button>`:''}
+        ${avatar}${nameBtn}
+        ${inSeed?`<button class="crew-heart focusable ${liked?'on':''}" data-crew-like="${esc(nm)}" data-role="${role}" aria-pressed="${liked}" title="${t('喜欢就点心')}">${liked?'♥':'♡'}</button>`:''}
       </div>`;
     }).join('');
   };
@@ -5034,6 +5075,7 @@ function detailHTML(c,m={}){
         <div class="detail-tags">${genres}</div>
         ${c.reason?`<div class="reason">${t('为什么推荐')}：${esc(c.reason)}</div>`:''}
         <div class="detail-crew" id="detail-crew">
+          ${state.seedTalents?`<div class="crew-tip">${t('喜欢就点心')}</div>`:''}
           <div class="line"><span class="k">${t('发行时间')}</span><span class="v" id="crew-release">${esc(c.release_date||(c.year?String(c.year):t('未标注')))}</span></div>
           <div class="line"><span class="k">${t('导演')}</span><span class="v"><div class="crew-rows" id="crew-directors">${crewRows(c.directors,'director',6)}</div></span></div>
           <div class="line"><span class="k">${t('主演')}</span><span class="v"><div class="crew-rows" id="crew-cast">${crewRows(c.cast,'actor',8)}</div></span></div>
@@ -5127,6 +5169,8 @@ function bindDetailActions(c){
     });
   });
 }
+// v0.8.9：详情页译名 -> 种子库标准名（seed 接口对别名键回传 c=标准名）
+function canonName(n){ const r=state.seedTalents&&state.seedTalents[String(n||'')]; return (r&&r.c)||String(n||''); }
 // v0.8.4 演职员交互：种子库名单、已喜欢影人、人名链接、心形点心、退出批量上报。
 async function loadCrewPreferences(){
   try{
@@ -5139,7 +5183,7 @@ async function loadCrewPreferences(){
       const sp=p?.profile?.spoken_likes||{};
       state.personLikes={};
       [...(sp.actors||[]),...(sp.directors||[])].forEach(x=>{
-        const nm=x&&(x.name||x.id); if(nm)state.personLikes[String(nm)]=true;
+        const nm=x&&(x.name||x.id); if(nm)state.personLikes[canonName(String(nm))]=true;
       });
     }catch(e){}
   }
@@ -5166,14 +5210,15 @@ async function personByName(name){
 }
 function toggleCrewLike(btn){
   if(!isAuthed()){ toast(t('登录后可评价影人')); return; }
-  const name=btn.dataset.crewLike, role=btn.dataset.role||'actor';
+  const raw=btn.dataset.crewLike, role=btn.dataset.role||'actor';
+  const name=canonName(raw); // v0.8.9：别名点心统一落到标准名
   const liked=!state.personLikes[name];
   if(liked)state.personLikes[name]=true; else delete state.personLikes[name];
-  // 就地更新所有同名行，不重建整棵详情
-  $$('#detail-box [data-crew-like="'+CSS.escape(name)+'"]').forEach(x=>{
+  // 就地更新所有同名行（按详情页原始译名匹配），不重建整棵详情
+  $$('#detail-box [data-crew-like="'+CSS.escape(raw)+'"]').forEach(x=>{
     x.classList.toggle('on',liked);x.setAttribute('aria-pressed',liked?'true':'false');x.textContent=liked?'♥':'♡';
   });
-  // 记草稿（同名覆盖：只保留最后一次表态），退出详情时批量上报
+  // 记草稿（标准名覆盖：只保留最后一次表态），退出详情时批量上报
   state.detailLikeDraft=state.detailLikeDraft.filter(x=>x.name!==name);
   state.detailLikeDraft.push({name,role,action:liked?'like':'unlike'});
 }
@@ -5203,6 +5248,17 @@ async function enrichDetail(c){
     dcard.cast=d.cast||c.cast||[];
     dcard.release_date=d.first_air_date||d.release_date||c.release_date||'';
     dcard.runtime=d.runtime||c.runtime||null;
+    // v0.9.0：详情补充结构化演职员、地区、简介（简介字段 overview 也认）
+    if(d.crew)dcard.crew=d.crew;
+    if(d.domain_name)dcard.domain_name=d.domain_name;
+    if(d.overview&&!dcard.synopsis)dcard.synopsis=d.overview;
+    // 首屏 meta 补地区（原 card 可能无 domain_name）
+    if(d.domain_name){
+      const dn=document.querySelector('#detail-box .detail-meta');
+      if(dn&&!dn.textContent.includes(d.domain_name)){
+        dn.insertAdjacentHTML('beforeend','<span class="sep">·</span><span>'+esc(d.domain_name)+'</span>');
+      }
+    }
   }
   state.cardCache[c._key]=dcard;
   if(d&&(d.synopsis||d.overview)){
@@ -5220,14 +5276,21 @@ function fillCrew(c){
   const setCrewRows=(id,arr,role,max)=>{
     const el=$('#detail-box '+id); if(!el)return;
     const a=(arr||[]).slice(0,max);
-    el.innerHTML=a.length?a.map(x=>{
-      const nm=String(x||'').trim(); if(!nm)return '';
+    const structured=(c.crew&&Array.isArray(c.crew[role])&&c.crew[role].length)?c.crew[role].slice(0,max):null;
+    el.innerHTML=a.length?a.map((x,i)=>{
+      const obj=structured&&structured[i];
+      const nm=String((obj&&obj.name)||x||'').trim(); if(!nm)return '';
+      const photo=(obj&&obj.photo)||'';
+      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm]);
       const inSeed=!!(state.seedTalents&&state.seedTalents[nm]);
-      const liked=!!state.personLikes[nm];
+      const liked=!!state.personLikes[canonName(nm)];
+      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
+      const nameBtn=canOpen
+        ? `<button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>`
+        : `<span class="crew-name plain" title="${esc(nm)}">${esc(nm)}</span>`;
       return `<div class="crew-row" data-crew-name="${esc(nm)}" data-crew-role="${role}">
-        <span class="crew-av"><span>${esc(nm.slice(0,1))}</span></span>
-        <button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>
-        ${inSeed?`<button class="crew-heart focusable ${liked?'on':''}" data-crew-like="${esc(nm)}" data-role="${role}" aria-pressed="${liked}" title="${t('喜欢这位影人')}">${liked?'♥':'♡'}</button>`:''}
+        ${avatar}${nameBtn}
+        ${inSeed?`<button class="crew-heart focusable ${liked?'on':''}" data-crew-like="${esc(nm)}" data-role="${role}" aria-pressed="${liked}" title="${t('喜欢就点心')}">${liked?'♥':'♡'}</button>`:''}
       </div>`;
     }).join(''):`<span class="pill muted">${t('未标注')}</span>`;
   };

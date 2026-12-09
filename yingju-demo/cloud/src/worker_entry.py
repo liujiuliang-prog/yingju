@@ -1375,10 +1375,22 @@ async def get_taste_profile(env, b):
 
 # ------------------------------------------------------------------ 演职员喜欢（v0.8.4）
 async def seed_talents_list(env):
-    """种子库精简名单：名字 -> {role, level}。只回名字/角色/等级，约 30KB，供详情演职员判断是否显示心形。"""
-    talents = (await kv_json(env, "seed_talents")).get("talents") or {}
-    out = {name: {"r": v.get("role"), "l": v.get("level")} for name, v in talents.items()}
-    return J({"total": len(out), "talents": out, "version": (await kv_json(env, "seed_talents")).get("meta", {}).get("version", "")})
+    """种子库精简名单：名字 -> {role, level}。只回名字/角色/等级，约 30KB，供详情演职员判断是否显示心形。
+    v0.8.9：把每个 talent 的 aliases（详情页 people.json 译名与种子库标准名不一致，
+    如「阿诺德·施瓦辛格」vs「阿诺·施瓦辛格」）也展开为可查询键，值带 c=标准名，
+    前端点心时用 c 归一上报，保证偏好库与推荐图谱用同一标准名。"""
+    doc = await kv_json(env, "seed_talents")
+    talents = doc.get("talents") or {}
+    out = {}
+    for name, v in talents.items():
+        rec = {"r": v.get("role"), "l": v.get("level")}
+        out[name] = rec
+        for alias in (v.get("aliases") or []):
+            a = str(alias).strip()
+            if a and a not in out:
+                out[a] = {"r": v.get("role"), "l": v.get("level"), "c": name}
+    return J({"total": len(out), "talents": out,
+              "version": doc.get("meta", {}).get("version", "")})
 
 
 async def taste_like_person(env, b):
@@ -2260,10 +2272,17 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
     if prefs["hide_watched"] and uid:
         for w in await watched_of(env, uid):
             sig.excluded.add(int(w))
+    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
+                     excluded=exclude or [], lang=code, year=current_year(meta))
+    if not feedback.get("engaged", True):
+        # 连续两批无互动：强制提高 D 的破冰比例（设计书 §4）
+        rig = RE.assemble(ctx, sig, adventure_n=3)
+    else:
+        rig = RE.assemble(ctx, sig)
     if prefs["rec_mode"] == "strict":
         # 严格推荐：只保留与「喜欢的题材或影人」有交集的候选。
         # 题材来自偏好测试的 preferred_directions，影人来自偏好测试与详情页点心。
-        liked_names = {str(x.get("name") or "").strip() for x in sig.people if x.get("name")}
+        liked_names = {str(x.get("name") or "").strip() for x in (sig.people or []) if isinstance(x, dict) and x.get("name")}
         try:
             fav_people = json.loads((taste or {}).get("fav_people") or "[]")
             for x in fav_people:
@@ -2307,13 +2326,6 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
         rig["meta"]["strict_mode"] = True
         rig["meta"]["liked_genres"] = sorted(genres_liked)[:12]
         rig["meta"]["liked_people"] = sorted(liked_names)[:12]
-    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
-                     excluded=exclude or [], lang=code, year=current_year(meta))
-    if not feedback.get("engaged", True):
-        # 连续两批无互动：强制提高 D 的破冰比例（设计书 §4）
-        rig = RE.assemble(ctx, sig, adventure_n=3)
-    else:
-        rig = RE.assemble(ctx, sig)
     dn = domain_names(meta)
     items = RE.to_items(rig["items"], by_id, brief, dn, lang, zone="main")
     nostalgia = RE.to_items(rig["nostalgia"], by_id, brief, dn, lang, zone="nostalgia")
@@ -3698,13 +3710,14 @@ async def people_reverse(env):
 async def credits_i18n(env, mid, lang):
     """从 TMDB 取该语言的人名（导演 / 主演），结果写入 KV 缓存。"""
     code = LANG_KEY.get(lang or "zh", "zh")
-    if code == "zh":
-        return None
+    # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
     ck = "credit_i18n_" + code + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
-            return json.loads(to_py(cached))
+            cv = json.loads(to_py(cached))
+            if isinstance(cv, dict) and cv.get("crew"):  # v0.9.0：旧缓存无 crew，忽略重取
+                return cv
     except Exception:
         pass
     key = await tmdb_key(env)
@@ -3717,10 +3730,21 @@ async def credits_i18n(env, mid, lang):
         resp = await fetch(url)
         data = to_py(await resp.json())
         cr = data.get("credits") or {}
+        def person(x):
+            nm = x.get("name")
+            if not nm:
+                return None
+            pp = x.get("profile_path")
+            return {"name": nm, "id": x.get("id") or 0,
+                    "photo": ("https://image.tmdb.org/t/p/w185" + pp) if pp else ""}
+        dirs = [person(x) for x in (cr.get("crew") or []) if x.get("job") == "Director"]
+        casts = [person(x) for x in (cr.get("cast") or [])]
         out = {
-            "directors": [x.get("name") for x in (cr.get("crew") or [])
-                          if x.get("job") == "Director" and x.get("name")][:5],
-            "cast": [x.get("name") for x in (cr.get("cast") or []) if x.get("name")][:8],
+            "directors": [x["name"] for x in dirs if x][:5],
+            "cast": [x["name"] for x in casts if x][:8],
+            # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
+            "crew": {"director": [x for x in dirs if x][:6],
+                     "actor": [x for x in casts if x][:8]},
         }
         if out["directors"] or out["cast"]:
             try:
@@ -3822,11 +3846,13 @@ async def detail(env, mid, uid, lang="zh"):
             out["directors"].append(name)
         elif role == "演员" and len(out["cast"]) < 8:
             out["cast"].append(name)
-    if code != "zh":
-        local = await credits_i18n(env, mid, lang)
-        if local:
-            out["directors"] = local["directors"]
-            out["cast"] = local["cast"]
+    # v0.9.0：TMDB credits 优先（跨语言补齐主演，中文尤其需要），失败回退 people 反查。
+    local = await credits_i18n(env, mid, lang)
+    if local and (local["directors"] or local["cast"]):
+        out["directors"] = local["directors"]
+        out["cast"] = local["cast"]
+        if local.get("crew"):
+            out["crew"] = local["crew"]
     if uid:
         marks = await marks_of(env, uid)
         out["my_state"] = marks.get(mid, {}).get("state")
@@ -3967,8 +3993,10 @@ class Default(WorkerEntrypoint):
             return await submit_demand(env, to_py(await request.json()))
         if path == "/v1/recommend":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:200]
+            # v0.9.0：limit 支持前端下推（默认 12），保证换批每批约 12 部。
+            rlim = max(1, min(24, int(g("limit", "12") or 12)))
             return await recommend_v2(env, g("user_id"), g("lang", "zh"),
-                                      int(g("offset", "0")), 10, excluded)
+                                      int(g("offset", "0")), rlim, excluded)
         if method == "POST" and path == "/v1/rec/feedback":
             return await rec_feedback(env, to_py(await request.json()))
         if path == "/v1/home/grid":
