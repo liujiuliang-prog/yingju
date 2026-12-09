@@ -118,7 +118,7 @@ img{display:block;max-width:100%}
 .suggest .sug-title{font-size:11px;color:var(--dim2);padding:6px 10px;text-transform:uppercase;letter-spacing:.08em}
 
 .main{grid-column:2;min-height:0;overflow:auto;padding:36px 40px 88px}
-.mobile .main{flex:1;min-height:0;padding:14px 12px 92px}
+.mobile .main{flex:1;min-height:0;padding:14px 12px 28px}
 .page{display:none;animation:fade .18s ease}
 .page.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -132,8 +132,9 @@ img{display:block;max-width:100%}
 .tv .page-head h1.keep{display:block}
 .mobile .page-head{margin-bottom:12px}
 
+/* v0.8.8：竖版主导航由底部移到顶栏正下方，多级菜单抽屉从它下面展开，避免上下分离 */
 .bottom-tabs{display:none}
-.mobile .bottom-tabs{height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0B0F14}
+.mobile .bottom-tabs{height:52px;flex:0 0 52px;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);border-top:0;background:rgba(14,17,22,.94);backdrop-filter:blur(12px);position:relative;z-index:19}
 .mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700}
 .mobile .bottom-tabs button.on{color:var(--accent)}
 .mobile .bottom-tabs .bi{font-size:19px;line-height:1}
@@ -623,8 +624,9 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .mobile .mobile-menu-sheet{width:100%;max-width:none}
 /* v0.8.3：竖版栏目菜单由「底部弹出」改为「从顶部栏下拉的抽屉」。
    多级手风琴树带面包屑＋独立滚动区，内容量大，用抽屉(drawer)比轻量下拉(dropdown)更稳妥。 */
-.mobile #mobile-menu-overlay{align-items:flex-start;padding:56px 0 0;background:rgba(4,7,11,.55)}
-.mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100dvh - 68px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
+/* v0.8.8：抽屉紧贴顶部主导航（56px 顶栏 + 52px 主导航行）正下方展开 */
+.mobile #mobile-menu-overlay{align-items:flex-start;padding:108px 0 0;background:rgba(4,7,11,.55)}
+.mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100dvh - 120px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
 .mobile-menu-sheet{display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 @keyframes topSheetIn{from{transform:translateY(-16px);opacity:.5}to{transform:none;opacity:1}}
 .mobile-menu-sheet .mm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}
@@ -736,6 +738,13 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
     </div>
   </header>
 
+  <nav class="bottom-tabs" id="bottom-tabs">
+    <button class="focusable" data-nav="home"><span class="bi">⌂</span><span data-i18n="主页">主页</span></button>
+    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
+    <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
+    <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
+  </nav>
+
   <main class="main" id="main">
     <section class="page on" id="page-home"></section>
     <section class="page" id="page-board"></section>
@@ -747,13 +756,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
     <section class="page" id="page-library"></section>
     <section class="page" id="page-settings"></section>
   </main>
-
-  <nav class="bottom-tabs" id="bottom-tabs">
-    <button class="focusable" data-nav="home"><span class="bi">⌂</span><span data-i18n="主页">主页</span></button>
-    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
-    <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
-    <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
-  </nav>
 </div>
 
 <div class="overlay filter-overlay" id="filter-overlay"><div class="filter-drawer" id="filter-drawer"></div></div>
