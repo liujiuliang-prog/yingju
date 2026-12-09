@@ -25,6 +25,8 @@ yingju-m1/data/*.db.gz
 
 # 云端快照为构建产物，由 Actions 重建后上传 R2
 yingju-demo/cloud/snapshot/
+# charts.json 是榜单入口种子（含历史榜单键），必须随仓库分发供每日重建
+!yingju-demo/cloud/snapshot/charts.json
 
 # 剧集/综艺暂不上线
 yingju-demo/static/data/series.json
