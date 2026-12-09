@@ -6,6 +6,7 @@
   CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
 KV namespace ID 从 yingju-demo/cloud/wrangler.toml 读取。
 """
+import argparse
 import os
 import re
 import sys
@@ -14,10 +15,23 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.cloudflare.com/client/v4"
-KEYS = ["catalog", "light", "index", "tags", "people", "pools", "meta", "coldstart"]
+KEYS = ["catalog", "light", "index", "tags", "tag_strength", "people", "pools", "meta", "coldstart", "cold_ids", "works_tv", "hot", "works_master", "works_detail", "charts", "taste_light", "taste_people", "rec_graph", "seed_talents", "watch_options"]
+LANGS = ["en", "ja", "ko", "hant"]
+for _l in LANGS:
+    KEYS += [f"catalog_{_l}", f"light_{_l}", f"coldstart_{_l}"]
+# 详情分桶表：zh + 4 语言 × 24 桶，Worker 详情接口只读一个桶
+for _l in ["zh"] + LANGS:
+    KEYS += [f"dbucket_{_l}_{_i}" for _i in range(24)]
+# B 站人气影评预生成数据（由 build-bili.yml 产出）
+KEYS += ["bili_video_v2"]
+# 题材 / 体验标签多语言字典（由 build_i18n_tags.py 产出）
+KEYS += ["i18n_tags"]
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="", help="只上传指定 key（逗号分隔），用于单快照快速更新")
+    only = {k.strip() for k in ap.parse_args().only.split(",") if k.strip()}
     tok = os.environ.get("CLOUDFLARE_API_TOKEN")
     acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
     if not tok or not acc:
@@ -32,8 +46,19 @@ def main():
     snap = os.path.join(ROOT, "yingju-demo", "cloud", "snapshot")
     s = requests.Session()
     for key in KEYS:
+        if only and key not in only:
+            continue
         p = os.path.join(snap, key + ".json")
+        if key == "bili_video_v2":
+            p = os.path.join(ROOT, "yingju-m1", "data", "bili_video.json")
+            if not os.path.isfile(p):
+                print("[KV] 跳过缺失的 B 站视频数据：bili_video_v2", flush=True)
+                continue
         if not os.path.isfile(p):
+            # works_tv / hot 由独立流水线产出；缺失时跳过（保留 KV 旧值），不阻断电影每日更新
+            if key.startswith("i18n_") or key in ("works_tv", "hot"):
+                print(f"[KV] 跳过缺失的快照：{key}", flush=True)
+                continue
             raise SystemExit("缺少快照：" + p)
         with open(p, "rb") as f:
             body = f.read()
@@ -46,6 +71,25 @@ def main():
         if r.status_code != 200 or not r.json().get("success"):
             raise SystemExit(f"上传 {key} 失败：{r.status_code} {r.text[:300]}")
         print(f"[KV] {key} 已上传（{len(body) / 1048576:.2f}MB）", flush=True)
+
+    # 实时搜索用的 TMDB key：只写入 KV，不下发前端
+    cfg = os.path.join(ROOT, "yingju-m1", "config.env")
+    tmdb_key = ""
+    if os.path.isfile(cfg) and (not only or "tmdb_key" in only):
+        for line in open(cfg, encoding="utf-8"):
+            if line.strip().startswith("TMDB_API_KEY="):
+                tmdb_key = line.strip().split("=", 1)[1].strip().strip('"').strip("'")
+                break
+    if tmdb_key:
+        import json
+        url = f"{API}/accounts/{acc}/storage/kv/namespaces/{ns}/values/tmdb_key"
+        r = s.put(url, headers={"Authorization": f"Bearer {tok}",
+                                "Content-Type": "application/octet-stream"},
+                  data=json.dumps(tmdb_key).encode(), timeout=30)
+        if r.status_code == 200 and r.json().get("success"):
+            print("[KV] tmdb_key 已上传（实时搜索）", flush=True)
+        else:
+            print(f"[KV] tmdb_key 上传失败：{r.status_code} {r.text[:200]}", flush=True)
 
 
 if __name__ == "__main__":

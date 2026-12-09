@@ -5,21 +5,114 @@
 所有数据来自 KV 快照；用户态来自 D1。用普通 `wrangler deploy` 即可部署，
 不需要 pywrangler / uv / FastAPI 打包。
 """
+import collections
 import hashlib
 import json
 import math
 import re
 import unicodedata
 import uuid
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
-from workers import Response, WorkerEntrypoint
+from workers import Response, WorkerEntrypoint, fetch
+try:
+    import taste_engine as TE
+except Exception:
+    TE = None  # 降级：保留旧画像逻辑
+try:
+    import rec_engine as RE
+except Exception:
+    RE = None  # 降级：推荐 v2 不可用时前端回退 home/grid
 
 TMDB_IMG = "https://image.tmdb.org/t/p/w342"
 CACHE = {}
+_TASTE_READY = False
 STATE_W = {"want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
+FAV_MOVIE_W = 3.0   # 自选最爱影片：高于普通表态
+FAV_DIRECTOR_W = 3.6  # 自选最爱导演
+FAV_CAST_W = 2.4    # 自选最爱演员
 DIM_W = {"题材": 1.0, "题材子类": 0.7, "年代": 0.35, "节奏": 0.45, "基调": 0.5,
          "情绪反应": 0.5, "场面": 0.4, "叙事": 0.4, "深度": 0.35, "尺度": 0.2, "热度": 0.2}
+# 当前年份用于“近 3–5 年”槽位与年龄推算；优先由 meta 快照下发（构建期生成），
+# 常量仅为兜底，避免跨年人工改代码。
+CURRENT_YEAR = 2026
+_RUNTIME_YEAR = CURRENT_YEAR
+
+
+def current_year(meta=None):
+    """运行时年份：meta 快照中的 current_year 优先，降级用常量。"""
+    if meta:
+        try:
+            y = int(meta.get("current_year") or 0)
+            if 2000 <= y <= 2100:
+                return y
+        except Exception:
+            pass
+    return _RUNTIME_YEAR
+# 出生年代 → 客观出生年份区间（十年一档，界面只提供该客观时间段，不让用户填精确年龄）
+GENERATION_BIRTH = {"g10": (2010, 2019), "g00": (2000, 2009), "g90": (1990, 1999),
+                    "g80": (1980, 1989), "g70": (1970, 1979), "g60": (1960, 1969),
+                    "g50": (1950, 1959)}
+# 代际 → 14–30 岁黄金观影窗口（由出生年份区间推导，用于校准题年代锚定，不限制最终推荐年代）
+GENERATION_WINDOW = {}
+for _g, (_by0, _by1) in GENERATION_BIRTH.items():
+    _hi = min(_by1 + 30, CURRENT_YEAR) if _g != "g50" else 1989  # 50 后及更早：窗口封顶在 80 年代
+    GENERATION_WINDOW[_g] = (_by0 + 14, _hi)
+
+
+def age_from_generation(gen):
+    """年龄由客观出生年份区间推算（取区间中点，作为近似值）。
+
+    用户不再填写精确年龄；未选出生年代则返回 0，表示未知。
+    g50（50 后及更早）区间开放，中点按 1950 计，避免年龄被高估。
+    """
+    rng = GENERATION_BIRTH.get(gen)
+    if not rng:
+        return 0
+    mid = rng[0] if gen == "g50" else (rng[0] + rng[1]) / 2
+    return max(5, min(110, int(CURRENT_YEAR - mid)))
+
+
+EXPERIENCES = ("novice", "casual", "enthusiast")
+SLOT_NAMES = {"recent": "近期佳作", "subjective": "主观挖掘",
+              "classics": "经典补看", "explore": "跨界探索"}
+SLOT_QUOTA = {"recent": 4, "subjective": 4, "classics": 2, "explore": 2}
+
+# 语区池 / 地区：与 build_snapshot.py 一致，禁止跨池直接比较原始评分
+POOL_OF_DOMAIN = {1: "zh", 2: "zh", 3: "ja", 4: "ko", 5: "en_other", 6: "en_other", 0: "unknown"}
+POOL_OF_REGION = {"cn": "zh", "hk": "zh", "tw": "zh", "zh_other": "zh",
+                  "jp": "ja", "kr": "ko", "us": "en_other", "eu": "en_other",
+                  "unknown": "unknown"}
+DOM_OF_REGION = {"cn": {1}, "hk": {2}, "tw": {2}, "jp": {3}, "kr": {4},
+                 "us": {5}, "eu": {6}, "latam": {7}, "sea": {8}, "in": {9}}
+# 界面语言 → 对应文化圈推荐配额（每 12 张）；用户自选语言/地区会在此之上叠加
+LANG_QUOTA = {"zh": ("zh", 4), "zh-Hant": ("zh", 4), "zh-HK": ("zh", 4),
+              "ja": ("ja", 4), "ko": ("ko", 4), "en": ("en_other", 6)}
+LANG_POOLS = ("zh", "ja", "ko", "en_other")
+REGIONS = ("cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in")
+
+# 观影偏好初探 v1.1：说出口的喜欢 / 偏爱方向 / 猜片反馈三层结构。
+# 用户可见文案一律写「国家/地区」，港台写「中国香港 / 中国台湾」。
+TASTE_GENRES = ((28, "动作"), (12, "冒险"), (16, "动画"), (35, "喜剧"), (80, "犯罪"),
+                (99, "纪录片"), (9648, "悬疑"), (18, "剧情"), (10751, "家庭"), (14, "奇幻"),
+                (36, "历史"), (27, "恐怖"), (10402, "音乐"), (10749, "爱情"), (878, "科幻"),
+                (10770, "电视电影"), (53, "惊悚"), (10752, "战争"), (37, "西部"))
+TASTE_GENRE_CN_ID = {cn: gid for gid, cn in TASTE_GENRES}
+TASTE_AGE_BANDS = ("le17", "18-24", "25-34", "35-44", "45-54", "55+")
+TASTE_GENDERS = ("female", "male", "non_binary", "undisclosed")
+TASTE_COVERAGES = ("saturated", "high", "partial", "low_coverage", "new_to_work")
+TASTE_STRENGTHS = ("love", "ok", "dislike")
+# 国家/地区：保持大陆口径，欧洲由候选生成层展开到具体国家。
+TASTE_COUNTRIES = (("cn", "中国大陆"), ("hk", "中国香港"), ("tw", "中国台湾"),
+                   ("us", "美国"), ("eu", "欧洲"), ("jp", "日本"), ("kr", "韩国"), ("other", "其它"))
+TASTE_SIGNALS = ("like", "dislike", "neutral", "unknown")
+TASTE_SLOTS = ("validation_actor", "validation_director", "discovery")
+TASTE_COUNTRY_HINT = {"cn": "cn", "hk": "hk", "tw": "tw", "us": "us", "eu": "eu",
+                      "jp": "jp", "kr": "kr"}
+# 文档建议权重：主观偏好主导，口碑/热度只做池内微调
+FINAL_W = {"enthusiast": (0.72, 0.20, 0.08),
+           "casual": (0.60, 0.22, 0.18),
+           "novice": (0.45, 0.30, 0.25)}
 
 
 # ------------------------------------------------------------------ 数据层
@@ -56,9 +149,60 @@ async def d1_run(env, sql, args=()):
     return await env.DB.prepare(sql).bind(*args).run()
 
 
+def _age_days(created_at):
+    """由 D1 datetime('now') 字符串算距今天数；解析失败按 0（不衰减）处理。"""
+    if not created_at:
+        return 0
+    try:
+        import datetime as _dt
+        s = str(created_at).replace("T", " ")[:19]
+        t = _dt.datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
+        return max(0, (_dt.datetime.utcnow() - t).days)
+    except Exception:
+        return 0
+
+
 async def marks_of(env, uid):
-    rows = await d1_all(env, "SELECT movie_id,state,scene FROM mark WHERE user_id=?", (uid,))
-    return {int(r["movie_id"]): {"state": r["state"], "scene": r["scene"]} for r in rows}
+    rows = await d1_all(env, "SELECT movie_id,state,scene,created_at FROM mark WHERE user_id=?", (uid,))
+    out = {}
+    for r in rows:
+        out[int(r["movie_id"])] = {"state": r["state"], "scene": r["scene"],
+                                   "age_days": _age_days(r.get("created_at"))}
+    return out
+
+
+async def i18n_dict(env):
+    """题材 / 体验标签 / 维度 / 地域的多语言字典（构建期生成，KV 读取）。"""
+    if "_i18n_tags" in CACHE:
+        return CACHE["_i18n_tags"]
+    data = {}
+    try:
+        raw = await env.KV.get("i18n_tags", "text")
+        if raw:
+            data = json.loads(to_py(raw))
+    except Exception:
+        pass
+    CACHE["_i18n_tags"] = data
+    return data
+
+
+def tr_label(text, code, group=None):
+    if not text or not code or code == "zh":
+        return text
+    data = CACHE.get("_i18n_tags") or {}
+    groups = [group] if group else ["genres", "tags", "dimensions", "regions"]
+    for g in groups:
+        hit = (data.get(g) or {}).get(text)
+        if hit and hit.get(code):
+            return hit[code]
+    # 标签里也会放题材值，跨组兜底翻译
+    for g in ["genres", "tags", "dimensions", "regions"]:
+        if g in groups:
+            continue
+        hit = (data.get(g) or {}).get(text)
+        if hit and hit.get(code):
+            return hit[code]
+    return text
 
 
 async def set_mark(env, uid, mid, state, scene):
@@ -77,12 +221,51 @@ async def set_mark(env, uid, mid, state, scene):
             "VALUES(?,?,?,datetime('now'))", (uid, mid, state))
 
 
-async def light_ctx(env):
-    light = await kv_json(env, "light")
+LANG_KEY = {"zh": "zh", "zh-Hant": "hant", "zh-HK": "hant", "en": "en", "ja": "ja", "ko": "ko"}
+TMDB_LANG = {"zh": "zh-CN", "zh-Hant": "zh-TW", "zh-HK": "zh-HK", "en": "en-US", "ja": "ja-JP", "ko": "ko-KR"}
+
+
+def snap(name, lang):
+    """返回按语言预本地化的快照名（中文用原快照）。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    return name if code == "zh" else name + "_" + code
+
+
+async def taste_ctx(env):
+    """偏好测试专用轻量上下文（2026-12-08）。
+
+    偏好搜索/候选只需「榜内或高分」的约 3000 部电影与关联影人，
+    不必每次 parse 12.85MB light + 5.28MB people（冷启动 CPU 超限 503）。
+    taste_light/taste_people 由 build_taste_light.py 从原快照派生，
+    内容与候选准入口径一致（榜内 或 统一分≥7.5）。
+    """
+    light = await kv_json(env, "taste_light")
+    people = await kv_json(env, "taste_people")
+    by_id = {}
+    for m in light["items"]:
+        by_id[int(m["tmdb_id"])] = m
+    return light, people, by_id
+
+
+async def light_ctx(env, lang="zh", need_index=True, need_tags=True):
+    """加载快照上下文。
+
+    CPU 优化（2026-12-05 压测）：index 3.5MB / tags 5.15MB 的 json.loads 在
+    isolate 冷启动要 ~280ms / ~315ms。并非每个端点都需要：
+      - home_grid 只按候选池（pools 自带 tags）打分，不读 index；
+      - 无画像游客不需要 tags（build_profile 无输入）。
+    默认参数保持其它端点行为不变，调用方按需关闭。
+    """
+    light = await kv_json(env, snap("light", lang))
     meta = await kv_json(env, "meta")
-    index = await kv_json(env, "index")
-    tags = await kv_json(env, "tags")
+    index = await kv_json(env, "index") if need_index else None
+    tags = await kv_json(env, "tags") if need_tags else None
     return light, meta, index, tags, {m["tmdb_id"]: m for m in light["items"]}
+
+
+def localized(m, imap, want_overview=False):
+    """已由预本地化快照处理，保留接口兼容。"""
+    return m
 
 
 def poster_url(p):
@@ -101,7 +284,7 @@ def norm(s):
     return re.sub(r"[\s·・,，.。!！?？:：'\"“”‘’()（）\[\]【】《》\-—_]", "", s)
 
 
-def brief(m, dn=None):
+def brief(m, dn=None, lang="zh"):
     gs = m.get("_gs")
     if gs is None:
         try:
@@ -109,19 +292,57 @@ def brief(m, dn=None):
             gs = json.loads(m.get("genres") or "[]")
         except Exception:
             gs = []
-    return {
+    out = {
         "id": m["tmdb_id"], "title": m.get("title_cn") or m.get("title_orig"),
         "title_orig": m.get("title_orig"), "year": m.get("year"),
+        # 内容模型：当前片库均为电影，作为 Work 的特例（单季单集）
+        "work_type": m.get("work_type") or "movie",
+        "seasons": m.get("seasons", 1), "episodes": m.get("episodes", 1),
         "domain": m.get("domain"),
         "domain_name": dn.get(m.get("domain"), "") if dn else "",
         "vote_avg": round(m.get("vote_avg") or 0, 1), "vote_count": m.get("vote_count"),
         "douban": m.get("douban_score"), "genres": sorted(gs) if isinstance(gs, list) else [],
         "poster": poster_url(m.get("poster_path")), "runtime": m.get("runtime"),
     }
+    # 统一评分：按界面语言选本土源，归一到 5 分制（前端不再显示 TMDB 原始分）
+    _score5, _src = unified_score(m, lang)
+    out["score5"] = _score5
+    out["score_src"] = _src
+    return out
 
 
 def domain_names(meta):
     return {int(d["id"]): d["name"] for d in meta.get("domains", [])}
+
+
+# 统一评分模型：按「界面语言≈用户国籍≈评分文化」选本土评分源，全部归一到 5 分制。
+# 关键决策：不做多源加权平均——不同文化打分分布差异大（日媒偏严/TMDB偏松），
+# 平均后两边都不讨好。改为按用户语言选单一来源，缺失才降级到综合分。
+# 当前快照仅收录豆瓣分（华语少数）与 TMDB 分；映画.com/IMDb/Naver 字段预留，
+# 用户提供真实数据文件后按 tmdb_id 导入即可生效，绝不虚构本土分数。
+LANG_SCORE_FIELD = {
+    "zh": ("douban_score", "豆瓣"), "zh-Hant": ("douban_score", "豆瓣"),
+    "zh-HK": ("douban_score", "豆瓣"),
+    "ja": ("eiga_score", "映画.com"), "ko": ("naver_score", "Naver"),
+    "en": ("imdb_score", "IMDb"),
+}
+
+
+def unified_score(m, lang="zh"):
+    """返回 (score5, source)：按界面语言选本土源的 5 分制分数与来源标签。"""
+    field, src = LANG_SCORE_FIELD.get(lang or "zh", ("imdb_score", "IMDb"))
+    local = m.get(field)
+    if local:
+        # 各本土源均为 10 分制 → /2 归一到 5 分
+        return round(max(0, min(5, float(local) / 2)), 1), src
+    # 华语界面且是华语片：用已收录的豆瓣分（唯一真实本土数据）
+    if lang in ("zh", "zh-Hant") and m.get("douban_score"):
+        return round(max(0, min(5, float(m["douban_score"]) / 2)), 1), "豆瓣"
+    # 降级：TMDB 10 分制归 5，来源诚实标注"综合"（不冒充本土源）
+    v = m.get("vote_avg")
+    if v:
+        return round(max(0, min(5, float(v) / 2)), 1), "综合"
+    return 0.0, ""
 
 
 CORS = {
@@ -169,11 +390,32 @@ async def user_by_name(env, name):
     return rows[0] if rows else None
 
 
-async def new_session(env, uid):
+_SESSION_DEV_READY = False
+
+
+async def ensure_session_device(env):
+    """会话设备列：老库增量补列，失败不影响登录。"""
+    global _SESSION_DEV_READY
+    if _SESSION_DEV_READY:
+        return
+    try:
+        await d1_run(env, "ALTER TABLE session ADD COLUMN device TEXT")
+    except Exception:
+        pass
+    _SESSION_DEV_READY = True
+
+
+async def new_session(env, uid, device=""):
     token = uuid.uuid4().hex + uuid.uuid4().hex[:8]
-    await d1_run(env,
-        "INSERT INTO session(token,user_id,created_at,expires_at) "
-        "VALUES(?,?,datetime('now'),datetime('now','+180 day'))", (token, uid))
+    await ensure_session_device(env)
+    try:
+        await d1_run(env,
+            "INSERT INTO session(token,user_id,created_at,expires_at,device) "
+            "VALUES(?,?,datetime('now'),datetime('now','+180 day'),?)", (token, uid, str(device or "")[:80]))
+    except Exception:
+        await d1_run(env,
+            "INSERT INTO session(token,user_id,created_at,expires_at) "
+            "VALUES(?,?,datetime('now'),datetime('now','+180 day'))", (token, uid))
     return token
 
 
@@ -191,7 +433,7 @@ async def auto_register(env):
     return J({"user_id": uid, "auto_id": aid, "username": name, "calibrated": 0, "guest": True})
 
 
-async def register(env, b):
+async def register(env, b, ua=""):
     name = str(b.get("username") or "").strip()
     pw = str(b.get("password") or "")
     pw2 = str(b.get("password2") or "")
@@ -218,20 +460,22 @@ async def register(env, b):
     await d1_run(env,
         "INSERT INTO app_user(id,auto_id,username,password_hash,email,phone,calibrated) "
         "VALUES(?,?,?,?,?,?,0)", (uid, aid, name, pw_encode(pw), email, phone))
-    token = await new_session(env, uid)
+    token = await new_session(env, uid, await _device_label(ua))
+    merged = await _merge_anon_events(env, uid, b.get("anon_id"))
     return J({**auth_payload({"id": uid, "auto_id": aid, "username": name,
                               "calibrated": 0, "email": email, "phone": phone}),
-              "token": token})
+              "token": token, "merged_events": merged})
 
 
-async def login(env, b):
+async def login(env, b, ua=""):
     name = str(b.get("username") or "").strip()
     pw = str(b.get("password") or "")
     r = await user_by_name(env, name)
     if not r or not pw_verify(pw, r.get("password_hash") or ""):
         return J({"error": "用户名或密码错误"}, 401)
-    token = await new_session(env, r["id"])
-    return J({**auth_payload(r), "token": token})
+    token = await new_session(env, r["id"], await _device_label(ua))
+    merged = await _merge_anon_events(env, r["id"], b.get("anon_id"))
+    return J({**auth_payload(r), "token": token, "merged_events": merged})
 
 
 async def session_user(env, token):
@@ -247,15 +491,1046 @@ async def set_calibrated(env, uid, flag):
     return J({"ok": True, "calibrated": 1 if flag else 0})
 
 
+async def logout(env, b):
+    """原型退出：删除服务端会话；前端同时清除本地 token。"""
+    token = str(b.get("token") or "")
+    if token:
+        try:
+            await d1_run(env, "DELETE FROM session WHERE token=?", (token,))
+        except Exception:
+            pass
+    return J({"ok": True})
+
+
+async def resolve_uid(env, b):
+    """优先信任会话 token；没有 token 时兼容旧 user_id 调用。"""
+    token = str(b.get("token") or "")
+    if token:
+        r = await session_user(env, token)
+        if r:
+            return r["id"]
+    return str(b.get("user_id") or "")[:64]
+
+
+_WATCHED_READY = False
+
+_PREFS_READY = False
+
+
+async def ensure_user_prefs_table(env):
+    """账号偏好：rec_mode=strict|loose；hide_watched=0|1。"""
+    global _PREFS_READY
+    if _PREFS_READY:
+        return
+    try:
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS user_pref ("
+            "user_id TEXT PRIMARY KEY, rec_mode TEXT DEFAULT 'loose', "
+            "hide_watched INTEGER DEFAULT 0, updated_at TEXT DEFAULT (datetime('now')))")
+        _PREFS_READY = True
+    except Exception:
+        pass
+
+
+async def user_prefs(env, uid):
+    out = {"rec_mode": "loose", "hide_watched": False}
+    if not uid:
+        return out
+    await ensure_user_prefs_table(env)
+    try:
+        rows = await d1_all(env,
+            "SELECT rec_mode, hide_watched FROM user_pref WHERE user_id=?", (uid,))
+        if rows:
+            out["rec_mode"] = "strict" if rows[0]["rec_mode"] == "strict" else "loose"
+            out["hide_watched"] = bool(rows[0]["hide_watched"])
+    except Exception:
+        pass
+    return out
+
+
+async def save_user_prefs(env, b):
+    """登录用户写入偏好；游客只回传默认值（不落库）。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    mode = "strict" if str((b or {}).get("rec_mode") or "") == "strict" else "loose"
+    hide = 1 if (b or {}).get("hide_watched") else 0
+    await ensure_user_prefs_table(env)
+    try:
+        await d1_run(env,
+            "INSERT INTO user_pref(user_id,rec_mode,hide_watched,updated_at) VALUES(?,?,?,datetime('now')) "
+            "ON CONFLICT(user_id) DO UPDATE SET rec_mode=excluded.rec_mode, "
+            "hide_watched=excluded.hide_watched, updated_at=datetime('now')",
+            (uid, mode, hide))
+    except Exception as e:
+        return J({"error": "偏好保存失败", "detail": str(e)[:80]}, 500)
+    return J({"ok": True, "rec_mode": mode, "hide_watched": bool(hide)})
+
+
+async def ensure_watched_table(env):
+    """已观看独立表：与喜好三态分开，保证四键语义不互相覆盖。"""
+    global _WATCHED_READY
+    if _WATCHED_READY:
+        return
+    try:
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS user_watched ("
+            "user_id TEXT, movie_id INTEGER, created_at TEXT DEFAULT (datetime('now')), "
+            "PRIMARY KEY(user_id, movie_id))")
+        _WATCHED_READY = True
+    except Exception:
+        pass
+
+
+async def watched_of(env, uid):
+    await ensure_watched_table(env)
+    try:
+        rows = await d1_all(env, "SELECT movie_id FROM user_watched WHERE user_id=?", (uid,))
+        return {int(r["movie_id"]) for r in rows}
+    except Exception:
+        return set()
+
+
+async def set_watched(env, uid, mid, flag):
+    await ensure_watched_table(env)
+    mid = int(mid)
+    if flag:
+        await d1_run(env,
+            "INSERT OR IGNORE INTO user_watched(user_id,movie_id,created_at) "
+            "VALUES(?,?,datetime('now'))", (uid, mid))
+    else:
+        await d1_run(env, "DELETE FROM user_watched WHERE user_id=? AND movie_id=?", (uid, mid))
+
+
+async def user_marks_full(env, uid):
+    """账号标记全集：喜好三态来自 mark，已观看来自 user_watched。"""
+    ms = await marks_of(env, uid)
+    ws = await watched_of(env, uid)
+    items = []
+    for mid, v in ms.items():
+        st = v.get("state")
+        items.append({"movie_id": mid, "state": st,
+                      "watched": bool(mid in ws or st == "watched"),
+                      "scene": v.get("scene")})
+    for mid in ws:
+        if mid not in ms:
+            items.append({"movie_id": mid, "state": None,
+                          "watched": True, "scene": "detail"})
+    return J({"items": items, "total": len(items)})
+
+
+async def set_mark_full(env, b):
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    try:
+        mid = int(b.get("movie_id"))
+    except Exception:
+        return J({"error": "电影 ID 无效"}, 400)
+    rating = b.get("rating")
+    scene = str(b.get("scene") or "detail")[:20]
+    rating_map = {"like": "want_watch", "dislike": "not_watch", "so-so": "neutral"}
+    if rating in rating_map:
+        await set_mark(env, uid, mid, rating_map[rating], scene)
+    elif rating is None or rating == "":
+        await d1_run(env,
+            "DELETE FROM mark WHERE user_id=? AND movie_id=? "
+            "AND state IN ('want_watch','not_watch','neutral')", (uid, mid))
+    elif rating == "watched":
+        await set_watched(env, uid, mid, True)
+    if "watched" in b:
+        await set_watched(env, uid, mid, bool(b.get("watched")))
+    return await user_marks_full(env, uid)
+
+
+# ------------------------------------------------------------------ L2 行为信号
+# 只追加，不回写 L1 显式标记；画像引擎消费 L1+L2，但显式库仍是用户可见真相。
+EVENT_KINDS = {"detail_view", "dwell", "search_click", "rec_exposure",
+               "tag_feedback", "filter_change", "board_open"}
+_EVENT_READY = False
+
+
+async def ensure_event_table(env):
+    global _EVENT_READY
+    if _EVENT_READY:
+        return
+    try:
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS user_event ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, work_id INTEGER, "
+            "kind TEXT, source TEXT, payload TEXT, "
+            "created_at TEXT DEFAULT (datetime('now')))")
+        await d1_run(env,
+            "CREATE INDEX IF NOT EXISTS idx_user_event_user ON user_event(user_id, created_at)")
+        await d1_run(env,
+            "CREATE INDEX IF NOT EXISTS idx_user_event_work ON user_event(work_id, kind)")
+        _EVENT_READY = True
+    except Exception:
+        pass
+
+
+def _valid_anon(anon):
+    """游客 ID 只接受前端生成的 a+hex 形态，避免把任意字符串写成身份。"""
+    a = str(anon or "")[:64]
+    return a if re.fullmatch(r"a[0-9a-fA-F]{8,32}", a) else ""
+
+
+async def _merge_anon_events(env, uid, anon):
+    """注册/登录时把游客期 L2 行为归到正式账号；只改 user_id，不碰 L1。"""
+    a = _valid_anon(anon)
+    if not a:
+        return 0
+    try:
+        await ensure_event_table(env)
+        rs = await d1_all(env, "SELECT COUNT(*) AS n FROM user_event WHERE user_id=?", ("anon:" + a,))
+        before = int((rs[0]["n"] if rs else 0) or 0)
+        await d1_run(env, "UPDATE user_event SET user_id=? WHERE user_id=?", (uid, "anon:" + a))
+        return before
+    except Exception:
+        return 0
+
+
+async def record_event(env, b):
+    uid = await resolve_uid(env, b)
+    anonymous = False
+    if not uid:
+        anon = _valid_anon(b.get("anon_id"))
+        if anon:
+            uid = "anon:" + anon
+            anonymous = True
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    kind = str(b.get("kind") or "")[:40]
+    if kind not in EVENT_KINDS:
+        return J({"error": "不支持的行为类型"}, 400)
+    try:
+        work_id = int(b.get("work_id") or 0)
+    except Exception:
+        return J({"error": "作品 ID 无效"}, 400)
+    source = str(b.get("source") or "")[:40]
+    payload = json.dumps(to_py(b.get("payload") or {}), ensure_ascii=False)[:2000]
+    await ensure_event_table(env)
+    await d1_run(env,
+        "INSERT INTO user_event(user_id,work_id,kind,source,payload,created_at) "
+        "VALUES(?,?,?,?,?,datetime('now'))", (uid, work_id, kind, source, payload))
+    return J({"ok": True, "kind": kind, "anonymous": anonymous})
+
+
+async def events_of(env, uid, limit=120):
+    await ensure_event_table(env)
+    try:
+        return await d1_all(env,
+            "SELECT work_id,kind,source,payload,created_at FROM user_event "
+            "WHERE user_id=? ORDER BY created_at DESC LIMIT ?", (uid, limit))
+    except Exception:
+        return []
+
+
+async def user_context(env, uid, limit=120):
+    """画像引擎合并层：分层返回 L1/L2/L3，不把行为信号写回显式库。"""
+    marks = await marks_of(env, uid)
+    watched = await watched_of(env, uid)
+    events = await events_of(env, uid, limit)
+    taste = await taste_of(env, uid)
+    return J({
+        "user_id": uid,
+        "layers": {
+            "explicit": {
+                "marks": [{"movie_id": k, "state": v.get("state")} for k, v in marks.items()],
+                "watched": sorted(watched)
+            },
+            "behavior": events,
+            "profile": taste
+        },
+        "note": "L1 显式库用户可见可反悔；L2 行为信号只追加；L3 画像为派生结果"
+    })
+
+
+_DEMAND_READY = False
+
+
+async def submit_demand(env, body):
+    """剧集/综艺需求收集：用户提交想看的内容，落 D1，供后续选片参考。"""
+    global _DEMAND_READY
+    if not _DEMAND_READY:
+        try:
+            await d1_run(env,
+                "CREATE TABLE IF NOT EXISTS demand ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, content TEXT, "
+                "user_id TEXT, created_at TEXT DEFAULT (datetime('now')))")
+            _DEMAND_READY = True
+        except Exception:
+            pass
+    b = body or {}
+    kind = str(b.get("kind") or "series")[:20]
+    content = str(b.get("content") or "").strip()[:300]
+    if not content:
+        return J({"ok": False, "error": "empty"}, 400)
+    uid = str(b.get("user_id") or "")[:64]
+    try:
+        await d1_run(env, "INSERT INTO demand (kind, content, user_id) VALUES (?,?,?)",
+                     (kind, content, uid))
+        return J({"ok": True})
+    except Exception:
+        return J({"ok": False, "error": "save_failed"}, 500)
+
+
+async def ensure_taste_table(env):
+    global _TASTE_READY
+    if _TASTE_READY:
+        return
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS user_taste ("
+        "user_id TEXT PRIMARY KEY, gender TEXT, age INTEGER, "
+        "fav_movies TEXT, fav_people TEXT, experience TEXT, generation TEXT, "
+        "preferred_langs TEXT, preferred_regions TEXT, ui_lang TEXT, "
+        "updated_at TEXT DEFAULT (datetime('now')))")
+    # 兼容已存在的表：缺列时补上，避免历史数据丢失
+    try:
+        cols = {str(r.get("name")) for r in await d1_all(env, "PRAGMA table_info(user_taste)")}
+        for col in ("experience", "generation", "preferred_langs", "preferred_regions", "ui_lang"):
+            if col not in cols:
+                await d1_run(env, "ALTER TABLE user_taste ADD COLUMN " + col + " TEXT")
+    except Exception:
+        pass
+    _TASTE_READY = True
+
+
+async def taste_of(env, uid):
+    if not uid:
+        return {}
+    try:
+        await ensure_taste_table(env)
+        rows = await d1_all(env, "SELECT * FROM user_taste WHERE user_id=?", (uid,))
+    except Exception:
+        return {}
+    if not rows:
+        return {}
+    r = dict(rows[0])
+    for k in ("fav_movies", "fav_people", "preferred_langs", "preferred_regions"):
+        try:
+            r[k] = json.loads(r.get(k) or "[]")
+        except Exception:
+            r[k] = []
+    return r
+
+
+async def save_taste(env, body):
+    uid = str(body.get("user_id") or "")
+    if not uid:
+        return J({"error": "缺少 user_id"}, 400)
+    gender = str(body.get("gender") or "")[:16]
+    fav_movies = [int(x) for x in (body.get("fav_movies") or [])[:20]
+                  if str(x).isdigit()]
+    fav_people = [str(x)[:80] for x in (body.get("fav_people") or [])[:20] if x]
+    experience = str(body.get("experience") or "casual")[:16]
+    if experience not in EXPERIENCES:
+        experience = "casual"
+    generation = str(body.get("generation") or "")[:8]
+    if generation not in GENERATION_BIRTH:
+        generation = ""
+    # 年龄不再单独采集：由客观出生年代区间推算，用户不填精确年龄
+    age = age_from_generation(generation)
+    # 基础偏好全部选填：语言/地区只接收白名单值，不写入自由文本
+    langs = [str(x)[:12] for x in (body.get("preferred_langs") or []) if str(x) in LANG_POOLS][:4]
+    regions = [str(x)[:12] for x in (body.get("preferred_regions") or []) if str(x) in REGIONS][:7]
+    ui_lang = str(body.get("ui_lang") or "")[:12]
+    if ui_lang not in LANG_QUOTA:
+        ui_lang = ""
+    await ensure_taste_table(env)
+    await d1_run(env,
+        "INSERT INTO user_taste(user_id,gender,age,fav_movies,fav_people,experience,generation,"
+        "preferred_langs,preferred_regions,ui_lang,updated_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,datetime('now')) "
+        "ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender, age=excluded.age, "
+        "fav_movies=excluded.fav_movies, fav_people=excluded.fav_people, "
+        "experience=excluded.experience, generation=excluded.generation, "
+        "preferred_langs=excluded.preferred_langs, preferred_regions=excluded.preferred_regions, "
+        "ui_lang=excluded.ui_lang, updated_at=datetime('now')",
+        (uid, gender, age, json.dumps(fav_movies), json.dumps(fav_people, ensure_ascii=False),
+         experience, generation, json.dumps(langs), json.dumps(regions), ui_lang))
+    return J({"ok": True, "gender": gender, "age": age,
+              "fav_movies": fav_movies, "fav_people": fav_people,
+              "experience": experience, "generation": generation,
+              "preferred_langs": langs, "preferred_regions": regions, "ui_lang": ui_lang})
+
+
+# ------------------------------------------------------------------ 观影偏好初探 v1.1
+# 数据分层：user_taste_profile 是 L1 显式档案；mark 是 L1 显式标记；
+# user_taste 只由 L1 派生（L3），guess_feedback 的 unknown 不写任何标记。
+_TASTE_PROFILE_READY = False
+
+
+async def ensure_taste_profile_table(env):
+    global _TASTE_PROFILE_READY
+    if _TASTE_PROFILE_READY:
+        return
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS user_taste_profile ("
+        "user_id TEXT PRIMARY KEY, profile_version TEXT, data TEXT, "
+        "updated_at TEXT DEFAULT (datetime('now')))")
+    _TASTE_PROFILE_READY = True
+
+
+def _taste_ints(vals, cap):
+    out, seen = [], set()
+    for v in (vals or [])[:cap]:
+        try:
+            n = int(v)
+        except (TypeError, ValueError):
+            continue
+        if n > 0 and n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
+
+
+def _clean_taste_profile(body):
+    """白名单清洗，拒绝自由文本直接落库；脏字段一律丢弃，不伪造默认值。"""
+    b = body or {}
+    p = b.get("profile") if isinstance(b.get("profile"), dict) else b
+    demo = p.get("demographics") or {}
+    age = str(demo.get("age_band") or "")[:12]
+    gender = str(demo.get("gender") or "")[:16]
+    out = {"profile_version": "taste_v1_1",
+           "demographics": {"age_band": age if age in TASTE_AGE_BANDS else "",
+                            "gender": gender if gender in TASTE_GENDERS else "undisclosed"}}
+    spoken = p.get("spoken_likes") or {}
+    # 2026-12-09：偏好测试改为逐个填写、用户侧不限数量；这里只保留防误用的安全上限。
+    movies = _taste_ints(spoken.get("movies"), 200)
+    # 2026-12-09：影视分拆，电视剧单独收集（TMDB tv id），只进画像不写电影 mark 表，避免 id 冲突。
+    series = _taste_ints(spoken.get("series"), 200)
+    actors, directors = [], []
+    for key, arr in (("actors", spoken.get("actors")), ("directors", spoken.get("directors"))):
+        for x in (arr or [])[:100]:
+            if not isinstance(x, dict):
+                continue
+            ident = str(x.get("id") or x.get("name") or "")[:80]
+            if not ident:
+                continue
+            cov = x.get("coverage")
+            item = {"id": ident, "name": str(x.get("name") or ident)[:80],
+                    "coverage": cov if cov in TASTE_COVERAGES else None}
+            (actors if key == "actors" else directors).append(item)
+    out["spoken_likes"] = {"movies": movies, "series": series, "actors": actors, "directors": directors}
+    directions = p.get("preferred_directions") or {}
+    genres = []
+    for x in (directions.get("genres") or [])[:19]:
+        if not isinstance(x, dict):
+            continue
+        try:
+            gid = int(x.get("genre_id") or 0)
+        except (TypeError, ValueError):
+            continue
+        st = str(x.get("strength") or "")[:8]
+        if gid in dict(TASTE_GENRES) and st in TASTE_STRENGTHS:
+            genres.append({"genre_id": gid, "strength": st})
+    codes = {c for c, _ in TASTE_COUNTRIES}
+    countries = [str(x)[:12] for x in (directions.get("countries") or []) if str(x) in codes][:8]
+    out["preferred_directions"] = {"genres": genres, "countries": countries}
+    feedback = []
+    for x in (p.get("guess_feedback") or [])[:20]:
+        if not isinstance(x, dict):
+            continue
+        try:
+            mid = int(x.get("movie_id") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not mid:
+            continue
+        slot = str(x.get("slot_type") or "discovery")[:24]
+        sig = str(x.get("signal") or "")[:10]
+        trig = str(x.get("outside_trigger") or "")[:32]
+        if slot not in TASTE_SLOTS:
+            slot = "discovery"
+        if sig not in TASTE_SIGNALS:
+            continue
+        if not (trig.startswith("genre:") or trig.startswith("country:")):
+            trig = ""
+        feedback.append({"movie_id": mid, "slot_type": slot, "in_list": bool(x.get("in_list")),
+                         "outside_trigger": trig, "signal": sig,
+                         "title": str(x.get("title") or "")[:120]})
+    out["guess_feedback"] = feedback
+    excluded = set(movies) | {x["movie_id"] for x in feedback}
+    excluded |= set(_taste_ints(p.get("excluded_ids"), 320))
+    out["excluded_ids"] = sorted(excluded)
+    meta = p.get("session_meta") or {}
+    feedback_count = len(feedback)
+    unknown_count = sum(1 for x in feedback if x["signal"] == "unknown")
+    out["session_meta"] = {
+        "target_count": 10,
+        "feedback_count": min(int(meta.get("feedback_count") or feedback_count), 20),
+        "unknown_count": min(int(meta.get("unknown_count") or unknown_count), 20),
+        "coverage_missing_count": sum(1 for x in actors + directors if not x["coverage"]),
+        "outside_list_count": sum(1 for x in feedback if not x["in_list"])}
+    return out
+
+
+def _taste_region_of(m):
+    r = str((m or {}).get("region") or "")
+    if r.startswith("zh"):
+        return "cn"
+    return r if r in TASTE_COUNTRY_HINT else "other"
+
+
+async def _taste_chart_titles(env):
+    charts = (await kv_json(env, "charts")).get("charts") or {}
+    out = {}
+    for key, label in (("douban_top250", "豆瓣 Top 250"), ("imdb_top200", "IMDb Top 200"),
+                       ("week_movie", "一周口碑电影"), ("rank_movie", "口碑电影榜"),
+                       ("rank_tv_filmarks", "Filmarks 推荐")):
+        for x in (charts.get(key) or {}).get("items") or []:
+            t = str(x.get("title") or "").strip()
+            if t:
+                out.setdefault(norm(t), []).append(label)
+    return out
+
+
+async def taste_options(env):
+    return J({"genres": [{"id": i, "name": n} for i, n in TASTE_GENRES],
+              "age_bands": [{"value": v, "name": n} for v, n in
+                            (("le17", "17 岁及以下"), ("18-24", "18–24 岁"),
+                             ("25-34", "25–34 岁"), ("35-44", "35–44 岁"),
+                             ("45-54", "45–54 岁"), ("55+", "55 岁以上"))],
+              "genders": [{"value": v, "name": n} for v, n in
+                          (("female", "女性"), ("male", "男性"),
+                           ("non_binary", "非二元"), ("undisclosed", "不愿透露"))],
+              "countries": [{"value": v, "name": n} for v, n in TASTE_COUNTRIES],
+              "coverages": [{"value": v, "name": n} for v, n in
+                            (("saturated", "他的电影我基本都看过"), ("high", "看过大部分"),
+                             ("partial", "看过一部分"), ("low_coverage", "电影看得不多，想多看看"),
+                             ("new_to_work", "他的电影我几乎没看过，但很想看"))],
+              "strengths": [{"value": v, "name": n} for v, n in
+                            (("love", "很喜欢"), ("ok", "还可以"), ("dislike", "不太喜欢"))]})
+
+
+async def taste_search(env, b, lang="zh"):
+    """偏好测试输入栏搜索：统一走 TMDB 全量库（单关键词、模糊包含），KV 缓存 6h。
+
+    2026-12-09 重写：旧版只搜本地 taste_light/taste_people 轻量快照，导致
+    「十一罗汉 / 偷天陷阱 / 汤姆·汉克斯 / 凯瑟琳·泽塔琼斯」等明明存在的
+    7-8 分商业片与影人搜不到；且快照被前 N 条截断，前缀匹配漏人。
+    TMDB /search/* 原生支持中文别名与子串模糊（「罗汉」命中十一/十二/十三罗汉），
+    且是外部 API，不占 Workers 冷启动 CPU——比加载 18MB 全量快照更安全。
+    保留本地快照仅作 TMDB 不可用时的降级兜底，不让搜索更差。
+    必须点选确认，原始文本不直接入画像。
+    """
+    q = str((b or {}).get("q") or "").strip()
+    kind = str((b or {}).get("kind") or "all")[:10]
+    if len(q) < 1:
+        return J({"query": q, "groups": []})
+    # 语言：优先请求体 lang，其次 query 参数，最后默认 zh
+    lang = str((b or {}).get("lang") or lang or "zh")[:12]
+    ck = "tssearch2:%s:%s:%s" % (lang, kind, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
+    try:
+        cached = await env.KV.get(ck, "text")
+        if cached:
+            raw = to_py(cached)
+            # KV 里存的是 json.dumps(out) 的字符串，取回必须 json.loads 再包 J，
+            # 直接 J(raw) 会二次编码成 JSON 字符串，前端 d.groups 为空。
+            return J(json.loads(raw))
+    except Exception:
+        pass
+    groups = await _taste_search_tmdb(env, q, kind, lang)
+    if not groups or not any((g.get("items") or []) for g in groups):
+        groups = await _taste_search_local(env, q, kind)
+    out = {"query": q, "groups": groups, "source": "tmdb" if groups else "none"}
+    try:
+        await env.KV.put(ck, json.dumps(out, ensure_ascii=False), {"expirationTtl": 21600})
+    except Exception:
+        pass
+    return J(out)
+
+
+async def _taste_search_tmdb(env, q, kind, lang="zh"):
+    """TMDB 搜索：电影/剧集/影人三类，按 kind 决定查哪几个端点。"""
+    key = await tmdb_key(env)
+    if not key:
+        return []
+    lang_code = TMDB_LANG.get(lang, "zh-CN")
+    groups = []
+
+    def _items(ep, typ, label, transform, cap=12):
+        return (ep, typ, label, transform, cap)
+
+    jobs = []
+    if kind in ("movie", "all"):
+        jobs.append(_items("movie", "movie", "电影", _taste_movie_item, 12))
+    if kind in ("tv", "series", "all"):
+        jobs.append(_items("tv", "tv", "电视剧", _taste_tv_item, 12))
+    if kind in ("actor", "director", "person", "all"):
+        jobs.append(_items("person", "person", "影人", _taste_person_item, 12))
+
+    for ep, typ, label, transform, cap in jobs:
+        try:
+            u = ("https://api.themoviedb.org/3/search/" + ep + "?api_key=" + key +
+                 "&language=" + lang_code + "&query=" + quote(q) + "&page=1")
+            d = to_py(await (await fetch(u)).json())
+            items = []
+            seen = set()
+            for x in (d.get("results") or []):
+                it = transform(x)
+                if not it:
+                    continue
+                ident = str(it.get("id") or it.get("local_id") or it.get("name") or "")
+                if ident in seen:
+                    continue
+                seen.add(ident)
+                items.append(it)
+                if len(items) >= cap:
+                    break
+            groups.append({"type": typ, "label": label, "items": items})
+        except Exception:
+            continue
+    return groups
+
+
+def _taste_movie_item(x):
+    tid = int(x.get("id") or 0)
+    if not tid:
+        return None
+    pp = x.get("poster_path")
+    return {"id": "m%d" % tid, "tmdb_id": tid,
+            "name": x.get("title") or x.get("original_title") or "",
+            "year": int((x.get("release_date") or "0000")[:4] or 0),
+            "poster": (TMDB_IMG + pp) if pp else "",
+            "known_for": x.get("original_title") or "", "matched_field": "name",
+            "type": "movie", "score": round(float(x.get("vote_average") or 0), 1)}
+
+
+def _taste_tv_item(x):
+    tid = int(x.get("id") or 0)
+    if not tid:
+        return None
+    pp = x.get("poster_path")
+    return {"id": "t%d" % tid, "tmdb_id": tid,
+            "name": x.get("name") or x.get("original_name") or "",
+            "year": int((x.get("first_air_date") or "0000")[:4] or 0),
+            "poster": (TMDB_IMG + pp) if pp else "",
+            "known_for": x.get("original_name") or "", "matched_field": "name",
+            "type": "tv", "score": round(float(x.get("vote_average") or 0), 1)}
+
+
+def _taste_person_item(x):
+    pid = int(x.get("id") or 0)
+    if not pid:
+        return None
+    pp = x.get("profile_path")
+    kf = [y.get("title") or y.get("name") for y in (x.get("known_for") or [])[:3]]
+    return {"id": str(pid), "local_id": str(pid), "tmdb_id": pid,
+            "name": x.get("name") or "", "known_for": " / ".join(z for z in kf if z),
+            "image": (TMDB_IMG + pp) if pp else "", "matched_field": "name",
+            "type": "person"}
+
+
+async def _taste_search_local(env, q, kind):
+    """TMDB 不可用时的降级：本地轻量快照精确子串匹配（旧逻辑，能力有限但不会更差）。"""
+    try:
+        light, people, _ = await taste_ctx(env)
+    except Exception:
+        return []
+    qq = norm(q)
+    groups = []
+    if kind in ("movie", "all"):
+        seen, items = set(), []
+        for m in light["items"]:
+            mid = int(m.get("tmdb_id") or 0)
+            if not mid or mid in seen:
+                continue
+            if qq not in norm(m.get("_n_cn") or m.get("title_cn")) and qq not in norm(m.get("_n_orig") or m.get("title_orig")):
+                continue
+            seen.add(mid)
+            items.append({"id": "m%d" % mid, "tmdb_id": mid,
+                          "name": m.get("title_cn") or m.get("title_orig") or "",
+                          "year": int(m.get("year") or 0),
+                          "poster": poster_url(m.get("poster_path")) or "",
+                          "known_for": "", "matched_field": "name", "type": "movie"})
+            if len(items) >= 10:
+                break
+        groups.append({"type": "movie", "label": "电影", "items": items})
+    if kind in ("actor", "director", "person", "all"):
+        items = []
+        for name, rec in people.items():
+            if qq not in norm(name):
+                continue
+            items.append({"id": name, "local_id": name, "name": name,
+                          "known_for": str(rec.get("r") or "") or "影人", "image": "",
+                          "matched_field": "name", "type": "person"})
+            if len(items) >= 8:
+                break
+        groups.append({"type": "person", "label": "影人", "items": items})
+    return groups
+
+
+async def taste_candidates(env, b):
+    """验证位 + 发现位，共约 10 部；绝不拿用户已说出口的影片凑数。"""
+    p = _clean_taste_profile(b)
+    excluded = set(p["excluded_ids"])
+    token = str((b or {}).get("token") or "")
+    uid = ""
+    r = await session_user(env, token)
+    if r:
+        uid = r["id"]
+    else:
+        uid = str((b or {}).get("user_id") or "")[:64]
+    if uid:
+        for mid, rec in (await marks_of(env, uid)).items():
+            if rec.get("state") in ("want_watch", "not_watch", "neutral"):
+                excluded.add(int(mid))
+    # 2026-12-08 性能优化：偏好候选改用轻量快照，避免冷启动 parse 18MB CPU 超限。
+    light, people, by_id = await taste_ctx(env)
+    charts = await _taste_chart_titles(env)
+    items = []
+    used = set()
+
+    def _add(mid, slot, reason, in_list, trigger, source_tags, boost=0):
+        m = by_id.get(mid)
+        if not m or mid in excluded or mid in used:
+            return False
+        used.add(mid)
+        items.append({"id": int(mid), "tmdb_id": int(mid),
+                      "title": m.get("title_cn") or m.get("title_orig") or "",
+                      "year": int(m.get("year") or 0),
+                      "poster": poster_url(m.get("poster_path")),
+                      "slot_type": slot, "in_list": bool(in_list),
+                      "outside_trigger": trigger or "", "source_tags": source_tags or [],
+                      "reason": reason, "score": round(float(m.get("_score") or m.get("vote_avg") or 0), 1),
+                      "genres": json.loads(m.get("genres") or "[]"),
+                      "countries": m.get("countries") or [], "boost": round(boost, 2)})
+        return True
+
+    # 验证位：只从用户点名的影人里取；未点名的人不自动推断，不强行补位。
+    for kind, key, slot in (("actor", "actors", "validation_actor"),
+                            ("director", "directors", "validation_director")):
+        if sum(1 for x in items if x["slot_type"].startswith("validation")) >= 2:
+            break
+        for person in p["spoken_likes"][key]:
+            name = person.get("name") or person.get("id") or ""
+            rec = people.get(name) or {}
+            role = str(rec.get("r") or "")
+            if kind == "actor" and "导演" in role:
+                continue
+            if kind == "director" and "导演" not in role:
+                continue
+            cov = person.get("coverage") or "partial"
+            candidates = []
+            for mid in (rec.get("m") or [])[:80]:
+                m = by_id.get(mid)
+                if not m or mid in excluded or mid in used:
+                    continue
+                yr = int(m.get("year") or 0)
+                if cov == "saturated" and yr and yr < CURRENT_YEAR - 3:
+                    continue
+                tags = charts.get(norm(m.get("title_cn") or m.get("title_orig") or ""), [])
+                candidates.append((1 if tags else 0, float(m.get("_score") or 0), mid, tags))
+            if not candidates:
+                continue
+            candidates.sort(reverse=True)
+            _in, _sc, mid, tags = candidates[0]
+            verb = "参演" if kind == "actor" else "执导"
+            _add(mid, slot, "你提到了%s，这部是他%s、你还没聊过的电影。" % (name, verb),
+                 bool(tags), "", tags or ["榜内"], 5)
+
+    # 发现位：榜内优先；触发榜外兜底时仍守评分门槛与数量上限。
+    prefs = p["preferred_directions"]
+    love = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "love"]
+    ok = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "ok"]
+    dislike = {x["genre_id"] for x in prefs["genres"] if x["strength"] == "dislike"}
+    countries = set(prefs["countries"])
+    trigger = ("genre:%d" % love[0]) if love else \
+              (("country:%s" % countries.copy().pop()) if countries else "")
+    pool = []
+    for mid, m in by_id.items():
+        if mid in excluded or mid in used:
+            continue
+        try:
+            gnames = json.loads(m.get("genres") or "[]")
+        except Exception:
+            gnames = []
+        gids = {TASTE_GENRE_CN_ID.get(x) for x in gnames}
+        tags = charts.get(norm(m.get("title_cn") or m.get("title_orig") or ""), [])
+        in_list = bool(tags)
+        w = 3.0 if in_list else 0.0
+        w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok)) - 4.0 * len(gids & dislike)
+        if _taste_region_of(m) in countries:
+            w += 2.0
+        sc = float(m.get("_score") or m.get("vote_avg") or 0)
+        if sc < 6.0:
+            continue
+        # 榜外准入门槛（本地快照没有独立投票数字段时，以统一分≥7.5 近似豆瓣线）。
+        if not in_list and sc < 7.5:
+            continue
+        pool.append((w + sc / 10.0, sc, mid, tags, in_list))
+    pool.sort(reverse=True)
+    outside = 0
+    for _w, _sc, mid, tags, in_list in pool:
+        if len(items) >= 10:
+            break
+        if not in_list and outside >= 3:
+            continue
+        if not in_list:
+            outside += 1
+        label = "、".join(tags) if tags else "榜外"
+        reason = "这部来自%s，我们想请你判断它是否合你的口味。" % label
+        if not in_list and trigger:
+            reason = "这部不在常见榜单里，但口碑很好，想请你看一眼。"
+        _add(mid, "discovery", reason, in_list, "" if in_list else trigger,
+             tags or ["榜外"], _w)
+    # 榜内不足且榜外已到上限：允许发现位少于 8 部，不拿已输入影片补位。
+    return J({"items": items[:10], "excluded_ids": sorted(excluded),
+              "target_count": 10, "outside_list_count": outside,
+              "validation_slots": {"actor": sum(1 for x in items if x["slot_type"] == "validation_actor"),
+                                   "director": sum(1 for x in items if x["slot_type"] == "validation_director")}})
+
+
+async def _sync_user_taste_from_profile(env, uid, p):
+    """L3 派生：只从 L1 显式档案生成兼容字段，不回写 L1，也不伪造 guess_feedback。"""
+    await ensure_taste_table(env)
+    age_mid = {"le17": 16, "18-24": 21, "25-34": 29, "35-44": 39, "45-54": 49, "55+": 60}
+    age = age_mid.get(p["demographics"]["age_band"], 0)
+    gen = ""
+    if age:
+        birth = CURRENT_YEAR - age
+        gen = "g%d" % (birth // 10 * 10) if birth >= 2010 else \
+              ("g50" if birth < 1960 else "g%d" % (birth // 10 * 10))
+        if gen not in GENERATION_BIRTH:
+            gen = "g50"
+    gender = p["demographics"]["gender"]
+    fav_movies = p["spoken_likes"]["movies"]
+    fav_people = [x.get("name") or x.get("id") for x in
+                  p["spoken_likes"]["actors"] + p["spoken_likes"]["directors"] if (x.get("name") or x.get("id"))]
+    regions, langs = [], []
+    for code in p["preferred_directions"]["countries"]:
+        if code in REGIONS:
+            regions.append(code)
+        lang = POOL_OF_REGION.get(code)
+        if lang and lang not in langs and lang != "unknown":
+            langs.append(lang)
+    await d1_run(env,
+        "INSERT INTO user_taste(user_id,gender,age,fav_movies,fav_people,experience,generation,"
+        "preferred_langs,preferred_regions,ui_lang,updated_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,datetime('now')) "
+        "ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender, age=excluded.age, "
+        "fav_movies=excluded.fav_movies, fav_people=excluded.fav_people, "
+        "generation=excluded.generation, preferred_langs=excluded.preferred_langs, "
+        "preferred_regions=excluded.preferred_regions, updated_at=datetime('now')",
+        (uid, gender, age, json.dumps(fav_movies), json.dumps(fav_people, ensure_ascii=False),
+         "casual", gen, json.dumps(langs), json.dumps(regions), ""))
+
+
+async def save_taste_profile(env, b):
+    token = str((b or {}).get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "会话无效，请重新登录"}, 401)
+    uid = r["id"]
+    p = _clean_taste_profile(b)
+    if not p["demographics"]["age_band"]:
+        return J({"error": "请先选择年龄分段"}, 400)
+    # 2026-12-09：电影/演员/导演三类全部选填，全部跳过也允许保存。
+    await ensure_taste_profile_table(env)
+    await d1_run(env,
+        "INSERT INTO user_taste_profile(user_id,profile_version,data,updated_at) "
+        "VALUES(?,?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET "
+        "profile_version=excluded.profile_version, data=excluded.data, "
+        "updated_at=datetime('now')",
+        (uid, p["profile_version"], json.dumps(p, ensure_ascii=False)))
+    # L1 显式标记：说出口的喜欢直接入库；猜片 only like/dislike/neutral，unknown 不写。
+    # 大量片名时一次批量写入，避免逐条 D1 往返拖慢/超出 Worker 限额。
+    l1 = [(int(mid), "want_watch", "taste_v1_1") for mid in p["spoken_likes"]["movies"]]
+    state_map = {"like": "want_watch", "dislike": "not_watch", "neutral": "neutral"}
+    for fb in p["guess_feedback"]:
+        state = state_map.get(fb["signal"])
+        if state:
+            l1.append((int(fb["movie_id"]), state, "taste_v1_1_guess"))
+    if l1:
+        sql = ("INSERT INTO mark(user_id,movie_id,state,scene,created_at) VALUES "
+               + ",".join("(?,?,?,?,datetime('now'))" for _ in l1)
+               + " ON CONFLICT(user_id,movie_id) DO UPDATE SET "
+                 "state=excluded.state, scene=excluded.scene, created_at=datetime('now')")
+        args = []
+        for mid, state, scene in l1:
+            args.extend((uid, mid, state, scene))
+        await d1_run(env, sql, tuple(args))
+    await _sync_user_taste_from_profile(env, uid, p)
+    await d1_run(env, "UPDATE app_user SET calibrated=1 WHERE id=?", (uid,))
+    return J({"ok": True, "profile": p, "calibrated": 1})
+
+
+async def get_taste_profile(env, b):
+    token = str((b or {}).get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "会话无效，请重新登录"}, 401)
+    await ensure_taste_profile_table(env)
+    rows = await d1_all(env, "SELECT data,updated_at FROM user_taste_profile WHERE user_id=?", (r["id"],))
+    if not rows:
+        return J({"profile": None, "updated_at": ""})
+    try:
+        data = json.loads(rows[0].get("data") or "null")
+    except Exception:
+        data = None
+    return J({"profile": data, "updated_at": rows[0].get("updated_at") or ""})
+
+
+# ------------------------------------------------------------------ 演职员喜欢（v0.8.4）
+async def seed_talents_list(env):
+    """种子库精简名单：名字 -> {role, level}。只回名字/角色/等级，约 30KB，供详情演职员判断是否显示心形。"""
+    talents = (await kv_json(env, "seed_talents")).get("talents") or {}
+    out = {name: {"r": v.get("role"), "l": v.get("level")} for name, v in talents.items()}
+    return J({"total": len(out), "talents": out, "version": (await kv_json(env, "seed_talents")).get("meta", {}).get("version", "")})
+
+
+async def taste_like_person(env, b):
+    """详情演职员「喜欢就点心」：写显式偏好档案(user_taste_profile)的 actors/directors，
+    并即时派生 user_taste(L3)，与偏好测试「说出口的喜欢」同源。取消喜欢则移除。
+    影人以名字为标识（详情接口只回名字，无人物 id），拒绝空名与超长文本。"""
+    token = str((b or {}).get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "请先登录后再评价影人"}, 401)
+    name = str((b or {}).get("name") or "").strip()[:80]
+    role = str((b or {}).get("role") or "actor")
+    action = str((b or {}).get("action") or "like")
+    if not name:
+        return J({"error": "缺少影人姓名"}, 400)
+    if role not in ("actor", "director"):
+        role = "actor"
+    like = (action == "like")
+    uid = r["id"]
+
+    await ensure_taste_profile_table(env)
+    rows = await d1_all(env, "SELECT data FROM user_taste_profile WHERE user_id=?", (uid,))
+    p = None
+    if rows:
+        try:
+            p = json.loads(rows[0].get("data") or "null")
+        except Exception:
+            p = None
+    if not isinstance(p, dict):
+        # 未做过偏好测试的用户：仅带影人喜欢的极小档案；demographics 留空不伪造。
+        p = {"profile_version": "taste_v1_1",
+             "demographics": {"age_band": "", "gender": "undisclosed"},
+             "spoken_likes": {"movies": [], "series": [], "actors": [], "directors": []},
+             "preferred_directions": {"genres": [], "countries": []},
+             "guess_feedback": [], "excluded_ids": [], "session_meta": {}}
+    spoken = p.setdefault("spoken_likes", {})
+    key = "actors" if role == "actor" else "directors"
+    arr = spoken.setdefault(key, [])
+    if not isinstance(arr, list):
+        arr = []
+    arr = [x for x in arr if isinstance(x, dict) and str(x.get("name") or x.get("id") or "") != name]
+    if like:
+        arr.append({"id": name, "name": name, "coverage": None})
+    spoken[key] = arr[:100]
+    p["spoken_likes"] = spoken
+
+    await d1_run(env,
+        "INSERT INTO user_taste_profile(user_id,profile_version,data,updated_at) "
+        "VALUES(?,?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET "
+        "profile_version=excluded.profile_version, data=excluded.data, "
+        "updated_at=datetime('now')",
+        (uid, "taste_v1_1", json.dumps(p, ensure_ascii=False)))
+    await _sync_user_taste_from_profile(env, uid, p)
+    return J({"ok": True, "name": name, "role": role, "liked": like,
+              "count": len(spoken[key]), "total_people": len(spoken.get("actors", [])) + len(spoken.get("directors", []))})
+
+
+async def cold_options(env, lang="zh"):
+    code = LANG_KEY.get(lang or "zh", "zh")
+    await i18n_dict(env)
+    cold = await kv_json(env, snap("coldstart", lang))
+    movies = []
+    for c in cold[:36]:
+        movies.append({"id": c["id"], "title": c.get("title"),
+                       "year": c.get("year"), "poster": poster_url(c.get("poster"))})
+    people = await kv_json(env, "people")
+    top = sorted(people.items(), key=lambda kv: -len(kv[1].get("m") or []))[:18]
+    return J({"movies": movies,
+              "people": [{"name": name, "role": tr_label(rec.get("r"), code, "dimensions") or rec.get("r"),
+                          "n": len(rec.get("m") or [])} for name, rec in top]})
+
+
 async def profile(env, uid):
+    await ensure_user_extra(env)
     r = await d1_all(env,
-        "SELECT username,email,phone,calibrated,created_at FROM app_user WHERE id=?", (uid,))
+        "SELECT username,email,phone,calibrated,created_at,nickname,avatar,analytics_opt FROM app_user WHERE id=?", (uid,))
     if not r:
         return J({"error": "用户不存在"}, 404)
     out = dict(r[0])
     out["calibrated"] = int(out.get("calibrated") or 0)
+    out["analytics_opt"] = 1 if out.get("analytics_opt") is None else int(out.get("analytics_opt") or 0)
+    out["nickname"] = out.get("nickname") or ""
+    out["avatar"] = out.get("avatar") or "0"
     out["marks"] = len(await marks_of(env, uid))
+    taste = await taste_of(env, uid)
+    out.update({"gender": taste.get("gender", ""), "age": taste.get("age", 0),
+                "fav_movies": taste.get("fav_movies", []), "fav_people": taste.get("fav_people", []),
+                "experience": taste.get("experience", "casual"),
+                "generation": taste.get("generation", ""),
+                "preferred_langs": taste.get("preferred_langs", []),
+                "preferred_regions": taste.get("preferred_regions", []),
+                "ui_lang": taste.get("ui_lang", "")})
     return J(out)
+
+
+async def update_profile(env, b):
+    """修改账号资料：昵称 / 头像 / 邮箱 / 手机号 / 匿名行为分析开关。
+       身份通过 token 校验，不接受前端传入 uid。"""
+    token = str(b.get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "会话无效，请重新登录"}, 401)
+    await ensure_user_extra(env)
+    uid = r["id"]
+    email = str(b.get("email") or "").strip()[:120]
+    phone = str(b.get("phone") or "").strip()[:30]
+    fields, args = [], []
+    if "nickname" in b:
+        fields.append("nickname=?")
+        args.append(str(b.get("nickname") or "").strip()[:40])
+    if "avatar" in b:
+        av = str(b.get("avatar") or "0")
+        fields.append("avatar=?")
+        args.append(av if av in ("0", "1", "2", "3") else "0")
+    if "analytics_opt" in b:
+        fields.append("analytics_opt=?")
+        args.append(1 if b.get("analytics_opt") else 0)
+    if email:
+        dup = await d1_all(env, "SELECT id FROM app_user WHERE email=? AND id<>? LIMIT 1", (email, uid))
+        if dup:
+            return J({"error": "邮箱已被其他账号使用"}, 409)
+        fields.append("email=?")
+        args.append(email)
+    if phone:
+        dup = await d1_all(env, "SELECT id FROM app_user WHERE phone=? AND id<>? LIMIT 1", (phone, uid))
+        if dup:
+            return J({"error": "手机号已被其他账号使用"}, 409)
+        fields.append("phone=?")
+        args.append(phone)
+    if fields:
+        await d1_run(env, "UPDATE app_user SET " + ",".join(fields) + " WHERE id=?", tuple(args + [uid]))
+    return J({"ok": True, "email": email, "phone": phone, "username": r["username"]})
+
+
+async def change_password(env, b):
+    """修改密码：需旧密码正确；仅注册账号（有 password_hash）可改。"""
+    token = str(b.get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "会话无效，请重新登录"}, 401)
+    old = str(b.get("old_password") or "")
+    new = str(b.get("new_password") or "")
+    row = await d1_all(env, "SELECT password_hash FROM app_user WHERE id=?", (r["id"],))
+    stored = row[0].get("password_hash") if row else ""
+    if not stored:
+        return J({"error": "当前账号未设置密码，无法修改"}, 400)
+    if not pw_verify(old, stored):
+        return J({"error": "旧密码不正确"}, 403)
+    if len(new) < 6:
+        return J({"error": "新密码至少 6 位"}, 400)
+    await d1_run(env, "UPDATE app_user SET password_hash=? WHERE id=?", (pw_encode(new), r["id"]))
+    return J({"ok": True})
 
 
 async def get_marks(env, uid):
@@ -263,34 +1538,277 @@ async def get_marks(env, uid):
     return J([{"movie_id": k, "state": v["state"], "scene": v.get("scene")} for k, v in ms.items()])
 
 
-async def user_list(env, uid, kind, limit):
+async def user_list(env, uid, kind, limit, offset=0, lang="zh"):
     # 前端传 kind=want / kind=hist；兼容旧的 watchlist
     want = "watched" if kind in ("hist", "watched", "history") else "want_watch"
     rows = await d1_all(env, "SELECT movie_id FROM mark WHERE user_id=? AND state=?", (uid, want))
     ids = [int(r["movie_id"]) for r in rows]
-    _, meta, _, _, by_id = await light_ctx(env)
+    _, meta, _, _, by_id = await light_ctx(env, lang)
     dn = domain_names(meta)
-    return J({"items": [brief(by_id[i], dn) for i in ids if i in by_id][:limit], "total": len(ids)})
+    return J({"items": [brief(by_id[i], dn, lang)
+                        for i in ids[offset:offset + limit] if i in by_id],
+              "total": len(ids), "has_more": offset + limit < len(ids)})
 
 
-async def cold_batch(env, uid, limit):
-    cold = await kv_json(env, "coldstart")
+# ------------------------------------------------------------------ 账号管理（设计书 §3）
+_USER_EXTRA_READY = False
+
+
+async def ensure_user_extra(env):
+    """昵称/头像/行为分析开关：已有库增量补列，失败不影响旧功能。"""
+    global _USER_EXTRA_READY
+    if _USER_EXTRA_READY:
+        return
+    for col, ddl in (("nickname", "TEXT"), ("avatar", "TEXT"), ("analytics_opt", "INTEGER DEFAULT 1")):
+        try:
+            await d1_run(env, "ALTER TABLE app_user ADD COLUMN %s %s" % (col, ddl))
+        except Exception:
+            pass  # 列已存在
+    _USER_EXTRA_READY = True
+
+
+async def user_stats(env, b):
+    """画像摘要：显式标记数、置信度、Top3 偏好标签。数据不足时置信度低并提示仍在理解。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    await ensure_user_extra(env)
+    marks = await marks_of(env, uid)            # state -> 三态显式库
+    watched = await watched_of(env, uid)        # 已观看独立表
+    explicit = len([m for m in marks.values() if m.get("state")]) + len(watched)
+    events = await events_of(env, uid, 400)
+    taste = await taste_of(env, uid)
+    # 置信度：显式标记为主，行为信号为辅；上限 99，不做满格承诺。
+    conf = min(99, int(explicit * 2.2 + len(events) * 0.15))
+    # Top3 偏好标签：显式标记作品的体验词典维度（软标签只后台聚合，不回写）。
+    soft_dims = {"暴力程度", "节奏", "氛围", "智力参与", "叙事结构", "情感基调"}
+    top = []
+    try:
+        strength = await kv_json(env, "tag_strength")
+        ids = set()
+        for k, m in marks.items():
+            if m.get("state") in ("want_watch", "neutral", "not_watch"):
+                ids.add(abs(int(k)))
+        ids.update(abs(int(x)) for x in watched)
+        agg = {}
+        for wid in ids:
+            d = strength.get(str(wid)) or {}
+            for dim, codes in d.items():
+                if dim not in soft_dims or not isinstance(codes, dict):
+                    continue
+                for code, val in codes.items():
+                    agg[code] = agg.get(code, 0) + float(val or 0)
+        top = [k for k, _ in sorted(agg.items(), key=lambda kv: -kv[1])[:3] if agg[k] > 0]
+    except Exception:
+        top = []
+    return J({"marks": explicit, "tagged": len(marks), "watched": len(watched),
+              "events": len(events), "confidence": conf if explicit >= 6 else 0,
+              "learning": explicit < 6, "top_tags": top,
+              "preferred_langs": taste.get("preferred_langs", []),
+              "preferred_regions": taste.get("preferred_regions", [])})
+
+
+async def user_export(env, b):
+    """导出全部标记记录（CSV）：work_id / title / rating / watched。符合数据知情权。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    marks = await marks_of(env, uid)
+    watched = await watched_of(env, uid)
+    _, meta, _, _, by_id = await light_ctx(env, "zh", need_index=False, need_tags=False)
+    state_rating = {"want_watch": "like", "neutral": "so-so", "not_watch": "dislike"}
+    ids = set()
+    for k, m in marks.items():
+        try:
+            ids.add(int(k))
+        except Exception:
+            pass
+    ids.update(watched)
+    rows = []
+    for wid in sorted(ids, key=lambda x: abs(x)):
+        m = marks.get(wid) or marks.get(-wid) or {}
+        rating = state_rating.get(m.get("state"), "")
+        w = (abs(wid) in watched) or (wid in watched) or m.get("state") == "watched"
+        card = by_id.get(abs(wid)) or {}
+        title = (card.get("title_cn") or card.get("title") or "").strip()
+        rows.append({"work_id": wid, "title": title or ("作品#" + str(abs(wid))),
+                     "rating": rating, "watched": "true" if w else "false"})
+    return J({"rows": rows, "count": len(rows)})
+
+
+async def user_clear_data(env, b):
+    """高危：清空 L1 显式标记 + L2 行为信号 + L3 画像，重新学习。注册账号需密码二次确认。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    row = await d1_all(env, "SELECT password_hash FROM app_user WHERE id=?", (uid,))
+    stored = row[0].get("password_hash") if row else ""
+    if stored and not pw_verify(str(b.get("password") or ""), stored):
+        return J({"error": "密码不正确"}, 403)
+    for sql in ("DELETE FROM mark WHERE user_id=?", "DELETE FROM user_watched WHERE user_id=?",
+                "DELETE FROM user_event WHERE user_id=?", "DELETE FROM user_taste WHERE user_id=?",
+                "DELETE FROM answer_log WHERE user_id=?"):
+        try:
+            await d1_run(env, sql, (uid,))
+        except Exception:
+            pass
+    return J({"ok": True})
+
+
+async def _device_label(ua):
+    ua = str(ua or "")
+    if not ua:
+        return "浏览器"
+    for key, name in (("Edg/", "Edge 浏览器"), ("Chrome/", "Chrome 浏览器"),
+                      ("Firefox/", "Firefox 浏览器"), ("Safari/", "Safari 浏览器"),
+                      ("Android", "Android 设备"), ("iPhone", "iPhone"), ("iPad", "iPad"),
+                      ("TV", "电视浏览器")):
+        if key in ua:
+            return name
+    return "浏览器"
+
+
+async def user_devices(env, b, ua=""):
+    """设备与同步：列出当前有效会话，标注当前设备。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    rows = await d1_all(env,
+        "SELECT token,created_at,expires_at,device FROM session "
+        "WHERE user_id=? AND expires_at>datetime('now') ORDER BY created_at DESC", (uid,))
+    cur = str(b.get("token") or "")
+    items = [{"token": r["token"], "device": r.get("device") or await _device_label(ua),
+              "created_at": r.get("created_at") or "", "expires_at": r.get("expires_at") or "",
+              "current": r["token"] == cur} for r in rows]
+    return J({"items": items, "count": len(items)})
+
+
+async def device_logout(env, b):
+    """登出指定设备：删除该会话 token，登录态立刻失效。"""
+    token = str(b.get("target") or "")
+    if not token:
+        return J({"error": "缺少设备标识"}, 400)
+    await d1_run(env, "DELETE FROM session WHERE token=?", (token,))
+    return J({"ok": True})
+
+
+async def tv_code(env, b):
+    """TV 端登录激活码：6 位，3 分钟有效，绑定当前用户。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 400)
+    import random, string, time
+    alphabet = string.ascii_uppercase + string.digits
+    code = "".join(random.choice(alphabet) for _ in range(6))
+    await env.KV.put("tvcode:" + code, json.dumps({"uid": uid, "exp": int(time.time()) + 180}),
+                     expirationTtl=180)
+    return J({"code": code, "expires_in": 180})
+
+
+async def tv_code_login(env, b):
+    """TV 端凭激活码换取会话：一次性、3 分钟内有效。"""
+    code = str(b.get("code") or "").strip().upper()[:12]
+    if not code:
+        return J({"error": "请输入激活码"}, 400)
+    try:
+        raw = await env.KV.get("tvcode:" + code, "text")
+    except Exception:
+        raw = None
+    if not raw:
+        return J({"error": "激活码无效或已过期"}, 400)
+    import time
+    try:
+        rec = json.loads(to_py(raw))
+    except Exception:
+        rec = {}
+    if int(rec.get("exp") or 0) < int(time.time()):
+        return J({"error": "激活码已过期"}, 400)
+    try:
+        await env.KV.delete("tvcode:" + code)
+    except Exception:
+        pass
+    token = await new_session(env, str(rec.get("uid") or ""))
+    return J({"token": token})
+
+
+async def cold_batch(env, uid, limit, lang="zh", taste=None):
+    """校准题库抽样：年代随代际、主流/探针配比随阅历、文化圈随界面语言。
+
+    题库是“量角器”，唯一 KPI 是认知率；不参与最终推荐排序（见 home_grid 的 cold_ids 剔除）。
+    """
+    cold = await kv_json(env, snap("coldstart", lang))
     answered = await marks_of(env, uid)
-    by_dom = {}
+    taste = taste if taste is not None else await taste_of(env, uid)
+    exp = taste.get("experience") or "casual"
+    gen = taste.get("generation") or ""
+    lo, hi = GENERATION_WINDOW.get(gen, (None, None))
+
+    pool = []
     for c in cold:
-        if c["id"] not in answered:
-            c = dict(c)
-            c["poster"] = poster_url(c.get("poster"))
-            by_dom.setdefault(c["domain"], []).append(c)
-    mixed, order = [], sorted(by_dom, key=lambda d: -len(by_dom[d]))
+        if c["id"] in answered:
+            continue
+        c = dict(c)
+        c["poster"] = poster_url(c.get("poster"))
+        pool.append(c)
+    # 代际：黄金观影窗口优先，窗口外作品仅降优先级，不删除
+    if lo:
+        pool.sort(key=lambda c: 0 if (c.get("year") and lo <= c["year"] <= hi) else 1)
+
+    by_dom = {}
+    for c in pool:
+        by_dom.setdefault(c["domain"], []).append(c)
+    for d, arr in list(by_dom.items()):
+        main = [x for x in arr if not x.get("probe")]
+        probe = [x for x in arr if x.get("probe")]
+        if exp == "enthusiast":
+            # 发烧友：跳过大众爆款，直接用风格分水岭探针片
+            ordered = probe + main
+        elif exp == "novice":
+            # 小白：锁定近十五年高认知大片，避免晦涩片劝退
+            ordered = main + probe
+        else:
+            # 一般：70% 主流 + 30% 风格探针，按每 10 题交错
+            ordered = []
+            while main or probe:
+                for _ in range(7):
+                    if main:
+                        ordered.append(main.pop(0))
+                for _ in range(3):
+                    if probe:
+                        ordered.append(probe.pop(0))
+        # 代际窗口优先级不能被阅历分层打乱：稳定排序保留组内顺序
+        if lo:
+            ordered.sort(key=lambda c: 0 if (c.get("year") and lo <= c["year"] <= hi) else 1)
+        by_dom[d] = ordered
+
+    # 文化圈微调：界面语言 + 自选语言/地区的题目优先展示（提高认知率）
+    dom_by_lang = {"zh": {1, 2}, "hant": {1, 2}, "ja": {3}, "ko": {4}, "en": {5, 6}}
+    prefer = set(dom_by_lang.get(LANG_KEY.get(lang, "zh"), set()))
+    for r in taste.get("preferred_regions", []):
+        prefer |= DOM_OF_REGION.get(r, set())
+    for lp in taste.get("preferred_langs", []):
+        prefer |= {d for d, p in POOL_OF_DOMAIN.items() if p == lp}
+    order = sorted(by_dom, key=lambda d: (0 if d in prefer else 1, -len(by_dom[d])))
+    mixed = []
     while any(by_dom.values()) and len(mixed) < limit:
         for d in order:
             if by_dom[d] and len(mixed) < limit:
                 mixed.append(by_dom[d].pop(0))
+    # 性别仅给前 3 题一个极弱的初始顺序扰动；表态开始后完全由真实权重覆盖
+    gender = taste.get("gender") or ""
+    if gender and len(mixed) >= 3:
+        jitter = sum(ord(ch) for ch in gender) % 3
+        if jitter:
+            mixed[:3] = mixed[jitter:3] + mixed[:jitter]
+
     eff = sum(1 for s in answered.values()
               if s.get("scene") == "coldstart" and s["state"] in ("want_watch", "not_watch"))
     done = sum(1 for s in answered.values() if s.get("scene") == "coldstart")
-    return J({"items": mixed, "effective_count": eff, "answered": done, "early_stop": eff >= 10})
+    return J({"items": mixed, "effective_count": eff, "answered": done, "early_stop": eff >= 10,
+              "strategy": {"experience": exp, "generation": gen,
+                           "window": [lo, hi] if lo else None,
+                           "preferred_domains": sorted(prefer),
+                           "probes": sum(1 for x in mixed if x.get("probe"))}})
 
 
 async def cold_answer(env, body):
@@ -301,99 +1819,1143 @@ async def cold_answer(env, body):
     return J({"ok": True, "effective_count": eff, "early_stop": eff >= 10})
 
 
-async def home_grid(env, uid):
-    light, meta, _, tags, by_id = await light_ctx(env)
+async def home_grid(env, uid, offset=0, lang="zh", slot=None, limit=None, exclude=None):
+    """首页推荐：评分只做准入，排序由 12 维主观标签 + 偏好影人 + 负反馈驱动。
+
+    12 张卡按四槽位分桶混排（4/4/2/2），避免单一分数通排；
+    校准题库中的影片一律剔除，避免“刚测过又推同一批”。
+    slot/limit/exclude 用于单卡表态后的同槽位即时补位。
+    """
+    # CPU 优化：home_grid 不读 index（3.5MB，仅筛选/搜索用）；tags 仅在有画像
+    # 输入时才需要（游客无标记无自选 → 画像恒空，省 5.15MB 的 json.loads）。
     pools = await kv_json(env, "pools")
     marks = await marks_of(env, uid)
+    taste = await taste_of(env, uid)
+    need_tags = bool(marks) or bool(taste.get("fav_movies")) or bool(taste.get("fav_people"))
+    light, meta, _, tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=need_tags)
+    tags = tags or {}
+    exp = taste.get("experience") or "casual"
+
     prof, dom_pos = {}, {}
-    for mid, rec in marks.items():
-        w = STATE_W.get(rec["state"])
+
+    def boost_movie(mid, w):
         m = by_id.get(mid)
-        if not w or not m:
-            continue
+        if not m:
+            return
         d = m["domain"]
         dom_pos[d] = dom_pos.get(d, 0) + max(w, 0)
+        prof[(d, "地域", str(d))] = prof.get((d, "地域", str(d)), 0) + 0.6 * w
         for dim, codes in tags.get(str(mid), {}).items():
             for c in codes:
                 prof[(d, dim, c)] = prof.get((d, dim, c), 0) + w * DIM_W.get(dim, 0.3)
-    total = sum(dom_pos.values()) or 1
-    share = {d: v / total for d, v in dom_pos.items()}
-    scored = []
+
+    if TE is not None:
+        # 置信度加权画像：多次同类累积、时间衰减、标签强弱、代表性子集，
+        # 避免"一次行为重新定义画像/最近操作覆盖历史兴趣"（2026-12-05 用户反馈）
+        fav_people = taste.get("fav_people", [])
+        fav_people_movies = []
+        if fav_people:
+            people = await kv_json(env, "people")
+            for name in fav_people:
+                rec = people.get(name)
+                if not rec:
+                    continue
+                w = FAV_DIRECTOR_W if rec.get("r") == "导演" else FAV_CAST_W
+                for mid in (rec.get("m") or [])[:60]:
+                    fav_people_movies.append((mid, w))
+        prof = TE.build_profile(
+            marks, by_id, tags,
+            fav_movies=taste.get("fav_movies", []),
+            fav_people_movies=fav_people_movies)
+        for mid, rec in marks.items():
+            w = STATE_W.get(rec["state"])
+            if w and w > 0:
+                m = by_id.get(mid)
+                if m:
+                    d = m["domain"]
+                    dom_pos[d] = dom_pos.get(d, 0) + w
+    else:
+        # 降级路径（原逻辑，仅当 taste_engine 模块缺失时）
+        for mid, rec in marks.items():
+            w = STATE_W.get(rec["state"])
+            if w:
+                boost_movie(mid, w)
+        for mid in taste.get("fav_movies", []):
+            boost_movie(mid, FAV_MOVIE_W)
+        fav_people = taste.get("fav_people", [])
+        if fav_people:
+            people = await kv_json(env, "people")
+            for name in fav_people:
+                rec = people.get(name)
+                if not rec:
+                    continue
+                w = FAV_DIRECTOR_W if rec.get("r") == "导演" else FAV_CAST_W
+                for mid in (rec.get("m") or [])[:60]:
+                    boost_movie(mid, w)
+    # 性别/年龄不进入推荐打分：只作为冷启动抽题的弱偏置，避免刻板印象锁死推荐
+
+    # 同池相对分位做辅助，主观偏好主导（见 FINAL_W）；绝不跨语区硬比原始分
+    w_pref, w_qual, w_pop = FINAL_W.get(exp, FINAL_W["casual"])
+    cold_ids = set()
+    try:
+        cold_ids = {int(x) for x in (await kv_json(env, "cold_ids"))}
+    except Exception:
+        pass
+    exclude_ids = set(exclude or [])
+    year_floor = current_year(meta) - 5
+
+    # 界面语言决定基础语区配额；自选语言/地区叠加（最多占 8/12 张，留出跨区探索空间）
+    def language_plan():
+        plan = {}
+        pool, n = LANG_QUOTA.get(lang, ("en_other", 4))
+        plan[pool] = plan.get(pool, 0) + n
+        for lp in taste.get("preferred_langs", []):
+            plan[lp] = plan.get(lp, 0) + 2
+        for r in taste.get("preferred_regions", []):
+            rp = POOL_OF_REGION.get(r)
+            if rp:
+                plan[rp] = plan.get(rp, 0) + 1
+        total = sum(plan.values())
+        if total > 8:
+            for k in list(plan):
+                plan[k] = max(1, round(plan[k] * 8 / total))
+        return plan
+
+    lang_plan = language_plan()
+    prefer_regions = set(taste.get("preferred_regions", []))
+
+    def rank_pref(pool):
+        bucket = buckets.get(pool, [])
+        if not lang_plan and not prefer_regions:
+            return bucket
+        def bonus(c):
+            b = 2 if lang_plan.get(c["pool"], 0) > 0 else 0
+            return b + (1 if c["region"] in prefer_regions else 0)
+        return [c for _, c in sorted(enumerate(bucket), key=lambda ic: (-bonus(ic[1]), ic[0]))]
+
+    candidates = []
     for d, pool in pools.items():
         di = int(d)
         for p in pool:
-            if p["id"] in marks:
+            mid = p["id"]
+            if mid in marks or mid in cold_ids or mid in exclude_ids:
                 continue
-            aff = 0.0
+            m = by_id.get(mid)
+            if not m:
+                continue
+            aff = prof.get((di, "地域", str(di)), 0.0)
+            neg = 0.0
             for dim, codes in p.get("tags", {}).items():
-                dw = DIM_W.get(dim, 0.3)
                 for c in codes:
-                    aff += prof.get((di, dim, c), 0)
+                    v = prof.get((di, dim, c), 0)
+                    aff += v
+                    if v < 0:
+                        neg += v
             base = math.tanh(aff / 2.2)
-            scored.append((0.62 * base + 0.38 * p["s"], aff, p["id"], di))
-    scored.sort(key=lambda x: -x[0])
+            q = float(p.get("q", p.get("s", 0.5)))
+            pp = float(p.get("p", 0.5))
+            candidates.append({
+                "id": mid, "di": di, "aff": aff, "neg": neg,
+                "s": q, "q": q, "p": pp,
+                "pool": p.get("pool") or POOL_OF_DOMAIN.get(di, "en_other"),
+                "region": p.get("r") or "other",
+                "score": w_pref * ((base + 1) / 2) + w_qual * q + w_pop * pp,
+                "year": m.get("year") or 0, "vc": m.get("vote_count") or 0,
+            })
+
+    def take(pred, key):
+        xs = [c for c in candidates if pred(c)]
+        xs.sort(key=key)
+        return xs
+
+    no_profile = not prof
+    # 槽位互斥：近期片 / 老片经典 / 负反馈反转探索 / 其余按主观分排序
+    recent = take(lambda c: c["year"] >= year_floor and c["vc"] >= 150,
+                  lambda c: -c["score"])
+    classics = take(lambda c: c["year"] < year_floor and c["s"] >= 0.5 and c["vc"] >= 150,
+                    lambda c: -(c["s"] + 0.5 * c["aff"]))
+    if exp == "enthusiast":
+        curated = [c for c in classics if c["vc"] < 200000]
+        if curated:
+            classics = curated
+    if not classics:
+        classics = take(lambda c: c["s"] >= 0.5, lambda c: -(c["s"] + 0.01 * c["aff"]))
+    # 主观挖掘优先锁定亲和度最高的 24 部，其余槽位不得重复占用
+    subjective = sorted(candidates,
+                        key=lambda c: -(c["aff"] + (0.001 * c["s"] if no_profile else 0)))[:24]
+    sub_ids = {c["id"] for c in subjective}
+    explore = take(lambda c: c["neg"] < -0.05 and c["s"] >= 0.35,
+                   lambda c: -(c["s"] - 0.2 * c["neg"]))
+    if not explore:
+        # 无负反馈：取主观 Top24 之外的口味边缘高质量片，避免与主观槽位完全重叠而被清空
+        explore = [c for c in candidates if c["id"] not in sub_ids and c["s"] >= 0.35]
+        explore.sort(key=lambda c: (c["aff"], -c["s"]))
+        explore = explore[:24]
+    buckets = {"recent": recent, "classics": classics, "explore": explore,
+               "subjective": subjective}
+    used = set(sub_ids)
+    for k in ("explore", "classics", "recent"):
+        buckets[k] = [c for c in buckets[k] if c["id"] not in used]
+        used.update(c["id"] for c in buckets[k])
+
+    page = max(0, offset // 12)
+    if page:
+        for k in buckets:
+            n = (page * 3) % max(1, len(buckets[k]))
+            buckets[k] = buckets[k][n:] + buckets[k][:n]
+
     dn = domain_names(meta)
-    quota = {d: max(1, round(10 * w)) for d, w in (share or {5: 1.0}).items()}
-    picked, used = [], set()
-    for sc, aff, mid, di in scored:
-        if len(picked) >= 10:
-            break
-        if quota.get(di, 0) <= 0:
-            continue
-        quota[di] -= 1
-        used.add(mid)
-        m = by_id.get(mid)
-        if not m:
-            continue
-        b = brief(m, dn)
-        b["slot"] = "稳推"
-        b["match"] = round(min(max(aff + 0.5, 0), 1) * 100)
-        b["reason"] = "匹配你的口味偏好" if prof else "高分精品 · 热门之作"
-        picked.append(b)
-    for sc, aff, mid, di in scored:
-        if len(picked) >= 12:
-            break
-        if mid in used or abs(aff) > 0.2:
-            continue
-        m = by_id.get(mid)
-        if not m:
-            continue
-        b = brief(m, dn)
-        b["slot"] = "探索"
-        b["match"] = 50
-        b["reason"] = "高分精品 · 你的口味边缘"
-        picked.append(b)
-        used.add(mid)
-    return J({"items": picked[:12], "profile_size": len(prof)})
+    reasons = {
+        "recent": "近片佳作 · 与你的口味高匹配",
+        "subjective": "不按热度 · 纯按体验标签匹配",
+        "classics": "高分经典 · 你还没看过",
+        "explore": "跨界探索 · 口味边缘的惊喜",
+    }
+
+    def to_item(k, c):
+        m = by_id.get(c["id"])
+        b = brief(m, dn, lang)
+        b["slot"] = SLOT_NAMES[k]
+        b["slot_key"] = k
+        b["match"] = round(min(max(c["aff"] / 2.2 + 0.5, 0), 1) * 100)
+        b["reason"] = reasons[k]
+        return b
+
+    if slot:
+        pool = rank_pref(slot)
+        take_n = max(1, min(int(limit or 1), 12))
+        picked = [(slot, c) for c in pool[:take_n]]
+        return J({"items": [to_item(k, c) for k, c in picked],
+                  "has_more": len(pool) > take_n, "offset": offset + len(picked),
+                  "profile_size": len(prof), "slot": slot})
+
+    quota = dict(SLOT_QUOTA)
+    if exp == "enthusiast":
+        quota.update({"recent": 4, "subjective": 5, "classics": 1, "explore": 2})
+    elif exp == "novice":
+        quota.update({"recent": 5, "subjective": 3, "classics": 3, "explore": 1})
+    order = ["recent", "subjective", "classics", "explore"]
+    idx = {k: 0 for k in order}
+    remaining_lang = dict(lang_plan)
+    picked = []
+    # 多样性统计：已选影片的题材/地域/系列（导演-年代代理）计数，用于抑制茧房
+    picked_genres = collections.Counter()
+    picked_regions = collections.Counter()
+    picked_series = collections.Counter()
+
+    def div_penalty(c):
+        """多样性惩罚：同题材/同地域/同系列扎堆，以及语区配额已用完，都要罚。
+        语区配额上限是英文界面 11/12 欧美问题的关键：本语区目标数用完后，
+        鼓励挑其它语区片，而不是让占绝对多数的池继续填充。"""
+        pen = 0.0
+        # 语区配额下限：本语区目标未达成时奖励，确保界面语言对应语区先满足；
+        # 上限：达标后重罚同语区，鼓励跨区探索（避免英文界面 11/12 欧美）。
+        if lang_plan:
+            rem = remaining_lang.get(c["pool"], 0)
+            if rem > 0:
+                pen -= 1.5          # 未完成配额：优先选，保证本语区基数
+            else:
+                pen += 1.3          # 已达标：抑制继续选，腾位给跨区多样性
+        gs = c.get("t") or []
+        for g in gs[:3]:
+            pen += 0.45 * picked_genres.get(g, 0)
+        pen += 0.55 * picked_regions.get(c["region"], 0)
+        # 系列代理：同语言池 + 同年代，避免清一色同类片
+        series = (c["pool"], str(c.get("year") or 0)[:3])
+        pen += 0.25 * picked_series.get(series, 0)
+        return pen
+
+    def note_picked(c):
+        for g in (c.get("t") or [])[:3]:
+            picked_genres[g] += 1
+        picked_regions[c["region"]] += 1
+        picked_series[(c["pool"], str(c.get("year") or 0)[:3])] += 1
+
+    def pick_for_slot(k):
+        """在候选窗口内按「配额 + 多样性」综合惩罚选一部。
+        - 自选地区/语区配额未满足时 penalty 更低（优先满足）；
+        - 配额已用完的语区 penalty 更高（上限约束，鼓励跨区，避免茧房）；
+        - 同题材/地域/系列扎堆 penalty 更高。
+        窗口固定 12，保证单一强偏好不会刷屏。"""
+        bucket = buckets[k]
+        if idx[k] >= len(bucket):
+            return None
+        window_end = min(len(bucket), idx[k] + 12)
+        window = list(range(idx[k], window_end))
+
+        def total_penalty(j):
+            c = bucket[j]
+            pen = div_penalty(c)
+            if c["region"] in prefer_regions:
+                pen -= 0.8
+            return pen
+
+        # 若仍有未满足的语区配额，向前多看最多 40 部找该语区片（够满足 4 张配额），
+        # 确保界面语言对应语区的基数真正达成；避免全桶扫描造成 CPU 超限。
+        needy = [p for p, n in remaining_lang.items() if n > 0]
+        if needy:
+            full = [j for j in range(idx[k], min(len(bucket), idx[k] + 40))
+                    if bucket[j]["pool"] in needy]
+            if full:
+                window = full
+        # 每个候选只算一次 penalty，避免 min 内重复计算
+        scored = [(total_penalty(j), j) for j in window]
+        chosen = min(scored)[1]
+        c = bucket[chosen]
+        idx[k] = chosen + 1
+        if remaining_lang.get(c["pool"], 0) > 0:
+            remaining_lang[c["pool"]] -= 1
+        note_picked(c)
+        return c
+
+    progress = True
+    while len(picked) < 12 and progress:
+        progress = False
+        for k in order:
+            if quota.get(k, 0) <= 0:
+                continue
+            c = pick_for_slot(k)
+            if c is not None:
+                quota[k] -= 1
+                picked.append((k, c))
+                progress = True
+                if len(picked) >= 12:
+                    break
+    if len(picked) < 12:
+        have = {c["id"] for _, c in picked}
+        for c in sorted(candidates, key=lambda x: -x["score"]):
+            if c["id"] in have:
+                continue
+            picked.append(("subjective", c))
+            have.add(c["id"])
+            if len(picked) >= 12:
+                break
+    return J({"items": [to_item(k, c) for k, c in picked], "profile_size": len(prof),
+              "has_more": len(candidates) > 12, "offset": offset + len(picked),
+              "experience": exp, "language_plan": lang_plan,
+              "language_mix": dict(collections.Counter(c["pool"] for _, c in picked)),
+              "buckets": {k: len(v) for k, v in buckets.items()}})
 
 
-async def filter_query(env, f):
-    light, meta, index, _, by_id = await light_ctx(env)
+# ------------------------------------------------------------------ 电视剧 / 综艺
+# 规格来源：《影视筛选逻辑设计文档 v1.1》
+#   · 电视剧 with_type=4（Scripted）；综艺 with_type=3|5（Reality / Talk）
+#   · 题材交集最多 2 个、走白名单；剧集不暴露 Drama(18)，综艺不暴露 Reality/Talk
+#   · 国别 OR，语言由国别派生（华语区不传语言，避免 HK 粤语代码不稳漏结果）
+#   · first_air_date 年代、评分 6–10（下限锁 6.0、步长 0.5）
+#   · 票数门槛在构建快照时注入：剧集 30、综艺 10；默认 popularity 排序
+WORK_TYPES = ("series", "variety", "anime")
+# 展示题材白名单：与 build_works_tv.py 的 SHOW_SERIES / SHOW_VARIETY ID 对齐
+# 动画单列频道（与电视剧隔离），沿用剧集展示题材 ID，避免日剧频道混入日漫。
+_SERIES_GENRES = {10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009,
+                  10010, 10011, 10012, 10013, 10014, 10015, 10016, 10017, 10018,
+                  10019, 10020, 10021, 10022}
+WORK_GENRE_WHITELIST = {
+    "series": _SERIES_GENRES,
+    "anime": _SERIES_GENRES,
+    "variety": {20001, 20002, 20003, 20004, 20005, 20006},
+}
+COUNTRY_LANG = {"CN": "zh", "TW": "zh", "JP": "ja", "KR": "ko",
+                "US": "en", "GB": "en", "CA": "en", "AU": "en"}
+HUAYU_COUNTRIES = {"CN", "TW", "HK"}
+
+# ---------------------------------------------------------------- 推荐算法 v2（设计书 v1.0）
+_RECFB_READY = False
+
+
+async def ensure_rec_feedback_table(env):
+    global _RECFB_READY
+    if _RECFB_READY:
+        return
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS rec_feedback ("
+        "user_id TEXT, batch_id TEXT, work_id INTEGER, signal TEXT, "
+        "dims TEXT, people TEXT, created_at TEXT, "
+        "PRIMARY KEY(user_id,batch_id,work_id))")
+    await d1_run(env,
+        "CREATE INDEX IF NOT EXISTS idx_recfb_user ON rec_feedback(user_id,created_at)")
+    _RECFB_READY = True
+
+
+async def rec_feedback_of(env, uid, graph=None):
+    """反馈闭环：单部软标签降权 + 同一影人连续 3 部不喜欢封杀 + 连续两批无互动破冰。"""
+    await ensure_rec_feedback_table(env)
+    out = {"tag_penalty": {}, "banned_people": [], "engaged": True}
+    if not uid:
+        return out
+    try:
+        rows = await d1_all(env,
+            "SELECT work_id,batch_id,signal,dims,people,created_at FROM rec_feedback "
+            "WHERE user_id=? AND created_at>=datetime('now','-90 day') "
+            "ORDER BY created_at DESC LIMIT 200", (uid,))
+    except Exception:
+        return out
+    dislikes, people_hits = [], collections.Counter()
+    batches = []
+    for r in rows:
+        sig = str(r.get("signal") or "")
+        batches.append(str(r.get("batch_id") or ""))
+        if sig != "dislike":
+            continue
+        dislikes.append(r)
+        try:
+            for name in json.loads(r.get("people") or "[]"):
+                people_hits[str(name)] += 1
+        except Exception:
+            pass
+    for r in dislikes:
+        try:
+            for dim, vals in json.loads(r.get("dims") or "{}").items():
+                for v in (vals or []):
+                    k = str(dim) + "|" + str(v)
+                    out["tag_penalty"][k] = out["tag_penalty"].get(k, 0) + RE.DISLIKE_TAG_W
+        except Exception:
+            pass
+    out["banned_people"] = [name for name, n in people_hits.items()
+                            if n >= RE.BAN_AFTER]  # 3 个月内有效由 created_at DESC LIMIT 200 近似约束
+    # 最近两批曝光后没有任何 like/dislike/watched 反馈 → 破冰
+    recent = [r for r in rows if str(r.get("signal") or "") in ("exposure", "like", "dislike", "watched")]
+    if len(recent) >= 2 and all(str(r.get("signal")) == "exposure" for r in recent[:2]):
+        out["engaged"] = False
+    return out
+
+
+async def rec_profile_of(env, uid):
+    if not uid:
+        return {}
+    try:
+        await ensure_taste_profile_table(env)
+        rows = await d1_all(env, "SELECT data FROM user_taste_profile WHERE user_id=?", (uid,))
+        if not rows:
+            return {}
+        return json.loads(rows[0].get("data") or "{}") or {}
+    except Exception:
+        return {}
+
+
+async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
+    """按设计书 v1.0 生成一批推荐：A/B/C/D/E 五策略 + 反馈闭环。"""
+    if RE is None:
+        return J({"error": "推荐算法暂不可用"}, 503)
+    code = LANG_KEY.get(lang or "zh", "zh")
+    profile = await rec_profile_of(env, uid)
+    taste = await taste_of(env, uid)
+    marks = await marks_of(env, uid) if uid else {}
+    feedback = await rec_feedback_of(env, uid)
+    light, meta, _, tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=True)
+    graph = await kv_json(env, "rec_graph")
+    try:
+        seed_talents = (await kv_json(env, "seed_talents")).get("talents") or {}
+    except Exception:
+        seed_talents = {}
+    pools = await kv_json(env, "pools")
+    hot = await kv_json(env, "hot")
+    hot_ids = {int(x.get("tmdb_id") or 0)
+               for x in ((hot.get("groups") or {}).get("movie_hot") or []) if x.get("tmdb_id")}
+    ctx = {"by_id": by_id, "graph": graph, "tags": tags or {}, "pools":
+           [x for bucket in pools.values() for x in bucket],
+           "th": graph.get("th") or {}, "name_idx": {n: i for i, n in enumerate(graph.get("pn") or [])},
+           "hot_ids": hot_ids, "seeds": seed_talents}
+    prefs = await user_prefs(env, uid)
+    if prefs["hide_watched"] and uid:
+        for w in await watched_of(env, uid):
+            sig.excluded.add(int(w))
+    if prefs["rec_mode"] == "strict":
+        # 严格推荐：只保留与「喜欢的题材或影人」有交集的候选。
+        # 题材来自偏好测试的 preferred_directions，影人来自偏好测试与详情页点心。
+        liked_names = {str(x.get("name") or "").strip() for x in sig.people if x.get("name")}
+        try:
+            fav_people = json.loads((taste or {}).get("fav_people") or "[]")
+            for x in fav_people:
+                nm = (x.get("name") if isinstance(x, dict) else x)
+                if nm:
+                    liked_names.add(str(nm).strip())
+        except Exception:
+            pass
+        try:
+            extra = await d1_all(env, "SELECT name FROM person_like WHERE user_id=?", (uid,))
+            for r in extra:
+                if r.get("name"):
+                    liked_names.add(str(r["name"]).strip())
+        except Exception:
+            pass
+        pn = graph.get("pn") or []
+        mp = graph.get("mp") or {}
+        genres_liked = set(sig.genres)
+
+        def strict_hit(mid):
+            m = by_id.get(int(mid)) or {}
+            gs = m.get("genres") or []
+            if isinstance(gs, str):
+                try:
+                    gs = json.loads(gs)
+                except Exception:
+                    gs = []
+            if genres_liked and set(gs) & genres_liked:
+                return True
+            idxs = mp.get(str(mid)) or mp.get(mid) or []
+            for i in idxs:
+                try:
+                    if i < len(pn) and str(pn[i]).strip() in liked_names:
+                        return True
+                except Exception:
+                    pass
+            return False
+
+        rig["items"] = [x for x in rig["items"] if strict_hit(x[0])]
+        rig["nostalgia"] = []
+        rig["meta"]["strict_mode"] = True
+        rig["meta"]["liked_genres"] = sorted(genres_liked)[:12]
+        rig["meta"]["liked_people"] = sorted(liked_names)[:12]
+    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
+                     excluded=exclude or [], lang=code, year=current_year(meta))
+    if not feedback.get("engaged", True):
+        # 连续两批无互动：强制提高 D 的破冰比例（设计书 §4）
+        rig = RE.assemble(ctx, sig, adventure_n=3)
+    else:
+        rig = RE.assemble(ctx, sig)
+    dn = domain_names(meta)
+    items = RE.to_items(rig["items"], by_id, brief, dn, lang, zone="main")
+    nostalgia = RE.to_items(rig["nostalgia"], by_id, brief, dn, lang, zone="nostalgia")
+    batch = uuid.uuid4().hex[:12]
+    if uid:
+        await ensure_rec_feedback_table(env)
+        await d1_run(env,
+            "INSERT OR REPLACE INTO rec_feedback(user_id,batch_id,work_id,signal,dims,people,created_at) "
+            "VALUES(?,?,?,?,?,?,datetime('now'))",
+            (uid, batch, 0, "exposure", json.dumps([x["id"] for x in items], ensure_ascii=False), "[]"))
+    return J({"items": items[:limit], "nostalgia": nostalgia, "batch": batch,
+              "meta": rig["meta"], "version": "rec_v2"})
+
+
+async def rec_feedback(env, b):
+    """推荐列表内表态：like / dislike / watched，驱动下一批权重。"""
+    token = str((b or {}).get("token") or "")
+    r = await session_user(env, token)
+    if not r:
+        return J({"error": "请登录后反馈"}, 401)
+    uid = r["id"]
+    mid = int((b or {}).get("work_id") or 0)
+    signal = str((b or {}).get("signal") or "")[:10]
+    batch = str((b or {}).get("batch") or "")[:24]
+    if not mid or signal not in ("like", "dislike", "watched"):
+        return J({"error": "参数无效"}, 400)
+    if signal == "watched":
+        await set_mark(env, uid, mid, "watched", "recommend")
+    elif signal == "like":
+        await set_mark(env, uid, mid, "want_watch", "recommend")
+    else:
+        await set_mark(env, uid, mid, "not_watch", "recommend")
+    light, _, _, tags, by_id = await light_ctx(env, "zh", need_index=False, need_tags=True)
+    graph = await kv_json(env, "rec_graph")
+    m = by_id.get(mid) or {}
+    dims = {}
+    for d in RE.SOFT_DIMS:
+        vals = ((tags or {}).get(str(mid)) or {}).get(d) or []
+        if vals:
+            dims[d] = vals
+    people = [graph["pn"][pi] for pi in
+              (graph["mp"].get(str(mid)) or graph["mp"].get(mid) or [])
+              if pi < len(graph["pn"])]
+    await ensure_rec_feedback_table(env)
+    await d1_run(env,
+        "INSERT OR REPLACE INTO rec_feedback(user_id,batch_id,work_id,signal,dims,people,created_at) "
+        "VALUES(?,?,?,?,?,?,datetime('now'))",
+        (uid, batch or "manual", mid, signal,
+         json.dumps(dims, ensure_ascii=False), json.dumps(people[:12], ensure_ascii=False)))
+    return J({"ok": True, "signal": signal, "work_id": mid})
+
+
+# 11 组用户可见地区（筛选页）：欧洲/美加/中国/中国台湾/中国香港/日本/韩国/拉美/东南亚/印度/其它。
+# 剧集/综艺快照用 countries 国家代码；电影快照用 region 字符串（含 latam/sea/in）。
+# 拉美含墨西哥，MX 不并入美加；北美仅改界面名为「美加」，后端代码仍为 us。
+_REGION_GROUPS = {
+    "eu": {"eu", "GB", "FR", "DE", "IT", "ES", "NL", "SE", "NO", "DK", "FI", "PL", "CH", "AT", "BE", "PT", "IE", "GR", "CZ", "HU", "RO", "LU", "IS", "RS", "BG", "UA"},
+    "us": {"us", "US", "CA"},
+    "cn": {"cn", "CN"},
+    "tw": {"tw", "TW"},
+    "hk": {"hk", "HK"},
+    "jp": {"jp", "JP"},
+    "kr": {"kr", "KR"},
+    "latam": {"latam", "MX", "BR", "AR", "CL", "CO", "PE", "VE", "EC", "BO", "PY", "UY",
+              "CU", "DO", "HT", "GT", "HN", "SV", "NI", "CR", "PA", "PR", "BZ"},
+    "sea": {"sea", "TH", "VN", "ID", "MY", "SG", "PH", "MM", "KH", "LA", "BN", "TL"},
+    "in": {"in", "IN"},
+}
+_KNOWN_REGION_CODES = set().union(*_REGION_GROUPS.values())
+
+
+def _region_group_match(wanted, work_region, work_countries):
+    """11 组地区合集（OR）匹配：wanted 为组代码列表；其它＝不在任何已知组。
+    细项优先：countries 非空时只认细项（已与 region 自洽），region 仅在细项缺失时兜底。
+    """
+    wanted = {str(x).lower() for x in (wanted or [])}
+    if not wanted:
+        return True
+    region = str(work_region or "").lower()
+    raw_codes = [str(c).upper() for c in (work_countries or []) if str(c).strip()]
+    codes = set(raw_codes)
+    use_detail = bool(raw_codes)               # 细项存在即以细项为准，避免旧预聚合错位污染
+    if not use_detail and region:              # 兜底：细项缺失才把 region 当作一个码
+        codes |= {region.upper()}
+        region = ""                            # 已并入 codes，避免 region==w 二次命中
+    for w in wanted:
+        if w == "other":
+            if not (codes & _KNOWN_REGION_CODES):
+                return True
+        elif w in _REGION_GROUPS:
+            if codes & _REGION_GROUPS[w]:
+                return True
+            if not use_detail and region == w:  # 细项缺失时的字符串桶兜底
+                return True
+    return False
+
+# 语言筛选：多选取合集（OR）——作品的有效语言集合与用户所选语言代码集合有交集即命中。
+# 前端 LANG_CODES 把中文语言名展开为语言代码（如 日语→['ja','jpn']）下推，两个分支共用同一匹配。
+_LANG_ALIASES = {
+    "zh": "zh", "cn": "zh", "chi": "zh", "zh-cn": "zh", "zh-hans": "zh",
+    "en": "en", "eng": "en",
+    "ja": "ja", "jpn": "ja",
+    "ko": "ko", "kor": "ko",
+    "yue": "yue", "zh-hk": "yue", "hk": "yue", "cantonese": "yue",
+    "fr": "fr", "de": "de", "es": "es", "ru": "ru", "th": "th",
+    "hi": "hi", "it": "it", "pt": "pt", "tr": "tr", "nl": "nl",
+    "da": "da", "sv": "sv", "pl": "pl", "no": "no", "he": "he",
+}
+# 电影轻快照没有语言字段，只有 region（us/eu/jp/kr/cn/hk/tw）。按制作地区派生主要语言；
+# 华语三地同时命中 zh（香港另含 yue），欧洲多语无法从快照细分，归入 en（欧洲片以英语为主）。
+_REGION_LANGS = {
+    "us": {"en"}, "eu": {"en"}, "jp": {"ja"}, "kr": {"ko"},
+    "cn": {"zh"}, "hk": {"zh", "yue"}, "tw": {"zh"},
+}
+
+
+def _canon_langs(codes):
+    """把语言代码列表归一为规范语言集合。"""
+    out = set()
+    for c in (codes or []):
+        key = str(c).strip().lower()
+        if key in _LANG_ALIASES:
+            out.add(_LANG_ALIASES[key])
+    return out
+
+
+def _langs_match(wanted_codes, work_langs):
+    """语言多选＝合集（OR）：规范后两集合有交集即命中；未选语言恒为 True。"""
+    wanted = _canon_langs(wanted_codes)
+    if not wanted:
+        return True
+    return bool(wanted & _canon_langs(work_langs))
+
+
+# 语言矩阵 14 桶：前端直接传桶代码（hans/hant/yue/ja/ko/hi/th/en/es/fr/de/it/ru/other），
+# 命中作品入库期生成的 lang_tags（多标签，OR）。query/count 共用此函数。
+LANG_MATRIX = ("hans", "hant", "yue", "ja", "ko", "hi", "th",
+               "en", "es", "fr", "de", "it", "ru", "other")
+
+
+def _lang_matrix_match(wanted, work_tags):
+    """语言矩阵多选＝合集（OR）：所选桶与作品 lang_tags 有交集即命中；未选恒 True。"""
+    want = {str(x).strip().lower() for x in (wanted or []) if str(x).strip()}
+    if not want:
+        return True
+    avail = {str(x).strip().lower() for x in (work_tags or [])}
+    return bool(want & avail)
+
+
+async def works_data(env):
+    """轻量剧集/综艺快照，整站只加载一次（约 0.43MB）。"""
+    if "_works_tv" in CACHE:
+        return CACHE["_works_tv"]
+    d = await kv_json(env, "works_tv")
+    CACHE["_works_tv"] = d
+    return d
+
+
+def work_brief(m, lang="zh"):
+    """输出与电影 brief() 对齐的卡片结构；id 取负数表示 TV 命名空间。"""
+    code = LANG_KEY.get(lang, "zh")
+    title = m.get("title_cn") or m.get("title_orig") or ""
+    # 粤语快照没有独立译名字段：显示原名，避免简体中文残留（与英/日/韩一致）
+    # 注意 LANG_KEY 把 zh-HK 映射为 hant，因此必须按原始 lang 判断
+    if lang in ("en", "ja", "ko", "zh-HK") and m.get("title_orig"):
+        title = m["title_orig"]
+    pp = m.get("poster_path")
+    va = round(float(m.get("vote_avg") or 0), 1)
+    return {
+        "id": -int(m["id"]), "tmdb_id": int(m["id"]),
+        "work_type": m.get("type") or "series",
+        "title": title, "title_orig": m.get("title_orig") or "",
+        "year": m.get("year"), "first_air_date": m.get("first_air_date"),
+        "countries": m.get("countries") or [],
+        "country_names": m.get("country_names") or [],
+        "langs": m.get("langs") or [],
+        "genres": list(m.get("genres_cn") or []),
+        "genre_ids": list(m.get("genre_ids") or []),
+        "vote_avg": va, "vote_count": m.get("vote_count") or 0,
+        "score5": round(max(0, min(5, va / 2)), 1),
+        # 多源评分：东亚作品用本土分修正 TMDB 失效分，来源并列展示而非抹平
+        "score_source": m.get("score_source") or "tmdb",
+        "ratings": list(m.get("ratings") or [{"source": "tmdb", "score": va,
+                                             "count": m.get("vote_count") or 0}]),
+        "poster": (TMDB_IMG + pp) if pp else None,
+        "seasons": m.get("seasons") or 0, "episodes": m.get("episodes") or 0,
+    }
+
+
+def _derived_langs(countries):
+    """国别 → 派生语言；华语多选不传语言（HK 粤语代码不稳定，以国别为准）。"""
+    cs = set(countries or [])
+    if not cs or cs <= HUAYU_COUNTRIES:
+        return []
+    return sorted({COUNTRY_LANG[c] for c in cs if c in COUNTRY_LANG})
+
+
+def _multi_match(selected, available, mode="or"):
+    """多选匹配：mode=and 交集（全部命中），mode=or 合集（任一命中）。"""
+    sel, avail = set(selected or []), set(available or [])
+    if not sel:
+        return True
+    return (sel <= avail) if mode == "and" else bool(sel & avail)
+
+
+def _work_match(m, f, use_year=True, use_genre=True, use_country=True):
+    if m.get("type") != f.get("channel"):
+        return False
+    if use_genre and f.get("genres"):
+        gs = set(m.get("genre_ids") or [])
+        if not _multi_match(f["genres"], gs, f.get("genre_mode", "or")):
+            return False
+    if use_year:
+        yr = m.get("year") or 0
+        # 统一年代档位：yearBands = [[lo,hi],...]，多档取并集；用户选了就必须命中
+        bands = f.get("yearBands") or []
+        if bands:
+            if not any(int(lo) <= yr <= int(hi) for lo, hi in bands if lo is not None and hi is not None):
+                return False
+        elif f.get("yearRange"):
+            lo, hi = int(f["yearRange"][0] or 0), int(f["yearRange"][1] or 0)
+            # 兼容旧滑块：下限 1990 代表「1990 年之前全部」
+            if lo > 1990 and yr and yr < lo:
+                return False
+            if hi and yr and yr > hi:
+                return False
+    # 地区维度 11 桶（查询期由 countries 细项推导，region 仅兜底），多选取合集（OR）。
+    if use_country and f.get("regions"):
+        if not _region_group_match(f["regions"], m.get("region"), m.get("countries")):
+            return False
+    # countries 细项代码仅兼容旧 TV 端。
+    if use_country and f.get("countries"):
+        cs = set(m.get("countries") or [])
+        if not _multi_match(f["countries"], cs, f.get("country_mode", "or")):
+            return False
+    # 语言矩阵 14 桶（新口径）：命中入库期 lang_tags，多选取合集（OR）。
+    if f.get("langTags"):
+        if not _lang_matrix_match(f["langTags"], m.get("lang_tags")):
+            return False
+    elif f.get("languages"):
+        # 旧语言代码口径兼容：剧集优先用快照 langs；华语剧 langs 为空，按 countries 派生补充。
+        wl = set(m.get("langs") or [])
+        if not wl and (set(m.get("countries") or []) & HUAYU_COUNTRIES):
+            wl = {"zh"}
+        if not _langs_match(f["languages"], wl):
+            return False
+    lo = float(f.get("score_min", 6) or 6)
+    hi = float(f.get("score_max", 10) or 10)
+    va = float(m.get("vote_avg") or 0)
+    return va >= lo and va <= hi
+
+
+async def works_options(env, channel="series"):
+    """筛选面板选项：题材白名单、国别、年代、评分边界。"""
+    d = await works_data(env)
+    meta = d.get("meta") or {}
+    items = [m for m in d["items"] if m.get("type") == channel]
+    expose = (meta.get("genres") or {}).get(channel, [])
+    names = meta.get("genre_names") or {}
+    cnames = meta.get("countries") or {}
+    used = sorted({c for m in items for c in (m.get("countries") or [])})
+    decades = sorted({(m.get("year") or 0) // 10 * 10 for m in items if m.get("year")})
+    continents = meta.get("continents") or {}
+    featured = meta.get("featured_countries") or []
+    used_set = set(used)
+    groups = []
+    if featured:
+        groups.append({"name": "热门", "countries": [
+            {"code": c, "name": cnames.get(c, c)} for c in featured if c in used_set]})
+    for cname, codes in continents.items():
+        cs = [{"code": c, "name": cnames.get(c, c)} for c in codes if c in used_set]
+        if cs:
+            groups.append({"name": cname, "countries": cs})
+    if not groups:
+        groups = [{"name": "全部", "countries": [{"code": c, "name": cnames.get(c, c)} for c in used]}]
+    return J({
+        "genres": [{"id": int(g), "name": names.get(str(g), str(g))} for g in expose],
+        "countries": [{"code": c, "name": cnames.get(c, c)} for c in used],
+        "country_groups": groups,
+        "decades": decades,
+        "score_min": 6, "score_max": 10, "score_step": 0.5,
+        "total": len(items),
+        "rules": (meta.get("rules") or {}).get(channel, {}),
+    })
+
+
+async def filter_works(env, f, lang="zh", count_only=False):
+    """电视剧 / 综艺筛选：题材 AND，国别/语言/年代 OR，评分区间，热度默认排序。"""
+    channel = f.get("channel") or "series"
+    if channel not in WORK_TYPES:
+        return J({"error": "unknown channel"}, 400)
+    genres = [int(g) for g in (f.get("genres") or []) if str(g).isdigit()]
+    allow = WORK_GENRE_WHITELIST[channel]
+    genres = [g for g in genres if g in allow]
+    lo = float(f.get("score_min", 6) or 6)
+    hi = float(f.get("score_max", 10) or 10)
+    if lo < 6.0 or hi > 10.0 or lo > hi:
+        return J({"error": "评分范围必须在 6.0–10.0 之间"}, 400)
+    q = dict(f)
+    q["channel"] = channel
+    q["genres"] = genres
+    q["genre_mode"] = "and" if f.get("genre_mode") == "and" else "or"
+    q["country_mode"] = "and" if f.get("country_mode") == "and" else "or"
+    q["score_min"], q["score_max"] = lo, hi
+    years = f.get("yearRange") or []
+    if len(years) == 2 and years[0] and years[1] and int(years[0]) > int(years[1]):
+        return J({"error": "年代区间起止不合法"}, 400)
+    q["yearRange"] = years
+    q["yearBands"] = f.get("yearBands") or []
+    q["regions"] = f.get("regions") or []
+
+    d = await works_data(env)
+    items = d["items"]
+    # 0 结果放宽：用户一旦明确选了年代（yearBands / yearRange），年代绝不放宽，
+    # 否则「日剧 2026」会被放宽成 1971 年的老剧。评分下限 6.0 永远不变。
+    # 交集(and)是用户明确的核心意图，题材也不可放宽。只允许放宽国别。
+    year_picked = bool(q.get("yearBands")) or bool(years)
+    country_picked = bool(q.get("regions")) or bool(q.get("countries")) or bool(q.get("langTags")) or bool(q.get("languages"))
+    # 只允许放宽用户"没选"的维度：选了年代就不放年代，选了国别就不放国别。
+    if year_picked and country_picked:
+        steps = [(True, True, True), (True, False, True)]
+        names = ("", "genre")
+    elif year_picked:
+        steps = [(True, True, True), (True, False, True), (True, False, False)]
+        names = ("", "genre", "country")
+    elif country_picked:
+        steps = [(True, True, True), (False, True, True), (False, False, True)]
+        names = ("", "year", "genre")
+    elif q.get("genre_mode") == "and" and q.get("genres"):
+        steps = [(True, True, True), (True, True, False)]
+        names = ("", "country")
+    else:
+        steps = [(True, True, True), (False, True, True),
+                 (False, False, True), (False, False, False)]
+        names = ("", "year", "genre", "country")
+    rows, relaxed = [], ""
+    for i, (uy, ug, uc) in enumerate(steps):
+        rows = [m for m in items if _work_match(m, q, uy, ug, uc)]
+        if rows:
+            relaxed = names[i]
+            break
+    sort = str(f.get("sortBy") or f.get("sort") or "popularity.desc")
+    if sort in ("score", "vote_average.desc"):
+        rows.sort(key=lambda m: (-(m.get("vote_avg") or 0), -(m.get("vote_count") or 0)))
+    elif sort in ("year", "first_air_date.desc"):
+        rows.sort(key=lambda m: -(m.get("year") or 0))
+    else:
+        rows.sort(key=lambda m: -(m.get("popularity") or 0))
+    off = int(f.get("offset", 0) or 0)
+    lim = min(int(f.get("limit", 60) or 60), 120)
+    # 轻量计数：复用同一套筛选/放宽逻辑，只回 total，不做 work_brief 序列化。
+    # 面板内实时预览用，保证与「查看结果」的 total 完全一致。
+    if count_only:
+        return J({"total": len(rows), "relaxed": relaxed, "channel": channel})
+    return J({"items": [work_brief(m, lang) for m in rows[off:off + lim]],
+              "total": len(rows), "has_more": off + lim < len(rows),
+              "relaxed": relaxed, "channel": channel})
+
+
+async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh"):
+    """频道内搜索：本地轻快照精确命中，TMDB /search/tv 兜底全网。返回 dict 供全站聚合。"""
+    d = await works_data(env)
+    qq = norm(q)
+    hits = [m for m in d["items"] if m.get("type") == scope and
+            (qq in norm(m.get("title_cn")) or qq in norm(m.get("title_orig")))]
+    hits.sort(key=lambda m: (-(m.get("vote_avg") or 0), -(m.get("popularity") or 0)))
+    out = [work_brief(m, lang) for m in hits[offset:offset + limit]]
+    web, title_out = [], []
+    key = await tmdb_key(env)
+    if key and q:
+        try:
+            url = ("https://api.themoviedb.org/3/search/tv?api_key=" + key +
+                   "&language=" + TMDB_LANG.get(lang, "zh-CN") +
+                   "&query=" + quote(q) + "&page=" + str(offset // 20 + 1))
+            data = to_py(await (await fetch(url)).json())
+            local = {int(m["tmdb_id"]) for m in out}
+            for x in (data.get("results") or []):
+                tid = int(x.get("id") or 0)
+                if tid in local or tid < 0:
+                    continue
+                raw_gids = x.get("genre_ids") or []
+                if scope == "anime" and 16 not in raw_gids:
+                    continue   # 动画频道只收 TMDB Animation(16)，避免日剧被搜成日漫
+                if scope == "series" and 16 in raw_gids:
+                    continue   # 剧集频道排除动画，避免日漫混进日剧
+                if scope == "variety" and not ({10764, 10767} & set(raw_gids)):
+                    continue   # 综艺频道只收 Reality / Talk
+                gids = [g for g in raw_gids if g in WORK_GENRE_WHITELIST[scope]]
+                fake = {"id": tid, "type": scope,
+                        "title_cn": x.get("name") or x.get("original_name"),
+                        "title_orig": x.get("original_name") or x.get("name"),
+                        "year": int((x.get("first_air_date") or "0000")[:4] or 0),
+                        "first_air_date": x.get("first_air_date"),
+                        "countries": x.get("origin_country") or [],
+                        "country_names": [], "langs": [x.get("original_language") or ""],
+                        "genre_ids": gids, "genres_cn": [],
+                        "vote_avg": round(float(x.get("vote_average") or 0), 1),
+                        "vote_count": x.get("vote_count") or 0,
+                        "popularity": x.get("popularity") or 0,
+                        "poster_path": x.get("poster_path"), "seasons": 0, "episodes": 0}
+                b = work_brief(fake, lang)
+                # 与电影搜索一致：片名真命中进「片名相关」，其余进「相关推荐」
+                cand = norm(b.get("title") or "") + "|" + norm(b.get("title_orig") or "")
+                (title_out if qq in cand else web).append(b)
+                local.add(tid)
+                if len(title_out) + len(web) >= limit:
+                    break
+        except Exception:
+            web, title_out = [], []
+    return {"exact": out, "title": title_out, "related": web, "total": len(hits),
+            "has_more": offset + limit < len(hits), "channel": scope}
+
+
+async def filter_query(env, f, lang="zh", count_only=False):
+    if f.get("channel") in WORK_TYPES:
+        return await filter_works(env, f, lang, count_only)
+    light, meta, index, _, by_id = await light_ctx(env, lang)
     inv_genre, inv_dim, inv_dec = index["genre"], index["dim"], index["dec"]
     sets = []
     if f.get("genres"):
-        sets += [set(inv_genre.get(g, [])) for g in f["genres"]]
+        gs = [set(inv_genre.get(g, [])) for g in f["genres"]]
+        # 题材交集/合集：and=取所有题材共有（交集），or=任一题材命中（合集）
+        sets.append(set.intersection(*gs) if f.get("genre_mode") == "and" else set().union(*gs))
     if f.get("decades"):
-        sets.append(set().union(*[set(inv_dec.get(d, [])) for d in f["decades"]]))
+        ds = [set(inv_dec.get(d, [])) for d in f["decades"]]
+        sets.append(set.intersection(*ds) if f.get("decade_mode") == "and" else set().union(*ds))
     for dim, vals in (f.get("dims") or {}).items():
         if vals:
-            sets.append(set().union(*[set(inv_dim.get(dim + "|" + v, [])) for v in vals]))
+            vs = [set(inv_dim.get(dim + "|" + v, [])) for v in vals]
+            dmode = (f.get("dim_modes") or {}).get(dim, "or")
+            sets.append(set.intersection(*vs) if dmode == "and" else set().union(*vs))
     ids = set.intersection(*sets) if sets else None
     rows = [by_id[i] for i in ids if i in by_id] if ids is not None else light["items"]
+    # 显示 / 不显示「已看 · 不喜欢 · 一般」：按当前用户自己的标记排除，游客或无 mark 时不过滤。
+    hide = [s for s in (f.get("hide_states") or []) if s in ("watched", "not_watch", "neutral")]
+    if hide and f.get("uid"):
+        try:
+            marks = await marks_of(env, str(f["uid"]))
+            hidden = {int(mid) for mid, rec in marks.items() if rec.get("state") in hide}
+            if hidden:
+                # 快照影片的唯一键是 tmdb_id（brief() 输出的 id 才映射为 tmdb_id），必须按 tmdb_id 过滤
+                rows = [m for m in rows if int(m.get("tmdb_id") or 0) not in hidden]
+        except Exception as _he:
+            print("filter hide_states failed:", _he)
+    # 电影年代：TV 端传 yearRange=[起,止]，此前电影分支只认 decades，
+    # 导致「选 2026」被 Spider 硬编码成 2020s+2010s，筛出 201X 的片子。
+    bands = f.get("yearBands") or []
+    yr = f.get("yearRange") or []
+    # 统一年代档位：yearBands 多区间并集，电影/剧集同一口径；一旦传了档位就忽略旧滑块区间，
+    # 避免预设「从 2000 年起」与所选档位（如 90年代）叠加成 0 条。
+    if bands:
+        rows = [m for m in rows if any(
+            int(lo) <= (m.get("year") or 0) <= int(hi)
+            for lo, hi in bands if lo is not None and hi is not None)]
+    elif len(yr) == 2 and yr[0] and yr[1]:
+        try:
+            ylo, yhi = int(yr[0]), int(yr[1])
+            rows = [m for m in rows if ylo <= (m.get("year") or 0) <= yhi]
+        except (TypeError, ValueError):
+            pass
     lo, hi = f.get("score_min", 0), f.get("score_max", 10)
     if lo > 0 or hi < 10:
         rows = [m for m in rows if lo <= (m.get("_score") or 0) <= hi]
-    if f.get("domains"):
-        rows = [m for m in rows if m["domain"] in f["domains"]]
-    key = {"score": lambda m: -m.get("_score", 0), "year": lambda m: -(m.get("year") or 0),
-           "hot": lambda m: -(m.get("vote_count") or 0)}.get(
-        f.get("sort", "mix"), lambda m: -(0.55 * (m.get("douban_score") or 0)
-                                          + 0.45 * (m.get("vote_avg") or 0)))
+    # 语言矩阵 14 桶（新口径）：命中入库期 lang_tags，多选取合集（OR），一部片可多标签。
+    # 语言矩阵 14 桶与地区 11 桶是两个独立维度，维度间 AND；旧 languages（代码）仅作兼容保留。
+    if f.get("langTags"):
+        rows = [m for m in rows if _lang_matrix_match(f["langTags"], m.get("lang_tags"))]
+    elif f.get("languages"):
+        rows = [m for m in rows if _langs_match(
+            f["languages"],
+            m.get("langs") or _REGION_LANGS.get(str(m.get("region") or "").lower(), set()))]
+    # 地区维度 11 桶恢复：查询期由 countries 细项推导，region 仅兜底；多选取合集（OR）。
+    if f.get("regions"):
+        rows = [m for m in rows if _region_group_match(f["regions"], m.get("region"), m.get("countries"))]
+    domains = set(f.get("domains") or [])
+    # countries 分支仅为兼容旧 TV 端，正常发现请求不会传。
+    if f.get("countries") and not domains:
+        c2d = {"CN": (1, 2), "HK": (2,), "TW": (2,), "JP": (3,), "KR": (4,),
+               "US": (5,), "CA": (5,), "GB": (6,), "UK": (6,), "FR": (6,), "DE": (6,),
+               "IN": (9,), "TH": (8,), "VN": (8,), "ID": (8,), "MY": (8,), "SG": (8,),
+               "PH": (8,), "MX": (7,), "BR": (7,), "AR": (7,), "CL": (7,), "CO": (7,)}
+        for c in f["countries"]:
+            domains.update(c2d.get(str(c).upper(), ()))
+        if domains:
+            rows = [m for m in rows if m.get("domain") in domains]
+    # 排序按同池分位，不跨语区硬比原始评分（评分筛选用的是用户可见的原始分）
+    key = {"score": lambda m: -(m.get("q") if m.get("q") is not None else m.get("_score", 0)),
+           "year": lambda m: -(m.get("year") or 0),
+           "hot": lambda m: -(m.get("p") if m.get("p") is not None else (m.get("vote_count") or 0))}.get(
+        f.get("sort", "mix"),
+        lambda m: -(0.55 * (m.get("q") if m.get("q") is not None else 0)
+                    + 0.45 * (m.get("p") if m.get("p") is not None else 0)))
     rows = sorted(rows, key=key)
     off, lim = f.get("offset", 0), f.get("limit", 60)
+    if count_only:
+        return J({"total": len(rows)})
     dn = domain_names(meta)
-    return J({"items": [brief(m, dn) for m in rows[off:off + lim]], "total": len(rows),
+    return J({"items": [brief(m, dn, lang) for m in rows[off:off + lim]], "total": len(rows),
               "has_more": off + lim < len(rows)})
+
+
+async def hot_data(env):
+    """热播 + 榜单快照，整站只加载一次。"""
+    if "_hot" in CACHE:
+        return CACHE["_hot"]
+    d = await kv_json(env, "hot")
+    CACHE["_hot"] = d
+    return d
+
+
+def hot_card(x):
+    """把 build_hot.py 的条目转成卡片：id 用负数表示剧/综艺/动画命名空间。"""
+    ch = x.get("channel") or "movie"
+    tid = int(x.get("tmdb_id") or 0)
+    return {"id": (-tid if tid and ch != "movie" else tid), "tmdb_id": tid,
+            "work_type": ch, "title": x.get("title") or "",
+            "title_orig": x.get("title_orig") or x.get("title") or "",
+            "overview": x.get("overview") or "",
+            "genres": x.get("genres") or [],
+            "country_names": x.get("country_names") or [],
+            # 原语言：前端热播/榜单页按地区筛选（华语/日语/韩语/英语/其它）据此分组
+            "lang": str(x.get("lang") or ""),
+            "year": x.get("year") or 0,
+            "vote_avg": float(x.get("score") or 0), "vote_count": x.get("count") or 0,
+            "score_source": x.get("source") or "douban",
+            "ratings": [{"source": x.get("source") or "douban",
+                         "score": float(x.get("score") or 0), "count": x.get("count") or 0}],
+            "poster": x.get("poster") or None, "rank": x.get("rank") or 0,
+            "uri": x.get("uri") or ""}
+
+
+def _hot_region_match(x, region):
+    """热播地区筛选：地区等价于原语言，按 lang + country_names 判定，不推断、不编造。"""
+    if not region or region == "all":
+        return True
+    lang = str(x.get("lang") or "").lower()
+    cs = {str(c).upper() for c in (x.get("country_names") or [])}
+    if region == "zh":
+        return lang.startswith("zh") or lang in ("yue", "cn") or bool(cs & {"CN", "TW", "HK"})
+    if region == "ja":
+        return lang.startswith("ja") or "JP" in cs
+    if region == "ko":
+        return lang.startswith("ko") or "KR" in cs
+    if region in ("en", "west"):
+        # 界面对应「欧美」：英语语种 + 美加澳新与欧洲主要国家，按真实 country_names 判定
+        western = {"US", "GB", "CA", "AU", "IE", "NZ", "FR", "DE", "ES", "IT", "NL",
+                   "SE", "NO", "DK", "FI", "CH", "AT", "BE", "PT", "GR", "PL", "CZ"}
+        return lang.startswith("en") or bool(cs & western)
+    if region == "other":
+        known_l = ("zh", "ja", "ko", "en", "yue", "cn")
+        known_c = {"CN", "TW", "HK", "JP", "KR", "US", "GB", "CA", "AU", "IE", "NZ",
+                   "FR", "DE", "ES", "IT", "NL", "SE", "NO", "DK", "FI", "CH", "AT",
+                   "BE", "PT", "GR", "PL", "CZ"}
+        return not (lang.startswith(known_l) or bool(cs & known_c))
+    return True
+
+
+def _sort_items(items, sort):
+    """统一排序：default 保留原始顺序；rating 评分、hot 热度、year 新旧。"""
+    # 热播原始条目用 score/count，榜单条目用 rating/popularity，两者都要覆盖
+    if sort == "rating":
+        return sorted(items, key=lambda x: float(x.get("vote_avg") or x.get("rating") or x.get("score") or 0), reverse=True)
+    if sort == "hot":
+        return sorted(items, key=lambda x: float(x.get("vote_count") or x.get("popularity") or x.get("count") or 0), reverse=True)
+    if sort == "year":
+        return sorted(items, key=lambda x: int(x.get("year") or 0), reverse=True)
+    return items
+
+
+async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, year_from=0):
+    """热播：按组返回；支持语言筛选、评分门槛、年份下限与热度/评分/新旧排序。
+
+    年份下限是 discover 口径的时间筛选（基于真实 year 字段），不是 trending 的时间档；
+    trending 仍只保留 week 一档，口碑榜走独立 rank 组。
+    """
+    d = await hot_data(env)
+    groups = d.get("groups") or {}
+    if group:
+        rows = groups.get(group) or []
+        rows = [x for x in rows if _hot_region_match(x, region)]
+        try:
+            ms = float(min_score or 0)
+        except (TypeError, ValueError):
+            ms = 0.0
+        if ms > 0:
+            rows = [x for x in rows if float(x.get("score") or 0) >= ms]
+        try:
+            yf = int(year_from or 0)
+        except (TypeError, ValueError):
+            yf = 0
+        if yf > 0:
+            rows = [x for x in rows if int(x.get("year") or 0) >= yf]
+        rows = _sort_items(rows, sort)
+        return J({"group": group, "date": d.get("date"), "region": region or "all",
+                  "min_score": ms, "year_from": yf, "sort": sort or "default", "total": len(rows),
+                  "algorithm": d.get("algorithm") or {},
+                  "items": [hot_card(x) for x in rows]})
+    return J({"date": d.get("date"), "sources": d.get("sources") or [],
+              "groups": {k: len(v) for k, v in groups.items()}})
+
+
+async def charts_list(env, key="", sort=""):
+    """具名榜单（设计书 §4 / works_master 产出）。key 缺省返回全部榜单字典。"""
+    d = await kv_json(env, "charts")
+    charts = d.get("charts") or {}
+    if key:
+        c = charts.get(key)
+        if not c:
+            return J({"error": "unknown chart"}, 404)
+        items = _sort_items(c.get("items") or [], sort)
+        return J({"key": key, "title": c.get("title"), "count": c.get("count"),
+                  "note": c.get("note"), "sort": sort or "default", "items": items})
+    return J({"date": (d.get("meta") or {}).get("date"),
+              "charts": {k: {"title": v.get("title"), "count": v.get("count")} for k, v in charts.items()}})
+
+
+async def works_master_get(env, q="", vtype="", limit=60, offset=0, eligible_only=True):
+    """统一作品主数据只读查询（设计书 §1）。按 id/标题/类型筛选，eligible 默认只取达标。"""
+    d = await kv_json(env, "works_master")
+    items = d.get("items") or []
+    if eligible_only:
+        items = [x for x in items if x.get("eligible")]
+    if vtype:
+        items = [x for x in items if x.get("type") == vtype]
+    if q:
+        ql = q.lower()
+        items = [x for x in items if ql in str(x.get("title") or "").lower()
+                 or ql in str(x.get("original_title") or "").lower()]
+    total = len(items)
+    limit = min(int(limit), 120)
+    page = items[offset:offset + limit]
+    # 简介按需从详情表补回（详情表单拆，避免主表 25MB 冷启动超时）
+    if page:
+        try:
+            det = await kv_json(env, "works_detail")
+            for x in page:
+                if x.get("id") in det:
+                    x["synopsis"] = det[x["id"]].get("synopsis")
+        except Exception:
+            pass
+    return J({"total": total, "limit": limit, "offset": offset,
+              "meta": d.get("meta"), "items": page})
 
 
 async def filter_facets(env):
@@ -411,16 +2973,174 @@ async def filter_facets(env):
 
 
 async def filter_options(env):
-    light, meta, _, _, _ = await light_ctx(env)
+    light, meta, _, _, _ = await light_ctx(env, "zh")
     return J({"genres": sorted({g for m in light["items"] for g in m.get("_gs", [])}),
               "subs": {}, "domains": meta.get("domains", []),
               "decades": meta.get("decades", []),
+              "langMatrix": list(LANG_MATRIX),
+              "langCounts": meta.get("lang_matrix", {}),
               "experience": meta.get("experience", {}), "counts": meta.get("counts", {})})
 
 
-async def search(env, q, limit):
-    light, meta, index, _, by_id = await light_ctx(env)
+GENRE_CN = {28: "动作", 12: "冒险", 16: "动画", 35: "喜剧", 80: "犯罪", 99: "纪录片",
+            18: "剧情", 10751: "家庭", 14: "奇幻", 36: "历史", 27: "恐怖", 10402: "音乐",
+            9648: "悬疑", 10749: "爱情", 878: "科幻", 10770: "电视电影", 53: "惊悚",
+            10752: "战争", 37: "西部"}
+
+
+async def person_search(env, q, limit=10, lang="zh"):
+    """人物本体搜索（轻量）：只调 TMDB search/person + KV 缓存 6h，不加载任何全量快照。
+    与 /v1/search 完全解耦，避免 scope=all 四路并发 CPU 超限。失败返回空列表不报错。"""
+    q = (q or "").strip()
+    if not q:
+        return J({"persons": [], "query": q})
+    ck = "psearch:%s:%s" % (lang, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
+    try:
+        cached = await env.KV.get(ck, "text")
+        if cached:
+            return J(to_py(cached))
+    except Exception:
+        pass
+    key = await tmdb_key(env)
+    if not key:
+        return J({"persons": [], "query": q, "source": "none"})
+    persons = []
+    try:
+        u = ("https://api.themoviedb.org/3/search/person?api_key=" + key +
+             "&language=" + TMDB_LANG.get(lang, "zh-CN") +
+             "&query=" + quote(q) + "&page=1")
+        d = to_py(await (await fetch(u)).json())
+        for x in (d.get("results") or [])[:limit]:
+            pid = x.get("id")
+            if not pid:
+                continue
+            pp = x.get("profile_path")
+            persons.append({"tmdb_id": int(pid), "name": x.get("name") or "",
+                "role": x.get("known_for_department") or "演员",
+                "profile": ((TMDB_IMG + pp) if pp else None),
+                "known_for": [y.get("title") or y.get("name") for y in (x.get("known_for") or [])[:3]],
+                "kind": "person", "source": "tmdb"})
+    except Exception:
+        pass
+    out = {"persons": persons, "query": q, "source": "tmdb" if persons else "none"}
+    try:
+        await env.KV.put(ck, json.dumps(out, ensure_ascii=False), {"expirationTtl": 21600})
+    except Exception:
+        pass
+    return J(out)
+
+
+async def person_detail(env, pid, lang="zh"):
+    """人物详情（TMDB 风格）：个人信息＋简介＋代表作。KV 缓存 24h，避免每次冷加载全量快照。
+    中文 biography 缺失时回退英文；代表作优先本地库命中（可点开详情），其余标 source=tmdb。
+    """
+    pid = int(pid or 0)
+    if not pid:
+        return J({"error": "缺少人物 id"}, 400)
+    ck = "person:%d:%s" % (pid, lang)
+    try:
+        cached = await env.KV.get(ck, "text")
+        if cached:
+            return J(to_py(cached))
+    except Exception:
+        pass
+    key = await tmdb_key(env)
+    if not key:
+        return J({"error": "人物详情暂不可用"}, 503)
+    langs = [TMDB_LANG.get(lang, "zh-CN")]
+    if "en-US" not in langs:
+        langs.append("en-US")
+    per = {}
+    for lg in langs:
+        try:
+            u = ("https://api.themoviedb.org/3/person/" + str(pid) +
+                 "?api_key=" + key + "&language=" + lg)
+            d = to_py(await (await fetch(u)).json())
+            if not d or d.get("success") is False:
+                continue
+            if not per:
+                per = d
+            if d.get("biography"):
+                per = d
+                break
+        except Exception:
+            continue
+    if not per:
+        return J({"error": "未找到该人物"}, 404)
+    light, meta, index, _, by_id = await light_ctx(env, lang)
+    dn = domain_names(meta)
+    credits = []
+    try:
+        u = ("https://api.themoviedb.org/3/person/" + str(pid) + "/combined_credits"
+             "?api_key=" + key + "&language=" + langs[0])
+        cd = to_py(await (await fetch(u)).json())
+        rows = []
+        for x in (cd.get("cast") or []):
+            tid = int(x.get("id") or 0)
+            if not tid or not x.get("title") and not x.get("name"):
+                continue
+            if x.get("media_type") == "tv" or x.get("first_air_date"):
+                continue  # Known For 只展示电影，与 TMDB 参考页一致
+            rows.append(x)
+        rows.sort(key=lambda x: -(x.get("vote_count") or 0))
+        for x in rows[:12]:
+            credits.append(tmdb_brief(x, by_id, dn))
+    except Exception:
+        pass
+    out = {
+        "id": pid,
+        "name": per.get("name") or "",
+        "profile": ((TMDB_IMG.replace("w342", "w500") + per["profile_path"])
+                    if per.get("profile_path") else None),
+        "biography": per.get("biography") or "",
+        "birthday": per.get("birthday") or "",
+        "deathday": per.get("deathday") or "",
+        "place_of_birth": per.get("place_of_birth") or "",
+        "gender": per.get("gender") or 0,
+        "also_known_as": [str(a) for a in (per.get("also_known_as") or [])][:8],
+        "known_for_department": per.get("known_for_department") or "",
+        "credits": credits,
+        "lang": lang,
+        "source": "tmdb",
+    }
+    try:
+        await env.KV.put(ck, json.dumps(out, ensure_ascii=False),
+                         {"expirationTtl": 86400})
+    except Exception:
+        pass
+    return J(out)
+
+
+async def tmdb_key(env):
+    raw = await env.KV.get("tmdb_key", "text")
+    if not raw:
+        return ""
+    try:
+        return str(json.loads(to_py(raw)) or "")
+    except Exception:
+        return ""
+
+
+def tmdb_brief(x, by_id, dn):
+    tid = int(x.get("id") or 0)
+    if tid in by_id:
+        out = brief(by_id[tid], dn)
+    else:
+        pp = x.get("poster_path")
+        out = {"id": tid, "title": x.get("title") or x.get("original_title"),
+               "title_orig": x.get("original_title"), "year": int((x.get("release_date") or "0000")[:4] or 0),
+               "domain": None, "domain_name": "全网", "vote_avg": round(x.get("vote_average") or 0, 1),
+               "vote_count": x.get("vote_count"), "genres": [GENRE_CN[g] for g in (x.get("genre_ids") or []) if g in GENRE_CN],
+               "poster": (TMDB_IMG + pp) if pp else None, "runtime": None}
+    out["source"] = "tmdb"
+    out["in_library"] = tid in by_id
+    return out
+
+
+async def search(env, q, limit=24, offset=0, lang="zh"):
+    light, meta, index, _, by_id = await light_ctx(env, lang)
     people = await kv_json(env, "people")
+    dn = domain_names(meta)
     qq, ql = norm(q), q.strip().lower()
     exact_ids = index["name_exact"].get(qq, [])
     prefix_ids = index["name_p2"].get(qq[:2], []) if len(qq) >= 2 else []
@@ -430,6 +3150,7 @@ async def search(env, q, limit):
         m = by_id.get(i)
         if m and (qq in m.get("_n_cn", "") or qq in m.get("_n_orig", "")):
             title.append(m)
+    key = await tmdb_key(env)
     hits = []
     for name, rec in people.items():
         if ql in name.lower():
@@ -438,12 +3159,528 @@ async def search(env, q, limit):
                     hits.append({**brief(by_id[mid]), "who": rec["r"] + " · " + name})
             if len(hits) >= limit:
                 break
-    dn = domain_names(meta)
+    # 演职员名搜索走 TMDB 全网库：低分烂片在本地库被评分准入过滤后，仍应能通过演员名找到。
+    # 只取前 2 个匹配演员的作品，CPU/延迟可控；失败静默降级为本地结果。
+    # 人物本体（可点开简介）走独立 /v1/person/search，不进本函数，避免 scope=all 四路并发 CPU 超限。
+    if key and q and len(hits) < limit:
+        try:
+            pu = ("https://api.themoviedb.org/3/search/person?api_key=" + key +
+                  "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(q) + "&page=1")
+            pd = to_py(await (await fetch(pu)).json())
+            for person in (pd.get("results") or [])[:2]:
+                pname, pid = person.get("name") or "", person.get("id")
+                if not pid:
+                    continue
+                cu = ("https://api.themoviedb.org/3/person/" + str(pid) + "/movie_credits?api_key=" + key +
+                      "&language=" + TMDB_LANG.get(lang, "zh-CN"))
+                cd = to_py(await (await fetch(cu)).json())
+                for x in (cd.get("cast") or [])[:limit]:
+                    b = tmdb_brief(x, by_id, dn)
+                    b["who"] = "演员 · " + pname
+                    hits.append(b)
+                if len(hits) >= limit:
+                    break
+        except Exception:
+            pass
     rank = lambda rs: sorted(rs, key=lambda m: (-m.get("_score", 0),
                                                  -(m.get("vote_count") or 0)))[:limit]
-    return J({"exact": [brief(m, dn) for m in rank(exact)],
-              "title": [brief(m, dn) for m in rank(title)],
-              "people": hits[:limit], "keyword": [], "query": q})
+    exact_out = [brief(m, dn, lang) for m in rank(exact)]
+    title_out = [brief(m, dn, lang) for m in rank(title)]
+
+    # 全网实时片名搜索：TMDB（豆瓣无公开搜索 API，豆瓣片库由本地快照提供）
+    web, has_more, page = [], False, 1
+    if key and q:
+        page = offset // 20 + 1
+        try:
+            url = ("https://api.themoviedb.org/3/search/movie?api_key=" + key +
+                   "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(q) + "&page=" + str(page))
+            resp = await fetch(url)
+            data = to_py(await resp.json())
+            for x in (data.get("results") or []):
+                web.append(tmdb_brief(x, by_id, dn))
+            has_more = page < (data.get("total_pages") or 1)
+        except Exception:
+            web = []
+    seen = {m["id"] for m in exact_out + title_out}
+    related = []
+    for m in web:
+        if m["id"] in seen:
+            continue
+        seen.add(m["id"])
+        # 只有片名确实包含查询词（或其子集互为子串）才算"片名相关"；
+        # TMDB 返回的相似类型片一律进"相关推荐"，不作为匹配结果，避免误选。
+        cand = norm(m.get("title") or "") + "|" + norm(m.get("title_orig") or "")
+        # 查询词必须是候选片名的子串（用户输"无间道"可命中"无间道风云"）；
+        # 反过来查询词的前缀命中候选（输"无间道风云"命中"无间道"）不算匹配，
+        # 否则相似片会被误当成选中项——这正是无间道风云国别投诉的根因。
+        if qq in cand:
+            title_out.append(m)
+        else:
+            related.append(m)
+    return {"exact": exact_out, "title": title_out, "related": related[:limit],
+            "people": hits[:limit],
+            "keyword": [], "query": q, "has_more": has_more or offset + limit < len(prefix_ids),
+            "next_offset": offset + limit, "total": len(exact_out) + len(title_out) + len(hits),
+            "source": "tmdb+local" if key else "local"}
+
+
+async def unified_search(env, q, limit=24, offset=0, lang="zh"):
+    """全站搜索：电影 / 电视剧 / 综艺 一次返回；每条卡片带 work_type 供前端标识与筛选。"""
+    movie = await search(env, q, limit, offset, lang)
+    series = await works_search(env, q, "series", limit, offset, lang)
+    variety = await works_search(env, q, "variety", limit, offset, lang)
+    anime = await works_search(env, q, "anime", limit, offset, lang)
+    out = {"query": q, "exact": [], "title": [], "people": [], "related": [],
+           "has_more": any(d.get("has_more") for d in (movie, series, variety, anime)),
+           "next_offset": offset + limit, "source": "all",
+           "counts": {"movie": movie.get("total", 0), "series": series.get("total", 0),
+                      "variety": variety.get("total", 0), "anime": anime.get("total", 0)}}
+    seen_all = set()
+    for group in ("exact", "title", "people", "related"):
+        for typ, d in (("movie", movie), ("series", series), ("variety", variety), ("anime", anime)):
+            for item in d.get(group) or []:
+                key = item.get("id")
+                if key in seen_all:
+                    continue
+                seen_all.add(key)
+                if not item.get("work_type"):
+                    item = {**item, "work_type": typ}
+                out[group].append(item)
+    return out
+
+
+# ---------------------------------------------------------------- 自由输入实体识别
+# 用户反馈（2026-12-05）：喜欢的演员/导演/影片改自由输入；译名易错（姜文 / Jiang Wen /
+# Wen Jiang / ジャン ウエン），必须多语言维基搜索 + Wikidata QID 归一 + 图片让用户确认。
+WIKI_LANGS = ("zh", "en", "ja", "ko")
+WIKI_SITELINK = {"zh": "zhwiki", "en": "enwiki", "ja": "jawiki", "ko": "kowiki"}
+WIKI_UA = "YingjuApp/1.0 (movie recommendation; free contact: yingju@example.com)"
+ENTITY_API_CACHE = {}
+
+
+async def _wiki_search(lang, q):
+    """单语言 Wikipedia 搜索：generator=search 拿标题 + QID + 缩略图。失败返回 []。"""
+    url = ("https://" + lang + ".wikipedia.org/w/api.php?action=query&generator=search"
+           "&gsrsearch=" + quote(q) + "&gsrlimit=3&prop=pageimages%7Cpageprops"
+           "&piprop=thumbnail&pithumbsize=200&format=json&origin=*")
+    try:
+        resp = await fetch(url, headers={"User-Agent": WIKI_UA})
+        data = to_py(await resp.json())
+        out = []
+        for p in (data.get("query", {}).get("pages", {}) or {}).values():
+            qid = (p.get("pageprops") or {}).get("wikibase_item")
+            if not qid:
+                continue
+            thumb = (p.get("thumbnail") or {}).get("source")
+            out.append({"qid": qid, "title": p.get("title"), "wiki_lang": lang,
+                        "image": thumb or "",
+                        "url": "https://" + lang + ".wikipedia.org/wiki/" + quote(p.get("title", ""))})
+        return out
+    except Exception:
+        return []
+
+
+def _query_variants(q):
+    """查询变体：片假名名常写 ジャン・ウェン / ジャン ウエン / ジャンウェン，
+    中点与空格互通。CPU 优化：只发最可能命中的 1 个变体（含空格则优先换中点），
+    避免多发无效请求触发 1102。"""
+    mid = re.sub(r"[\s・·]+", "・", q.strip())
+    no_sep = re.sub(r"[\s・·]+", "", q)
+    # 日文片假名：中点写法在 Wikidata alias 里最常见；英文/中文原名即可。
+    return [mid] if mid != q else [q, no_sep][:1]
+
+
+async def _wikidata_search(q):
+    """Wikidata 实体搜索：命中 alias（片假名/别名），弥补 Wikipedia 只索引主标题的短板。
+    变体并行请求后合并：串行空结果重试易被 Wikidata 限流，且并行更快。"""
+    variants = _query_variants(q)
+
+    async def one(v):
+        # 注意：不要加 origin=* —— 实测会让 wbsearchentities 返回空（CORS 参数改变了搜索行为）。
+        url = ("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=" + quote(v) +
+               "&language=ja&format=json&limit=5")
+        try:
+            resp = await fetch(url, headers={"User-Agent": WIKI_UA})
+            data = to_py(await resp.json())
+            out = []
+            for x in (data.get("search") or [])[:5]:
+                qid = x.get("id")
+                if qid:
+                    out.append((qid, x.get("label") or q))
+            return out
+        except Exception:
+            return []
+
+    results = await __import__("asyncio").gather(*[one(v) for v in variants])
+    found, seen = [], set()
+    for group in results:
+        for qid, label in group:
+            if qid not in seen:
+                seen.add(qid)
+                found.append({"qid": qid, "title": label, "wiki_lang": "wd",
+                              "image": "", "url": "https://www.wikidata.org/wiki/" + qid})
+    return found
+
+
+async def _wikidata_labels(qids, langs=("zh", "en", "ja", "ko")):
+    """批量拿 QID 的多语言 sitelink 标题 + label。失败返回 {}。"""
+    if not qids:
+        return {}
+    sitefilter = "|".join(WIKI_SITELINK[l] for l in langs if l in WIKI_SITELINK)
+    langlist = "|".join(langs)
+    url = ("https://www.wikidata.org/w/api.php?action=wbgetentities&ids=" + "|".join(qids[:20]) +
+           "&props=sitelinks%7Clabels&sitefilter=" + quote(sitefilter) +
+           "&languages=" + langlist + "&format=json")
+    try:
+        resp = await fetch(url, headers={"User-Agent": WIKI_UA})
+        data = to_py(await resp.json())
+        out = {}
+        for qid, ent in (data.get("entities") or {}).items():
+            titles = {}
+            for l, site in WIKI_SITELINK.items():
+                sl = (ent.get("sitelinks") or {}).get(site)
+                if sl and sl.get("title"):
+                    titles[l] = sl["title"]
+            labels = {k: v.get("value") for k, v in (ent.get("labels") or {}).items() if v.get("value")}
+            out[qid] = {"titles": titles, "labels": labels}
+        return out
+    except Exception:
+        return {}
+
+
+async def _wiki_thumb(title, lang="zh"):
+    """按条目标题取缩略图（给仅 Wikidata 命中、无图的候选补图）。"""
+    if not title or lang not in WIKI_LANGS:
+        return ""
+    url = ("https://" + lang + ".wikipedia.org/w/api.php?action=query&titles=" + quote(title) +
+           "&prop=pageimages&piprop=thumbnail&pithumbsize=240&format=json")
+    try:
+        resp = await fetch(url, headers={"User-Agent": WIKI_UA})
+        data = to_py(await resp.json())
+        for p in (data.get("query", {}).get("pages", {}) or {}).values():
+            return (p.get("thumbnail") or {}).get("source", "")
+    except Exception:
+        pass
+    return ""
+
+
+def _match_movie_by_titles(titles, labels, by_title_cn):
+    """用多语言标题/标签匹配本地影片：优先中文片名 key，返回 TMDB id。"""
+    cands = []
+    for l in ("zh", "zh-Hant", "en", "ja", "ko"):
+        for v in (titles.get(l), labels.get(l)):
+            if v:
+                cands.append(v)
+    for v in cands:
+        mid = by_title_cn.get(norm(v))
+        if mid:
+            return mid
+    return None
+
+
+async def resolve_entity(env, q, kind="person", lang="zh"):
+    """自由输入 → 候选实体（多语言名 + 维基图片 + 本地映射）。
+
+    返回 {"candidates":[{key,label,names:{lang:title},image,url,local_id,matched}...]}。
+    key 为 QID（无 QID 时用归一 q），供前端确认时回传。
+    """
+    q = (q or "").strip()
+    if not q:
+        return J({"candidates": [], "query": q})
+    ck = (norm(q), kind, LANG_KEY.get(lang, "zh"))
+    if ck in ENTITY_API_CACHE:
+        return J({**ENTITY_API_CACHE[ck], "cached": True})
+
+    # 快路径：本地 alias 快照（构建期 Wikidata 别名）消歧。片假名/别名无需实时
+    # Wikidata alias 搜索（实测不稳定），零外部依赖即可得到规范实体名。
+    canonical = None
+    if kind == "person":
+        try:
+            alias = await kv_json(env, "alias")
+            canonical = alias.get(norm(q))
+        except Exception:
+            canonical = None
+    if canonical:
+        # 用规范名查 Wikipedia 取图片（1 个请求）；多语言名从 alias 反查不现实，
+        # 直接以规范名 + 原输入展示，用户看图确认即可。
+        people = await kv_json(env, "people")
+        wiki_lang = "zh" if re.search(r"[\u4e00-\u9fff]", canonical) else "en"
+        hits = await _wiki_search(wiki_lang, canonical)
+        hit = hits[0] if hits else {}
+        qid = hit.get("qid") or ("alias:" + norm(canonical))
+        cands = [{"key": qid, "label": canonical,
+                  "names": {"zh": canonical, wiki_lang: canonical, "input": q},
+                  "image": hit.get("image", ""),
+                  "url": hit.get("url", ""),
+                  "local_id": canonical if canonical in people else None,
+                  "matched": canonical in people, "kind": kind}]
+        result = {"candidates": cands, "query": q, "kind": kind, "source": "alias+wiki"}
+        ENTITY_API_CACHE[ck] = result
+        return J(result)
+
+    # 并行查四个语言版本 Wikipedia + Wikidata alias 搜索（片假名/别名专用）。
+    searches = await __import__("asyncio").gather(
+        *[_wiki_search(l, q) for l in WIKI_LANGS], _wikidata_search(q))
+    by_qid = {}
+    ordered = []
+    for hits in searches:
+        for h in hits:
+            qid = h["qid"]
+            if qid not in by_qid:
+                by_qid[qid] = {"qid": qid, "images": [], "wiki_hits": []}
+                ordered.append(qid)
+            e = by_qid[qid]
+            if h.get("image") and h["image"] not in e["images"]:
+                e["images"].append(h["image"])
+            if h.get("wiki_lang") in WIKI_LANGS:
+                e["wiki_hits"].append({"lang": h["wiki_lang"], "title": h["title"], "url": h["url"]})
+
+    wd = await _wikidata_labels(ordered)
+    # CPU 优化（2026-12-05）：不加载 9.3MB light 做片名映射（冷 isolate 会 1102）。
+    # 人映射只需 people.json（3.9MB）；影片映射在确认阶段用 TMDB search API 拿 id。
+    people = await kv_json(env, "people")
+    people_norm = {norm(k): k for k in people}   # 去空格/大小写匹配 people.json
+
+    code = LANG_KEY.get(lang, "zh")
+    cands = []
+    for ci, qid in enumerate(ordered[:8]):
+        e = by_qid[qid]
+        info = wd.get(qid, {})
+        titles = dict(info.get("titles") or {})
+        labels = dict(info.get("labels") or {})
+        for h in e["wiki_hits"]:
+            titles.setdefault(h["lang"], h["title"])
+        names = {}
+        for l in ("zh", "en", "ja", "ko"):
+            v = titles.get(l) or labels.get(l)
+            if v:
+                names[l] = v
+        label = names.get(code) or names.get("zh") or names.get("en") or (
+            e["wiki_hits"][0]["title"] if e["wiki_hits"] else q)
+        image = e["images"][0] if e["images"] else ""
+        # 仅 Wikidata 命中无图：只对前 3 个候选补图（控制外部请求数），且只查中文标题
+        if not image and ci < 3 and titles.get("zh"):
+            image = await _wiki_thumb(titles["zh"], "zh")
+        local_id, matched = None, False
+        if kind == "person":
+            # 人：中文 sitelink 名（或各语言名）能命中 people.json 即可写画像；
+            # 未命中时仍返回中文规范名作为 local_id，供用户确认后尽力写画像（人库无该名则无增益，不报错）。
+            for v in [titles.get("zh"), labels.get("zh"), titles.get("en"), labels.get("en"), label]:
+                if v and norm(v) in people_norm:
+                    local_id, matched = people_norm[norm(v)], True
+                    break
+            if not local_id:
+                local_id = titles.get("zh") or labels.get("zh") or label
+        else:
+            # 影片：local_id 传规范片名，matched 表示有可用片名；点选确认时由
+            # /v1/entity/confirm 走 TMDB search 换成 TMDB id（避免加载 9.3MB 快照）
+            local_id = titles.get("zh") or labels.get("zh") or titles.get("en") or labels.get("en") or label
+            matched = bool(local_id)
+        url = (e["wiki_hits"][0]["url"] if e["wiki_hits"]
+               else "https://www.wikidata.org/wiki/" + qid)
+        cands.append({"key": qid, "label": label, "names": names,
+                      "image": image, "url": url, "local_id": local_id,
+                      "matched": matched, "kind": kind})
+
+    # 无维基结果时，本地兜底：人直接模糊匹配 people.json
+    if not cands and kind == "person":
+        ql = norm(q)
+        for name in people:
+            if ql and ql in norm(name):
+                cands.append({"key": "local:" + name, "label": name, "names": {"zh": name},
+                              "image": "", "url": "", "local_id": name, "matched": True,
+                              "kind": kind})
+                if len(cands) >= 8:
+                    break
+
+    cands.sort(key=lambda c: (not c["matched"], -len(c["names"])))
+    result = {"candidates": cands, "query": q, "kind": kind, "source": "wikipedia+wikidata"}
+    ENTITY_API_CACHE[ck] = result
+    return J(result)
+
+
+async def confirm_entity(env, name, kind="movie", lang="zh"):
+    """用户确认候选后，把规范名换成可写画像的实体值。
+
+    影片：TMDB search 拿 movie id（网络请求，CPU 轻，避免加载大快照）。
+    人：直接返回规范名（resolve 已确认在 people.json 中）。
+    """
+    name = (name or "").strip()
+    if not name:
+        return J({"error": "缺少名称"}, 400)
+    if kind == "person":
+        return J({"ok": True, "local_id": name, "kind": kind})
+    key = await tmdb_key(env)
+    if not key:
+        return J({"ok": False, "error": "TMDB unavailable", "name": name})
+    try:
+        url = ("https://api.themoviedb.org/3/search/movie?api_key=" + key +
+               "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(name) + "&page=1")
+        resp = await fetch(url)
+        data = to_py(await resp.json())
+        results = data.get("results") or []
+        if results:
+            best = results[0]
+            return J({"ok": True, "local_id": int(best.get("id")),
+                      "title": best.get("title"), "year": (best.get("release_date") or "")[:4],
+                      "kind": kind})
+    except Exception:
+        pass
+    return J({"ok": False, "error": "not found", "name": name})
+
+
+# ---------------------------------------------------------------- 人气视频嵌入
+VIDEO_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+YT_HL = {"zh": "zh-CN", "hant": "zh-TW", "en": "en", "ja": "ja", "ko": "ko"}
+# 默认搜索词（兜底）；影评单独一组词，保证「影评」类视频不会被预告挤掉。
+YT_WORD = {"zh": "预告 片花", "hant": "預告 片花", "en": "trailer",
+           "ja": "予告編", "ko": "예고편"}
+YT_REVIEW_WORD = {"zh": "影评 解说", "hant": "影評 解說", "en": "movie review",
+                  "ja": "レビュー 解説", "ko": "영화 리뷰"}
+
+
+async def _yt_top(title, lang, limit=6, word=None):
+    """YouTube 搜索页取前 N 条相关视频（含预告/影评），带缩略图，供详情页片花/影评卡片使用。"""
+    hl = YT_HL.get(lang, "en")
+    code = LANG_KEY.get(lang or "zh", "zh")
+    kw = title + " " + (word or YT_WORD.get(code, YT_WORD["en"]))
+    try:
+        url = ("https://www.youtube.com/results?search_query=" + quote(kw) +
+               "&hl=" + hl + "&gl=" + ("TW" if lang == "zh-Hant" else "US"))
+        resp = await fetch(url, headers={"User-Agent": VIDEO_UA,
+                                         "Accept-Language": hl + ",en;q=0.8"})
+        html = str(to_py(await resp.text()))
+    except Exception:
+        return []
+    # 从 videoRenderer 块里提取 videoId + title，跳过 advertisement/shorts 等非视频项
+    vids, seen = [], set()
+    for chunk in html.split('"videoRenderer":{')[1:]:
+        seg = chunk[:5000]
+        m1 = re.search(r'"videoId":"([\w-]{11})"', seg)
+        if not m1:
+            continue
+        vid = m1.group(1)
+        if vid in seen:
+            continue
+        seen.add(vid)
+        m2 = re.search(r'"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"', seg)
+        vt = ""
+        if m2:
+            try:
+                vt = json.loads('"' + m2.group(1) + '"')
+            except Exception:
+                vt = m2.group(1)
+        vids.append((vid, str(vt)[:120]))
+        if len(vids) >= limit:
+            break
+    if not vids:
+        m = re.search(r'"videoId":"([\w-]{11})"', html)
+        if m:
+            vids = [(m.group(1), "")]
+    out = []
+    for vid, vt in vids:
+        out.append({"videoid": vid, "kind": "youtube", "title": vt,
+                    "embed": "https://www.youtube-nocookie.com/embed/" + vid +
+                             "?hl=" + hl + "&rel=0&modestbranding=1",
+                    "url": "https://www.youtube.com/watch?v=" + vid + "&hl=" + hl,
+                    "thumb": "https://i.ytimg.com/vi/" + vid + "/mqdefault.jpg"})
+    return out
+
+
+
+async def _tmdb_videos(env, mid, lang, limit=6, kind="movie"):
+    """从 TMDB 官方 videos 接口取预告片/片花（稳定，含 YouTube key 与标题）。失败返回 []。"""
+    key = await tmdb_key(env)
+    if not key or not mid:
+        return []
+    media = "tv" if kind in WORK_TYPES else "movie"
+    data = {}
+    # 部分剧集没有本地语言预告，按 en-US 再取一次，避免卡片全空
+    for lg in dict.fromkeys([TMDB_LANG.get(lang, "en-US"), "en-US"]):
+        try:
+            url = ("https://api.themoviedb.org/3/" + media + "/" + str(mid) + "/videos?api_key=" + key +
+                   "&language=" + lg)
+            data = to_py(await (await fetch(url)).json())
+            if data.get("results"):
+                break
+        except Exception:
+            pass
+    out = []
+    for x in (data.get("results") or []):
+        if x.get("site") != "YouTube" or not x.get("key"):
+            continue
+        vid = x["key"]
+        vtype = x.get("type") or "Trailer"
+        out.append({"videoid": vid, "kind": "youtube", "type": vtype,
+                    "category": "trailer",
+                    "title": x.get("name") or (vtype + " " + str(len(out) + 1)),
+                    "embed": "https://www.youtube-nocookie.com/embed/" + vid + "?rel=0&modestbranding=1",
+                    "url": "https://www.youtube.com/watch?v=" + vid,
+                    "thumb": "https://i.ytimg.com/vi/" + vid + "/mqdefault.jpg"})
+        if len(out) >= limit:
+            break
+    return out
+
+
+async def video_embed(env, mid, lang, title, orig, kind="movie"):
+    """片花与影评双轨：片花走 TMDB 官方，影评走 B 站快照 + YouTube 搜索。
+
+    影评是用户明确要的内容，不能因为 TMDB 片花命中就被跳过；两路各自降级。
+    """
+    code = LANG_KEY.get(lang or "zh", "zh")
+    ck = "embed_v5_" + code + "_" + str(kind) + "_" + str(mid)
+    try:
+        cached = await env.KV.get(ck, "text")
+        if cached:
+            return J(json.loads(to_py(cached)))
+    except Exception:
+        pass
+    trailers = await _tmdb_videos(env, mid, lang, limit=4, kind=kind)
+    reviews = []
+    seen = set(str(x.get("videoid") or "") for x in trailers)
+    # 中文作品：B 站快照里 2109 条影评 / 285 条预告，按 kind 分流而不是只取一条
+    if code == "zh":
+        try:
+            bmap = await kv_json(env, "bili_video_v2")
+            found = bmap.get(str(mid))
+            if found:
+                item = dict(found)
+                is_review = (found.get("kind") == "影评")
+                item["category"] = "review" if is_review else "trailer"
+                item["type"] = found.get("kind") or ""
+                item["videoid"] = found.get("bvid") or ""
+                (reviews if is_review else trailers).append(item)
+                seen.add(item["videoid"])
+        except Exception:
+            pass
+    # 影评：YouTube 独立抓取，与片花是否命中无关；失败不影响已有结果
+    try:
+        yt = await _yt_top(title or orig or "", lang, limit=4,
+                           word=YT_REVIEW_WORD.get(code, YT_REVIEW_WORD["en"]))
+        for x in yt:
+            vid = str(x.get("videoid") or "")
+            if vid in seen:
+                continue
+            seen.add(vid)
+            x["category"] = "review"
+            x["type"] = "Review"
+            reviews.append(x)
+    except Exception:
+        pass
+    videos = trailers + reviews
+    first = videos[0] if videos else None
+    provider = (first.get("kind") if first else ("youtube" if code != "zh" else "bilibili"))
+    out = {"id": mid, "lang": lang or "zh", "provider": provider,
+           "videos": videos, "trailers": trailers, "reviews": reviews,
+           "video": first, "embed": first["embed"] if first else None,
+           "url": first["url"] if first else None,
+           "label": first.get("title", "") if first else ""}
+    try:
+        await env.KV.put(ck, json.dumps(out, ensure_ascii=False))
+    except Exception:
+        pass
+    return J(out)
 
 
 async def people_reverse(env):
@@ -458,23 +3695,138 @@ async def people_reverse(env):
     return rev
 
 
-async def detail(env, mid, uid):
-    if "_catalog_by_id" not in CACHE:
-        CACHE["_catalog_by_id"] = {m["tmdb_id"]: m for m in await kv_json(env, "catalog")}
-    m = CACHE["_catalog_by_id"].get(mid)
+async def credits_i18n(env, mid, lang):
+    """从 TMDB 取该语言的人名（导演 / 主演），结果写入 KV 缓存。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    if code == "zh":
+        return None
+    ck = "credit_i18n_" + code + "_" + str(mid)
+    try:
+        cached = await env.KV.get(ck, "text")
+        if cached:
+            return json.loads(to_py(cached))
+    except Exception:
+        pass
+    key = await tmdb_key(env)
+    if not key:
+        return None
+    try:
+        url = ("https://api.themoviedb.org/3/movie/" + str(mid) +
+               "?api_key=" + key + "&language=" + TMDB_LANG.get(lang, "en-US") +
+               "&append_to_response=credits")
+        resp = await fetch(url)
+        data = to_py(await resp.json())
+        cr = data.get("credits") or {}
+        out = {
+            "directors": [x.get("name") for x in (cr.get("crew") or [])
+                          if x.get("job") == "Director" and x.get("name")][:5],
+            "cast": [x.get("name") for x in (cr.get("cast") or []) if x.get("name")][:8],
+        }
+        if out["directors"] or out["cast"]:
+            try:
+                await env.KV.put(ck, json.dumps(out, ensure_ascii=False))
+            except Exception:
+                pass
+            return out
+    except Exception:
+        pass
+    return None
+
+
+async def tv_detail(env, tid, uid, lang="zh"):
+    """电视剧 / 综艺详情：本地轻快照取基础信息，TMDB /tv/{id} 补简介与主创。"""
+    d = await works_data(env)
+    m = next((x for x in d["items"] if int(x["id"]) == tid), None)
+    if not m:
+        return J({"detail": "title not found"}, 404)
+    key = await tmdb_key(env)
+    data = {}
+    if key:
+        try:
+            url = ("https://api.themoviedb.org/3/tv/" + str(tid) + "?api_key=" + key +
+                   "&language=" + TMDB_LANG.get(lang, "zh-CN") +
+                   "&append_to_response=credits")
+            data = to_py(await (await fetch(url)).json())
+        except Exception:
+            data = {}
+    out = work_brief(m, lang)
+    out.update({
+        "overview": data.get("overview") or "",
+        "directors": [x.get("name") for x in (data.get("created_by") or []) if x.get("name")][:5],
+        "cast": [x.get("name") for x in ((data.get("credits") or {}).get("cast") or [])
+                 if x.get("name")][:8],
+        "tags": {}, "video_links": [],
+        "domain_name": " / ".join(m.get("country_names") or []),
+        "runtime": None,
+    })
+    seasons = int(m.get("seasons") or data.get("number_of_seasons") or 0)
+    eps = int(m.get("episodes") or data.get("number_of_episodes") or 0)
+    out["content_model"] = {
+        "work_id": -tid, "work_type": m.get("type") or "series",
+        "seasons": ([{"season": i, "episodes": [{"episode": j, "title": ""}
+                                                 for j in range(1, eps + 1)]}
+                     for i in range(1, seasons + 1)] if seasons and seasons < 40
+                    else [{"season": 1, "episodes": []}]),
+        "seasons_count": seasons, "episodes_per_season": eps,
+    }
+    out["watch_options"] = await watch_options_for(env, -tid)
+    if uid:
+        marks = await marks_of(env, uid)
+        st = marks.get(-tid, {}).get("state")
+        out["my_state"] = st
+    return J(out)
+
+
+async def watch_options_for(env, work_id):
+    """正版观看渠道（CPS）：读 KV 小表 watch_options[work_id] -> options 数组。
+       key 为作品 id 字符串（电影正 id / 剧集负 id 的绝对值均可）。无数据返回空数组，
+       前端据此显示「暂无正版观看渠道」。CPS Tag/联盟链接到手后只需上传本表，前端零改动。"""
+    try:
+        table = await kv_json(env, "watch_options")
+        opts = table.get(str(work_id)) or table.get(str(abs(int(work_id)))) or []
+        return opts if isinstance(opts, list) else []
+    except Exception:
+        return []
+
+
+async def detail(env, mid, uid, lang="zh"):
+    # 只读一个按 id 分桶的小表（~1MB），避免解析整本 19MB catalog 触发 CPU 超限
+    code = LANG_KEY.get(lang or "zh", "zh")
+    key = "dbucket_" + code + "_" + str(mid % 24)
+    m = (await kv_json(env, key)).get(str(mid))
     if not m:
         return J({"detail": "movie not found"}, 404)
     tags = await kv_json(env, "tags")
     meta = await kv_json(env, "meta")
     dn = domain_names(meta)
-    out = brief(m, dn)
+    await i18n_dict(env)
+    out = brief(m, dn, lang)
+    out["domain_name"] = tr_label(out.get("domain_name"), code, "regions")
+    out["genres"] = [tr_label(g, code, "genres") for g in (out.get("genres") or [])]
+    localized_tags = {}
+    for dim, vals in (tags.get(str(mid)) or {}).items():
+        dk = tr_label(dim, code, "dimensions")
+        localized_tags[dk] = [tr_label(v, code, "tags") for v in vals]
     out.update({"overview": m.get("overview"), "quality_tier": m.get("quality_tier"),
-                "directors": [], "cast": [], "tags": tags.get(str(mid), {})})
+                "directors": [], "cast": [], "tags": localized_tags,
+                "video_links": m.get("video_links") or []})
+    # 内容模型 Work → Season → Episode：当前均为电影（单季单集特例）；
+    # 剧集/综艺上线后在此填充 seasons/episodes 明细，无需改动前端展示层。
+    out["content_model"] = {
+        "work_id": mid, "work_type": out.get("work_type") or "movie",
+        "seasons": [{"season": 1, "episodes": [{"episode": 1, "title": out.get("title")}]}],
+    }
+    out["watch_options"] = await watch_options_for(env, mid)
     for role, name in (await people_reverse(env)).get(mid, []):
         if role == "导演" and len(out["directors"]) < 5:
             out["directors"].append(name)
         elif role == "演员" and len(out["cast"]) < 8:
             out["cast"].append(name)
+    if code != "zh":
+        local = await credits_i18n(env, mid, lang)
+        if local:
+            out["directors"] = local["directors"]
+            out["cast"] = local["cast"]
     if uid:
         marks = await marks_of(env, uid)
         out["my_state"] = marks.get(mid, {}).get("state")
@@ -501,19 +3853,68 @@ class Default(WorkerEntrypoint):
 
         if path == "/health":
             return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE)})
+        if path == "/v1/geo":
+            # UI 语言 IP 兜底：只回传 Cloudflare 注入的国家码，不做定位、不写库。
+            # 前端读取顺序：手动存储 > navigator.language > 本接口 > 默认 zh-CN。
+            # CPS 正版路由另算，与本接口无关。
+            cc = ""
+            try:
+                cf = getattr(request, "cf", None)
+                if cf is not None:
+                    try:
+                        cc = str(cf.get("country") or "")
+                    except Exception:
+                        cc = str(getattr(cf, "country", "") or "")
+            except Exception:
+                cc = ""
+            if not cc:
+                cc = str(request.headers.get("CF-IPCountry", "") or "")
+            cc = cc.upper()[:2] if cc else ""
+            # region 供 CPS 正版渠道地区路由直接消费：CN→大陆渠道，其余→GLOBAL。
+            return J({"country": cc, "region": "CN" if cc == "CN" else ("GLOBAL" if cc else "")})
         if path == "/v1/meta/filter-options":
             return await filter_options(env)
+        if path == "/v1/i18n/tags":
+            return J(await i18n_dict(env))
         if method == "POST" and path == "/v1/auth/auto-register":
             return await auto_register(env)
         if method == "POST" and path == "/v1/auth/register":
-            return await register(env, to_py(await request.json()))
+            return await register(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/login":
-            return await login(env, to_py(await request.json()))
+            return await login(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        if method == "POST" and path == "/v1/auth/tv-code":
+            return await tv_code(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/auth/tv-code/login":
+            return await tv_code_login(env, to_py(await request.json()))
         if path == "/v1/auth/session":
             r = await session_user(env, g("token"))
             return J(auth_payload(r)) if r else J({"error": "会话无效"}, 401)
         if path == "/v1/user/profile":
-            return await profile(env, g("user_id"))
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return await profile(env, uid) if uid else J({"error": "缺少用户身份"}, 400)
+        if method == "POST" and path == "/v1/user/profile/update":
+            return await update_profile(env, to_py(await request.json()))
+        # ---- 账号管理四模块 ----
+        if path == "/v1/user/prefs":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return J(await user_prefs(env, uid))
+        if method == "POST" and path == "/v1/user/prefs/update":
+            return await save_user_prefs(env, to_py(await request.json()))
+        if path == "/v1/user/stats":
+            return await user_stats(env, {"user_id": g("user_id"), "token": g("token")})
+        if path == "/v1/user/export":
+            return await user_export(env, {"user_id": g("user_id"), "token": g("token")})
+        if method == "DELETE" and path == "/v1/user/data":
+            return await user_clear_data(env, to_py(await request.json()))
+        if path == "/v1/user/devices":
+            return await user_devices(env, {"user_id": g("user_id"), "token": g("token")},
+                                      request.headers.get("user-agent", ""))
+        if method == "DELETE" and path == "/v1/user/devices":
+            return await device_logout(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/auth/change-password":
+            return await change_password(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/auth/logout":
+            return await logout(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/user/calibrated":
             b = to_py(await request.json())
             return await set_calibrated(env, b.get("user_id"), b.get("calibrated", True))
@@ -523,25 +3924,114 @@ class Default(WorkerEntrypoint):
             return J({"ok": True})
         if path == "/v1/user/marks":
             return await get_marks(env, g("user_id"))
+        if method == "GET" and path == "/v1/user/marks/full":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return await user_marks_full(env, uid) if uid else J({"error": "缺少用户身份"}, 400)
+        if method == "POST" and path == "/v1/user/marks/full":
+            return await set_mark_full(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/user/event":
+            return await record_event(env, to_py(await request.json()))
+        if method == "GET" and path == "/v1/user/events":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return J({"items": await events_of(env, uid)}) if uid else J({"error": "缺少用户身份"}, 400)
+        if method == "GET" and path == "/v1/user/context":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return await user_context(env, uid) if uid else J({"error": "缺少用户身份"}, 400)
         if path == "/v1/user/list":
             return await user_list(env, g("user_id"), g("kind", g("type", "watchlist")),
-                                   int(g("limit", "120")))
+                                   int(g("limit", "120")), int(g("offset", "0")), g("lang", "zh"))
+        if path == "/v1/taste/options":
+            return await taste_options(env)
+        if method == "POST" and path == "/v1/taste/search":
+            return await taste_search(env, to_py(await request.json()), g("lang", "zh"))
+        if method == "POST" and path == "/v1/taste/candidates":
+            return await taste_candidates(env, to_py(await request.json()))
+        if method == "GET" and path == "/v1/taste/profile":
+            return await get_taste_profile(env, {"token": g("token", "")})
+        if path == "/v1/talents/seed":
+            return await seed_talents_list(env)
+        if method == "POST" and path == "/v1/taste/like-person":
+            return await taste_like_person(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/taste/profile":
+            return await save_taste_profile(env, to_py(await request.json()))
+        if path == "/v1/coldstart/options":
+            return await cold_options(env, g("lang", "zh"))
+        if method == "POST" and path == "/v1/coldstart/profile":
+            return await save_taste(env, to_py(await request.json()))
         if path == "/v1/coldstart/batch":
-            return await cold_batch(env, g("user_id"), int(g("limit", "10")))
+            return await cold_batch(env, g("user_id"), int(g("limit", "10")), g("lang", "zh"),
+                                    await taste_of(env, g("user_id")))
         if method == "POST" and path == "/v1/coldstart/answer":
             return await cold_answer(env, to_py(await request.json()))
+        if method == "POST" and path == "/v1/demand":
+            return await submit_demand(env, to_py(await request.json()))
+        if path == "/v1/recommend":
+            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:200]
+            return await recommend_v2(env, g("user_id"), g("lang", "zh"),
+                                      int(g("offset", "0")), 10, excluded)
+        if method == "POST" and path == "/v1/rec/feedback":
+            return await rec_feedback(env, to_py(await request.json()))
         if path == "/v1/home/grid":
-            return await home_grid(env, g("user_id"))
+            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:40]
+            return await home_grid(env, g("user_id"), int(g("offset", "0")), g("lang", "zh"),
+                                   g("slot", "") or None,
+                                   min(int(g("limit", "1")), 12) if g("slot") else None,
+                                   excluded)
         if method == "POST" and path == "/v1/filter/query":
-            return await filter_query(env, to_py(await request.json()))
+            return await filter_query(env, to_py(await request.json()), g("lang", "zh"))
+        if method == "POST" and path == "/v1/filter/count":
+            return await filter_query(env, to_py(await request.json()), g("lang", "zh"), True)
         if method == "POST" and path == "/v1/filter/facets":
             return await filter_facets(env)
+        if path == "/v1/hot":
+            return await hot_list(env, g("group", ""), g("lang", "zh"),
+                                  g("region", ""), g("sort", ""), g("minScore", "0"),
+                                  g("yearFrom", "0"))
+        if path == "/v1/charts":
+            return await charts_list(env, g("key", ""), g("sort", ""))
+        if path == "/v1/works/master":
+            return await works_master_get(env, g("q", ""), g("type", ""),
+                                          int(g("limit", "60")), int(g("offset", "0")),
+                                          g("eligible", "1") != "0")
+        if path == "/v1/works/options":
+            return await works_options(env, g("channel", "series"))
+        if path == "/v1/works/search":
+            return J(await works_search(env, g("q"), g("scope", "series"),
+                                        min(int(g("limit", "24")), 60),
+                                        int(g("offset", "0")), g("lang", "zh")))
         if path == "/v1/search":
-            return await search(env, g("q"), int(g("limit", "24")))
+            scope = g("scope", "")
+            lim, off, qlang = min(int(g("limit", "24")), 60), int(g("offset", "0")), g("lang", "zh")
+            if scope in WORK_TYPES:
+                return J(await works_search(env, g("q"), scope, lim, off, qlang))
+            if scope == "all":
+                return J(await unified_search(env, g("q"), lim, off, qlang))
+            return J(await search(env, g("q"), lim, off, qlang))
+        if path == "/v1/person/search":
+            return await person_search(env, g("q"), min(int(g("limit", "10")), 20), g("lang", "zh"))
+        if path == "/v1/person/detail":
+            return await person_detail(env, g("id"), g("lang", "zh"))
+        if path == "/v1/entity/resolve":
+            return await resolve_entity(env, g("q"), g("kind", "person"), g("lang", "zh"))
+        if path == "/v1/entity/confirm":
+            return await confirm_entity(env, g("name"), g("kind", "movie"), g("lang", "zh"))
+        if path == "/v1/videos/embed":
+            try:
+                mid = int(g("movie_id", "0"))
+            except ValueError:
+                return J({"error": "bad movie id"}, 400)
+            typ = g("type", "movie")
+            if mid < 0 or typ in WORK_TYPES:
+                return await video_embed(env, abs(mid), g("lang", "zh"),
+                                         g("title", ""), g("orig", ""),
+                                         kind=typ if typ in WORK_TYPES else "series")
+            return await video_embed(env, mid, g("lang", "zh"), g("title", ""), g("orig", ""))
         if path.startswith("/v1/movies/"):
             try:
                 mid = int(path.split("/")[-1])
             except ValueError:
                 return J({"detail": "bad id"}, 404)
-            return await detail(env, mid, g("user_id"))
+            if mid < 0:
+                return await tv_detail(env, abs(mid), g("user_id"), g("lang", "zh"))
+            return await detail(env, mid, g("user_id"), g("lang", "zh"))
         return J({"detail": "not found"}, 404)

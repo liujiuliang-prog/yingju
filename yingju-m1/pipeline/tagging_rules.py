@@ -230,6 +230,12 @@ def main():
 
     db.executemany("INSERT OR REPLACE INTO tag VALUES (?,?,?,?,?)", rows)
     db.commit()
+    # 用户心理分析 7 维标签（每维一个主标签），不对外暴露；规则见 build_psych_tags.py
+    try:
+        from build_psych_tags import build as build_psych
+        build_psych(db)
+    except Exception as e:
+        print("心理标签层跳过：", e)
     total = db.execute("SELECT COUNT(*) FROM movie").fetchone()[0]
     print(f"规则层打标完成：处理 {stats['done']} 部")
     print(f"  子类覆盖：{len(sub_movies)}/{total} 部（{len(sub_movies)*100//max(total,1)}%）")

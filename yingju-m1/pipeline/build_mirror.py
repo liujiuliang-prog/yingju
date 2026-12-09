@@ -14,12 +14,20 @@ import os, json, sqlite3, collections
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 RAW_DIR = os.path.join(DATA_DIR, "raw")
 
-# ---- 六域：第一出品国机械判定 ----
+# ---- 九域：第一出品国机械判定 ----
 DOMAIN_MAP = {"CN": 1, "HK": 2, "TW": 2, "JP": 3, "KR": 4, "US": 5, "CA": 5}
 EUROPE = {"AL","AD","AT","BY","BE","BA","BG","HR","CZ","DK","EE","FI","FR","DE","GR","HU",
           "IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT",
           "RO","RU","SM","RS","SK","SI","ES","SE","CH","UA","GB"}
 for c in EUROPE: DOMAIN_MAP.setdefault(c, 6)
+# 拉美含墨西哥（MX 不并入美加）；东南亚按 ASEAN 11 国；印度单列。
+LATAM = {"MX","BR","AR","CL","CO","PE","VE","EC","BO","PY","UY","CU","DO","HT",
+         "GT","HN","SV","NI","CR","PA","PR","BZ"}
+SOUTHEAST_ASIA = {"TH","VN","ID","MY","SG","PH","MM","KH","LA","BN","TL"}
+INDIA = {"IN"}
+for c in LATAM: DOMAIN_MAP.setdefault(c, 7)
+for c in SOUTHEAST_ASIA: DOMAIN_MAP.setdefault(c, 8)
+for c in INDIA: DOMAIN_MAP.setdefault(c, 9)
 
 # ---- TMDB genre id → 16 题材 ----
 GENRE_MAP = {28:"动作", 12:"冒险", 16:"动画", 35:"喜剧", 80:"犯罪", 99:"纪录片", 18:"剧情",
@@ -89,12 +97,17 @@ def main():
         tid = d.get("id")
         if not tid: continue
         pcs = d.get("production_countries") or []
-        # 机械规则：第一出品国属六域 → 直接归属；否则取序列中第一个属六域的国家
-        # （例：指环王 production_countries=[NZ, US] → 归北美；印度片无六域国 → 剔除）
+        # origin_country 优先（避免合拍片按出品国顺序误判，如韩片《魔女》被判华语）；
+        # origin 缺失/无法归属时才回退 production_countries 首个匹配国。
+        origin = d.get("origin_country") or []
         domain = None
-        for pc in pcs:
-            domain = DOMAIN_MAP.get(pc["iso_3166_1"])
+        for cc in origin:
+            domain = DOMAIN_MAP.get(cc)
             if domain: break
+        if domain is None:
+            for pc in pcs:
+                domain = DOMAIN_MAP.get(pc["iso_3166_1"])
+                if domain: break
         if domain is None:
             stats["domain_excluded"] += 1; continue
         va, vc = d.get("vote_average") or 0, d.get("vote_count") or 0

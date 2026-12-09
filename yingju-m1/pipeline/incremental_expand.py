@@ -61,10 +61,16 @@ def main():
             stat["parse_fail"] += 1; continue
         if not d.get("id"): continue
         pcs = d.get("production_countries") or []
+        # origin_country 优先；缺失/无法归属时才回退 production_countries
+        origin = d.get("origin_country") or []
         domain = None
-        for pc in pcs:
-            domain = BM.DOMAIN_MAP.get(pc["iso_3166_1"])
+        for cc in origin:
+            domain = BM.DOMAIN_MAP.get(cc)
             if domain: break
+        if domain is None:
+            for pc in pcs:
+                domain = BM.DOMAIN_MAP.get(pc["iso_3166_1"])
+                if domain: break
         if domain is None:
             stat["domain_excluded"] += 1; continue
         va = d.get("vote_average") or 0

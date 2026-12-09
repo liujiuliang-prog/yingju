@@ -24,7 +24,7 @@ jobs:
           cache: 'pip'
 
       - name: 安装依赖
-        run: pip install requests
+        run: pip install requests opencc-python-reimplemented
 
       - name: 写入 TMDB 凭证
         run: |
@@ -38,6 +38,14 @@ jobs:
           path: yingju-m1/data/mirror.db.gz
           key: mirror-db-${{ github.run_id }}
           restore-keys: mirror-db-
+
+      - name: 恢复多语言数据缓存
+        uses: actions/cache/restore@v4
+        id: cache-i18n
+        with:
+          path: yingju-m1/data/i18n_raw.json
+          key: i18n-data-${{ github.run_id }}
+          restore-keys: i18n-data-
 
       - name: 解压电影库
         run: |
@@ -66,13 +74,82 @@ jobs:
               print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[4:10])
           PY
 
-      - name: 重建云端快照（Demo：TMDB ≥ 7.0）
+      - name: 扩充豆瓣华语片库（增量对齐 + 打标）
+        run: |
+          cd yingju-m1/pipeline
+          python3 import_douban_pool.py
+          python3 align_douban.py
+          python3 align_verify.py
+          python3 - <<'PY'
+          import os, sqlite3
+          D = os.path.join('..', 'data')
+          c = sqlite3.connect(os.path.join(D, 'douban.db'))
+          ids = sorted({r[0] for r in c.execute(
+              "select tmdb_id from douban_align where tmdb_id>0 and tier in ('high','medium')")})
+          need = [i for i in ids if not os.path.exists(os.path.join(D, 'raw', f'{i}.json'))]
+          open(os.path.join(D, 'extend_fetch.txt'), 'w').write('\n'.join(map(str, need)))
+          print('待补拉', len(need), '部')
+          PY
+          python3 fetch_extend.py
+          python3 incremental_expand.py
+          python3 tagging_rules.py
+          python3 hy4_propagate.py
+          python3 build_coldstart_imdb_douban.py
+
+      - name: 影片多语言增量拉取（en/ja/ko）
         env:
-          SNAPSHOT_MIN_VOTE: '7.0'
+          I18N_WORKERS: '48'
+          SNAPSHOT_MIN_VOTE: '0'
+        run: |
+          cd yingju-m1/pipeline
+          python3 fetch_i18n.py
+
+      - name: 刷新中国香港 / 中国台湾地区映射
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 yingju-m1/pipeline/build_region_map.py
+
+      - name: 重建云端快照（分语区宽进准入 + 同池分位，约 2 万部）
+        env:
+          SNAPSHOT_MIN_VOTE: '0'
         run: |
           cd yingju-demo/cloud
           python3 build_snapshot.py
+          python3 ../../yingju-m1/pipeline/build_i18n_tags.py
           echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
+      - name: 构建热门影片背景墙（自有片库）
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 yingju-m1/pipeline/build_wall_stills.py
+
+      - name: 每日热播 + 榜单快照（豆瓣 / Filmarks）
+        continue-on-error: true
+        run: python3 yingju-m1/pipeline/build_hot.py
+
+      # v0.8.6：Filmarks 推荐双榜 / 日韩电影票房榜 / 日韩经典剧集榜，随每日构建自动重建 charts.json
+      - name: 重建专题榜单快照（Filmarks / 日韩票房 / 日韩经典剧集）
+        continue-on-error: true
+        run: python3 yingju-m1/pipeline/build_charts_v086.py
+
+      # works_tv（剧/综艺/动画）用本地 build_works_tv.py 深抓，单次 > 60 分钟，
+      # 不入每日 CI；kv_upload.py 遇缺失会跳过并保留 KV 旧值，不阻断电影日更。
+      # 需要更新时本地跑：python build_works_tv.py --pages 4 && kv_upload.py --only works_tv
+
+      - name: B站人气影评增量补充（每日 40 部）
+        continue-on-error: true
+        run: |
+          BILI_LIMIT=40 BILI_WORKERS=1 python3 yingju-m1/pipeline/build_bili_videos.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yingju-m1/data/bili_video.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: refresh Bilibili review BV ids"
+            git push
+          fi
 
       - name: 上传快照到 Cloudflare KV
         env:
@@ -94,8 +171,22 @@ jobs:
           wrangler pages deploy yingju-demo/static \
             --project-name=yingju-web --branch=main
 
+      - name: 部署 API Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          cd yingju-demo/cloud
+          wrangler deploy
+
       - name: 保存电影库缓存
         uses: actions/cache/save@v4
         with:
           path: yingju-m1/data/mirror.db.gz
           key: mirror-db-${{ github.run_id }}
+
+      - name: 保存多语言数据缓存
+        uses: actions/cache/save@v4
+        with:
+          path: yingju-m1/data/i18n_raw.json
+          key: i18n-data-${{ github.run_id }}

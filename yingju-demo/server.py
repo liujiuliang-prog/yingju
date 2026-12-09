@@ -299,31 +299,24 @@ app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="
 
 @app.get("/")
 def index(request: Request, page: str = ""):
-    """手机 UA 进手机版，其余进 TV 评估端；保留 ?sharecode= 等查询参数"""
+    """统一到新版 index.html：手机 UA 进竖版、其余进 TV 横版；保留 ?sharecode= 等查询参数。
+    旧版 mobile.html/tvbox.html 已下线（存档于 _verify/legacy/），不再有独立页面。"""
     q = request.url.query
-    if page == "legacy":
-        target = "/legacy-demo"
-    elif page == "tv":
-        target = "/tvbox"
-    elif page == "mobile":
-        target = "/mobile"
-    else:
+    mode = 'tv' if page == 'tv' else ('mobile' if page == 'mobile' else '')
+    if not mode:
         ua = (request.headers.get("user-agent") or "").lower()
         is_mobile = any(x in ua for x in ("mobile", "iphone", "ipad", "ipod", "android", "windows phone"))
-        target = "/mobile" if is_mobile else "/tvbox"
-    return RedirectResponse(target + (("?" + q) if q else ""), status_code=307)
+        mode = 'mobile' if is_mobile else 'tv'
+    target = "/index.html?mode=" + mode
+    return RedirectResponse(target + (("&" + q) if q else ""), status_code=307)
 
 
 @app.get("/mobile")
-def mobile():
-    return FileResponse(os.path.join(BASE, "static", "mobile.html"))
-
-
-@app.get("/legacy-demo")
-def legacy_demo():
-    return FileResponse(os.path.join(BASE, "static", "index.html"))
-
-
 @app.get("/tvbox")
-def tvbox():
-    return FileResponse(os.path.join(BASE, "static", "tvbox.html"))
+@app.get("/legacy-demo")
+def legacy_redirect(request: Request):
+    """旧入口 307 到新版对应模式，避免本地开发出现 404。"""
+    q = request.url.query
+    mode = 'mobile' if request.url.path == '/mobile' else 'tv'
+    target = "/index.html?mode=" + mode
+    return RedirectResponse(target + (("&" + q) if q else ""), status_code=307)
