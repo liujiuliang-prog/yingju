@@ -27,6 +27,11 @@ try:
     import rec_funnel as RF
 except Exception:
     RF = None  # 降级：v1.3 漏斗不可用时回退 v2 五策略
+try:
+    from zh_hans import t2s as _t2s
+except Exception:
+    def _t2s(s):
+        return s  # 降级：繁简模块缺失时原文返回（不影响主流程）
 
 TMDB_IMG = "https://image.tmdb.org/t/p/w342"
 CACHE = {}
@@ -3865,17 +3870,22 @@ async def people_reverse(env):
 
 async def credits_i18n(env, mid, lang):
     """从 TMDB 取该语言的简介 / 人名（导演 / 主演），结果写入 KV 缓存。
-       v0.9.1：同一请求顺带取 overview，详情简介优先用 TMDB 实时数据（快照仅兜底）。"""
+       v0.9.1：同一请求顺带取 overview，详情简介优先用 TMDB 实时数据（快照仅兜底）。
+       v0.9.2：简体（zh）TMDB 简中简介为空时，回退取 TMDB 繁体（zh-TW）并自动转简体，
+               尽量少回退豆瓣快照，做到“简介全用 TMDB + 权威 + 简体”。"""
     code = LANG_KEY.get(lang or "zh", "zh")
     # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
-    ck = "credit_i18n_" + code + "_" + str(mid)
+    # v0.9.2：缓存键升 v2，强制刷新旧缓存（旧缓存可能存了空 overview 而未走繁中转简）
+    ck = "credit_i18n_v2_" + code + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
             cv = json.loads(to_py(cached))
             # v0.9.1：旧缓存无 overview 时重取一次，之后沿用缓存
             if isinstance(cv, dict) and cv.get("crew") and "overview" in cv:
-                return cv
+                # v0.9.2：简体缓存若 overview 仍为空，再试一次（繁中转简可能已补上）
+                if not (code == "zh" and not (cv.get("overview") or "").strip()):
+                    return cv
     except Exception:
         pass
     key = await tmdb_key(env)
@@ -3897,9 +3907,22 @@ async def credits_i18n(env, mid, lang):
                     "photo": ("https://image.tmdb.org/t/p/w185" + pp) if pp else ""}
         dirs = [person(x) for x in (cr.get("crew") or []) if x.get("job") == "Director"]
         casts = [person(x) for x in (cr.get("cast") or [])]
+        ov = data.get("overview") or ""
+        # v0.9.2：简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体
+        if code == "zh" and not ov.strip():
+            try:
+                tw_url = ("https://api.themoviedb.org/3/movie/" + str(mid) +
+                          "?api_key=" + key + "&language=zh-TW")
+                tw = to_py(await (await fetch(tw_url)).json())
+                tw_ov = (tw.get("overview") or "").strip()
+                if tw_ov:
+                    ov = _t2s(tw_ov)
+            except Exception:
+                pass
         out = {
             # v0.9.1：TMDB 官方多语简介（权威、随平台更新；为空时详情回退本地快照）
-            "overview": data.get("overview") or "",
+            # v0.9.2：简体缺简中时用繁中转简补全，仍空才回退快照
+            "overview": ov,
             "directors": [x["name"] for x in dirs if x][:5],
             "cast": [x["name"] for x in casts if x][:8],
             # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
@@ -3936,8 +3959,20 @@ async def tv_detail(env, tid, uid, lang="zh"):
         except Exception:
             data = {}
     out = work_brief(m, lang)
+    ov = data.get("overview") or ""
+    # v0.9.2：剧集简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体（与电影详情口径一致）
+    if LANG_KEY.get(lang or "zh", "zh") == "zh" and not ov.strip() and key:
+        try:
+            tw_url = ("https://api.themoviedb.org/3/tv/" + str(tid) +
+                      "?api_key=" + key + "&language=zh-TW")
+            tw = to_py(await (await fetch(tw_url)).json())
+            tw_ov = (tw.get("overview") or "").strip()
+            if tw_ov:
+                ov = _t2s(tw_ov)
+        except Exception:
+            pass
     out.update({
-        "overview": data.get("overview") or "",
+        "overview": ov,
         "directors": [x.get("name") for x in (data.get("created_by") or []) if x.get("name")][:5],
         "cast": [x.get("name") for x in ((data.get("credits") or {}).get("cast") or [])
                  if x.get("name")][:8],
