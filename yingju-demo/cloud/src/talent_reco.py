@@ -23,6 +23,14 @@
 """
 import collections
 
+# 预计算平替表（离线生成，随 worker 部署）：运行时 O(1) 查表，避免请求内 O(N) 全库
+# 相似度计算（实测 3 个影人要 18ms，逼近 Workers CPU 上限）。表缺失/模块不可用时
+# 静默降级到实时 find_similar，覆盖新增影人等未收录场景。
+try:
+    from talent_subs import SUBSTITUTES as _SUBS
+except Exception:
+    _SUBS = {}
+
 # --- emotional_anchor：契约封闭 6 值 + 旧库 persona 到锚点的映射 ---
 ANCHORS = ("Anchor_Mature", "Anchor_Elegant", "Anchor_Sunny",
            "Anchor_Rebel", "Anchor_Melancholy", "Anchor_Intense")
@@ -214,6 +222,22 @@ def find_similar(src_name, seeds, year=None, n=8, strict_phase=False):
     return [(x[0], x[1], round(x[2], 4), x[3], x[4]) for x in picked[:n]]
 
 
+def substitutes_of(name):
+    """O(1) 查预计算平替表；返回 [(sim,tier,score,same,hits)]，未覆盖返回 None。"""
+    row = _SUBS.get(name)
+    if row is None:
+        return None
+    return [(x[0], x[1], x[2], bool(x[3]), x[4]) for x in row]
+
+
+def get_sims(name, seeds, n=8):
+    """统一平替入口：预计算表优先，未覆盖的影人才回退实时 find_similar。"""
+    row = substitutes_of(name)
+    if row is not None:
+        return row[:n]
+    return find_similar(name, seeds, n=n)
+
+
 def humanize(src_name, sim_name, tier, same_culture, hit_tags, lang="zh"):
     """把命中的标签翻成人话推荐语（标签绝不外显）。"""
     if tier == 3:
@@ -270,7 +294,7 @@ def people_genres(names, seeds, sims_per_person=4):
         if not rec:
             continue
         out += [GENRE_TO_CN[g] for g in (_tags(rec).get("genre") or []) if g in GENRE_TO_CN]
-        for sim_name, tier, sc, same, hits in find_similar(name, seeds, n=sims_per_person):
+        for sim_name, tier, sc, same, hits in get_sims(name, seeds, n=sims_per_person):
             sr = seeds.get(sim_name)
             if sr:
                 out += [GENRE_TO_CN[g] for g in (_tags(sr).get("genre") or []) if g in GENRE_TO_CN]

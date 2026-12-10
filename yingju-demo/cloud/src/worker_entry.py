@@ -2564,9 +2564,10 @@ def _match_seed_name(name, seeds):
 async def contract_anchor(env, profile, lang, limit=4, exclude=None):
     """契约推荐机制（旧库降级）：按用户喜欢的演员/导演做气质平替召回。
 
-    链路：spoken_likes.actors/directors → seed_talents 命中 → talent_reco.find_similar
-    找同温层/跨文化平替影人 → people KV 取这些影人的作品 → dbucket 取卡片 →
-    附人话文案（标签绝不外显）。只取首屏锚定 limit 部，异常时返回 [] 由主路径兜底。
+    链路：spoken_likes.actors/directors → seed_talents 命中标准名 →
+    talent_reco.get_sims 查预计算平替表(O(1)，未覆盖才实时算) → people KV 取平替影人
+    作品 → dbucket 取卡片 → 附人话文案（标签绝不外显）。只取首屏锚定 limit 部，
+    异常时返回 [] 由主路径兜底。
 
     返回 [(mid, reason, reason_kind)]，mid 为电影 tmdb_id（正数）。
     """
@@ -2588,7 +2589,7 @@ async def contract_anchor(env, profile, lang, limit=4, exclude=None):
             key = _match_seed_name(name, seeds)
             if not key:
                 continue
-            for sim_name, tier, sc, same, hits in TR.find_similar(key, seeds, n=8):
+            for sim_name, tier, sc, same, hits in TR.get_sims(key, seeds, n=8):
                 # 只用平替影人本人的作品：契约是「平替联想」，不是重推用户已喜欢的本人
                 rec = people.get(sim_name)
                 if not rec:
