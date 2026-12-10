@@ -79,3 +79,6 @@ output/*.png
 _verify/tvsrc/jarx/
 _verify/tvsrc/*.jar
 _verify/tvbox-ref.jpg
+
+# 本地推送辅助脚本
+push_to_github.bat
