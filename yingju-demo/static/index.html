@@ -5634,71 +5634,125 @@ const MARK_ACTIONS=[
   {id:'dislike',label:'不喜欢',hint:'←'},
   {id:'watched',label:'已观看',hint:'↑'}
 ];
-/* 详情返回栈：手机硬件返回／浏览器返回／TV Esc 三种入口统一走这里。
-   pushState 只在首次打开时压栈；popstate 负责真正关闭，避免历史栈越积越多。 */
-let detailPushed=false, detailClosing=false;
-function forceCloseDetail(){
-  flushCrewLikes(); // v0.8.4：退出详情时把心形表态写入偏好档案
-  // v1.1：销毁详情里的 iframe（片花/影评），否则浮层虽关、视频仍在后台播放，返回后还有声音。
-  const sc=$('#detail-scroll'); if(sc)sc.innerHTML='';
+/* ---------- 统一导航栈：影片简介页 ↔ 艺人简介页 无限嵌套 ----------
+   每打开一层（影片/艺人）压一条 history({yjNav:深度})，层数即栈深。
+   返回键统一 navBack()→history.back()→popstate 逐层回退到「上一层网页」，
+   不再像旧逻辑那样「从艺人点作品就 forceClose 艺人层 + replaceState」，把返回变成关闭、嵌套链断裂。
+   两个浮层 DOM 仅作显示槽：栈顶是哪类就显示哪个，渲染参数存在栈里，返回时重渲染该层。 */
+let navStack=[], navLid=0, navClosing=false;
+function navTop(){return navStack[navStack.length-1]||null;}
+function saveTopScroll(){
+  const t=navTop(); if(!t)return;
+  const sc=t.kind==='detail'?$('#detail-scroll'):$('#person-scroll');
+  if(sc)t.scroll=sc.scrollTop;
+}
+function detailHasPlayingVideo(){return !!($('#detail-scroll iframe')||$('#person-scroll iframe'));}
+function forceCloseAllNav(){
+  flushCrewLikes(); // 心形表态写入偏好档案
+  // 销毁两个浮层里的 iframe（片花/影评），避免关闭后仍在后台播放。
+  $('#detail-scroll').innerHTML=''; $('#person-scroll').innerHTML='';
   const opened=state.detailOpenedAt||0;
   if(opened){
     const sec=Math.round((Date.now()-opened)/1000);
     const c=state.cardCache[state.detailKey];
-    if(sec>=2&&c){
-      const mid=backendWorkId(c);
-      if(mid)track('dwell',mid,'detail',{seconds:sec,title:c.title});
-    }
+    if(sec>=2&&c){const mid=backendWorkId(c);if(mid)track('dwell',mid,'detail',{seconds:sec,title:c.title});}
     state.detailOpenedAt=0;
   }
-  $('#detail-overlay').classList.remove('on');
-  $('#detail-overlay').style.zIndex='';
-  state.detailKey=null; detailPushed=false; detailClosing=false;
-}
-function detailHasPlayingVideo(){
-  return !!$('#detail-scroll iframe');
-}
-function closeDetail(){
-  if(!$('#detail-overlay').classList.contains('on'))return false;
-  if(detailClosing)return true;
-  // v1.1：片花/影评正在播放时，返回必须强制关闭详情，不能只让浏览器回退一层。
-  if(detailHasPlayingVideo()){
-    forceCloseDetail();
-    if(detailPushed){ try{history.replaceState({},'');}catch(e){} detailPushed=false; }
-    return true;
-  }
-  if(detailPushed && history.state && history.state.yjDetail){
-    detailClosing=true;
-    setTimeout(()=>{ if(detailClosing)forceCloseDetail(); },800); // 兜底：无 popstate 时也关闭
-    history.back();
-    return true;
-  }
-  forceCloseDetail();
-  return true;
-}
-/* 人物详情复用同一返回栈：同一时刻只有一个浮层压栈，popstate 关闭当前打开的那个。 */
-let personPushed=false, personClosing=false;
-function forceClosePerson(){
+  $('#detail-overlay').classList.remove('on'); $('#detail-overlay').style.zIndex='';
   $('#person-overlay').classList.remove('on');
-  personPushed=false; personClosing=false;
+  navStack=[]; state.detailKey=null; navClosing=false;
 }
-function closePerson(){
-  if(!$('#person-overlay').classList.contains('on'))return false;
-  if(personClosing)return true;
-  if(personPushed && history.state && history.state.yjPerson){
-    personClosing=true;
-    setTimeout(()=>{ if(personClosing)forceClosePerson(); },800);
-    history.back();
-    return true;
+function pushNav(layer){
+  saveTopScroll();
+  layer.lid=++navLid;
+  navStack.push(layer);
+  try{history.pushState({yjNav:navStack.length},'');}catch(e){}
+  renderNavTop();
+}
+function renderNavTop(){
+  const t=navTop();
+  if(!t){forceCloseAllNav();return;}
+  const dOv=$('#detail-overlay'), pOv=$('#person-overlay');
+  if(t.kind==='detail'){
+    $('#person-scroll').querySelectorAll('iframe').forEach(f=>f.remove());
+    dOv.classList.add('on'); pOv.classList.remove('on'); dOv.style.zIndex='';
+    renderDetailLayer(t);
+  }else{
+    $('#detail-scroll').querySelectorAll('iframe').forEach(f=>f.remove());
+    pOv.classList.add('on'); dOv.classList.remove('on');
+    const sc=$('#person-scroll');
+    if(t.kind==='personStatic'){sc.innerHTML=t.html||'';sc.scrollTop=t.scroll||0;bindPersonUI();}
+    else renderPersonLayer(t);
   }
-  forceClosePerson();
+}
+function renderDetailLayer(layer){
+  // 优先用已增强的缓存卡片（返回上一层时不再闪烁等待详情接口）；normCard 兜底保证字段完整。
+  const c=normCard(state.cardCache[layer.card._key]||layer.card), m=markState(c)||{};
+  const scroll=$('#detail-scroll');
+  scroll.innerHTML=detailHTML(c,m);
+  scroll.scrollTop=layer.scroll||0;
+  state.detailKey=c._key;
+  bindDetailActions(c);
+  enrichDetail(c);
+  if(!layer.viewed){
+    layer.viewed=true;
+    const mid=backendWorkId(c);
+    if(mid)track('detail_view',mid,layer.source||'detail',{title:c.title});
+    state.detailOpenedAt=Date.now();
+  }
+}
+function renderPersonLayer(layer){
+  const {pid,name,lid}=layer, scroll=$('#person-scroll');
+  scroll.innerHTML=`<div class="person-hero"></div><div class="person-body"><h2>${esc(name||'')}</h2><div class="skeleton" style="height:220px"></div></div>`;
+  scroll.scrollTop=layer.scroll||0;
+  (async()=>{
+    try{
+      const p=asObj(await api('/v1/person/detail?id='+pid+'&lang='+encodeURIComponent(state.lang.api||state.lang.code)));
+      if(navTop()?.lid!==lid||!$('#person-overlay').classList.contains('on'))return;
+      scroll.innerHTML=personHTML(p);
+      scroll.scrollTop=layer.scroll||0;
+      bindPersonUI();
+    }catch(e){
+      if(navTop()?.lid!==lid)return;
+      scroll.innerHTML=`<div class="person-hero"></div><div class="person-body"><h2>${esc(name||'')}</h2><div class="empty">${t('暂无数据')}</div></div>`;
+    }
+  })();
+}
+function bindPersonUI(){
+  $('#person-close').onclick=closePerson;
+  const bio=$('#person-bio'), toggle=$('#person-bio-toggle');
+  if(bio&&toggle){
+    if(bio.scrollHeight<=bio.clientHeight+4)toggle.classList.add('hidden');
+    toggle.onclick=()=>{const folded=bio.classList.toggle('fold');toggle.textContent=folded?t('展开全文')+' ›':t('收起')+' ›';};
+  }
+  $$('#person-scroll .person-credits').forEach(grid=>bindCards(grid,'person'));
+  const likeBtn=$('#person-like-btn');
+  if(likeBtn)likeBtn.onclick=()=>togglePersonLike(likeBtn);
+}
+function applyPopState(state){
+  const target=(state&&state.yjNav)||0;
+  while(navStack.length>target)navStack.pop();
+  if(!navStack.length){forceCloseAllNav();return;}
+  renderNavTop();
+}
+function fallbackBack(){
+  navStack.pop();
+  if(!navStack.length)forceCloseAllNav(); else renderNavTop();
+}
+function navBack(){
+  if(!navStack.length)return false;
+  saveTopScroll();
+  navClosing=true;
+  setTimeout(()=>{if(navClosing){navClosing=false;fallbackBack();}},800); // 兜底：popstate 未触发时也回退一层
+  try{history.back();}catch(e){navClosing=false;fallbackBack();}
   return true;
 }
-window.addEventListener('popstate',()=>{
-  detailClosing=false; personClosing=false;
-  if($('#person-overlay').classList.contains('on'))forceClosePerson();
-  else if($('#detail-overlay').classList.contains('on'))forceCloseDetail();
-});
+window.addEventListener('popstate',()=>{navClosing=false;applyPopState(history.state);});
+// 兼容旧调用点：关闭语义统一为「回到上一层」
+function forceCloseDetail(){forceCloseAllNav();}
+function forceClosePerson(){forceCloseAllNav();}
+function closeDetail(){return navBack();}
+function closePerson(){return navBack();}
 /* ---------- 人物详情（TMDB 风格） ---------- */
 function personHTML(p){
   const info=[];
@@ -5737,66 +5791,12 @@ function personHTML(p){
       ${movieHTML}${seriesHTML}
     </div>`;
 }
-async function openPerson(pid,name){
+function openPerson(pid,name){
   pid=parseInt(pid,10); if(!pid)return;
-  const overlay=$('#person-overlay'),scroll=$('#person-scroll');
-  const wasOpen=overlay.classList.contains('on');
-  if(!wasOpen){
-    try{ history.pushState({yjPerson:1},''); personPushed=true; }catch(e){ personPushed=false; }
-  }
-  scroll.innerHTML=`<div class="person-hero"></div><div class="person-body"><h2>${esc(name||'')}</h2><div class="skeleton" style="height:220px"></div></div>`;
-  scroll.scrollTop=0;
-  overlay.classList.add('on');
-  try{
-    const p=asObj(await api('/v1/person/detail?id='+pid+'&lang='+encodeURIComponent(state.lang.api||state.lang.code)));
-    if(!$('#person-overlay').classList.contains('on'))return;
-    scroll.innerHTML=personHTML(p);
-    const bio=$('#person-bio'), toggle=$('#person-bio-toggle');
-    if(bio&&toggle){
-      if(bio.scrollHeight<=bio.clientHeight+4)toggle.classList.add('hidden');
-      toggle.onclick=()=>{
-        const folded=bio.classList.toggle('fold');
-        toggle.textContent=folded?t('展开全文')+' ›':t('收起')+' ›';
-      };
-    }
-    // 作品分电影/电视剧两组，全部绑定点击打开对应简介页（剧集按 _type=series 走 tv_detail）。
-    $$('#person-scroll .person-credits',scroll).forEach(grid=>bindCards(grid,'person'));
-    const likeBtn=$('#person-like-btn');
-    if(likeBtn)likeBtn.onclick=()=>togglePersonLike(likeBtn);
-  }catch(e){
-    scroll.innerHTML=`<div class="person-hero"></div><div class="person-body"><h2>${esc(name||'')}</h2><div class="empty">${t('暂无数据')}</div></div>`;
-  }
+  pushNav({kind:'person',pid,name:name||''});
 }
-async function openDetail(card,source=''){
-  const c=normCard(card);
-  const m=markState(c)||{};
-  const overlay=$('#detail-overlay'),scroll=$('#detail-scroll');
-  // v1.1：从艺人详情点代表作进来时，人物浮层在 DOM 中排在详情浮层之后会盖住它，
-  // 视觉上像「点了没反应」。先收起人物浮层，并把人物那层历史替换为详情，避免返回栈多一层。
-  const fromPerson=$('#person-overlay').classList.contains('on');
-  if(fromPerson){
-    forceClosePerson();
-    try{ history.replaceState({yjDetail:1},''); }catch(e){}
-    // 双保险：DOM 顺序让人物浮层天然盖在详情之上，这里提升详情层级确保用户看到影片简介。
-    $('#detail-overlay').style.zIndex='110';
-  }else{
-    $('#detail-overlay').style.zIndex='';
-  }
-  const wasOpen=overlay.classList.contains('on');
-  if(!wasOpen&&!fromPerson){
-    try{ history.pushState({yjDetail:1},''); detailPushed=true; }catch(e){ detailPushed=false; }
-  }
-  if(fromPerson)detailPushed=true;
-  scroll.innerHTML=detailHTML(c,m);
-  scroll.scrollTop=0; // 详情每次都从顶部打开，关闭按钮始终可见
-  overlay.classList.add('on');
-  bindDetailActions(c);
-  enrichDetail(c);
-  if(!wasOpen){
-    const mid=backendWorkId(c);
-    if(mid)track('detail_view',mid,source||'detail',{title:c.title});
-    state.detailOpenedAt=Date.now();
-  }
+function openDetail(card,source=''){
+  pushNav({kind:'detail',card:normCard(card),source});
 }
 function detailHTML(c,m={}){
   const sc=scoreText(c), genres=(c.genres||[]).slice(0,8).map(g=>`<span>${esc(typeof g==='object'?(g.name||''):g)}</span>`).join('');
@@ -5969,7 +5969,6 @@ function bindDetailActions(c){
   // v1.4：复制可搜索关键词（片名 + 原文名 + 年份 + 字幕语言），供用户在播放器/浏览器搜索播放
   const copyBtn=$('#detail-box [data-copy-search]');
   if(copyBtn)copyBtn.onclick=()=>copySearchKeyword(c);
-  $('#person-close').onclick=closePerson;
   // 标记后就地更新按钮选中态，不重建详情 DOM、不滚动、不丢焦点——
   // 否则用户连续标记「喜欢/已看过」时内容跳回顶部，还得重新上下找按钮。
   $$('#detail-box [data-act]').forEach(b=>b.onclick=()=>{
@@ -6032,16 +6031,13 @@ async function personByName(name){
     const lvl=rec.l?(' · '+t('种子等级')+' '+esc(rec.l)):'';
     const nm=canonName(name), liked=!!state.personLikes[nm];
     const likeRole=rec.r==='Director'?'director':'actor';
-    const box=$('#person-scroll');
-    $('#person-overlay').classList.add('on');
-    box.innerHTML=`<div class="person-hero"></div><div class="person-body"><div class="person-top"><div class="person-ident">
+    const html=`<div class="person-hero"></div><div class="person-body"><div class="person-top"><div class="person-ident">
       <div class="person-name-row"><h2>${esc(name)}</h2>
         <button class="person-like focusable ${liked?'on':''}" id="person-like-btn" type="button" data-person-name="${esc(name)}" data-role="${likeRole}" aria-pressed="${liked}" title="${t('喜欢就点心')}">${liked?'♥':'♡'}</button>
       </div><div class="person-known">${esc(role)}${lvl}</div>
       <div class="person-section"><h3>${t('人物简介')}</h3><div class="person-bio">${esc(t('这位影人在本站种子库中，暂时没有更多公开资料。'))}</div></div>
       </div></div></div>`;
-    const likeBtn=$('#person-like-btn');
-    if(likeBtn)likeBtn.onclick=()=>togglePersonLike(likeBtn);
+    pushNav({kind:'personStatic',name,html});
     return;
   }
   toast(t('暂未找到这位影人的资料'));
@@ -6691,9 +6687,9 @@ function bindInputModes(){
     setInput('pointer');
     e.preventDefault();
     if(anyOverlay()){closeOverlays();return;}
-    // 无浮层时交给 APK 外壳的系统返回处理；网页端只在应用自己压过详情/人物栈时回退，
+    // 无浮层时交给 APK 外壳的系统返回处理；网页端只在应用自己压过导航栈时回退，
     // 避免误把用户带离站点。
-    if(history.state?.yjDetail||history.state?.yjPerson)history.back();
+    if(history.state?.yjNav)navBack();
   });
   document.addEventListener('wheel',e=>{
     const rail=e.target.closest?.('.rail-track');
