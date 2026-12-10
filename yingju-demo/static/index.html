@@ -5854,6 +5854,11 @@ function detailHTML(c,m={}){
             <div class="detail-meta">${metaHTML}</div>
           </div>
         </div>
+        <div class="actions">
+          ${MARK_ACTIONS.map(a=>`<button class="action-btn focusable ${a.id==='watched'?(m.watched?'on':''):(m.rating===a.id?'on':'')}" data-act="${a.id}">${esc(t(a.label==='已观看'?'已观看':a.label))}</button>`).join('')}
+          <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
+          <button class="action-btn copy-search focusable" data-copy-search="1" title="${esc(t('复制搜索词'))}">⧉ ${t('复制搜索词')}</button>
+        </div>
         <div class="detail-synopsis">${esc(synopsis)}</div>
         <div class="detail-tags">${genres}</div>
         ${c.reason?`<div class="reason">${t('为什么推荐')}：${esc(c.reason)}</div>`:''}
@@ -5862,11 +5867,6 @@ function detailHTML(c,m={}){
           <div class="line"><span class="k">${t('发行时间')}</span><span class="v" id="crew-release">${esc(c.release_date||(c.year?String(c.year):t('未标注')))}</span></div>
           <div class="line"><span class="k">${t('导演')}</span><span class="v"><div class="crew-rows" id="crew-directors">${crewRows(c.directors,'director',6)}</div></span></div>
           <div class="line"><span class="k">${t('主演')}</span><span class="v"><div class="crew-rows" id="crew-cast">${crewRows(c.cast,'actor',8)}</div></span></div>
-        </div>
-        <div class="actions">
-          ${MARK_ACTIONS.map(a=>`<button class="action-btn focusable ${a.id==='watched'?(m.watched?'on':''):(m.rating===a.id?'on':'')}" data-act="${a.id}">${esc(t(a.label==='已观看'?'已观看':a.label))}</button>`).join('')}
-          <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
-          <button class="action-btn copy-search focusable" data-copy-search="1" title="${esc(t('复制搜索词'))}">⧉ ${t('复制搜索词')}</button>
         </div>
         <div class="detail-videos" id="detail-videos">
           <h3>${t('片花 / 影评')}</h3>
