@@ -309,6 +309,9 @@ def brief(m, dn=None, lang="zh"):
         "seasons": m.get("seasons", 1), "episodes": m.get("episodes", 1),
         "domain": m.get("domain"),
         "domain_name": dn.get(m.get("domain"), "") if dn else "",
+        # 地区字段随卡片下推，供推荐地区筛选直接判定，避免筛选时再加载 22MB 快照。
+        "region": m.get("region"),
+        "countries": m.get("countries") or [],
         "vote_avg": round(m.get("vote_avg") or 0, 1), "vote_count": m.get("vote_count"),
         "douban": m.get("douban_score"), "genres": sorted(gs) if isinstance(gs, list) else [],
         "poster": poster_url(m.get("poster_path")), "runtime": m.get("runtime"),
@@ -2435,15 +2438,9 @@ async def apply_reco_filters(resp, region="all", sort="", lang="zh"):
         if not items:
             return resp
         if codes:
-            light, _, _, _, by_id = await light_ctx(env, lang, need_index=False, need_tags=False)
-            enriched = []
-            for it in items:
-                mid = int(it.get("id") or it.get("tmdb_id") or 0)
-                src = by_id.get(abs(mid)) or {}
-                wr = it.get("region") or src.get("region")
-                wc = it.get("countries") or src.get("countries")
-                if _region_group_match(codes, wr, wc):
-                    enriched.append(it)
+            # 电影卡片 brief() 已自带 region/countries，直接判定，无需加载大快照。
+            enriched = [it for it in items
+                        if _region_group_match(codes, it.get("region"), it.get("countries"))]
             data["items"] = enriched
         if sort and sort != "curated":
             data["items"] = reco_sort(data["items"], sort)
