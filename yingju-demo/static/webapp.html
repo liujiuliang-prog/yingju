@@ -1012,6 +1012,8 @@ const I18N = {
     '去发现': '去发现',
     '还没有标记过任何作品': '还没有标记过任何作品',
     '去发现好电影，标记你的口味': '去发现好电影，标记你的口味',
+    '还没有喜欢的演员': '还没有喜欢的演员',
+    '在艺人页点心即可加入': '在艺人页点心即可加入',
     '观影口味档案': '观影口味档案',
     '隐私与数据': '隐私与数据',
     '登录后标记不丢失': '登录后标记不丢失',
@@ -1129,6 +1131,7 @@ const I18N = {
     '不限': '不限',
     '未标注': '未标注',
     '喜欢': '喜欢',
+    '喜欢的演员': '喜欢的演员',
     '一般般': '一般般',
     '不喜欢': '不喜欢',
     '已观看': '已观看',
@@ -1345,6 +1348,8 @@ const I18N = {
     '去发现': '去發現',
     '还没有标记过任何作品': '還沒有標記過任何作品',
     '去发现好电影，标记你的口味': '去發現好電影，標記你的口味',
+    '还没有喜欢的演员': '還沒有喜歡的演員',
+    '在艺人页点心即可加入': '在藝人頁點心即可加入',
     '观影口味档案': '觀影口味檔案',
     '隐私与数据': '隱私與資料',
     '登录后标记不丢失': '登入後標記不遺失',
@@ -1462,6 +1467,7 @@ const I18N = {
     '不限': '不限',
     '未标注': '未標註',
     '喜欢': '喜歡',
+    '喜欢的演员': '喜歡的演員',
     '一般般': '一般般',
     '不喜欢': '不喜歡',
     '已观看': '已觀看',
@@ -1678,6 +1684,8 @@ const I18N = {
     '去发现': 'Discover',
     '还没有标记过任何作品': 'No titles marked yet',
     '去发现好电影，标记你的口味': 'Discover great films and mark your taste',
+    '还没有喜欢的演员': 'No liked people yet',
+    '在艺人页点心即可加入': 'Tap the heart on a person page to add',
     '观影口味档案': 'Taste profile',
     '隐私与数据': 'Privacy & data',
     '登录后标记不丢失': 'Sign in to keep your marks',
@@ -1799,6 +1807,7 @@ const I18N = {
     '不限': 'Any',
     '未标注': 'Unknown',
     '喜欢': 'Like',
+    '喜欢的演员': 'Liked people',
     '一般般': 'So-so',
     '不喜欢': 'Dislike',
     '已观看': 'Watched',
@@ -2011,6 +2020,8 @@ const I18N = {
     '去发现': '発見する',
     '还没有标记过任何作品': 'まだ何も記録していません',
     '去发现好电影，标记你的口味': 'いい映画を見つけて好みを記録',
+    '还没有喜欢的演员': '好きな人物がまだいません',
+    '在艺人页点心即可加入': '人物ページのハートをタップして追加',
     '观影口味档案': '好みプロファイル',
     '隐私与数据': 'プライバシーとデータ',
     '登录后标记不丢失': 'ログインで記録を保存',
@@ -2132,6 +2143,7 @@ const I18N = {
     '不限': '指定なし',
     '未标注': '未記載',
     '喜欢': '好き',
+    '喜欢的演员': '好きな人物',
     '一般般': 'まあまあ',
     '不喜欢': '嫌い',
     '已观看': '視聴済み',
@@ -2345,6 +2357,8 @@ const I18N = {
     '去发现': '둘러보기',
     '还没有标记过任何作品': '아직 표시한 작품이 없습니다',
     '去发现好电影，标记你的口味': '좋은 영화를 찾아 취향을 기록하세요',
+    '还没有喜欢的演员': '좋아하는 인물이 없습니다',
+    '在艺人页点心即可加入': '인물 페이지에서 하트를 눌러 추가',
     '观影口味档案': '취향 프로필',
     '隐私与数据': '개인정보 및 데이터',
     '登录后标记不丢失': '로그인하면 기록이 유지됩니다',
@@ -2466,6 +2480,7 @@ const I18N = {
     '不限': '전체',
     '未标注': '미기재',
     '喜欢': '좋아요',
+    '喜欢的演员': '좋아하는 인물',
     '一般般': '그저 그래요',
     '不喜欢': '싫어요',
     '已观看': '시청 완료',
@@ -3369,7 +3384,10 @@ function yearBandIndices(bands){
 
 function defaultFilters(){
   // 年代离散双滑块：yearBands=[[lo,hi],...]，空表示不限；yearRange 仅兼容旧 TV 端。
-  return {type:'all',sort:'hot',genres:[],yearRange:[],yearBands:[],regions:[],langTags:[],rating:6.0,quality:[],watched:'all'};
+  // v1.5：类型默认「电影」，不再有「全部」——全类型混合结果过多且无意义。
+  // 类型必须落在 movie/series/variety 三者之一：movie 不设 channel（后端走电影默认路径），
+  // series/variety 在 buildFilterBody 里设 channel，与后端 WORK_TYPES 对齐。
+  return {type:'movie',sort:'hot',genres:[],yearRange:[],yearBands:[],regions:[],langTags:[],rating:6.0,quality:[],watched:'all'};
 }
 function loadPrefs(){
   try{ const p=JSON.parse(localStorage.getItem('yj_prefs')||'{}')||{};
@@ -4606,21 +4624,27 @@ function refreshSideTrees(){
   renderAccountTree();
   if(state.page==='search')renderSearchSide();
 }
-function menuOptsNode(id,label,key,opts,cur){
+// rerender：筛选项点击后的刷新回调，默认首页；board 页传 rerenderBoardArea。
+function menuOptsNode(id,label,key,opts,cur,rerender){
+  const redraw=rerender||renderHome;
   return {id,label,children:opts.map(([v,l])=>({
     id:key+'_'+String(v),label:l,active:String(cur)===String(v),act:()=>{
       const d=boardFilterCurrent(); d[key]=v; commitBoardValues(d);
-      track('filter_change',0,'home',{[key]:v},'home:'+state.boardTab+':'+key);
-      renderHome(); refreshSideTrees();
+      const page=state.page==='board'?'board':'home';
+      track('filter_change',0,page,{[key]:v},page+':'+state.boardTab+':'+key);
+      redraw(); refreshSideTrees();
+      if(state.page==='board')renderTrendTree();
     }
   }))};
 }
 // v0.8.0：热播下级只有「地区筛选 / 排序」两项；地区第一项为「全部」（代表全集，不过滤）。
+// 菜单构造 CSV 三级：热播电影/电视剧 → 地区筛选(华语/美加/日本/韩国/其它) + 排序(评分/热度/新旧)。
+// 热播在 board 页渲染，须用 rerenderBoardArea 刷新结果区，并重建趋势树保持高亮。
 function hotChildren(){
   const cur=boardFilterCurrent();
   return [
-    menuOptsNode('region','地区筛选','region',HOT_REGIONS,cur.region),
-    menuOptsNode('sort','排序','sort',BOARD_SORTS,cur.sort)
+    menuOptsNode('region','地区筛选','region',HOT_REGIONS,cur.region,rerenderBoardArea),
+    menuOptsNode('sort','排序','sort',BOARD_SORTS,cur.sort,rerenderBoardArea)
   ];
 }
 // v0.8.0：菜单节点构造与渲染分离，横版左栏与竖版 sheet 共用同一棵树。
@@ -4660,20 +4684,21 @@ function trendMenuNodes(){
   };
   return [
     {id:'hot',label:'热播',active:state.page==='board'&&state.boardTab.startsWith('hot'),children:[
-      {id:'movie',label:'热播电影',active:state.boardTab==='hot_movie',act:()=>openBoard('hot_movie')},
-      {id:'tv',label:'热播电视剧',active:state.boardTab==='hot_tv',act:()=>openBoard('hot_tv')},
-      {id:'variety',label:'热播综艺',active:state.boardTab==='hot_variety',act:()=>openBoard('hot_variety')}
+      // 菜单构造 CSV：热播三级＝地区筛选 + 排序（榜单才有自己的 pick 三级）。
+      {id:'movie',label:'热播电影',active:state.boardTab==='hot_movie',act:()=>openBoard('hot_movie'),children:hotChildren()},
+      {id:'tv',label:'热播电视剧',active:state.boardTab==='hot_tv',act:()=>openBoard('hot_tv'),children:hotChildren()},
+      {id:'variety',label:'热播综艺',active:state.boardTab==='hot_variety',act:()=>openBoard('hot_variety'),children:hotChildren()}
     ]},
     {id:'chart',label:'榜单',active:state.page==='board'&&state.boardTab.startsWith('chart'),children:[
-      {id:'movie',label:'电影榜单',active:state.boardTab==='chart_movie',act:()=>openBoard('chart_movie'),children:
+      {id:'movie',label:'电影',active:state.boardTab==='chart_movie',act:()=>openBoard('chart_movie'),children:
         (CHART_PICKS.chart_movie||[]).map(([k,l])=>({id:'pick_'+k,label:l,
           active:state.boardTab==='chart_movie'&&(state.chartPick.chart_movie||boardFilterDefaults().chart)===k,
           act:()=>openBoard('chart_movie',k)}))},
-      {id:'tv',label:'电视剧榜单',active:state.boardTab==='chart_tv',act:()=>openBoard('chart_tv'),children:
+      {id:'tv',label:'电视剧',active:state.boardTab==='chart_tv',act:()=>openBoard('chart_tv'),children:
         (CHART_PICKS.chart_tv||[]).map(([k,l])=>({id:'pick_'+k,label:l,
           active:state.boardTab==='chart_tv'&&(state.chartPick.chart_tv||boardFilterDefaults().chart)===k,
           act:()=>openBoard('chart_tv',k)}))},
-      {id:'variety',label:'综艺榜单',active:state.boardTab==='chart_variety',act:()=>openBoard('chart_variety'),children:
+      {id:'variety',label:'综艺',active:state.boardTab==='chart_variety',act:()=>openBoard('chart_variety'),children:
         (CHART_PICKS.chart_variety||[]).map(([k,l])=>({id:'pick_'+k,label:l,
           active:state.boardTab==='chart_variety'&&(state.chartPick.chart_variety||boardFilterDefaults().chart)===k,
           act:()=>openBoard('chart_variety',k)}))}
@@ -5141,7 +5166,8 @@ function filterGroups(){
   // 紧凑筛选：类型 / 年代(双滑块) / 国家地区(11 桶) / 语言矩阵(14) / 题材。
   // 年代与排序在面板内紧凑控件处理；精细维度继续后台打标，不暴露给用户。
   return [
-    {key:'type',title:t('类型'),multi:false,opts:[['all',t('全部')],['movie',t('电影')],['series',t('电视剧')],['variety',t('综艺')]]},
+    // v1.5：类型去掉「全部」——必须选电影/电视剧/综艺之一，避免全类型混合结果过多且无意义。
+    {key:'type',title:t('类型'),multi:false,opts:[['movie',t('电影')],['series',t('电视剧')],['variety',t('综艺')]]},
     {key:'regions',title:t('国家/地区'),multi:true,opts:REGION_MATRIX.map(([label,code])=>[code,t(label)])},
     {key:'langTags',title:t('语言'),multi:true,matrix:true,opts:LANG_MATRIX.flatMap(g=>g.items.map(([label,code])=>[code,t(label)]))},
     {key:'genres',title:t('题材'),multi:true,opts:genreOpts},
@@ -5572,23 +5598,56 @@ function setLibTab(k){
 }
 function renderLibrarySide(tabs,counts){
   const seg=$('#library-view'); if(!seg)return;
-  tabs=tabs||[['all',t('全部')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
+  tabs=tabs||[['all',t('全部')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')],['person',t('喜欢的演员')]];
   seg.innerHTML=tabs.map(([k,l])=>`<button class="focusable ${state.libTab===k||(!state.libTab&&k==='all')?'on':''}" data-libtab="${k}">${l} ${counts?counts[k]:''}</button>`).join('');
   $$('[data-libtab]',seg).forEach(b=>b.onclick=()=>setLibTab(b.dataset.libtab));
+}
+// v1.5：库页「喜欢的演员」列表——数据源 state.personLikes（标准名->true，登录时从偏好档案加载）。
+// 复用详情演职员行的 crew-row 样式：首字头像 + 可点开名字 + ♥（点一下取消喜欢）。
+// 名字走 personByName（TMDB 精确查 / 种子库兜底），♥ 走 toggleCrewLike 的归档逻辑（这里就地重渲染）。
+function likedPersonHTML(){
+  const names=Object.keys(state.personLikes||{}).filter(Boolean);
+  if(!names.length)return '';
+  return `<div class="crew-rows lib-person-rows">`+names.map(name=>{
+    const initial=esc(String(name).slice(0,1));
+    const rec=state.seedTalents&&state.seedTalents[name];
+    const role=rec&&rec.r==='Director'?t('导演'):t('演员');
+    return `<div class="crew-row" data-libperson="${esc(name)}">
+      <span class="crew-av"><span>${initial}</span></span>
+      <button class="crew-name focusable" data-libperson-open="${esc(name)}" title="${esc(name)}">${esc(name)}</button>
+      <span class="crew-role-tag">${role}</span>
+      <button class="crew-heart focusable on" data-libperson-like="${esc(name)}" data-role="${rec&&rec.r==='Director'?'director':'actor'}" aria-pressed="true" title="${t('喜欢就点心')}">♥</button>
+    </div>`;
+  }).join('')+`</div>`;
+}
+function bindLikedPersonRows(g){
+  $$('[data-libperson-open]',g).forEach(b=>b.onclick=()=>personByName(b.dataset.libpersonOpen));
+  $$('[data-libperson-like]',g).forEach(b=>b.onclick=async()=>{
+    if(!isAuthed()){ toast(t('登录后可评价影人')); return; }
+    const name=canonName(b.dataset.libpersonLike), role=b.dataset.role||'actor';
+    delete state.personLikes[name]; // 取消喜欢
+    try{
+      await api('/v1/taste/like-person',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token:state.auth.token,name,role,action:'unlike'})});
+    }catch(e){}
+    renderLibrary(); // 重渲染，行消失、计数更新
+  });
 }
 function renderLibrary(){
   const root=$('#page-library');
   const entries=Object.entries(state.marks).filter(([,m])=>m&&m.card);
-  // 设计书 §2.3：竖版只有「全部 / 已看 / 喜欢 / 不喜欢」四档，四个 Tab 恰好一屏放下；
-  // 「曾经推荐」属于推荐历史，桌面端保留，竖版不再挤进底部分段条。
-  const allTabs=[['all',t('全部')],['history',t('曾经推荐')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
+  // 设计书 §2.3 + v1.5：竖版「全部 / 已看 / 喜欢 / 不喜欢 / 喜欢的演员」，
+  // 「曾经推荐」属于推荐历史，桌面端保留，竖版不挤进底部分段条。
+  const allTabs=[['all',t('全部')],['history',t('曾经推荐')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')],['person',t('喜欢的演员')]];
   const tabs=state.mode==='mobile'?allTabs.filter(([k])=>k!=='history'):allTabs;
+  const countPerson=Object.keys(state.personLikes||{}).filter(Boolean).length;
   const counts={
     all:entries.length,
     history:(state.recSeen||[]).length,
     watched:entries.filter(([,m])=>m.watched).length,
     like:entries.filter(([,m])=>m.rating==='like').length,
-    dislike:entries.filter(([,m])=>m.rating==='dislike').length
+    dislike:entries.filter(([,m])=>m.rating==='dislike').length,
+    person:countPerson
   };
   root.innerHTML=`<div class="page-head"><h1>${t('库')}</h1><div class="sub">${t('全部')}＝${t('有任意标记的作品')}</div></div>
     <div class="library-tabs">${tabs.map(([k,l])=>`<button class="focusable ${state.libTab===k||(!state.libTab&&k==='all')?'on':''}" data-libtab="${k}">${l} ${counts[k]}</button>`).join('')}</div>
@@ -5596,6 +5655,20 @@ function renderLibrary(){
   $$('[data-libtab]',root).forEach(b=>b.onclick=()=>setLibTab(b.dataset.libtab));
   renderLibrarySide(tabs,counts); // 侧栏手风琴 tabs 同步高亮
   const tab=state.libTab||'all';
+  // v1.5：喜欢的演员——渲染独立的人物行列表，不走影片 grid。
+  if(tab==='person'){
+    const gp=$('#lib-grid');
+    const html=likedPersonHTML();
+    if(html){ gp.innerHTML=html; bindLikedPersonRows(gp); }
+    else if(state.mode==='mobile'){
+      gp.innerHTML=`<div class="lib-empty"><div class="lib-empty-ico">♡</div>
+        <div class="lib-empty-t">${t('还没有喜欢的演员')}</div>
+        <div class="lib-empty-s">${t('在艺人页点心即可加入')}</div>
+        <button class="btn primary focusable" id="lib-to-discover2">${t('去发现')}</button></div>`;
+      const bd=$('#lib-to-discover2'); if(bd)bd.onclick=()=>goto('discover');
+    } else { gp.innerHTML=`<div class="empty">${t('还没有喜欢的演员')}</div>`; }
+    return;
+  }
   let items;
   if(tab==='history'){
     items=(state.recSeen||[]).map(id=>state.cardCache[id]).filter(Boolean).map(normCard);
@@ -6564,7 +6637,7 @@ function bindInputModes(){
     }
     const f=document.activeElement;
     if(f&&f.dataset&&f.dataset.libtab){
-      openMenu([['all','全部'],['watched','已观看'],['like','喜欢'],['dislike','不喜欢']].map(([id,label],i)=>({id,label,hint:['↑','→','←','↓'][i],action:()=>{state.libTab=id;renderLibrary();}})),{title:t('库页菜单标题'),grid:true,anchor:f});
+      openMenu([['all','全部'],['watched','已观看'],['like','喜欢'],['dislike','不喜欢'],['person','喜欢的演员']].map(([id,label],i)=>({id,label,hint:['↑','→','←','↓','●'][i],action:()=>{state.libTab=id;renderLibrary();}})),{title:t('库页菜单标题'),grid:true,anchor:f});
       return;
     }
     toast(t('请先选中一部影片'));

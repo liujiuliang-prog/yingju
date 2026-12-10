@@ -32,6 +32,12 @@ try:
 except Exception:
     TR = None  # 降级：契约影人平替不可用时，推荐走原题材个性化
 try:
+    import talent_contract as CT
+    from contract_subs import CONTRACT_SUBS as _CONTRACT_SUBS
+except Exception:
+    CT = None  # 降级：契约平替模块不可用时，退回 talent_reco 同温层表
+    _CONTRACT_SUBS = {}
+try:
     from zh_hans import t2s as _t2s
 except Exception:
     def _t2s(s):
@@ -2391,7 +2397,8 @@ async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None
         # 前置一批锚定作品。只影响首屏展示，不改游标分页；异常自动降级原结果。
         if uid and not cursor and profile:
             try:
-                anchors = await contract_anchor(env, profile, lang, limit=4, exclude=list(ex))
+                anchors = await contract_anchor(env, profile, lang, limit=6,
+                                                exclude=list(ex), uid=uid)
                 if anchors:
                     dn = domain_names(await kv_json(env, "meta"))
                     acards = await _anchor_cards(env, anchors, lang, dn)
@@ -2561,17 +2568,23 @@ def _match_seed_name(name, seeds):
     return ""
 
 
-async def contract_anchor(env, profile, lang, limit=4, exclude=None):
-    """契约推荐机制（旧库降级）：按用户喜欢的演员/导演做气质平替召回。
+async def contract_anchor(env, profile, lang, limit=4, exclude=None, uid=""):
+    """契约推荐机制（旧库降级）·新链路：本人作品优先，看过/排除用平替补位。
 
-    链路：spoken_likes.actors/directors → seed_talents 命中标准名 →
-    talent_reco.get_sims 查预计算平替表(O(1)，未覆盖才实时算) → people KV 取平替影人
-    作品 → dbucket 取卡片 → 附人话文案（标签绝不外显）。只取首屏锚定 limit 部，
-    异常时返回 [] 由主路径兜底。
+    链路（按《前端推荐数据契约》机制实现，旧库降级）：
+        spoken_likes.actors/directors → seed_talents 命中标准名 →
+        ① 先取该影人本人的作品（「因为你喜欢 X」）
+        ② 其作品若多已被看过/在 exclude 内，视为「看饱和」，用平替补位：
+           统一查契约平替表 _CONTRACT_SUBS（O(1)，已按契约 phase lock/性别隔离/
+           双权重 40-60 与 10-30-40-20/anchor 3簇 预计算，含同温层+跨文化配额）。
+        → people KV 取作品 → dbucket 取卡片 → 人话文案（标签绝不外显）。
+    只影响首屏锚定 limit 部，不改游标分页；异常自动降级原结果。
+    v2 向量数据（talent_library_v2_frontend.json）到位后，仅需替换预计算表，本链路不变。
 
-    返回 [(mid, reason, reason_kind)]，mid 为电影 tmdb_id（正数）。
+    返回 [(mid, reason, reason_kind)]，reason_kind ∈
+        contract_self(本人) / contract_person(同文化平替) / contract_cross(跨文化平替)。
     """
-    if TR is None or not profile:
+    if (TR is None or CT is None) or not profile:
         return []
     spoken = profile.get("spoken_likes") or {}
     actors, directors = TR.person_signal(spoken)
@@ -2583,35 +2596,80 @@ async def contract_anchor(env, profile, lang, limit=4, exclude=None):
             return []
         people = await kv_json(env, "people")
         ex = {int(x) for x in (exclude or [])}
+        # 用户已看过：即便 hide_watched 关闭，看过本人作品也应触发平替补位
+        if uid:
+            try:
+                ex |= await watched_of(env, uid)
+            except Exception:
+                pass
+
+        def works_of(name):
+            rec = people.get(name)
+            if not rec:
+                # people.json 标准名与种子库可能不一致：去空格/子串兜底
+                ns = re.sub(r"\s+", "", name)
+                for k, v in people.items():
+                    if re.sub(r"\s+", "", k) == ns:
+                        rec = v
+                        break
+            return [int(m) for m in (rec.get("m") or [])[:40]
+                    if str(m).lstrip("-").isdigit()] if rec else []
+
+        # 用户接受的产地圈（六档，复用发现页 REGION_MATRIX 口径）。
+        # 原则：平替的「跨文化」参照系是用户——用户只接受自己表态喜欢的产地。
+        # 例如用户喜欢日本+美国 → 藤木直人的中国平替（李雪健/陈道明）不推，只留欧美。
+        # 用户没表态任何产地时 scope 为空 → 不过滤（降级保持现状）。
+        try:
+            culture_scope = CT.user_culture_scope(profile)
+        except Exception:
+            culture_scope = set()
+
         out, seen = [], set()
-        # 演员优先、导演次之；每个种子取少量平替，避免单一影人霸屏
+
+        def add(mid, reason, kind):
+            if mid in ex or mid in seen:
+                return False
+            seen.add(mid)
+            out.append((mid, reason, kind))
+            return True
+
+        # 演员优先、导演次之
         for name in list(dict.fromkeys(actors + directors))[:6]:
             key = _match_seed_name(name, seeds)
+            own = works_of(key) if key else works_of(name)
+            # ① 本人作品：先推没看过的
+            fresh_own = [m for m in own if m not in ex]
+            for mid in fresh_own[:2]:
+                add(mid, "因为你喜欢 %s" % name, "contract_self")
+            # 看过饱和（本人作品大半已看过/排除）→ 用平替补位
+            saturated = len(own) >= 2 and len(fresh_own) <= max(1, len(own) // 4)
+            if not saturated and len(out) >= limit:
+                break
             if not key:
                 continue
-            for sim_name, tier, sc, same, hits in TR.get_sims(key, seeds, n=8):
-                # 只用平替影人本人的作品：契约是「平替联想」，不是重推用户已喜欢的本人
-                rec = people.get(sim_name)
-                if not rec:
-                    continue
-                reason = TR.humanize(name, sim_name, tier, same, hits, lang=lang)
-                # 每个平替影人最多取 2 部代表作，避免单一影人霸屏
-                per_person = 0
-                for mid in (rec.get("m") or [])[:30]:
-                    try:
-                        mid = int(mid)
-                    except (TypeError, ValueError):
-                        continue
-                    if mid in ex or mid in seen:
-                        continue
-                    seen.add(mid)
-                    out.append((mid, reason, "contract_person"))
-                    per_person += 1
-                    if per_person >= 2 or len(out) >= limit:
-                        break
+
+            # ② 契约平替表（同温层+跨文化配额已离线预计算，线上纯查表 O(1)）
+            #    跨文化不在此处计算——数据清理/离线阶段已把跨文化圈平替写进表里。
+            #    未覆盖的新影人不实时算（保持线上零算法），仅跳过平替补位、本人作品照推。
+            sims = _CONTRACT_SUBS.get(key) or []
+            for row in sims[:6]:
                 if len(out) >= limit:
-                    return out
-        return out
+                    break
+                sim_name, tier, sc, same, hits = row[0], row[1], row[2], bool(row[3]), row[4]
+                # 产地圈硬约束：只推用户接受产地的平替。旧库 same 按 race 算，
+                # 会把日籍藤木直人配到中国老戏骨；这里改用产地圈判定，以用户为准。
+                if culture_scope:
+                    sim_bucket = CT.talent_region_bucket(seeds.get(sim_name))
+                    if sim_bucket and sim_bucket not in culture_scope:
+                        continue
+                reason = CT.humanize(name, sim_name, tier, same, hits)
+                rk = "contract_person" if same else "contract_cross"
+                for mid in works_of(sim_name)[:12]:
+                    if add(mid, reason, rk):
+                        break  # 每个平替影人取 1 部代表作，覆盖更多平替
+            if len(out) >= limit:
+                break
+        return out[:limit]
     except Exception:
         return []
 
@@ -2659,7 +2717,9 @@ async def _anchor_cards(env, anchors, lang, dn):
             continue
         card = brief(m, dn, lang)
         card["funnel"] = "L2"
-        card["tag"] = "气质平替"
+        # 三种来源给不同短标签，前端可区分「本人 / 同温层平替 / 跨文明平替」
+        card["tag"] = ("因为你喜欢" if kind == "contract_self" else
+                       "隔洋同气质" if kind == "contract_cross" else "气质平替")
         card["reason"] = reason
         card["reason_kind"] = kind
         cards.append(card)
