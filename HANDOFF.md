@@ -282,3 +282,31 @@ TMDB API key 在 `yingju-m1/config.env`。这是个人开发者 key，勿公开�
 - 线上仍是旧库降级的 `contract_subs.py` 打分表 + 自拼文案；前端尚未接渲染协议。
 - 数据到位后流程：① 校验出报告 → ② 按 v2.1 三关重洗平替表 → ③ worker 改输出 JSON 结构 → ④ 竖横版前端同步接协议 → ⑤ 灾难案例回归（藤木直人≠李雪健、克鲁尼≠史泰龙等）→ ⑥ 重新部署。
 - **两处待数据核对的歧义**（以实际 JSON 为准，不先猜）：`actor_type` 是否显式存在（设计书优先读它，但渲染契约 phase 字段字典未列）；`g` 在 item 顶层还是 phase 内。
+
+---
+
+## 十四、v2.1 落地进度与阻塞点（2026-12-11，anchor 待搭档重洗）
+
+### 14.1 已完成
+- 三文件已按 §13.1 路径落地（`cdaa84c`）：全量 3.1MB / 紧凑 811KB / Tag_Translation 19 render_key。
+- 独立校验通过：1041 人 / 1717 切片、actor_type 已补（FIXED 1254 / CHAMELEON 463）、phase 级 g 齐全、s=17/c=29、性别禁用标签隔离、全量与紧凑姓名集合一致、19 render_key 全覆盖。
+- 判定引擎已实现：`yingju-demo/cloud/src/qualitative_judge.py`（三关布尔、unknown 全 REJECT、跨文化量感）。
+- 预计算脚本已实现：`yingju-demo/build_qualitative_subs.py` → `cloud/src/qualitative_subs.py`。
+
+### 14.2 阻塞点：anchor 数据失衡（必须搭档重洗，不能上线）
+- **分布**：FIXED 切片 1077/1254 = 86% 是 `Anchor_Melancholy`；CHAMELEON 278/463 = 60%。藤木直人/福山雅治/金城武/摩根·弗里曼/Rosé/万梓良 全被标 Melancholy。
+- **后果**：CHAMELEON 双方 anchor 同簇即 STRONG，Melancholy 占多数 → 预计算 4802 STRONG / 9 WEAK；藤木 Top5 = Rosé/万梓良/三池崇史，梁朝伟 Top5 = 乔治·卢卡斯/乔纳·希尔。灾难级误判。
+- **权威结论**（用户 2026-12-11 确认）：照 v2.1 数据走，不加历史名单兜底、不编权重；根因是 anchor 标签，须搭档重洗。
+- **重洗要求**：按作品真实气质分配 6 值（Anchor_Mature/Elegant/Sunny/Rebel/Melancholy/Intense），消除 Melancholy 塌陷；成熟儒雅型（藤木/福山/布鲁斯南/康纳利）应落 MatureCharm 簇，活力叛逆型（成龙/周星驰/阿汤哥90s）落 Energy 簇，真正忧郁型（张国荣晚期/梁朝伟2000s）才留 Melancholy。
+- **重洗后验收**：预计算 STRONG/WEAK 比例合理（不再 4802:9）；灾难组合自然 REJECT（藤木×李雪健由 visual/vibe 决定，照数据走）；unknown 性别 78 人保持 REJECT。
+
+### 14.3 数据到位后我的剩余动作
+1. 重跑 `build_qualitative_subs.py` 并回归验收
+2. worker `contract_anchor` 改返回 v2.1 JSON `{source_talent,substitutes[]}`（走查表、删旧打分）
+3. 竖横版前端接渲染协议（render_key→文案、match_type UI Tag、decision UI 层级、性别兜底）
+4. 全链路回归 + 部署
+
+### 14.4 已确认口径（勿再改）
+- unknown 性别（78 人）：全部 REJECT 排除。
+- era_evolution：设计书无触发规则，判定引擎只产出 same_cultural/cross_cultural，era render_key 保留在翻译表但不触发。
+- 灾难案例（藤木×李雪健→WEAK 等）：严格照 v2.1 字段判定结果，不叠加历史名单否决。
