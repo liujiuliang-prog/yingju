@@ -2385,13 +2385,27 @@ async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None
 # 地区筛选统一走发现页筛选机制：前端 REGION_MATRIX + expandRegionKeys() 把所选地区
 # 展开为后端 11 桶码（华语→cn/hk/tw、美加→us、欧洲→eu、日本→jp、韩国→kr、其它→latam/sea/in/other），
 # 逗号串下推；后端拆码后交给共用的 _region_group_match() 判定。推荐电影/推荐剧集/热播三处共用同一算法。
+# 前端 REGION_MATRIX 的 key → 后端 11 桶码（与前端 REGION_EXPAND 一致）。
+# 正常链路前端用 expandRegionKeys 展开后下推；这里兼容历史链接/直接调用传前端 key 的情况。
+_RECO_KEY_EXPAND = {
+    "huayu": ["cn", "hk", "tw"], "us": ["us"], "eu": ["eu"],
+    "jp": ["jp"], "kr": ["kr"], "other": ["latam", "sea", "in", "other"],
+}
+
+
 def parse_reco_codes(region):
-    """region 参数（逗号分隔的后端 11 桶码）→ 去重码列表；all/空 → 不过滤。"""
+    """region 参数（逗号分隔的后端 11 桶码或前端 key）→ 去重码列表；all/空 → 不过滤。"""
     if not region or region == "all":
         return []
-    return list(dict.fromkeys(
-        c.strip().lower() for c in str(region).split(",")
-        if c.strip() and c.strip().lower() != "all"))
+    out = []
+    for c in str(region).split(","):
+        c = c.strip().lower()
+        if not c or c == "all":
+            continue
+        for code in _RECO_KEY_EXPAND.get(c, [c]):
+            if code not in out:
+                out.append(code)
+    return out
 
 
 def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
