@@ -1,0 +1,94 @@
+{
+  "_meta": {
+    "version": "v2.1",
+    "generated": "2026-12-11 01:21",
+    "spec": "推荐结果渲染契约 v2.1 Final + 艺人平替定性判定系统设计书 v2.1 对齐版",
+    "rule": "render_key = {cluster}_{scene}[_weak]；STRONG 用主 key，WEAK 用 _weak key；未命中一律 default_fallback。match_type 仅作 UI Tag，不参与文案拼接。",
+    "clusters": {
+      "mature_charm": "Cluster_MatureCharm",
+      "energy": "Cluster_Energy",
+      "melancholy": "Cluster_Melancholy"
+    },
+    "scenes": {
+      "same": "same_cultural",
+      "cross": "cross_cultural",
+      "era": "era_evolution"
+    }
+  },
+  "mature_charm_same": {
+    "title": "同频的成熟魅力",
+    "body": "你偏爱那种被岁月沉淀过的从容与深情。这位演员身上，有你熟悉的那份成熟与体面，像旧友重逢般妥帖。"
+  },
+  "mature_charm_cross": {
+    "title": "跨越文化的成熟魅力",
+    "body": "你迷恋那种克制、深情且带岁月故事感的成熟魅力。这位来自另一种文化的演员，用同样的从容与优雅，或许能给你一样的心动。"
+  },
+  "mature_charm_era": {
+    "title": "跨越时代的熟男风度",
+    "body": "你喜欢的那份老派绅士的从容，并未随时光消散。在另一个年代，同样的优雅仍在银幕上静静发光。"
+  },
+  "energy_same": {
+    "title": "同频的鲜活气场",
+    "body": "你偏爱那种鲜活又带点叛逆的银幕形象。这份少年般的热忱，在这位演员身上也能找到。"
+  },
+  "energy_cross": {
+    "title": "跨越文化的鲜活气场",
+    "body": "你被那种明亮、不羁、生命力旺盛的气质吸引。这位异国演员身上，跳动着同一种让你心动的能量。"
+  },
+  "energy_era": {
+    "title": "跨时代的生命力",
+    "body": "你迷恋的那种热血与不羁，穿过年代依旧滚烫。这位演员用同样的方式，点燃过另一个时代的银幕。"
+  },
+  "melancholy_same": {
+    "title": "同频的破碎与忧郁",
+    "body": "你喜欢带着故事感和破碎气质的角色。这份含蓄的忧伤，在另一位演员身上也有清晰的回响。"
+  },
+  "melancholy_cross": {
+    "title": "跨越文化的破碎与忧郁",
+    "body": "你总被带悲剧色彩的角色打动。这位异国演员眼底的那份忧郁，与你喜欢的破碎感惊人相似。"
+  },
+  "melancholy_era": {
+    "title": "跨时代的忧郁气质",
+    "body": "你钟爱的那种清冷与忧郁，曾照亮过另一个年代的银幕。时间流转，情绪的内核却未曾改变。"
+  },
+  "mature_charm_same_weak": {
+    "title": "气质相近的实力派",
+    "body": "在成熟的银幕气质上，这位演员与你喜欢的那位有相似之处。若你想看同一类表演，他是个稳妥的选择。"
+  },
+  "mature_charm_cross_weak": {
+    "title": "异曲同工的成熟感",
+    "body": "抛开文化差异，两位演员在银幕上都带着相似的沉稳气场。这是一次安静而可靠的观影延伸。"
+  },
+  "mature_charm_era_weak": {
+    "title": "年代相近的从容表演",
+    "body": "两个时代的演员，都擅长用克制的方式表达分量。若你喜欢慢下来的表演，这份气质值得一试。"
+  },
+  "energy_same_weak": {
+    "title": "同样有活力的表演",
+    "body": "这位演员的表演里，有你熟悉的那种外放与生机。作为备选，他能把相似的观看乐趣延续下去。"
+  },
+  "energy_cross_weak": {
+    "title": "另一种文化里的活力",
+    "body": "语言不同，但银幕上的 energetic 气质相通。这是一份轻松的、同类情绪的补充选择。"
+  },
+  "energy_era_weak": {
+    "title": "跨越年代的爽朗感",
+    "body": "不同年代，同样直接鲜明的表演方式。想换一种年代质感却保留同类情绪时，可以看他。"
+  },
+  "melancholy_same_weak": {
+    "title": "气质相近的忧郁感",
+    "body": "这位演员也擅长演绎安静、内敛的角色。作为备选，他能提供相近的观影情绪。"
+  },
+  "melancholy_cross_weak": {
+    "title": "相似情绪的异国表达",
+    "body": "文化背景不同，但对忧郁角色的处理方式相近。适合想在同一情绪里多停留一会儿的时候。"
+  },
+  "melancholy_era_weak": {
+    "title": "旧时光里的相似气质",
+    "body": "相隔多年，两位演员都留下过清冷含蓄的银幕形象。作为拓展，这份气质同样耐看。"
+  },
+  "default_fallback": {
+    "title": "相似的银幕质感",
+    "body": "根据你对这位演员的喜爱，我们为你找到了在银幕质感上相近的另一位好演员。"
+  }
+}

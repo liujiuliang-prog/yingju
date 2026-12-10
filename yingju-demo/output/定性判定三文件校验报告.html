@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>定性判定三文件校验报告</title>
+<style>body{font:14px/1.7 -apple-system,'Microsoft YaHei',sans-serif;background:#11141b;color:#e8eaf0;margin:0;padding:28px}
+h1{font-size:22px;color:#fff}h2{font-size:16px;color:#d9b45b;margin-top:22px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #333842;padding:7px 10px;text-align:left}th{background:#1c2029}
+.ok{color:#7ee2a8}.warn{color:#ffb08a}.muted{color:#8b92a5}code{color:#d9b45b}</style>
+<h1>艺人平替定性判定 · 三文件校验报告</h1><div class="muted">生成 2026-12-11 01:22 ｜ version <code>talent_phases_v2_1_qualitative</code></div>
+<h2>核心指标</h2><table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>人数 / 切片</td><td class="ok">1041 人 / 1717 切片</td></tr>
+<tr><td>anchor 封闭6值</td><td class="ok">通过</td></tr>
+<tr><td>枚举 / 性别隔离 / 性别下沉</td><td class="ok">0 问题</td></tr>
+<tr><td>actor_type 分布</td><td>FIXED 1254 / CHAMELEON 463</td></tr>
+<tr><td>全量版与紧凑版同步</td><td class="ok">通过</td></tr>
+<tr><td>Tag_Translation render_key</td><td class="ok">19 个 + default_fallback ✓</td></tr>
+</table>
+<h2>规则（严格按设计书 §4）</h2><p>显式优先：<code>Eco_Idol → FIXED</code>；否则 <code>vibe≥2 → CHAMELEON</code>；其余 FIXED。<br>
+<b>注意</b>：bulk 层 <code>Status_Award</code> 被过度分配（1435/1717），故不作为实力派判据。</p>
+<h2>需你拍板的设计书内部矛盾（未擅自修改数据）</h2><p class="warn">
+设计书 flagship「梁家辉 → 布鲁斯南」在布尔规则下会得到 <b>REJECT</b>：两人同框 phase 分别是 <code>Vibe_Charming</code> 与 <code>Vibe_IdealPartner</code>，vibe 交集为空；而两人 actor_type 一为 CHAMELEON、一为 FIXED，落入「至少一方 FIXED」分支，必须 vibe 相交才放行。<br>
+两人的情绪锚点簇其实同为 <code>Cluster_MatureCharm</code>，外形也同量感（Visual_Classic），只因气质错位被一票否决。<br>
+<b>三个选项</b>：①维持设计书原样（严格分流，flagship 不成立）；②跨文化时一律走 CHAMELEON 分支（只看锚点簇，符合"降维打击"原意）；③给旗舰目标补一个 vibe 标签使交集非空（需你确认具体标签）。
+</p></html>
