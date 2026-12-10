@@ -3203,6 +3203,40 @@ async def person_search(env, q, limit=10, lang="zh"):
     return J(out)
 
 
+# 出生地末段（英文国家名）→ 中文国籍。TMDB 的 place_of_birth 恒为英文，
+# 界面不展示英文出生地；能识别国家就写中文国籍，识别不到则留空由前端只写已知信息。
+PERSON_COUNTRY_ZH = {
+    "usa": "美国", "u.s.a.": "美国", "united states": "美国", "us": "美国", "america": "美国",
+    "canada": "加拿大", "mexico": "墨西哥", "brazil": "巴西", "argentina": "阿根廷",
+    "united kingdom": "英国", "uk": "英国", "england": "英国", "scotland": "英国", "ireland": "爱尔兰",
+    "france": "法国", "germany": "德国", "italy": "意大利", "spain": "西班牙", "portugal": "葡萄牙",
+    "netherlands": "荷兰", "belgium": "比利时", "switzerland": "瑞士", "austria": "奥地利",
+    "sweden": "瑞典", "norway": "挪威", "denmark": "丹麦", "finland": "芬兰", "iceland": "冰岛",
+    "poland": "波兰", "russia": "俄罗斯", "czech republic": "捷克", "greece": "希腊",
+    "turkey": "土耳其", "israel": "以色列", "egypt": "埃及", "south africa": "南非",
+    "china": "中国", "hong kong": "中国香港", "taiwan": "中国台湾", "macau": "中国澳门", "macao": "中国澳门",
+    "japan": "日本", "south korea": "韩国", "korea": "韩国", "north korea": "朝鲜",
+    "india": "印度", "thailand": "泰国", "vietnam": "越南", "indonesia": "印度尼西亚",
+    "singapore": "新加坡", "malaysia": "马来西亚", "philippines": "菲律宾", "australia": "澳大利亚",
+    "new zealand": "新西兰", "ukraine": "乌克兰", "romania": "罗马尼亚", "hungary": "匈牙利",
+}
+
+
+def nationality_from_place(place):
+    """从英文出生地末段解析中文国籍；无法识别返回空串。"""
+    if not place:
+        return ""
+    parts = [p.strip().lower().replace(".", "").rstrip() for p in str(place).split(",") if p.strip()]
+    for seg in reversed(parts):
+        if seg in PERSON_COUNTRY_ZH:
+            return PERSON_COUNTRY_ZH[seg]
+        # 处理 "Los Angeles, CA, USA" 之类末段缩写之外的写法
+        for key, val in PERSON_COUNTRY_ZH.items():
+            if seg.endswith(" " + key) or seg == key:
+                return val
+    return ""
+
+
 async def person_detail(env, pid, lang="zh"):
     """人物详情（TMDB 风格）：个人信息＋简介＋代表作。KV 缓存 24h，避免每次冷加载全量快照。
     中文 biography 缺失时回退英文；代表作优先本地库命中（可点开详情），其余标 source=tmdb。
@@ -3210,7 +3244,7 @@ async def person_detail(env, pid, lang="zh"):
     pid = int(pid or 0)
     if not pid:
         return J({"error": "缺少人物 id"}, 400)
-    ck = "person:%d:%s" % (pid, lang)
+    ck = "person:v3:%d:%s" % (pid, lang)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -3247,17 +3281,30 @@ async def person_detail(env, pid, lang="zh"):
         u = ("https://api.themoviedb.org/3/person/" + str(pid) + "/combined_credits"
              "?api_key=" + key + "&language=" + langs[0])
         cd = to_py(await (await fetch(u)).json())
-        rows = []
+        movies, tvs = [], []
         for x in (cd.get("cast") or []):
             tid = int(x.get("id") or 0)
-            if not tid or not x.get("title") and not x.get("name"):
+            if not tid or not (x.get("title") or x.get("name")):
                 continue
-            if x.get("media_type") == "tv" or x.get("first_air_date"):
-                continue  # Known For 只展示电影，与 TMDB 参考页一致
-            rows.append(x)
-        rows.sort(key=lambda x: -(x.get("vote_count") or 0))
-        for x in rows[:12]:
-            credits.append(tmdb_brief(x, by_id, dn))
+            is_tv = (x.get("media_type") == "tv") or bool(x.get("first_air_date"))
+            (tvs if is_tv else movies).append(x)
+        movies.sort(key=lambda x: -(x.get("vote_count") or 0))
+        tvs.sort(key=lambda x: -(x.get("vote_count") or 0))
+        # 电影：沿用 TMDB brief（命中本地库可点开详情）
+        for x in movies[:12]:
+            c = tmdb_brief(x, by_id, dn)
+            c["work_type"] = "movie"
+            credits.append(c)
+        # 电视剧：TMDB cast 用 name/first_air_date，先归一化成 brief 字段；
+        # 传空 by_id 避免 tv id 与本地电影 id 碰撞误命中；统一标记 series 供前端跳剧集详情。
+        for x in tvs[:12]:
+            y = dict(x)
+            y["title"] = x.get("name") or x.get("original_name")
+            y["original_title"] = x.get("original_name")
+            y["release_date"] = x.get("first_air_date")
+            c = tmdb_brief(y, {}, dn)
+            c["work_type"] = "series"
+            credits.append(c)
     except Exception:
         pass
     out = {
@@ -3269,6 +3316,8 @@ async def person_detail(env, pid, lang="zh"):
         "birthday": per.get("birthday") or "",
         "deathday": per.get("deathday") or "",
         "place_of_birth": per.get("place_of_birth") or "",
+        # 出生地恒为英文，界面不直接展示；解析出的中文国籍供前端展示。
+        "nationality": nationality_from_place(per.get("place_of_birth")),
         "gender": per.get("gender") or 0,
         "also_known_as": [str(a) for a in (per.get("also_known_as") or [])][:8],
         "known_for_department": per.get("known_for_department") or "",

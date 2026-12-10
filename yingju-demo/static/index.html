@@ -635,7 +635,11 @@ img{display:block;max-width:100%}
 .person-top{display:flex;gap:20px;align-items:flex-end}
 .person-avatar{width:160px;flex:0 0 160px;aspect-ratio:2/3;border-radius:14px;border:3px solid #2A3442;background:#1b2430 center/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .person-ident{flex:1;min-width:0;padding-bottom:8px}
+.person-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .person-ident h2{font-size:30px;margin:0 0 8px;line-height:1.2;overflow-wrap:anywhere}
+.person-like{border:0;background:transparent;color:#7b8496;font-size:24px;line-height:1;padding:0 2px;cursor:pointer;flex:none;outline:none;transition:transform .12s,color .12s}
+.person-like:hover{transform:scale(1.14)}
+.person-like.on{color:#e8506a}
 .person-known{color:var(--accent2);font-size:13px;font-weight:800;margin-bottom:12px}
 .person-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;max-width:760px}
 .person-info .line{display:flex;gap:8px;font-size:13px;line-height:1.5}
@@ -1245,8 +1249,11 @@ const I18N = {
     '可查看简介': '可查看简介',
     '生日': '生日',
     '出生地': '出生地',
+    '国籍': '国籍',
     '性别': '性别',
     '又名': '又名',
+    '已加入喜欢的艺人': '已加入喜欢的艺人',
+    '已移出喜欢的艺人': '已移出喜欢的艺人',
     '代表作': '代表作',
     '展开全文': '展开全文',
     '男': '男',
@@ -1572,8 +1579,11 @@ const I18N = {
     '可查看简介': '可查看簡介',
     '生日': '生日',
     '出生地': '出生地',
+    '国籍': '國籍',
     '性别': '性別',
     '又名': '又名',
+    '已加入喜欢的艺人': '已加入喜歡的藝人',
+    '已移出喜欢的艺人': '已移出喜歡的藝人',
     '代表作': '代表作',
     '展开全文': '展開全文',
     '男': '男',
@@ -1899,8 +1909,11 @@ const I18N = {
     '可查看简介': 'View bio',
     '生日': 'Birthday',
     '出生地': 'Place of birth',
+    '国籍': 'Nationality',
     '性别': 'Gender',
     '又名': 'Also known as',
+    '已加入喜欢的艺人': 'Added to liked people',
+    '已移出喜欢的艺人': 'Removed from liked people',
     '代表作': 'Known for',
     '展开全文': 'Read more',
     '男': 'Male',
@@ -2226,8 +2239,11 @@ const I18N = {
     '可查看简介': '経歴を見る',
     '生日': '誕生日',
     '出生地': '出身地',
+    '国籍': '国籍',
     '性别': '性別',
     '又名': '別名',
+    '已加入喜欢的艺人': '好きな人物に追加しました',
+    '已移出喜欢的艺人': '好きな人物から削除しました',
     '代表作': '代表作',
     '展开全文': '続きを読む',
     '男': '男性',
@@ -2554,8 +2570,11 @@ const I18N = {
     '可查看简介': '약력 보기',
     '生日': '생일',
     '出生地': '출생지',
+    '国籍': '국적',
     '性别': '성별',
     '又名': '다른 이름',
+    '已加入喜欢的艺人': '좋아하는 인물에 추가했습니다',
+    '已移出喜欢的艺人': '좋아하는 인물에서 제거했습니다',
     '代表作': '대표작',
     '展开全文': '더 보기',
     '男': '남성',
@@ -5576,19 +5595,30 @@ window.addEventListener('popstate',()=>{
 function personHTML(p){
   const info=[];
   if(p.birthday)info.push([t('生日'),p.birthday+(p.deathday?' — '+p.deathday:'')]);
-  if(p.place_of_birth)info.push([t('出生地'),p.place_of_birth]);
+  // TMDB 出生地恒为英文，界面不直接展示；只有解析出的中文国籍才写一行。
+  if(p.nationality)info.push([t('国籍'),esc(p.nationality)]);
   if(p.gender)info.push([t('性别'),t(p.gender===1?'女':'男')]);
   if(p.known_for_department){const dep=p.known_for_department;info.push([t('知名领域'),esc(dep==='Acting'?t('演员'):dep==='Directing'?t('导演'):dep)]);}
-  const aka=(p.also_known_as||[]).slice(0,5);
-  if(aka.length)info.push([t('又名'),esc(aka.join(' / '))]);
+  // 又名按用户要求不再展示。
   const bio=p.biography||t('暂无简介');
-  const credits=(p.credits||[]).slice(0,12);
+  // 作品按电影 / 电视剧分组分别展示（原「代表作」合并一栏已弃用）。
+  const rawCredits=(p.credits||[]);
+  const movies=rawCredits.filter(c=>(c.work_type||c._type||'movie')!=='series').slice(0,12);
+  const series=rawCredits.filter(c=>(c.work_type||c._type)==='series').slice(0,12);
+  // 所有作品卡片先经 normCard 写入 cardCache，保证 bindCards 点击能打开简介页。
+  const mkCards=arr=>arr.map(c=>cardHTML(normCard(c))).join('');
+  const movieHTML=movies.length?`<div class="person-section"><h3>${t('电影')}</h3><div class="person-credits" id="person-credits-movie">${mkCards(movies)}</div></div>`:'';
+  const seriesHTML=series.length?`<div class="person-section"><h3>${t('电视剧')}</h3><div class="person-credits" id="person-credits-series">${mkCards(series)}</div></div>`:'';
+  const nm=canonName(p.name||''); const liked=!!state.personLikes[nm];
+  const role=p.known_for_department==='Directing'?'director':'actor';
   return `<div class="person-hero"></div>
     <div class="person-body">
       <div class="person-top">
         <div class="person-avatar" style="${p.profile?`background-image:url(\"${esc(p.profile)}\")`:''}"></div>
         <div class="person-ident">
-          <h2>${esc(p.name||'')}</h2>
+          <div class="person-name-row"><h2>${esc(p.name||'')}</h2>
+            <button class="person-like focusable ${liked?'on':''}" id="person-like-btn" type="button" data-person-name="${esc(p.name||'')}" data-role="${role}" aria-pressed="${liked}" title="${t('喜欢就点心')}">${liked?'♥':'♡'}</button>
+          </div>
           <div class="person-known">${esc(p.known_for_department||'')} · ${esc(p.source==='tmdb'?'TMDB':'')}</div>
           <div class="person-info">${info.map(([k,v])=>`<div class="line"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('')}</div>
         </div>
@@ -5596,7 +5626,7 @@ function personHTML(p){
       <div class="person-section"><h3>${t('人物简介')}</h3>
         <div class="person-bio fold" id="person-bio">${esc(bio)}</div>
         <button class="person-more" id="person-bio-toggle" type="button">${t('展开全文')} ›</button></div>
-      ${credits.length?`<div class="person-section"><h3>${t('代表作')}</h3><div class="person-credits" id="person-credits">${credits.map(c=>cardHTML(c)).join('')}</div></div>`:''}
+      ${movieHTML}${seriesHTML}
     </div>`;
 }
 async function openPerson(pid,name){
@@ -5621,8 +5651,10 @@ async function openPerson(pid,name){
         toggle.textContent=folded?t('展开全文')+' ›':t('收起')+' ›';
       };
     }
-    const grid=$('#person-credits');
-    if(grid)bindCards(grid);
+    // 作品分电影/电视剧两组，全部绑定点击打开对应简介页（剧集按 _type=series 走 tv_detail）。
+    $$('#person-scroll .person-credits',scroll).forEach(grid=>bindCards(grid,'person'));
+    const likeBtn=$('#person-like-btn');
+    if(likeBtn)likeBtn.onclick=()=>togglePersonLike(likeBtn);
   }catch(e){
     scroll.innerHTML=`<div class="person-hero"></div><div class="person-body"><h2>${esc(name||'')}</h2><div class="empty">${t('暂无数据')}</div></div>`;
   }
@@ -5890,12 +5922,18 @@ async function personByName(name){
   if(rec){
     const role=rec.r==='Director'?t('导演'):rec.r==='Actor'?t('演员'):(rec.r||t('影人'));
     const lvl=rec.l?(' · '+t('种子等级')+' '+esc(rec.l)):'';
+    const nm=canonName(name), liked=!!state.personLikes[nm];
+    const likeRole=rec.r==='Director'?'director':'actor';
     const box=$('#person-scroll');
     $('#person-overlay').classList.add('on');
     box.innerHTML=`<div class="person-hero"></div><div class="person-body"><div class="person-top"><div class="person-ident">
-      <h2>${esc(name)}</h2><div class="person-known">${esc(role)}${lvl}</div>
+      <div class="person-name-row"><h2>${esc(name)}</h2>
+        <button class="person-like focusable ${liked?'on':''}" id="person-like-btn" type="button" data-person-name="${esc(name)}" data-role="${likeRole}" aria-pressed="${liked}" title="${t('喜欢就点心')}">${liked?'♥':'♡'}</button>
+      </div><div class="person-known">${esc(role)}${lvl}</div>
       <div class="person-section"><h3>${t('人物简介')}</h3><div class="person-bio">${esc(t('这位影人在本站种子库中，暂时没有更多公开资料。'))}</div></div>
       </div></div></div>`;
+    const likeBtn=$('#person-like-btn');
+    if(likeBtn)likeBtn.onclick=()=>togglePersonLike(likeBtn);
     return;
   }
   toast(t('暂未找到这位影人的资料'));
@@ -5913,6 +5951,22 @@ function toggleCrewLike(btn){
   // 记草稿（标准名覆盖：只保留最后一次表态），退出详情时批量上报
   state.detailLikeDraft=state.detailLikeDraft.filter(x=>x.name!==name);
   state.detailLikeDraft.push({name,role,action:liked?'like':'unlike'});
+}
+// 艺人简介页「人名右侧喜欢」：点心即写入偏好档案（喜欢的艺人），不等详情退出草稿。
+async function togglePersonLike(btn){
+  if(!isAuthed()){ toast(t('登录后可评价影人')); return; }
+  const name=canonName(btn.dataset.personName||''); if(!name)return;
+  const role=btn.dataset.role==='director'?'director':'actor';
+  const liked=!state.personLikes[name];
+  if(liked)state.personLikes[name]=true; else delete state.personLikes[name];
+  btn.classList.toggle('on',liked);
+  btn.setAttribute('aria-pressed',liked?'true':'false');
+  btn.textContent=liked?'♥':'♡';
+  try{
+    await api('/v1/taste/like-person',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:state.auth.token,name,role,action:liked?'like':'unlike'})});
+    toast(t(liked?'已加入喜欢的艺人':'已移出喜欢的艺人'));
+  }catch(e){ toast(at('云端同步失败，已保留本机标记')); }
 }
 async function flushCrewLikes(){
   const draft=state.detailLikeDraft||[]; state.detailLikeDraft=[];
@@ -5933,7 +5987,8 @@ async function enrichDetail(c){
     try{const r=await api('/v1/works/master?q='+encodeURIComponent(c.title)+'&limit=1');d=(r.items||[])[0];}catch(e){}
   }
   if(!detailIsCurrent(c))return;
-  const dcard=normCard(d); dcard._key=c._key; dcard.reason=c.reason;
+  // 详情接口偶发失败时回退到列表卡片，避免 normCard(null) 抛错导致简介页卡在骨架。
+  const dcard=normCard(d||c); dcard._key=c._key; dcard.reason=c.reason;
   // 详情接口返回的演职员/发行日期补回卡片，供后续标记与复用。
   if(d){
     dcard.directors=d.directors||c.directors||[];
