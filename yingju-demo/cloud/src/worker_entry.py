@@ -28,6 +28,10 @@ try:
 except Exception:
     RF = None  # 降级：v1.3 漏斗不可用时回退 v2 五策略
 try:
+    import talent_reco as TR
+except Exception:
+    TR = None  # 降级：契约影人平替不可用时，推荐走原题材个性化
+try:
     from zh_hans import t2s as _t2s
 except Exception:
     def _t2s(s):
@@ -2383,6 +2387,23 @@ async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None
     fast = await _rec_fast_page(env, lang, cursor, limit, list(ex),
                                 like_genres=like_genres, strict=strict)
     if fast is not None:
+        # 契约推荐机制（旧库降级）：首屏且登录用户有演员/导演偏好时，按气质平替
+        # 前置一批锚定作品。只影响首屏展示，不改游标分页；异常自动降级原结果。
+        if uid and not cursor and profile:
+            try:
+                anchors = await contract_anchor(env, profile, lang, limit=4, exclude=list(ex))
+                if anchors:
+                    dn = domain_names(await kv_json(env, "meta"))
+                    acards = await _anchor_cards(env, anchors, lang, dn)
+                    data = to_py(await fast.json())
+                    base = data.get("items") or []
+                    aid = {int(c.get("id") or 0) for c in acards}
+                    merged = acards + [c for c in base if int(c.get("id") or 0) not in aid]
+                    data["items"] = merged[:max(limit, len(acards))]
+                    data["contract_anchor"] = True
+                    return J(data)
+            except Exception:
+                pass
         return fast
     return None  # 序列快照缺失时由路由回退 v2
 
@@ -2512,6 +2533,138 @@ def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
     return items
 
 
+async def _seed_talents_doc(env):
+    """读种子库（KV 缓存）；兼容 {talents:{...}} 与裸 {...}。"""
+    try:
+        doc = await kv_json(env, "seed_talents")
+    except Exception:
+        return {}
+    if isinstance(doc, dict) and isinstance(doc.get("talents"), dict):
+        return doc["talents"]
+    return doc if isinstance(doc, dict) else {}
+
+
+def _match_seed_name(name, seeds):
+    """用户填的影人名 → 种子库 key：精确 → 去空格 → 子串包含。"""
+    if not name:
+        return ""
+    n = str(name).strip()
+    if n in seeds:
+        return n
+    ns = re.sub(r"\s+", "", n)
+    for k in seeds:
+        if re.sub(r"\s+", "", k) == ns:
+            return k
+    for k in seeds:
+        if ns and (ns in re.sub(r"\s+", "", k) or re.sub(r"\s+", "", k) in ns):
+            return k
+    return ""
+
+
+async def contract_anchor(env, profile, lang, limit=4, exclude=None):
+    """契约推荐机制（旧库降级）：按用户喜欢的演员/导演做气质平替召回。
+
+    链路：spoken_likes.actors/directors → seed_talents 命中 → talent_reco.find_similar
+    找同温层/跨文化平替影人 → people KV 取这些影人的作品 → dbucket 取卡片 →
+    附人话文案（标签绝不外显）。只取首屏锚定 limit 部，异常时返回 [] 由主路径兜底。
+
+    返回 [(mid, reason, reason_kind)]，mid 为电影 tmdb_id（正数）。
+    """
+    if TR is None or not profile:
+        return []
+    spoken = profile.get("spoken_likes") or {}
+    actors, directors = TR.person_signal(spoken)
+    if not actors and not directors:
+        return []
+    try:
+        seeds = await _seed_talents_doc(env)
+        if not seeds:
+            return []
+        people = await kv_json(env, "people")
+        ex = {int(x) for x in (exclude or [])}
+        out, seen = [], set()
+        # 演员优先、导演次之；每个种子取少量平替，避免单一影人霸屏
+        for name in list(dict.fromkeys(actors + directors))[:6]:
+            key = _match_seed_name(name, seeds)
+            if not key:
+                continue
+            for sim_name, tier, sc, same, hits in TR.find_similar(key, seeds, n=8):
+                # 只用平替影人本人的作品：契约是「平替联想」，不是重推用户已喜欢的本人
+                rec = people.get(sim_name)
+                if not rec:
+                    continue
+                reason = TR.humanize(name, sim_name, tier, same, hits, lang=lang)
+                # 每个平替影人最多取 2 部代表作，避免单一影人霸屏
+                per_person = 0
+                for mid in (rec.get("m") or [])[:30]:
+                    try:
+                        mid = int(mid)
+                    except (TypeError, ValueError):
+                        continue
+                    if mid in ex or mid in seen:
+                        continue
+                    seen.add(mid)
+                    out.append((mid, reason, "contract_person"))
+                    per_person += 1
+                    if per_person >= 2 or len(out) >= limit:
+                        break
+                if len(out) >= limit:
+                    return out
+        return out
+    except Exception:
+        return []
+
+
+async def contract_people_genres(env, profile):
+    """契约推荐机制（旧库降级）·剧集侧：把用户喜欢的演员/导演及其平替影人的
+    戏路题材并入剧集召回。返回 (题材中文集合, 人话提示)。异常返回 (set(), "")。
+    """
+    if TR is None or not profile:
+        return set(), ""
+    actors, directors = TR.person_signal(profile.get("spoken_likes") or {})
+    if not actors and not directors:
+        return set(), ""
+    try:
+        seeds = await _seed_talents_doc(env)
+        if not seeds:
+            return set(), ""
+        names = []
+        for nm in list(dict.fromkeys(actors + directors))[:6]:
+            key = _match_seed_name(nm, seeds)
+            if key:
+                names.append(key)
+        gs = TR.people_genres(names, seeds, sims_per_person=4)
+        hint = ""
+        if names and gs:
+            hint = "你喜欢 {n} 的戏路，这类题材的剧也许对味".format(n=names[0])
+        return set(gs), hint
+    except Exception:
+        return set(), ""
+
+
+async def _anchor_cards(env, anchors, lang, dn):
+    """把 (mid, reason, kind) 转成与快路径一致的电影卡片。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    cards, bucket_cache = [], {}
+    for mid, reason, kind in anchors:
+        bkey = "dbucket_" + code + "_" + str(int(mid) % 24)
+        try:
+            if bkey not in bucket_cache:
+                bucket_cache[bkey] = await kv_json(env, bkey)
+            m = bucket_cache[bkey].get(str(mid))
+        except Exception:
+            m = None
+        if not m:
+            continue
+        card = brief(m, dn, lang)
+        card["funnel"] = "L2"
+        card["tag"] = "气质平替"
+        card["reason"] = reason
+        card["reason_kind"] = kind
+        cards.append(card)
+    return cards
+
+
 async def apply_reco_filters(resp, region="all", sort="", lang="zh", lang_codes=None):
     """对电影推荐结果做地区＋语言筛选 + 排序；不改变推荐逻辑，只在出口过滤。
 
@@ -2565,6 +2718,9 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
                if x.get("strength") == "love" and x.get("genre_id") in gcn_by_id}
     ok_cn = {gcn_by_id[x["genre_id"]] for x in (directions.get("genres") or [])
              if x.get("strength") == "ok" and x.get("genre_id") in gcn_by_id}
+    # 契约推荐机制（旧库降级）：把喜欢的演员/导演及其平替影人的戏路题材并入召回
+    contract_cn, contract_hint = await contract_people_genres(env, profile)
+    effective_love = love_cn | contract_cn
     like_countries = set(str(x).lower() for x in (directions.get("countries") or []))
     anchors = [m for m in works if int(m.get("id") or 0) in like_ids]
     anchor_genres = set()
@@ -2583,9 +2739,12 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
         if gset & anchor_genres:
             w += 3.0
             reasons.append("与你喜欢的剧集题材相近")
-        if gset & love_cn:
-            w += 3.0 * len(gset & love_cn)
-            reasons.append("符合你偏爱的题材")
+        if gset & effective_love:
+            w += 3.0 * len(gset & effective_love)
+            if (gset & contract_cn) and not (gset & love_cn):
+                reasons.append(contract_hint or "符合你喜欢的影人戏路")
+            else:
+                reasons.append("符合你偏爱的题材")
         elif gset & ok_cn:
             w += 1.0
         cs = {str(c).lower() for c in (m.get("countries") or [])}
