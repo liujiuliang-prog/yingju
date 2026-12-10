@@ -27,6 +27,21 @@ try:
     import rec_funnel as RF
 except Exception:
     RF = None  # 降级：v1.3 漏斗不可用时回退 v2 五策略
+try:
+    import talent_reco as TR
+except Exception:
+    TR = None  # 降级：契约影人平替不可用时，推荐走原题材个性化
+try:
+    import talent_contract as CT
+    from contract_subs import CONTRACT_SUBS as _CONTRACT_SUBS
+except Exception:
+    CT = None  # 降级：契约平替模块不可用时，退回 talent_reco 同温层表
+    _CONTRACT_SUBS = {}
+try:
+    from zh_hans import t2s as _t2s
+except Exception:
+    def _t2s(s):
+        return s  # 降级：繁简模块缺失时原文返回（不影响主流程）
 
 TMDB_IMG = "https://image.tmdb.org/t/p/w342"
 CACHE = {}
@@ -304,6 +319,11 @@ def brief(m, dn=None, lang="zh"):
         "seasons": m.get("seasons", 1), "episodes": m.get("episodes", 1),
         "domain": m.get("domain"),
         "domain_name": dn.get(m.get("domain"), "") if dn else "",
+        # 地区字段随卡片下推，供推荐地区筛选直接判定，避免筛选时再加载 22MB 快照。
+        "region": m.get("region"),
+        "countries": m.get("countries") or [],
+        # 语言标签随卡片下推，供推荐语言筛选直接判定，无需加载大快照。
+        "lang_tags": m.get("lang_tags") or [],
         "vote_avg": round(m.get("vote_avg") or 0, 1), "vote_count": m.get("vote_count"),
         "douban": m.get("douban_score"), "genres": sorted(gs) if isinstance(gs, list) else [],
         "poster": poster_url(m.get("poster_path")), "runtime": m.get("runtime"),
@@ -2373,8 +2393,451 @@ async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None
     fast = await _rec_fast_page(env, lang, cursor, limit, list(ex),
                                 like_genres=like_genres, strict=strict)
     if fast is not None:
+        # 契约推荐机制（旧库降级）：首屏且登录用户有演员/导演偏好时，按气质平替
+        # 前置一批锚定作品。只影响首屏展示，不改游标分页；异常自动降级原结果。
+        if uid and not cursor and profile:
+            try:
+                anchors = await contract_anchor(env, profile, lang, limit=6,
+                                                exclude=list(ex), uid=uid)
+                if anchors:
+                    dn = domain_names(await kv_json(env, "meta"))
+                    acards = await _anchor_cards(env, anchors, lang, dn)
+                    data = to_py(await fast.json())
+                    base = data.get("items") or []
+                    aid = {int(c.get("id") or 0) for c in acards}
+                    merged = acards + [c for c in base if int(c.get("id") or 0) not in aid]
+                    data["items"] = merged[:max(limit, len(acards))]
+                    data["contract_anchor"] = True
+                    return J(data)
+            except Exception:
+                pass
         return fast
     return None  # 序列快照缺失时由路由回退 v2
+
+
+# 地区筛选统一走发现页筛选机制：前端 REGION_MATRIX + expandRegionKeys() 把所选地区
+# 展开为后端 11 桶码（华语→cn/hk/tw、美加→us、欧洲→eu、日本→jp、韩国→kr、其它→latam/sea/in/other），
+# 逗号串下推；后端拆码后交给共用的 _region_group_match() 判定。推荐电影/推荐剧集/热播三处共用同一算法。
+# 前端 REGION_MATRIX 的 key → 后端 11 桶码（与前端 REGION_EXPAND 一致）。
+# 正常链路前端用 expandRegionKeys 展开后下推；这里兼容历史链接/直接调用传前端 key 的情况。
+_RECO_KEY_EXPAND = {
+    "huayu": ["cn", "hk", "tw"], "us": ["us"], "eu": ["eu"],
+    "jp": ["jp"], "kr": ["kr"], "other": ["latam", "sea", "in", "other"],
+}
+
+
+def parse_reco_codes(region):
+    """region 参数（逗号分隔的后端 11 桶码或前端 key）→ 去重码列表；all/空 → 不过滤。"""
+    if not region or region == "all":
+        return []
+    out = []
+    for c in str(region).split(","):
+        c = c.strip().lower()
+        if not c or c == "all":
+            continue
+        for code in _RECO_KEY_EXPAND.get(c, [c]):
+            if code not in out:
+                out.append(code)
+    return out
+
+
+# 前端 LANG_MATRIX 的 key → 后端 14 桶码（与前端 LANG_EXPAND 完全一致）。
+# 正常链路前端用 expandLangKeys 展开；这里兼容历史链接/直接调用传前端 key。
+_RECO_LANG_KEY_EXPAND = {
+    "zh": ["hans", "hant", "yue"], "ja": ["ja"], "ko": ["ko"], "hi": ["hi"],
+    "en": ["en"], "fr": ["fr"], "de": ["de"], "es": ["es"], "ru": ["ru"],
+    "other": ["th", "it", "other"],
+}
+# 原语言码 → 14 桶（用于剧集/热播从 langs/lang 派生 lang_tags）。
+_ORIG_LANG_TO_BUCKET = {
+    "en": "en", "ja": "ja", "jpn": "ja", "ko": "ko", "kor": "ko",
+    "fr": "fr", "de": "de", "es": "es", "ru": "ru", "hi": "hi", "th": "th", "it": "it",
+    "pt": "other", "tr": "other", "nl": "other", "da": "other", "sv": "other",
+}
+
+
+def parse_reco_langs(lang):
+    """lang 参数（逗号分隔的后端 14 桶码或前端 key）→ 去重码列表；all/空 → 不过滤。"""
+    if not lang or lang == "all":
+        return []
+    out = []
+    for c in str(lang).split(","):
+        c = c.strip().lower()
+        if not c or c == "all":
+            continue
+        for code in _RECO_LANG_KEY_EXPAND.get(c, [c]):
+            if code not in out:
+                out.append(code)
+    return out
+
+
+def derive_lang_tags(work):
+    """从作品的原语言码(langs/lang)＋产地派生 14 桶 lang_tags，供剧集/热播语言筛选。
+    与 build_snapshot.lang_tags_of 同口径：华语按产地判简中/繁中/粤语，外语精确映射，其余落其它。
+    """
+    langs = work.get("langs") or []
+    if isinstance(langs, str):
+        langs = [langs]
+    if not langs and work.get("lang"):
+        langs = [work.get("lang")]
+    cs = {str(c).strip().upper() for c in (work.get("countries") or work.get("country_names") or [])}
+    tags = set()
+    for lg in langs:
+        l = str(lg).strip().lower()
+        if l in ("zh", "cn", "chi", "zho", "hans", "yue", "zh-cn", "zh-hans"):
+            if l in ("yue",) or "HK" in cs:
+                tags.add("yue")
+            if "TW" in cs:
+                tags.add("hant")
+            if "CN" in cs or not (cs & {"HK", "TW"}):
+                tags.add("hans")
+        elif l in ("hant", "zh-tw", "zh-hk"):
+            tags.add("hant")
+        elif l in _ORIG_LANG_TO_BUCKET:
+            tags.add(_ORIG_LANG_TO_BUCKET[l])
+    # 电影卡片（dbucket 快照）只有 countries/region，没有 langs/lang；用国别派生语言。
+    # 华语三地按产地细分（HK→粤语/TW→繁中/CN→简中），外语按 COUNTRY_LANG 精确映射。
+    if not tags and cs:
+        if cs & HUAYU_COUNTRIES:
+            if "HK" in cs:
+                tags.add("yue")
+            if "TW" in cs:
+                tags.add("hant")
+            if "CN" in cs:
+                tags.add("hans")
+        else:
+            for c in cs:
+                lc = COUNTRY_LANG.get(c)
+                if lc:
+                    b = _ORIG_LANG_TO_BUCKET.get(lc)
+                    if b:
+                        tags.add(b)
+    if not tags:
+        # 欧洲等多语地区无法从国别细分，归入 en（欧洲片以英语为主）；真正无信息才落其它。
+        tags.add("en" if str(work.get("region") or "").lower() == "eu" else "other")
+    return sorted(tags)
+
+
+def reco_lang_match(codes, work):
+    """语言筛选：与发现页共用 _lang_matrix_match。优先用作品随行 lang_tags，
+    否则从 langs/lang＋产地派生。未选语言恒 True。"""
+    if not codes:
+        return True
+    tags = work.get("lang_tags")
+    if not tags:
+        tags = derive_lang_tags(work)
+    return _lang_matrix_match(codes, tags)
+
+
+def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
+    """推荐筛选排序：rating 评分 / hot 热度 / year 新旧；默认保留召回顺序。"""
+    if sort == "rating":
+        return sorted(items, key=lambda x: float(x.get(key_score) or x.get("vote_avg") or 0), reverse=True)
+    if sort == "hot":
+        return sorted(items, key=lambda x: float(x.get(key_hot) or x.get("vote_count") or 0), reverse=True)
+    if sort == "year" or sort == "new":
+        return sorted(items, key=lambda x: int(x.get("year") or 0), reverse=True)
+    return items
+
+
+async def _seed_talents_doc(env):
+    """读种子库（KV 缓存）；兼容 {talents:{...}} 与裸 {...}。"""
+    try:
+        doc = await kv_json(env, "seed_talents")
+    except Exception:
+        return {}
+    if isinstance(doc, dict) and isinstance(doc.get("talents"), dict):
+        return doc["talents"]
+    return doc if isinstance(doc, dict) else {}
+
+
+def _match_seed_name(name, seeds):
+    """用户填的影人名 → 种子库 key：精确 → 去空格 → 子串包含。"""
+    if not name:
+        return ""
+    n = str(name).strip()
+    if n in seeds:
+        return n
+    ns = re.sub(r"\s+", "", n)
+    for k in seeds:
+        if re.sub(r"\s+", "", k) == ns:
+            return k
+    for k in seeds:
+        if ns and (ns in re.sub(r"\s+", "", k) or re.sub(r"\s+", "", k) in ns):
+            return k
+    return ""
+
+
+async def contract_anchor(env, profile, lang, limit=4, exclude=None, uid=""):
+    """契约推荐机制（旧库降级）·新链路：本人作品优先，看过/排除用平替补位。
+
+    链路（按《前端推荐数据契约》机制实现，旧库降级）：
+        spoken_likes.actors/directors → seed_talents 命中标准名 →
+        ① 先取该影人本人的作品（「因为你喜欢 X」）
+        ② 其作品若多已被看过/在 exclude 内，视为「看饱和」，用平替补位：
+           统一查契约平替表 _CONTRACT_SUBS（O(1)，已按契约 phase lock/性别隔离/
+           双权重 40-60 与 10-30-40-20/anchor 3簇 预计算，含同温层+跨文化配额）。
+        → people KV 取作品 → dbucket 取卡片 → 人话文案（标签绝不外显）。
+    只影响首屏锚定 limit 部，不改游标分页；异常自动降级原结果。
+    v2 向量数据（talent_library_v2_frontend.json）到位后，仅需替换预计算表，本链路不变。
+
+    返回 [(mid, reason, reason_kind)]，reason_kind ∈
+        contract_self(本人) / contract_person(同文化平替) / contract_cross(跨文化平替)。
+    """
+    if (TR is None or CT is None) or not profile:
+        return []
+    spoken = profile.get("spoken_likes") or {}
+    actors, directors = TR.person_signal(spoken)
+    if not actors and not directors:
+        return []
+    try:
+        seeds = await _seed_talents_doc(env)
+        if not seeds:
+            return []
+        people = await kv_json(env, "people")
+        ex = {int(x) for x in (exclude or [])}
+        # 用户已看过：即便 hide_watched 关闭，看过本人作品也应触发平替补位
+        if uid:
+            try:
+                ex |= await watched_of(env, uid)
+            except Exception:
+                pass
+
+        def works_of(name):
+            rec = people.get(name)
+            if not rec:
+                # people.json 标准名与种子库可能不一致：去空格/子串兜底
+                ns = re.sub(r"\s+", "", name)
+                for k, v in people.items():
+                    if re.sub(r"\s+", "", k) == ns:
+                        rec = v
+                        break
+            return [int(m) for m in (rec.get("m") or [])[:40]
+                    if str(m).lstrip("-").isdigit()] if rec else []
+
+        # 用户接受的产地圈（六档，复用发现页 REGION_MATRIX 口径）。
+        # 原则：平替的「跨文化」参照系是用户——用户只接受自己表态喜欢的产地。
+        # 例如用户喜欢日本+美国 → 藤木直人的中国平替（李雪健/陈道明）不推，只留欧美。
+        # 用户没表态任何产地时 scope 为空 → 不过滤（降级保持现状）。
+        try:
+            culture_scope = CT.user_culture_scope(profile)
+        except Exception:
+            culture_scope = set()
+
+        out, seen = [], set()
+
+        def add(mid, reason, kind):
+            if mid in ex or mid in seen:
+                return False
+            seen.add(mid)
+            out.append((mid, reason, kind))
+            return True
+
+        # 演员优先、导演次之
+        for name in list(dict.fromkeys(actors + directors))[:6]:
+            key = _match_seed_name(name, seeds)
+            own = works_of(key) if key else works_of(name)
+            # ① 本人作品：先推没看过的
+            fresh_own = [m for m in own if m not in ex]
+            for mid in fresh_own[:2]:
+                add(mid, "因为你喜欢 %s" % name, "contract_self")
+            # 看过饱和（本人作品大半已看过/排除）→ 用平替补位
+            saturated = len(own) >= 2 and len(fresh_own) <= max(1, len(own) // 4)
+            if not saturated and len(out) >= limit:
+                break
+            if not key:
+                continue
+
+            # ② 契约平替表（同温层+跨文化配额已离线预计算，线上纯查表 O(1)）
+            #    跨文化不在此处计算——数据清理/离线阶段已把跨文化圈平替写进表里。
+            #    未覆盖的新影人不实时算（保持线上零算法），仅跳过平替补位、本人作品照推。
+            sims = _CONTRACT_SUBS.get(key) or []
+            for row in sims[:6]:
+                if len(out) >= limit:
+                    break
+                sim_name, tier, sc, same, hits = row[0], row[1], row[2], bool(row[3]), row[4]
+                # 产地圈硬约束：只推用户接受产地的平替。旧库 same 按 race 算，
+                # 会把日籍藤木直人配到中国老戏骨；这里改用产地圈判定，以用户为准。
+                if culture_scope:
+                    sim_bucket = CT.talent_region_bucket(seeds.get(sim_name))
+                    if sim_bucket and sim_bucket not in culture_scope:
+                        continue
+                reason = CT.humanize(name, sim_name, tier, same, hits)
+                rk = "contract_person" if same else "contract_cross"
+                for mid in works_of(sim_name)[:12]:
+                    if add(mid, reason, rk):
+                        break  # 每个平替影人取 1 部代表作，覆盖更多平替
+            if len(out) >= limit:
+                break
+        return out[:limit]
+    except Exception:
+        return []
+
+
+async def contract_people_genres(env, profile):
+    """契约推荐机制（旧库降级）·剧集侧：把用户喜欢的演员/导演及其平替影人的
+    戏路题材并入剧集召回。返回 (题材中文集合, 人话提示)。异常返回 (set(), "")。
+    """
+    if TR is None or not profile:
+        return set(), ""
+    actors, directors = TR.person_signal(profile.get("spoken_likes") or {})
+    if not actors and not directors:
+        return set(), ""
+    try:
+        seeds = await _seed_talents_doc(env)
+        if not seeds:
+            return set(), ""
+        names = []
+        for nm in list(dict.fromkeys(actors + directors))[:6]:
+            key = _match_seed_name(nm, seeds)
+            if key:
+                names.append(key)
+        gs = TR.people_genres(names, seeds, sims_per_person=4)
+        hint = ""
+        if names and gs:
+            hint = "你喜欢 {n} 的戏路，这类题材的剧也许对味".format(n=names[0])
+        return set(gs), hint
+    except Exception:
+        return set(), ""
+
+
+async def _anchor_cards(env, anchors, lang, dn):
+    """把 (mid, reason, kind) 转成与快路径一致的电影卡片。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    cards, bucket_cache = [], {}
+    for mid, reason, kind in anchors:
+        bkey = "dbucket_" + code + "_" + str(int(mid) % 24)
+        try:
+            if bkey not in bucket_cache:
+                bucket_cache[bkey] = await kv_json(env, bkey)
+            m = bucket_cache[bkey].get(str(mid))
+        except Exception:
+            m = None
+        if not m:
+            continue
+        card = brief(m, dn, lang)
+        card["funnel"] = "L2"
+        # 三种来源给不同短标签，前端可区分「本人 / 同温层平替 / 跨文明平替」
+        card["tag"] = ("因为你喜欢" if kind == "contract_self" else
+                       "隔洋同气质" if kind == "contract_cross" else "气质平替")
+        card["reason"] = reason
+        card["reason_kind"] = kind
+        cards.append(card)
+    return cards
+
+
+async def apply_reco_filters(resp, region="all", sort="", lang="zh", lang_codes=None):
+    """对电影推荐结果做地区＋语言筛选 + 排序；不改变推荐逻辑，只在出口过滤。
+
+    地区与发现页共用 _region_group_match，语言共用 _lang_matrix_match（经 reco_lang_match）。
+    两维度独立、维度间 AND。前端 REGION_MATRIX/LANG_MATRIX 展开的码串经 parse 拆码后判定。
+    电影卡片 brief() 已随行下推 region/countries/lang_tags，直接判定无需加载大快照。
+    异常时保留原结果，绝不报错。
+    """
+    codes = parse_reco_codes(region)
+    lc = parse_reco_langs(lang_codes) if lang_codes is not None else []
+    if not codes and not lc and (not sort or sort == "curated"):
+        return resp
+    try:
+        data = to_py(await resp.json())
+        items = data.get("items") or []
+        if not items:
+            return resp
+        if codes or lc:
+            enriched = [it for it in items
+                        if (not codes or _region_group_match(codes, it.get("region"), it.get("countries")))
+                        and reco_lang_match(lc, it)]
+            data["items"] = enriched
+        if sort and sort != "curated":
+            data["items"] = reco_sort(data["items"], sort)
+        data["reco_region"] = region
+        data["reco_lang"] = lang_codes or ""
+        data["reco_sort"] = sort
+        return J(data)
+    except Exception:
+        return resp
+
+
+async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
+                       offset=0, limit=12, exclude=None, lang_codes=""):
+    """电视剧个性化推荐（菜单构造 CSV）：基于 works_tv 剧集库 + 用户偏好召回。
+
+    召回信号：①喜欢的电视剧(tmdb_id) 同为锚点，取题材相近的高分剧；
+    ②偏好题材(中文名) 命中；③偏好地区；无偏好时按口碑+热度兜底。
+    结果统一做五档地区筛选与评分/热度/新旧排序，卡片结构与 work_brief 对齐。
+    """
+    code = LANG_KEY.get(lang or "zh", "zh")
+    d = await works_data(env)
+    works = [m for m in (d.get("items") or []) if str(m.get("type") or "") in ("series", "variety")]
+    profile = await rec_profile_of(env, uid) if uid else {}
+    spoken = (profile.get("spoken_likes") or {})
+    like_ids = {int(x) for x in (spoken.get("series") or []) if str(x).isdigit()}
+    directions = (profile.get("preferred_directions") or {})
+    # 偏好题材：genre_id -> 中文名，先转中文再与剧集 genres_cn 比对（两套 id 体系不同）
+    gcn_by_id = {gid: cn for gid, cn in TASTE_GENRES}
+    love_cn = {gcn_by_id[x["genre_id"]] for x in (directions.get("genres") or [])
+               if x.get("strength") == "love" and x.get("genre_id") in gcn_by_id}
+    ok_cn = {gcn_by_id[x["genre_id"]] for x in (directions.get("genres") or [])
+             if x.get("strength") == "ok" and x.get("genre_id") in gcn_by_id}
+    # 契约推荐机制（旧库降级）：把喜欢的演员/导演及其平替影人的戏路题材并入召回
+    contract_cn, contract_hint = await contract_people_genres(env, profile)
+    effective_love = love_cn | contract_cn
+    like_countries = set(str(x).lower() for x in (directions.get("countries") or []))
+    anchors = [m for m in works if int(m.get("id") or 0) in like_ids]
+    anchor_genres = set()
+    for m in anchors:
+        anchor_genres |= set(m.get("genres_cn") or [])
+
+    excluded = {int(x) for x in (exclude or [])}
+    scored = []
+    for m in works:
+        tid = int(m.get("id") or 0)
+        if not tid or tid in like_ids or tid in excluded:
+            continue
+        gset = set(m.get("genres_cn") or [])
+        w = 0.0
+        reasons = []
+        if gset & anchor_genres:
+            w += 3.0
+            reasons.append("与你喜欢的剧集题材相近")
+        if gset & effective_love:
+            w += 3.0 * len(gset & effective_love)
+            if (gset & contract_cn) and not (gset & love_cn):
+                reasons.append(contract_hint or "符合你喜欢的影人戏路")
+            else:
+                reasons.append("符合你偏爱的题材")
+        elif gset & ok_cn:
+            w += 1.0
+        cs = {str(c).lower() for c in (m.get("countries") or [])}
+        if like_countries and cs & like_countries:
+            w += 2.0
+        sc = float(m.get("vote_avg") or 0)
+        cnt = float(m.get("vote_count") or 0)
+        w += sc / 10.0 + min(cnt, 30000) / 30000.0
+        if sc < 6.0:  # 准入门槛，避免低分剧进推荐
+            continue
+        b = work_brief(m, lang)
+        b["tag"] = "剧集推荐"
+        b["reason"] = reasons[0] if reasons else ""
+        b["_w"] = w
+        scored.append((m, b))
+    # 先按内部权重召回，再做地区＋语言筛选；筛完按用户选择的排序输出。
+    # 地区共用 _region_group_match，语言共用 _lang_matrix_match（经 reco_lang_match），维度间 AND。
+    scored.sort(key=lambda t: -t[1]["_w"])
+    codes = parse_reco_codes(region)
+    lc = parse_reco_langs(lang_codes)
+    picked = [b for m, b in scored
+              if (not codes or _region_group_match(codes, m.get("region"), m.get("countries")))
+              and reco_lang_match(lc, m)]
+    total = len(picked)
+    if sort and sort != "curated":
+        # reco_sort 用卡片里已有字段；work_brief 的 score5/vote_count/year 可直接用
+        picked = reco_sort(picked, sort)
+    page = picked[offset:offset + limit]
+    for b in page:
+        b.pop("_w", None)
+    return J({"items": page, "total": total, "offset": offset, "limit": limit,
+              "region": region, "lang": lang_codes, "sort": sort, "version": "rec_tv_v1"})
 
 
 async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
@@ -3014,11 +3477,20 @@ def hot_card(x):
 
 
 def _hot_region_match(x, region):
-    """热播地区筛选：地区等价于原语言，按 lang + country_names 判定，不推断、不编造。"""
+    """热播地区筛选：与发现页/推荐共用 _region_group_match，按 region+country_names 判定。
+    前端 REGION_MATRIX 展开的后端 11 桶码（cn/hk/tw/us/eu/jp/kr/latam/sea/in/other）
+    直接走共用算法；旧语言码（zh/ja/ko/en/west）保留兜底兼容历史链接。"""
+    codes = parse_reco_codes(region)
+    if codes:
+        # 热播条目的 country_names 实为国家代码（如 ['US']），作为 countries 细项传入共用算法。
+        return _region_group_match(codes, x.get("region"), x.get("country_names") or x.get("countries"))
     if not region or region == "all":
         return True
     lang = str(x.get("lang") or "").lower()
     cs = {str(c).upper() for c in (x.get("country_names") or [])}
+    # 旧语言码兜底（兼容历史链接；新界面不再产生这些值）
+    if region in ("cn", "us", "jp", "kr", "other"):
+        return _region_group_match([region], x.get("region"), x.get("country_names") or x.get("countries"))
     if region == "zh":
         return lang.startswith("zh") or lang in ("yue", "cn") or bool(cs & {"CN", "TW", "HK"})
     if region == "ja":
@@ -3051,7 +3523,7 @@ def _sort_items(items, sort):
     return items
 
 
-async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, year_from=0):
+async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, year_from=0, lang_codes=""):
     """热播：按组返回；支持语言筛选、评分门槛、年份下限与热度/评分/新旧排序。
 
     年份下限是 discover 口径的时间筛选（基于真实 year 字段），不是 trending 的时间档；
@@ -3062,6 +3534,10 @@ async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, ye
     if group:
         rows = groups.get(group) or []
         rows = [x for x in rows if _hot_region_match(x, region)]
+        # 语言筛选：与发现页共用 14 桶 lang_tags，经 reco_lang_match 判定；维度间 AND。
+        lc = parse_reco_langs(lang_codes)
+        if lc:
+            rows = [x for x in rows if reco_lang_match(lc, x)]
         try:
             ms = float(min_score or 0)
         except (TypeError, ValueError):
@@ -3198,6 +3674,40 @@ async def person_search(env, q, limit=10, lang="zh"):
     return J(out)
 
 
+# 出生地末段（英文国家名）→ 中文国籍。TMDB 的 place_of_birth 恒为英文，
+# 界面不展示英文出生地；能识别国家就写中文国籍，识别不到则留空由前端只写已知信息。
+PERSON_COUNTRY_ZH = {
+    "usa": "美国", "u.s.a.": "美国", "united states": "美国", "us": "美国", "america": "美国",
+    "canada": "加拿大", "mexico": "墨西哥", "brazil": "巴西", "argentina": "阿根廷",
+    "united kingdom": "英国", "uk": "英国", "england": "英国", "scotland": "英国", "ireland": "爱尔兰",
+    "france": "法国", "germany": "德国", "italy": "意大利", "spain": "西班牙", "portugal": "葡萄牙",
+    "netherlands": "荷兰", "belgium": "比利时", "switzerland": "瑞士", "austria": "奥地利",
+    "sweden": "瑞典", "norway": "挪威", "denmark": "丹麦", "finland": "芬兰", "iceland": "冰岛",
+    "poland": "波兰", "russia": "俄罗斯", "czech republic": "捷克", "greece": "希腊",
+    "turkey": "土耳其", "israel": "以色列", "egypt": "埃及", "south africa": "南非",
+    "china": "中国", "hong kong": "中国香港", "taiwan": "中国台湾", "macau": "中国澳门", "macao": "中国澳门",
+    "japan": "日本", "south korea": "韩国", "korea": "韩国", "north korea": "朝鲜",
+    "india": "印度", "thailand": "泰国", "vietnam": "越南", "indonesia": "印度尼西亚",
+    "singapore": "新加坡", "malaysia": "马来西亚", "philippines": "菲律宾", "australia": "澳大利亚",
+    "new zealand": "新西兰", "ukraine": "乌克兰", "romania": "罗马尼亚", "hungary": "匈牙利",
+}
+
+
+def nationality_from_place(place):
+    """从英文出生地末段解析中文国籍；无法识别返回空串。"""
+    if not place:
+        return ""
+    parts = [p.strip().lower().replace(".", "").rstrip() for p in str(place).split(",") if p.strip()]
+    for seg in reversed(parts):
+        if seg in PERSON_COUNTRY_ZH:
+            return PERSON_COUNTRY_ZH[seg]
+        # 处理 "Los Angeles, CA, USA" 之类末段缩写之外的写法
+        for key, val in PERSON_COUNTRY_ZH.items():
+            if seg.endswith(" " + key) or seg == key:
+                return val
+    return ""
+
+
 async def person_detail(env, pid, lang="zh"):
     """人物详情（TMDB 风格）：个人信息＋简介＋代表作。KV 缓存 24h，避免每次冷加载全量快照。
     中文 biography 缺失时回退英文；代表作优先本地库命中（可点开详情），其余标 source=tmdb。
@@ -3205,7 +3715,7 @@ async def person_detail(env, pid, lang="zh"):
     pid = int(pid or 0)
     if not pid:
         return J({"error": "缺少人物 id"}, 400)
-    ck = "person:%d:%s" % (pid, lang)
+    ck = "person:v3:%d:%s" % (pid, lang)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -3242,17 +3752,30 @@ async def person_detail(env, pid, lang="zh"):
         u = ("https://api.themoviedb.org/3/person/" + str(pid) + "/combined_credits"
              "?api_key=" + key + "&language=" + langs[0])
         cd = to_py(await (await fetch(u)).json())
-        rows = []
+        movies, tvs = [], []
         for x in (cd.get("cast") or []):
             tid = int(x.get("id") or 0)
-            if not tid or not x.get("title") and not x.get("name"):
+            if not tid or not (x.get("title") or x.get("name")):
                 continue
-            if x.get("media_type") == "tv" or x.get("first_air_date"):
-                continue  # Known For 只展示电影，与 TMDB 参考页一致
-            rows.append(x)
-        rows.sort(key=lambda x: -(x.get("vote_count") or 0))
-        for x in rows[:12]:
-            credits.append(tmdb_brief(x, by_id, dn))
+            is_tv = (x.get("media_type") == "tv") or bool(x.get("first_air_date"))
+            (tvs if is_tv else movies).append(x)
+        movies.sort(key=lambda x: -(x.get("vote_count") or 0))
+        tvs.sort(key=lambda x: -(x.get("vote_count") or 0))
+        # 电影：沿用 TMDB brief（命中本地库可点开详情）
+        for x in movies[:12]:
+            c = tmdb_brief(x, by_id, dn)
+            c["work_type"] = "movie"
+            credits.append(c)
+        # 电视剧：TMDB cast 用 name/first_air_date，先归一化成 brief 字段；
+        # 传空 by_id 避免 tv id 与本地电影 id 碰撞误命中；统一标记 series 供前端跳剧集详情。
+        for x in tvs[:12]:
+            y = dict(x)
+            y["title"] = x.get("name") or x.get("original_name")
+            y["original_title"] = x.get("original_name")
+            y["release_date"] = x.get("first_air_date")
+            c = tmdb_brief(y, {}, dn)
+            c["work_type"] = "series"
+            credits.append(c)
     except Exception:
         pass
     out = {
@@ -3264,6 +3787,8 @@ async def person_detail(env, pid, lang="zh"):
         "birthday": per.get("birthday") or "",
         "deathday": per.get("deathday") or "",
         "place_of_birth": per.get("place_of_birth") or "",
+        # 出生地恒为英文，界面不直接展示；解析出的中文国籍供前端展示。
+        "nationality": nationality_from_place(per.get("place_of_birth")),
         "gender": per.get("gender") or 0,
         "also_known_as": [str(a) for a in (per.get("also_known_as") or [])][:8],
         "known_for_department": per.get("known_for_department") or "",
@@ -3865,17 +4390,22 @@ async def people_reverse(env):
 
 async def credits_i18n(env, mid, lang):
     """从 TMDB 取该语言的简介 / 人名（导演 / 主演），结果写入 KV 缓存。
-       v0.9.1：同一请求顺带取 overview，详情简介优先用 TMDB 实时数据（快照仅兜底）。"""
+       v0.9.1：同一请求顺带取 overview，详情简介优先用 TMDB 实时数据（快照仅兜底）。
+       v0.9.2：简体（zh）TMDB 简中简介为空时，回退取 TMDB 繁体（zh-TW）并自动转简体，
+               尽量少回退豆瓣快照，做到“简介全用 TMDB + 权威 + 简体”。"""
     code = LANG_KEY.get(lang or "zh", "zh")
     # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
-    ck = "credit_i18n_" + code + "_" + str(mid)
+    # v0.9.2：缓存键升 v2，强制刷新旧缓存（旧缓存可能存了空 overview 而未走繁中转简）
+    ck = "credit_i18n_v2_" + code + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
             cv = json.loads(to_py(cached))
             # v0.9.1：旧缓存无 overview 时重取一次，之后沿用缓存
             if isinstance(cv, dict) and cv.get("crew") and "overview" in cv:
-                return cv
+                # v0.9.2：简体缓存若 overview 仍为空，再试一次（繁中转简可能已补上）
+                if not (code == "zh" and not (cv.get("overview") or "").strip()):
+                    return cv
     except Exception:
         pass
     key = await tmdb_key(env)
@@ -3897,9 +4427,22 @@ async def credits_i18n(env, mid, lang):
                     "photo": ("https://image.tmdb.org/t/p/w185" + pp) if pp else ""}
         dirs = [person(x) for x in (cr.get("crew") or []) if x.get("job") == "Director"]
         casts = [person(x) for x in (cr.get("cast") or [])]
+        ov = data.get("overview") or ""
+        # v0.9.2：简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体
+        if code == "zh" and not ov.strip():
+            try:
+                tw_url = ("https://api.themoviedb.org/3/movie/" + str(mid) +
+                          "?api_key=" + key + "&language=zh-TW")
+                tw = to_py(await (await fetch(tw_url)).json())
+                tw_ov = (tw.get("overview") or "").strip()
+                if tw_ov:
+                    ov = _t2s(tw_ov)
+            except Exception:
+                pass
         out = {
             # v0.9.1：TMDB 官方多语简介（权威、随平台更新；为空时详情回退本地快照）
-            "overview": data.get("overview") or "",
+            # v0.9.2：简体缺简中时用繁中转简补全，仍空才回退快照
+            "overview": ov,
             "directors": [x["name"] for x in dirs if x][:5],
             "cast": [x["name"] for x in casts if x][:8],
             # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
@@ -3936,8 +4479,20 @@ async def tv_detail(env, tid, uid, lang="zh"):
         except Exception:
             data = {}
     out = work_brief(m, lang)
+    ov = data.get("overview") or ""
+    # v0.9.2：剧集简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体（与电影详情口径一致）
+    if LANG_KEY.get(lang or "zh", "zh") == "zh" and not ov.strip() and key:
+        try:
+            tw_url = ("https://api.themoviedb.org/3/tv/" + str(tid) +
+                      "?api_key=" + key + "&language=zh-TW")
+            tw = to_py(await (await fetch(tw_url)).json())
+            tw_ov = (tw.get("overview") or "").strip()
+            if tw_ov:
+                ov = _t2s(tw_ov)
+        except Exception:
+            pass
     out.update({
-        "overview": data.get("overview") or "",
+        "overview": ov,
         "directors": [x.get("name") for x in (data.get("created_by") or []) if x.get("name")][:5],
         "cast": [x.get("name") for x in ((data.get("credits") or {}).get("cast") or [])
                  if x.get("name")][:8],
@@ -4207,18 +4762,28 @@ class Default(WorkerEntrypoint):
             if uid == "guest":
                 uid = ""  # v1.3：游客走轻量序列快速路径，不加载 22MB 快照
             cursor = g("cursor", "") or None
+            reco_region = g("region", "all") or "all"
+            reco_sort_by = g("sort", "") or ""
+            reco_lang = g("langTags", "") or ""
             # v1.3 漏斗优先；个性化路径异常/超限时降级到轻量序列，绝不返回 5xx。
+            resp = None
             try:
-                rv13 = await recommend_v13(env, uid, g("lang", "zh"), cursor, rlim, excluded)
-                if rv13 is not None:
-                    return rv13
+                resp = await recommend_v13(env, uid, g("lang", "zh"), cursor, rlim, excluded)
             except Exception:
                 pass
-            fast = await _rec_fast_page(env, g("lang", "zh"), cursor, rlim, excluded)
-            if fast is not None:
-                return fast
-            return await recommend_v2(env, uid, g("lang", "zh"),
-                                      int(g("offset", "0")), rlim, excluded)
+            if resp is None:
+                resp = await _rec_fast_page(env, g("lang", "zh"), cursor, rlim, excluded)
+            if resp is None:
+                resp = await recommend_v2(env, uid, g("lang", "zh"),
+                                          int(g("offset", "0")), rlim, excluded)
+            return await apply_reco_filters(resp, reco_region, reco_sort_by, g("lang", "zh"), reco_lang)
+        if path == "/v1/recommend/tv":
+            rlim = max(1, min(24, int(g("limit", "12") or 12)))
+            return await recommend_tv(env, g("user_id") or "", g("lang", "zh"),
+                                      g("region", "all") or "all", g("sort", "hot") or "hot",
+                                      int(g("offset", "0")), rlim,
+                                      [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400],
+                                      g("langTags", "") or "")
         if path == "/v1/rec/history":
             # v1.3 §3.2 曾经推荐库：曝光过的作品（供库页 Tab 找回）
             uid = g("user_id") or ""
@@ -4259,7 +4824,7 @@ class Default(WorkerEntrypoint):
         if path == "/v1/hot":
             return await hot_list(env, g("group", ""), g("lang", "zh"),
                                   g("region", ""), g("sort", ""), g("minScore", "0"),
-                                  g("yearFrom", "0"))
+                                  g("yearFrom", "0"), g("langTags", "") or "")
         if path == "/v1/charts":
             return await charts_list(env, g("key", ""), g("sort", ""))
         if path == "/v1/works/master":
