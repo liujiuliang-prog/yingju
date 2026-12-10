@@ -1,7 +1,7 @@
 # 交接说明（HANDOFF）
 
 > 这份文档写给**接手本项目的 WorkBuddy 实例**。你没有任何历史上下文，读完这份文件应当能独立继续开发。
-> 最后更新：2026-11-16
+> 最后更新：2026-12-11（v2.1 定性判定 + 渲染协议，数据待搭档推送）
 
 ---
 
@@ -243,3 +243,42 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ## 十二、凭证
 
 TMDB API key 在 `yingju-m1/config.env`。这是个人开发者 key，勿公开、勿提交到任何公开仓库。
+
+---
+
+## 十三、v2.1 定性判定与渲染协议（2026-12-11 新增，数据待搭档推送）
+
+> 来源：产品侧下发《推荐结果渲染契约_v2.1_Final.md》+《艺人平替定性判定系统设计书（v2.1 对齐版）》。
+> **判定范式整体变更：从旧的"二维打分/名单近似"切换为"布尔定性判定 + 前端纯渲染协议"。**
+
+### 13.1 数据落地路径（请搭档推到这里，别放错目录）
+
+| 文件 | 推送路径（仓库相对） | 大小 | 用途 |
+|---|---|---|---|
+| `talent_library_v2_frontend.json` | `yingju-demo/output/` | 721 KB | v2.1 唯一数据源，紧凑版 |
+| `talent_library_v2.json` | `yingju-demo/output/` | 1.15 MB | 全量版，供核对 phase/anchor |
+| `Tag_Translation.json` | `yingju-demo/static/` | — | 前端 render_key → 人话文案映射 |
+
+**校验目标**：1041 人 / 1717 时间切片 / 0 issues；`a`（emotional_anchor）封闭 6 值；phase 内 `t` 含 `visual/vibe/humor/eco/race/era`。
+
+### 13.2 判定口径（设计书 v2.1，禁止用旧库猜字段）
+
+- **布尔定性，三态**：`STRONG_MATCH` / `WEAK_MATCH` / `REJECT`；放弃旧 `tier/score` 打分。
+- **三关**：Phase 锁定（按作品年份，禁跨年龄混比）→ 外观一票否决（same_sex AND match_visual）→ `FIXED`/`CHAMELEON` 分流。
+- `FIXED`（偶像派）：`vibe` 交集为空直接 REJECT；`CHAMELEON`（实力派）：不强制 vibe，强校验 `emotional_anchor` 同簇。
+- 同文化 `visual` 需交集非空；跨文化放宽到同量感/同骨相。
+- 锚点簇 3 类：`Cluster_MatureCharm` / `Cluster_Energy` / `Cluster_Melancholy`。
+
+### 13.3 渲染协议（前端）
+
+- 后端返回 `{source_talent, substitutes[]}`，每条含 `target_id/name/phase_era`、`match_type`、`decision`、`hit_anchor_cluster`、`hit_vibe`、`render_key`。
+- 前端只做 `render_key → Tag_Translation.json` 映射；缺失回退 `default_fallback`；`match_type` 仅 UI Tag 禁拼进文案；`decision` 控 UI 层级（强配大卡/弱配折叠/REJECT 丢弃）。
+- **禁暴露底层标签、禁前端算向量**；性别兜底过滤 `target.g !== source.g`。
+
+### 13.4 当前状态 / 待办（数据未到位前不动手）
+
+- ❌ 上述 3 个文件当前在沙箱与 GitHub 仓库均不存在（已全盘 + git 历史核查）。
+- 现有 `seed_talents.json` 是旧库粗标签（persona/status/era），缺 `visual/vibe/eco/anchor/phase`，**不能拿来瞎洗**——这是"准确不瞎猜"的红线。
+- 线上仍是旧库降级的 `contract_subs.py` 打分表 + 自拼文案；前端尚未接渲染协议。
+- 数据到位后流程：① 校验出报告 → ② 按 v2.1 三关重洗平替表 → ③ worker 改输出 JSON 结构 → ④ 竖横版前端同步接协议 → ⑤ 灾难案例回归（藤木直人≠李雪健、克鲁尼≠史泰龙等）→ ⑥ 重新部署。
+- **两处待数据核对的歧义**（以实际 JSON 为准，不先猜）：`actor_type` 是否显式存在（设计书优先读它，但渲染契约 phase 字段字典未列）；`g` 在 item 顶层还是 phase 内。
