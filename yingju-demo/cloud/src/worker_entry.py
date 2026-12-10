@@ -2467,8 +2467,26 @@ def derive_lang_tags(work):
             tags.add("hant")
         elif l in _ORIG_LANG_TO_BUCKET:
             tags.add(_ORIG_LANG_TO_BUCKET[l])
+    # 电影卡片（dbucket 快照）只有 countries/region，没有 langs/lang；用国别派生语言。
+    # 华语三地按产地细分（HK→粤语/TW→繁中/CN→简中），外语按 COUNTRY_LANG 精确映射。
+    if not tags and cs:
+        if cs & HUAYU_COUNTRIES:
+            if "HK" in cs:
+                tags.add("yue")
+            if "TW" in cs:
+                tags.add("hant")
+            if "CN" in cs:
+                tags.add("hans")
+        else:
+            for c in cs:
+                lc = COUNTRY_LANG.get(c)
+                if lc:
+                    b = _ORIG_LANG_TO_BUCKET.get(lc)
+                    if b:
+                        tags.add(b)
     if not tags:
-        tags.add("other")
+        # 欧洲等多语地区无法从国别细分，归入 en（欧洲片以英语为主）；真正无信息才落其它。
+        tags.add("en" if str(work.get("region") or "").lower() == "eu" else "other")
     return sorted(tags)
 
 
