@@ -92,16 +92,33 @@ img{display:block;max-width:100%}
 .mobile #open-filter{display:inline-flex;align-items:center;gap:4px;border:0;background:#1C1F26;color:var(--accent2);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800}
 .mobile #active-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none;flex:1;min-width:0}
 .mobile #active-chips::-webkit-scrollbar{display:none}
-.mobile #page-discover{padding-top:112px}
-.mobile .topbar{height:56px;padding:0 8px;gap:6px;flex:0 0 56px}
+.mobile #page-discover{padding-top:52px} /* 顶栏下方只让出固定的筛选状态条高度 */
+.mobile .topbar{height:56px;padding:0 6px;gap:2px;flex:0 0 56px}
 .brand-mobile{line-height:0;white-space:nowrap}
 .brand-mobile img{width:62px;height:auto}
 .mobile .avatar-btn{display:none} /* v0.9.2：头像入口移到「我的」页，顶栏空间留给常驻搜索框 */
 .top-title{font-size:20px;font-weight:900;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mobile .top-title{display:none}
+/* v1.0 竖版顶栏（设计书 §2）：左 Logo ＋ 当前页标题 ＋ 右搜索图标 ＋ 快捷工具，各 44×44 触控热区 */
+.mobile .brand-mobile{display:flex;align-items:center;flex:none;padding-left:2px}
+.mobile .brand-mobile img{width:78px;height:auto;display:block}
+.mobile .top-title{display:block;flex:1;min-width:0;font-size:16px;font-weight:800;letter-spacing:.02em;padding:0 2px}
+.m-icon-btn,.m-back{display:none}
+.mobile .m-icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--text);font-size:21px;line-height:1;border-radius:12px;flex:none;outline:none}
+.mobile .m-icon-btn:active{background:rgba(255,255,255,.07)}
+.mobile .top-actions{margin-left:0;gap:0}
+.mobile .lang-wrap{display:none} /* 语言切换下沉到「我的」页，顶栏只留全局操作 */
 .top-search{position:relative;flex:1;max-width:460px}
 .tv .top-search{display:none}
-.mobile .top-search{display:block;max-width:none}
+.mobile .top-search{display:none;max-width:none}
+/* 竖版搜索态：顶栏整体切换为「返回 ＋ 输入框」，不再有 Logo/标题/工具 */
+.mobile.search-mode .brand-mobile,.mobile.search-mode .top-title,
+.mobile.search-mode .m-icon-btn,.mobile.search-mode .mobile-catalog-btn{display:none}
+.mobile.search-mode .top-search{display:block;flex:1}
+.mobile.search-mode .m-back{display:grid;place-items:center;width:40px;height:44px;border:0;background:transparent;color:var(--text);font-size:26px;line-height:1;flex:none;outline:none;border-radius:12px}
+/* 榜单等二级页：顶栏让出返回箭头，直接退回主页 */
+.mobile.subpage .m-back{display:grid;place-items:center;width:40px;height:44px;border:0;background:transparent;color:var(--text);font-size:26px;line-height:1;flex:none;outline:none;border-radius:12px}
+.mobile.subpage .brand-mobile{display:none}
+.mobile.subpage .top-title{padding-left:6px}
 .top-search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#111822;padding:0 38px 0 15px;outline:none}
 .top-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,176,75,.12)}
 .top-search .go{position:absolute;right:6px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dim)}
@@ -125,7 +142,10 @@ img{display:block;max-width:100%}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:26px;flex-wrap:wrap}
 .page-head h1{font-size:32px;font-weight:900;color:#fff;margin:0;letter-spacing:.02em}
-.mobile .page-head h1{font-size:22px}
+.mobile .page-head h1{font-size:18px}
+.mobile .page-head{display:block;margin:0 0 6px}
+.mobile .page-head h1{display:none} /* 竖版页名已在顶栏，内容区不再重复大标题（设计书 §2） */
+.mobile .page-head h1.keep{display:none;margin-top:4px} /* 榜单页名已在顶栏，内容区不重复 */
 .page-head .sub{color:var(--muted);font-size:13px}
 /* v0.8.4：横版顶栏 top-title 已显示当前页名称，内容区大标题重复，隐藏；副标题(数量/提示)保留。
    竖版顶栏无标题(.mobile .top-title{display:none})，保留 h1。具体榜单名有价值，用 .keep 保留。 */
@@ -135,17 +155,24 @@ img{display:block;max-width:100%}
 
 /* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索，☰ 改为全局快捷工具（见 quick-tools） */
 .bottom-tabs{display:none}
-.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40}
-.mobile .main{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-.mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700}
+.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
+.mobile .main{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;min-width:0;padding:0;outline:none}
 .mobile .bottom-tabs button.on{color:var(--accent)}
-.mobile .bottom-tabs .bi{font-size:19px;line-height:1}
+.mobile .bottom-tabs .bi{font-size:20px;line-height:1}
 
 /* ---------- 通用组件 ---------- */
 .section{margin-bottom:34px}
 .section-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .section-head h2{font-size:21px;font-weight:800;color:#fff;margin:0}
-.mobile .section-head h2{font-size:18px}
+.mobile .section-head h2{font-size:16px}
+.mobile .section-head{margin-bottom:10px}
+.mobile .rail{margin-bottom:20px}
+/* 设计书 §2.1：竖版海报 2:3，单张约 116px，一屏露出 2.8 张 */
+.mobile .rail-track{gap:10px;padding:2px 0 10px}
+.mobile .rail-track .card{flex:0 0 116px}
+.rail-more{display:none}
+.mobile .rail-more{display:inline-flex;align-items:center;margin-left:auto;border:0;background:transparent;color:var(--dim);font-size:12px;font-weight:700;padding:6px 2px;min-height:32px;outline:none}
 .section-head .spacer{flex:1}
 .link-btn{border:0;background:transparent;color:var(--accent);font-weight:800;padding:6px 8px;border-radius:8px}
 .link-btn:hover{background:rgba(232,176,75,.1)}
@@ -393,6 +420,37 @@ img{display:block;max-width:100%}
 .mobile .fd-check,.mobile .fd-genre,.mobile .fd-seg button,.mobile .acc-pill{min-height:44px;padding:9px 14px;font-size:14px}
 .mobile .fd-lg{grid-template-columns:56px 1fr;gap:8px}
 .mobile .fd-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));position:static;background:#121720}
+/* v1.0 竖版筛选抽屉：平铺分组 ＋ 底部通栏主按钮（设计书 §3.1） */
+.mobile .filter-drawer .acc-group.flat{border-bottom:1px solid rgba(255,255,255,.05);padding-bottom:6px;margin-bottom:6px}
+.mobile .filter-drawer .acc-group.flat:last-child{border-bottom:0}
+.mobile .acc-group.flat .flat-head{color:var(--text);font-size:13px;font-weight:800;letter-spacing:.02em;padding:14px 2px 8px}
+.mobile .acc-group.flat .acc-body{padding:0 2px 10px}
+.mobile .fd-foot .fd-ok{flex:1;justify-content:center;height:48px;font-size:15px;font-weight:800;border-radius:14px}
+.mobile .disc-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px 8px}
+.mobile .disc-more{text-align:center;margin:14px 0 4px}
+/* v1.0 竖版「我的」：头像 + 昵称 + 列表项（设计书 §2.4） */
+.mobile .me-head{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:10px 4px 18px;margin-bottom:6px;border-bottom:1px solid var(--line);outline:none}
+.mobile .me-av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--accent);
+  background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(232,176,75,.28)}
+.mobile .me-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mobile .me-id b{font-size:17px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobile .me-id span{font-size:12px;color:var(--dim)}
+.mobile .me-chev{color:var(--dim2);font-size:20px;flex:none}
+.mobile .me-list{display:flex;flex-direction:column;margin-bottom:6px}
+.mobile .me-item{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 4px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent;color:var(--text);font-size:15px;font-weight:600;text-align:left;outline:none}
+.mobile .me-ico{width:24px;flex:none;text-align:center;color:var(--accent2);font-size:15px}
+.mobile .me-label{flex:1;min-width:0}
+.mobile .me-val{color:var(--dim);font-size:13px;font-weight:600;white-space:nowrap}
+.sheet-item{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--text);font-size:15px;font-weight:600;text-align:left;padding:14px 6px;border-bottom:1px solid rgba(255,255,255,.06);outline:none;border-radius:8px}
+.sheet-item.on{color:var(--accent)}
+/* 竖版库：四档分段条一屏放下 ＋ 空状态插画 */
+.mobile .library-tabs{justify-content:space-between}
+.mobile .library-tabs button{flex:0 0 auto;padding:8px 6px;font-size:13px}
+.mobile .lib-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:52px 24px;text-align:center}
+.mobile .lib-empty-ico{font-size:44px;line-height:1;color:var(--dim2);opacity:.65;margin-bottom:4px}
+.mobile .lib-empty-t{font-size:15px;font-weight:800;color:var(--text)}
+.mobile .lib-empty-s{font-size:13px;color:var(--dim);margin-bottom:16px}
+.mobile #page-library .page-head{display:none} /* 竖版库页只留分段条，副标题冗余 */
 .mobile .yr-ticks span:not(.key){display:none}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 16px;font-weight:800}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
@@ -529,6 +587,41 @@ img{display:block;max-width:100%}
 .mobile .detail-info h2{font-size:20px}
 .mobile .detail-meta{font-size:12px;gap:6px 10px}
 .mobile .detail-crew .k{flex-basis:60px;min-width:60px;padding-top:6px}
+/* v1.0 竖版详情（设计书 §3.2）：沉浸大图 ＋ 评价/观看前置 ＋ 主演横滑。
+   只调整排序与排布，不改 DOM 结构，桌面端与 TV 端完全不受影响。 */
+.mobile .detail-hero{height:176px}
+.mobile .detail-body{margin-top:-50px}
+.mobile .detail-info{display:flex;flex-direction:column}
+.mobile .detail-headline{order:1}
+.mobile .actions{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.mobile .actions .action-btn{min-height:44px;font-size:14px;padding:0 4px;border-radius:11px}
+.mobile .actions [data-act="watched"]{grid-column:1 / span 2}
+.mobile .actions .watch-options{grid-column:1 / -1;margin:0}
+.mobile .actions .watch-options .action-btn.play{width:100%;min-height:48px;font-size:15px;font-weight:800}
+/* 正版渠道：竖版一行横滑胶囊，首个为主推金色，不再纵向堆成一坨 */
+.mobile .actions .watch-options{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;align-items:center;scrollbar-width:none;padding-bottom:2px}
+.mobile .actions .watch-options::-webkit-scrollbar{display:none}
+.mobile .actions .watch-label{display:none}
+.mobile .actions .watch-options .action-btn.watch{flex:0 0 auto;min-height:44px;white-space:nowrap;border-radius:999px;padding:0 14px;font-size:13px}
+.mobile .actions .watch-options .action-btn.watch:first-of-type{background:var(--accent);color:#201505;border-color:var(--accent);font-weight:800}
+.mobile .actions .watch-options .action-btn.watch .plat{opacity:.75;font-size:10px;margin-left:5px}
+.mobile .actions .copy-search{display:none}
+.mobile .detail-synopsis{order:3}
+.mobile .detail-tags{order:4}
+.mobile .reason{order:5}
+.mobile .detail-crew{order:6}
+.mobile .detail-videos{order:7}
+/* 主演/导演：竖版改成横滑头像卡（设计书 §3.2 信息区） */
+.mobile .crew-rows{flex-direction:row;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.mobile .crew-rows::-webkit-scrollbar{display:none}
+.mobile .crew-rows .crew-row{flex:0 0 auto;flex-direction:column;align-items:center;gap:3px;width:70px;min-height:0;padding:6px 2px;position:relative}
+.mobile .crew-rows .crew-av{width:56px;height:56px}
+.mobile .crew-rows .crew-name{font-size:11px;font-weight:600;max-width:70px;text-align:center;padding:0}
+/* 心形改成头像右上角小圆标，不再把纵向卡片撑出第二行 */
+.mobile .crew-rows .crew-heart{position:absolute;right:4px;top:2px;width:22px;height:22px;padding:0;margin:0;font-size:13px;display:grid;place-items:center;border-radius:50%;background:rgba(8,11,16,.72);backdrop-filter:blur(2px)}
+.mobile .detail-crew .line{display:block;margin-bottom:12px}
+.mobile .detail-crew .k{display:block;flex-basis:auto;min-width:0;margin-bottom:6px;padding-top:0;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.04em}
+.mobile .detail-crew .v{display:block}
 
 /* 人物详情（TMDB 风格）：左头像 + 右个人信息，下面 Biography 与 Known For */
 .person-hero{height:170px;background:linear-gradient(120deg,#1b2634,#2b3444);position:relative}
@@ -756,6 +849,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
   </aside>
 
   <header class="topbar">
+    <button class="m-back focusable" id="m-back" aria-label="返回">‹</button>
     <div class="brand-mobile"><img src="brand.svg" alt="品味"></div>
     <div class="top-title" id="top-title">主页</div>
     <div class="top-search suggest-wrap">
@@ -768,6 +862,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
         <button class="lang-btn focusable" id="lang-btn" aria-haspopup="true" aria-label="界面语言"><span class="lang-glyph" aria-hidden="true">◎</span><span id="lang-label">中文</span><span aria-hidden="true">⌄</span></button>
         <div class="lang-menu hidden" id="lang-menu"></div>
       </div>
+      <button class="m-icon-btn focusable" id="m-search-btn" aria-label="搜索">⌕</button>
       <button class="mobile-catalog-btn focusable" id="mobile-catalog" aria-haspopup="true" aria-label="快捷工具">☰</button>
       <button class="avatar-btn focusable" id="mobile-avatar" aria-haspopup="true">◎</button>
     </div>
@@ -775,7 +870,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 
   <nav class="bottom-tabs" id="bottom-tabs">
     <button class="focusable" data-nav="home"><span class="bi">⌂</span><span data-i18n="主页">主页</span></button>
-    <button class="focusable" data-nav="trend"><span class="bi">◈</span><span data-i18n="趋势">趋势</span></button>
     <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
@@ -886,6 +980,17 @@ async function resolveInitialLang(){
 
 const I18N = {
   zh: {
+    '更多': '更多',
+    '查看': '查看',
+    '部结果': '部结果',
+    '去发现': '去发现',
+    '还没有标记过任何作品': '还没有标记过任何作品',
+    '去发现好电影，标记你的口味': '去发现好电影，标记你的口味',
+    '观影口味档案': '观影口味档案',
+    '隐私与数据': '隐私与数据',
+    '登录后标记不丢失': '登录后标记不丢失',
+    '标记与口味档案跨设备同步': '标记与口味档案跨设备同步',
+    '去测试': '去测试',
     '搜索': '搜索',
     '主页': '主页',
     '趋势': '趋势',
@@ -1200,6 +1305,17 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。',
   },
   hant: {
+    '更多': '更多',
+    '查看': '查看',
+    '部结果': '部結果',
+    '去发现': '去發現',
+    '还没有标记过任何作品': '還沒有標記過任何作品',
+    '去发现好电影，标记你的口味': '去發現好電影，標記你的口味',
+    '观影口味档案': '觀影口味檔案',
+    '隐私与数据': '隱私與資料',
+    '登录后标记不丢失': '登入後標記不遺失',
+    '标记与口味档案跨设备同步': '標記與口味檔案跨裝置同步',
+    '去测试': '去測試',
     '搜索': '搜索',
     '主页': '主頁',
     '趋势': '趨勢',
@@ -1514,6 +1630,17 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '當前前端 v0.7.8：分級手風琴選單、右側純影片區、搜尋範圍切換、正版觀看渠道準備中。播放功能本版本暫不開放。',
   },
   en: {
+    '更多': 'More',
+    '查看': 'View',
+    '部结果': 'results',
+    '去发现': 'Discover',
+    '还没有标记过任何作品': 'No titles marked yet',
+    '去发现好电影，标记你的口味': 'Discover great films and mark your taste',
+    '观影口味档案': 'Taste profile',
+    '隐私与数据': 'Privacy & data',
+    '登录后标记不丢失': 'Sign in to keep your marks',
+    '标记与口味档案跨设备同步': 'Marks and taste sync across devices',
+    '去测试': 'Take the quiz',
     '搜索': 'Search',
     '主页': 'Home',
     '趋势': 'Trending',
@@ -1828,6 +1955,17 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'Frontend v0.7.8: hierarchical accordion menu, titles-only content area, search scopes, official watch links coming. Playback is not available in this build.',
   },
   ja: {
+    '更多': 'もっと見る',
+    '查看': '見る',
+    '部结果': '件の結果',
+    '去发现': '発見する',
+    '还没有标记过任何作品': 'まだ何も記録していません',
+    '去发现好电影，标记你的口味': 'いい映画を見つけて好みを記録',
+    '观影口味档案': '好みプロファイル',
+    '隐私与数据': 'プライバシーとデータ',
+    '登录后标记不丢失': 'ログインで記録を保存',
+    '标记与口味档案跨设备同步': '記録と好みを端末間で同期',
+    '去测试': 'テストする',
     '搜索': '検索',
     '主页': 'ホーム',
     '趋势': 'トレンド',
@@ -2143,6 +2281,17 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'フロントエンド v0.7.8：階層アコーディオン、作品のみの表示、検索範囲切替、正規視聴チャネル準備中。再生機能は未公開です。',
   },
   ko: {
+    '更多': '더보기',
+    '查看': '보기',
+    '部结果': '개 결과',
+    '去发现': '둘러보기',
+    '还没有标记过任何作品': '아직 표시한 작품이 없습니다',
+    '去发现好电影，标记你的口味': '좋은 영화를 찾아 취향을 기록하세요',
+    '观影口味档案': '취향 프로필',
+    '隐私与数据': '개인정보 및 데이터',
+    '登录后标记不丢失': '로그인하면 기록이 유지됩니다',
+    '标记与口味档案跨设备同步': '기록과 취향이 기기 간 동기화',
+    '去测试': '테스트하기',
     '搜索': '검색',
     '主页': '홈',
     '趋势': '트렌드',
@@ -3075,11 +3224,16 @@ const TV_CHART_KEYS = new Set(['hot_tv','rank_tv_cn','rank_tv_filmarks','classic
   'rank_tv_kr','rank_tv_us','rank_tv_global']);
 const TV_BOARD_KEYS = BOARD_TABS.map(x=>x.key);
 const MOBILE_ROWS = ['taste','hot_movie','hot_tv','hot_variety','rank_movie','douban_top250','imdb_top250'];
-// v0.9.2：竖版主页二级 Tabs（设计书 §2.1），每个 Tab 决定展示哪些横滑行。
-// v1.4：主页纯推荐流，热播/榜单已移至「趋势」一级栏目。
+// v1.0：竖版主页二级 Tabs（设计书 §2.1）——推荐 / 电影 / 剧集 / 综艺。
+// 「推荐」是无限推荐流；其余三栏直接复用后端榜单数据（实时热门 / 口碑榜 / 票房榜），
+// 这样竖版不必再单独占一个「趋势」一级栏目，底栏收敛为 4 个。
 const MOBILE_HOME_TABS = [
-  ['recommend','推荐',['taste']]
+  ['recommend','推荐',['taste']],
+  ['movie','电影',CHART_PICKS.chart_movie.map(x=>x[0])],
+  ['tv','剧集',CHART_PICKS.chart_tv.map(x=>x[0])],
+  ['variety','综艺',CHART_PICKS.chart_variety.map(x=>x[0])]
 ];
+const CHART_LABEL=(()=>{const m={taste:'猜你口味'};Object.values(CHART_PICKS).flat().forEach(([k,l])=>{m[k]=l;});return m;})();
 // v0.6.1 地区 6 组：华语统合大陆/港澳台及新马华语文化圈，规避区划争议；不单列港台为「国家」。
 // value 为前端 key；下推时展开为后端现有地区码（OR），后端无需改动。
 const REGION_MATRIX = [
@@ -3611,11 +3765,17 @@ function goto(page, opts={}){
   state.navRoot=opts.navRoot||page;
   state.subKey=opts.subKey||null;
   $$('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+page));
+  // v1.0 竖版：搜索页把顶栏切成「返回＋输入框」形态（设计书 §2.1 搜索入口）
+  document.body.classList.toggle('search-mode',page==='search');
+  document.body.classList.toggle('subpage',page==='board');
   $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.navRoot));
   syncFlyoutHighlight();
   mountSidePanels();
   const titleMap={home:'主页',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
-  $('#top-title').textContent=t(titleMap[page]||'主页');
+  // 竖版顶栏是页名唯一出口：榜单页直接显示榜单名（如「实时热门电影」），不再笼统写「趋势」。
+  let topTitle=t(titleMap[page]||'主页');
+  if(page==='board'){ try{ topTitle=t(boardTab().titleKey); }catch(e){} }
+  $('#top-title').textContent=topTitle;
   $('#main').scrollTop=0;
   if(page==='home'){
     // 每次进入主页都换一批推荐：清掉 taste 缓存并递增页码，让 loadBoard 重新请求新的 offset。
@@ -3623,6 +3783,9 @@ function goto(page, opts={}){
     state.recPage=(state.recPage||0)+1;
     // v1.3：重新进入主页换一批新序（游标重置，已曝光片仍由 recSeen 排除）
     state.recCursor='';state.recHasMore=true;state.recInfinite=[];
+    // v1.0 修复：换一批时同步清掉上一批的曝光 id，否则重渲染会把新请求结果全部
+    // 当作"已看过"排除掉，推荐行变空白（竖版主页曾出现「Swipe for more」空行）。
+    state.lastRecIds=[];
     renderHome();
   }
   if(page==='board')renderBoard(opts.boardKey||state.boardTab);
@@ -3659,6 +3822,15 @@ function navBindings(){
   if(catalog)catalog.addEventListener('click',e=>{
     e.stopPropagation();
     toggleQuickTools();
+  });
+  // v1.0 竖版顶栏：搜索图标进入搜索页；返回回到进入搜索前的页面
+  const mSearch=$('#m-search-btn');
+  if(mSearch)mSearch.addEventListener('click',()=>goto('search'));
+  const mBack=$('#m-back');
+  if(mBack)mBack.addEventListener('click',()=>{
+    const prev=state.prevPage;
+    const back=['home','discover','library','settings','search'].includes(prev)?prev:'home';
+    goto(back==='search'?back:back,{navRoot:back==='search'?undefined:back});
   });
   const brand=$('#brand-home');
   if(brand)brand.addEventListener('click',e=>{e.preventDefault();goto('home',{navRoot:'home'});});
@@ -3807,25 +3979,35 @@ function recExcludeList(){
   const prev=[...(state.recSeen||[]),...(state.lastRecIds||[])];
   return [...new Set([...marked,...prev])].filter(x=>x>0).slice(-200);
 }
+let _recInflight=null;
 async function fetchRecPage(reset){
-  if(state.recLoading)return null;
-  state.recLoading=true;
-  try{
-    const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
-    let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
-      +'&limit=10';
-    if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
-    const ex=recExcludeList(); if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
-    const d=await api('/v1/recommend?'+qs);
-    if(!d||!Array.isArray(d.items))return null;
-    state.recCursor=d.cursor||d.next_cursor||'';
-    state.recHasMore=d.has_more!==false;
-    state.recMetaV13=d.meta||{};
-    state.recBatch=d.batch||'';
-    return d.items.map(normCard).filter(c=>!markState(c)
-      &&!ex.includes(backendWorkId(c))&&!state.recInfinite.some(x=>backendWorkId(x)===backendWorkId(c)));
-  }catch(e){ return null; }
-  finally{ state.recLoading=false; }
+  // v1.0 修复：首屏渲染会被触发两次（init 里 setLang→renderAll 与随后的 goto('home')），
+  // 旧实现第二次因 recLoading 直接 return null，竖版主页推荐行就永久空白。
+  // 改为共享同一个在途请求：两次调用拿到同一份结果。
+  if(_recInflight)return _recInflight;
+  _recInflight=(async()=>{
+    state.recLoading=true;
+    try{
+      const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+      let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
+        +'&limit=10';
+      if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
+      // v1.0 修复：这里只排除「已标记」的作品，不再排除曝光历史。
+      // 旧实现把 recSeen 一起下推，导致页面二次渲染时新请求的 10 部全被当作已看过过滤掉。
+      const ex=[...new Set(Object.values(state.marks||{}).map(m=>backendWorkId(m.card||m)).filter(x=>x>0))];
+      if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
+      const d=await api('/v1/recommend?'+qs);
+      if(!d||!Array.isArray(d.items))return null;
+      state.recCursor=d.cursor||d.next_cursor||'';
+      state.recHasMore=d.has_more!==false;
+      state.recMetaV13=d.meta||{};
+      state.recBatch=d.batch||'';
+      return d.items.map(normCard).filter(c=>!markState(c)
+        &&!ex.includes(backendWorkId(c))&&!(reset?[]:state.recInfinite).some(x=>backendWorkId(x)===backendWorkId(c)));
+    }catch(e){ return null; }
+    finally{ state.recLoading=false; }
+  })();
+  try{ return await _recInflight; } finally{ _recInflight=null; }
 }
 function recSentinelHTML(loading){
   return '<div class="rec-sentinel" id="rec-sentinel">'
@@ -4466,13 +4648,17 @@ async function renderHome(){
   } else {
     const mht=state.mobileHomeTab||'recommend';
     const rows=(MOBILE_HOME_TABS.find(x=>x[0]===mht)||MOBILE_HOME_TABS[0])[2];
-    root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub">${t('猜你口味')} · ${t('热播电影')}</div></div>
-      <div class="page-tabs" id="mobile-home-tabs">${MOBILE_HOME_TABS.map(([k,l])=>`<button class="focusable ${k===mht?'on':''}" data-mhtab="${k}">${t(l)}</button>`).join('')}</div>
-      <div id="mobile-rows">${rows.map(k=>`<section class="rail" data-rail="${k}"><div class="section-head"><h2>${t(boardByKey(k).titleKey)}</h2></div><div class="rail-track"><div class="skeleton" style="width:150px;height:225px;flex:0 0 150px"></div></div></section>`).join('')}</div>`;
+    const railHTML=k=>`<section class="rail" data-rail="${k}">
+        <div class="section-head"><h2>${t(CHART_LABEL[k]||k)}</h2>${k==='taste'?'':`<button class="rail-more focusable" data-more="${esc(k)}">${t('更多')} ›</button>`}</div>
+        <div class="rail-track"><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div></div></section>`;
+    // 设计书 §2.1：主页不要重复大标题（顶栏已显示页名），首屏直接给二级 Tabs ＋ 横滑行。
+    root.innerHTML=`<div class="page-tabs mhome-tabs" id="mobile-home-tabs">${MOBILE_HOME_TABS.map(([k,l])=>`<button class="focusable ${k===mht?'on':''}" data-mhtab="${k}">${t(l)}</button>`).join('')}</div>
+      <div id="mobile-rows">${rows.map(railHTML).join('')}</div>`;
     $$('#mobile-home-tabs [data-mhtab]',root).forEach(b=>b.onclick=()=>{
       if(state.mobileHomeTab===b.dataset.mhtab)return;
       state.mobileHomeTab=b.dataset.mhtab; renderHome();
     });
+    $$('[data-more]',root).forEach(b=>b.onclick=()=>goto('board',{navRoot:'home',boardKey:b.dataset.more}));
     await Promise.all(rows.map(async k=>{
       const railEl=$(`[data-rail="${k}"] .rail-track`);
       let items;
@@ -4480,7 +4666,7 @@ async function renderHome(){
         if(!state.recInfinite.length){
           state.recCursor='';state.recHasMore=true;
           const first=await fetchRecPage(true);
-          state.recInfinite=first?first.slice(0,10):[];
+          if(first&&first.length)state.recInfinite=first.slice(0,10);
           if(state.recInfinite.length){
             state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x>0);
             state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-200);
@@ -4551,8 +4737,62 @@ function bindTasteEntry(root){
     location.href='taste-test.html?from=account';
   };
 }
+/* v1.0 竖版「我的」（设计书 §2.4）：头像/昵称 ＋ 纵向列表项，账户细项收在下方，避免首屏两个大卡片。 */
+function renderMeMobile(root){
+  const authed=isAuthed();
+  const name=authed?(state.auth.user.nickname||state.auth.user.username||''):t('点击登录');
+  const sub=authed?t('标记与口味档案跨设备同步'):t('登录后标记不丢失');
+  const av=authed?esc(String(name||'品').slice(0,1).toUpperCase()):'◎';
+  const tasteDone=!!(state.auth&&state.auth.user&&state.auth.user.taste_done);
+  root.innerHTML=`
+    <button class="me-head focusable" id="me-head">
+      <span class="me-av">${av}</span>
+      <span class="me-id"><b>${esc(name)}</b><span>${esc(sub)}</span></span>
+      <span class="me-chev">›</span>
+    </button>
+    <div class="me-list">
+      <button class="me-item focusable" id="me-taste"><span class="me-ico">✎</span><span class="me-label">${esc(t('观影口味档案'))}</span><span class="me-val">${esc(tasteDone?t('已完成'):t('去测试'))} ›</span></button>
+      <button class="me-item focusable" id="me-lang"><span class="me-ico">◎</span><span class="me-label">${esc(t('界面语言'))}</span><span class="me-val">${esc(state.lang.label)} ›</span></button>
+      <button class="me-item focusable" id="me-privacy"><span class="me-ico">▤</span><span class="me-label">${esc(t('隐私与数据'))}</span><span class="me-val">›</span></button>
+      <button class="me-item focusable" id="me-about"><span class="me-ico">ℹ</span><span class="me-label">${esc(t('关于品味'))}</span><span class="me-val">v1.0 ›</span></button>
+    </div>
+    <div id="me-account"></div>`;
+  const acct=$('#me-account',root);
+  if(authed){
+    acct.innerHTML=acctTabHTML()+'<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:160px"></div></div></div>';
+    $$('[data-ac-tab]',acct).forEach(b=>b.onclick=()=>{state.acTab=b.dataset.acTab;renderMeMobile(root);});
+    renderAccountTab();
+  }else{
+    acct.innerHTML=`<div class="ac-card ac-cta"><h3>${esc(atc('先登录再管理'))}</h3><p>${esc(atc('登录后即可管理资料、查看画像、掌控数据同步。'))}</p>
+      <button class="btn primary focusable" id="ac-signin">${esc(atc('登录 / 注册'))}</button></div>`;
+    $('#ac-signin',acct).onclick=()=>openAuthModal();
+  }
+  $('#me-head',root).onclick=()=>{ if(!authed)openAuthModal(); };
+  $('#me-taste',root).onclick=()=>{
+    if(!authed){openAuthModal();return;}
+    location.href='taste-test.html?from=account';
+  };
+  $('#me-lang',root).onclick=openLangSheet;
+  $('#me-privacy',root).onclick=()=>{
+    if(!authed){openAuthModal();return;}
+    state.acTab='privacy';renderMeMobile(root);
+    setTimeout(()=>$('#me-account')?.scrollIntoView({behavior:'smooth',block:'start'}),60);
+  };
+  $('#me-about',root).onclick=()=>toast(t('品味 TRUE GRID · 只为找对下一部')+' · v1.0');
+}
+/* 语言切换从顶栏下沉到「我的」后，用底部弹出层承载（保持五语可切换）。 */
+function openLangSheet(){
+  const ov=$('#user-sheet-overlay'), box=$('#user-sheet');
+  if(!ov||!box)return;
+  box.innerHTML=`<div class="sheet-head"><b>${esc(t('界面语言'))}</b></div>
+    ${LANGS.map(l=>`<button class="sheet-item focusable ${state.lang.code===l.code?'on':''}" data-setlang="${esc(l.code)}">${esc(l.label)}${state.lang.code===l.code?' ✓':''}</button>`).join('')}`;
+  ov.classList.add('on');
+  $$('[data-setlang]',box).forEach(b=>b.onclick=()=>{closeUserSheet();setLang(b.dataset.setlang,true);});
+}
 function renderSettings(){
   const root=$('#page-settings'); if(!root)return;
+  // v1.0：竖版「我的」按设计书 §2.4 重排——头像/昵称 ＋ 纵向列表项（口味档案 / 语言 / 隐私 / 关于）。
+  if(state.mode==='mobile'){ renderMeMobile(root); return; }
   if(!isAuthed()){
     root.innerHTML=`<div class="page-head"><h1>${esc(t('账号'))}</h1><div class="sub">${esc(atc('克制的管理，透明的画像'))}</div></div>
       ${tasteEntryHTML()}
@@ -4869,19 +5109,16 @@ function openFilterDrawer(){
 }
 function renderDiscover(){
   const root=$('#page-discover');
-  root.innerHTML=`<div class="page-head"><h1>${t('发现')}</h1><div class="sub" id="discover-count">${t('加载中…')}</div></div>
-    <div id="discover-extra"></div><div id="discover-grid"><div class="skeleton"></div></div><div style="text-align:center;margin-top:18px"><button class="btn hidden" id="more-results">${t('加载更多')}</button></div>`;
+  // 设计书 §2.2：发现页＝搜索/筛选状态栏 ＋ 直接平铺的海报网格，不再放整块大标题与推荐横滑行。
+  root.innerHTML=`<div class="disc-head"><span id="discover-count">${t('加载中…')}</span></div>
+    <div id="discover-grid"><div class="skeleton"></div></div><div id="discover-extra"></div>
+    <div class="disc-more"><button class="btn hidden" id="more-results">${t('加载更多')}</button></div>`;
   mountFilterPanel();
   $('#filter-drawer').classList.toggle('on',state.filterOpen);
   $('#filter-overlay')?.classList.toggle('on',state.filterOpen);
   bindActiveChips();
   renderFilterPanel();
   refreshChips();
-  const anyActive=Object.keys(state.filters).some(k=>!filterEquals(state.filters[k],defaultFilters()[k]));
-  if(!anyActive){
-    $('#discover-extra').innerHTML=`<div class="section"><div class="section-head"><h2>${t('猜你口味')}</h2></div><div class="rail"><div class="rail-track" id="disc-taste"></div></div></div>`;
-    loadBoard('taste').then(items=>{const el=$('#disc-taste');if(el){el.innerHTML=items.slice(0,12).map(c=>cardHTML(c)).join('');bindCards(el,'taste');trackExposure(items.slice(0,12),'discover_taste');}});
-  }
   applyFilters();
 }
 // 实时计数：面板内每次改动只发一个轻量 count 请求（debounce），只改底部数字，
@@ -4889,6 +5126,10 @@ function renderDiscover(){
 function queuePreviewCount(){
   clearTimeout(state.previewTimer);
   const seq=++state.previewSeq;
+  // 先用列表上已知的总数占位，避免抽屉刚弹出时按钮显示「—」（要等一次网络往返）。
+  const cur=$('#discover-count')?.textContent||'';
+  const known=(cur.match(/(\d[\d,]*)/)||[])[1];
+  const el0=$('#fd-count'); if(el0&&known)el0.textContent=known;
   state.previewTimer=setTimeout(async()=>{
     try{
       const body=buildFilterBody(0,state.filterDraft||state.filters);
@@ -4920,18 +5161,26 @@ function renderFilterPanel(){
   const gOf=k=>groups.find(g=>g.key===k);
   const d=liveFilterTarget();
   const ysel=yearBandIndices(d.yearBands);
+  const mobile=state.mode==='mobile';
   if(!state.accOpen)state.accOpen={};
-  Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='genres')); // 发现只展开一个下级，点谁开谁（v0.7.9）
+  // 竖版：设计书 §3.1 要求「平铺 ＋ 标题分组」，不做折叠，所以不重置展开态。
+  if(!mobile)Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='genres'));
   const genreNames=(d.genres||[]).map(x=>t(typeof x==='object'?(x.name||x.id):x));
   const pill=(k,v,label,on)=>`<button class="acc-pill focusable ${on?'on':''}" data-fk="${k}" data-fv="${esc(JSON.stringify(v))}" aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
   const acc=(key,title,inner,info)=>{
+    // 竖版平铺：组标题只作分组标识，点标题不折叠，避免多一次点击（设计书 §3.1）。
+    if(mobile){
+      const n=Array.isArray(d[key])?d[key].length:0;
+      return `<div class="acc-group open flat" data-acc="${key}">
+        <div class="acc-head flat-head"><span>${esc(title)}</span>${n?`<span class="acc-n">${n}</span>`:''}</div>
+        <div class="acc-body">${inner}</div></div>`;
+    }
     const open=state.accOpen[key]===true;
     const n=Array.isArray(d[key])?d[key].length:0;
     return `<div class="acc-group ${open?'open':''}" data-acc="${key}">
       <button class="acc-head focusable" data-acc-toggle="${key}" aria-expanded="${open}"><span>${esc(title)}</span>${info?`<span class="acc-info" title="${esc(t('交叉筛选提示'))}">i</span>`:''}${n?`<span class="acc-n">${n}</span>`:''}<span class="acc-caret">›</span></button>
       <div class="acc-body">${inner}</div></div>`;
   };
-  const mobile=state.mode==='mobile';
   panel.innerHTML=
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('收起')}">✕ ${t('收起')}</button></div>`:'')+
     `<div class="fd-body">
@@ -4942,7 +5191,7 @@ function renderFilterPanel(){
       ${acc('year',t('年代'),`<div class="fd-range"><div class="yr-slider" id="yr-slider"><div class="yr-track"></div><div class="yr-fill" id="yr-fill"></div><input type="range" id="year-lo" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[0]}" aria-label="${t('起始年代')}"><input type="range" id="year-hi" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[1]}" aria-label="${t('结束年代')}"></div><div class="yr-ticks"><span class="key" id="tick-lo"></span><span class="key" id="tick-hi"></span></div><div class="fd-range-val" id="year-range-label">${esc(yearRangeText(ysel))}</div></div>`)}
       ${acc('sort',t('排序'),`<div class="acc-row">${gOf('sort').opts.map(([v,label])=>pill('sort',v,label,d.sort===v)).join('')}</div>`)}
     </div>`+
-    (mobile?`<div class="fd-foot"><span class="fd-count">${t('共找到')} <b id="fd-count">—</b> ${t('部')}</span><button class="btn primary fd-ok focusable" id="fd-apply">${t('查看结果')}</button></div>`:'');
+    (mobile?`<div class="fd-foot"><button class="btn primary fd-ok focusable" id="fd-apply">${t('查看')} <b id="fd-count">—</b> ${t('部结果')}</button></div>`:'');
   // Accordion 展开/收起：只切 class，不动数据，焦点不丢。
   $$('[data-acc-toggle]',panel).forEach(h=>h.onclick=()=>{
     const key=h.dataset.accToggle, g=h.closest('.acc-group'), open=!g.classList.contains('open');
@@ -5182,7 +5431,10 @@ function renderLibrarySide(tabs,counts){
 function renderLibrary(){
   const root=$('#page-library');
   const entries=Object.entries(state.marks).filter(([,m])=>m&&m.card);
-  const tabs=[['all',t('全部')],['history',t('曾经推荐')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
+  // 设计书 §2.3：竖版只有「全部 / 已看 / 喜欢 / 不喜欢」四档，四个 Tab 恰好一屏放下；
+  // 「曾经推荐」属于推荐历史，桌面端保留，竖版不再挤进底部分段条。
+  const allTabs=[['all',t('全部')],['history',t('曾经推荐')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
+  const tabs=state.mode==='mobile'?allTabs.filter(([k])=>k!=='history'):allTabs;
   const counts={
     all:entries.length,
     history:(state.recSeen||[]).length,
@@ -5215,7 +5467,16 @@ function renderLibrary(){
       return m.rating===tab;
     }).map(([,m])=>normCard(m.card));
   }
-  const g=$('#lib-grid'); g.innerHTML=items.length?gridHTML(items):`<div class="empty">${t('暂无数据')}</div>`;bindCards(g);
+  const g=$('#lib-grid');
+  if(items.length){ g.innerHTML=gridHTML(items); bindCards(g); }
+  else if(state.mode==='mobile'){
+    // 设计书 §2.3 空状态：插画 ＋ 文案 ＋ 直达发现页的动作
+    g.innerHTML=`<div class="lib-empty"><div class="lib-empty-ico">▣</div>
+      <div class="lib-empty-t">${t('还没有标记过任何作品')}</div>
+      <div class="lib-empty-s">${t('去发现好电影，标记你的口味')}</div>
+      <button class="btn primary focusable" id="lib-to-discover">${t('去发现')}</button></div>`;
+    const bd=$('#lib-to-discover'); if(bd)bd.onclick=()=>goto('discover');
+  } else { g.innerHTML=`<div class="empty">${t('暂无数据')}</div>`; }
 }
 
 /* ---------- 详情与标记 ---------- */
@@ -5354,7 +5615,10 @@ async function openDetail(card,source=''){
 }
 function detailHTML(c,m={}){
   const sc=scoreText(c), genres=(c.genres||[]).slice(0,8).map(g=>`<span>${esc(typeof g==='object'?(g.name||''):g)}</span>`).join('');
-  const backdrop=c.backdrop?`url("${esc(c.backdrop)}")`:'var(--bg2)';
+  // v1.0 修复：style 属性用双引号包裹，url() 里的引号必须转义成 &quot;，
+  // 否则 --hero:url(" 会把属性提前截断，详情页顶部大图永远不显示（无 backdrop 时用海报兜底）。
+  const heroSrc=c.backdrop||c.poster||'';
+  const backdrop=heroSrc?`url(&quot;${esc(heroSrc)}&quot;)`:'var(--bg2)';
   const synopsis=c.synopsis||c.overview||t('暂无简介'); // v0.9.0：列表卡片无 synopsis 但详情/快照有 overview
   const typeLabel=c._type==='series'?t('电视剧'):c._type==='variety'?t('综艺'):t('电影');
   const meta=[];
