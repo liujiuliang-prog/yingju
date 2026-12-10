@@ -457,6 +457,18 @@ img{display:block;max-width:100%}
 .mobile .mobile-rec-head .mr-sub{font-size:12px;color:var(--dim)}
 .mobile #mobile-rec-grid{gap:9px}
 .mobile #mobile-rec-grid .rec-sentinel{grid-column:1/-1}
+/* 菜单构造：推荐页 种类Tab + 地区/排序筛选 + 重测偏好入口 */
+.reco-tools{padding:4px 2px 10px}
+.reco-kind{display:flex;gap:8px;margin-bottom:10px}
+.reco-kind button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:10px;padding:10px;font-weight:800;font-size:14px}
+.reco-kind button.on{background:var(--accent);border-color:var(--accent);color:#201505}
+.reco-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reco-filters .rf-label{font-size:12px;color:var(--dim);flex:none}
+.reco-filters select,.reco-filters .rf-chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;outline:none}
+.reco-filters select{max-width:120px}
+.reco-retest{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.mobile .reco-filters .rf-label{display:none}
+.mobile .reco-retest{margin-left:0}
 .mobile .yr-ticks span:not(.key){display:none}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 16px;font-weight:800}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
@@ -1015,6 +1027,9 @@ const I18N = {
     '片名、导演、演员均可搜索': '片名、导演、演员均可搜索',
     '您可以搜索一切…': '你可以搜任何想看的…',
     '猜你口味': '猜你口味',
+    '电视剧推荐': '电视剧推荐',
+    '再次测试偏好': '再次测试偏好',
+    '智能': '智能',
     '热播电影': '热播电影',
     '热播电视剧': '热播电视剧',
     '热播综艺': '热播综艺',
@@ -1345,6 +1360,9 @@ const I18N = {
     '片名、导演、演员均可搜索': '片名、導演、演員均可搜索',
     '您可以搜索一切…': '你可以搜任何想看的…',
     '猜你口味': '猜你口味',
+    '电视剧推荐': '電視劇推薦',
+    '再次测试偏好': '再次測試偏好',
+    '智能': '智慧',
     '热播电影': '熱播電影',
     '热播电视剧': '熱播電視劇',
     '热播综艺': '熱播綜藝',
@@ -1675,6 +1693,9 @@ const I18N = {
     '片名、导演、演员均可搜索': 'Search titles, directors and cast',
     '您可以搜索一切…': 'Search anything you want to watch…',
     '猜你口味': 'For your taste',
+    '电视剧推荐': 'TV series for you',
+    '再次测试偏好': 'Retake taste test',
+    '智能': 'Smart',
     '热播电影': 'Trending movies',
     '热播电视剧': 'Trending series',
     '热播综艺': 'Trending variety',
@@ -2005,6 +2026,9 @@ const I18N = {
     '片名、导演、演员均可搜索': '作品名・監督・俳優を検索',
     '您可以搜索一切…': '観たい作品を自由に検索…',
     '猜你口味': 'あなたへのおすすめ',
+    '电视剧推荐': 'おすすめドラマ',
+    '再次测试偏好': '好みを再診断',
+    '智能': 'おすすめ順',
     '热播电影': '人気映画',
     '热播电视剧': '人気ドラマ',
     '热播综艺': '人気バラエティ',
@@ -2336,6 +2360,9 @@ const I18N = {
     '片名、导演、演员均可搜索': '제목, 감독, 배우 검색',
     '您可以搜索一切…': '보고 싶은 작품을 자유롭게 검색…',
     '猜你口味': '취향 추천',
+    '电视剧推荐': '추천 드라마',
+    '再次测试偏好': '취향 다시 검사',
+    '智能': '스마트',
     '热播电影': '인기 영화',
     '热播电视剧': '인기 드라마',
     '热播综艺': '인기 예능',
@@ -3204,6 +3231,8 @@ const state = {
   prefs:loadPrefs(), // v0.8.7 账号偏好：strict|loose + hide_watched
   recSeen:loadRecSeen(), // v0.8.7 推荐曝光历史（跨会话换批去重）
   recCursor:'', recHasMore:true, recLoading:false, recInfinite:[], recMetaV13:null, // v1.3 无限流：游标/加载锁/已加载卡片
+  // 菜单构造：推荐种类(电影/电视剧) + 五档地区 + 排序
+  recKind:'movie', recRegion:'all', recSort:'', recTvOffset:0, recTvTotal:0,
   boardFilterDraft:null, boardSeq:0, boardPreviewSeq:0, boardPreviewTimer:null, acTab:'profile', acSeq:0,
   marks:loadMarks(), menu:{open:false, items:[], card:null, from:'card'},
   filters:defaultFilters(), filterDraft:null, filterOpen:false, filterPage:0, filterSeq:0,
@@ -3296,6 +3325,10 @@ const LANG_MATRIX_CODES = LANG_MATRIX.flatMap(g=>g.items.map(x=>x[1]));
 // 前端 key → 后端码展开；未知值透传，兼容旧草稿/URL 里的旧码。
 function expandRegionKeys(keys){ const out=[]; (keys||[]).forEach(k=>(REGION_EXPAND[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
 function expandLangKeys(keys){ const out=[]; (keys||[]).forEach(k=>(LANG_EXPAND[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
+// 推荐/热播/榜单的地区筛选与发现页共用 REGION_MATRIX + expandRegionKeys：
+// 选项值用前端 key（huayu/us/eu/jp/kr/other，all=全部），下推后端前统一展开为 11 桶码串。
+const RECO_REGION_OPTS=[['all','全部'],...REGION_MATRIX.map(([label,key])=>[key,label])];
+function recoRegionParam(key){ return (!key||key==='all')?'all':expandRegionKeys([key]).join(','); }
 const QUALITY_RANK = {'4K':4,'1080p':3,'720p':2,'其他':1};
 // 年代离散档位（左→右）：1960 前「更早」，1960-2019 每十年一档，2020 起一年一档。
 // 滑块索引 i 对应 YEAR_STOPS[i] 的 [lo,hi]；两端都保留「更早 / 2026」，全选＝不限。
@@ -4034,12 +4067,32 @@ async function fetchRecPage(reset){
     state.recLoading=true;
     try{
       const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
-      let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
-        +'&limit=10';
-      if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
+      const lang=state.lang.code||'zh';
       // v1.0 修复：这里只排除「已标记」的作品，不再排除曝光历史。
       // 旧实现把 recSeen 一起下推，导致页面二次渲染时新请求的 10 部全被当作已看过过滤掉。
       const ex=[...new Set(Object.values(state.marks||{}).map(m=>backendWorkId(m.card||m)).filter(x=>x>0))];
+      if(state.recKind==='tv'){
+        // 电视剧：独立通道，按题材/地区偏好召回，地区筛选+排序下推后端，offset 分页。
+        if(reset)state.recTvOffset=0;
+        let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+          +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+          +'&sort='+encodeURIComponent(state.recSort||'curated')
+          +'&offset='+state.recTvOffset;
+        if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
+        const d=await api('/v1/recommend/tv?'+qs);
+        if(!d||!Array.isArray(d.items))return null;
+        const items=d.items.map(normCard).filter(c=>!markState(c)
+          &&!(reset?[]:state.recInfinite).some(x=>backendWorkId(x)===backendWorkId(c)));
+        state.recTvTotal=d.total||0;
+        state.recTvOffset+= (d.items||[]).length;
+        state.recHasMore=state.recTvOffset<state.recTvTotal;
+        state.recMetaV13={}; state.recBatch='';
+        return items;
+      }
+      let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+        +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+        +'&sort='+encodeURIComponent(state.recSort||'curated');
+      if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
       if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
       const d=await api('/v1/recommend?'+qs);
       if(!d||!Array.isArray(d.items))return null;
@@ -4073,7 +4126,8 @@ async function initRecInfinite(grid){
   const first=await fetchRecPage(true);
   if(first&&first.length){
     state.recInfinite=first.slice(0,10);
-    state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x>0);
+    // 电视剧 id 为负，也写入曝光历史（仅用于展示去重，电影 exclude 仍只取正数）。
+    state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x!==0);
     state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-200);
     saveRecSeen(state.recSeen);
   }
@@ -4198,7 +4252,7 @@ async function loadBoard(key){
       saveRecSeen(state.recSeen);
     } else if(b.kind==='hot'){
       const d=await api('/v1/hot?group='+encodeURIComponent(b.group)
-        +'&region='+encodeURIComponent(f.region)+'&minScore='+encodeURIComponent(f.minScore||'0')
+        +'&region='+encodeURIComponent(recoRegionParam(f.region))+'&minScore='+encodeURIComponent(f.minScore||'0')
         +'&yearFrom='+encodeURIComponent(f.yearFrom||'0')
         +'&sort='+encodeURIComponent(f.sort));
       items=(d.items||[]).map(normCard);
@@ -4213,7 +4267,8 @@ async function loadBoard(key){
   return items;
 }
 // 热播趋势口径：美 en / 日 ja / 华 zh / 韩 ko 四语区，全部＝四语区合集。
-const BOARD_REGIONS=[['all','全部'],['zh','华语'],['ja','日语'],['ko','韩语'],['en','英语']];
+// 地区筛选与发现页共用 REGION_MATRIX（华语/美加/欧洲/日本/韩国/其它），不再是语言口径。
+const BOARD_REGIONS=RECO_REGION_OPTS;
 const BOARD_SCORES=[['0','不限'],['7','7+'],['8','8+'],['9','9+']];
 // 时间范围＝discover 口径的年份下限，基于真实 year 字段；trending 仍只保留 week 一档。
 const YNOW=new Date().getFullYear();
@@ -4328,7 +4383,7 @@ function queueBoardPreviewCount(){
         const data=await api('/v1/charts?key='+encodeURIComponent(d.chart)+'&sort='+encodeURIComponent(d.sort));
         total=(data.items||[]).length;
       }else{
-        const data=await api('/v1/hot?group='+encodeURIComponent(tb.group)+'&region='+encodeURIComponent(d.region)+'&minScore='+encodeURIComponent(d.minScore||'0')+'&yearFrom='+encodeURIComponent(d.yearFrom||'0')+'&sort='+encodeURIComponent(d.sort));
+        const data=await api('/v1/hot?group='+encodeURIComponent(tb.group)+'&region='+encodeURIComponent(recoRegionParam(d.region))+'&minScore='+encodeURIComponent(d.minScore||'0')+'&yearFrom='+encodeURIComponent(d.yearFrom||'0')+'&sort='+encodeURIComponent(d.sort));
         total=data.total??(data.items||[]).length;
       }
     }catch(e){ total=0; }
@@ -4415,7 +4470,8 @@ function bindRecNote(root){
   };
 }
 /* ---------- v0.7.9 多层菜单：点父级才显示下一级，同级互斥（附件《菜单构造》） ---------- */
-const HOT_REGIONS=[['all','全部'],['zh','华语区'],['en','美加'],['ja','日本'],['ko','韩国']];
+// 地区筛选与发现页共用 REGION_MATRIX（华语/美加/欧洲/日本/韩国/其它）。
+const HOT_REGIONS=RECO_REGION_OPTS;
 /* ---------- v0.8.0 竖版多级手风琴：底栏/顶栏入口 → 底部 sheet 逐级展开 ---------- */
 // 竖版一级栏目 = 主页 / 发现 / 搜索 / 库 / 账户与帮助；点开只显示该栏目一层，再点父级才显示下一层。
 function mobileMenuRootNodes(root){
@@ -4656,6 +4712,40 @@ function renderSearchSide(){
     const q=$('#q-side')?.value.trim(); if(q)doSearch(q);
   });
 }
+// 菜单构造：推荐页筛选 —— 种类(电影/电视剧) / 地区(CSV 五档) / 排序(评分/热度/新旧)
+const RECO_KINDS=[['movie','电影'],['tv','电视剧']];
+// 地区筛选与发现页共用 REGION_MATRIX（华语/美加/欧洲/日本/韩国/其它）。
+const RECO_REGIONS=RECO_REGION_OPTS;
+const RECO_SORTS=[['curated','智能'],['rating','评分'],['hot','热度'],['year','新旧']];
+function recoFilterBarHTML(){
+  const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t(l))}</option>`).join('');
+  return `<div class="reco-tools" id="reco-tools">
+    <div class="reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
+    <div class="reco-filters">
+      <span class="rf-label">${t('地区筛选')}</span>
+      <select id="reco-region" aria-label="${t('地区筛选')}">${sel(RECO_REGIONS,state.recRegion)}</select>
+      <span class="rf-label">${t('排序')}</span>
+      <select id="reco-sort" aria-label="${t('排序')}">${sel(RECO_SORTS,state.recSort||'curated')}</select>
+      <button class="reco-retest focusable" id="reco-retest" type="button">↻ ${t('再次测试偏好')}</button>
+    </div>
+  </div>`;
+}
+function bindRecoTools(){
+  const box=$('#reco-tools'); if(!box||box._bound)return;
+  box._bound=true;
+  $$('[data-reco-kind]',box).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.recoKind; if(k===state.recKind)return;
+    state.recKind=k; renderHome();
+  });
+  const rg=$('#reco-region'), so=$('#reco-sort');
+  if(rg)rg.onchange=()=>{state.recRegion=rg.value; renderHome();};
+  if(so)so.onchange=()=>{state.recSort=(so.value==='curated'?'':so.value); renderHome();};
+  const rt=$('#reco-retest');
+  if(rt)rt.onclick=()=>{
+    if(!isAuthed()){ toast(t('登录后可评价影人')); openAuthModal(); return; }
+    location.href='taste-test.html?from=home';
+  };
+}
 async function renderHome(){
   const root=$('#page-home');
   root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div><div class="skeleton"></div>`;
@@ -4691,10 +4781,13 @@ async function renderHome(){
     const bg=root.querySelector('#board-grid'); if(bg){bg.innerHTML=gridHTML(board.slice(0,49),{ranked:tb.kind==='chart'});bindCards(bg,'board');}
     if(tb.kind==='chart'){const n=$('#board-note');if(n)n.textContent=state.chartMeta[ck]?.note||'';}
   } else {
-    // v1.1：主页 = 推荐（原二级 Tabs 的电影/剧集/综艺已独立成「热播 / 榜单」一级菜单）。
-    // 推荐改为纵向 3 列网格 ＋ 触底翻页，和筛选/榜单页一致，比左右横滑更充分利用屏幕。
-    root.innerHTML=`<div class="mobile-rec-head"><h2>${t('猜你口味')}</h2><span class="mr-sub">${t('上下滑动，发现更多')}</span></div>
+    // 菜单构造：主页推荐 = 种类(电影/电视剧) + 地区 + 排序 + 再次测试偏好；
+    // 纵滑无限流与筛选共存，切换条件即清空重拉。
+    const kindLabel=state.recKind==='tv'?t('电视剧推荐'):t('猜你口味');
+    root.innerHTML=`${recoFilterBarHTML()}
+      <div class="mobile-rec-head"><h2>${esc(kindLabel)}</h2><span class="mr-sub">${t('上下滑动，发现更多')}</span></div>
       <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>`;
+    bindRecoTools();
     await initRecInfinite($('#mobile-rec-grid'));
     return;
   }

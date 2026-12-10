@@ -2382,6 +2382,138 @@ async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None
     return None  # 序列快照缺失时由路由回退 v2
 
 
+# 地区筛选统一走发现页筛选机制：前端 REGION_MATRIX + expandRegionKeys() 把所选地区
+# 展开为后端 11 桶码（华语→cn/hk/tw、美加→us、欧洲→eu、日本→jp、韩国→kr、其它→latam/sea/in/other），
+# 逗号串下推；后端拆码后交给共用的 _region_group_match() 判定。推荐电影/推荐剧集/热播三处共用同一算法。
+def parse_reco_codes(region):
+    """region 参数（逗号分隔的后端 11 桶码）→ 去重码列表；all/空 → 不过滤。"""
+    if not region or region == "all":
+        return []
+    return list(dict.fromkeys(
+        c.strip().lower() for c in str(region).split(",")
+        if c.strip() and c.strip().lower() != "all"))
+
+
+def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
+    """推荐筛选排序：rating 评分 / hot 热度 / year 新旧；默认保留召回顺序。"""
+    if sort == "rating":
+        return sorted(items, key=lambda x: float(x.get(key_score) or x.get("vote_avg") or 0), reverse=True)
+    if sort == "hot":
+        return sorted(items, key=lambda x: float(x.get(key_hot) or x.get("vote_count") or 0), reverse=True)
+    if sort == "year" or sort == "new":
+        return sorted(items, key=lambda x: int(x.get("year") or 0), reverse=True)
+    return items
+
+
+async def apply_reco_filters(resp, region="all", sort="", lang="zh"):
+    """对电影推荐结果做地区筛选 + 排序；不改变推荐逻辑，只在出口过滤。
+
+    地区筛选与发现页共用 _region_group_match：前端 REGION_MATRIX+expandRegionKeys
+    展开的后端码串经 parse_reco_codes 拆码后直接判定。电影卡片 brief() 不带国家码，
+    用 light_ctx 的 by_id 按 tmdb_id 补 region/countries；异常时保留原结果，绝不报错。
+    """
+    codes = parse_reco_codes(region)
+    if not codes and (not sort or sort == "curated"):
+        return resp
+    try:
+        data = to_py(await resp.json())
+        items = data.get("items") or []
+        if not items:
+            return resp
+        if codes:
+            light, _, _, _, by_id = await light_ctx(env, lang, need_index=False, need_tags=False)
+            enriched = []
+            for it in items:
+                mid = int(it.get("id") or it.get("tmdb_id") or 0)
+                src = by_id.get(abs(mid)) or {}
+                wr = it.get("region") or src.get("region")
+                wc = it.get("countries") or src.get("countries")
+                if _region_group_match(codes, wr, wc):
+                    enriched.append(it)
+            data["items"] = enriched
+        if sort and sort != "curated":
+            data["items"] = reco_sort(data["items"], sort)
+        data["reco_region"] = region
+        data["reco_sort"] = sort
+        return J(data)
+    except Exception:
+        return resp
+
+
+async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
+                       offset=0, limit=12, exclude=None):
+    """电视剧个性化推荐（菜单构造 CSV）：基于 works_tv 剧集库 + 用户偏好召回。
+
+    召回信号：①喜欢的电视剧(tmdb_id) 同为锚点，取题材相近的高分剧；
+    ②偏好题材(中文名) 命中；③偏好地区；无偏好时按口碑+热度兜底。
+    结果统一做五档地区筛选与评分/热度/新旧排序，卡片结构与 work_brief 对齐。
+    """
+    code = LANG_KEY.get(lang or "zh", "zh")
+    d = await works_data(env)
+    works = [m for m in (d.get("items") or []) if str(m.get("type") or "") in ("series", "variety")]
+    profile = await rec_profile_of(env, uid) if uid else {}
+    spoken = (profile.get("spoken_likes") or {})
+    like_ids = {int(x) for x in (spoken.get("series") or []) if str(x).isdigit()}
+    directions = (profile.get("preferred_directions") or {})
+    # 偏好题材：genre_id -> 中文名，先转中文再与剧集 genres_cn 比对（两套 id 体系不同）
+    gcn_by_id = {gid: cn for gid, cn in TASTE_GENRES}
+    love_cn = {gcn_by_id[x["genre_id"]] for x in (directions.get("genres") or [])
+               if x.get("strength") == "love" and x.get("genre_id") in gcn_by_id}
+    ok_cn = {gcn_by_id[x["genre_id"]] for x in (directions.get("genres") or [])
+             if x.get("strength") == "ok" and x.get("genre_id") in gcn_by_id}
+    like_countries = set(str(x).lower() for x in (directions.get("countries") or []))
+    anchors = [m for m in works if int(m.get("id") or 0) in like_ids]
+    anchor_genres = set()
+    for m in anchors:
+        anchor_genres |= set(m.get("genres_cn") or [])
+
+    excluded = {int(x) for x in (exclude or [])}
+    scored = []
+    for m in works:
+        tid = int(m.get("id") or 0)
+        if not tid or tid in like_ids or tid in excluded:
+            continue
+        gset = set(m.get("genres_cn") or [])
+        w = 0.0
+        reasons = []
+        if gset & anchor_genres:
+            w += 3.0
+            reasons.append("与你喜欢的剧集题材相近")
+        if gset & love_cn:
+            w += 3.0 * len(gset & love_cn)
+            reasons.append("符合你偏爱的题材")
+        elif gset & ok_cn:
+            w += 1.0
+        cs = {str(c).lower() for c in (m.get("countries") or [])}
+        if like_countries and cs & like_countries:
+            w += 2.0
+        sc = float(m.get("vote_avg") or 0)
+        cnt = float(m.get("vote_count") or 0)
+        w += sc / 10.0 + min(cnt, 30000) / 30000.0
+        if sc < 6.0:  # 准入门槛，避免低分剧进推荐
+            continue
+        b = work_brief(m, lang)
+        b["tag"] = "剧集推荐"
+        b["reason"] = reasons[0] if reasons else ""
+        b["_w"] = w
+        scored.append((m, b))
+    # 先按内部权重召回，再做地区筛选；筛完按用户选择的排序输出。
+    # 地区与发现页共用 _region_group_match，codes 来自前端 expandRegionKeys 展开的后端码。
+    scored.sort(key=lambda t: -t[1]["_w"])
+    codes = parse_reco_codes(region)
+    picked = [b for m, b in scored
+              if not codes or _region_group_match(codes, m.get("region"), m.get("countries"))]
+    total = len(picked)
+    if sort and sort != "curated":
+        # reco_sort 用卡片里已有字段；work_brief 的 score5/vote_count/year 可直接用
+        picked = reco_sort(picked, sort)
+    page = picked[offset:offset + limit]
+    for b in page:
+        b.pop("_w", None)
+    return J({"items": page, "total": total, "offset": offset, "limit": limit,
+              "region": region, "sort": sort, "version": "rec_tv_v1"})
+
+
 async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
     """按设计书 v1.0 生成一批推荐：A/B/C/D/E 五策略 + 反馈闭环。"""
     if RE is None:
@@ -3019,11 +3151,20 @@ def hot_card(x):
 
 
 def _hot_region_match(x, region):
-    """热播地区筛选：地区等价于原语言，按 lang + country_names 判定，不推断、不编造。"""
+    """热播地区筛选：与发现页/推荐共用 _region_group_match，按 region+country_names 判定。
+    前端 REGION_MATRIX 展开的后端 11 桶码（cn/hk/tw/us/eu/jp/kr/latam/sea/in/other）
+    直接走共用算法；旧语言码（zh/ja/ko/en/west）保留兜底兼容历史链接。"""
+    codes = parse_reco_codes(region)
+    if codes:
+        # 热播条目的 country_names 实为国家代码（如 ['US']），作为 countries 细项传入共用算法。
+        return _region_group_match(codes, x.get("region"), x.get("country_names") or x.get("countries"))
     if not region or region == "all":
         return True
     lang = str(x.get("lang") or "").lower()
     cs = {str(c).upper() for c in (x.get("country_names") or [])}
+    # 旧语言码兜底（兼容历史链接；新界面不再产生这些值）
+    if region in ("cn", "us", "jp", "kr", "other"):
+        return _region_group_match([region], x.get("region"), x.get("country_names") or x.get("countries"))
     if region == "zh":
         return lang.startswith("zh") or lang in ("yue", "cn") or bool(cs & {"CN", "TW", "HK"})
     if region == "ja":
@@ -4291,18 +4432,26 @@ class Default(WorkerEntrypoint):
             if uid == "guest":
                 uid = ""  # v1.3：游客走轻量序列快速路径，不加载 22MB 快照
             cursor = g("cursor", "") or None
+            reco_region = g("region", "all") or "all"
+            reco_sort_by = g("sort", "") or ""
             # v1.3 漏斗优先；个性化路径异常/超限时降级到轻量序列，绝不返回 5xx。
+            resp = None
             try:
-                rv13 = await recommend_v13(env, uid, g("lang", "zh"), cursor, rlim, excluded)
-                if rv13 is not None:
-                    return rv13
+                resp = await recommend_v13(env, uid, g("lang", "zh"), cursor, rlim, excluded)
             except Exception:
                 pass
-            fast = await _rec_fast_page(env, g("lang", "zh"), cursor, rlim, excluded)
-            if fast is not None:
-                return fast
-            return await recommend_v2(env, uid, g("lang", "zh"),
-                                      int(g("offset", "0")), rlim, excluded)
+            if resp is None:
+                resp = await _rec_fast_page(env, g("lang", "zh"), cursor, rlim, excluded)
+            if resp is None:
+                resp = await recommend_v2(env, uid, g("lang", "zh"),
+                                          int(g("offset", "0")), rlim, excluded)
+            return await apply_reco_filters(resp, reco_region, reco_sort_by, g("lang", "zh"))
+        if path == "/v1/recommend/tv":
+            rlim = max(1, min(24, int(g("limit", "12") or 12)))
+            return await recommend_tv(env, g("user_id") or "", g("lang", "zh"),
+                                      g("region", "all") or "all", g("sort", "hot") or "hot",
+                                      int(g("offset", "0")), rlim,
+                                      [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400])
         if path == "/v1/rec/history":
             # v1.3 §3.2 曾经推荐库：曝光过的作品（供库页 Tab 找回）
             uid = g("user_id") or ""
