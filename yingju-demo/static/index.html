@@ -155,11 +155,11 @@ img{display:block;max-width:100%}
 
 /* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索，☰ 改为全局快捷工具（见 quick-tools） */
 .bottom-tabs{display:none}
-.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
+.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
 .mobile .main{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-.mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;min-width:0;padding:0;outline:none}
+.mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;min-width:0;padding:0;outline:none;white-space:nowrap}
 .mobile .bottom-tabs button.on{color:var(--accent)}
-.mobile .bottom-tabs .bi{font-size:20px;line-height:1}
+.mobile .bottom-tabs .bi{font-size:18px;line-height:1}
 
 /* ---------- 通用组件 ---------- */
 .section{margin-bottom:34px}
@@ -451,6 +451,12 @@ img{display:block;max-width:100%}
 .mobile .lib-empty-t{font-size:15px;font-weight:800;color:var(--text)}
 .mobile .lib-empty-s{font-size:13px;color:var(--dim);margin-bottom:16px}
 .mobile #page-library .page-head{display:none} /* 竖版库页只留分段条，副标题冗余 */
+/* v1.1 竖版推荐：纵向 3 列网格 ＋ 触底翻页（与榜单/筛选一致，替代左右横滑） */
+.mobile .mobile-rec-head{display:flex;align-items:baseline;gap:8px;padding:2px 2px 12px}
+.mobile .mobile-rec-head h2{font-size:18px;font-weight:800;color:#fff;margin:0}
+.mobile .mobile-rec-head .mr-sub{font-size:12px;color:var(--dim)}
+.mobile #mobile-rec-grid{gap:9px}
+.mobile #mobile-rec-grid .rec-sentinel{grid-column:1/-1}
 .mobile .yr-ticks span:not(.key){display:none}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 16px;font-weight:800}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
@@ -869,7 +875,9 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
   </header>
 
   <nav class="bottom-tabs" id="bottom-tabs">
-    <button class="focusable" data-nav="home"><span class="bi">⌂</span><span data-i18n="主页">主页</span></button>
+    <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
+    <button class="focusable" data-nav="hot"><span class="bi">◈</span><span data-i18n="热播">热播</span></button>
+    <button class="focusable" data-nav="chart"><span class="bi">▤</span><span data-i18n="榜单">榜单</span></button>
     <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
@@ -980,6 +988,8 @@ async function resolveInitialLang(){
 
 const I18N = {
   zh: {
+    '热播': '热播',
+    '上下滑动，发现更多': '上下滑动，发现更多',
     '更多': '更多',
     '查看': '查看',
     '部结果': '部结果',
@@ -1305,6 +1315,8 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。',
   },
   hant: {
+    '热播': '熱播',
+    '上下滑动，发现更多': '上下滑動，發現更多',
     '更多': '更多',
     '查看': '查看',
     '部结果': '部結果',
@@ -1630,6 +1642,8 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '當前前端 v0.7.8：分級手風琴選單、右側純影片區、搜尋範圍切換、正版觀看渠道準備中。播放功能本版本暫不開放。',
   },
   en: {
+    '热播': 'Trending',
+    '上下滑动，发现更多': 'Scroll down to discover more',
     '更多': 'More',
     '查看': 'View',
     '部结果': 'results',
@@ -1955,6 +1969,8 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'Frontend v0.7.8: hierarchical accordion menu, titles-only content area, search scopes, official watch links coming. Playback is not available in this build.',
   },
   ja: {
+    '热播': 'トレンド',
+    '上下滑动，发现更多': '下にスクロールしてさらに探す',
     '更多': 'もっと見る',
     '查看': '見る',
     '部结果': '件の結果',
@@ -2281,6 +2297,8 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'フロントエンド v0.7.8：階層アコーディオン、作品のみの表示、検索範囲切替、正規視聴チャネル準備中。再生機能は未公開です。',
   },
   ko: {
+    '热播': '트렌드',
+    '上下滑动，发现更多': '아래로 스크롤해 더 찾기',
     '更多': '더보기',
     '查看': '보기',
     '部结果': '개 결과',
@@ -3771,10 +3789,15 @@ function goto(page, opts={}){
   $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.navRoot));
   syncFlyoutHighlight();
   mountSidePanels();
-  const titleMap={home:'主页',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
+  const titleMap={home:state.mode==='mobile'?'推荐':'主页',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
   // 竖版顶栏是页名唯一出口：榜单页直接显示榜单名（如「实时热门电影」），不再笼统写「趋势」。
   let topTitle=t(titleMap[page]||'主页');
-  if(page==='board'){ try{ topTitle=t(boardTab().titleKey); }catch(e){} }
+  if(page==='board'){
+    try{
+      if(state.mode==='mobile'&&(state.navRoot==='hot'||state.navRoot==='chart'))topTitle=t(state.navRoot==='hot'?'热播':'榜单');
+      else topTitle=t(boardTab().titleKey);
+    }catch(e){}
+  }
   $('#top-title').textContent=topTitle;
   $('#main').scrollTop=0;
   if(page==='home'){
@@ -3814,6 +3837,9 @@ function navBindings(){
       state.discoverFilterOpen=state.navAcc.discover;
     }
     if(p==='home')goto('home',{navRoot:'home'});
+    // v1.1：热播 / 榜单独立为一级菜单（从原「趋势」拆出），进入 board 页并带对应标签
+    else if(p==='hot')goto('board',{navRoot:'hot',boardKey:state.hotBoard||'hot_movie'});
+    else if(p==='chart')goto('board',{navRoot:'chart',boardKey:state.chartBoard||'chart_movie'});
     else if(p==='trend')goto('board',{navRoot:'trend',boardKey:state.trendBoard||'hot_movie'});
     else if(p==='discover')goto('discover',{navRoot:'discover',subKey:'filter'});
     else goto(p);
@@ -4068,8 +4094,8 @@ function bindRecScroll(grid){
   main.addEventListener('scroll',()=>{
     if(state.page!=='home')return;
     // v1.4 修复：renderHome 重绘后 grid 元素会换新，必须每次取当前引用的网格，
-    // 不能用闭包捕获的旧 grid（旧节点 isConnected=false 会导致监听器被永久解绑）。
-    const cur=$('#taste-grid');
+    // v1.1：竖版推荐改为纵向网格后，id 换成 mobile-rec-grid，这里一并兼容。
+    const cur=$('#taste-grid')||$('#mobile-rec-grid');
     if(!cur||!cur.isConnected)return;
     if(!state.recHasMore||state.recLoading)return;
     const near=main.scrollTop+main.clientHeight>=main.scrollHeight-600;
@@ -4646,63 +4672,39 @@ async function renderHome(){
     const bg=root.querySelector('#board-grid'); if(bg){bg.innerHTML=gridHTML(board.slice(0,49),{ranked:tb.kind==='chart'});bindCards(bg,'board');}
     if(tb.kind==='chart'){const n=$('#board-note');if(n)n.textContent=state.chartMeta[ck]?.note||'';}
   } else {
-    const mht=state.mobileHomeTab||'recommend';
-    const rows=(MOBILE_HOME_TABS.find(x=>x[0]===mht)||MOBILE_HOME_TABS[0])[2];
-    const railHTML=k=>`<section class="rail" data-rail="${k}">
-        <div class="section-head"><h2>${t(CHART_LABEL[k]||k)}</h2>${k==='taste'?'':`<button class="rail-more focusable" data-more="${esc(k)}">${t('更多')} ›</button>`}</div>
-        <div class="rail-track"><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div><div class="skeleton" style="width:116px;height:174px;flex:0 0 116px"></div></div></section>`;
-    // 设计书 §2.1：主页不要重复大标题（顶栏已显示页名），首屏直接给二级 Tabs ＋ 横滑行。
-    root.innerHTML=`<div class="page-tabs mhome-tabs" id="mobile-home-tabs">${MOBILE_HOME_TABS.map(([k,l])=>`<button class="focusable ${k===mht?'on':''}" data-mhtab="${k}">${t(l)}</button>`).join('')}</div>
-      <div id="mobile-rows">${rows.map(railHTML).join('')}</div>`;
-    $$('#mobile-home-tabs [data-mhtab]',root).forEach(b=>b.onclick=()=>{
-      if(state.mobileHomeTab===b.dataset.mhtab)return;
-      state.mobileHomeTab=b.dataset.mhtab; renderHome();
-    });
-    $$('[data-more]',root).forEach(b=>b.onclick=()=>goto('board',{navRoot:'home',boardKey:b.dataset.more}));
-    await Promise.all(rows.map(async k=>{
-      const railEl=$(`[data-rail="${k}"] .rail-track`);
-      let items;
-      if(k==='taste'&&RF_ENABLED){
-        if(!state.recInfinite.length){
-          state.recCursor='';state.recHasMore=true;
-          const first=await fetchRecPage(true);
-          if(first&&first.length)state.recInfinite=first.slice(0,10);
-          if(state.recInfinite.length){
-            state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x>0);
-            state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-200);
-            saveRecSeen(state.recSeen);
-          }
-        }
-        items=state.recInfinite;
-        // 横滑到底自动追加下一页
-        if(railEl)bindRailLoadMore(railEl);
-      }else{
-        items=await loadBoard(k);
-      }
-      if(railEl){
-        railEl.innerHTML=items.slice(0,48).map(c=>cardHTML(c,{rank:k.startsWith('rank')||k.includes('top')?0:0})).join('');
-        if(k==='taste'&&RF_ENABLED&&state.recHasMore)railEl.insertAdjacentHTML('beforeend','<div class="rec-sentinel" id="rec-sentinel" style="flex:0 0 auto;min-width:120px"><span class="sp"></span>'+esc(t('上滑加载更多'))+'</div>');
-        bindCards(railEl,k);if(k==='taste')trackExposure(items.slice(0,10),'home_taste');
-      }
-    }));
-    const ns=state.recNostalgia||[];
-    if(ns.length){
-      const wrap=document.createElement('section');
-      wrap.className='rail';
-      wrap.innerHTML=`<div class="section-head"><h2>${t('美好回忆 · 你的品味基石')}</h2></div><div class="rail-track"></div>`;
-      $('#mobile-rows')?.appendChild(wrap);
-      const track=wrap.querySelector('.rail-track');
-      if(track){track.innerHTML=ns.map(c=>cardHTML(c)).join('');bindCards(track,'nostalgia');}
-    }
+    // v1.1：主页 = 推荐（原二级 Tabs 的电影/剧集/综艺已独立成「热播 / 榜单」一级菜单）。
+    // 推荐改为纵向 3 列网格 ＋ 触底翻页，和筛选/榜单页一致，比左右横滑更充分利用屏幕。
+    root.innerHTML=`<div class="mobile-rec-head"><h2>${t('猜你口味')}</h2><span class="mr-sub">${t('上下滑动，发现更多')}</span></div>
+      <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>`;
+    await initRecInfinite($('#mobile-rec-grid'));
+    return;
   }
 }
+// v1.1：竖版「热播 / 榜单」两个一级菜单各自的二级 Tab（电影 / 剧集 / 综艺）
+const HOT_SUBTABS=[['hot_movie','电影'],['hot_tv','剧集'],['hot_variety','综艺']];
+const CHART_SUBTABS=[['chart_movie','电影榜'],['chart_tv','剧集榜'],['chart_variety','综艺榜']];
 async function renderBoard(key){
   setBoardFocus(key);
   const tb=boardTab(), ck=activeChartKey(), isChart=tb.kind==='chart';
   const root=$('#page-board');
-  root.innerHTML=`<div class="page-head"><h1 class="keep">${esc(t(tb.titleKey))}</h1><div class="sub"></div></div>
+  // 竖版：顶栏显示「热播 / 榜单」，二级 Tab 在内容区切换电影/剧集/综艺。
+  const isMobile=state.mode==='mobile';
+  const subTabs=isChart?CHART_SUBTABS:HOT_SUBTABS;
+  const curKey=state.boardTab||key;
+  // 记住本次是从「热播」还是「榜单」入口进来（navRoot），用于顶栏标题与高亮
+  if(isMobile&&(state.navRoot==='hot'||state.navRoot==='chart')){
+    if(state.navRoot==='hot')state.hotBoard=key;
+    else state.chartBoard=key;
+  }
+  root.innerHTML=(isMobile?`<div class="page-tabs mhome-tabs" id="board-subtabs">${subTabs.map(([k,l])=>`<button class="focusable ${k===curKey?'on':''}" data-bsub="${esc(k)}">${t(l)}</button>`).join('')}</div>`:'')
+    +`<div class="page-head"><h1 class="keep">${esc(t(tb.titleKey))}</h1><div class="sub"></div></div>
     ${isChart?`<div class="chart-note" id="chart-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
     <div id="board-grid"><div class="skeleton"></div></div>`;
+  if(isMobile)$$('#board-subtabs [data-bsub]',root).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.bsub; if(k===state.boardTab)return;
+    if(state.navRoot==='chart')state.chartBoard=k; else state.hotBoard=k;
+    state.boardTab=k; renderBoard(k);
+  });
   const seq=++state.boardSeq;
   const items=await loadBoard(state.boardTab);
   if(seq!==state.boardSeq)return;
@@ -5360,11 +5362,30 @@ async function doSearch(q){
     const needWorks=scope==='all'||scope==='movie'||scope==='tv';
     const needPeople=scope==='all'||scope==='person';
     const apiScope=scope==='movie'?'movie':scope==='tv'?'tv':'all';
-    const [d,pd]=await Promise.all([
-      needWorks?api('/v1/search?scope='+apiScope+'&q='+encodeURIComponent(q)+'&limit=24').catch(()=>({exact:[],title:[],people:[]})):Promise.resolve({exact:[],title:[],people:[]}),
-      needPeople?api('/v1/person/search?q='+encodeURIComponent(q)+'&limit=10&lang='+encodeURIComponent(state.lang.api||state.lang.code)).catch(()=>({persons:[]})):Promise.resolve({persons:[]})
+    const [d,pd,dz]=await Promise.all([
+      needWorks?api('/v1/search?scope='+apiScope+'&q='+encodeURIComponent(q)+'&limit=24').then(asObj).catch(()=>({exact:[],title:[],people:[]})):Promise.resolve({exact:[],title:[],people:[]}),
+      needPeople?api('/v1/person/search?q='+encodeURIComponent(q)+'&limit=10&lang='+encodeURIComponent(state.lang.api||state.lang.code)).then(asObj).catch(()=>({persons:[]})):Promise.resolve({persons:[]}),
+      // v1.1：中英别名互查——任何界面语言下，中文片名与英文片名都能互相命中
+      // （英文界面搜「教父」也要出 The Godfather，中文界面搜 godfather 也要出《教父》）
+      needWorks&&state.lang.code!=='zh'
+        ?(async()=>{
+            try{
+              const cnUrl=(API||'')+'/v1/search?scope='+apiScope+'&q='+encodeURIComponent(q)+'&limit=24&lang=zh';
+              const r=await fetch(cnUrl); if(!r.ok)return null;
+              const txt=await r.text();
+              try{const j=JSON.parse(txt);return asObj(j);}catch(e){return null;}
+            }catch(e){return null;}
+          })()
+        :Promise.resolve(null)
     ]);
     let works=[...(d.exact||[]),...(d.title||[])].map(normCard);
+    // 合并中文别名接口结果：按 id+类型去重，当前语言结果排在前面。
+    if(dz){
+      const seen=new Set(works.map(c=>c._key));
+      [...(dz.exact||[]),...(dz.title||[])].map(normCard).forEach(c=>{
+        if(!seen.has(c._key)){seen.add(c._key);works.push(c);}
+      });
+    }
     if(scope==='movie')works=works.filter(c=>c._type!=='series'&&c._type!=='variety');
     if(scope==='tv')works=works.filter(c=>c._type==='series'||c._type==='variety');
     const people=needPeople?(d.people||[]):[];
@@ -5491,6 +5512,8 @@ const MARK_ACTIONS=[
 let detailPushed=false, detailClosing=false;
 function forceCloseDetail(){
   flushCrewLikes(); // v0.8.4：退出详情时把心形表态写入偏好档案
+  // v1.1：销毁详情里的 iframe（片花/影评），否则浮层虽关、视频仍在后台播放，返回后还有声音。
+  const sc=$('#detail-scroll'); if(sc)sc.innerHTML='';
   const opened=state.detailOpenedAt||0;
   if(opened){
     const sec=Math.round((Date.now()-opened)/1000);
@@ -5502,11 +5525,21 @@ function forceCloseDetail(){
     state.detailOpenedAt=0;
   }
   $('#detail-overlay').classList.remove('on');
+  $('#detail-overlay').style.zIndex='';
   state.detailKey=null; detailPushed=false; detailClosing=false;
+}
+function detailHasPlayingVideo(){
+  return !!$('#detail-scroll iframe');
 }
 function closeDetail(){
   if(!$('#detail-overlay').classList.contains('on'))return false;
   if(detailClosing)return true;
+  // v1.1：片花/影评正在播放时，返回必须强制关闭详情，不能只让浏览器回退一层。
+  if(detailHasPlayingVideo()){
+    forceCloseDetail();
+    if(detailPushed){ try{history.replaceState({},'');}catch(e){} detailPushed=false; }
+    return true;
+  }
   if(detailPushed && history.state && history.state.yjDetail){
     detailClosing=true;
     setTimeout(()=>{ if(detailClosing)forceCloseDetail(); },800); // 兜底：无 popstate 时也关闭
@@ -5577,7 +5610,7 @@ async function openPerson(pid,name){
   scroll.scrollTop=0;
   overlay.classList.add('on');
   try{
-    const p=await api('/v1/person/detail?id='+pid+'&lang='+encodeURIComponent(state.lang.api||state.lang.code));
+    const p=asObj(await api('/v1/person/detail?id='+pid+'&lang='+encodeURIComponent(state.lang.api||state.lang.code)));
     if(!$('#person-overlay').classList.contains('on'))return;
     scroll.innerHTML=personHTML(p);
     const bio=$('#person-bio'), toggle=$('#person-bio-toggle');
@@ -5598,10 +5631,22 @@ async function openDetail(card,source=''){
   const c=normCard(card);
   const m=markState(c)||{};
   const overlay=$('#detail-overlay'),scroll=$('#detail-scroll');
+  // v1.1：从艺人详情点代表作进来时，人物浮层在 DOM 中排在详情浮层之后会盖住它，
+  // 视觉上像「点了没反应」。先收起人物浮层，并把人物那层历史替换为详情，避免返回栈多一层。
+  const fromPerson=$('#person-overlay').classList.contains('on');
+  if(fromPerson){
+    forceClosePerson();
+    try{ history.replaceState({yjDetail:1},''); }catch(e){}
+    // 双保险：DOM 顺序让人物浮层天然盖在详情之上，这里提升详情层级确保用户看到影片简介。
+    $('#detail-overlay').style.zIndex='110';
+  }else{
+    $('#detail-overlay').style.zIndex='';
+  }
   const wasOpen=overlay.classList.contains('on');
-  if(!wasOpen){
+  if(!wasOpen&&!fromPerson){
     try{ history.pushState({yjDetail:1},''); detailPushed=true; }catch(e){ detailPushed=false; }
   }
+  if(fromPerson)detailPushed=true;
   scroll.innerHTML=detailHTML(c,m);
   scroll.scrollTop=0; // 详情每次都从顶部打开，关闭按钮始终可见
   overlay.classList.add('on');
@@ -5645,8 +5690,9 @@ function detailHTML(c,m={}){
       const obj=structured&&structured[i];
       const nm=String((obj&&obj.name)||x||'').trim(); if(!nm)return '';
       const photo=(obj&&obj.photo)||'';
-      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm]);
       const inSeed=!!(state.seedTalents&&state.seedTalents[nm]);
+      // v1.1：种子艺人也可点开介绍（搜索接口能返回其 TMDB 资料），不再只有带头像的才可点
+      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm])||inSeed;
       const liked=!!state.personLikes[canonName(nm)];
       const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
       const nameBtn=canOpen
@@ -5823,17 +5869,36 @@ function bindCrewRows(){
   $$('[data-crew-open]',box).forEach(b=>b.onclick=()=>personByName(b.dataset.crewOpen));
   $$('[data-crew-like]',box).forEach(b=>b.onclick=()=>toggleCrewLike(b));
 }
+/* 后端 /v1/person/search 偶发把整个结果再序列化成字符串（双重 JSON），
+   统一在这里解一层，避免人物搜索/艺人点开误判为「无数据」。 */
+function asObj(d){
+  if(typeof d==='string'){try{return JSON.parse(d);}catch(e){return {};}}
+  return d&&typeof d==='object'?d:{};
+}
 async function personByName(name){
   name=String(name||'').trim(); if(!name)return;
   let pid=0;
   try{
-    const d=await api('/v1/person/search?q='+encodeURIComponent(name)+'&limit=5&lang='+encodeURIComponent(state.lang.api||state.lang.code));
-    const list=(d&&d.persons)||[];
+    const d=asObj(await api('/v1/person/search?q='+encodeURIComponent(name)+'&limit=8&lang='+encodeURIComponent(state.lang.api||state.lang.code)));
+    const list=((d&&d.persons)||[]).filter(p=>p&&typeof p==='object');
     const hit=list.find(p=>p.name===name)||list[0];
     if(hit)pid=hit.tmdb_id;
   }catch(e){}
-  if(pid)openPerson(pid,name);
-  else toast(t('暂未找到这位影人的资料'));
+  if(pid){openPerson(pid,name);return;}
+  // 种子艺人兜底：TMDB 无匹配时，用种子库信息展示，至少能点开看到「是什么级别/行当」
+  const rec=state.seedTalents&&state.seedTalents[name];
+  if(rec){
+    const role=rec.r==='Director'?t('导演'):rec.r==='Actor'?t('演员'):(rec.r||t('影人'));
+    const lvl=rec.l?(' · '+t('种子等级')+' '+esc(rec.l)):'';
+    const box=$('#person-scroll');
+    $('#person-overlay').classList.add('on');
+    box.innerHTML=`<div class="person-hero"></div><div class="person-body"><div class="person-top"><div class="person-ident">
+      <h2>${esc(name)}</h2><div class="person-known">${esc(role)}${lvl}</div>
+      <div class="person-section"><h3>${t('人物简介')}</h3><div class="person-bio">${esc(t('这位影人在本站种子库中，暂时没有更多公开资料。'))}</div></div>
+      </div></div></div>`;
+    return;
+  }
+  toast(t('暂未找到这位影人的资料'));
 }
 function toggleCrewLike(btn){
   if(!isAuthed()){ toast(t('登录后可评价影人')); return; }
@@ -5908,8 +5973,9 @@ function fillCrew(c){
       const obj=structured&&structured[i];
       const nm=String((obj&&obj.name)||x||'').trim(); if(!nm)return '';
       const photo=(obj&&obj.photo)||'';
-      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm]);
       const inSeed=!!(state.seedTalents&&state.seedTalents[nm]);
+      // v1.1：种子艺人也可点开介绍（搜索接口能返回其 TMDB 资料），不再只有带头像的才可点
+      const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm])||inSeed;
       const liked=!!state.personLikes[canonName(nm)];
       const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
       const nameBtn=canOpen
@@ -6502,6 +6568,13 @@ function renderAll(){
   if(state.page==='board')renderBoard();
   if(state.page==='settings')renderSettings();
 }
+/* v1.1：离开网页前确认（浏览器只显示标准提示，不能自定义文案）。
+   只拦真正的整页离开/刷新；页内 SPA 导航与外链新窗口不触发。 */
+window.addEventListener('beforeunload',e=>{
+  e.preventDefault();
+  e.returnValue='';
+  return '';
+});
 async function init(){
   applyMode();
   // 界面语言阶梯判定；设备/IP 自动判定不写 localStorage，保留后续重判能力。
