@@ -312,6 +312,8 @@ def brief(m, dn=None, lang="zh"):
         # 地区字段随卡片下推，供推荐地区筛选直接判定，避免筛选时再加载 22MB 快照。
         "region": m.get("region"),
         "countries": m.get("countries") or [],
+        # 语言标签随卡片下推，供推荐语言筛选直接判定，无需加载大快照。
+        "lang_tags": m.get("lang_tags") or [],
         "vote_avg": round(m.get("vote_avg") or 0, 1), "vote_count": m.get("vote_count"),
         "douban": m.get("douban_score"), "genres": sorted(gs) if isinstance(gs, list) else [],
         "poster": poster_url(m.get("poster_path")), "runtime": m.get("runtime"),
@@ -2411,6 +2413,76 @@ def parse_reco_codes(region):
     return out
 
 
+# 前端 LANG_MATRIX 的 key → 后端 14 桶码（与前端 LANG_EXPAND 完全一致）。
+# 正常链路前端用 expandLangKeys 展开；这里兼容历史链接/直接调用传前端 key。
+_RECO_LANG_KEY_EXPAND = {
+    "zh": ["hans", "hant", "yue"], "ja": ["ja"], "ko": ["ko"], "hi": ["hi"],
+    "en": ["en"], "fr": ["fr"], "de": ["de"], "es": ["es"], "ru": ["ru"],
+    "other": ["th", "it", "other"],
+}
+# 原语言码 → 14 桶（用于剧集/热播从 langs/lang 派生 lang_tags）。
+_ORIG_LANG_TO_BUCKET = {
+    "en": "en", "ja": "ja", "jpn": "ja", "ko": "ko", "kor": "ko",
+    "fr": "fr", "de": "de", "es": "es", "ru": "ru", "hi": "hi", "th": "th", "it": "it",
+    "pt": "other", "tr": "other", "nl": "other", "da": "other", "sv": "other",
+}
+
+
+def parse_reco_langs(lang):
+    """lang 参数（逗号分隔的后端 14 桶码或前端 key）→ 去重码列表；all/空 → 不过滤。"""
+    if not lang or lang == "all":
+        return []
+    out = []
+    for c in str(lang).split(","):
+        c = c.strip().lower()
+        if not c or c == "all":
+            continue
+        for code in _RECO_LANG_KEY_EXPAND.get(c, [c]):
+            if code not in out:
+                out.append(code)
+    return out
+
+
+def derive_lang_tags(work):
+    """从作品的原语言码(langs/lang)＋产地派生 14 桶 lang_tags，供剧集/热播语言筛选。
+    与 build_snapshot.lang_tags_of 同口径：华语按产地判简中/繁中/粤语，外语精确映射，其余落其它。
+    """
+    langs = work.get("langs") or []
+    if isinstance(langs, str):
+        langs = [langs]
+    if not langs and work.get("lang"):
+        langs = [work.get("lang")]
+    cs = {str(c).strip().upper() for c in (work.get("countries") or work.get("country_names") or [])}
+    tags = set()
+    for lg in langs:
+        l = str(lg).strip().lower()
+        if l in ("zh", "cn", "chi", "zho", "hans", "yue", "zh-cn", "zh-hans"):
+            if l in ("yue",) or "HK" in cs:
+                tags.add("yue")
+            if "TW" in cs:
+                tags.add("hant")
+            if "CN" in cs or not (cs & {"HK", "TW"}):
+                tags.add("hans")
+        elif l in ("hant", "zh-tw", "zh-hk"):
+            tags.add("hant")
+        elif l in _ORIG_LANG_TO_BUCKET:
+            tags.add(_ORIG_LANG_TO_BUCKET[l])
+    if not tags:
+        tags.add("other")
+    return sorted(tags)
+
+
+def reco_lang_match(codes, work):
+    """语言筛选：与发现页共用 _lang_matrix_match。优先用作品随行 lang_tags，
+    否则从 langs/lang＋产地派生。未选语言恒 True。"""
+    if not codes:
+        return True
+    tags = work.get("lang_tags")
+    if not tags:
+        tags = derive_lang_tags(work)
+    return _lang_matrix_match(codes, tags)
+
+
 def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
     """推荐筛选排序：rating 评分 / hot 热度 / year 新旧；默认保留召回顺序。"""
     if sort == "rating":
@@ -2422,29 +2494,32 @@ def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
     return items
 
 
-async def apply_reco_filters(resp, region="all", sort="", lang="zh"):
-    """对电影推荐结果做地区筛选 + 排序；不改变推荐逻辑，只在出口过滤。
+async def apply_reco_filters(resp, region="all", sort="", lang="zh", lang_codes=None):
+    """对电影推荐结果做地区＋语言筛选 + 排序；不改变推荐逻辑，只在出口过滤。
 
-    地区筛选与发现页共用 _region_group_match：前端 REGION_MATRIX+expandRegionKeys
-    展开的后端码串经 parse_reco_codes 拆码后直接判定。电影卡片 brief() 不带国家码，
-    用 light_ctx 的 by_id 按 tmdb_id 补 region/countries；异常时保留原结果，绝不报错。
+    地区与发现页共用 _region_group_match，语言共用 _lang_matrix_match（经 reco_lang_match）。
+    两维度独立、维度间 AND。前端 REGION_MATRIX/LANG_MATRIX 展开的码串经 parse 拆码后判定。
+    电影卡片 brief() 已随行下推 region/countries/lang_tags，直接判定无需加载大快照。
+    异常时保留原结果，绝不报错。
     """
     codes = parse_reco_codes(region)
-    if not codes and (not sort or sort == "curated"):
+    lc = parse_reco_langs(lang_codes) if lang_codes is not None else []
+    if not codes and not lc and (not sort or sort == "curated"):
         return resp
     try:
         data = to_py(await resp.json())
         items = data.get("items") or []
         if not items:
             return resp
-        if codes:
-            # 电影卡片 brief() 已自带 region/countries，直接判定，无需加载大快照。
+        if codes or lc:
             enriched = [it for it in items
-                        if _region_group_match(codes, it.get("region"), it.get("countries"))]
+                        if (not codes or _region_group_match(codes, it.get("region"), it.get("countries")))
+                        and reco_lang_match(lc, it)]
             data["items"] = enriched
         if sort and sort != "curated":
             data["items"] = reco_sort(data["items"], sort)
         data["reco_region"] = region
+        data["reco_lang"] = lang_codes or ""
         data["reco_sort"] = sort
         return J(data)
     except Exception:
@@ -2452,7 +2527,7 @@ async def apply_reco_filters(resp, region="all", sort="", lang="zh"):
 
 
 async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
-                       offset=0, limit=12, exclude=None):
+                       offset=0, limit=12, exclude=None, lang_codes=""):
     """电视剧个性化推荐（菜单构造 CSV）：基于 works_tv 剧集库 + 用户偏好召回。
 
     召回信号：①喜欢的电视剧(tmdb_id) 同为锚点，取题材相近的高分剧；
@@ -2508,12 +2583,14 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
         b["reason"] = reasons[0] if reasons else ""
         b["_w"] = w
         scored.append((m, b))
-    # 先按内部权重召回，再做地区筛选；筛完按用户选择的排序输出。
-    # 地区与发现页共用 _region_group_match，codes 来自前端 expandRegionKeys 展开的后端码。
+    # 先按内部权重召回，再做地区＋语言筛选；筛完按用户选择的排序输出。
+    # 地区共用 _region_group_match，语言共用 _lang_matrix_match（经 reco_lang_match），维度间 AND。
     scored.sort(key=lambda t: -t[1]["_w"])
     codes = parse_reco_codes(region)
+    lc = parse_reco_langs(lang_codes)
     picked = [b for m, b in scored
-              if not codes or _region_group_match(codes, m.get("region"), m.get("countries"))]
+              if (not codes or _region_group_match(codes, m.get("region"), m.get("countries")))
+              and reco_lang_match(lc, m)]
     total = len(picked)
     if sort and sort != "curated":
         # reco_sort 用卡片里已有字段；work_brief 的 score5/vote_count/year 可直接用
@@ -2522,7 +2599,7 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
     for b in page:
         b.pop("_w", None)
     return J({"items": page, "total": total, "offset": offset, "limit": limit,
-              "region": region, "sort": sort, "version": "rec_tv_v1"})
+              "region": region, "lang": lang_codes, "sort": sort, "version": "rec_tv_v1"})
 
 
 async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
@@ -3208,7 +3285,7 @@ def _sort_items(items, sort):
     return items
 
 
-async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, year_from=0):
+async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, year_from=0, lang_codes=""):
     """热播：按组返回；支持语言筛选、评分门槛、年份下限与热度/评分/新旧排序。
 
     年份下限是 discover 口径的时间筛选（基于真实 year 字段），不是 trending 的时间档；
@@ -3219,6 +3296,10 @@ async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, ye
     if group:
         rows = groups.get(group) or []
         rows = [x for x in rows if _hot_region_match(x, region)]
+        # 语言筛选：与发现页共用 14 桶 lang_tags，经 reco_lang_match 判定；维度间 AND。
+        lc = parse_reco_langs(lang_codes)
+        if lc:
+            rows = [x for x in rows if reco_lang_match(lc, x)]
         try:
             ms = float(min_score or 0)
         except (TypeError, ValueError):
@@ -4445,6 +4526,7 @@ class Default(WorkerEntrypoint):
             cursor = g("cursor", "") or None
             reco_region = g("region", "all") or "all"
             reco_sort_by = g("sort", "") or ""
+            reco_lang = g("langTags", "") or ""
             # v1.3 漏斗优先；个性化路径异常/超限时降级到轻量序列，绝不返回 5xx。
             resp = None
             try:
@@ -4456,13 +4538,14 @@ class Default(WorkerEntrypoint):
             if resp is None:
                 resp = await recommend_v2(env, uid, g("lang", "zh"),
                                           int(g("offset", "0")), rlim, excluded)
-            return await apply_reco_filters(resp, reco_region, reco_sort_by, g("lang", "zh"))
+            return await apply_reco_filters(resp, reco_region, reco_sort_by, g("lang", "zh"), reco_lang)
         if path == "/v1/recommend/tv":
             rlim = max(1, min(24, int(g("limit", "12") or 12)))
             return await recommend_tv(env, g("user_id") or "", g("lang", "zh"),
                                       g("region", "all") or "all", g("sort", "hot") or "hot",
                                       int(g("offset", "0")), rlim,
-                                      [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400])
+                                      [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400],
+                                      g("langTags", "") or "")
         if path == "/v1/rec/history":
             # v1.3 §3.2 曾经推荐库：曝光过的作品（供库页 Tab 找回）
             uid = g("user_id") or ""
@@ -4503,7 +4586,7 @@ class Default(WorkerEntrypoint):
         if path == "/v1/hot":
             return await hot_list(env, g("group", ""), g("lang", "zh"),
                                   g("region", ""), g("sort", ""), g("minScore", "0"),
-                                  g("yearFrom", "0"))
+                                  g("yearFrom", "0"), g("langTags", "") or "")
         if path == "/v1/charts":
             return await charts_list(env, g("key", ""), g("sort", ""))
         if path == "/v1/works/master":

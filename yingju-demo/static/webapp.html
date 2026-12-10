@@ -3225,14 +3225,14 @@ const state = {
   mode:'tv', orient:'landscape', input:null, page:'home', prevPage:'home', navRoot:'home', subKey:'recommend', lang:LANGS[0],
   geoCountry:'', // IP 国家码（语言阶梯请求时顺带缓存），供 CPS 正版渠道地区路由复用
   boardTab:'hot_movie', boardCache:{}, cardCache:{},
-  boardFilter:{region:'all', minScore:'0', yearFrom:'0', sort:'hot'}, chartPick:{}, chartSort:{}, chartIndex:null, chartMeta:{},
+  boardFilter:{region:'all', langTags:'all', minScore:'0', yearFrom:'0', sort:'hot'}, chartPick:{}, chartSort:{}, chartIndex:null, chartMeta:{},
   seedTalents:null, personLikes:{}, // v0.8.4 种子库名单 + 已点心影人（name->true）
   detailLikeDraft:[], // 本次详情内点心/取消的草稿，退出时批量上报
   prefs:loadPrefs(), // v0.8.7 账号偏好：strict|loose + hide_watched
   recSeen:loadRecSeen(), // v0.8.7 推荐曝光历史（跨会话换批去重）
   recCursor:'', recHasMore:true, recLoading:false, recInfinite:[], recMetaV13:null, // v1.3 无限流：游标/加载锁/已加载卡片
   // 菜单构造：推荐种类(电影/电视剧) + 五档地区 + 排序
-  recKind:'movie', recRegion:'all', recSort:'', recTvOffset:0, recTvTotal:0,
+  recKind:'movie', recRegion:'all', recLang:'all', recSort:'', recTvOffset:0, recTvTotal:0,
   boardFilterDraft:null, boardSeq:0, boardPreviewSeq:0, boardPreviewTimer:null, acTab:'profile', acSeq:0,
   marks:loadMarks(), menu:{open:false, items:[], card:null, from:'card'},
   filters:defaultFilters(), filterDraft:null, filterOpen:false, filterPage:0, filterSeq:0,
@@ -3329,6 +3329,9 @@ function expandLangKeys(keys){ const out=[]; (keys||[]).forEach(k=>(LANG_EXPAND[
 // 选项值用前端 key（huayu/us/eu/jp/kr/other，all=全部），下推后端前统一展开为 11 桶码串。
 const RECO_REGION_OPTS=[['all','全部'],...REGION_MATRIX.map(([label,key])=>[key,label])];
 function recoRegionParam(key){ return (!key||key==='all')?'all':expandRegionKeys([key]).join(','); }
+// 推荐/热播的语言筛选与发现页共用 LANG_MATRIX + expandLangKeys：选项值用前端 key，下推前展开为 14 桶码。
+const RECO_LANG_OPTS=[['all','全部'],...LANG_MATRIX.flatMap(g=>g.items.map(([label,key])=>[key,label]))];
+function recoLangParam(key){ return (!key||key==='all')?'all':expandLangKeys([key]).join(','); }
 const QUALITY_RANK = {'4K':4,'1080p':3,'720p':2,'其他':1};
 // 年代离散档位（左→右）：1960 前「更早」，1960-2019 每十年一档，2020 起一年一档。
 // 滑块索引 i 对应 YEAR_STOPS[i] 的 [lo,hi]；两端都保留「更早 / 2026」，全选＝不限。
@@ -4076,6 +4079,7 @@ async function fetchRecPage(reset){
         if(reset)state.recTvOffset=0;
         let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
           +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+          +'&langTags='+encodeURIComponent(recoLangParam(state.recLang))
           +'&sort='+encodeURIComponent(state.recSort||'curated')
           +'&offset='+state.recTvOffset;
         if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
@@ -4091,6 +4095,7 @@ async function fetchRecPage(reset){
       }
       let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
         +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+        +'&langTags='+encodeURIComponent(recoLangParam(state.recLang))
         +'&sort='+encodeURIComponent(state.recSort||'curated');
       if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
       if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
@@ -4252,7 +4257,9 @@ async function loadBoard(key){
       saveRecSeen(state.recSeen);
     } else if(b.kind==='hot'){
       const d=await api('/v1/hot?group='+encodeURIComponent(b.group)
-        +'&region='+encodeURIComponent(recoRegionParam(f.region))+'&minScore='+encodeURIComponent(f.minScore||'0')
+        +'&region='+encodeURIComponent(recoRegionParam(f.region))
+        +'&langTags='+encodeURIComponent(recoLangParam(f.langTags))
+        +'&minScore='+encodeURIComponent(f.minScore||'0')
         +'&yearFrom='+encodeURIComponent(f.yearFrom||'0')
         +'&sort='+encodeURIComponent(f.sort));
       items=(d.items||[]).map(normCard);
@@ -4289,7 +4296,9 @@ function boardFilterGroups(){
     groups.push({key:'chart',title:t('榜单'),multi:false,opts:(CHART_PICKS[tb.key]||[]).map(([k,l])=>[k,t(l)])});
   }else{
     groups.push({key:'yearFrom',title:t('时间'),multi:false,opts:BOARD_YEARS.map(([v,l])=>[v,t(l)])});
-    groups.push({key:'region',title:t('语言'),multi:false,opts:BOARD_REGIONS.map(([v,l])=>[v,t(l)])});
+    groups.push({key:'region',title:t('地区'),multi:false,opts:BOARD_REGIONS.map(([v,l])=>[v,t(l)])});
+    // 语言筛选与发现页共用 LANG_MATRIX：地区+语言交叉可精确定位（欧洲+法语≈法国等）。
+    groups.push({key:'langTags',title:t('语言'),multi:false,opts:RECO_LANG_OPTS.map(([v,l])=>[v,t(l)])});
     groups.push({key:'minScore',title:t('评分'),multi:false,opts:BOARD_SCORES.map(([v,l])=>[v,t(l)])});
   }
   groups.push({key:'sort',title:t('排序'),multi:false,
@@ -4299,11 +4308,12 @@ function boardFilterGroups(){
 function boardFilterDefaults(){
   const tb=boardTab();
   const picks=CHART_PICKS[tb.key]||[];
-  return {region:'all', minScore:'0', yearFrom:'0', sort:tb.kind==='chart'?'default':'hot', chart:picks.length?picks[0][0]:''};
+  return {region:'all', langTags:'all', minScore:'0', yearFrom:'0', sort:tb.kind==='chart'?'default':'hot', chart:picks.length?picks[0][0]:''};
 }
 function boardFilterCurrent(){
   const tb=boardTab(), d=boardFilterDefaults();
-  return {region:state.boardFilter.region, minScore:state.boardFilter.minScore||'0',
+  return {region:state.boardFilter.region, langTags:state.boardFilter.langTags||'all',
+    minScore:state.boardFilter.minScore||'0',
     yearFrom:state.boardFilter.yearFrom||'0',
     sort:tb.kind==='chart'?(state.chartSort[tb.key]||d.sort):state.boardFilter.sort,
     chart:tb.kind==='chart'?(state.chartPick[tb.key]||d.chart):d.chart};
@@ -4321,7 +4331,8 @@ function boardChipsHTML(){
     if(f.chart&&f.chart!==def.chart)out.push(`<button class="chip on focusable" data-bclear="chart">${esc(t('榜单'))}:${esc(boardOptLabel('chart',f.chart))} ×</button>`);
   }else{
     if((f.yearFrom||'0')!==def.yearFrom)out.push(`<button class="chip on focusable" data-bclear="yearFrom">${esc(t('时间'))}:${esc(boardOptLabel('yearFrom',f.yearFrom))} ×</button>`);
-    if(f.region!==def.region)out.push(`<button class="chip on focusable" data-bclear="region">${esc(t('语言'))}:${esc(boardOptLabel('region',f.region))} ×</button>`);
+    if(f.region!==def.region)out.push(`<button class="chip on focusable" data-bclear="region">${esc(t('地区'))}:${esc(boardOptLabel('region',f.region))} ×</button>`);
+    if((f.langTags||'all')!==def.langTags)out.push(`<button class="chip on focusable" data-bclear="langTags">${esc(t('语言'))}:${esc(boardOptLabel('langTags',f.langTags))} ×</button>`);
     if((f.minScore||'0')!==def.minScore)out.push(`<button class="chip on focusable" data-bclear="minScore">${esc(t('评分'))}:${esc(boardOptLabel('minScore',f.minScore))} ×</button>`);
   }
   if(f.sort!==def.sort)out.push(`<button class="chip on focusable" data-bclear="sort">${esc(t('排序'))}:${esc(boardOptLabel('sort',f.sort))} ×</button>`);
@@ -4358,6 +4369,7 @@ function bindBoardChips(root){
 function commitBoardValues(d){
   const tb=boardTab();
   state.boardFilter.region=d.region;
+  state.boardFilter.langTags=d.langTags||'all';
   state.boardFilter.minScore=d.minScore||'0';
   state.boardFilter.yearFrom=d.yearFrom||'0';
   if(tb.kind==='chart'){
@@ -4383,7 +4395,7 @@ function queueBoardPreviewCount(){
         const data=await api('/v1/charts?key='+encodeURIComponent(d.chart)+'&sort='+encodeURIComponent(d.sort));
         total=(data.items||[]).length;
       }else{
-        const data=await api('/v1/hot?group='+encodeURIComponent(tb.group)+'&region='+encodeURIComponent(recoRegionParam(d.region))+'&minScore='+encodeURIComponent(d.minScore||'0')+'&yearFrom='+encodeURIComponent(d.yearFrom||'0')+'&sort='+encodeURIComponent(d.sort));
+        const data=await api('/v1/hot?group='+encodeURIComponent(tb.group)+'&region='+encodeURIComponent(recoRegionParam(d.region))+'&langTags='+encodeURIComponent(recoLangParam(d.langTags))+'&minScore='+encodeURIComponent(d.minScore||'0')+'&yearFrom='+encodeURIComponent(d.yearFrom||'0')+'&sort='+encodeURIComponent(d.sort));
         total=data.total??(data.items||[]).length;
       }
     }catch(e){ total=0; }
@@ -4724,6 +4736,8 @@ function recoFilterBarHTML(){
     <div class="reco-filters">
       <span class="rf-label">${t('地区筛选')}</span>
       <select id="reco-region" aria-label="${t('地区筛选')}">${sel(RECO_REGIONS,state.recRegion)}</select>
+      <span class="rf-label">${t('语言')}</span>
+      <select id="reco-lang" aria-label="${t('语言')}">${sel(RECO_LANG_OPTS,state.recLang||'all')}</select>
       <span class="rf-label">${t('排序')}</span>
       <select id="reco-sort" aria-label="${t('排序')}">${sel(RECO_SORTS,state.recSort||'curated')}</select>
       <button class="reco-retest focusable" id="reco-retest" type="button">↻ ${t('再次测试偏好')}</button>
@@ -4737,8 +4751,9 @@ function bindRecoTools(){
     const k=b.dataset.recoKind; if(k===state.recKind)return;
     state.recKind=k; renderHome();
   });
-  const rg=$('#reco-region'), so=$('#reco-sort');
+  const rg=$('#reco-region'), lg=$('#reco-lang'), so=$('#reco-sort');
   if(rg)rg.onchange=()=>{state.recRegion=rg.value; renderHome();};
+  if(lg)lg.onchange=()=>{state.recLang=lg.value; renderHome();};
   if(so)so.onchange=()=>{state.recSort=(so.value==='curated'?'':so.value); renderHome();};
   const rt=$('#reco-retest');
   if(rt)rt.onclick=()=>{
