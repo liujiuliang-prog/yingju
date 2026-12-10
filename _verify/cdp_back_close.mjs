@@ -1,0 +1,31 @@
+const PORT='9350';
+const list=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+const p=list.find(t=>t.type==='page'&&t.webSocketDebuggerUrl)||list.find(t=>t.webSocketDebuggerUrl);
+const ws=new WebSocket(p.webSocketDebuggerUrl);
+let id=0;const pend=new Map();const errs=[];
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errs.push((m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text||'').slice(0,180))});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(method,params={})=>new Promise(res=>{const n=++id;pend.set(n,res);ws.send(JSON.stringify({id:n,method,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result?.result?.value??(r.result?.exceptionDetails?'EXC:'+(r.result.exceptionDetails.exception?.description||'').slice(0,180):'')};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Runtime.enable');await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:412,height:915,deviceScaleFactor:1,mobile:true});
+await send('Page.navigate',{url:'file:///C:/Users/wo92/WorkBuddy/2026-11-20-11-43-49/yingju/yingju-demo/static/index.html'});
+await w(2500);
+const R={};
+R.open=await ev(`(async()=>{await openDetail({id:9901,title:'返回测试',poster:'',year:2026,genres:[],overview:'测试',_type:'movie'});return true})()`);
+await w(600);
+R.afterOpen=await ev(`({on:document.getElementById('detail-overlay').classList.contains('on'),btn:document.getElementById('detail-close').innerText.trim(),svg:!!document.querySelector('#detail-close svg'),hist:!!(history.state&&history.state.yjDetail)})`);
+// 点返回按钮
+await ev(`document.getElementById('detail-close').click()`);
+await w(700);
+R.afterBtn=await ev(`({on:document.getElementById('detail-overlay').classList.contains('on'),hist:!!(history.state&&history.state.yjDetail)})`);
+// 再次打开，模拟硬件/浏览器返回键
+await ev(`(async()=>{await openDetail({id:9902,title:'返回测试2',poster:'',year:2026,_type:'movie'})})()`);
+await w(500);
+await ev(`history.back()`);
+await w(700);
+R.afterBack=await ev(`({on:document.getElementById('detail-overlay').classList.contains('on'),hist:!!(history.state&&history.state.yjDetail)})`);
+R.exceptions=errs;
+console.log(JSON.stringify(R,null,2));
+ws.close();

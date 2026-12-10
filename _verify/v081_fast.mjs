@@ -1,0 +1,37 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'))||list[0];
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});if(r.result?.exceptionDetails)return 'ERR:'+(r.result.exceptionDetails.exception?.description||'');return r.result?.result?.value};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Runtime.enable');await send('Page.enable');
+const MOCK="(()=>{const o=window.fetch;let call=0;window.fetch=async function(u){const x=String(u);if(x.includes('/v1/recommend')||x.includes('/v1/home/grid')){const ex=new URLSearchParams(x.split('?')[1]||'').get('exclude')||'';const excluded=new Set(ex.split(',').map(Number));const all=Array.from({length:60},(_,i)=>1000+i);const fresh=all.filter(id=>!excluded.has(id)).slice(0,12);const rows=fresh.map(id=>({id,year:2020+id%6,rating:9,work_type:'movie',regions:['US'],langs:['en'],genres:['剧情'],title:'片'+id}));return new Response(JSON.stringify({items:rows,total:60,batch:'b'+(++call)}),{status:200,headers:{'Content-Type':'application/json'}});}if(x.includes('/v1/'))return new Response(JSON.stringify({items:[],total:0}),{status:200,headers:{'Content-Type':'application/json'}});return o.apply(this,arguments)};})();";
+await send('Page.addScriptToEvaluateOnNewDocument',{source:MOCK});
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+await send('Page.navigate',{url:'http://127.0.0.1:8766/index.html?lang=zh&mode=tv&v='+Date.now()});
+for(let i=0;i<50;i++){if(await ev("document.body.classList.contains('ready')"))break;await w(300)}
+await w(1000);
+let pass=0,fail=0;
+const ck=(n,ok,info)=>{if(ok){pass++;console.log('PASS',n)}else{fail++;console.log('FAIL',n,'|',JSON.stringify(info))}};
+const snapExpr="JSON.stringify({langDock:!!document.querySelector('#side-lang-btn'),langDockVisible:document.querySelector('#side-lang-btn')?getComputedStyle(document.querySelector('.side-lang-dock')).display!=='none':false,catHead:document.querySelector('#home-side .sp-head')?.textContent.trim()||'GONE',tasteGrid:!!document.querySelector('#taste-grid'),gridCols:document.querySelector('#taste-grid')?getComputedStyle(document.querySelector('#taste-grid')).gridTemplateColumns.split(' ').length:0,firstBatch:[...document.querySelectorAll('#taste-grid .card')].slice(0,4).map(c=>(c.querySelector('.title')||{}).textContent||''),recLabel:document.querySelector('#home-tree [data-mpath=\"recommend\"]')?.textContent.trim()})";
+const o=JSON.parse(await ev(snapExpr));
+console.log('SNAP1',JSON.stringify(o));
+ck('语言入口在左栏可见',o.langDock&&o.langDockVisible,o);
+ck('栏目表头已删除',o.catHead==='GONE',o.catHead);
+ck('推荐区是4列网格',o.tasteGrid&&o.gridCols===4,o);
+ck('本站个性推荐命名',o.recLabel==='本站个性推荐',o.recLabel);
+const lm=await ev("(()=>{const b=document.querySelector('#side-lang-btn'),m=document.querySelector('#side-lang-menu');if(!b||!m)return 'NO_EL';b.click();return m.classList.contains('hidden')?'STILL_HIDDEN':'OPEN'})()");ck('语言菜单可打开',lm==='OPEN',lm);
+const before=o.firstBatch.join(',');
+await ev("document.querySelector('#home-tree [data-mpath=\"recommend\"]').click()");await w(200);
+await ev("document.querySelector('#home-tree [data-mpath=\"recommend/refresh\"]').click()");await w(1600);
+const o2=JSON.parse(await ev("JSON.stringify({batch:[...document.querySelectorAll('#taste-grid .card')].slice(0,4).map(c=>(c.querySelector('.title')||{}).textContent||'')})"));
+console.log('SNAP2',JSON.stringify(o2));
+ck('换一批内容变化',o2.batch.join(',')!==before,{before,after:o2.batch.join(',')});
+
+await ev("document.querySelector('#side-lang-btn').click()");await w(200);
+await ev("document.querySelector('#side-lang-menu [data-code=\"en\"]').click()");await w(800);
+ck('切英文后左栏入口仍在',await ev("!!document.querySelector('#side-lang-btn')"));
+console.log('RESULT',pass+'/'+(pass+fail));
+process.exitCode=fail?1:0;

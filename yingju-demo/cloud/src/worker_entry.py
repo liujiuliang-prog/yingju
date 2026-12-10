@@ -23,6 +23,10 @@ try:
     import rec_engine as RE
 except Exception:
     RE = None  # 降级：推荐 v2 不可用时前端回退 home/grid
+try:
+    import rec_funnel as RF
+except Exception:
+    RF = None  # 降级：v1.3 漏斗不可用时回退 v2 五策略
 
 TMDB_IMG = "https://image.tmdb.org/t/p/w342"
 CACHE = {}
@@ -2186,7 +2190,58 @@ async def ensure_rec_feedback_table(env):
         "PRIMARY KEY(user_id,batch_id,work_id))")
     await d1_run(env,
         "CREATE INDEX IF NOT EXISTS idx_recfb_user ON rec_feedback(user_id,created_at)")
+    # v1.3 暗反馈：曝光历史（曾经推荐库 + 7天降权/14天移出 + 曝光即降权）
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS rec_exposure ("
+        "user_id TEXT, work_id INTEGER, funnel TEXT, created_at TEXT, "
+        "PRIMARY KEY(user_id,work_id))")
+    await d1_run(env,
+        "CREATE INDEX IF NOT EXISTS idx_recexp_user ON rec_exposure(user_id,created_at)")
+    # v1.3 §3.3 不感兴趣雪崩阻断：导演+题材组合拉黑 3 个月
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS rec_ban ("
+        "user_id TEXT, combo TEXT, created_at TEXT, "
+        "PRIMARY KEY(user_id,combo))")
     _RECFB_READY = True
+
+
+async def rec_exposure_of(env, uid):
+    """返回 {work_id: 距今天数}；14 天内的曝光用于降权，全部用于『曾经推荐库』。"""
+    if not uid:
+        return {}
+    try:
+        await ensure_rec_feedback_table(env)
+        rows = await d1_all(env,
+            "SELECT work_id, created_at FROM rec_exposure WHERE user_id=?", (uid,))
+        out = {}
+        for r in rows:
+            try:
+                wid = int(r.get("work_id") or 0)
+                days = 0
+                ca = str(r.get("created_at") or "")
+                if ca:
+                    import datetime
+                    dt = datetime.datetime.fromisoformat(ca.replace("Z", "+00:00").split("+")[0])
+                    days = max(0, (datetime.datetime.utcnow() - dt).days)
+                out[wid] = days
+            except Exception:
+                continue
+        return out
+    except Exception:
+        return {}
+
+
+async def rec_ban_of(env, uid):
+    """不感兴趣组合拉黑（3 个月）：返回 [combo]，combo 形如 dir|阿尔·帕西诺 / genre|犯罪。"""
+    if not uid:
+        return []
+    try:
+        await ensure_rec_feedback_table(env)
+        rows = await d1_all(env,
+            "SELECT combo FROM rec_ban WHERE user_id=? AND created_at>=datetime('now','-90 day')", (uid,))
+        return [str(r.get("combo") or "") for r in rows if r.get("combo")]
+    except Exception:
+        return []
 
 
 async def rec_feedback_of(env, uid, graph=None):
@@ -2245,6 +2300,83 @@ async def rec_profile_of(env, uid):
         return {}
 
 
+async def _rec_fast_page(env, lang, cursor, limit, exclude, like_genres=None, strict=False):
+    """v1.3 性能主路径：预计算通用序列（0.7MB），不解析 light/tags/graph 共 22MB。
+       like_genres / strict 提供轻量个性化：严格模式只出命中喜欢题材的片，否则命中片前置。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    try:
+        rseq = await kv_json(env, "recseq_" + code)
+    except Exception:
+        return None
+    if not rseq:
+        return None
+    ex = set(int(x) for x in (exclude or []))
+    result = RF.next_page_fast(rseq, cursor=cursor, limit=limit, exclude=ex,
+                               like_genres=like_genres, strict=strict)
+    dn = domain_names(await kv_json(env, "meta"))
+    items, bucket_cache = [], {}
+    for mid, funnel, arg in result["items"]:
+        bkey = "dbucket_" + code + "_" + str(int(mid) % 24)
+        if bkey not in bucket_cache:
+            bucket_cache[bkey] = await kv_json(env, bkey)
+        m = bucket_cache[bkey].get(str(mid))
+        if not m:
+            continue
+        card = brief(m, dn, lang)
+        card["funnel"] = funnel
+        card["tag"] = ("探险者" if funnel == "L4" else "为你精选" if like_genres else "高分挖掘")
+        card["reason"] = arg.get("reason") or ""
+        card["reason_kind"] = arg.get("reason_kind") or ""
+        items.append(card)
+    batch = uuid.uuid4().hex[:12]
+    return J({"items": items, "nostalgia": [], "batch": batch,
+              "cursor": result["next_cursor"], "next_cursor": result["next_cursor"],
+              "has_more": result["meta"].get("has_more", True),
+              "meta": result["meta"], "version": "funnel_v13_fast"})
+
+
+async def recommend_v13(env, uid, lang="zh", cursor=None, limit=10, exclude=None):
+    """设计书 v1.3：五级漏斗无限流（性能版）。
+
+    枯竭根因修复：v2 只用 938 部固定池固定顺序取前 N，两三次见底。
+    v1.3 改用全库 21290 部预计算序列 + 游标分页 + 暗反馈，永不枯竭。
+    性能修复(2026-12-10)：原实时构建漏斗每次解析 22MB 快照、遍历全库，
+    Cloudflare Worker CPU 限额下约 40% 请求被边缘杀掉(500/503)。改为读
+    0.7MB 预计算序列 O(page) 切片；个性化用 D1 轻量画像（严格模式题材过滤）。
+    """
+    if RE is None or RF is None:
+        return None
+    code = LANG_KEY.get(lang or "zh", "zh")
+    profile = await rec_profile_of(env, uid) if uid else {}
+    prefs = await user_prefs(env, uid)
+    ex = set(int(x) for x in (exclude or []))
+    if uid and prefs.get("hide_watched"):
+        try:
+            for w in await watched_of(env, uid):
+                ex.add(int(w))
+        except Exception:
+            pass
+    strict = prefs.get("rec_mode") == "strict"
+    like_genres = set()
+    if uid and profile:
+        try:
+            sig0 = RE.Signals(profile=profile, taste={}, marks={}, excluded=set(), lang=code)
+            like_genres = set(sig0.genres)
+        except Exception:
+            pass
+        try:
+            for g in ((profile.get("preferred_directions") or {}).get("genres") or []):
+                if isinstance(g, dict) and g.get("cn"):
+                    like_genres.add(str(g["cn"]))
+        except Exception:
+            pass
+    fast = await _rec_fast_page(env, lang, cursor, limit, list(ex),
+                                like_genres=like_genres, strict=strict)
+    if fast is not None:
+        return fast
+    return None  # 序列快照缺失时由路由回退 v2
+
+
 async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
     """按设计书 v1.0 生成一批推荐：A/B/C/D/E 五策略 + 反馈闭环。"""
     if RE is None:
@@ -2269,11 +2401,11 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
            "th": graph.get("th") or {}, "name_idx": {n: i for i, n in enumerate(graph.get("pn") or [])},
            "hot_ids": hot_ids, "seeds": seed_talents}
     prefs = await user_prefs(env, uid)
+    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
+                     excluded=exclude or [], lang=code, year=current_year(meta))
     if prefs["hide_watched"] and uid:
         for w in await watched_of(env, uid):
             sig.excluded.add(int(w))
-    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
-                     excluded=exclude or [], lang=code, year=current_year(meta))
     if not feedback.get("engaged", True):
         # 连续两批无互动：强制提高 D 的破冰比例（设计书 §4）
         rig = RE.assemble(ctx, sig, adventure_n=3)
@@ -2375,6 +2507,30 @@ async def rec_feedback(env, b):
         "VALUES(?,?,?,?,?,?,datetime('now'))",
         (uid, batch or "manual", mid, signal,
          json.dumps(dims, ensure_ascii=False), json.dumps(people[:12], ensure_ascii=False)))
+    # v1.3 §3.3：点「不感兴趣」→ 该片导演 + 题材组合拉黑 3 个月（雪崩阻断）
+    if signal == "dislike":
+        gs = set(m.get("_gs") or [])
+        for gname in list(gs)[:3]:
+            try:
+                await d1_run(env,
+                    "INSERT OR REPLACE INTO rec_ban(user_id,combo,created_at) "
+                    "VALUES(?,?,datetime('now'))", (uid, "genre|" + str(gname)))
+            except Exception:
+                pass
+        # 导演取第一位（主创），避免整片主创名单全被封杀
+        for nm in people[:1]:
+            try:
+                await d1_run(env,
+                    "INSERT OR REPLACE INTO rec_ban(user_id,combo,created_at) "
+                    "VALUES(?,?,datetime('now'))", (uid, "dir|" + str(nm)))
+            except Exception:
+                pass
+    # 复苏（§3.2）：在「曾经推荐」里点喜欢 → 从曝光池移除，重新进主推荐池
+    if signal == "like":
+        try:
+            await d1_run(env, "DELETE FROM rec_exposure WHERE user_id=? AND work_id=?", (uid, mid))
+        except Exception:
+            pass
     return J({"ok": True, "signal": signal, "work_id": mid})
 
 
@@ -3708,7 +3864,8 @@ async def people_reverse(env):
 
 
 async def credits_i18n(env, mid, lang):
-    """从 TMDB 取该语言的人名（导演 / 主演），结果写入 KV 缓存。"""
+    """从 TMDB 取该语言的简介 / 人名（导演 / 主演），结果写入 KV 缓存。
+       v0.9.1：同一请求顺带取 overview，详情简介优先用 TMDB 实时数据（快照仅兜底）。"""
     code = LANG_KEY.get(lang or "zh", "zh")
     # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
     ck = "credit_i18n_" + code + "_" + str(mid)
@@ -3716,7 +3873,8 @@ async def credits_i18n(env, mid, lang):
         cached = await env.KV.get(ck, "text")
         if cached:
             cv = json.loads(to_py(cached))
-            if isinstance(cv, dict) and cv.get("crew"):  # v0.9.0：旧缓存无 crew，忽略重取
+            # v0.9.1：旧缓存无 overview 时重取一次，之后沿用缓存
+            if isinstance(cv, dict) and cv.get("crew") and "overview" in cv:
                 return cv
     except Exception:
         pass
@@ -3740,15 +3898,19 @@ async def credits_i18n(env, mid, lang):
         dirs = [person(x) for x in (cr.get("crew") or []) if x.get("job") == "Director"]
         casts = [person(x) for x in (cr.get("cast") or [])]
         out = {
+            # v0.9.1：TMDB 官方多语简介（权威、随平台更新；为空时详情回退本地快照）
+            "overview": data.get("overview") or "",
             "directors": [x["name"] for x in dirs if x][:5],
             "cast": [x["name"] for x in casts if x][:8],
             # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
             "crew": {"director": [x for x in dirs if x][:6],
                      "actor": [x for x in casts if x][:8]},
         }
-        if out["directors"] or out["cast"]:
+        if out["overview"] or out["directors"] or out["cast"]:
             try:
-                await env.KV.put(ck, json.dumps(out, ensure_ascii=False))
+                # v0.9.1：24h 过期，TMDB 简介/译名更新后次日自动生效
+                await env.KV.put(ck, json.dumps(out, ensure_ascii=False),
+                                 {"expirationTtl": 86400})
             except Exception:
                 pass
             return out
@@ -3801,16 +3963,58 @@ async def tv_detail(env, tid, uid, lang="zh"):
     return J(out)
 
 
-async def watch_options_for(env, work_id):
-    """正版观看渠道（CPS）：读 KV 小表 watch_options[work_id] -> options 数组。
-       key 为作品 id 字符串（电影正 id / 剧集负 id 的绝对值均可）。无数据返回空数组，
-       前端据此显示「暂无正版观看渠道」。CPS Tag/联盟链接到手后只需上传本表，前端零改动。"""
+# v1.4：按用户所在地 + 影片产地的「常见正版平台」参考映射。
+# 说明：这是导流占位参考（非逐片精确版权），精确 CPS Tag 到手后由 watch_options KV 表覆盖。
+# region: CN=中国大陆用户、GLOBAL=海外用户；domain: 影片产地编码。
+WATCH_DEFAULT = {
+    "CN": {
+        "cn": [("iqiyi", "爱奇艺"), ("tencent_video", "腾讯视频"), ("youku", "优酷"), ("bilibili", "哔哩哔哩")],
+        "default": [("iqiyi", "爱奇艺"), ("tencent_video", "腾讯视频"), ("bilibili", "哔哩哔哩")],
+    },
+    "GLOBAL": {
+        "cn": [("netflix", "Netflix"), ("prime_video", "Prime Video")],
+        "jp": [("netflix", "Netflix"), ("prime_video", "Prime Video")],
+        "kr": [("netflix", "Netflix"), ("prime_video", "Prime Video")],
+        "default": [("netflix", "Netflix"), ("prime_video", "Prime Video"), ("disney_plus", "Disney+")],
+    },
+}
+WATCH_PLATFORM_URL = {
+    "iqiyi": "https://www.iqiyi.com/", "tencent_video": "https://v.qq.com/",
+    "youku": "https://www.youku.com/", "bilibili": "https://www.bilibili.com/",
+    "netflix": "https://www.netflix.com/", "prime_video": "https://www.amazon.com/primevideo",
+    "disney_plus": "https://www.disneyplus.com/",
+}
+_DOMAIN_GROUP = {1: "cn", 2: "cn", 3: "jp", 4: "kr"}
+
+
+def watch_defaults(domain):
+    """按影片产地给出 CN/GLOBAL 两组参考平台（供前端按用户地区过滤）。"""
+    try:
+        d = int(domain or 0)
+    except Exception:
+        d = 0
+    g = _DOMAIN_GROUP.get(d, "default")
+    out = []
+    for region, table in WATCH_DEFAULT.items():
+        picks = table.get(g) or table.get("default") or []
+        for pid, label in picks:
+            out.append({"region": region, "platform": pid, "label": label,
+                        "cps_url": WATCH_PLATFORM_URL.get(pid, ""), "reference": True})
+    return out
+
+
+async def watch_options_for(env, work_id, movie=None):
+    """正版观看渠道（CPS）：优先读 KV 精确表 watch_options[work_id]；
+       无精确数据时按影片产地返回 CN/GLOBAL 两组常见正版平台（reference=True，仅供导流参考）。
+       前端按用户 IP 地区（CN/GLOBAL）过滤展示；精确 CPS Tag 到手后上传 KV 即自动覆盖。"""
     try:
         table = await kv_json(env, "watch_options")
         opts = table.get(str(work_id)) or table.get(str(abs(int(work_id)))) or []
-        return opts if isinstance(opts, list) else []
+        if isinstance(opts, list) and opts:
+            return opts
     except Exception:
-        return []
+        pass
+    return watch_defaults((movie or {}).get("domain"))
 
 
 async def detail(env, mid, uid, lang="zh"):
@@ -3840,19 +4044,23 @@ async def detail(env, mid, uid, lang="zh"):
         "work_id": mid, "work_type": out.get("work_type") or "movie",
         "seasons": [{"season": 1, "episodes": [{"episode": 1, "title": out.get("title")}]}],
     }
-    out["watch_options"] = await watch_options_for(env, mid)
+    out["watch_options"] = await watch_options_for(env, mid, m)
     for role, name in (await people_reverse(env)).get(mid, []):
         if role == "导演" and len(out["directors"]) < 5:
             out["directors"].append(name)
         elif role == "演员" and len(out["cast"]) < 8:
             out["cast"].append(name)
     # v0.9.0：TMDB credits 优先（跨语言补齐主演，中文尤其需要），失败回退 people 反查。
+    # v0.9.1：同一 TMDB 请求顺带取 overview，简介也改为 TMDB 实时优先、快照兜底。
     local = await credits_i18n(env, mid, lang)
-    if local and (local["directors"] or local["cast"]):
-        out["directors"] = local["directors"]
-        out["cast"] = local["cast"]
-        if local.get("crew"):
-            out["crew"] = local["crew"]
+    if local:
+        if local.get("overview"):
+            out["overview"] = local["overview"]
+        if local["directors"] or local["cast"]:
+            out["directors"] = local["directors"]
+            out["cast"] = local["cast"]
+            if local.get("crew"):
+                out["crew"] = local["crew"]
     if uid:
         marks = await marks_of(env, uid)
         out["my_state"] = marks.get(mid, {}).get("state")
@@ -3992,11 +4200,48 @@ class Default(WorkerEntrypoint):
         if method == "POST" and path == "/v1/demand":
             return await submit_demand(env, to_py(await request.json()))
         if path == "/v1/recommend":
-            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:200]
-            # v0.9.0：limit 支持前端下推（默认 12），保证换批每批约 12 部。
-            rlim = max(1, min(24, int(g("limit", "12") or 12)))
-            return await recommend_v2(env, g("user_id"), g("lang", "zh"),
+            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
+            # v1.3：limit 默认 10（设计书每页 10 部），最大 24。
+            rlim = max(1, min(24, int(g("limit", "10") or 10)))
+            uid = g("user_id") or ""
+            if uid == "guest":
+                uid = ""  # v1.3：游客走轻量序列快速路径，不加载 22MB 快照
+            cursor = g("cursor", "") or None
+            # v1.3 漏斗优先；个性化路径异常/超限时降级到轻量序列，绝不返回 5xx。
+            try:
+                rv13 = await recommend_v13(env, uid, g("lang", "zh"), cursor, rlim, excluded)
+                if rv13 is not None:
+                    return rv13
+            except Exception:
+                pass
+            fast = await _rec_fast_page(env, g("lang", "zh"), cursor, rlim, excluded)
+            if fast is not None:
+                return fast
+            return await recommend_v2(env, uid, g("lang", "zh"),
                                       int(g("offset", "0")), rlim, excluded)
+        if path == "/v1/rec/history":
+            # v1.3 §3.2 曾经推荐库：曝光过的作品（供库页 Tab 找回）
+            uid = g("user_id") or ""
+            if not uid:
+                return J({"items": []})
+            try:
+                await ensure_rec_feedback_table(env)
+                rows = await d1_all(env,
+                    "SELECT work_id, funnel, created_at FROM rec_exposure "
+                    "WHERE user_id=? ORDER BY created_at DESC LIMIT 300", (uid,))
+                light, meta, _, _, by_id = await light_ctx(env, g("lang", "zh"),
+                                                            need_index=False, need_tags=False)
+                dn = domain_names(meta)
+                items = []
+                for r in rows:
+                    m = by_id.get(int(r.get("work_id") or 0))
+                    if m:
+                        b = brief(m, dn, g("lang", "zh"))
+                        b["funnel"] = r.get("funnel") or ""
+                        items.append(b)
+                return J({"items": items, "count": len(items)})
+            except Exception:
+                return J({"items": []})
         if method == "POST" and path == "/v1/rec/feedback":
             return await rec_feedback(env, to_py(await request.json()))
         if path == "/v1/home/grid":

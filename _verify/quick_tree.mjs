@@ -1,0 +1,24 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.webSocketDebuggerUrl);
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(method,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method,params}))});
+const expr=`(()=>{
+ const vis=s=>[...document.querySelectorAll(s)].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim());
+ const click=p=>document.querySelector('#home-tree [data-mpath="'+p+'"]')?.click();
+ const out={l1:[...document.querySelectorAll('.nav-main [data-nav-root]')].map(b=>b.dataset.navRoot)};
+ out.initL2=vis('#home-tree > .tree-node > [data-mpath]');
+ out.initBodies=document.querySelectorAll('#home-tree .tree-body:not(.hidden)').length;
+ click('home/hot');out.hotL3=vis('#home-tree [data-mbody="home/hot"] > .tree-node > [data-mpath]');
+ click('home/hot/movie');out.movieL4=vis('#home-tree [data-mbody="home/hot/movie"] > .tree-node > [data-mpath]');
+ click('home/hot/movie/region');out.regionL5=vis('#home-tree [data-mbody="home/hot/movie/region"] > .tree-node > [data-mpath]');
+ click('home/chart');out.hotHidden=document.querySelector('#home-tree [data-mbody="home/hot"]').classList.contains('hidden');
+ document.querySelector('.nav-item[data-nav="account"]').click();
+ out.acctHidden=document.querySelector('#account-side').classList.contains('hidden');
+ out.acctItems=vis('#account-tree > .tree-node > [data-mpath]');
+ return JSON.stringify(out);
+})()`;
+const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true});
+console.log(r.result?.result?.value||JSON.stringify(r.result?.exceptionDetails));
+process.exit(0);

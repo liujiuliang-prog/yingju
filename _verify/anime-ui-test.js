@@ -1,0 +1,31 @@
+const http=require('http');
+const get=p=>new Promise((res,rej)=>http.get('http://127.0.0.1:9333'+p,r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>{try{res(JSON.parse(d))}catch(e){rej(e)}})}).on('error',rej));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const tabs=await get('/json/list');
+  const tab=tabs.find(x=>x.type==='page');
+  const ws=new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise(r=>ws.onopen=r);
+  let i=0;const pending=new Map();
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}};
+  const send=(method,params={})=>new Promise(r=>{const id=++i;pending.set(id,r);ws.send(JSON.stringify({id,method,params}))});
+  const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});
+    return r.result?.exceptionDetails?'ERR '+String(r.result.exceptionDetails.exception?.description||'').slice(0,300):r.result?.result?.value};
+  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
+  await send('Network.setCacheDisabled',{cacheDisabled:true});
+  await send('Page.navigate',{url:'http://127.0.0.1:8900/?v='+Date.now()});
+  await sleep(1000);await ev('localStorage.clear()');await send('Page.reload',{ignoreCache:true});
+  await sleep(9000);await ev("document.querySelector('#boot-go')?.click()");await sleep(400);
+
+  console.log('CATS:',await ev(`[...document.querySelectorAll('#cat-nav .cat')].map(x=>x.textContent.trim()).join('|')`));
+  await ev(`[...document.querySelectorAll('#cat-nav .cat')].find(x=>x.dataset.cat==='anime')?.click()`);
+  await sleep(6000);
+  console.log('ANIME PAGE:',JSON.stringify(await ev(`({on:document.querySelector('#page-anime')?.classList.contains('on'),filterOn:document.querySelector('#btn-filter-pop')?.classList.contains('on'),cards:document.querySelectorAll('#f-result .card').length,count:document.querySelector('#f-count')?.textContent})`)));
+  console.log('CHIPS:',await ev(`(()=>{document.querySelector('#q-top').value='ゆるキャン';document.querySelector('#q-top-go').click();return true})()`));
+  await sleep(12000);
+  console.log('SEARCH TYPES:',await ev(`[...document.querySelectorAll('#q-types .qtype')].map(x=>x.textContent.trim()).join('|')`));
+  console.log('SEARCH CARDS:',JSON.stringify(await ev(`({cards:document.querySelectorAll('#results .card').length,badges:[...new Set([...document.querySelectorAll('#results .badge')].map(x=>x.textContent.trim()))].slice(0,8)})`)));
+  await ev(`openDetail(-76075)`);await sleep(4000);
+  console.log('DETAIL:',JSON.stringify(await ev(`({title:document.querySelector('#d-title')?.textContent,meta:document.querySelector('#d-meta')?.textContent})`)));
+  ws.close();
+})().catch(e=>{console.error(e);process.exit(1)});

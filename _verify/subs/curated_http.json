@@ -1,0 +1,222 @@
+[
+ {
+  "name": "影视 | 电影天堂",
+  "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    1,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "影视 | 量子[直连]",
+  "api": "https://cj.lziapi.com/api.php/provide/vod/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    20,
+    true
+   ],
+   "半泽直树": [
+    20,
+    true
+   ],
+   "盗梦空间": [
+    20,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "影视 | 非凡[直连]",
+  "api": "http://ffzy.tv/api.php/provide/vod/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    1,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "影视 | 极速[直连]",
+  "api": "https://jszyapi.com/api.php/provide/vod/?ac=list",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    2,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "影视 | 暴風[直连]",
+  "api": "https://bfzyapi.com/api.php/provide/vod/?ac=list",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    20,
+    true
+   ],
+   "半泽直树": [
+    20,
+    true
+   ],
+   "盗梦空间": [
+    20,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "️天堂┃采集",
+  "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    1,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "红牛资源(切)",
+  "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    2,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "光速资源(切)",
+  "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    2,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "新浪资源(切)",
+  "api": "http://api.xinlangapi.com/xinlangapi.php/provide/vod/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    2,
+    true
+   ],
+   "盗梦空间": [
+    2,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "IK",
+  "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+  "score": 3,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    3,
+    true
+   ],
+   "盗梦空间": [
+    3,
+    true
+   ]
+  },
+  "verdict": "优质"
+ },
+ {
+  "name": "百度",
+  "api": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+  "score": 2,
+  "detail": {
+   "欢迎来龙餐馆": [
+    1,
+    true
+   ],
+   "半泽直树": [
+    0,
+    false
+   ],
+   "盗梦空间": [
+    1,
+    true
+   ]
+  },
+  "verdict": "可用"
+ }
+]

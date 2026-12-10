@@ -26,6 +26,9 @@ for _l in ["zh"] + LANGS:
 KEYS += ["bili_video_v2"]
 # 题材 / 体验标签多语言字典（由 build_i18n_tags.py 产出）
 KEYS += ["i18n_tags"]
+# v1.3 性能修复：预计算通用漏斗序列快照（由 build_recseq_v13.py 产出）
+for _l in ["zh", "en", "ja", "ko", "hant"]:
+    KEYS += [f"recseq_{_l}"]
 
 
 def main():

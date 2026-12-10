@@ -1,0 +1,24 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'))||list[0];
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});return r.result?.result?.value??('ERR:'+JSON.stringify(r.result?.exceptionDetails?.exception?.description))};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Runtime.enable');
+const MOCK="(()=>{const o=window.fetch;const genres=[{id:18,name:'剧情'}];const prof={profile_version:'taste_v1_2',demographics:{age_band:'25-34',gender:'m'},spoken_likes:{movies:[{id:1,name:'偷天陷阱'}],series:[],actors:[],directors:[]},preferred_directions:{genres:[{genre_id:18,strength:'love'}],countries:[]},guess_feedback:[]};window.fetch=async function(u,opt){const x=String(u);if(x.includes('/v1/taste/options'))return new Response(JSON.stringify({genres,age_bands:[{value:'25-34',name:'25-34'}],genders:[{value:'m',name:'男'}],strengths:[],coverages:[],countries:[]}),{status:200,headers:{'Content-Type':'application/json'}});if(x.includes('/v1/taste/profile'))return new Response(JSON.stringify({profile:prof}),{status:200,headers:{'Content-Type':'application/json'}});return o.apply(this,arguments)};localStorage.setItem('yj_auth_token','testtoken');localStorage.removeItem('yj_taste_draft_v1_1');})();";
+await send('Page.addScriptToEvaluateOnNewDocument',{source:MOCK});
+await send('Page.navigate',{url:'http://127.0.0.1:8766/taste-test.html?from=account&v='+Date.now()});
+for(let i=0;i<40;i++){if(await ev("document.querySelector('#stage')?.textContent.includes('小档案')||document.querySelector('#stage')?.textContent.includes('这是你刚才告诉')"))break;await w(300)}
+await w(500);
+let pass=0,fail=0;const ck=(n,ok,info)=>{if(ok){pass++;console.log('PASS',n)}else{fail++;console.log('FAIL',n,'|',JSON.stringify(info))}};
+const o=JSON.parse(await ev("JSON.stringify({kicker:document.querySelector('.step-head .kicker')?.textContent,summary:[...document.querySelectorAll('.summary .line')].map(x=>x.textContent.trim()),retest:!!document.querySelector('#retest'),ageStep:document.querySelector('#stage').textContent.includes('先花十秒钟')})"));
+console.log('SNAP',JSON.stringify(o).slice(0,500));
+ck('已测用户直接进小档案',o.kicker&&o.kicker.includes('⑥'),o.kicker);
+ck('不再显示第一步',!o.ageStep,o.ageStep);
+ck('有重新测试按钮',o.retest,o.retest);
+ck('小档案去掉电视剧行',!o.summary.some(x=>x.includes('你提到的电视剧')),o.summary);
+ck('小档案有剧集推断说明',o.summary.some(x=>x.includes('绝命毒师')&&x.includes('老友记')),o.summary);
+console.log('RESULT',pass+'/'+(pass+fail));
+process.exit(0);

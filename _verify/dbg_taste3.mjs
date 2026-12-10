@@ -1,0 +1,17 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'))||list[0];
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true});return r.result?.result?.value};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Runtime.enable');await send('Page.enable');
+const MOCK="(()=>{const o=window.fetch;window.fetch=async function(u,opt){const x=String(u);if(x.indexOf('/v1/taste/options')>=0)return new Response(JSON.stringify({genres:[{id:18,name:'剧情'}],age_bands:[{value:'25-34',name:'25-34'}],genders:[{value:'m',name:'男'}],strengths:[],coverages:[],countries:[]}),{status:200,headers:{'Content-Type':'application/json'}});if(x.indexOf('/v1/taste/profile')>=0)return new Response(JSON.stringify({profile:{demographics:{age_band:'25-34',gender:'m'},spoken_likes:{movies:[{id:1,name:'偷天陷阱'}],series:[],actors:[],directors:[]},preferred_directions:{genres:[{genre_id:18,strength:'love'}],countries:[]},guess_feedback:[]}}),{status:200,headers:{'Content-Type':'application/json'}});return o.apply(this,arguments)};try{localStorage.setItem('yj_auth_token','tk');localStorage.removeItem('yj_taste_draft_v1_1')}catch(e){}})();";
+await send('Page.addScriptToEvaluateOnNewDocument',{source:MOCK});
+await send('Page.navigate',{url:'http://127.0.0.1:8766/taste-test.html?from=account&v='+Date.now()});
+await w(2000);
+console.log('step',await ev("document.querySelector('.step-head .kicker')?.textContent"));
+console.log('retest',await ev("!!document.querySelector('#retest')"));
+console.log('summaryLines',await ev("[...document.querySelectorAll('.summary .line')].map(x=>x.textContent.trim()).join(' || ').slice(0,400)"));
+process.exit(0);

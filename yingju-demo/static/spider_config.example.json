@@ -1,0 +1,15 @@
+{
+  "spider": "./spider.jar",
+  "sites": [
+    {
+      "key": "yj_filter",
+      "name": "影视荐·精细筛选",
+      "type": 3,
+      "api": "https://yingju-web.pages.dev/spider.py",
+      "ext": "{\"api\":\"https://api.truegrid.cc.cd\",\"lang\":\"zh\"}",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ]
+}

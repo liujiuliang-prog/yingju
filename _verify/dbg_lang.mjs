@@ -1,0 +1,12 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'))||list[0];
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result?.result?.value??('ERR:'+JSON.stringify(r.result?.exceptionDetails?.exception?.description))};
+console.log('btn',await ev("(()=>{const b=document.querySelector('#side-lang-btn');return b?b.outerHTML.slice(0,250):'NULL'})()"));
+console.log('menu',await ev("(()=>{const m=document.querySelector('#side-lang-menu');return m?m.outerHTML.slice(0,250)+' | class='+m.className:'NULL'})()"));
+console.log('onclick',await ev("typeof document.querySelector('#side-lang-btn')?.onclick"));
+console.log('afterClick',await ev("(()=>{const b=document.querySelector('#side-lang-btn'),m=document.querySelector('#side-lang-menu');b.click();return m.className})()"));
+process.exit(0);

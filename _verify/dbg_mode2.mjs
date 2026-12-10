@@ -1,0 +1,13 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.webSocketDebuggerUrl);
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const go=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true});return r.result?.result?.value??('ERR:'+JSON.stringify(r.result?.exceptionDetails?.exception?.description))};
+console.log('before',await go(`document.querySelector('#account-side').className`));
+console.log('navBtn',await go(`document.querySelector('.nav-item[data-nav="account"]').outerHTML.slice(0,200)`));
+await go(`document.querySelector('.nav-item[data-nav="account"]').click()`);
+console.log('after',await go(`document.querySelector('#account-side').className`));
+console.log('aria',await go(`document.querySelector('.nav-item[data-nav="account"]').getAttribute('aria-expanded')`));
+process.exit(0);

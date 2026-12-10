@@ -1,0 +1,50 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'));
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();const errs=[];
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}if(m.method==='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.exception?.description||'err')});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true});if(r.result?.exceptionDetails)return 'ERR:'+(r.result.exceptionDetails.exception?.description||'');return r.result?.result?.value};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+await send('Runtime.enable');await send('Page.enable');
+const MOCK=`(()=>{const o=window.fetch;window.fetch=async function(u){if(String(u).includes('/v1/'))return new Response(JSON.stringify({items:[],total:0}),{status:200,headers:{'Content-Type':'application/json'}});return o.apply(this,arguments)};})();`;
+await send('Page.addScriptToEvaluateOnNewDocument',{source:MOCK});
+const nav=async(mode)=>{
+ await send('Emulation.setDeviceMetricsOverride',mode==='tv'?{width:1440,height:900,deviceScaleFactor:1,mobile:false}:{width:390,height:844,deviceScaleFactor:2,mobile:true});
+ await send('Page.navigate',{url:'http://127.0.0.1:8766/index.html?lang=zh&mode='+mode+'&v='+Date.now()});
+ for(let i=0;i<30;i++){const r=await ev(`document.body.classList.contains('ready')&&typeof homeMenuNodes==='function'`);if(r===true)break;await w(300)}
+ await w(500);
+};
+await nav('tv');
+const tv=await ev(`(()=>{
+ const vis=s=>[...document.querySelectorAll(s)].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim());
+ const c=p=>document.querySelector('#home-tree [data-mpath="'+p+'"]')?.click();
+ const o={ready:document.body.classList.contains('ready'),fn:typeof homeMenuNodes};
+ o.rec=document.querySelector('#home-tree [data-mpath="recommend"]')?.textContent.trim();
+ c('hot');o.hot3=vis('#home-tree [data-mbody="hot"] > .tree-node > [data-mpath]');
+ c('hot/movie');o.hotKids=vis('#home-tree [data-mbody="hot/movie"] > .tree-node > [data-mpath]');
+ c('hot/movie/region');o.regs=vis('#home-tree [data-mbody="hot/movie/region"] > .tree-node > [data-mpath]');
+ c('chart');c('chart/movie');o.movies=vis('#home-tree [data-mbody="chart/movie"] > .tree-node > [data-mpath]');
+ c('chart');c('chart/tv');o.tvs=vis('#home-tree [data-mbody="chart/tv"] > .tree-node > [data-mpath]');
+ return JSON.stringify(o);
+})()`);
+console.log('TV',tv);
+await nav('mobile');
+const mb=await ev(`(()=>{
+ const vis=s=>[...document.querySelectorAll(s)].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim());
+ const c=p=>document.querySelector('#mobile-menu-tree [data-mpath="'+p+'"]')?.click();
+ const o={ready:document.body.classList.contains('ready'),fn:typeof mobileMenuRootNodes,catalog:getComputedStyle(document.querySelector('#mobile-catalog')).display};
+ document.querySelector('#mobile-catalog').click();
+ o.open=document.querySelector('#mobile-menu-overlay').classList.contains('on');
+ o.l1=vis('#mobile-menu-tree > .tree-node > [data-mpath]');
+ o.initBodies=document.querySelectorAll('#mobile-menu-tree .tree-body:not(.hidden)').length;
+ c('hot');o.hot3=vis('#mobile-menu-tree [data-mbody="hot"] > .tree-node > [data-mpath]');
+ o.crumb=document.querySelector('#mm-crumb').textContent.trim();
+ c('hot/movie');o.hotKids=vis('#mobile-menu-tree [data-mbody="hot/movie"] > .tree-node > [data-mpath]');
+ c('hot/movie/region');o.regs=vis('#mobile-menu-tree [data-mbody="hot/movie/region"] > .tree-node > [data-mpath]');
+ const closed=window.__pinweiBack();o.backClosed=closed&&!document.querySelector('#mobile-menu-overlay').classList.contains('on');
+ return JSON.stringify(o);
+})()`);
+console.log('MOBILE',mb);
+console.log('ERRS',JSON.stringify(errs.slice(0,5)));
+process.exit(0);

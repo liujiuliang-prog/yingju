@@ -1,0 +1,136 @@
+{
+  "wallpaper": "https://yingju-web.pages.dev/logo.png",
+  "_comment": "影视荐 · 少而精订阅（2026-12-06 实测）。候选源来自游魂/小盒子/DC/拾光等 6 个订阅地址：87 个二级订阅 → 135 个候选 API → 42 个 list+3 片名搜索通过 → 按真实播放地址去重后取 10 个互不重复的源。测试片名：欢迎来龙餐馆 / 半泽直树 / 盗梦空间，3/3 精确命中。已剔除：跳出无关热门的源、稳定 403/超时的源、与已有源播放线路相同的镜像。影视荐插件 searchable=0，只用于发现层（热播/筛选/详情），不参与 APP 全局搜索，避免搜索结果自循环。",
+  "_stats": {
+    "raw_subscriptions": 6,
+    "sub_sites": 87,
+    "candidate_apis": 135,
+    "tested_pass": 42,
+    "unique_play_lines": 15,
+    "kept_sources": 10,
+    "kept_total": 11,
+    "tested_queries": ["欢迎来龙餐馆", "半泽直树", "盗梦空间"],
+    "play_lines": {
+      "xinlang": "play.xluuss.com",
+      "guangsu": "v.gsuus.com",
+      "jisu": "vv.jisuzyv.com",
+      "ikun": "bfikuncdn.com",
+      "ffzy": "vod.ffzy-plays50.com",
+      "lzi": "v.lfthirtytwo.com",
+      "rycj": "svip.ryplay14.com",
+      "hongniu": "hn.bfvvs.com",
+      "hhzy": "play.hhuus.com",
+      "huya": "1080p.huyall.com"
+    },
+    "removed": [
+      "dytt / dyttm3u8（搜索返回热门兜底，0/3 精确）",
+      "liangzi-cj（HTTPS 握手失败）",
+      "wujin / ffzy.tv / moduzy-detail（详情接口无 JSON）",
+      "lovedan（9 条线路聚合，不符合少而精）",
+      "zeqaht（仅 dplayer 单线）",
+      "全部与已选源播放地址相同的镜像"
+    ]
+  },
+  "sites": [
+    {
+      "key": "yj_filter",
+      "name": "影视荐·发现层",
+      "type": 3,
+      "api": "https://yingju-web.pages.dev/spider.py",
+      "ext": "{\"api\":\"https://api.truegrid.cc.cd\",\"lang\":\"zh\"}",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1
+    },
+    {
+      "key": "xinlang",
+      "name": "新浪",
+      "type": 1,
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "guangsu",
+      "name": "光速",
+      "type": 1,
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jisu",
+      "name": "极速",
+      "type": 1,
+      "api": "https://jszyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "ikun",
+      "name": "IK",
+      "type": 1,
+      "api": "https://ikunzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "ffzy",
+      "name": "非凡资源",
+      "type": 1,
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "lzi",
+      "name": "量子",
+      "type": 1,
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "rycj",
+      "name": "如意",
+      "type": 1,
+      "api": "https://cj.rycjapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "hongniu",
+      "name": "红牛",
+      "type": 1,
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "hhzy",
+      "name": "欢欢",
+      "type": 1,
+      "api": "https://hhzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "huya",
+      "name": "虎牙",
+      "type": 1,
+      "api": "https://www.huyaapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ]
+}

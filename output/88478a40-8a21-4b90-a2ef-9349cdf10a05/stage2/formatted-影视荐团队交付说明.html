@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>影视荐团队交付说明</title>
+<style>
+:root {
+  --ff-heading: "Microsoft YaHei", "黑体", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-mono: "Consolas", monospace;
+  --fs-cover-title: 32pt;
+  --fs-cover-sub: 15pt;
+  --fs-h1: 18pt;
+  --fs-h2: 15pt;
+  --fs-h3: 13pt;
+  --fs-body: 12pt;
+  --fs-table: 12pt;
+  --lh-body: 1.55;
+  --lh-heading: 1.3;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --color-primary: #1565C0;
+  --color-text: #212121;
+  --color-muted: #616161;
+  --color-border: #E0E0E0;
+  --color-bg: #F5F7FA;
+  --spacing-paragraph: 0.75em;
+  --spacing-section: 2.2em;
+  --spacing-block: 1.2em;
+  --spacing-cell: 0.45em;
+  --spacing-toc: 0.35em;
+  --margin-page: 2.54cm 2.23cm 2.54cm 3.17cm;
+  --page-content-width: 15.6cm;
+  --border-width: 1px;
+}
+@page { margin: var(--margin-page); @bottom-center { content: counter(page); } }
+@page cover { @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+body { max-width: var(--page-content-width); margin-left: auto; margin-right: auto;
+       font-family: var(--ff-body); font-size: var(--fs-body); color: var(--color-text); }
+.cover-title { font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: var(--fw-bold);
+               color: var(--color-primary); text-align: center; margin-top: var(--spacing-section); }
+.cover-sub { font-family: var(--ff-body); font-size: var(--fs-cover-sub); color: var(--color-muted);
+             text-align: center; margin-top: var(--spacing-block); }
+.cover-meta { font-family: var(--ff-body); font-size: var(--fs-body); color: var(--color-muted);
+              text-align: center; margin-top: var(--spacing-section); }
+.toc-title { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold);
+             color: var(--color-primary); text-align: center; margin-bottom: var(--spacing-block); }
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body);
+               margin-bottom: var(--spacing-toc); }
+.toc-list a { color: var(--color-text); text-decoration: none; }
+.toc-list ol { margin-left: var(--spacing-block); }
+h1.chapter { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold);
+             color: var(--color-primary); line-height: var(--lh-heading);
+             margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+h2.subsec { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-bold);
+            color: var(--color-text); line-height: var(--lh-heading);
+            margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+p.body-p { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body);
+           color: var(--color-text); text-indent: 2em; text-align: justify;
+           margin-bottom: var(--spacing-paragraph); }
+li.body-li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body);
+             color: var(--color-text); margin-bottom: var(--spacing-paragraph); }
+table.tbl { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-block); }
+th.th, td.td { border: var(--border-width) solid var(--color-border); padding: var(--spacing-cell);
+               font-family: var(--ff-body); font-size: var(--fs-table); line-height: var(--lh-body);
+               color: var(--color-text); vertical-align: top; }
+th.th { background: var(--color-bg); font-weight: var(--fw-bold); }
+code.inline { font-family: var(--ff-mono); font-size: var(--fs-body); color: var(--color-primary); }
+strong.strong { font-weight: var(--fw-bold); }
+</style></head><body>
+<section role="cover">
+<p class="cover-title">影视荐团队交付说明</p>
+<p class="cover-sub">源代码 · 数据库 · 数据结构 · 功能一览 · 改进点</p>
+<p class="cover-meta">基于《影视荐-变更说明-2026-12-04》及项目源码整理　|　2026-12-04</p>
+</section>
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目录</p>
+<ol class="toc-list">
+<li><a href="#section-1">一、文档目的与范围</a>
+</li>
+<li><a href="#section-2">二、项目概览</a>
+<ol>
+<li><a href="#sub-2-1">（一）产品定位</a></li>
+<li><a href="#sub-2-2">（二）技术架构</a></li>
+<li><a href="#sub-2-3">（三）当前数据规模</a></li>
+</ol>
+</li>
+<li><a href="#section-3">三、源代码结构</a>
+<ol>
+<li><a href="#sub-3-1">（一）前端</a></li>
+<li><a href="#sub-3-2">（二）Worker 与云端构建</a></li>
+<li><a href="#sub-3-3">（三）数据流水线</a></li>
+<li><a href="#sub-3-4">（四）部署与交付</a></li>
+</ol>
+</li>
+<li><a href="#section-4">四、数据库与存储结构</a>
+<ol>
+<li><a href="#sub-4-1">（一）D1 用户态数据库</a></li>
+<li><a href="#sub-4-2">（二）本地镜像库 mirror.db</a></li>
+<li><a href="#sub-4-3">（三）Cloudflare KV 快照</a></li>
+<li><a href="#sub-4-4">（四）离线数据文件结构</a></li>
+</ol>
+</li>
+<li><a href="#section-5">五、核心数据结构</a>
+<ol>
+<li><a href="#sub-5-1">（一）影片简要对象 brief</a></li>
+<li><a href="#sub-5-2">（二）详情对象 detail</a></li>
+<li><a href="#sub-5-3">（三）标记与答题</a></li>
+<li><a href="#sub-5-4">（四）分页与语言参数</a></li>
+</ol>
+</li>
+<li><a href="#section-6">六、功能一览</a>
+</li>
+<li><a href="#section-7">七、API 一览</a>
+</li>
+<li><a href="#section-8">八、改进点与已知限制</a>
+<ol>
+<li><a href="#sub-8-1">（一）内容覆盖</a></li>
+<li><a href="#sub-8-2">（二）稳定性与成本</a></li>
+<li><a href="#sub-8-3">（三）账号与安全</a></li>
+<li><a href="#sub-8-4">（四）部署与域名</a></li>
+</ol>
+</li>
+<li><a href="#section-9">九、交付结论</a>
+</li>
+</ol></nav></section>
+<section role="body" data-page-restart="1">
+<h1 class="chapter" id="section-1">一、文档目的与范围</h1>
+<p class="body-p">本文档面向项目团队，用于交接与评审「影视荐」当前版本的整体实现。内容基于《影视荐-变更说明-2026-12-04》及项目源码、数据库表结构和离线数据产物整理，覆盖源码结构、数据库与存储设计、核心数据结构、功能一览、接口一览以及后续改进点。本文只描述当前已实现或已明确规划的内容，不引入材料之外的结论。</p>
+<p class="body-p">线上入口为 <code class="inline">https://truegrid.cc.cd/</code>，API 地址为 <code class="inline">https://api.truegrid.cc.cd</code>。当前阶段以电影为主，剧集与综艺仅保留栏目档位，数据暂空。</p>
+<h1 class="chapter" id="section-2">二、项目概览</h1>
+<h2 class="subsec" id="sub-2-1">（一）产品定位</h2>
+<p class="body-p">影视荐以「懂你的口味，而不是高分与票房」为首页主张，推荐逻辑由用户的四向表态与体验标签驱动，而不是单纯依赖评分或热度。用户通过「测试偏好」完成冷启动后，系统结合本地片池、体验标签和评分准入规则生成推荐。</p>
+<h2 class="subsec" id="sub-2-2">（二）技术架构</h2>
+<table class="tbl"><thead><tr>
+<th class="th">层</th>
+<th class="th">技术 / 服务</th>
+<th class="th">职责</th>
+</tr></thead><tbody>
+<tr><td class="td">静态前端</td><td class="td">Cloudflare Pages</td><td class="td">托管 <code class="inline">index.html</code> / <code class="inline">webapp.html</code>，支持手机横屏、TV D-pad 与鼠标</td></tr>
+<tr><td class="td">API</td><td class="td">Cloudflare 原生 Python Worker</td><td class="td">提供认证、用户状态、推荐、筛选、搜索、详情、冷启动、视频嵌入接口</td></tr>
+<tr><td class="td">用户态数据库</td><td class="td">Cloudflare D1</td><td class="td">存储用户、会话、标记与冷启动答题日志</td></tr>
+<tr><td class="td">内容快照</td><td class="td">Cloudflare KV</td><td class="td">存放基础快照、多语言快照、详情分桶、B 站视频映射与 TMDB key</td></tr>
+<tr><td class="td">构建流水线</td><td class="td">GitHub Actions</td><td class="td">每日增量、豆瓣扩充、冷启动重建、多语言拉取、B 站数据预生成、KV 上传与部署</td></tr>
+</tbody></table>
+<h2 class="subsec" id="sub-2-3">（三）当前数据规模</h2>
+<table class="tbl"><thead><tr>
+<th class="th">项目</th>
+<th class="th">数量</th>
+<th class="th">来源</th>
+</tr></thead><tbody>
+<tr><td class="td">推荐库影片</td><td class="td">21,269 部</td><td class="td">快照门槛 <code class="inline">SNAPSHOT_MIN_VOTE=6.2</code></td></tr>
+<tr><td class="td">多语言数据条目</td><td class="td">21,269 条</td><td class="td"><code class="inline">i18n_raw.json</code>，含 en-US / ja-JP / ko-KR</td></tr>
+<tr><td class="td">冷启动题库</td><td class="td">313 条</td><td class="td">IMDb Top200 + 豆瓣 Top200 合并与补足</td></tr>
+<tr><td class="td">B 站人气视频映射</td><td class="td">2,394 部</td><td class="td"><code class="inline">bili_video.json</code>，按播放量选取</td></tr>
+<tr><td class="td">详情分桶</td><td class="td">5 语言 × 24 桶</td><td class="td"><code class="inline">dbucket_&lt;lang&gt;_&lt;i&gt;</code>，按 <code class="inline">tmdb_id % 24</code> 分配</td></tr>
+</tbody></table>
+<h1 class="chapter" id="section-3">三、源代码结构</h1>
+<h2 class="subsec" id="sub-3-1">（一）前端</h2>
+<table class="tbl"><thead><tr>
+<th class="th">路径</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">yingju-demo/static/index.html</code></td><td class="td">Pages 根入口，与 <code class="inline">webapp.html</code> 内容保持一致</td></tr>
+<tr><td class="td"><code class="inline">yingju-demo/static/webapp.html</code></td><td class="td">主网页实现：页面骨架、样式、i18n 字典、焦点模型、卡片交互、详情层与播放器</td></tr>
+</tbody></table>
+<p class="body-p">前端脚本集中在单个 HTML 内，主要函数包括：<code class="inline">api()</code> 自动携带语言参数；<code class="inline">applyLang()</code> / <code class="inline">setLang()</code> 负责界面与内容语言切换；<code class="inline">focusedCard()</code> / <code class="inline">selectCard()</code> / <code class="inline">pageScroll()</code> 实现浏览与选中双模式；<code class="inline">cardHTML()</code> / <code class="inline">bindCards()</code> / <code class="inline">enableCardSwipe()</code> 负责卡片渲染与四向表态；<code class="inline">openDetail()</code> / <code class="inline">loadPlayer()</code> / <code class="inline">closeDetail()</code> 负责详情与嵌入播放器。</p>
+<h2 class="subsec" id="sub-3-2">（二）Worker 与云端构建</h2>
+<table class="tbl"><thead><tr>
+<th class="th">路径</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">yingju-demo/cloud/src/worker_entry.py</code></td><td class="td">原生 Python Worker，实现全部 REST 路由、D1 访问、KV 读取与视频嵌入</td></tr>
+<tr><td class="td"><code class="inline">yingju-demo/cloud/build_snapshot.py</code></td><td class="td">构建基础快照、多语言预本地化快照与详情分桶</td></tr>
+<tr><td class="td"><code class="inline">yingju-demo/cloud/schema_user.sql</code></td><td class="td">D1 用户态表结构</td></tr>
+<tr><td class="td"><code class="inline">yingju-demo/cloud/schema_users.sql</code> / <code class="inline">build_d1.py</code></td><td class="td">早期 D1 表结构与构建脚本，保留兼容</td></tr>
+<tr><td class="td"><code class="inline">yingju-demo/cloud/wrangler.toml</code></td><td class="td">Worker 部署配置</td></tr>
+</tbody></table>
+<h2 class="subsec" id="sub-3-3">（三）数据流水线</h2>
+<table class="tbl"><thead><tr>
+<th class="th">路径</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/fetch_i18n.py</code></td><td class="td">从 TMDB 并发拉取英文、日文、韩文片名 / 简介 / 海报，支持断点续传与 429 退避</td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/build_coldstart_imdb_douban.py</code></td><td class="td">生成 IMDb Top200 + 豆瓣 Top200 冷启动题库</td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/import_douban_pool.py</code></td><td class="td">将豆瓣华语片增量导入本地池</td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/build_bili_videos.py</code></td><td class="td">构建期抓取 B 站按播放量排序的人气影评 / 片花 BV 号，支持分片与增量</td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/daily_incremental.py</code></td><td class="td">TMDB 每日增量同步</td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/pipeline/build_mirror.py</code></td><td class="td">从原始 TMDB 数据重建 <code class="inline">mirror.db</code></td></tr>
+<tr><td class="td"><code class="inline">yingju-m1/data/</code></td><td class="td"><code class="inline">mirror.db</code>、<code class="inline">i18n_raw.json</code>、<code class="inline">bili_video.json</code>、<code class="inline">coldstart_pool.csv</code> 等本地数据产物</td></tr>
+</tbody></table>
+<h2 class="subsec" id="sub-3-4">（四）部署与交付</h2>
+<table class="tbl"><thead><tr>
+<th class="th">路径</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">deploy/kv_upload.py</code></td><td class="td">上传快照、分桶、B 站数据与 <code class="inline">tmdb_key</code> 到 KV</td></tr>
+<tr><td class="td"><code class="inline">deploy/bootstrap_cloud.py</code> / <code class="inline">continue_cloud.py</code></td><td class="td">云资源初始化与续跑辅助脚本</td></tr>
+<tr><td class="td"><code class="inline">.github/workflows/daily-build.yml</code></td><td class="td">每日完整构建与部署</td></tr>
+<tr><td class="td"><code class="inline">.github/workflows/build-bili.yml</code></td><td class="td">B 站数据 8 分片预生成与合并提交</td></tr>
+<tr><td class="td"><code class="inline">.github/workflows/deploy-pages.yml</code></td><td class="td">仅部署静态页面</td></tr>
+<tr><td class="td"><code class="inline">.github/workflows/deploy-worker.yml</code></td><td class="td">仅部署 API Worker</td></tr>
+<tr><td class="td"><code class="inline">docs/</code></td><td class="td">需求规格、标签体系、路演书与本变更说明</td></tr>
+</tbody></table>
+<h1 class="chapter" id="section-4">四、数据库与存储结构</h1>
+<h2 class="subsec" id="sub-4-1">（一）D1 用户态数据库</h2>
+<p class="body-p">D1 只保存用户态数据，内容数据不放在 D1，而是以 KV 快照形式提供。</p>
+<table class="tbl"><thead><tr>
+<th class="th">表</th>
+<th class="th">主要字段</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">app_user</code></td><td class="td"><code class="inline">id</code>、<code class="inline">auto_id</code>、<code class="inline">username</code>、<code class="inline">password_hash</code>、<code class="inline">email</code>、<code class="inline">phone</code>、<code class="inline">calibrated</code>、<code class="inline">created_at</code></td><td class="td">用户名大小写不敏感唯一；邮箱与手机选填</td></tr>
+<tr><td class="td"><code class="inline">session</code></td><td class="td"><code class="inline">token</code>、<code class="inline">user_id</code>、<code class="inline">created_at</code>、<code class="inline">expires_at</code></td><td class="td">登录会话，有效期按 180 天设计</td></tr>
+<tr><td class="td"><code class="inline">mark</code></td><td class="td"><code class="inline">user_id</code>、<code class="inline">movie_id</code>、<code class="inline">state</code>、<code class="inline">scene</code>、<code class="inline">created_at</code></td><td class="td">用户标记，主键为 <code class="inline">(user_id, movie_id)</code>；<code class="inline">scene</code> 区分 <code class="inline">grid</code> 与 <code class="inline">detail</code></td></tr>
+<tr><td class="td"><code class="inline">answer_log</code></td><td class="td"><code class="inline">id</code>、<code class="inline">user_id</code>、<code class="inline">movie_id</code>、<code class="inline">state</code>、<code class="inline">created_at</code></td><td class="td">冷启动答题流水</td></tr>
+</tbody></table>
+<p class="body-p">标记状态使用四个值：<code class="inline">want_watch</code>（喜欢 / 想看）、<code class="inline">not_watch</code>（不喜欢）、<code class="inline">watched</code>（看过）、<code class="inline">neutral</code>（无感）。</p>
+<h2 class="subsec" id="sub-4-2">（二）本地镜像库 mirror.db</h2>
+<p class="body-p"><code class="inline">mirror.db</code> 是构建期 SQLite 镜像库，供快照构建、冷启动与 B 站预生成读取。</p>
+<table class="tbl"><thead><tr>
+<th class="th">表</th>
+<th class="th">主要字段</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">movie</code></td><td class="td"><code class="inline">id</code>、<code class="inline">tmdb_id</code>、<code class="inline">title_cn</code>、<code class="inline">title_orig</code>、<code class="inline">year</code>、<code class="inline">release_date</code>、<code class="inline">domain</code>、<code class="inline">runtime</code>、<code class="inline">vote_avg</code>、<code class="inline">vote_count</code>、<code class="inline">douban_score</code>、<code class="inline">douban_at</code>、<code class="inline">quality_tier</code>、<code class="inline">overview</code>、<code class="inline">poster_path</code>、<code class="inline">genres</code>、<code class="inline">status</code>、<code class="inline">updated_at</code></td><td class="td">影片主表</td></tr>
+<tr><td class="td"><code class="inline">tag</code></td><td class="td"><code class="inline">movie_id</code>、<code class="inline">dimension</code>、<code class="inline">code</code>、<code class="inline">confidence</code>、<code class="inline">source</code></td><td class="td">体验标签与题材标签</td></tr>
+<tr><td class="td"><code class="inline">people</code></td><td class="td"><code class="inline">movie_id</code>、<code class="inline">role</code>、<code class="inline">name</code>、<code class="inline">name_lower</code>、<code class="inline">ord</code>、<code class="inline">person_id</code></td><td class="td">导演 / 演员反查</td></tr>
+<tr><td class="td"><code class="inline">coldstart_item</code></td><td class="td"><code class="inline">tmdb_id</code>、<code class="inline">batch_no</code>、<code class="inline">slot</code>、<code class="inline">title</code>、<code class="inline">year</code>、<code class="inline">domain</code>、<code class="inline">genres</code>、<code class="inline">vote_avg</code>、<code class="inline">douban_score</code>、<code class="inline">source</code></td><td class="td">冷启动题库条目</td></tr>
+<tr><td class="td"><code class="inline">candidates</code></td><td class="td"><code class="inline">tmdb_id</code>、<code class="inline">origin_domains</code>、<code class="inline">vote_average</code>、<code class="inline">vote_count</code>、<code class="inline">title</code>、<code class="inline">release_date</code>、<code class="inline">popularity</code>、<code class="inline">collected_v2</code></td><td class="td">TMDB 候选池</td></tr>
+<tr><td class="td"><code class="inline">sync_meta</code></td><td class="td"><code class="inline">k</code>、<code class="inline">v</code></td><td class="td">增量同步元数据，如 <code class="inline">last_sync</code></td></tr>
+<tr><td class="td"><code class="inline">sync_log</code></td><td class="td"><code class="inline">id</code>、起止时间、变更 / 通过 / 新增 / 更新 / 跳过 / 失败计数、<code class="inline">note</code></td><td class="td">每日同步日志</td></tr>
+</tbody></table>
+<h2 class="subsec" id="sub-4-3">（三）Cloudflare KV 快照</h2>
+<table class="tbl"><thead><tr>
+<th class="th">键</th>
+<th class="th">内容</th>
+<th class="th">用途</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">catalog</code>、<code class="inline">light</code>、<code class="inline">index</code>、<code class="inline">tags</code>、<code class="inline">people</code>、<code class="inline">pools</code>、<code class="inline">meta</code>、<code class="inline">coldstart</code></td><td class="td">中文基础快照与索引</td><td class="td">推荐、筛选、搜索、冷启动</td></tr>
+<tr><td class="td"><code class="inline">catalog_&lt;lang&gt;</code>、<code class="inline">light_&lt;lang&gt;</code>、<code class="inline">coldstart_&lt;lang&gt;</code></td><td class="td">预本地化快照，<code class="inline">lang</code> 为 en / ja / ko / hant</td><td class="td">按语言返回片名、简介、海报</td></tr>
+<tr><td class="td"><code class="inline">dbucket_&lt;lang&gt;_&lt;i&gt;</code></td><td class="td">详情分桶，i=0..23</td><td class="td">详情接口只读一个约 0.8MB 桶，避免解析 19MB 全表</td></tr>
+<tr><td class="td"><code class="inline">bili_video_v2</code></td><td class="td">B 站人气 BV 映射</td><td class="td">简中详情播放器首选来源</td></tr>
+<tr><td class="td"><code class="inline">tmdb_key</code></td><td class="td">TMDB API Key</td><td class="td">Worker 实时搜索使用，不下发前端</td></tr>
+<tr><td class="td"><code class="inline">embed_v2_&lt;code&gt;_&lt;mid&gt;</code></td><td class="td">视频嵌入结果缓存</td><td class="td">减少重复搜索与上游请求</td></tr>
+</tbody></table>
+<h2 class="subsec" id="sub-4-4">（四）离线数据文件结构</h2>
+<table class="tbl"><thead><tr>
+<th class="th">文件</th>
+<th class="th">结构</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">i18n_raw.json</code></td><td class="td"><code class="inline">{ &quot;tmdb_id&quot;: { &quot;en-US&quot;: {&quot;t&quot;: 标题, &quot;o&quot;: 简介, &quot;p&quot;: 海报路径}, &quot;ja-JP&quot;: {...}, &quot;ko-KR&quot;: {...} } }</code></td></tr>
+<tr><td class="td"><code class="inline">bili_video.json</code></td><td class="td"><code class="inline">{ &quot;tmdb_id&quot;: {&quot;bvid&quot;: BV号, &quot;title&quot;: 视频标题, &quot;author&quot;: 作者, &quot;play&quot;: 播放量, &quot;kind&quot;: 影评或预告, &quot;embed&quot;: 嵌入地址, &quot;url&quot;: 原视频地址} }</code></td></tr>
+<tr><td class="td"><code class="inline">coldstart_pool.csv</code></td><td class="td">列为 <code class="inline">批, tmdb_id, 片名, 年份, 域, 题材, TMDB评分, 豆瓣评分, 来源</code></td></tr>
+</tbody></table>
+<h1 class="chapter" id="section-5">五、核心数据结构</h1>
+<h2 class="subsec" id="sub-5-1">（一）影片简要对象 brief</h2>
+<p class="body-p">用于推荐卡片、筛选结果、搜索结果与清单列表。主要字段包括：<code class="inline">id</code>、<code class="inline">title</code>、<code class="inline">title_orig</code>、<code class="inline">year</code>、<code class="inline">domain</code>、<code class="inline">domain_name</code>、<code class="inline">vote_avg</code>、<code class="inline">vote_count</code>、<code class="inline">douban_score</code>、<code class="inline">poster</code>、<code class="inline">genres</code>、<code class="inline">runtime</code>、<code class="inline">quality_tier</code>，以及前端展示用的 <code class="inline">reason</code> / <code class="inline">badge</code> 与当前用户标记 <code class="inline">my_state</code>。</p>
+<h2 class="subsec" id="sub-5-2">（二）详情对象 detail</h2>
+<p class="body-p">在简要对象基础上追加：<code class="inline">overview</code>、<code class="inline">quality_tier</code>、<code class="inline">directors</code>、<code class="inline">cast</code>、<code class="inline">tags</code>、<code class="inline">video_links</code>、<code class="inline">my_state</code>。标签按题材、题材子类、基调、情绪反应、节奏、场面、叙事、深度、尺度、片长分组展示。</p>
+<h2 class="subsec" id="sub-5-3">（三）标记与答题</h2>
+<p class="body-p">一次标记包含 <code class="inline">user_id</code>、<code class="inline">movie_id</code>、<code class="inline">state</code>、<code class="inline">scene</code>。冷启动批量接口返回影片列表与 <code class="inline">effective_count</code>、<code class="inline">answered</code>；提交答案后返回 <code class="inline">effective_count</code> 与 <code class="inline">early_stop</code>，有效表态满 10 部可提前进入首页。</p>
+<h2 class="subsec" id="sub-5-4">（四）分页与语言参数</h2>
+<p class="body-p">推荐、筛选、搜索、清单接口统一支持分页。推荐返回 <code class="inline">has_more</code> 与 <code class="inline">offset</code>；搜索返回 <code class="inline">has_more</code> 与 <code class="inline">next_offset</code>；清单返回 <code class="inline">has_more</code>。所有内容请求通过 <code class="inline">lang</code> 参数选择语言，取值为 <code class="inline">zh</code>、<code class="inline">zh-Hant</code>、<code class="inline">en</code>、<code class="inline">ja</code>、<code class="inline">ko</code>。</p>
+<h1 class="chapter" id="section-6">六、功能一览</h1>
+<table class="tbl"><thead><tr>
+<th class="th">模块</th>
+<th class="th">功能</th>
+<th class="th">说明</th>
+</tr></thead><tbody>
+<tr><td class="td">登录与浏览</td><td class="td">注册、登录、会话恢复、匿名浏览</td><td class="td">右上角入口；未登录可浏览高分精选，个性化操作才拉起登录</td></tr>
+<tr><td class="td">测试偏好</td><td class="td">图形化四向冷启动</td><td class="td">右喜欢、左不喜欢、上无感、下没看过；IMDb + 豆瓣 Top200 题库；满 10 部有效表态可提前结束</td></tr>
+<tr><td class="td">为你推荐</td><td class="td">10 稳推 + 2 探索</td><td class="td">基于用户标记与体验标签打分；16:9 舞台、6×2 海报、广告位；「换一批」翻页</td></tr>
+<tr><td class="td">精确筛选</td><td class="td">题材、地域、年代、评分、体验标签</td><td class="td">左侧条件、右侧结果；支持「加载更多」</td></tr>
+<tr><td class="td">搜索</td><td class="td">本地索引 + TMDB 全网实时搜索</td><td class="td">按语言检索片名、导演、演员；支持分页与关键词高亮</td></tr>
+<tr><td class="td">想看 / 看过</td><td class="td">用户清单</td><td class="td">按 <code class="inline">kind=want</code></td><td class="td">hist<code class="inline"> 读取，支持分页与卡片标记同步</code></td></tr>
+<tr><td class="td">详情与视频</td><td class="td">简介、标签、人物、影评链接与嵌入播放器</td><td class="td">简中优先 B 站人气视频，其他语言对应 YouTube；无结果时提供搜索链接</td></tr>
+<tr><td class="td">多语言</td><td class="td">界面与内容同步切换</td><td class="td">简体中文、繁體中文、English、日本語、한국어；片名、简介、海报随语言变化</td></tr>
+<tr><td class="td">交互兼容</td><td class="td">鼠标、TV D-pad、手机触摸</td><td class="td">未选中影片时滚动 / 切栏目；选中后方向键表态；触屏纵向滚动不被拦截</td></tr>
+<tr><td class="td">每日构建</td><td class="td">增量、快照、KV、Pages/Worker 部署</td><td class="td">GitHub Actions 自动执行，B 站数据按 8 分片预生成后增量补充</td></tr>
+</tbody></table>
+<h1 class="chapter" id="section-7">七、API 一览</h1>
+<table class="tbl"><thead><tr>
+<th class="th">接口</th>
+<th class="th">方法</th>
+<th class="th">用途</th>
+</tr></thead><tbody>
+<tr><td class="td"><code class="inline">/v1/meta/filter-options</code></td><td class="td">GET</td><td class="td">筛选选项与元数据</td></tr>
+<tr><td class="td"><code class="inline">/v1/auth/auto-register</code>、<code class="inline">/v1/auth/register</code>、<code class="inline">/v1/auth/login</code></td><td class="td">POST</td><td class="td">自动注册、注册、登录</td></tr>
+<tr><td class="td"><code class="inline">/v1/auth/session</code></td><td class="td">GET</td><td class="td">会话校验</td></tr>
+<tr><td class="td"><code class="inline">/v1/user/profile</code></td><td class="td">GET</td><td class="td">用户资料</td></tr>
+<tr><td class="td"><code class="inline">/v1/user/calibrated</code></td><td class="td">POST</td><td class="td">标记已完成口味校准</td></tr>
+<tr><td class="td"><code class="inline">/v1/marks</code></td><td class="td">POST</td><td class="td">写入或取消影片标记</td></tr>
+<tr><td class="td"><code class="inline">/v1/user/marks</code></td><td class="td">GET</td><td class="td">读取当前用户全部标记</td></tr>
+<tr><td class="td"><code class="inline">/v1/user/list</code></td><td class="td">GET</td><td class="td">想看 / 看过清单，支持 <code class="inline">offset</code></td></tr>
+<tr><td class="td"><code class="inline">/v1/coldstart/batch</code></td><td class="td">GET</td><td class="td">冷启动题库批次</td></tr>
+<tr><td class="td"><code class="inline">/v1/coldstart/answer</code></td><td class="td">POST</td><td class="td">提交冷启动表态</td></tr>
+<tr><td class="td"><code class="inline">/v1/home/grid</code></td><td class="td">GET</td><td class="td">推荐网格，支持 <code class="inline">offset</code></td></tr>
+<tr><td class="td"><code class="inline">/v1/filter/query</code>、<code class="inline">/v1/filter/facets</code></td><td class="td">POST</td><td class="td">筛选结果与分面统计</td></tr>
+<tr><td class="td"><code class="inline">/v1/search</code></td><td class="td">GET</td><td class="td">本地 + TMDB 实时搜索，支持 <code class="inline">offset</code></td></tr>
+<tr><td class="td"><code class="inline">/v1/videos/embed</code></td><td class="td">GET</td><td class="td">按语言返回人气视频嵌入地址</td></tr>
+<tr><td class="td"><code class="inline">/v1/movies/&lt;id&gt;</code></td><td class="td">GET</td><td class="td">影片详情</td></tr>
+</tbody></table>
+<h1 class="chapter" id="section-8">八、改进点与已知限制</h1>
+<h2 class="subsec" id="sub-8-1">（一）内容覆盖</h2>
+<ol>
+<li class="body-li">日文与韩文简介覆盖率受 TMDB 翻译数据限制：当前英文接近全量，日文简介约 39%，韩文简介约 71%；缺失对应语言简介时回退中文。</li>
+<li class="body-li">剧集与综艺仍为栏目占位，筛选方案与数据尚未确定，后续确认后可直接填入对应页面。</li>
+<li class="body-li">简中视频在 B 站无命中时会回退到 YouTube 中文视频，命中率依赖 <code class="inline">bili_video.json</code> 的预生成覆盖。</li>
+</ol>
+<h2 class="subsec" id="sub-8-2">（二）稳定性与成本</h2>
+<ol>
+<li class="body-li">详情接口已改为按 <code class="inline">tmdb_id % 24</code> 读取分桶，避免 Worker 解析 19MB 全表触发 CPU 超限；后续新增语言或字段时需同步扩展分桶构建与上传。</li>
+<li class="body-li">B 站对 Cloudflare Worker 出口 IP 返回 412，因此视频数据只能在构建期抓取；若需要更实时的 B 站结果，需引入稳定的代理或外部数据源。</li>
+<li class="body-li">TMDB 实时搜索依赖 KV 中的 <code class="inline">tmdb_key</code>，后续更换 Key 时需同步更新 KV，且不应下发到前端。</li>
+</ol>
+<h2 class="subsec" id="sub-8-3">（三）账号与安全</h2>
+<ol>
+<li class="body-li">邮箱与手机号目前只做存储，尚未实现验证、找回密码与绑定解绑。</li>
+<li class="body-li">历史流程中曾出现明文 Token，建议在项目稳定后统一吊销并重新签发，避免长期暴露。</li>
+<li class="body-li">登录态依赖 D1 <code class="inline">session</code> 表与前端本地存储，跨设备迁移与主动失效策略尚未设计。</li>
+</ol>
+<h2 class="subsec" id="sub-8-4">（四）部署与域名</h2>
+<ol>
+<li class="body-li">主域 <code class="inline">truegrid.cc.cd</code> 正常；<code class="inline">www.truegrid.cc.cd</code> 在 Cloudflare Pages 的自定义域状态可能仍为 pending，需手动确认 CNAME。</li>
+<li class="body-li">日常发布依赖 GitHub Actions；<code class="inline">deploy-pages.yml</code> 与 <code class="inline">deploy-worker.yml</code> 已支持单独手动部署，便于局部回滚与验证。</li>
+<li class="body-li"><code class="inline">daily-build.yml</code> 中 B 站每日增量步骤设置了 <code class="inline">continue-on-error: true</code>，失败不会阻断主构建，但需关注 <code class="inline">bili_video.json</code> 的更新情况。</li>
+</ol>
+<h1 class="chapter" id="section-9">九、交付结论</h1>
+<p class="body-p">当前版本已完成从静态演示到云端可运营原型的转变：前端具备多语言、分页、四向表态与详情播放器；Worker 以 KV 快照与 D1 用户态支撑高并发读取；GitHub Actions 完成每日数据增量与双端部署。团队后续可优先推进内容翻译覆盖、账号验证与安全加固、剧集/综艺数据方案，以及 B 站视频数据的实时化策略。</p>
+<p class="body-p">以上为影视荐当前版本的完整交付说明。</p>
+</section></body></html>

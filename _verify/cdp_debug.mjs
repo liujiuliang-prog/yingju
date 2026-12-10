@@ -1,0 +1,16 @@
+const PORT='9350';
+const list=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+const p=list.find(t=>t.type==='page'&&t.webSocketDebuggerUrl)||list.find(t=>t.webSocketDebuggerUrl);
+const ws=new WebSocket(p.webSocketDebuggerUrl);let id=0;const pend=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(method,params={})=>new Promise(res=>{const n=++id;pend.set(n,res);ws.send(JSON.stringify({id:n,method,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return JSON.stringify(r.result)};
+console.log('url',await ev('location.href'));
+console.log('typeof',await ev('typeof openDetail'));
+await send('Page.navigate',{url:'file:///C:/Users/wo92/WorkBuddy/2026-11-20-11-43-49/yingju/yingju-demo/static/index.html'});
+await new Promise(r=>setTimeout(r,3000));
+console.log('typeof2',await ev('typeof openDetail'));
+console.log('call',await ev(`(async()=>{try{await openDetail({id:9901,title:'T',poster:'',year:2026,_type:'movie'});return 'OK on='+document.getElementById('detail-overlay').classList.contains('on')}catch(e){return 'ERR '+e.message+' | '+e.stack?.slice(0,200)}})()`));
+console.log('state',await ev(`JSON.stringify({on:document.getElementById('detail-overlay').classList.contains('on'),hist:history.state})`));
+ws.close();

@@ -1,0 +1,76 @@
+name: 影视荐 · B站人气影评预生成
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: install requests
+        run: pip install requests -q
+      - name: restore movie db
+        uses: actions/cache/restore@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-${{ github.run_id }}
+          restore-keys: mirror-db-
+      - name: unzip movie db
+        run: |
+          mkdir -p yingju-m1/data
+          if [ ! -f yingju-m1/data/mirror.db.gz ]; then cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz; fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+      - name: fetch shard ${{ matrix.shard }}
+        env:
+          BILI_SHARD: ${{ matrix.shard }}
+          BILI_TOTAL: '8'
+          BILI_MAX: '2400'
+        run: python3 yingju-m1/pipeline/build_bili_videos.py
+      - name: upload shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: bili-${{ matrix.shard }}
+          path: yingju-m1/data/bili_video_*.json
+          if-no-files-found: error
+
+  merge:
+    needs: fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bili-*
+          path: shards
+          merge-multiple: true
+      - name: merge and commit
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          out = {}
+          for p in glob.glob('shards/bili_video_*.json'):
+              out.update(json.load(open(p, encoding='utf-8')))
+          os.makedirs('yingju-m1/data', exist_ok=True)
+          with open('yingju-m1/data/bili_video.json', 'w', encoding='utf-8') as f:
+              json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+          print('merged BV entries:', len(out))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yingju-m1/data/bili_video.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: precomputed Bilibili popular review BV ids"
+            git push
+          fi

@@ -1,0 +1,486 @@
+{
+  "kept": [
+    {
+      "api": "https://jszyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（原声版）",
+            "盗梦空间（国语版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树",
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树",
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://bfzyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 20,
+          "exact": 2,
+          "first": [
+            "欢迎来龙餐馆",
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 20,
+          "exact": 2,
+          "first": [
+            "半泽直树2",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 20,
+          "exact": 3,
+          "first": [
+            "盗梦空间[电影解说]",
+            "盗梦空间 Inception[电影解说]",
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "http://api.xinlangapi.com/xinlangapi.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://ikunzyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 3,
+          "exact": 3,
+          "first": [
+            "半泽直树年纪念第0章～被瞄准的半泽直树的密码～",
+            "半泽直树2",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 3,
+          "exact": 3,
+          "first": [
+            "盗梦空间（普通话版）",
+            "盗梦空间（原声版）",
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 0,
+          "exact": 0,
+          "first": []
+        },
+        "盗梦空间": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 2
+    }
+  ],
+  "all": [
+    {
+      "api": "https://jszyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（原声版）",
+            "盗梦空间（国语版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树",
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树",
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://bfzyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 20,
+          "exact": 2,
+          "first": [
+            "欢迎来龙餐馆",
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 20,
+          "exact": 2,
+          "first": [
+            "半泽直树2",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 20,
+          "exact": 3,
+          "first": [
+            "盗梦空间[电影解说]",
+            "盗梦空间 Inception[电影解说]",
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "http://api.xinlangapi.com/xinlangapi.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "半泽直树年纪念 第0章～被瞄准的半泽直树的密码～ 半沢直樹Ⅱ",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 2,
+          "exact": 2,
+          "first": [
+            "盗梦空间（国语版）",
+            "盗梦空间（原声版）"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://ikunzyapi.com/api.php/provide/vod/",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 3,
+          "exact": 3,
+          "first": [
+            "半泽直树年纪念第0章～被瞄准的半泽直树的密码～",
+            "半泽直树2",
+            "半泽直树"
+          ]
+        },
+        "盗梦空间": {
+          "total": 3,
+          "exact": 3,
+          "first": [
+            "盗梦空间（普通话版）",
+            "盗梦空间（原声版）",
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 3
+    },
+    {
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "欢迎来龙餐馆"
+          ]
+        },
+        "半泽直树": {
+          "total": 0,
+          "exact": 0,
+          "first": []
+        },
+        "盗梦空间": {
+          "total": 1,
+          "exact": 1,
+          "first": [
+            "盗梦空间"
+          ]
+        }
+      },
+      "ok": true,
+      "note": "",
+      "score": 2
+    },
+    {
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "list": 20,
+      "search": {
+        "欢迎来龙餐馆": {
+          "error": "HTTPConnectionPool(host='127.0.0.1', port=52413): "
+        },
+        "半泽直树": {
+          "error": "HTTPConnectionPool(host='127.0.0.1', port=52413): "
+        },
+        "盗梦空间": {
+          "error": "HTTPConnectionPool(host='127.0.0.1', port=52413): "
+        }
+      },
+      "ok": false,
+      "note": "",
+      "score": 0
+    },
+    {
+      "api": "https://cj.lziapi.com/api.php/provide/vod/",
+      "list": 0,
+      "search": {},
+      "ok": false,
+      "note": "list失败:HTTPSConnectionPool(host='cj.lziapi.com', port=443): Max ret"
+    },
+    {
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+      "list": 0,
+      "search": {},
+      "ok": false,
+      "note": "list失败:HTTPConnectionPool(host='127.0.0.1', port=52413): Max retrie"
+    }
+  ]
+}

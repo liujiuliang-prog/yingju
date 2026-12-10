@@ -17,8 +17,8 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, dev
 await send('Page.navigate', { url: 'http://127.0.0.1:8900/index.html?mode=tv&v=' + Date.now() });
 for (let i = 0; i < 60; i++) { if (await ev("document.body.classList.contains('ready')") === true) break; await w(200); }
 await ev(`localStorage.removeItem('yj_rec_seen_v1')`);
-for (let i = 0; i < 20; i++) { if (await ev(`document.querySelectorAll('#page-home .card').length`) > 0) break; await w(250); }
-await w(600);
+for (let i = 0; i < 60; i++) { if (await ev(`document.querySelectorAll('#page-home .card').length`) > 0) break; await w(300); }
+await w(2800); // v1.3 详情 API 冷启动
 
 // ===== 首页推荐首批 =====
 const first = await ev(`document.querySelectorAll('#page-home .card').length`);

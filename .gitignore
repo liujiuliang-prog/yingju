@@ -46,3 +46,36 @@ deploy/secrets.local.env
 yingju-demo/cloud/.venv-workers/
 yingju-demo/cloud/python_modules/
 yingju-demo/cloud/pylock.toml
+
+# ---- CDP/浏览器调试用户数据（含 Cookie/令牌，严禁提交）----
+.cdp_*/
+.chrome-verify*/
+**/.cdp_*/
+**/.chrome*/
+**/chrome-profile/
+_verify/cp*/
+_verify/_chrome*/
+.android-toolchain/
+
+# 认证/令牌/临时测试数据（严禁提交）
+**/_acct_token.json
+**/_hant_auth.txt
+**/_hant_i18n.txt
+**/_tmp_test_user.json
+**/_tmp_hp.json
+
+# 本地历史备份文件
+*.bak
+*.bak-*
+
+# 验证过程截图
+_eval/*.png
+_verify/*.png
+**/_shot_*.png
+**/home_loggedin.png
+output/*.png
+
+# 第三方 TV 源采集的二进制样本（非本项目程序）
+_verify/tvsrc/jarx/
+_verify/tvsrc/*.jar
+_verify/tvbox-ref.jpg

@@ -1,0 +1,284 @@
+{
+ "items": [
+  {
+   "id": 496450,
+   "title": "奇迹少女",
+   "title_orig": "Miraculous - le film",
+   "year": 2023,
+   "domain": 1,
+   "domain_name": "中国大陆",
+   "vote_avg": 7.6,
+   "vote_count": 995,
+   "douban": null,
+   "genres": [
+    "动作",
+    "动画",
+    "奇幻",
+    "家庭",
+    "爱情"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/lWcOKpa0cAbMLoBeZRNbBdxRcG.jpg",
+   "runtime": 102,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 1280738,
+   "title": "火遮眼",
+   "title_orig": "火遮眼",
+   "year": 2026,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 8.2,
+   "vote_count": 902,
+   "douban": null,
+   "genres": [
+    "动作",
+    "悬疑惊悚",
+    "犯罪"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/k334z7zxOJlJvOsOwyRF6HClCvi.jpg",
+   "runtime": 113,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 50,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 530254,
+   "title": "魔女",
+   "title_orig": "마녀",
+   "year": 2018,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 7.9,
+   "vote_count": 823,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "动作",
+    "科幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/xKYfXzaBlvWduzMcVvDb4Is82WU.jpg",
+   "runtime": 125,
+   "slot": "经典补看",
+   "slot_key": "classics",
+   "match": 50,
+   "reason": "高分经典 · 你还没看过"
+  },
+  {
+   "id": 501929,
+   "title": "智能大反攻",
+   "title_orig": "The Mitchells vs. the Machines",
+   "year": 2021,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 7.8,
+   "vote_count": 3582,
+   "douban": null,
+   "genres": [
+    "冒险",
+    "动画",
+    "喜剧"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/da9GtIjcefaJ8OeiUKlpxxLPBc5.jpg",
+   "runtime": 113,
+   "slot": "跨界探索",
+   "slot_key": "explore",
+   "match": 50,
+   "reason": "跨界探索 · 口味边缘的惊喜"
+  },
+  {
+   "id": 1244492,
+   "title": "蓦然回首",
+   "title_orig": "ルックバック",
+   "year": 2024,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 8.2,
+   "vote_count": 721,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "动画"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/5WhrCOmnZXoW8ku7XxT6zkI88zS.jpg",
+   "runtime": 75,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 406997,
+   "title": "奇迹男孩",
+   "title_orig": "Wonder",
+   "year": 2017,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 8.1,
+   "vote_count": 8468,
+   "douban": 8.6,
+   "genres": [
+    "剧情",
+    "家庭"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/zIcdHTMML8PSyrOQXFqASW3DOHj.jpg",
+   "runtime": 113,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 50,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 273248,
+   "title": "八恶人",
+   "title_orig": "The Hateful Eight",
+   "year": 2015,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 7.8,
+   "vote_count": 15829,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "悬疑惊悚"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/yULeINH16lNlKkFPkNu24fR5JdD.jpg",
+   "runtime": 168,
+   "slot": "经典补看",
+   "slot_key": "classics",
+   "match": 50,
+   "reason": "高分经典 · 你还没看过"
+  },
+  {
+   "id": 14836,
+   "title": "鬼妈妈",
+   "title_orig": "Coraline",
+   "year": 2009,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 8.0,
+   "vote_count": 9770,
+   "douban": null,
+   "genres": [
+    "动画",
+    "奇幻",
+    "家庭",
+    "恐怖"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/9n4oURiLxemwhqfDp3wKLo2P2zs.jpg",
+   "runtime": 100,
+   "slot": "跨界探索",
+   "slot_key": "explore",
+   "match": 50,
+   "reason": "跨界探索 · 口味边缘的惊喜"
+  },
+  {
+   "id": 1050035,
+   "title": "怪物",
+   "title_orig": "怪物",
+   "year": 2023,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 7.9,
+   "vote_count": 1004,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "悬疑惊悚"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/80jMHDdsRDJJ3QkL273sVQLb7HY.jpg",
+   "runtime": 125,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 490,
+   "title": "第七封印",
+   "title_orig": "Det sjunde inseglet",
+   "year": 1957,
+   "domain": 6,
+   "domain_name": "欧洲",
+   "vote_avg": 8.1,
+   "vote_count": 3516,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "奇幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/7XDQToHu2JXK4aJjNV0ij1nllRM.jpg",
+   "runtime": 96,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 50,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 940721,
+   "title": "哥斯拉-1.0",
+   "title_orig": "ゴジラ-1.0",
+   "year": 2023,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 7.6,
+   "vote_count": 3660,
+   "douban": null,
+   "genres": [
+    "动作",
+    "恐怖",
+    "科幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/nDged1wgmdGaZ7bjJrSYgKmaGPx.jpg",
+   "runtime": 125,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 791373,
+   "title": "扎克·施奈德版正义联盟",
+   "title_orig": "Zack Snyder's Justice League",
+   "year": 2021,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 8.1,
+   "vote_count": 11305,
+   "douban": null,
+   "genres": [
+    "冒险",
+    "动作",
+    "奇幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/6Am7v2chOFtXinyndRlOQRdiUyH.jpg",
+   "runtime": 242,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 50,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  }
+ ],
+ "profile_size": 0,
+ "has_more": true,
+ "offset": 12,
+ "experience": "casual",
+ "language_plan": {
+  "zh": 4
+ },
+ "language_mix": {
+  "zh": 4,
+  "ja": 3,
+  "en_other": 5
+ },
+ "buckets": {
+  "recent": 96,
+  "classics": 440,
+  "explore": 24,
+  "subjective": 24
+ }
+}

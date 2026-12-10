@@ -1,0 +1,292 @@
+{
+ "items": [
+  {
+   "id": 501929,
+   "title": "智能大反攻",
+   "title_orig": "The Mitchells vs. the Machines",
+   "year": 2021,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 7.8,
+   "vote_count": 3582,
+   "douban": null,
+   "genres": [
+    "冒险",
+    "动画",
+    "喜剧"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/da9GtIjcefaJ8OeiUKlpxxLPBc5.jpg",
+   "runtime": 113,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 572154,
+   "title": "青春猪头少年不会梦到怀梦美少女",
+   "title_orig": "青春ブタ野郎はゆめみる少女の夢を見ない",
+   "year": 2019,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 8.2,
+   "vote_count": 624,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "动画",
+    "奇幻",
+    "爱情"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/huKVDhDkHTgroiS9CoStsLg3sQP.jpg",
+   "runtime": 90,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 100,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 530254,
+   "title": "魔女",
+   "title_orig": "마녀",
+   "year": 2018,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 7.9,
+   "vote_count": 823,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "动作",
+    "科幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/xKYfXzaBlvWduzMcVvDb4Is82WU.jpg",
+   "runtime": 125,
+   "slot": "经典补看",
+   "slot_key": "classics",
+   "match": 50,
+   "reason": "高分经典 · 你还没看过"
+  },
+  {
+   "id": 264644,
+   "title": "房间",
+   "title_orig": "Room",
+   "year": 2015,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 8.0,
+   "vote_count": 9945,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "悬疑惊悚"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/4z8kCCKTzzOLsX8XatpclXwxeZa.jpg",
+   "runtime": 118,
+   "slot": "跨界探索",
+   "slot_key": "explore",
+   "match": 0,
+   "reason": "跨界探索 · 口味边缘的惊喜"
+  },
+  {
+   "id": 1280738,
+   "title": "火遮眼",
+   "title_orig": "火遮眼",
+   "year": 2026,
+   "domain": 2,
+   "domain_name": "中国香港·台湾",
+   "vote_avg": 8.2,
+   "vote_count": 902,
+   "douban": null,
+   "genres": [
+    "动作",
+    "悬疑惊悚",
+    "犯罪"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/k334z7zxOJlJvOsOwyRF6HClCvi.jpg",
+   "runtime": 113,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 39323,
+   "title": "龙珠Z：独自一人的最终决战〜向弗利萨挑战的Z战士 孙悟空之父〜",
+   "title_orig": "ドラゴンボールZ たったひとりの最終決戦〜フリーザに挑んだZ戦士 孫悟空の父〜",
+   "year": 1990,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 7.6,
+   "vote_count": 803,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "动作",
+    "动画",
+    "奇幻",
+    "科幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/9Z5a7VKZiXkPE9i04qizjHKPiAf.jpg",
+   "runtime": 48,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 100,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 11647,
+   "title": "无间道Ⅱ",
+   "title_orig": "無間道II",
+   "year": 2003,
+   "domain": 1,
+   "domain_name": "中国大陆",
+   "vote_avg": 7.3,
+   "vote_count": 500,
+   "douban": 9.2,
+   "genres": [
+    "动作",
+    "悬疑惊悚",
+    "犯罪"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/5xRCFetYT8cHlcIFjuWL5uyNjy.jpg",
+   "runtime": 119,
+   "slot": "经典补看",
+   "slot_key": "classics",
+   "match": 50,
+   "reason": "高分经典 · 你还没看过"
+  },
+  {
+   "id": 242582,
+   "title": "夜行者",
+   "title_orig": "Nightcrawler",
+   "year": 2014,
+   "domain": 5,
+   "domain_name": "北美",
+   "vote_avg": 7.7,
+   "vote_count": 12269,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "悬疑惊悚",
+    "犯罪"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/akangA1gpT8nAJ9dvYGjjBTs45M.jpg",
+   "runtime": 117,
+   "slot": "跨界探索",
+   "slot_key": "explore",
+   "match": 0,
+   "reason": "跨界探索 · 口味边缘的惊喜"
+  },
+  {
+   "id": 1010581,
+   "title": "我的过错",
+   "title_orig": "Culpa mía",
+   "year": 2023,
+   "domain": 6,
+   "domain_name": "欧洲",
+   "vote_avg": 7.7,
+   "vote_count": 4234,
+   "douban": null,
+   "genres": [
+    "剧情",
+    "悬疑惊悚",
+    "爱情"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/lfdoWLFdiey2Pn8b7INjYGvhzQn.jpg",
+   "runtime": 117,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 1263421,
+   "title": "范马刃牙VS拳愿阿修罗",
+   "title_orig": "範馬刃牙VSケンガンアシュラ",
+   "year": 2024,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 7.7,
+   "vote_count": 415,
+   "douban": null,
+   "genres": [
+    "动作",
+    "动画",
+    "奇幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/l5zY7cQ9NnqzfsSBFv3EkJgUu46.jpg",
+   "runtime": 60,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 100,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  },
+  {
+   "id": 823219,
+   "title": "猫猫的奇幻漂流",
+   "title_orig": "Straume",
+   "year": 2024,
+   "domain": 6,
+   "domain_name": "欧洲",
+   "vote_avg": 8.0,
+   "vote_count": 3168,
+   "douban": null,
+   "genres": [
+    "冒险",
+    "动画",
+    "奇幻",
+    "家庭"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/tn89woD33WgLgT7ZMUr1r47hnql.jpg",
+   "runtime": 85,
+   "slot": "近期佳作",
+   "slot_key": "recent",
+   "match": 50,
+   "reason": "近片佳作 · 与你的口味高匹配"
+  },
+  {
+   "id": 265712,
+   "title": "哆啦A梦：伴我同行",
+   "title_orig": "STAND BY ME ドラえもん",
+   "year": 2014,
+   "domain": 3,
+   "domain_name": "日本",
+   "vote_avg": 7.5,
+   "vote_count": 629,
+   "douban": null,
+   "genres": [
+    "冒险",
+    "剧情",
+    "动画",
+    "奇幻",
+    "家庭",
+    "科幻"
+   ],
+   "poster": "https://image.tmdb.org/t/p/w342/hOZIaXc4MpzOn61A3NXVtMBJHxu.jpg",
+   "runtime": 95,
+   "slot": "主观挖掘",
+   "slot_key": "subjective",
+   "match": 100,
+   "reason": "不按热度 · 纯按体验标签匹配"
+  }
+ ],
+ "profile_size": 23,
+ "has_more": true,
+ "offset": 12,
+ "experience": "casual",
+ "language_plan": {
+  "zh": 4
+ },
+ "language_mix": {
+  "zh": 4,
+  "ja": 4,
+  "en_other": 4
+ },
+ "buckets": {
+  "recent": 92,
+  "classics": 412,
+  "explore": 54,
+  "subjective": 24
+ }
+}

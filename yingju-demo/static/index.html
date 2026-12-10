@@ -93,9 +93,10 @@ img{display:block;max-width:100%}
 .mobile #active-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none;flex:1;min-width:0}
 .mobile #active-chips::-webkit-scrollbar{display:none}
 .mobile #page-discover{padding-top:112px}
-.mobile .topbar{height:56px;padding:0 12px;gap:8px;flex:0 0 56px}
+.mobile .topbar{height:56px;padding:0 8px;gap:6px;flex:0 0 56px}
 .brand-mobile{line-height:0;white-space:nowrap}
-.brand-mobile img{width:104px;height:auto}
+.brand-mobile img{width:62px;height:auto}
+.mobile .avatar-btn{display:none} /* v0.9.2：头像入口移到「我的」页，顶栏空间留给常驻搜索框 */
 .top-title{font-size:20px;font-weight:900;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mobile .top-title{display:none}
 .top-search{position:relative;flex:1;max-width:460px}
@@ -132,9 +133,10 @@ img{display:block;max-width:100%}
 .tv .page-head h1.keep{display:block}
 .mobile .page-head{margin-bottom:12px}
 
-/* v0.8.8：竖版主导航由底部移到顶栏正下方，多级菜单抽屉从它下面展开，避免上下分离 */
+/* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索，☰ 改为全局快捷工具（见 quick-tools） */
 .bottom-tabs{display:none}
-.mobile .bottom-tabs{height:52px;flex:0 0 52px;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);border-top:0;background:rgba(14,17,22,.94);backdrop-filter:blur(12px);position:relative;z-index:19}
+.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40}
+.mobile .main{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 .mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700}
 .mobile .bottom-tabs button.on{color:var(--accent)}
 .mobile .bottom-tabs .bi{font-size:19px;line-height:1}
@@ -227,6 +229,10 @@ img{display:block;max-width:100%}
 .mobile .ac-field{min-width:140px}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
 .taste-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rec-sentinel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;color:var(--dim);font-size:12px;min-height:56px}
+.rec-sentinel .sp{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.rec-explore{grid-column:1/-1;text-align:center;color:var(--dim);font-size:11px;padding:6px 0 2px}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (max-width:1100px) and (min-width:761px){.taste-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mobile .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .rail{overflow:hidden;margin-bottom:26px}
@@ -373,10 +379,10 @@ img{display:block;max-width:100%}
 .fd-count{font-size:12px;color:var(--muted)}
 .fd-count b{color:var(--accent2);font-size:14px}
 .fd-ok{margin-left:auto;min-width:132px;border-radius:999px!important;background:rgba(232,176,75,.16)!important;color:var(--accent2)!important;border:1px solid rgba(232,176,75,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:11px 24px;font-size:14px;font-weight:800}
-/* v0.6.0 竖版：顶部状态栏点击 → 从顶部下拉筛选面板，底部固定「开始筛选」 */
-.mobile .overlay.filter-overlay{align-items:flex-start;padding:calc(56px + 46px) 0 0}
-.mobile .filter-dialog{width:100%;max-height:86dvh;border-radius:0 0 18px 18px}
-.mobile .filter-drawer{width:100%;height:auto;max-height:calc(100dvh - 56px - 46px);border-left:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0 0 18px 18px;background:#121720;transform:translateY(-103%)}
+/* v0.9.2 竖版：点状态栏「筛选」→ 85% 底部抽屉；分组平铺，不做折叠树 */
+.mobile .overlay.filter-overlay{align-items:flex-end;padding:0}
+.mobile .filter-dialog{width:100%;max-height:86dvh;border-radius:18px 18px 0 0}
+.mobile .filter-drawer{width:100%;height:85dvh;max-height:85dvh;border-left:0;border-top:1px solid rgba(255,255,255,.08);border-radius:18px 18px 0 0;background:#121720;transform:translateY(103%)}
 .mobile .filter-drawer.on{transform:none}
 .mobile .filter-drawer .fd-head{padding:18px 18px 12px}
 .mobile .filter-drawer .fd-body{padding:4px 18px 16px}
@@ -386,7 +392,7 @@ img{display:block;max-width:100%}
 .mobile .fd-cols{grid-template-columns:1fr;gap:8px}
 .mobile .fd-check,.mobile .fd-genre,.mobile .fd-seg button,.mobile .acc-pill{min-height:44px;padding:9px 14px;font-size:14px}
 .mobile .fd-lg{grid-template-columns:56px 1fr;gap:8px}
-.mobile .fd-foot{padding:12px 18px;position:sticky;bottom:0;background:#121720}
+.mobile .fd-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));position:static;background:#121720}
 .mobile .yr-ticks span:not(.key){display:none}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 16px;font-weight:800}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
@@ -406,7 +412,16 @@ img{display:block;max-width:100%}
 
 .library-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .library-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 15px;color:var(--dim);font-weight:800}
-.library-tabs button.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+.mobile .library-tabs button.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+/* v0.9.2：二级导航改为页面内横向 Tabs（主页 / 库），不依赖底栏展开 */
+.mobile .page-tabs,.mobile .library-tabs{position:sticky;top:0;z-index:12;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.mobile .page-tabs::-webkit-scrollbar,.mobile .library-tabs::-webkit-scrollbar{display:none}
+.mobile .page-tabs button,.mobile .library-tabs button{flex:none;border:0;border-radius:0;background:transparent;color:var(--dim);padding:8px 12px;min-height:44px;font-size:14px;font-weight:800;white-space:nowrap;position:relative}
+.mobile .page-tabs button.on,.mobile .library-tabs button.on{background:transparent;color:var(--text);border-color:transparent}
+.mobile .page-tabs button.on::after,.mobile .library-tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:3px;background:var(--accent)}
+.mobile.compact .grid{gap:6px}
+.mobile.compact .card .title{font-size:11px}
+.mobile.hide-watched .card[data-watched="true"]{display:none}
 
 /* ---------- 浮层 ---------- */
 .overlay{position:fixed;inset:0;background:rgba(4,7,11,.76);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
@@ -634,6 +649,17 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100dvh - 120px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
 .mobile-menu-sheet{display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 @keyframes topSheetIn{from{transform:translateY(-16px);opacity:.5}to{transform:none;opacity:1}}
+/* v0.9.2：☰ 不是底栏二级菜单，改为贴按钮的全局快捷工具 */
+.mobile #mobile-menu-overlay{display:none}
+.quick-tools{display:none}
+.mobile .quick-tools{position:fixed;top:62px;right:10px;width:264px;z-index:85;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 18px 48px rgba(0,0,0,.7)}
+.mobile .quick-tools.on{display:block;animation:qtIn .16s ease-out}
+@keyframes qtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.quick-tools .qt-title{margin:0 0 2px;font-size:14px;font-weight:900;color:var(--text)}
+.quick-tools .qt-hint{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5}
+.quick-tools .qt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.quick-tools .qt-grid button{min-height:62px;border:1px solid var(--line);background:#121922;border-radius:10px;color:var(--text);font-size:11px;font-weight:700;outline:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.quick-tools .qt-grid button i{font-style:normal;font-size:18px;color:var(--accent)}
 .mobile-menu-sheet .mm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}
 .mobile-menu-sheet .mm-title{font-size:15px;font-weight:900;color:var(--accent2);letter-spacing:.04em}
 .mobile-menu-sheet .mm-level{margin-left:auto;font-size:11px;color:var(--dim2)}
@@ -682,6 +708,10 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
         <div class="nav-sub" id="home-side">
           <div id="home-tree"></div>
         </div>
+      </div>
+      <div class="nav-group" data-group="trend">
+        <button class="nav-item focusable" data-nav="trend" data-nav-root="trend" aria-expanded="false"><span class="nav-ico">◈</span><span data-i18n="趋势">趋势</span><span class="nav-caret">›</span></button>
+        <div class="nav-sub hidden" id="trend-side"><div id="trend-tree"></div></div>
       </div>
       <div class="nav-group" data-group="discover">
         <button class="nav-item focusable" data-nav="discover" data-nav-root="discover" aria-expanded="false"><span class="nav-ico">◇</span><span data-i18n="发现">发现</span><span class="nav-caret">›</span></button>
@@ -738,17 +768,31 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
         <button class="lang-btn focusable" id="lang-btn" aria-haspopup="true" aria-label="界面语言"><span class="lang-glyph" aria-hidden="true">◎</span><span id="lang-label">中文</span><span aria-hidden="true">⌄</span></button>
         <div class="lang-menu hidden" id="lang-menu"></div>
       </div>
-      <button class="mobile-catalog-btn focusable" id="mobile-catalog" aria-haspopup="true" aria-label="栏目">☰</button>
+      <button class="mobile-catalog-btn focusable" id="mobile-catalog" aria-haspopup="true" aria-label="快捷工具">☰</button>
       <button class="avatar-btn focusable" id="mobile-avatar" aria-haspopup="true">◎</button>
     </div>
   </header>
 
   <nav class="bottom-tabs" id="bottom-tabs">
     <button class="focusable" data-nav="home"><span class="bi">⌂</span><span data-i18n="主页">主页</span></button>
+    <button class="focusable" data-nav="trend"><span class="bi">◈</span><span data-i18n="趋势">趋势</span></button>
     <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
   </nav>
+
+  <div class="quick-tools" id="quick-tools" aria-hidden="true">
+    <div class="qt-title" data-i18n="快捷工具">快捷工具</div>
+    <div class="qt-hint" data-i18n="全局操作 · 不属于底部导航的二级菜单">全局操作 · 不属于底部导航的二级菜单</div>
+    <div class="qt-grid">
+      <button class="focusable" data-qt="refresh"><i>↻</i><span data-i18n="换一批">换一批</span></button>
+      <button class="focusable" data-qt="random"><i>◇</i><span data-i18n="随机一部">随机一部</span></button>
+      <button class="focusable" data-qt="unwatched"><i>◎</i><span data-i18n="只看未看">只看未看</span></button>
+      <button class="focusable" data-qt="compact"><i>▦</i><span data-i18n="紧凑视图">紧凑视图</span></button>
+      <button class="focusable" data-qt="taste"><i>✎</i><span data-i18n="偏好测试">偏好测试</span></button>
+      <button class="focusable" data-qt="help"><i>?</i><span data-i18n="帮助反馈">帮助反馈</span></button>
+    </div>
+  </div>
 
   <main class="main" id="main">
     <section class="page on" id="page-home"></section>
@@ -844,6 +888,7 @@ const I18N = {
   zh: {
     '搜索': '搜索',
     '主页': '主页',
+    '趋势': '趋势',
     '发现': '发现',
     '库': '库',
     '设置': '设置',
@@ -860,6 +905,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '查看全部',
     '换一批': '换一批',
+  '正在为你从全库挖掘…': '正在为你从全库挖掘…',
+  '你已探索了全库的': '你已探索了全库的',
+  '为你寻找新片的速度变慢了，但我还在继续挖。': '为你寻找新片的速度变慢了，但我还在继续挖。',
+  '曾经推荐': '曾经推荐',
+  '上滑加载更多': '上滑加载更多',
+    '快捷工具': '快捷工具',
+    '全局操作 · 不属于底部导航的二级菜单': '全局操作 · 不属于底部导航的二级菜单',
+    '随机一部': '随机一部',
+    '只看未看': '只看未看',
+    '紧凑视图': '紧凑视图',
+    '舒适视图': '舒适视图',
+    '已换一批': '已换一批',
+    '显示全部': '显示全部',
+    '暂无可选作品': '暂无可选作品',
+    '偏好测试': '偏好测试',
+    '帮助反馈': '帮助反馈',
     '实时热门电影': '实时热门电影',
     '实时热门剧集': '实时热门剧集',
     '实时热门综艺': '实时热门综艺',
@@ -1025,9 +1086,12 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '横版：按住方向键快速翻页，松手自动停在居中影片并放大；选中后按 ≡ 或长按 OK 0.8 秒，用方向键标出喜好。竖版长按海报可直接标记。播放功能即将推出。',
     '请先选中一部影片': '请先选中一部影片',
     '播放（规划中）': '播放（功能开发中）',
+    '复制搜索词': '复制搜索词',
+    '已复制搜索词': '已复制，去播放器搜索即可',
     '去正版观看': '去正版观看',
     '暂无正版观看渠道': '暂无正版观看渠道',
     '正版渠道': '正版渠道',
+    '参考': '参考',
     '大冒险': '大冒险',
     '常规推荐': '常规推荐',
     '美好回忆 · 你的品味基石': '美好回忆 · 你的品味基石',
@@ -1117,7 +1181,7 @@ const I18N = {
     '支持者账号与二维码即将开放；核心功能将始终免费。': '支持者账号与二维码即将开放；核心功能将始终免费。',
     '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。': '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。',
     '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。': '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。',
-    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。': '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。',
+    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。': '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。',
     '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。': '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。',
     '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。': '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。',
     '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。': '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。',
@@ -1138,6 +1202,7 @@ const I18N = {
   hant: {
     '搜索': '搜索',
     '主页': '主頁',
+    '趋势': '趨勢',
     '发现': '發現',
     '库': '庫',
     '设置': '設置',
@@ -1154,6 +1219,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '查看全部',
     '换一批': '換一批',
+  '正在为你从全库挖掘…': '正在為你從全庫挖掘…',
+  '你已探索了全库的': '你已探索了全庫的',
+  '为你寻找新片的速度变慢了，但我还在继续挖。': '為你尋找新片的速度變慢了，但我還在繼續挖。',
+  '曾经推荐': '曾經推薦',
+  '上滑加载更多': '上滑載入更多',
+    '快捷工具': '快捷工具',
+    '全局操作 · 不属于底部导航的二级菜单': '全域操作 · 不屬於底部導覽的二級選單',
+    '随机一部': '隨機一部',
+    '只看未看': '只看未看',
+    '紧凑视图': '緊湊視圖',
+    '舒适视图': '舒適視圖',
+    '已换一批': '已換一批',
+    '显示全部': '顯示全部',
+    '暂无可选作品': '暫無可選作品',
+    '偏好测试': '偏好測試',
+    '帮助反馈': '幫助回饋',
     '实时热门电影': '實時熱門電影',
     '实时热门剧集': '實時熱門劇集',
     '实时热门综艺': '實時熱門綜藝',
@@ -1319,9 +1400,12 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '橫版：按住方向鍵快速翻頁，鬆手自動停在居中影片並放大；選中後按 ≡ 或長按 OK 0.8 秒，用方向鍵標出喜好。豎版長按海報可直接標記。播放功能即將推出。',
     '请先选中一部影片': '請先選中一部影片',
     '播放（规划中）': '播放（功能開發中）',
+    '复制搜索词': '複製搜尋詞',
+    '已复制搜索词': '已複製，去播放器搜尋即可',
     '去正版观看': '去正版觀看',
     '暂无正版观看渠道': '暫無正版觀看渠道',
     '正版渠道': '正版渠道',
+    '参考': '參考',
     '大冒险': '大冒險',
     '常规推荐': '常規推薦',
     '美好回忆 · 你的品味基石': '美好回憶 · 你的品味基石',
@@ -1411,7 +1495,7 @@ const I18N = {
     '支持者账号与二维码即将开放；核心功能将始终免费。': '支持者帳號與二維碼即將開放；核心功能將始終免費。',
     '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。': '品味是一份克制的觀影口味檔案：記錄你喜歡的電影、劇集與影人，越用越懂你的偏好。網站與 App 資料共享，同一帳號跨裝置同步。',
     '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。': '主頁：左側展開推薦、熱播、榜單三級選單；推薦可一鍵測試口味與換一批，右側只展示影片。',
-    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。': '發現：左側篩選地區、語言、年代與題材，點「查看結果」生效；手機端點頂部狀態欄下拉篩選。',
+    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。': '發現：左側篩選地區、語言、年代與題材，點「查看結果」生效；手機端點頂部狀態欄下拉篩選。',
     '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。': '搜尋：左側輸入片名、演員或導演，可切換全部 / 電影 / 電視劇 / 人名搜尋。',
     '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。': '影片詳情：點選海報進入，可標記喜歡、普通、不喜歡、已觀看；手機長按海報也可標記，返回鍵關閉詳情。',
     '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。': '橫版支援遙控器方向鍵與 OK 確認、≡ 快捷選單；藍牙滑鼠與遙控器按最後使用的輸入方式自動切換。',
@@ -1432,6 +1516,7 @@ const I18N = {
   en: {
     '搜索': 'Search',
     '主页': 'Home',
+    '趋势': 'Trending',
     '发现': 'Discover',
     '库': 'Library',
     '设置': 'Settings',
@@ -1448,6 +1533,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top 250',
     '查看全部': 'See all',
     '换一批': 'Refresh',
+  '正在为你从全库挖掘…': 'Digging through the full library…',
+  '你已探索了全库的': 'You have explored',
+  '为你寻找新片的速度变慢了，但我还在继续挖。': 'of the library. Finding new titles slows down, but I keep digging.',
+  '曾经推荐': 'Previously Shown',
+  '上滑加载更多': 'Swipe for more',
+    '快捷工具': 'Quick tools',
+    '全局操作 · 不属于底部导航的二级菜单': 'Global actions, not a submenu of the bottom tabs',
+    '随机一部': 'Random title',
+    '只看未看': 'Unwatched only',
+    '紧凑视图': 'Compact view',
+    '舒适视图': 'Comfort view',
+    '已换一批': 'Refreshed',
+    '显示全部': 'Show all',
+    '暂无可选作品': 'No titles available',
+    '偏好测试': 'Taste test',
+    '帮助反馈': 'Help & feedback',
     '实时热门电影': 'Trending movies',
     '实时热门剧集': 'Trending series',
     '实时热门综艺': 'Trending variety',
@@ -1613,9 +1714,12 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': 'Landscape: hold a D-pad key to scroll fast, release to snap to the center card; press ≡ or hold OK for 0.8s to rate. Portrait: long-press a poster to mark. Playback coming soon.',
     '请先选中一部影片': 'Please select a title first',
     '播放（规划中）': 'Play (In Development)',
+    '复制搜索词': 'Copy search term',
+    '已复制搜索词': 'Copied — paste it in your player',
     '去正版观看': 'Watch Legally',
     '暂无正版观看渠道': 'No legal streaming option yet',
     '正版渠道': 'Legal streaming',
+    '参考': 'ref',
     '大冒险': 'Wild Card',
     '常规推荐': 'Regular Pick',
     '美好回忆 · 你的品味基石': 'Sweet Memories · Your Taste Foundation',
@@ -1705,7 +1809,7 @@ const I18N = {
     '支持者账号与二维码即将开放；核心功能将始终免费。': 'Supporter account & QR code coming soon; core features will stay free.',
     '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。': 'Taste is a restrained profile of your viewing taste: record the films, series and people you love, and it learns your preferences. Web and App share data and sync across devices.',
     '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。': 'Home: expand Recommendations, Trending and Charts in the left menu; refresh or take the taste test there, while the right side shows titles only.',
-    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。': 'Discover: filter by region, language, decade and genre on the left; tap the top bar to pull down filters on mobile.',
+    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。': 'Discover: filter by region, language, decade and genre on the left; tap the top bar to pull down filters on mobile.',
     '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。': 'Search: type a title, actor or director on the left and switch between All / Movies / TV / People.',
     '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。': 'Details: open a poster to mark Like / So-so / Dislike / Watched; long-press works on mobile, Back closes details.',
     '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。': 'Landscape supports D-pad, OK and the ≡ menu; mouse and remote switch by the last active input.',
@@ -1726,6 +1830,7 @@ const I18N = {
   ja: {
     '搜索': '検索',
     '主页': 'ホーム',
+    '趋势': 'トレンド',
     '发现': '発見',
     '库': 'ライブラリ',
     '设置': '設定',
@@ -1742,6 +1847,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': 'すべて見る',
     '换一批': '更新',
+  '正在为你从全库挖掘…': '全ライブラリから探しています…',
+  '你已探索了全库的': '全作品の',
+  '为你寻找新片的速度变慢了，但我还在继续挖。': 'を探索済みです。新しい作品探しは遅くなりますが、探し続けます。',
+  '曾经推荐': '以前のおすすめ',
+  '上滑加载更多': 'スワイプして続きを読む',
+    '快捷工具': 'クイックツール',
+    '全局操作 · 不属于底部导航的二级菜单': '全体操作 · 下部ナビのサブメニューではありません',
+    '随机一部': 'ランダム作品',
+    '只看未看': '未視聴のみ',
+    '紧凑视图': 'コンパクト表示',
+    '舒适视图': '快適表示',
+    '已换一批': '新しい作品に切り替え',
+    '显示全部': 'すべて表示',
+    '暂无可选作品': '候補がありません',
+    '偏好测试': '好みテスト',
+    '帮助反馈': 'ヘルプとフィードバック',
     '实时热门电影': '人気映画',
     '实时热门剧集': '人気ドラマ',
     '实时热门综艺': '人気バラエティ',
@@ -1907,9 +2028,12 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '横画面：方向キー長押しで高速スクロール、離すと中央の作品にフォーカス。≡ または OK 長押しで方向キー評価。縦画面はポスター長押しで評価できます。再生機能は準備中です。',
     '请先选中一部影片': '先に作品を選択してください',
     '播放（规划中）': '再生（機能開発中）',
+    '复制搜索词': '検索語をコピー',
+    '已复制搜索词': 'コピーしました。プレイヤーで検索してください',
     '去正版观看': '正版で見る',
     '暂无正版观看渠道': '正版視聴チャンネルがありません',
     '正版渠道': '正版チャンネル',
+    '参考': '参考',
     '大冒险': '大冒険',
     '常规推荐': '定番のおすすめ',
     '美好回忆 · 你的品味基石': '良き思い出 · あなたの好みの土台',
@@ -2000,7 +2124,7 @@ const I18N = {
     '支持者账号与二维码即将开放；核心功能将始终免费。': 'サポーターアカウントとQRコードは近日公開。主要機能は今後も無料です。',
     '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。': '品味は控えめな視聴好みの記録です。好きな映画・ドラマ・人物を記録すると、好みを学習します。WebとAppでデータを共有し、同じアカウントで同期できます。',
     '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。': 'ホーム：左側でおすすめ・急上昇・ランキングを三段階に展開。右側には作品のみ表示します。',
-    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。': '発見：左側で地域・言語・年代・ジャンルを絞り込み。スマホでは上部ステータスバーから絞り込みます。',
+    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。': '発見：左側で地域・言語・年代・ジャンルを絞り込み。スマホでは上部ステータスバーから絞り込みます。',
     '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。': '検索：左側で作品名・俳優・監督を入力し、すべて / 映画 / ドラマ / 人物を切り替えられます。',
     '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。': '作品詳細：ポスターを開き、好き・普通・嫌い・視聴済みを記録できます。スマホは長押しでも記録、戻るキーで閉じます。',
     '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。': '横画面は方向キーとOK、≡メニューに対応。Bluetoothマウスとリモコンは最後の入力で自動切替します。',
@@ -2021,6 +2145,7 @@ const I18N = {
   ko: {
     '搜索': '검색',
     '主页': '홈',
+    '趋势': '트렌드',
     '发现': '발견',
     '库': '라이브러리',
     '设置': '설정',
@@ -2037,6 +2162,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '전체 보기',
     '换一批': '새로고침',
+  '正在为你从全库挖掘…': '전체 라이브러리에서 찾는 중…',
+  '你已探索了全库的': '전체 작품의',
+  '为你寻找新片的速度变慢了，但我还在继续挖。': '를 탐색했습니다. 새 작품을 찾는 속도가 느려지지만 계속 찾고 있습니다.',
+  '曾经推荐': '이전 추천',
+  '上滑加载更多': '스와이프하여 더 보기',
+    '快捷工具': '빠른 도구',
+    '全局操作 · 不属于底部导航的二级菜单': '전체 작업 · 하단 탭의 하위 메뉴가 아님',
+    '随机一部': '무작위 작품',
+    '只看未看': '안 본 작품만',
+    '紧凑视图': '간결한 보기',
+    '舒适视图': '편안한 보기',
+    '已换一批': '새 작품으로 교체',
+    '显示全部': '전체 보기',
+    '暂无可选作品': '선택할 작품 없음',
+    '偏好测试': '취향 테스트',
+    '帮助反馈': '도움말 및 피드백',
     '实时热门电影': '인기 영화',
     '实时热门剧集': '인기 드라마',
     '实时热门综艺': '인기 예능',
@@ -2202,9 +2343,12 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '가로 모드: 방향키를 길게 눌러 빠르게 넘기고 손을 떼면 가운데 작품에 맞춰집니다. ≡ 또는 OK 길게 누르기로 평가하세요. 세로 모드는 포스터를 길게 눌러 표시할 수 있어요. 재생 기능은 준비 중입니다.',
     '请先选中一部影片': '먼저 작품을 선택해 주세요',
     '播放（规划中）': '재생 (기능 개발 중)',
+    '复制搜索词': '검색어 복사',
+    '已复制搜索词': '복사했어요. 플레이어에서 검색하세요',
     '去正版观看': '정식 시청',
     '暂无正版观看渠道': '정식 시청 채널이 없습니다',
     '正版渠道': '정식 채널',
+    '参考': '참고',
     '大冒险': '대모험',
     '常规推荐': '일반 추천',
     '美好回忆 · 你的品味基石': '달콤한 추억 · 당신의 취향 기반',
@@ -2294,7 +2438,7 @@ const I18N = {
     '支持者账号与二维码即将开放；核心功能将始终免费。': '후원자 계정과 QR 코드 준비 중이며, 핵심 기능은 계속 무료입니다.',
     '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。': '品味은 절제된 시취향 기록입니다. 좋아하는 영화, 드라마, 인물을 기록하면 취향을 학습합니다. 웹과 App이 데이터를 공유하며 같은 계정으로 동기화됩니다.',
     '主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。': '홈: 왼쪽에서 추천, 인기, 랭킹을 3단계로 펼칩니다. 오른쪽에는 작품만 표시합니다.',
-    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。': '발견: 왼쪽에서 지역, 언어, 연대, 장르를 필터링합니다. 모바일에서는 상단 바에서 필터를 엽니다.',
+    '发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。': '발견: 왼쪽에서 지역, 언어, 연대, 장르를 필터링합니다. 모바일에서는 상단 바에서 필터를 엽니다.',
     '搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。': '검색: 왼쪽에서 제목, 배우, 감독을 입력하고 전체 / 영화 / 드라마 / 인물로 전환합니다.',
     '影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。': '작품 상세: 포스터를 열어 좋아요, 보통, 싫어요, 시청됨을 기록합니다. 모바일은 길게 눌러 기록하고 뒤로 키로 닫습니다.',
     '横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。': '가로 화면은 방향키, OK, ≡ 메뉴를 지원합니다. 블루투스 마우스와 리모컨은 마지막 입력에 따라 자동 전환됩니다.',
@@ -2873,12 +3017,15 @@ const state = {
   detailLikeDraft:[], // 本次详情内点心/取消的草稿，退出时批量上报
   prefs:loadPrefs(), // v0.8.7 账号偏好：strict|loose + hide_watched
   recSeen:loadRecSeen(), // v0.8.7 推荐曝光历史（跨会话换批去重）
+  recCursor:'', recHasMore:true, recLoading:false, recInfinite:[], recMetaV13:null, // v1.3 无限流：游标/加载锁/已加载卡片
   boardFilterDraft:null, boardSeq:0, boardPreviewSeq:0, boardPreviewTimer:null, acTab:'profile', acSeq:0,
   marks:loadMarks(), menu:{open:false, items:[], card:null, from:'card'},
   filters:defaultFilters(), filterDraft:null, filterOpen:false, filterPage:0, filterSeq:0,
   discoverFilterOpen:true, // v0.7.5 兼容字段：横版「发现」整组拉开/收起（与 accOpen.discover 同步）
-  navAcc:{home:true,discover:false,library:false,search:false,account:false}, // v0.7.9 一级栏目：账户与帮助也在其中，切栏目互斥
+  navAcc:{home:true,trend:false,discover:false,library:false,search:false,account:false}, // v1.4 新增趋势栏目，切栏目互斥
   homeSub:'recommend', // 当前主页内容：recommend|hot|chart
+  mobileHomeTab:'recommend', // v0.9.2 竖版主页二级 Tabs：recommend|movie|tv|variety
+  onlyUnwatched:false, // ☰「只看未看」视图状态，仅前端过滤已观看卡片
   menuOpen:{}, menuReg:{home:{},account:{}}, // v0.7.9 多层菜单：只有点击父级才展开对应子级，同级互斥
   searchScope:'all', searchTree:{works:true,person:false}, // 搜索：电影/电视剧/人名
   previewSeq:0, previewTimer:null, sortSeq:0, recShownIds:[],
@@ -2928,6 +3075,11 @@ const TV_CHART_KEYS = new Set(['hot_tv','rank_tv_cn','rank_tv_filmarks','classic
   'rank_tv_kr','rank_tv_us','rank_tv_global']);
 const TV_BOARD_KEYS = BOARD_TABS.map(x=>x.key);
 const MOBILE_ROWS = ['taste','hot_movie','hot_tv','hot_variety','rank_movie','douban_top250','imdb_top250'];
+// v0.9.2：竖版主页二级 Tabs（设计书 §2.1），每个 Tab 决定展示哪些横滑行。
+// v1.4：主页纯推荐流，热播/榜单已移至「趋势」一级栏目。
+const MOBILE_HOME_TABS = [
+  ['recommend','推荐',['taste']]
+];
 // v0.6.1 地区 6 组：华语统合大陆/港澳台及新马华语文化圈，规避区划争议；不单列港台为「国家」。
 // value 为前端 key；下推时展开为后端现有地区码（OR），后端无需改动。
 const REGION_MATRIX = [
@@ -3375,7 +3527,7 @@ function cardHTML(c, opts={}){
   const img=c.poster?`<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">`:'';
   const title=esc(c.title), sc=scoreText(c), q=highQuality(c), badge=badgeText(c);
   const recTag=opts.recTag||c.tag||'', recReason=recReasonText(c);
-  return `<article class="card focusable ${recTag==='大冒险'?'rec-adventure':''}" tabindex="0" role="button" data-card-key="${esc(key)}" aria-label="${title}">
+  return `<article class="card focusable ${recTag==='大冒险'?'rec-adventure':''}" tabindex="0" role="button" data-card-key="${esc(key)}" data-watched="${!!(state.marks[key]&&state.marks[key].watched)}" aria-label="${title}">
     <div class="poster">${img}<div class="fallback">${title}</div>
       ${rank?`<span class="tag left">NO.${rank}</span>`:''}
       ${q?`<span class="tag right">${esc(q)}</span>`:''}
@@ -3450,9 +3602,9 @@ function goto(page, opts={}){
   state.prevPage=state.page;
   state.page=page;
   // v0.7.8：横版进入某栏目即展开该栏手风琴、收起其它；竖版左栏不显示，状态无关紧要但保持同步。
-  if(['home','discover','search','library','account'].includes(page)){
+  if(['home','trend','discover','search','library','account'].includes(page)){
     const wasSame=(state.prevPage===page);
-    if(!wasSame)['home','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===page));
+    if(!wasSame)['home','trend','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===page));
     state.discoverFilterOpen=state.navAcc.discover;
   }
   state.navAcc.account=false; // 账户与帮助是菜单栏目，不占页面；切页即收起
@@ -3462,13 +3614,15 @@ function goto(page, opts={}){
   $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.navRoot));
   syncFlyoutHighlight();
   mountSidePanels();
-  const titleMap={home:'主页',board:'榜单',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
+  const titleMap={home:'主页',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
   $('#top-title').textContent=t(titleMap[page]||'主页');
   $('#main').scrollTop=0;
   if(page==='home'){
     // 每次进入主页都换一批推荐：清掉 taste 缓存并递增页码，让 loadBoard 重新请求新的 offset。
     Object.keys(state.boardCache||{}).filter(k=>k.startsWith('taste')).forEach(k=>delete state.boardCache[k]);
     state.recPage=(state.recPage||0)+1;
+    // v1.3：重新进入主页换一批新序（游标重置，已曝光片仍由 recSeen 排除）
+    state.recCursor='';state.recHasMore=true;state.recInfinite=[];
     renderHome();
   }
   if(page==='board')renderBoard(opts.boardKey||state.boardTab);
@@ -3482,27 +3636,29 @@ function goto(page, opts={}){
   if(page==='settings')renderSettings();
   if(page==='search')setTimeout(()=>{const el=state.mode==='mobile'?$('#q-top'):$('#q-side');el&&el.focus();},40);
   closeMobileMenu();
+  closeQuickTools();
 }
 function navBindings(){
   // 左侧栏即操作台：主页/发现都直接把筛选展开在导航下方，不再向右弹出二级菜单。
   $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
     const p=b.dataset.nav;
     if(p==='account'){ if(state.mode!=='mobile')toggleAccordion('account'); else openUserSheet(); return; }
-    const isAccordion=['home','discover','search','library','account'].includes(p);
+    const isAccordion=['home','trend','discover','search','library','account'].includes(p);
     // 横版手风琴：再点当前栏目＝整组开合；竖版没有左栏，交给顶栏吸顶条逻辑。
     if(state.mode!=='mobile' && isAccordion && state.page===p){ toggleAccordion(p); return; }
     if(isAccordion){
-      ['home','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===p)); // 切栏目只展开当前
+      ['home','trend','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===p)); // 切栏目只展开当前
       state.discoverFilterOpen=state.navAcc.discover;
     }
     if(p==='home')goto('home',{navRoot:'home'});
+    else if(p==='trend')goto('board',{navRoot:'trend',boardKey:state.trendBoard||'hot_movie'});
     else if(p==='discover')goto('discover',{navRoot:'discover',subKey:'filter'});
     else goto(p);
   }));
   const catalog=$('#mobile-catalog');
-  if(catalog)catalog.addEventListener('click',()=>{
-    if($('#mobile-menu-overlay').classList.contains('on'))closeMobileMenu();
-    else openMobileMenu(state.page==='settings'?'account':state.page);
+  if(catalog)catalog.addEventListener('click',e=>{
+    e.stopPropagation();
+    toggleQuickTools();
   });
   const brand=$('#brand-home');
   if(brand)brand.addEventListener('click',e=>{e.preventDefault();goto('home',{navRoot:'home'});});
@@ -3538,17 +3694,18 @@ function navBindings(){
 // v0.7.6 手风琴：三个栏目（主页/发现/库）的子菜单都挂在各自按钮正下方，
 // 进入某栏目即展开该栏子菜单；再点该栏目＝整组开合。切到别的栏目自动收起上一个。
 function mountSidePanels(){
-  const roots=['home','discover','search','library','account'];
+  const roots=['home','trend','discover','search','library','account'];
   roots.forEach(root=>{
     const side=$('#'+root+'-side');
     const nav=$('.nav-group[data-group="'+root+'"] [data-nav-root]');
-    const open=(root==='account')?!!state.navAcc[root]:(state.navAcc[root] && state.page===root); // 账户是菜单栏目，不依赖页面
+    const open=(root==='account')?!!state.navAcc[root]:root==='trend'?(state.navAcc[root] && state.page==='board'):(state.navAcc[root] && state.page===root); // 账户是菜单栏目，不依赖页面
     if(side)side.classList.toggle('hidden',!open);
     if(nav)nav.setAttribute('aria-expanded',open?'true':'false');
   });
   state.discoverFilterOpen=state.navAcc.discover && state.page==='discover'; // 兼容旧字段
   syncDiscoverCaret();
   if(state.page==='home'&&state.navAcc.home)renderHomeTree();
+  if(state.page==='board'&&state.navAcc.trend)renderTrendTree();
   if(state.page==='search'&&state.navAcc.search)renderSearchSide();
   if(state.page==='library'&&state.navAcc.library)renderLibrarySide();
   renderAccountTree();
@@ -3566,7 +3723,7 @@ function syncDiscoverCaret(){
 function toggleAccordion(root){
   if(!(root in state.navAcc))return;
   const willOpen=!state.navAcc[root];
-  ['home','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===root)?willOpen:false);
+  ['home','trend','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===root)?willOpen:false);
   mountSidePanels();
   // 收起后把焦点交回栏目按钮，避免焦点困在被隐藏的子菜单里（TV 必跑）。
   if(!willOpen && state.input==='dpad'){
@@ -3619,6 +3776,125 @@ async function loadChartIndex(){
   try{const d=await api('/v1/charts');state.chartIndex=d.charts||{};}catch(e){state.chartIndex={};}
   return state.chartIndex;
 }
+
+const RF_ENABLED=true; // v1.3 全库漏斗无限流开关（后端不可用自动降级 loadBoard）
+function bindRailLoadMore(rail){
+  if(!rail||rail._recBound)return;rail._recBound=true;
+  rail.addEventListener('scroll',()=>{
+    if(state.page!=='home')return;
+    // v1.4：动态取当前 rail，重绘后旧节点失效不再解绑监听器。
+    const cur=document.querySelector('[data-rail="taste"] .rail-track');
+    if(!cur||!cur.isConnected)return;
+    if(!state.recHasMore||state.recLoading)return;
+    if(cur.scrollLeft+cur.clientWidth>=cur.scrollWidth-300){
+      const sen=cur.querySelector('#rec-sentinel');if(sen)sen.innerHTML='<span class=\"sp\"></span>'+esc(t('正在为你从全库挖掘…'));
+      fetchRecPage(false).then(more=>{
+        if(more&&more.length){state.recInfinite.push(...more);
+          const ids=more.map(c=>backendWorkId(c)).filter(x=>x>0);
+          state.lastRecIds=[...new Set([...(state.lastRecIds||[]),...ids])].slice(-40);
+          state.recSeen=[...new Set([...(state.recSeen||[]),...ids])].slice(-200);saveRecSeen(state.recSeen);
+          more.forEach(c=>cur.insertAdjacentHTML('beforeend',cardHTML(c)));
+          bindCards(cur,'taste');
+          const s2=cur.querySelector('#rec-sentinel');if(s2&&!state.recHasMore)s2.innerHTML=recExploreHTML();
+        }else if(!state.recHasMore){const s2=cur.querySelector('#rec-sentinel');if(s2)s2.innerHTML=recExploreHTML();}
+      });
+    }
+  },{passive:true});
+}
+/* ---------- v1.3 无限流推荐：cursor 游标 + 全库漏斗，永不枯竭 ---------- */
+function recExcludeList(){
+  const marked=Object.values(state.marks||{}).map(m=>backendWorkId(m.card||m)).filter(x=>x>0);
+  const prev=[...(state.recSeen||[]),...(state.lastRecIds||[])];
+  return [...new Set([...marked,...prev])].filter(x=>x>0).slice(-200);
+}
+async function fetchRecPage(reset){
+  if(state.recLoading)return null;
+  state.recLoading=true;
+  try{
+    const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+    let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(state.lang.code||'zh')
+      +'&limit=10';
+    if(!reset&&state.recCursor)qs+='&cursor='+encodeURIComponent(state.recCursor);
+    const ex=recExcludeList(); if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
+    const d=await api('/v1/recommend?'+qs);
+    if(!d||!Array.isArray(d.items))return null;
+    state.recCursor=d.cursor||d.next_cursor||'';
+    state.recHasMore=d.has_more!==false;
+    state.recMetaV13=d.meta||{};
+    state.recBatch=d.batch||'';
+    return d.items.map(normCard).filter(c=>!markState(c)
+      &&!ex.includes(backendWorkId(c))&&!state.recInfinite.some(x=>backendWorkId(x)===backendWorkId(c)));
+  }catch(e){ return null; }
+  finally{ state.recLoading=false; }
+}
+function recSentinelHTML(loading){
+  return '<div class="rec-sentinel" id="rec-sentinel">'
+    +(loading?'<span class="sp"></span>'+esc(t('正在为你从全库挖掘…')):'')
+    +'</div>';
+}
+function recExploreHTML(){
+  const m=state.recMetaV13||{};
+  const pct=m.explore_pct;
+  if(pct===undefined||pct>=100)return '';
+  return '<div class="rec-explore">'+esc(t('你已探索了全库的'))+' '+pct+'%'
+    +' · '+esc(t('为你寻找新片的速度变慢了，但我还在继续挖。'))+'</div>';
+}
+/** 主页推荐网格：首屏 + 触底预加载。container 为可滚动的 #main。 */
+async function initRecInfinite(grid){
+  if(!grid)return;
+  state.recInfinite=[]; state.recCursor=''; state.recHasMore=true; state.recMetaV13=null;
+  const first=await fetchRecPage(true);
+  if(first&&first.length){
+    state.recInfinite=first.slice(0,10);
+    state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x>0);
+    state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-200);
+    saveRecSeen(state.recSeen);
+  }
+  drawRecGrid(grid);
+  bindRecScroll(grid);
+}
+function drawRecGrid(grid){
+  if(!grid||!grid.isConnected)return;
+  const cards=state.recInfinite.map(c=>cardHTML(c)).join('');
+  const tail=state.recHasMore?recSentinelHTML(false):recExploreHTML();
+  grid.innerHTML=cards+tail;
+  bindCards(grid,'taste');
+  const main=$('#main');
+  if(main&&main.scrollHeight<=main.clientHeight+40&&state.recHasMore)loadMoreRec(grid);
+}
+async function loadMoreRec(grid){
+  if(!grid||!grid.isConnected||state.recLoading||!state.recHasMore)return;
+  const sen=grid.querySelector('#rec-sentinel');
+  if(sen){sen.innerHTML='<span class="sp"></span>'+esc(t('正在为你从全库挖掘…'));}
+  const more=await fetchRecPage(false);
+  if(more&&more.length){
+    state.recInfinite.push(...more);
+    const ids=more.map(c=>backendWorkId(c)).filter(x=>x>0);
+    state.lastRecIds=[...new Set([...(state.lastRecIds||[]),...ids])].slice(-40);
+    state.recSeen=[...new Set([...(state.recSeen||[]),...ids])].slice(-200);
+    saveRecSeen(state.recSeen);
+  }else if(more===null&&state.recHasMore){
+    // 网络失败：保留游标，下次滚动重试
+  }else if(!state.recHasMore){
+    // 全库耗尽，尾部改探索提示
+  }
+  drawRecGrid(grid);
+}
+function bindRecScroll(grid){
+  const main=$('#main'); if(!main||main._recBound)return;
+  main._recBound=true;
+  main.addEventListener('scroll',()=>{
+    if(state.page!=='home')return;
+    // v1.4 修复：renderHome 重绘后 grid 元素会换新，必须每次取当前引用的网格，
+    // 不能用闭包捕获的旧 grid（旧节点 isConnected=false 会导致监听器被永久解绑）。
+    const cur=$('#taste-grid');
+    if(!cur||!cur.isConnected)return;
+    if(!state.recHasMore||state.recLoading)return;
+    const near=main.scrollTop+main.clientHeight>=main.scrollHeight-600;
+    if(near)loadMoreRec(cur);
+  },{passive:true});
+}
+
 async function loadBoard(key){
   const b=resolveBoard(key), f=state.boardFilter;
   const ckey=b.kind==='chart'?b.chartKey:'';
@@ -4070,39 +4346,57 @@ function homeMenuNodes(){
       {id:'refresh',label:'换一批',act:()=>{
         // 只清 taste 相关缓存，避免误清热播/榜单；exclude 由 recShownIds 累积保证换批。
         Object.keys(state.boardCache||{}).filter(k=>k.startsWith('taste')).forEach(k=>delete state.boardCache[k]);
-        state.recPage=(state.recPage||0)+1;
+        state.recCursor='';state.recHasMore=true;state.recInfinite=[];
         track('filter_change',0,'home',{action:'refresh_rec'},'home:recommend:refresh');
         renderHome();
       }},
       {id:'taste',label:'开始测试',act:()=>{if(!isAuthed()){openAuthModal();return;}location.href='taste-test.html?from=account';}}
     ]},
-    {id:'hot',label:'热播',active:sub==='hot',children:[
-      {id:'movie',label:'热播电影',active:state.boardTab==='hot_movie',act:hotBoard('hot_movie'),children:hotChildren()},
-      {id:'tv',label:'热播电视剧',active:state.boardTab==='hot_tv',act:hotBoard('hot_tv'),children:hotChildren()},
-      {id:'variety',label:'热播综艺',active:state.boardTab==='hot_variety',act:hotBoard('hot_variety'),children:hotChildren()}
-    ]},
-    {id:'chart',label:'榜单',active:sub==='chart',children:[
-      {id:'movie',label:'电影榜单',active:state.boardTab==='chart_movie',act:chartBoard('chart_movie'),children:
-        (CHART_PICKS.chart_movie||[]).map(([k,l])=>({id:'pick_'+k,label:l,
-          active:(state.chartPick.chart_movie||boardFilterDefaults().chart)===k,
-          act:()=>{chartBoard('chart_movie',k)();refreshSideTrees();}}))},
-      {id:'tv',label:'电视剧榜单',active:state.boardTab==='chart_tv',act:chartBoard('chart_tv'),children:
-        (CHART_PICKS.chart_tv||[]).map(([k,l])=>({id:'pick_'+k,label:l,
-          active:(state.chartPick.chart_tv||boardFilterDefaults().chart)===k,
-          act:()=>{chartBoard('chart_tv',k)();refreshSideTrees();}}))},
-      {id:'variety',label:'综艺榜单',active:state.boardTab==='chart_variety',act:chartBoard('chart_variety'),children:
-        (CHART_PICKS.chart_variety||[]).map(([k,l])=>({id:'pick_'+k,label:l,
-          active:(state.chartPick.chart_variety||boardFilterDefaults().chart)===k,
-          act:()=>{chartBoard('chart_variety',k)();refreshSideTrees();}}))}
-    ]}
   ];
   return nodes;
+}
+// v1.4：趋势一级栏目＝热播 + 榜单（从主页剥离）。复用 board page 机制。
+function trendMenuNodes(){
+  const openBoard=(board,pick)=>{
+    state.boardTab=board;
+    if(pick)state.chartPick[board]=pick;
+    goto('board',{navRoot:'trend',boardKey:board});
+    refreshSideTrees();
+  };
+  return [
+    {id:'hot',label:'热播',active:state.page==='board'&&state.boardTab.startsWith('hot'),children:[
+      {id:'movie',label:'热播电影',active:state.boardTab==='hot_movie',act:()=>openBoard('hot_movie')},
+      {id:'tv',label:'热播电视剧',active:state.boardTab==='hot_tv',act:()=>openBoard('hot_tv')},
+      {id:'variety',label:'热播综艺',active:state.boardTab==='hot_variety',act:()=>openBoard('hot_variety')}
+    ]},
+    {id:'chart',label:'榜单',active:state.page==='board'&&state.boardTab.startsWith('chart'),children:[
+      {id:'movie',label:'电影榜单',active:state.boardTab==='chart_movie',act:()=>openBoard('chart_movie'),children:
+        (CHART_PICKS.chart_movie||[]).map(([k,l])=>({id:'pick_'+k,label:l,
+          active:state.boardTab==='chart_movie'&&(state.chartPick.chart_movie||boardFilterDefaults().chart)===k,
+          act:()=>openBoard('chart_movie',k)}))},
+      {id:'tv',label:'电视剧榜单',active:state.boardTab==='chart_tv',act:()=>openBoard('chart_tv'),children:
+        (CHART_PICKS.chart_tv||[]).map(([k,l])=>({id:'pick_'+k,label:l,
+          active:state.boardTab==='chart_tv'&&(state.chartPick.chart_tv||boardFilterDefaults().chart)===k,
+          act:()=>openBoard('chart_tv',k)}))},
+      {id:'variety',label:'综艺榜单',active:state.boardTab==='chart_variety',act:()=>openBoard('chart_variety'),children:
+        (CHART_PICKS.chart_variety||[]).map(([k,l])=>({id:'pick_'+k,label:l,
+          active:state.boardTab==='chart_variety'&&(state.chartPick.chart_variety||boardFilterDefaults().chart)===k,
+          act:()=>openBoard('chart_variety',k)}))}
+    ]}
+  ];
+}
+function renderTrendTree(){
+  const box=$('#trend-tree'); if(!box)return;
+  const reg=state.menuReg.trend={};
+  box.innerHTML=menuTreeHTML(trendMenuNodes(),'',reg);
+  bindMenuTree(box,reg);
 }
 function renderHomeTree(){
   const box=$('#home-tree'); if(!box)return;
   const reg=state.menuReg.home={};
   box.innerHTML=menuTreeHTML(homeMenuNodes(),'',reg);
   bindMenuTree(box,reg);
+  renderTrendTree();
 }
 function accountMenuNodes(){
   const nodes=[
@@ -4139,7 +4433,7 @@ async function renderHome(){
   const root=$('#page-home');
   root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div><div class="skeleton"></div>`;
   if(state.mode==='tv'){
-    const tb=boardTab(), ck=activeChartKey(), sub=state.homeSub||'recommend';
+    const tb=boardTab(), ck=activeChartKey(), sub='recommend'; // v1.4 主页纯推荐，热播/榜单已移至趋势
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
     if(sub==='recommend'){
       root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
@@ -4147,13 +4441,11 @@ async function renderHome(){
         <div id="nostalgia-rail" class="rail-section hidden"><div class="section-head"><h2>${t('美好回忆 · 你的品味基石')}</h2></div><div class="rail"><div class="rail-track"></div></div></div>`;
       renderHomeTree();
       const seq=++state.boardSeq;
-      const taste=await loadBoard('taste');
-      if(seq!==state.boardSeq)return;
       const tr=root.querySelector('#taste-grid');
-      if(tr){
-        if(!taste.length)tr.innerHTML=`<div class="empty rec-empty">${t('你已经把适合的都看完了，去发现页逛逛吧。')}</div>`;
-        else{tr.innerHTML=taste.slice(0,12).map(c=>cardHTML(c)).join('');bindCards(tr,'taste');trackExposure(taste.slice(0,12),'home_taste');}
-      }
+      await initRecInfinite(tr);
+      if(seq!==state.boardSeq)return;
+      if(tr&&!state.recInfinite.length)tr.innerHTML=`<div class="empty rec-empty">${t('你已经把适合的都看完了，去发现页逛逛吧。')}</div>`;
+      if(state.recInfinite.length)trackExposure(state.recInfinite.slice(0,10),'home_taste');
       const nr=root.querySelector('#nostalgia-rail');
       if(nr){
         const ns=state.recNostalgia||[];
@@ -4172,12 +4464,38 @@ async function renderHome(){
     const bg=root.querySelector('#board-grid'); if(bg){bg.innerHTML=gridHTML(board.slice(0,49),{ranked:tb.kind==='chart'});bindCards(bg,'board');}
     if(tb.kind==='chart'){const n=$('#board-note');if(n)n.textContent=state.chartMeta[ck]?.note||'';}
   } else {
-    root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub">${t('猜你口味')} · ${t('热播电影')}</div></div><div id="mobile-rows">${MOBILE_ROWS.map(k=>`<section class="rail" data-rail="${k}"><div class="section-head"><h2>${t(boardByKey(k).titleKey)}</h2></div><div class="rail-track"><div class="skeleton" style="width:150px;height:225px;flex:0 0 150px"></div></div></section>`).join('')}</div>`;
-    await Promise.all(MOBILE_ROWS.map(async k=>{
-      const items=await loadBoard(k);
+    const mht=state.mobileHomeTab||'recommend';
+    const rows=(MOBILE_HOME_TABS.find(x=>x[0]===mht)||MOBILE_HOME_TABS[0])[2];
+    root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub">${t('猜你口味')} · ${t('热播电影')}</div></div>
+      <div class="page-tabs" id="mobile-home-tabs">${MOBILE_HOME_TABS.map(([k,l])=>`<button class="focusable ${k===mht?'on':''}" data-mhtab="${k}">${t(l)}</button>`).join('')}</div>
+      <div id="mobile-rows">${rows.map(k=>`<section class="rail" data-rail="${k}"><div class="section-head"><h2>${t(boardByKey(k).titleKey)}</h2></div><div class="rail-track"><div class="skeleton" style="width:150px;height:225px;flex:0 0 150px"></div></div></section>`).join('')}</div>`;
+    $$('#mobile-home-tabs [data-mhtab]',root).forEach(b=>b.onclick=()=>{
+      if(state.mobileHomeTab===b.dataset.mhtab)return;
+      state.mobileHomeTab=b.dataset.mhtab; renderHome();
+    });
+    await Promise.all(rows.map(async k=>{
       const railEl=$(`[data-rail="${k}"] .rail-track`);
+      let items;
+      if(k==='taste'&&RF_ENABLED){
+        if(!state.recInfinite.length){
+          state.recCursor='';state.recHasMore=true;
+          const first=await fetchRecPage(true);
+          state.recInfinite=first?first.slice(0,10):[];
+          if(state.recInfinite.length){
+            state.lastRecIds=state.recInfinite.map(c=>backendWorkId(c)).filter(x=>x>0);
+            state.recSeen=[...new Set([...(state.recSeen||[]),...state.lastRecIds])].slice(-200);
+            saveRecSeen(state.recSeen);
+          }
+        }
+        items=state.recInfinite;
+        // 横滑到底自动追加下一页
+        if(railEl)bindRailLoadMore(railEl);
+      }else{
+        items=await loadBoard(k);
+      }
       if(railEl){
-        railEl.innerHTML=items.slice(0,24).map(c=>cardHTML(c,{rank:k.startsWith('rank')||k.includes('top')?0:0})).join('');
+        railEl.innerHTML=items.slice(0,48).map(c=>cardHTML(c,{rank:k.startsWith('rank')||k.includes('top')?0:0})).join('');
+        if(k==='taste'&&RF_ENABLED&&state.recHasMore)railEl.insertAdjacentHTML('beforeend','<div class="rec-sentinel" id="rec-sentinel" style="flex:0 0 auto;min-width:120px"><span class="sp"></span>'+esc(t('上滑加载更多'))+'</div>');
         bindCards(railEl,k);if(k==='taste')trackExposure(items.slice(0,10),'home_taste');
       }
     }));
@@ -4864,9 +5182,10 @@ function renderLibrarySide(tabs,counts){
 function renderLibrary(){
   const root=$('#page-library');
   const entries=Object.entries(state.marks).filter(([,m])=>m&&m.card);
-  const tabs=[['all',t('全部')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
+  const tabs=[['all',t('全部')],['history',t('曾经推荐')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')]];
   const counts={
     all:entries.length,
+    history:(state.recSeen||[]).length,
     watched:entries.filter(([,m])=>m.watched).length,
     like:entries.filter(([,m])=>m.rating==='like').length,
     dislike:entries.filter(([,m])=>m.rating==='dislike').length
@@ -4877,11 +5196,25 @@ function renderLibrary(){
   $$('[data-libtab]',root).forEach(b=>b.onclick=()=>setLibTab(b.dataset.libtab));
   renderLibrarySide(tabs,counts); // 侧栏手风琴 tabs 同步高亮
   const tab=state.libTab||'all';
-  const items=entries.filter(([,m])=>{
-    if(tab==='all')return true;
-    if(tab==='watched')return !!m.watched;
-    return m.rating===tab;
-  }).map(([,m])=>normCard(m.card));
+  let items;
+  if(tab==='history'){
+    items=(state.recSeen||[]).map(id=>state.cardCache[id]).filter(Boolean).map(normCard);
+    // 登录用户拉后端完整曝光历史
+    if(isAuthed()&&state.auth?.user?.id){
+      api('/v1/rec/history?user_id='+encodeURIComponent(String(state.auth.user.id))
+        +'&lang='+encodeURIComponent(state.lang.code||'zh')).then(d=>{
+        const g2=$('#lib-grid');if(!g2||state.libTab!=='history')return;
+        const arr=(d.items||[]).map(normCard);
+        if(arr.length)g2.innerHTML=gridHTML(arr);
+      }).catch(()=>{});
+    }
+  }else{
+    items=entries.filter(([,m])=>{
+      if(tab==='all')return true;
+      if(tab==='watched')return !!m.watched;
+      return m.rating===tab;
+    }).map(([,m])=>normCard(m.card));
+  }
   const g=$('#lib-grid'); g.innerHTML=items.length?gridHTML(items):`<div class="empty">${t('暂无数据')}</div>`;bindCards(g);
 }
 
@@ -5083,6 +5416,7 @@ function detailHTML(c,m={}){
         <div class="actions">
           ${MARK_ACTIONS.map(a=>`<button class="action-btn focusable ${a.id==='watched'?(m.watched?'on':''):(m.rating===a.id?'on':'')}" data-act="${a.id}">${esc(t(a.label==='已观看'?'已观看':a.label))}</button>`).join('')}
           <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
+          <button class="action-btn copy-search focusable" data-copy-search="1" title="${esc(t('复制搜索词'))}">⧉ ${t('复制搜索词')}</button>
         </div>
         <div class="detail-videos" id="detail-videos">
           <h3>${t('片花 / 影评')}</h3>
@@ -5143,7 +5477,7 @@ function renderWatchOptions(c,opts){
   }
   box.innerHTML=`<span class="watch-label">${t('正版渠道')}</span>`+list.map((o,i)=>{
     const url=(region==='GLOBAL'&&o.onelink_url)?o.onelink_url:o.cps_url;
-    return `<button class="action-btn watch focusable" data-watch="${i}" data-url="${esc(url||'')}" data-plat="${esc(o.platform||'')}" data-label="${esc(o.label||o.platform||'')}" ${url?'':'disabled'}>${esc(o.label||o.platform||'')}${o.platform?`<span class="plat">${esc(o.platform)}</span>`:''}</button>`;
+    return `<button class="action-btn watch focusable" data-watch="${i}" data-url="${esc(url||'')}" data-plat="${esc(o.platform||'')}" data-label="${esc(o.label||o.platform||'')}" ${url?'':'disabled'}>${esc(o.label||o.platform||'')}${o.platform?`<span class="plat">${esc(o.reference?t('参考'):o.platform)}</span>`:''}</button>`;
   }).join('');
   Array.from(box.querySelectorAll('[data-watch]')).forEach(b=>{
     if(b.disabled)return;
@@ -5154,8 +5488,37 @@ function renderWatchOptions(c,opts){
     };
   });
 }
+function buildSearchKeyword(c){
+  const parts=[];
+  const title=String(c.title||'').trim();
+  const orig=String(c.title_orig||'').trim();
+  if(title)parts.push(title);
+  if(orig && orig!==title && !title.includes(orig))parts.push(orig);
+  if(c.year)parts.push(String(c.year));
+  // 字幕语言按界面语言（用户要搜到的通常是带自己语言字幕的版本）
+  const subMap={zh:'中文字幕',hant:'中文字幕',en:'English subtitles',ja:'日本語字幕',ko:'한국어 자막'};
+  const sub=subMap[state.lang.code]||subMap.zh;
+  if(sub)parts.push(sub);
+  return parts.join(' ');
+}
+async function copySearchKeyword(c){
+  const kw=buildSearchKeyword(c);
+  let ok=false;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(kw);ok=true;}
+    else{
+      const ta=document.createElement('textarea');ta.value=kw;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');document.body.removeChild(ta);
+    }
+  }catch(e){ok=false;}
+  toast(ok?t('已复制搜索词'):kw);
+  track('copy_search',backendWorkId(c)||0,'detail',{keyword:kw});
+}
 function bindDetailActions(c){
   $('#detail-close').onclick=closeDetail;
+  // v1.4：复制可搜索关键词（片名 + 原文名 + 年份 + 字幕语言），供用户在播放器/浏览器搜索播放
+  const copyBtn=$('#detail-box [data-copy-search]');
+  if(copyBtn)copyBtn.onclick=()=>copySearchKeyword(c);
   $('#person-close').onclick=closePerson;
   // 标记后就地更新按钮选中态，不重建详情 DOM、不滚动、不丢焦点——
   // 否则用户连续标记「喜欢/已看过」时内容跳回顶部，还得重新上下找按钮。
@@ -5426,6 +5789,7 @@ function menuDirection(key){
 /* ---------- 顶部弹窗 ---------- */
 function openModal(html){ $('#modal-box').innerHTML=html; $('#modal-overlay').classList.add('on'); }
 function closeOverlays(){
+  if($('#quick-tools')?.classList.contains('on')){closeQuickTools();return;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return;}
   if($('#user-sheet-overlay').classList.contains('on')){closeUserSheet();return;}
   if(!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')){closeFlyouts();return;}
@@ -5445,6 +5809,7 @@ function closeOverlays(){
 /* 安卓外壳返回键入口：有浮层先关浮层，无浮层交外壳走系统返回/双击退出。 */
 window.__pinweiBack=function(){
   const ids=['person-overlay','detail-overlay','menu-overlay','modal-overlay','board-filter-overlay'];
+  if($('#quick-tools')?.classList.contains('on')){closeQuickTools();return true;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return true;}
   if(state.filterOpen||$('#user-sheet-overlay').classList.contains('on')||!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')||ids.some(id=>$('#'+id).classList.contains('on'))){closeOverlays();return true;}
   return false;
@@ -5521,7 +5886,7 @@ function openHelpDoc(section){
       <h3>${esc(t('网站与 App 操作指南'))}</h3>
       <ul>
         <li>${esc(t('主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。'))}</li>
-        <li>${esc(t('发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点顶部状态栏下拉筛选。'))}</li>
+        <li>${esc(t('发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。'))}</li>
         <li>${esc(t('搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。'))}</li>
         <li>${esc(t('影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。'))}</li>
         <li>${esc(t('横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。'))}</li>
@@ -5574,6 +5939,54 @@ function bindTopActions(){
   // 发现筛选：点磨砂遮罩＝放弃 draft；榜单筛选仍保留点空白提交。
   $('#filter-overlay').addEventListener('click',e=>{if(e.target.id==='filter-overlay')discardFilter();});
   $('#board-filter-overlay').addEventListener('click',e=>{if(e.target.id==='board-filter-overlay')commitBoardFilter();});
+}
+
+/* ---------- v0.9.2：☰ 全局快捷工具（与底栏导航无父子关系） ---------- */
+function toggleQuickTools(){
+  const box=$('#quick-tools'); if(!box)return;
+  const on=!box.classList.contains('on');
+  box.classList.toggle('on',on);
+  box.setAttribute('aria-hidden',on?'false':'true');
+  $('#mobile-catalog')?.setAttribute('aria-expanded',on?'true':'false');
+}
+function closeQuickTools(){
+  const box=$('#quick-tools'); if(!box)return;
+  box.classList.remove('on'); box.setAttribute('aria-hidden','true');
+  $('#mobile-catalog')?.setAttribute('aria-expanded','false');
+}
+function bindQuickTools(){
+  const box=$('#quick-tools'); if(!box)return;
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-qt]'); if(!b)return;
+    closeQuickTools();
+    const k=b.dataset.qt;
+    if(k==='refresh'){
+      if(state.page!=='home')goto('home');
+      Object.keys(state.boardCache||{}).filter(x=>x.startsWith('taste')).forEach(x=>delete state.boardCache[x]);
+      state.recPage=(state.recPage||0)+1;
+      track('filter_change',0,'home',{action:'refresh_rec'},'home:quick:refresh');
+      renderHome(); toast(t('已换一批'));
+    }else if(k==='random'){
+      const pool=Object.values(state.cardCache||{});
+      const c=pool[Math.floor(Math.random()*pool.length)];
+      if(c)openDetail(c,'quick_random'); else toast(t('暂无可选作品'));
+    }else if(k==='unwatched'){
+      state.onlyUnwatched=!state.onlyUnwatched;
+      document.body.classList.toggle('hide-watched',state.onlyUnwatched);
+      toast(state.onlyUnwatched?t('只看未看'):t('显示全部'));
+      if(state.page==='library')renderLibrary();
+    }else if(k==='compact'){
+      document.body.classList.toggle('compact');
+      toast(document.body.classList.contains('compact')?t('紧凑视图'):t('舒适视图'));
+    }else if(k==='taste'){
+      if(!isAuthed())openAuthModal(); else location.href='taste-test.html?from=account';
+    }else if(k==='help'){
+      openHelpDoc();
+    }
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#quick-tools')&&!e.target.closest('#mobile-catalog'))closeQuickTools();
+  });
 }
 
 /* ---------- 键盘 / 鼠标 ---------- */
@@ -5835,7 +6248,7 @@ async function init(){
   state.lang=LANGS.find(l=>l.code===initial)||LANGS[0];
   document.documentElement.lang=(state.lang.code==='hant'?'zh-Hant':state.lang.code);
   $$('#lang-label,.side-lang-label').forEach(el=>{el.textContent=state.lang.label;});
-  navBindings();bindSearch();bindTopActions();bindInputModes();
+  navBindings();bindQuickTools();bindSearch();bindTopActions();bindInputModes();
   await loadOptions();
   await loadChartIndex();
   updateAuthUI();

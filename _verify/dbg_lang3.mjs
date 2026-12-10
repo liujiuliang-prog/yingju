@@ -1,0 +1,10 @@
+const list=await(await fetch('http://127.0.0.1:9333/json/list')).json();
+const page=list.find(t=>t.type==='page'&&t.url.includes('8766'))||list[0];
+const ws=new WebSocket(page.webSocketDebuggerUrl);let id=0;const p=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id)}});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(m,params={})=>new Promise(res=>{const n=++id;p.set(n,res);ws.send(JSON.stringify({id:n,method:m,params}))});
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result?.result?.value??('ERR:'+JSON.stringify(r.result?.exceptionDetails?.exception?.description))};
+const expr="(()=>{const b=document.querySelector('#side-lang-btn'),m=document.querySelector('#side-lang-menu');const log=[];log.push('before='+m.className);try{b.onclick({stopPropagation(){},target:b});log.push('afterOnclick='+m.className)}catch(e){log.push('ERR='+e.message)}return log.join(' | ')})()";
+console.log(await ev(expr));
+process.exit(0);

@@ -1,0 +1,12 @@
+const port=process.argv[2]||'9224';
+const navUrl=process.argv[3]||'http://127.0.0.1:8766/?mode=tv';
+const targets=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+const t=targets.find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
+const ws=new WebSocket(t.webSocketDebuggerUrl);let id=0;const p=new Map();const ex=[];
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&p.has(m.id)){p.get(m.id)(m);p.delete(m.id);}else if(m.method==='Runtime.exceptionThrown')ex.push(m.params.exceptionDetails.exception?.description||'');});
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+const send=(method,params={})=>{const n=++id;return new Promise(r=>{p.set(n,r);ws.send(JSON.stringify({id:n,method,params}));});};
+await send('Runtime.enable');await send('Page.enable');await send('Page.navigate',{url:navUrl});await new Promise(r=>setTimeout(r,6000));
+const expr=`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[data-nav="discover"]').click();await w(2200);document.querySelector('#open-filter').click();await w(100);const opts=[...document.querySelectorAll('#filter-panel [data-fk="genres"]')];const target=opts.find(b=>{try{const v=JSON.parse(b.dataset.fv);return JSON.stringify(v).includes('科幻')}catch(e){return false}});if(!target)return {error:'no genre opt',n:opts.length,sample:opts.slice(0,20).map(b=>({t:b.textContent,d:b.dataset.fv}))};target.click();await w(2200);return {chip:document.querySelector('#active-chips')?.textContent.trim(),cards:document.querySelectorAll('#discover-grid .card').length,count:document.querySelector('#discover-count')?.textContent,empty:document.querySelector('#discover-grid .empty')?.textContent||''}})()`;
+const r=await send('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true});
+console.log(JSON.stringify(r.result?.result?.value||r,null,2));if(ex.length)console.log('EX',JSON.stringify(ex,null,2));ws.close();

@@ -1,0 +1,556 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""推荐算法 v2 · 5 策略召回与组装（设计书《推荐算法与召回策略设计书 v1.0》）
+
+纯函数模块：只吃离线快照与用户信号，不碰 KV/D1，便于本地回归。
+  A 单点锚定        4–6 部：点名影片的主创 / 软标签 ≥4 维重合
+  B 覆盖度定向      固定 2 部：按 coverage 分支推代表作 / 小众高分 / 相似影人
+  C 时效性题材      穿插在 A 中：近 5 年占比 >40% 求新，否则怀旧同圈冷门
+  D 大冒险破圈      固定 2 部，最高保留权，穿插到第 3、第 7 位
+  E 美好回忆        仅常规池不足 10 部时增量补齐，允许已看，独立专区
+
+红线：常规池绝不重复强信号本体；D 的 2 部绝不因池子枯竭被替换；
+      E 只补差不替换；凑不满 10 部允许留空，不强凑烂片。
+"""
+
+import collections
+import json
+
+SOFT_DIMS = ("暴力程度", "节奏", "氛围", "智力参与", "叙事结构", "情感基调")
+SOFT_MIN_OVERLAP = 4          # 设计书：至少 4 个维度枚举值重合才算软标签匹配
+REC_TOTAL = 12
+ADVENTURE_QUOTA = 2
+ADVENTURE_POS = (2, 6)        # 第 3、第 7 位（0-based）
+
+# 软标签降权：不喜欢只在「当前影片及其独有软标签」生效，不封杀大题材
+DISLIKE_TAG_W = -0.8
+BAN_AFTER = 3                 # 同一影人 3 部不同作品连续不喜欢 → 负向池 3 个月
+BAN_DAYS = 90
+
+
+# ---------------------------------------------------------------- 工具
+def _soft_sig(tags, mid):
+    t = tags.get(str(mid)) or tags.get(mid) or {}
+    return {d: frozenset(t.get(d) or []) for d in SOFT_DIMS}
+
+
+def _overlap(a, b):
+    return sum(1 for d in SOFT_DIMS if a.get(d) and b.get(d) and (a[d] & b[d]))
+
+
+def _q(m):
+    return float(m.get("q") or 0)
+
+
+def _pool_of(m):
+    return m.get("pool") or "en_other"
+
+
+def _pass_quality(m, th, high=False):
+    t = (th or {}).get(_pool_of(m)) or {}
+    floor = float(t.get("high") if high else t.get("base") or 0)
+    return _q(m) >= floor
+
+
+def _uniq(items):
+    seen, out = set(), []
+    for mid, kind, arg in items:
+        if mid in seen:
+            continue
+        seen.add(mid)
+        out.append((mid, kind, arg))
+    return out
+
+
+# ---------------------------------------------------------------- 信号
+class Signals:
+    """把 L1/L3 显式数据整理成召回信号。"""
+
+    def __init__(self, profile=None, taste=None, marks=None, feedback=None,
+                 excluded=None, lang="zh", year=2026):
+        p = profile or {}
+        spoken = p.get("spoken_likes") or {}
+        directions = p.get("preferred_directions") or {}
+        self.movies = [int(x) for x in (spoken.get("movies") or []) if str(x).isdigit()]
+        self.series = [int(x) for x in (spoken.get("series") or []) if str(x).isdigit()]
+        self.people = []
+        for key in ("directors", "actors"):
+            for x in (spoken.get(key) or []):
+                if isinstance(x, dict) and (x.get("name") or x.get("id")):
+                    self.people.append({
+                        "name": str(x.get("name") or x.get("id")),
+                        "role": "director" if key == "directors" else "actor",
+                        "coverage": x.get("coverage") or "partial",
+                    })
+        genre_cn = {gid: cn for gid, cn in (
+            (28, "动作"), (12, "冒险"), (16, "动画"), (35, "喜剧"), (80, "犯罪"),
+            (99, "纪录片"), (9648, "悬疑"), (18, "剧情"), (10751, "家庭"), (14, "奇幻"),
+            (36, "历史"), (27, "恐怖"), (10402, "音乐"), (10749, "爱情"), (878, "科幻"),
+            (10770, "电视电影"), (53, "惊悚"), (10752, "战争"), (37, "西部"))}
+        self.genres = set()
+        for x in (directions.get("genres") or []):
+            if isinstance(x, dict):
+                cn = genre_cn.get(int(x.get("genre_id") or 0))
+                if cn:
+                    self.genres.add(cn)
+        self.regions = set(str(x) for x in (directions.get("countries") or []))
+        self.langs = set(str(x) for x in ((taste or {}).get("preferred_langs") or []))
+        self.marks = {int(k): v for k, v in (marks or {}).items()}
+        # 设计书策略 E 只从「标记为喜欢」的库提取；watched 不算喜欢，
+        # 只参与常规池的排除，不进美好回忆。
+        self.liked = [mid for mid, rec in self.marks.items()
+                      if rec.get("state") == "want_watch"]
+        self.excluded = {int(x) for x in (excluded or [])}
+        self.excluded |= {int(x) for x in ((profile or {}).get("excluded_ids") or [])}
+        self.excluded |= set(self.marks)
+        self.feedback = feedback or {}
+        self.lang = lang
+        self.year = year
+
+    def seed_ids(self):
+        return list(dict.fromkeys(self.movies + self.liked))
+
+    def recent_ratio(self, by_id):
+        years = []
+        for mid in self.seed_ids()[:40]:
+            m = by_id.get(mid)
+            if m and int(m.get("year") or 0) >= 1900:
+                years.append(int(m["year"]))
+        if not years:
+            return None
+        recent = sum(1 for y in years if y >= self.year - 5)
+        return recent / len(years)
+
+
+# ---------------------------------------------------------------- 策略 A/B/C/D/E
+def strategy_a(ctx, sig, n=6):
+    """单点锚定：点名影片的主创其它作品 + 软标签 ≥4 维重合的高分作品。"""
+    by_id, graph, tags, th = ctx["by_id"], ctx["graph"], ctx["tags"], ctx["th"]
+    name_idx = ctx["name_idx"]
+    banned = set(sig.feedback.get("banned_people") or [])
+    tag_pen = sig.feedback.get("tag_penalty") or {}
+    out = []
+    seeds = sig.seed_ids()[:10]
+    for mid in seeds:
+        seed = by_id.get(mid)
+        if not seed:
+            continue
+        sig_a = _soft_sig(tags, mid)
+        # 同导演 / 同主演的其它作品
+        for pi in (graph["mp"].get(str(mid)) or graph["mp"].get(mid) or []):
+            name = graph["pn"][pi]
+            if name in banned:
+                continue
+            for other in (graph["pm"][pi] or [])[:22]:
+                if other in sig.excluded or other == mid:
+                    continue
+                m = by_id.get(other)
+                if not m or not _pass_quality(m, th):
+                    continue
+                reason = "因为你喜欢 %s 的作品" % name
+                out.append((other, "anchor_person", {"seed": mid, "seed_title": seed.get("title_cn"),
+                                                     "person": name, "reason": reason}))
+        # 软标签匹配（候选池自带 6 维标签）
+        for p in ctx["pools"]:
+            other = int(p["id"])
+            if other in sig.excluded or other == mid:
+                continue
+            m = by_id.get(other)
+            if not m or not _pass_quality(m, th):
+                continue
+            sig_b = _soft_sig(tags, other)
+            hit = _overlap(sig_a, sig_b)
+            if hit < SOFT_MIN_OVERLAP:
+                continue
+            pen = sum(tag_pen.get(c, 0) for d in SOFT_DIMS for c in sig_b[d])
+            reason = "因为你喜欢《%s》的气质" % (seed.get("title_cn") or seed.get("title_orig") or "")
+            out.append((other, "anchor_soft", {"seed": mid, "seed_title": seed.get("title_cn"),
+                                               "overlap": hit, "pen": pen, "reason": reason}))
+    # 打分：软标签重合优先，负反馈降权，质量分兜底
+    scored = []
+    for mid, kind, arg in _uniq(out):
+        m = by_id.get(mid) or {}
+        score = (arg.get("overlap") or 2) * 0.35 + _q(m) - max(0, -(arg.get("pen") or 0))
+        if kind == "anchor_person":
+            score += 0.35
+        scored.append((score, mid, kind, arg))
+    scored.sort(key=lambda x: -x[0])
+    return [(mid, kind, arg) for _, mid, kind, arg in scored[:n]]
+
+
+def _seed_similar(name, seeds, n=8):
+    """《一线影人/导演种子库规范 v1.0》§5 三级优先级找相似影人。
+
+    1 同温层：Race 全等 + Persona 交集>=1 + Era 接近
+    2 跨文化平替：Race 不同但 Persona+Genre 重合度高（如阿汤哥→丹泽尔）
+    3 东亚生态：目标带 Eco_Idol/Eco_MultiHyphenate 时强匹配同类生态
+    关键：绝不用偶然共现——布鲁斯南应匹配肖恩康纳利，不是威尔史密斯。
+    返回 [(影人名, 优先级, 分数)]。
+    """
+    src = (seeds or {}).get(name)
+    if not src:
+        return []
+    st = src.get("tags") or {}
+    src_race = st.get("race") or ""
+    src_persona = set(st.get("persona") or [])
+    src_genre = set(st.get("genre") or [])
+    src_status = set(st.get("status") or [])
+    src_era = set(st.get("era") or [])
+    src_idol = bool(src_status & {"Eco_Idol", "Eco_MultiHyphenate"})
+    src_award = "Status_Award" in src_status
+    # v1.1 §四.1 跨地域身份：东亚偶像分「日韩圈 / 华语圈」两个生态，
+    # 同圈内平替优先（木村拓哉→山下智久/李准基，而不是大陆流量偶像）。
+    IDOL_CIRCLE = {"JP": "jk", "KR": "jk", "CN": "cn", "HK": "cn", "TW": "cn"}
+    def idol_circle(rec):
+        for r in (rec.get("regions") or [rec.get("region")] or []):
+            if r in IDOL_CIRCLE:
+                return IDOL_CIRCLE[r]
+        return ""
+    src_circle = idol_circle(src) if src_idol else ""
+    out = []
+    for other, rec in (seeds or {}).items():
+        if other == name:
+            continue
+        ot = rec.get("tags") or {}
+        op, og = set(ot.get("persona") or []), set(ot.get("genre") or [])
+        os_, oe = set(ot.get("status") or []), set(ot.get("era") or [])
+        persona_hit = len(src_persona & op)
+        genre_hit = len(src_genre & og)
+        era_hit = len(src_era & oe)
+        race_same = bool(src_race) and src_race == (ot.get("race") or "")
+        other_idol = bool(os_ & {"Eco_Idol", "Eco_MultiHyphenate"})
+        tier, score = 0, 0.0
+        # 规范 §5 优先级是硬顺序：同温层(1) 先给足，不够才降级跨文化(2)；
+        # 东亚偶像生态(3) 对带 idol 属性的目标视为强匹配，提到最前。
+        award_kindred = src_award and "Status_Award" in os_  # 同奖项派/戏骨优先于商业巨星
+        if src_idol and other_idol:
+            tier = 1  # 生态强匹配按最高优先
+            score = 12 + persona_hit * 2 + (2 if og & src_genre else 0)
+            if src_circle and idol_circle(rec) == src_circle:
+                score += 3  # 同生态圈（日韩/华语）优先，避免木村→大陆流量
+        elif race_same and persona_hit >= 1:
+            tier = 1
+            score = 10 + persona_hit * 2 + era_hit * 1.5 + genre_hit * 0.5
+            if src_idol and other_idol and src_circle and idol_circle(rec) == src_circle:
+                score += 3
+        elif persona_hit >= 1:
+            # 跨文化平替：Persona 是核心；Era/Status 作次级排序。
+            # 阿汤哥(Tough/Cool) → 丹泽尔(Status_Award) 优先于威尔史密斯(Status_BoxOffice)
+            tier = 2
+            # 跨文化平替以 Persona（气质人设）为主，Genre 只作弱参考：
+            # 阿汤哥与丹泽尔同为硬汉(Elegant/Tough)，虽题材不同也应优先于威尔史密斯。
+            score = 5 + persona_hit * 4 + genre_hit * 0.3 + era_hit + (3 if award_kindred else 0)
+        else:
+            continue
+        if score > 0:
+            out.append((other, tier, score))
+    # 严格按优先级升序（1 最优先），同级按分数降序；杜绝 tier2 因分数高挤掉 tier1。
+    out.sort(key=lambda x: (x[1], -x[2]))
+    # 同温层优先但保留少量跨文化平替：每批最多 60% tier1，其余给 tier2，
+    # 既满足「同温层先给足」，又保证阿汤哥→丹泽尔这类平替不被完全挤掉。
+    t1 = [x for x in out if x[1] == 1]
+    t2 = [x for x in out if x[1] != 1]
+    keep1 = max(1, int(n * 0.6))
+    return [(x[0], x[1]) for x in (t1[:keep1] + t2)[:n]]
+
+
+def strategy_b(ctx, sig, n=2):
+    """覆盖度定向：saturated 转相似影人（种子库三级匹配）；high 推小众高分；其余推高分代表作。"""
+    graph, by_id, th = ctx["graph"], ctx["by_id"], ctx["th"]
+    name_idx = ctx["name_idx"]
+    seeds = ctx.get("seeds") or {}
+    banned = set(sig.feedback.get("banned_people") or [])
+    if not sig.people or not name_idx:
+        return []
+    out = []
+    for person in sig.people:
+        name = person["name"]
+        if name in banned:
+            continue
+        pi = name_idx.get(name)
+        if pi is None:
+            continue
+        cov = person["coverage"]
+        pool_ids = []
+        if cov == "saturated":
+            # 用户看过该影人大部分作品 → 用种子库按气质/戏路/生态找平替，不用共现。
+            similar = _seed_similar(name, seeds, n=8)
+            if similar:
+                for sim_name, tier in similar:
+                    spi = name_idx.get(sim_name)
+                    if spi is None or sim_name in banned:
+                        continue
+                    for mid in (graph["pm"][spi] or [])[:18]:
+                        m = by_id.get(mid)
+                        if m and _pass_quality(m, th, high=True):
+                            pool_ids.append((mid, "similar_person", sim_name, tier))
+            if not pool_ids:
+                # 种子库无此影人：回退共现，避免比旧版更差
+                for spi in (graph["sim"][pi] or [])[:6]:
+                    sim_name = graph["pn"][spi]
+                    if sim_name in banned:
+                        continue
+                    for mid in (graph["pm"][spi] or [])[:18]:
+                        m = by_id.get(mid)
+                        if m and _pass_quality(m, th, high=True):
+                            pool_ids.append((mid, "similar_person", sim_name, 0))
+        else:
+            for mid in (graph["pm"][pi] or [])[:40]:
+                m = by_id.get(mid)
+                if not m or not _pass_quality(m, th):
+                    continue
+                pop = float(m.get("p") or 0.5)
+                if cov == "high":
+                    if not (_q(m) >= (th.get(_pool_of(m)) or {}).get("high", 0.6) and pop < 0.75):
+                        continue
+                    pool_ids.append((mid, "niche_high", name, 0))
+                elif cov == "new_to_work":
+                    if pop < 0.45:
+                        continue
+                    pool_ids.append((mid, "representative", name, 0))
+                else:
+                    pool_ids.append((mid, "representative", name, 0))
+        for mid, kind, who, tier in pool_ids:
+            if mid in sig.excluded:
+                continue
+            arg = {"person": name, "kind": kind, "reason": "因为你喜欢 %s" % name}
+            if kind == "similar_person":
+                arg = {"person": name, "similar": who, "kind": kind, "tier": tier,
+                       "reason": "因为你喜欢 {person}，试试气质相近的 {similar}"}
+            out.append((mid, "coverage_" + kind, arg))
+    scored = []
+    for mid, kind, arg in _uniq(out):
+        m = by_id.get(mid) or {}
+        # 种子库三级优先级越高越靠前（tier 3 生态 > 1 同温层 > 2 跨文化按规范顺序，
+        # 但分数上同温层/生态都强于无 tier 的共现回退）。
+        tier_bonus = (0.6 - 0.12 * arg["tier"]) if "tier" in arg and arg["tier"] > 0 else 0
+        scored.append((_q(m) + tier_bonus
+                       + (0.2 if arg.get("kind") == "representative" else 0), mid, kind, arg))
+    scored.sort(key=lambda x: -x[0])
+    return [(mid, kind, arg) for _, mid, kind, arg in scored[:n]]
+
+
+def strategy_c(ctx, sig, n=2):
+    """时效性题材：求新派推近 3 年高分，怀旧派推同年代同文化圈冷门佳作。"""
+    by_id, tags, th = ctx["by_id"], ctx["tags"], ctx["th"]
+    ratio = sig.recent_ratio(by_id)
+    want_new = ratio is not None and ratio > 0.4
+    seeds = sig.seed_ids()[:12]
+    seed_years = [int(by_id[m]["year"]) for m in seeds if by_id.get(m) and by_id[m].get("year")]
+    mode_year = collections.Counter((y // 10) * 10 for y in seed_years).most_common(1)
+    decade = mode_year[0][0] if mode_year else None
+    out = []
+    for p in ctx["pools"]:
+        mid = int(p["id"])
+        if mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not _pass_quality(m, th):
+            continue
+        year = int(m.get("year") or 0)
+        region = str(m.get("region") or "other")
+        if want_new:
+            if year < sig.year - 3 or year > sig.year:
+                continue
+            reason = "近三年高分新片"
+            kind = "timely_new"
+        else:
+            if decade is None or not (decade <= year < decade + 10):
+                continue
+            if sig.regions and region not in sig.regions and m.get("pool") not in sig.langs:
+                continue
+            if float(m.get("p") or 0.5) >= 0.7:
+                continue
+            if not _pass_quality(m, th, high=True):
+                continue
+            reason = "同年代同文化圈的冷门佳作"
+            kind = "timely_classic"
+        out.append((mid, kind, {"reason": reason, "overlap": 0}))
+    return out[:n]
+
+
+def strategy_d(ctx, sig, n=None):
+    """大冒险：脱离常用题材/影人，但命中核心软标签；或近期全站破圈爆款。"""
+    n = ADVENTURE_QUOTA if n is None else n
+    by_id, tags, th, graph = ctx["by_id"], ctx["tags"], ctx["th"], ctx["graph"]
+    banned = set(sig.feedback.get("banned_people") or [])
+    core = collections.Counter()
+    seed_ids = sig.seed_ids()[:10]
+    for mid in seed_ids:
+        for d, vals in _soft_sig(tags, mid).items():
+            for v in vals:
+                core[(d, v)] += 1
+    core_pairs = {k for k, c in core.items() if c >= 1}
+    user_people = {p["name"] for p in sig.people}
+    # 破圈必须真的破圈：点名影片的主创与题材不算「舒适区外」。
+    # 否则点名《无间道》会把《无间道Ⅱ》当大冒险推给用户。
+    seed_people = set()
+    seed_genres = set()
+    for sm in seed_ids:
+        for pi in (graph["mp"].get(str(sm)) or graph["mp"].get(sm) or []):
+            seed_people.add(pi)
+        sm_m = by_id.get(sm) or {}
+        seed_genres |= set(sm_m.get("_gs") or [])
+    out = []
+    for p in ctx["pools"]:
+        mid = int(p["id"])
+        if mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not _pass_quality(m, th):
+            continue
+        # 游客没有核心软标签：用近两年全站热播当破圈爆款，
+        # 保证「大冒险 2 部」在新用户身上同样是硬配额。
+        if not core_pairs and not seed_ids:
+            year0 = int(m.get("year") or 0)
+            if mid in (ctx.get("hot_ids") or set()) and year0 >= sig.year - 2:
+                out.append((mid, "adventure", {"reason": "全站热议的破圈爆款",
+                                               "hot": True, "hit": 0}))
+            continue
+        genres = set(m.get("_gs") or [])
+        if genres and genres & sig.genres:
+            continue
+        if genres and len(genres & seed_genres) >= 2:
+            continue
+        pis = set(graph["mp"].get(str(mid)) or graph["mp"].get(mid) or [])
+        if seed_people & pis:
+            continue
+        year = int(m.get("year") or 0)
+        hit = 0
+        sig_b = _soft_sig(tags, mid)
+        for d, vals in sig_b.items():
+            for v in vals:
+                if (d, v) in core_pairs:
+                    hit += 1
+        hot = bool(ctx.get("hot_ids") and mid in ctx["hot_ids"] and year >= sig.year - 2)
+        if hit < 2 and not hot:
+            continue
+        reason = "全站热议的破圈爆款" if hot else "符合你气质、但不在舒适区"
+        out.append((mid, "adventure", {"reason": reason, "hot": hot, "hit": hit}))
+    out.sort(key=lambda x: -(x[2].get("hit") or 0) - (2 if x[2].get("hot") else 0))
+    return out[:n]
+
+
+def strategy_e(ctx, sig, need):
+    """美好回忆：从喜欢库提取权重最高影片，允许已看，只补差不替换。"""
+    if need <= 0:
+        return []
+    by_id = ctx["by_id"]
+    liked = list(dict.fromkeys(sig.movies + sig.liked))
+    scored = []
+    for mid in liked:
+        m = by_id.get(mid)
+        if not m:
+            continue
+        state = (sig.marks.get(mid) or {}).get("state")
+        w = 2.0 if mid in sig.movies else (1.2 if state == "want_watch" else 0.8)
+        scored.append((w * (0.5 + _q(m)), mid))
+    scored.sort(reverse=True)
+    return [(mid, "nostalgia", {"reason": "你的品味基石"})
+            for _, mid in scored[:need]]
+
+
+# ---------------------------------------------------------------- 组装
+def assemble(ctx, sig, adventure_n=None):
+    """按设计书组装：常规 → +D → 枯竭补E → D穿插第3/7 → E底部专区。"""
+    d_quota = ADVENTURE_QUOTA if adventure_n is None else adventure_n
+    A = strategy_a(ctx, sig, n=8)
+    B = strategy_b(ctx, sig, n=2)
+    C = strategy_c(ctx, sig, n=2)
+
+    # 游客/无信号兜底：冷启动按同圈质量分+热度给一批高分佳作，
+    # 保证新用户也有「常规推荐」，大冒险仍走独立策略。
+    if not sig.seed_ids() and not sig.people and not sig.genres:
+        ranked = sorted(ctx["pools"],
+                        key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
+        for p in ranked:
+            mid = int(p["id"])
+            m = ctx["by_id"].get(mid)
+            if m and _pass_quality(m, ctx["th"]) and mid not in sig.excluded:
+                A.append((mid, "coldstart_hot", {"reason": "高分佳作"}))
+            if len(A) >= 10:
+                break
+
+    # B 是固定 2 部硬配额，必须先占位，否则会被 A 的高分片吃掉。
+    normal = list(B)
+    seen = {x[0] for x in normal}
+    # C 穿插在 A 中（不额外占配额）
+    C = [x for x in C if x[0] not in seen]
+    if C:
+        A = [x for x in A if x[0] not in {c[0] for c in C}][:4] + C[:2] + \
+            [x for x in A if x[0] not in {c[0] for c in C}][4:]
+    for x in A:
+        if x[0] in seen:
+            continue
+        seen.add(x[0])
+        normal.append(x)
+        if len(normal) >= 8:
+            break
+
+    D = strategy_d(ctx, sig, n=d_quota)
+    if len(D) < d_quota:
+        # 配额硬约束：大冒险不足只能用美好回忆增量补齐，绝不替换常规推荐。
+        # 这里先保留已有的 D，差额记入 meta，由 E 在末尾补位（设计书 §5）。
+        pass
+
+    d_ids = {d[0] for d in D}
+    main = [x for x in normal if x[0] not in d_ids][:REC_TOTAL - len(D)]
+    # D 与常规池去重后可能出现缺口：从 A 的剩余候选补位，不替换 D、不动 E 的增量语义。
+    if len(main) < REC_TOTAL - len(D):
+        used = {x[0] for x in main} | d_ids
+        for x in A:
+            if x[0] in used:
+                continue
+            main.append(x)
+            used.add(x[0])
+            if len(main) >= REC_TOTAL - len(D):
+                break
+    d_items = list(D[:d_quota])
+    main += d_items
+
+    # 打散：D 移到第 3、第 7 位，避免连看两个大冒险
+    if d_items:
+        rest = [x for x in main if x not in d_items]
+        for pos, item in zip(ADVENTURE_POS, d_items):
+            if item in rest:
+                rest.remove(item)
+            idx = min(pos, len(rest))
+            rest.insert(idx, item)
+        main = rest[:REC_TOTAL]
+
+    nostalgia = []
+    if len(main) < REC_TOTAL:
+        used = {x[0] for x in main}
+        need = REC_TOTAL - len(main)
+        nostalgia = [x for x in strategy_e(ctx, sig, need) if x[0] not in used]
+
+    counts = collections.Counter(k for _, k, _ in main)
+    counts.update(collections.Counter("nostalgia" for _ in nostalgia))
+    return {
+        "items": main,
+        "nostalgia": nostalgia,
+        "meta": {
+            "strategy_counts": dict(counts),
+            "adventure_quota": d_quota,
+            "adventure_kept": len([x for x in main if x[1] == "adventure"]),
+            "nostalgia_triggered": bool(nostalgia),
+            "main_count": len(main),
+        },
+    }
+
+
+def to_items(specs, by_id, brief_fn, dn, lang, zone="main"):
+    """把策略元组转成前端卡片：tag / reason_key / reason_args 都带齐。"""
+    out = []
+    for mid, kind, arg in specs:
+        m = by_id.get(mid)
+        if not m:
+            continue
+        b = brief_fn(m, dn, lang)
+        b["tag"] = "大冒险" if kind == "adventure" else ("美好回忆" if kind == "nostalgia" else "常规推荐")
+        b["tag_key"] = kind
+        b["reason"] = arg.get("reason") or ""
+        b["reason_args"] = {k: v for k, v in arg.items() if k not in ("reason",)}
+        b["zone"] = zone
+        out.append(b)
+    return out

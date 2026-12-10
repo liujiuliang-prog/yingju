@@ -135,6 +135,11 @@ jobs:
         continue-on-error: true
         run: python3 yingju-m1/pipeline/build_charts_v086.py
 
+      # v1.3：推荐漏斗序列快照随每日 light 快照重建，避免线上推荐走全库扫描触发 CPU 超限
+      - name: 重建推荐漏斗序列快照（5 语）
+        continue-on-error: true
+        run: python3 _verify/build_recseq_v13.py
+
       # works_tv（剧/综艺/动画）用本地 build_works_tv.py 深抓，单次 > 60 分钟，
       # 不入每日 CI；kv_upload.py 遇缺失会跳过并保留 KV 旧值，不阻断电影日更。
       # 需要更新时本地跑：python build_works_tv.py --pages 4 && kv_upload.py --only works_tv
