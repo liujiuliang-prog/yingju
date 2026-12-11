@@ -1,0 +1,36 @@
+# 协作归属（与 CONTRIBUTING.md 第三节一致）
+# 语法：每行 = 路径模式 + 所有者；GitHub 以「最后匹配」的规则为准，故通用规则在前、具体规则在后。
+# 账号：@oniichanjl（代码侧） · @liujiuliang-prog（数据侧）
+
+# ---- 默认：其余文件两人共同负责 ----
+*                                   @oniichanjl @liujiuliang-prog
+
+# ---- 代码侧：算法 / 后端 / 前端 / 构建 / 部署 ----
+/yingju-demo/cloud/src/             @oniichanjl
+/yingju-demo/static/                @oniichanjl
+/yingju-demo/*.py                   @oniichanjl
+/yingju-m1/pipeline/                @oniichanjl
+/deploy/                            @oniichanjl
+/.github/workflows/                 @oniichanjl
+/README.md                          @oniichanjl
+/HANDOFF.md                         @oniichanjl
+/CONTRIBUTING.md                    @oniichanjl @liujiuliang-prog
+/.github/CODEOWNERS                 @oniichanjl @liujiuliang-prog
+
+# ---- 数据侧：v2.1 标注数据（output 目录混装，按文件名粒度归属）----
+/yingju-demo/output/talent_library_v2*.json   @liujiuliang-prog
+/yingju-demo/output/talent_substitute_map*.json @liujiuliang-prog
+/yingju-demo/output/tmdb_map.json             @liujiuliang-prog
+/yingju-demo/static/Tag_Translation.json      @liujiuliang-prog
+/yingju-m1/data/                              @liujiuliang-prog
+
+# ---- 代码侧生成物（落在 output/snapshot，仍归代码侧）----
+/yingju-demo/output/face_*.json     @oniichanjl
+/yingju-demo/output/face_*.csv      @oniichanjl
+/yingju-demo/output/stereotype_groups.json  @oniichanjl
+/yingju-demo/output/*.html          @oniichanjl
+/yingju-demo/output/*.md            @oniichanjl @liujiuliang-prog
+/yingju-demo/cloud/snapshot/        @oniichanjl
+
+# ---- 文档：共创，谁写谁署名（文首元信息）----
+/docs/                              @oniichanjl @liujiuliang-prog
