@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户产地圈约束 · 平替过滤演示</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#222;padding:20px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:24px;margin-bottom:6px}
+.sub{color:#666;font-size:14px;margin-bottom:20px}
+.principle{background:#fff;border-left:4px solid #c0392b;padding:14px 18px;border-radius:6px;margin-bottom:22px;font-size:14px;color:#444}
+.principle b{color:#c0392b}
+.scene{background:#fff;border-radius:10px;margin-bottom:24px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.scene-head{padding:14px 18px;background:linear-gradient(90deg,#2c3e50,#34495e);color:#fff}
+.scene-title{font-size:18px;font-weight:bold}
+.scene-scope{font-size:13px;opacity:.9;margin-top:4px}
+.cards{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{display:flex;gap:10px;border:1px solid #e3e6e8;border-left:4px solid #27ae60;border-radius:8px;padding:10px;background:#fff}
+.card.filtered{opacity:.45;border-left-color:#bbb;background:#fafafa}
+.card.filtered .title{text-decoration:line-through;color:#999}
+.poster{width:56px;height:80px;flex-shrink:0;border-radius:4px;overflow:hidden;background:#eee}
+.poster img{width:100%;height:100%;object-fit:cover}
+.noposter{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#bbb}
+.body{flex:1;min-width:0}
+.row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.kind{font-weight:bold}
+.bucket{color:#777;background:#f0f2f4;padding:1px 6px;border-radius:3px}
+.badge{font-size:11px;padding:1px 6px;border-radius:3px}
+.badge.keep{color:#27ae60;background:#eaf7ef}
+.badge.drop{color:#c0392b;background:#fdecea}
+.title{font-size:15px;font-weight:bold;margin:4px 0 2px}
+.year{font-size:12px;color:#999;font-weight:normal}
+.reason{font-size:12px;color:#555;margin-bottom:3px}
+.from{font-size:12px;color:#888}
+.foot{background:#fff;border-radius:8px;padding:14px 18px;font-size:13px;color:#555;margin-top:8px}
+.foot b{color:#2c3e50}
+@media(max-width:680px){.cards{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div style="background:#fff3cd;border-left:5px solid #ffc107;padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:14px;color:#7a5c00">
+<b>⚠ 历史演示（已过时）</b>：本页的「藤木直人→李雪健/陈道明」是<b>升级前</b>的错配。2026-12-10 已将「偶像派 vs 老戏骨」提升为<b>一级人设维度</b>，李雪健/张丰毅/陈道明已沉底，不再推荐给偶像派。请查看最新报告 <b>《偶像派优先_人设维度升级演示.html》</b>。
+</div>
+<h1>用户产地圈约束 · 平替过滤演示</h1>
+<div class="sub">同一位源影人（藤木直人 · 日本），不同用户产地偏好 → 推荐出不同的平替</div>
+<div class="principle">
+<b>核心原则：</b>平替的「跨文化」参照系是<b>用户</b>，不是源影人。用户只接受自己表态喜欢的产地圈——
+用户喜欢日本+美国，就不能推中国/韩国的平替。产地判定统一走发现页的六档文化圈口径（复用筛选算法）。
+</div>
+
+    <div class="scene">
+      <div class="scene-head">
+        <div class="scene-title">场景 A：用户未表态产地（降级，不过滤）</div>
+        <div class="scene-scope">用户接受产地圈：<b>全部（无约束）</b> · 保留 <b>4/4</b> 部平替</div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/cAS2e9hUwu6Ydsx7byXj16H00Ai.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#2980b9">同文化平替</span>
+              <span class="bucket">产地：华语圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">流浪地球2 <span class="year">2023</span></div>
+            <div class="reason">你喜欢 藤木直人 的成熟稳重；李雪健 也有相近的味道，或许正合你意。</div>
+            <div class="from">平替影人：<b>李雪健</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/mVjvyWPH6vlHga4NhDaFRL9jkj5.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#2980b9">同文化平替</span>
+              <span class="bucket">产地：华语圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">英雄 <span class="year">2002</span></div>
+            <div class="reason">你喜欢 藤木直人 的成熟稳重；陈道明 也有相近的味道，或许正合你意。</div>
+            <div class="from">平替影人：<b>陈道明</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#c0392b">跨文化平替</span>
+              <span class="bucket">产地：美加圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">蝙蝠侠：黑暗骑士 <span class="year">2008</span></div>
+            <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；摩根·弗里曼 虽隔着重洋，也有同样的回响。</div>
+            <div class="from">平替影人：<b>摩根·弗里曼</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/s8R23txlioy3OjAxXPAU0KZi9m.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#c0392b">跨文化平替</span>
+              <span class="bucket">产地：美加圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">地心引力 <span class="year">2013</span></div>
+            <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；乔治·克鲁尼 虽隔着重洋，也有同样的回响。</div>
+            <div class="from">平替影人：<b>乔治·克鲁尼</b></div>
+          </div>
+        </div></div>
+    </div>
+    <div class="scene">
+      <div class="scene-head">
+        <div class="scene-title">场景 B：用户喜欢日本 + 美国</div>
+        <div class="scene-scope">用户接受产地圈：<b>日本圈 + 美加圈</b> · 保留 <b>2/4</b> 部平替</div>
+      </div>
+      <div class="cards">
+        <div class="card filtered">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/cAS2e9hUwu6Ydsx7byXj16H00Ai.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#2980b9">同文化平替</span>
+              <span class="bucket">产地：华语圈</span><span class='badge drop'>✕ 过滤</span></div>
+            <div class="title">流浪地球2 <span class="year">2023</span></div>
+            <div class="reason">你喜欢 藤木直人 的成熟稳重；李雪健 也有相近的味道，或许正合你意。</div>
+            <div class="from">平替影人：<b>李雪健</b></div>
+          </div>
+        </div>
+        <div class="card filtered">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/mVjvyWPH6vlHga4NhDaFRL9jkj5.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#2980b9">同文化平替</span>
+              <span class="bucket">产地：华语圈</span><span class='badge drop'>✕ 过滤</span></div>
+            <div class="title">英雄 <span class="year">2002</span></div>
+            <div class="reason">你喜欢 藤木直人 的成熟稳重；陈道明 也有相近的味道，或许正合你意。</div>
+            <div class="from">平替影人：<b>陈道明</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#c0392b">跨文化平替</span>
+              <span class="bucket">产地：美加圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">蝙蝠侠：黑暗骑士 <span class="year">2008</span></div>
+            <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；摩根·弗里曼 虽隔着重洋，也有同样的回响。</div>
+            <div class="from">平替影人：<b>摩根·弗里曼</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="poster"><img src='https://image.tmdb.org/t/p/w342/s8R23txlioy3OjAxXPAU0KZi9m.jpg' onerror="this.style.display='none'"></div>
+          <div class="body">
+            <div class="row1"><span class="kind" style="color:#c0392b">跨文化平替</span>
+              <span class="bucket">产地：美加圈</span><span class='badge keep'>✓ 保留</span></div>
+            <div class="title">地心引力 <span class="year">2013</span></div>
+            <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；乔治·克鲁尼 虽隔着重洋，也有同样的回响。</div>
+            <div class="from">平替影人：<b>乔治·克鲁尼</b></div>
+          </div>
+        </div></div>
+    </div>
+<div class="foot">
+<b>落地说明：</b>产地偏好取自用户画像（偏好测试勾选的国家 + 显式选的地区），运行时只用「产地圈 ∈ 用户接受集合」一次集合判断完成过滤，
+零向量计算、零额外请求——延续「离线预计算 + 线上查表」架构。用户未表态任何产地时<b>不过滤</b>（降级保持原状）。
+</div>
+</div></body></html>

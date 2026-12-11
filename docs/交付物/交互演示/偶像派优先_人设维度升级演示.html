@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>偶像派 vs 实力派 · 一级人设维度升级</title>
+<style>
+body{margin:0;padding:24px;background:#f5f6fa;color:#2d3436;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:30px 0 12px;color:#2d3436}
+.sub{color:#636e72;margin-bottom:20px}
+.box{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:18px}
+.card{border-radius:8px;background:#fafbfc;padding:11px 14px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{color:#fff;font-size:12px;padding:2px 9px;border-radius:10px}
+.nm{font-size:16px;font-weight:700}.meta{font-size:12px;color:#888}
+.hint{font-size:12px;color:#0984e3;margin-top:3px}
+.old{background:#fff5f5;border:1px solid #ffe0e0;border-radius:8px;padding:9px 14px;margin-bottom:8px}
+.strike{font-size:15px;font-weight:700;color:#b2bec3;text-decoration:line-through}
+.why{font-size:13px;color:#d63031;margin-left:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.prior{display:grid;gap:7px;margin-top:8px}
+.pitem{display:flex;align-items:center;gap:12px;background:#fafbfc;border-radius:8px;padding:9px 14px}
+.pnum{font-size:19px;font-weight:800;color:#6c5ce7;min-width:26px}
+.ptxt{font-size:14px}.ptxt b{color:#2d3436}.ptxt span{color:#636e72}
+.note{background:#fffbe6;border-left:4px solid #fdcb6e;padding:10px 14px;border-radius:6px;font-size:13px;color:#7a6a2a;margin-top:10px}
+.ok{background:#eafaf1;border-left:4px solid #00b894;padding:10px 14px;border-radius:6px;font-size:13px;color:#1a7a5e;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #eef0f2}
+th{color:#636e72;font-weight:600}.up{color:#0984e3;font-weight:700}.down{color:#d63031;font-weight:700}
+</style></head><body><div class="wrap">
+<div style="background:#fff3cd;border-left:5px solid #ffc107;padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:14px;color:#7a5c00">
+<b>⚠ 已再次升级</b>：本页把人设压成「偶像派 vs 老戏骨」一根轴，摩根·弗里曼被误归偶像派。
+2026-12-10 最新订正为<b>二维框架「帅不帅 × 演技强弱」</b>（帅实力派/偶像派/不帅实力派），摩根/丹泽尔/李雪健/张丰毅同属「不帅实力派」。请查看 <b>《二维人设_帅与演技升级演示.html》</b>。
+</div>
+<h1>偶像派 vs 实力派：升为「一级人设维度」</h1>
+<div class="sub">2026-12-10 · 回答你的问题：是的，偶像/实力派应当是性别、国别之后的首要分流因素 · 只加权不过滤</div>
+
+<div class="box">
+<h2>为什么藤木直人会配到李雪健 / 张丰毅？</h2>
+<div class="ptxt" style="font-size:14px;line-height:1.9">
+诊断出<b>两个叠加的 bug</b>，都不在"17维气质"层面，而在"人设"层面：<br>
+<b>① 一级因素被降级成簇内微调</b>：旧代码里偶像分只在"气质簇相同且源是偶像"时生效，权重仅 <code>0.35×分差</code>。
+追星族最看重的"是不是同一类明星"，竟挂在气质匹配之后当装饰。<br>
+<b>② 打分口径误伤主流偶像</b>：<code>Tough/Cool</code> 被当成"荷尔蒙老戏骨"扣 1 分，
+导致<b>威尔·史密斯、丹泽尔·华盛顿、汤姆·克鲁斯、唐尼</b>全被误判——而他们都是主流偶像派。
+</div>
+<div class="note">关键证据：藤木直人与李雪健/张丰毅的<b>基础气质分完全相同（0.90）</b>——都是 <code>Vibe_Mature</code>＋同属 MatureCharm 簇。
+气质维度根本区分不了他们，唯一能区分的就是"偶像派 vs 老戏骨"的人设。</div>
+</div>
+
+<div class="box">
+<h2>修正后的优先级框架</h2>
+<div class="prior">
+<div class="pitem"><span class="pnum">①</span><span class="ptxt"><b>性别一致</b> <span>· 硬约束，不符淘汰</span></span></div>
+<div class="pitem"><span class="pnum">②</span><span class="ptxt"><b>用户喜欢的国别/语言</b> <span>· 硬约束，worker 侧产地过滤</span></span></div>
+<div class="pitem"><span class="pnum">③</span><span class="ptxt"><b>偶像派 vs 实力派（人设）</b> <span>· 一级维度：人设失配不进同温层，只降权不过滤</span></span></div>
+<div class="pitem"><span class="pnum">④</span><span class="ptxt"><b>种族 + 外表 + 偶像浓度</b> <span>· 高权重，主导同档排序</span></span></div>
+<div class="pitem"><span class="pnum">⑤</span><span class="ptxt"><b>17维类型同温层</b> <span>· 次级加分，不再主导</span></span></div>
+</div>
+</div>
+
+<div class="box">
+<h2>偶像派打分口径（旧库近似）</h2>
+<div class="grid">
+<div>
+<div class="ptxt" style="font-size:13px"><b style="color:#0984e3">偶像派（正分）</b></div>
+<table>
+<tr><td>偶像工业体系</td><td>日韩新时代 / 港片黄金时代</td><td class="up">+2</td></tr>
+<tr><td>粉丝圈/国民度</td><td>偶像/粉丝/多栖/国民</td><td class="up">+2</td></tr>
+<tr><td>亲和气质</td><td>Elegant / Sunny / Charming</td><td class="up">+1</td></tr>
+</table>
+</div>
+<div>
+<div class="ptxt" style="font-size:13px"><b style="color:#d63031">实力派 / 老戏骨（负分）</b></div>
+<table>
+<tr><td>大陆现实主义</td><td>Era_CNMainland</td><td class="down">−1</td></tr>
+<tr><td>纯奖项派</td><td>无偶像工业标签</td><td class="down">−1</td></tr>
+<tr><td>历史正剧/战争</td><td>History / War</td><td class="down">−1</td></tr>
+</table>
+</div>
+</div>
+<div class="ok"><b>Tough/Cool 不再扣分</b>（主流动作明星标配，非老戏骨）；欧美主流明星 IU≈0 也算偶像派。
+另修一处脏数据：克里斯·埃文斯/道恩·强森（美国）被误标"日韩偶像时代"，已按产地设防，不再白拿偶像分。</div>
+</div>
+
+<div class="box">
+<h2>案例一：藤木直人（儒雅偶像派大叔）</h2>
+<div class="grid">
+<div>
+<div class="ptxt" style="font-size:13px;margin-bottom:6px"><b style="color:#d63031">修正前（错配）</b></div>
+<div class="old"><span class="strike">李雪健</span><span class="why">纯奖项＋历史正剧＝老戏骨，却因气质同簇被配上来</span></div>
+<div class="old"><span class="strike">张丰毅</span><span class="why">同上，日系儒雅帅哥配成内地硬汉老戏骨</span></div>
+</div>
+<div>
+<div class="ptxt" style="font-size:13px;margin-bottom:6px"><b style="color:#00b894">修正后（人设一致）</b></div>
+<div class="card" style="border-left:4px solid #0984e3"><span class="nm">吴慷仁</span><span class="meta">东亚 · 儒雅成熟偶像派</span></div>
+<div class="card" style="border-left:4px solid #0984e3"><span class="nm">役所广司</span><span class="meta">日本 · 儒雅成熟男星</span></div>
+<div class="card" style="border-left:4px solid #00b894"><span class="nm">摩根·弗里曼 / 乔治·克鲁尼</span><span class="meta">跨文化偶像派</span></div>
+<div class="hint">李雪健/张丰毅/陈道明已沉底，绝不进入偶像派的同温层</div>
+</div>
+</div>
+<div class="note">诚实说明：旧库里藤木与役所广司/吴慷仁的标签完全相同（<code>Vibe_Mature + 日本新时代 + 奖项</code>），
+数据粒度上无法区分谁"更该"排第一；高桥一生/福山雅治仍在同档候选池。契约 v2 的外表/粉丝圈字段到位后可精确排序。</div>
+</div>
+
+<div class="box">
+<h2>案例二：摩根·弗里曼（你的补充："没有黑人口音"）</h2>
+<div class="grid">
+<div>
+<div class="ptxt" style="font-size:13px;margin-bottom:6px"><b style="color:#0984e3">修正后</b></div>
+<div class="card" style="border-left:4px solid #0984e3"><span class="nm">丹泽尔·华盛顿</span><span class="meta">同肤色 · 主流偶像派 · t1</span></div>
+<div class="card" style="border-left:4px solid #0984e3"><span class="nm">西德尼·波蒂埃</span><span class="meta">同肤色 · 主流偶像派 · t1</span></div>
+<div class="card" style="border-left:4px solid #00b894"><span class="nm">克鲁尼 / 布鲁斯南</span><span class="meta">跨文化偶像派</span></div>
+</div>
+<div>
+<div class="ptxt" style="font-size:13px;margin-bottom:6px"><b style="color:#00b894">关键修复</b></div>
+<div class="ptxt" style="font-size:13px;line-height:1.9">
+威尔·史密斯的偶像分从 <span class="down">−1（被误判老戏骨）</span> 修正为 <span class="up">+1（主流偶像派）</span>——
+正是你说的<b>"没有黑人口音"</b>共性：主流化、去刻板化的大众偶像身份，与"老戏骨"无关。<br><br>
+同肤色同人设（都是主流黑人偶像派）优先于跨肤色气质匹配，不再出现"黑人配白人只因气质像"。
+</div>
+</div>
+</div>
+</div>
+
+<div class="box">
+<h2>回归：4 个官方验收案例全部保持</h2>
+<table>
+<tr><th>源</th><th>期望平替</th><th>结果</th></tr>
+<tr><td>汤姆·克鲁斯</td><td>小罗伯特·唐尼</td><td class="up">✓ 通过</td></tr>
+<tr><td>木村拓哉</td><td>山下智久</td><td class="up">✓ 通过</td></tr>
+<tr><td>皮尔斯·布鲁斯南</td><td>肖恩·康纳利</td><td class="up">✓ 通过</td></tr>
+<tr><td>梁朝伟</td><td>金城武</td><td class="up">✓ 通过</td></tr>
+<tr><td>摩根·弗里曼（新增）</td><td>丹泽尔·华盛顿</td><td class="up">✓ 通过</td></tr>
+</table>
+<div class="ok">线上是<b>纯查表</b>：预计算表已用新算法重建（1041 人），并新增"偶像派不得配老戏骨"质量校验。
+worker 只查表 O(1)，无实时重算，服务器压力不变。</div>
+</div>
+
+</div></body></html>

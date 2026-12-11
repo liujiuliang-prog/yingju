@@ -108,7 +108,9 @@ class Signals:
         self.year = year
 
     def seed_ids(self):
-        return list(dict.fromkeys(self.movies + self.liked))
+        # 剧集种子纳入锚定：有演员图时 strategy_a 能从喜欢的剧反查主创；
+        # 电影侧 graph.mp 不含剧集 id，查不到主创，天然无害。
+        return list(dict.fromkeys(self.movies + self.series + self.liked))
 
     def recent_ratio(self, by_id):
         years = []
@@ -554,3 +556,401 @@ def to_items(specs, by_id, brief_fn, dn, lang, zone="main"):
         b["zone"] = zone
         out.append(b)
     return out
+
+
+# ================================================================ 有限精选配比 v3
+# 产品初心：有限选择里提高命中率，而非无限全库。一次恰好 20 部，配比固定：
+#   hard=10   硬偏好：国别/语言/题材全中；题材严格度 严格交集→部分交集→合集 递减
+#   person=5  喜欢的影星/导演作品
+#   substitute=2 喜欢影星的平替出演影片
+#   adventure=3  测试边界的大冒险
+CURATED_TOTAL = 20
+CURATED_QUOTA = {"hard": 10, "person": 5, "substitute": 2, "adventure": 3}
+# 硬偏好 10 部内部题材严格度梯度：4 严格交集 + 3 部分交集 + 3 合集
+HARD_TIERS = (("strict", 4), ("partial", 3), ("union", 3))
+
+
+def _m_genres(m):
+    gs = m.get("_gs")
+    if gs is None:
+        try:
+            gs = json.loads(m.get("genres") or "[]")
+        except Exception:
+            gs = []
+    return set(gs) if isinstance(gs, list) else set()
+
+
+def _m_regions(m):
+    out = {str(m.get("region") or "").lower()}
+    out |= {str(c).lower() for c in (m.get("countries") or [])}
+    out.discard("")
+    return out
+
+
+def _m_langs(m):
+    return {str(x).lower() for x in (m.get("lang_tags") or []) if str(x)}
+
+
+def _geo_ok(m, want_r, want_l):
+    """用户填了国别就要求命中，填了语言就要求命中；没填的维度视为不设限。"""
+    rs = _m_regions(m)
+    ls = _m_langs(m)
+    if want_r and not (rs & want_r):
+        # 国别码常见 us/cn/jp/kr；lang_tags 桶也可辅助判定华语
+        if not (want_r & ls):
+            return False
+    if want_l and not (ls & want_l):
+        # region 反推语言：cn/hk/tw→hans/hant/yue, jp→ja, kr→ko, us→en
+        back = {"cn": "hans", "hk": "yue", "tw": "hant", "jp": "ja", "kr": "ko", "us": "en"}
+        if not any(back.get(r) in want_l for r in rs):
+            return False
+    return True
+
+
+def strategy_hard(ctx, sig, quota=CURATED_QUOTA["hard"]):
+    """硬偏好：国别/语言/题材全中，按题材严格度三档配额取。
+
+    题材交集>=2 且 国别语言全中 = strict；题材交集>=1 且国别语言全中 = partial；
+    题材交集>=1（国别/语言放宽）= union。用户未填的维度视为不设限，不伪造命中。
+    严格度梯度：4 strict + 3 partial + 3 union = 10。
+    """
+    by_id, th = ctx["by_id"], ctx["th"]
+    want_g = set(sig.genres)
+    want_r = {str(x).lower() for x in (sig.regions or []) if str(x)}
+    want_l = {str(x).lower() for x in (sig.langs or []) if str(x)}
+    buckets = {"strict": [], "partial": [], "union": []}
+    for p in ctx["pools"]:
+        mid = int(p["id"])
+        if mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not _pass_quality(m, th):
+            continue
+        gs = _m_genres(m)
+        n_hit = len(gs & want_g) if want_g else 0
+        if n_hit < 1:
+            continue  # 题材是硬偏好核心，无交集不进
+        geo = _geo_ok(m, want_r, want_l)
+        if n_hit >= 2 and geo:
+            tier = "strict"
+        elif n_hit >= 1 and geo:
+            tier = "partial"
+        else:
+            tier = "union"
+        reason = {"strict": "题材多项交集 · 国别语言全中",
+                  "partial": "命中你的题材 · 主要偏好相符",
+                  "union": "题材相关 · 放宽匹配"}[tier]
+        buckets[tier].append((mid, "hard_" + tier,
+                              {"reason": reason, "overlap": n_hit, "tier": tier}))
+    # 各档按质量分排序后按梯度取，档内不足则把余额顺延到下一档
+    for tier in buckets:
+        buckets[tier].sort(key=lambda x: -_q(by_id.get(x[0]) or {}))
+    out = []
+    carry = 0
+    for tier, need in HARD_TIERS:
+        take = buckets[tier][:need + carry]
+        out += take
+        carry = (need + carry) - len(take)
+    # 仍不足（题材池太小）：从所有档剩余里按质量补齐，保证硬偏好尽量接近 10
+    if len(out) < quota:
+        used = {x[0] for x in out}
+        for tier in ("strict", "partial", "union"):
+            for x in buckets[tier]:
+                if x[0] in used:
+                    continue
+                out.append(x)
+                used.add(x[0])
+                if len(out) >= quota:
+                    break
+            if len(out) >= quota:
+                break
+    return out[:quota]
+
+
+def _persona_recall(ctx, sig, n, kind):
+    """样本无演员/导演出演字段时的统一戏路降级路径（电影/剧集共用）。
+
+    触发条件只有一个：ctx['cast_available'] is False——由样本决定，不按媒介硬编码。
+    kind=person 走用户喜欢影人的戏路题材（persona_genres）；
+    kind=substitute 额外并入用户点名喜欢作品的题材（anchor_genres），当作"相近戏路"。
+    """
+    by_id, th = ctx["by_id"], ctx["th"]
+    pg = set(ctx.get("persona_genres") or [])
+    if kind == "substitute":
+        pg |= set(ctx.get("anchor_genres") or [])
+    if not pg:
+        return []
+    hint = ctx.get("persona_hint") or ""
+    reason = (hint or "戏路题材相近（样本无出演信息）") if kind == "person" \
+        else "相近戏路的作品（样本无出演信息）"
+    out = []
+    for p in ctx["pools"]:
+        mid = int(p["id"])
+        if mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not _pass_quality(m, th):
+            continue
+        hit = len(_m_genres(m) & pg)
+        if not hit:
+            continue
+        out.append((mid, kind, {"reason": reason, "overlap": hit,
+                                "degraded": True, "label": "戏路相近",
+                                "cast_unavailable": True}))
+    out.sort(key=lambda x: -_q(by_id.get(x[0]) or {}) - min(5, x[2]["overlap"]) * 0.1)
+    return out[:n]
+
+
+def strategy_person(ctx, sig, n=CURATED_QUOTA["person"]):
+    """喜欢的影星/导演作品。样本带出演字段走精确主创；否则统一走戏路降级。"""
+    if ctx.get("cast_available") is False:
+        return _persona_recall(ctx, sig, n, "person")
+    src = strategy_a(ctx, sig, n=n * 3)
+    picked = [x for x in src if x[1] == "anchor_person"][:n]
+    if len(picked) < n:
+        used = {x[0] for x in picked}
+        for x in src:
+            if x[0] in used:
+                continue
+            picked.append(x)
+            used.add(x[0])
+            if len(picked) >= n:
+                break
+    # 统一 bucket 归类
+    return [(mid, "person", {**arg, "reason": arg.get("reason") or "你喜欢的影人作品"})
+            for mid, _, arg in picked[:n]]
+
+
+def strategy_substitute(ctx, sig, n=CURATED_QUOTA["substitute"]):
+    """喜欢影星的平替出演。样本带出演字段走相似影人；否则统一走戏路降级。"""
+    if ctx.get("cast_available") is False:
+        return _persona_recall(ctx, sig, n, "substitute")
+    src = strategy_b(ctx, sig, n=max(n * 4, 8))
+    subs = [x for x in src if "similar" in str(x[1]) or (x[2].get("kind") == "similar_person")][:n]
+    if len(subs) < n:
+        used = {x[0] for x in subs}
+        for x in src:
+            if x[0] in used:
+                continue
+            subs.append(x)
+            used.add(x[0])
+            if len(subs) >= n:
+                break
+    return [(mid, "substitute",
+             {**arg, "reason": arg.get("reason") or "你喜欢的影人的平替出演"})
+            for mid, _, arg in subs[:n]]
+
+
+def assemble_curated(ctx, sig):
+    """有限精选统一入口：严格 10+5+2+3=20，带 bucket/中文标签，去重后不足按档补齐。
+
+    电影与电视剧共用本函数，区别只在喂进来的样本（ctx）：
+      - 样本带演员/导演图 → cast_available=True，person/substitute 走精确主创/平替；
+      - 样本无出演字段   → cast_available=False，person/substitute 走戏路题材降级，
+        策略内部已如实标注 degraded/label，这里不再按媒介做二次软化。
+    """
+    H = strategy_hard(ctx, sig)
+    P = strategy_person(ctx, sig)
+    S = strategy_substitute(ctx, sig)
+    A = strategy_d(ctx, sig, n=CURATED_QUOTA["adventure"])
+
+    groups = [("hard", H), ("person", P), ("substitute", S), ("adventure", A)]
+    used = set()
+    picked = {k: [] for k, _ in groups}
+    for k, items in groups:
+        for x in items:
+            if x[0] in used:
+                continue
+            used.add(x[0])
+            picked[k].append(x)
+
+    # 冷启动兜底池：游客/无信号时所有策略候选皆空，按质量分+热度排序补位，
+    # 保持电影/剧集同一口径（旧 assemble 的冷启动逻辑收敛到这里）。
+    ranked = sorted(
+        [x for x in ctx["pools"]
+         if int(x["id"]) not in sig.excluded
+         and _pass_quality(ctx["by_id"].get(int(x["id"])) or {}, ctx["th"])],
+        key=lambda x: -(float(x.get("q") or 0) * 0.65 + float(x.get("p") or 0) * 0.35))
+
+    # 配额硬约束：某类不足，从其它类的余额按优先级补齐，保持总数 20
+    order = ["hard", "person", "adventure", "substitute"]
+    for k in order:
+        need = CURATED_QUOTA[k] - len(picked[k])
+        while need > 0:
+            donor = None
+            for d in order:
+                if d == k:
+                    continue
+                # 只从超额的类里借（这里各池独立，借用其原始候选）
+                extra = {
+                    "hard": lambda: [x for x in strategy_hard(ctx, sig, quota=20) if x[0] not in used],
+                    "person": lambda: [x for x in strategy_person(ctx, sig, n=20) if x[0] not in used],
+                    "substitute": lambda: [x for x in strategy_substitute(ctx, sig, n=20) if x[0] not in used],
+                    "adventure": lambda: [x for x in strategy_d(ctx, sig, n=20) if x[0] not in used],
+                }
+                cand = extra[d]()
+                if cand:
+                    donor = cand[0]
+                    break
+            from_cold = False
+            if donor is None:
+                # 所有策略候选枯竭 → 用冷启动池按质量补齐，标签如实标「高分佳作」
+                for rp in ranked:
+                    rid = int(rp["id"])
+                    if rid in used:
+                        continue
+                    donor = (rid, "coldstart", {"reason": "高分佳作"})
+                    from_cold = True
+                    break
+            if donor is None:
+                break
+            newx = (donor[0], k, {**donor[2], "borrowed": True})
+            if from_cold:
+                newx = (donor[0], k, {**newx[2], "label": "高分佳作", "coldstart": True})
+            elif ctx.get("cast_available") is False and k in ("person", "substitute"):
+                newx = (donor[0], k, {**newx[2], "degraded": True,
+                                       "label": "戏路相近",
+                                       "reason": ctx.get("persona_hint") or "戏路题材相近（样本无出演信息）"})
+            picked[k].append(newx)
+            used.add(donor[0])
+            need -= 1
+
+    # 组装：按 每类的位置穿插，避免同类扎堆；保持 bucket 可数
+    main = []
+    seq = [
+        ("hard", 0), ("hard", 1), ("person", 0), ("hard", 2),
+        ("adventure", 0), ("hard", 3), ("substitute", 0), ("person", 1),
+        ("hard", 4), ("hard", 5), ("adventure", 1), ("person", 2),
+        ("hard", 6), ("substitute", 1), ("person", 3), ("hard", 7),
+        ("adventure", 2), ("person", 4), ("hard", 8), ("hard", 9),
+    ]
+    emitted = set()
+    for k, idx in seq:
+        if idx < len(picked[k]) and (k, idx) not in emitted:
+            main.append(picked[k][idx])
+            emitted.add((k, idx))
+    # 兜底：序列没排满时把剩余项顺序补上
+    for k in [x[0] for x in groups]:
+        for i, x in enumerate(picked[k]):
+            if (k, i) not in emitted:
+                main.append(x)
+                emitted.add((k, i))
+    main = main[:CURATED_TOTAL]
+
+    counts = {}
+    for _, bucket, _ in main:
+        counts[bucket] = counts.get(bucket, 0) + 1
+    return {
+        "items": main,
+        "meta": {
+            "curated": True,
+            "total": len(main),
+            "bucket_counts": counts,
+            "quota": dict(CURATED_QUOTA),
+            "cast_available": bool(ctx.get("cast_available", True)),
+        },
+    }
+
+
+# 有限精选的 bucket → 中文标签。细分 hard 档也给可读标签。
+CURATED_TAG = {
+    "hard_strict": "硬偏好·全中",
+    "hard_partial": "硬偏好",
+    "hard_union": "硬偏好·拓展",
+    "person": "你喜欢的影人",
+    "substitute": "平替出演",
+    "adventure": "大冒险",
+}
+
+
+def to_items_curated(specs, by_id, brief_fn, dn, lang, zone="main"):
+    """有限精选卡片：每部带 bucket / 中文标签 / 解释文案，供前端角标展示。"""
+    out = []
+    for mid, bucket, arg in specs:
+        m = by_id.get(mid)
+        if not m:
+            continue
+        b = brief_fn(m, dn, lang)
+        b["tag"] = arg.get("label") or CURATED_TAG.get(bucket, "为你精选")
+        b["bucket"] = bucket
+        b["tag_key"] = bucket
+        b["reason"] = arg.get("reason") or ""
+        b["reason_args"] = {k: v for k, v in arg.items() if k not in ("reason",)}
+        b["degraded"] = bool(arg.get("degraded"))
+        b["zone"] = zone
+        out.append(b)
+    return out
+
+
+# ---------------------------------------------------------------- 样本适配层
+# 产品原则：电影/电视剧推荐机制与算法完全一致，区别仅在于喂进去的样本。
+# 本函数把剧集样本翻译成与电影 pools/by_id 同构的结构，之后两条路径都调用
+# 同一个 assemble_curated + to_items_curated，不再各写一套打分/配额/换批。
+def adapt_tv_works(works, persona_genres=None, persona_hint="", anchor_genres=None,
+                   th=None, lang_tags_of=None, hot_ids=None,
+                   tv_graph=None, seeds=None):
+    """剧集样本 → 统一 ctx。
+
+    - 题材 genres_cn → _gs（与电影中文题材同源）
+    - 质量分 vote_avg/10 → q；热度 vote_count → p；统一 pool='tv'
+    - 保留原始字段供 work_brief 生成卡片
+    - tv_graph（剧集演员图，与 rec_graph 同构）：
+        有有效图 → cast_available=True，person/substitute 走精确主创/平替；
+        无图      → cast_available=False，策略层自动走戏路降级（前向兼容）。
+    """
+    by_id, pools = {}, []
+    for w in works:
+        tid = int(w.get("id") or w.get("tmdb_id") or 0)
+        if not tid:
+            continue
+        gs = set(w.get("genres_cn") or w.get("genres") or [])
+        countries = [str(c).upper() for c in (w.get("countries") or w.get("country_names") or [])]
+        region = str(w.get("region") or (countries[0] if countries else "")).lower()
+        lt = w.get("lang_tags")
+        if not lt and lang_tags_of:
+            try:
+                lt = lang_tags_of(w)
+            except Exception:
+                lt = []
+        q = round(max(0, min(1, float(w.get("vote_avg") or 0) / 10.0)), 4)
+        p = round(min(1, float(w.get("vote_count") or 0) / 30000.0), 4)
+        # 以原始样本为底，补充电影侧同名字段；work_brief 依赖的原始字段原样保留
+        m = dict(w)
+        m.update({
+            "id": tid, "tmdb_id": tid,
+            "_gs": sorted(gs), "genres": sorted(gs),
+            "region": region, "countries": countries,
+            "lang_tags": sorted(str(x).lower() for x in (lt or []) if str(x)),
+            "year": w.get("year") or 0,
+            "q": q, "p": p, "pool": "tv",
+            "title_cn": w.get("title_cn") or w.get("title_orig"),
+            "title_orig": w.get("title_orig") or "",
+            "type": w.get("type") or "series",
+        })
+        by_id[tid] = m
+        pools.append({"id": tid, "q": q, "p": p, "pool": "tv"})
+    g = tv_graph or {}
+    pn = g.get("pn") or []
+    has_graph = bool(pn) and bool(g.get("pm")) and bool(g.get("mp"))
+    # 有效演员图：复用图的门槛；无图：默认门槛并走戏路降级（前向兼容）
+    graph = {
+        "mp": g.get("mp") or {}, "pm": g.get("pm") or [],
+        "pn": pn, "sim": g.get("sim") or [], "th": g.get("th") or {},
+    }
+    # ctx["th"] 始终是 {pool: {base, high}}；优先用演员图自带的剧集门槛
+    graph_th = (g.get("th") or {}).get("tv")
+    th_eff = dict(th) if th else {}
+    if graph_th:
+        th_eff["tv"] = graph_th
+    th_eff.setdefault("tv", {"base": 0.6, "high": 0.72})
+    name_idx = {str(n): i for i, n in enumerate(pn)}
+    return {
+        "by_id": by_id, "pools": pools, "th": th_eff,
+        "graph": graph,
+        "tags": {}, "name_idx": name_idx, "seeds": seeds or {},
+        "hot_ids": set(hot_ids or []),
+        "cast_available": has_graph,
+        "persona_genres": set(persona_genres or []),
+        "persona_hint": persona_hint or "",
+        "anchor_genres": set(anchor_genres or []),
+    }

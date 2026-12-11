@@ -15,7 +15,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.cloudflare.com/client/v4"
-KEYS = ["catalog", "light", "index", "tags", "tag_strength", "people", "pools", "meta", "coldstart", "cold_ids", "works_tv", "hot", "works_master", "works_detail", "charts", "taste_light", "taste_people", "rec_graph", "seed_talents", "watch_options"]
+KEYS = ["catalog", "light", "index", "tags", "tag_strength", "people", "pools", "meta", "coldstart", "cold_ids", "works_tv", "hot", "works_master", "works_detail", "charts", "taste_light", "taste_people", "rec_graph", "tv_rec_graph", "work_alias", "seed_talents", "watch_options"]
 LANGS = ["en", "ja", "ko", "hant"]
 for _l in LANGS:
     KEYS += [f"catalog_{_l}", f"light_{_l}", f"coldstart_{_l}"]

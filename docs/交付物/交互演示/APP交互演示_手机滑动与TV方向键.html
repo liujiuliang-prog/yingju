@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>品味 · APP 交互演示（手机滑动 / TV 方向键）</title>
+<style>
+:root{
+  --bg:#070b11; --bg2:#0d141e; --panel:#111b27; --panel2:#162232;
+  --line:#223349; --text:#e8eef6; --muted:#93a4b8; --dim:#5d6e83;
+  --accent:#4fd1c5; --gold:#e8b04b; --red:#e05260; --green:#3fb98a;
+  --focus:#e8b04b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 50% -10%,#132033,var(--bg));color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}
+
+/* ---------- 顶部工具条 ---------- */
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:12px 18px;
+  border-bottom:1px solid var(--line);background:rgba(8,12,18,.82);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.brand small{font-weight:500;color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:700}
+.seg button.on{background:var(--accent);color:#05201d}
+.instate{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+  border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+.instate b{color:var(--accent);font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* ---------- 舞台 ---------- */
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:18px;position:relative}
+
+/* 手机外壳 */
+.phone{width:390px;height:min(760px,86vh);background:#05080c;border:10px solid #1a2735;border-radius:44px;
+  box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 0 0 2px #0b1119;overflow:hidden;position:relative;display:none}
+.phone.on{display:block}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:22px;background:#05080c;
+  border-radius:0 0 16px 16px;z-index:30}
+
+/* TV 外壳 */
+.tv{width:min(1000px,72vw);aspect-ratio:16/9;background:#05080c;border:12px solid #1a2735;border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;position:relative;display:none}
+.tv.on{display:block}
+
+/* ---------- 应用内布局（手机 & TV 共用页面片段） ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.phantom{display:none}
+.app-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+.app-head .logo{font-weight:900;color:var(--gold);letter-spacing:1px}
+.app-head .sub{font-size:11px;color:var(--dim)}
+.tabs{flex:0 0 auto;display:flex;gap:6px;padding:6px 14px}
+.tab{padding:7px 13px;border-radius:16px;font-size:12px;color:var(--muted);background:#0e1722;border:1px solid transparent;cursor:pointer}
+.tab.on{color:#05201d;background:var(--accent);font-weight:800}
+
+.rail-wrap{flex:1;min-height:0;overflow-y:auto;padding:4px 0 90px}
+.rail{margin:12px 0}
+.rail h3{font-size:13px;color:var(--text);padding:0 16px 8px;display:flex;justify-content:space-between}
+.rail h3 span{font-size:11px;color:var(--dim);font-weight:500}
+.rail-track{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail-track::-webkit-scrollbar{display:none}
+.card{flex:0 0 116px;scroll-snap-align:start;cursor:pointer;position:relative;outline:none;border-radius:10px}
+.tv .card{flex-basis:132px}
+.poster{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(150deg,#20304a,#0e1622);position:relative;
+  border:2px solid transparent;transition:transform .16s,box-shadow .16s,border-color .16s}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster .fb{position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;font-size:12px;color:#9fb0c4}
+.card .ct{font-size:12px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{font-size:10px;color:var(--muted);margin-top:2px}
+.card .sc{color:var(--gold);font-weight:800}
+.card .badge{position:absolute;top:6px;right:6px;background:rgba(8,12,18,.86);border-radius:6px;padding:2px 6px;font-size:10px;color:var(--accent)}
+
+/* 焦点 / 悬停 */
+body[data-input="dpad"] .card.focused .poster{border-color:var(--focus);box-shadow:0 0 0 3px rgba(232,176,75,.3),0 0 24px rgba(232,176,75,.35);transform:scale(1.06)}
+body[data-input="pointer"] .card.hovered .poster{border-color:rgba(79,209,197,.7);box-shadow:0 0 0 2px rgba(79,209,197,.25);transform:translateY(-3px)}
+body[data-input="pointer"]{cursor:default}
+body[data-input="dpad"]{cursor:none}
+
+.hero{margin:14px 16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  background:linear-gradient(120deg,#132133,#0e1620);display:flex;align-items:center;gap:12px;cursor:pointer}
+.hero .ic{width:42px;height:42px;border-radius:12px;background:var(--gold);color:#241800;display:grid;place-items:center;font-size:22px;font-weight:900;flex:0 0 auto}
+.hero b{font-size:14px}
+.hero p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.hintbar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;background:linear-gradient(0deg,#05080c 40%,transparent);
+  font-size:11px;color:var(--muted);text-align:center;z-index:12}
+
+/* TV 页面：左导航 + 内容 */
+.tv .app{flex-direction:row}
+.tv .side{width:180px;flex:0 0 auto;border-right:1px solid var(--line);padding:18px 12px;background:#0a1018}
+.tv .side .logo{font-weight:900;color:var(--gold);font-size:18px;margin-bottom:18px;letter-spacing:1px}
+.tv .nav{display:flex;flex-direction:column;gap:6px}
+.tv .nav button{text-align:left;padding:10px 14px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);
+  font-size:13px;cursor:pointer;outline:none}
+.tv .nav button.on{background:#132133;color:var(--text)}
+.tv .nav button.focused{border-color:var(--focus);box-shadow:0 0 0 2px rgba(232,176,75,.25);color:var(--text)}
+.tv .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tv .rail-track{gap:16px}
+.tv .hintbar{position:static;background:#0a1018;border-top:1px solid var(--line);text-align:left;padding:8px 18px}
+</style>
+</head>
+<body data-input="touch">
+<div class="topbar">
+  <div class="brand"><i></i>品味 <small>· APP 交互演示</small></div>
+  <div class="spacer"></div>
+  <div class="instate"><span class="dot"></span>当前输入 <b id="inputLabel">touch 触摸</b></div>
+  <div class="seg">
+    <button id="mPhone" class="on">📱 手机（滑动/点击）</button>
+    <button id="mTv">📺 TV（方向键）</button>
+  </div>
+</div>
+
+<div class="stage">
+  <!-- 手机 -->
+  <div class="phone on" id="phone">
+    <div class="notch"></div>
+    <div class="app" id="phoneApp"></div>
+  </div>
+  <!-- TV -->
+  <div class="tv" id="tv">
+    <div class="app" id="tvApp"></div>
+  </div>
+  <!-- 遥控器（TV 模式显示） -->
+  <div id="remote" style="display:none;flex-direction:column;gap:10px;align-items:center">
+    <div style="font-size:12px;color:var(--muted);text-align:center;max-width:150px;line-height:1.5">
+      模拟遥控器<br>也可用键盘方向键 / Enter / Esc
+    </div>
+    <div class="dpad" style="display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px">
+      <span></span><button data-k="ArrowUp">↑</button><span></span>
+      <button data-k="ArrowLeft">←</button><button data-k="Enter">OK</button><button data-k="ArrowRight">→</button>
+      <span></span><button data-k="ArrowDown">↓</button><span></span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button data-k="ContextMenu" style="padding:8px 12px">菜单≡</button>
+      <button data-k="Escape" style="padding:8px 12px">返回</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 真实内容（来自本地 charts 快照，非编造） ================= */
+const MOVIES=[
+ {t:'蝙蝠侠：黑暗骑士',y:2008,s:9.2,p:'https://image.tmdb.org/t/p/w342/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg'},
+ {t:'肖申克的救赎',y:1994,s:8.7,p:'https://image.tmdb.org/t/p/w342/aAdnwqwkKX5PPcr8EdtaiA8AZVl.jpg'},
+ {t:'教父',y:1972,s:8.7,p:'https://image.tmdb.org/t/p/w342/y03tzUKvkRCYwJ5NWys4W4bnS9m.jpg'},
+ {t:'花样年华',y:2000,s:8.8,p:'https://image.tmdb.org/t/p/w342/1Z32pKrmWW2nkLFYGoc79MzJin6.jpg'},
+ {t:'功夫',y:2004,s:8.9,p:'https://image.tmdb.org/t/p/w342/wv91QM70K9KzF9usPOebYX3LKkp.jpg'},
+ {t:'少年派的奇幻漂流',y:2012,s:9.1,p:'https://image.tmdb.org/t/p/w342/bQaqRca4KktoNHfA7AmWOmPbZRN.jpg'},
+ {t:'阿甘正传',y:1994,s:8.5,p:'https://image.tmdb.org/t/p/w342/pplybKImR7LKzSVzRylK6Cl4dzm.jpg'},
+ {t:'指环王1：护戒使者',y:2001,s:8.5,p:'https://image.tmdb.org/t/p/w342/dvNHlWMxba5f9r8xS9tILLUig8m.jpg'},
+ {t:'低俗小说',y:1994,s:8.5,p:'https://image.tmdb.org/t/p/w342/WZW5PCtCbtyKfojdLlPCi89DNx.jpg'},
+ {t:'星际穿越',y:2014,s:8.5,p:'https://image.tmdb.org/t/p/w342/spQm5r317XPNHK1941ChWmqzkZs.jpg'},
+ {t:'寄生虫',y:2019,s:8.5,p:'https://image.tmdb.org/t/p/w342/nwTQE4vWe6NoFSEgxGu4hO9J4Tv.jpg'},
+ {t:'重庆森林',y:1994,s:8.8,p:'https://image.tmdb.org/t/p/w342/ejkczWHjQoNAPUmTU26tU3aRkr8.jpg'},
+ {t:'火星救援',y:2015,s:8.5,p:'https://image.tmdb.org/t/p/w342/4N94tiD7fLRHEl9z0OgruTBDorz.jpg'},
+ {t:'辛德勒的名单',y:1993,s:8.6,p:'https://image.tmdb.org/t/p/w342/7VR9AXYa3VYF20jDWfI7w9sSJ2D.jpg'},
+ {t:'指环王3：王者无敌',y:2003,s:8.5,p:'https://image.tmdb.org/t/p/w342/kKUgYEOVebuu21N0KnQiGpIStiN.jpg'},
+ {t:'蝙蝠侠：侠影之谜',y:2005,s:8.6,p:'https://image.tmdb.org/t/p/w342/bQqwhAU4dfacGB5yKzRHBc58Sw4.jpg'}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={mode:'phone',input:'touch',lastFocus:null,answers:[]};
+
+/* ---------- 输入来源切换（跟事件源走，不跟设备走） ---------- */
+function setInput(x){
+  if(state.input===x)return;
+  state.input=x;document.body.dataset.input=x;
+  const map={touch:'touch 触摸',dpad:'dpad 方向键',pointer:'pointer 指针'};
+  $('#inputLabel').textContent=map[x];
+  if(x!=='dpad'){$$('.card.focused').forEach(c=>c.classList.remove('focused'));}
+  if(x!=='pointer'){$$('.card.hovered').forEach(c=>c.classList.remove('hovered'));}
+}
+document.addEventListener('touchstart',()=>setInput('touch'),{passive:true});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')setInput('pointer');else if(e.pointerType==='touch')setInput('touch');},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')setInput('pointer');});
+
+/* ---------- 卡片 HTML ---------- */
+function posterHTML(m){
+  return `<div class="poster"><img src="${m.p}" alt="" onerror="this.style.display='none'"><div class="fb">${m.t}</div><span class="badge">★ ${m.s}</span></div>
+    <div class="ct">${m.t}</div><div class="meta">${m.y} · 电影</div>`;
+}
+function cardHTML(i){return `<article class="card" data-i="${i}" tabindex="0">${posterHTML(MOVIES[i])}</article>`;}
+
+/* ---------- 渲染两个壳 ---------- */
+function railHTML(title,ids,tip){return `<div class="rail"><h3>${title}<span>${tip||''}</span></h3><div class="rail-track">${ids.map(cardHTML).join('')}</div></div>`;}
+function buildApp(el,tv){
+  const body=`
+   <div class="app-head"><div><div class="logo">影视荐</div><div class="sub">${tv?'大屏 · 方向键':'碎片时间 · 滑动选片'}</div></div></div>
+   <div class="tabs">${['推荐','热播','榜单','发现','我的'].map((x,i)=>`<div class="tab ${i===0?'on':''}">${x}</div>`).join('')}</div>
+   <div class="rail-wrap">
+     <div class="hero" id="hero"><div class="ic">▶</div><div><b>冷启动 · 四向选片</b><p>右滑喜欢 · 左滑不喜欢 · 上滑一般 · 下滑没看过</p></div></div>
+     ${railHTML('为你推荐',[0,1,2,3,4,5,6,7],'横向滑动浏览 →')}
+     ${railHTML('热门电影',[8,9,10,11,12,13,14,15],'← →')}
+   </div>
+   <div class="hintbar">${tv?'方向键移动焦点 · OK 打开 · 长按 OK 快捷标记 · 菜单键 ≡ · 返回 Esc':'轻点打开 · 左右滑动浏览 · 卡片可四向表态'}</div>`;
+  if(tv){
+    el.innerHTML=`<div class="side"><div class="logo">影视荐</div><div class="nav">
+       ${['首页','推荐','热播','榜单','发现','搜索','我的'].map((x,i)=>`<button class="${i===0?'on':''}" data-nav>${x}</button>`).join('')}
+      </div></div><div class="main">${body}</div>`;
+  }else{el.innerHTML=body;}
+  bindApp(el);
+}
+function bindApp(el){
+  $$('.card',el).forEach(c=>{
+    c.addEventListener('click',()=>{if(state.suppressClick){state.suppressClick=false;return;}openDetail(+c.dataset.i);});
+  });
+  $('#hero')&&($('#hero').onclick=()=>openSwipe());
+}
+
+/* ---------- 详情浮层（下滑关闭） ---------- */
+function overlayHTML(inner){return `<div class="ov" style="position:absolute;inset:0;z-index:50;background:rgba(4,7,11,.92);display:flex;align-items:flex-end">
+  <div class="sheet" style="width:100%;max-height:94%;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px;position:relative">
+  <div style="width:40px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 12px"></div><div id="ovBody">${inner}</div></div></div>`;}
+function openDetail(i){
+  const m=MOVIES[i];
+  const host=state.mode==='phone'?$('#phone'):$('#tv');
+  const ov=document.createElement('div');ov.className='ov-wrap';ov.style.cssText='position:absolute;inset:0;z-index:50';
+  ov.innerHTML=overlayHTML(`<div style="display:flex;gap:14px"><img src="${m.p}" onerror="this.style.display='none'" style="width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:10px">
+    <div><h2 style="font-size:18px">${m.t}</h2><p style="color:var(--gold);font-weight:800;margin:6px 0">★ ${m.s} · ${m.y}</p><p style="color:var(--muted);font-size:12px;line-height:1.6">真实影片数据 · 来自本地片库快照。下滑此卡片即可关闭详情。</p></div></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="act" data-a="想看" style="flex:1;padding:10px;border-radius:9px;border:0;background:var(--accent);color:#05201d;font-weight:800">想看</button>
+    <button class="act" data-a="已看过" style="flex:1;padding:10px;border-radius:9px;border:0;background:#1b2838;color:var(--text)">已看过</button></div>`);
+  host.appendChild(ov);state.ov=ov;
+  $$('.act',ov).forEach(b=>b.onclick=()=>toast(b.dataset.a+' · '+m.t));
+  // 详情下滑关闭
+  let sy=0,active=false;
+  const sheet=ov.querySelector('.sheet');
+  sheet.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;sy=e.touches[0].clientY;active=true;},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(!active)return;const dy=e.touches[0].clientY-sy;if(dy>0&&sheet.scrollTop<10)sheet.style.transform=`translateY(${dy}px)`;},{passive:true});
+  sheet.addEventListener('touchend',e=>{if(!active)return;active=false;const dy=e.changedTouches[0].clientY-sy;sheet.style.transform='';if(dy>100&&sheet.scrollTop<10)closeOv();},{passive:true});
+  ov.querySelector('.ov').addEventListener('click',e=>{if(e.target.classList.contains('sheet')||e.target.classList.contains('ov'))closeOv();});
+}
+function closeOv(){if(state.ov){state.ov.remove();state.ov=null;}}
+
+/* ---------- 冷启动四向滑动卡组 ---------- */
+const ST={want:['→ 喜欢 / 想看',getComputedStyle(document.body).getPropertyValue('--accent')],
+  no:['← 不喜欢',getComputedStyle(document.body).getPropertyValue('--red')],
+  meh:['↑ 一般',getComputedStyle(document.body).getPropertyValue('--blue')||'#4f8fd1'],
+  unseen:['↓ 没看过',getComputedStyle(document.body).getPropertyValue('--muted')]};
+let swipeIdx=0,swipeAnswered=0;
+function openSwipe(){
+  swipeIdx=0;swipeAnswered=0;state.answers=[];
+  const host=state.mode==='phone'?$('#phone'):$('#tv');
+  const ov=document.createElement('div');ov.className='ov-wrap';ov.id='swipeOv';ov.style.cssText='position:absolute;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column';
+  ov.innerHTML=`<div style="display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)">
+      <button id="swBack" style="background:none;border:0;color:var(--muted);font-size:20px">‹</button>
+      <b style="margin-left:8px">冷启动 · 四向选片</b><span style="margin-left:auto;color:var(--muted);font-size:12px" id="swCount">0 / 10</span></div>
+    <div id="swDots" style="display:flex;gap:5px;padding:10px 16px">${Array.from({length:10},(_,i)=>`<i style="flex:1;height:4px;border-radius:3px;background:var(--line)"></i>`).join('')}</div>
+    <div style="flex:1;display:grid;place-items:center;padding:0 24px;position:relative">
+      <div id="swCard" style="width:min(300px,80%);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7);position:relative;touch-action:none">
+        <div id="swImg"></div><div id="swLabel" style="position:absolute;top:16px;left:16px;font-size:18px;font-weight:900;opacity:0;transition:opacity .1s"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 16px 22px">
+      ${[['no','← 不喜欢'],['meh','↑ 一般'],['want','→ 喜欢'],['unseen','↓ 没看过']].map(([k,l])=>`<button class="swBtn" data-st="${k}" style="padding:12px 4px;border-radius:10px;border:1px solid var(--line);background:#0e1722;color:var(--text);font-size:12px;font-weight:700">${l}</button>`).join('')}
+    </div>`;
+  host.appendChild(ov);state.swipeOv=ov;
+  $('#swBack',ov).onclick=()=>{ov.remove();state.swipeOv=null;};
+  $$('.swBtn',ov).forEach(b=>b.onclick=()=>answerSwipe(b.dataset.st));
+  renderSwipeCard();bindSwipeGesture(ov);
+}
+function renderSwipeCard(){
+  const ov=state.swipeOv;if(!ov)return;
+  if(swipeIdx>=10){finishSwipe();return;}
+  const m=MOVIES[swipeIdx%MOVIES.length];
+  $('#swImg',ov).innerHTML=`<img src="${m.p}" onerror="this.style.display='none'" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block"><div style="padding:12px 14px;background:#0d141e"><b style="font-size:15px">${m.t}</b><span style="color:var(--gold);font-weight:800;margin-left:8px">★ ${m.s}</span><div style="color:var(--muted);font-size:12px;margin-top:4px">${m.y} · 电影</div></div>`;
+  $('#swCount',ov).textContent=`${swipeAnswered} / 10`;
+}
+function gestureDir(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx>0?'want':'no'):(dy>0?'unseen':'meh');}
+function bindSwipeGesture(ov){
+  const card=$('#swCard',ov),lab=$('#swLabel',ov);let sx=0,sy=0,active=false,dir=null;
+  card.addEventListener('pointerdown',e=>{active=true;sx=e.clientX;sy=e.clientY;card.setPointerCapture(e.pointerId);},{passive:true});
+  card.addEventListener('pointermove',e=>{if(!active)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/24}deg)`;
+    if(Math.hypot(dx,dy)>28){dir=gestureDir(dx,dy);lab.textContent=ST[dir][0];lab.style.color=ST[dir][1];lab.style.opacity='1';}
+    else{lab.style.opacity='0';dir=null;}},{passive:true});
+  card.addEventListener('pointerup',e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+    lab.style.opacity='0';
+    if(Math.hypot(dx,dy)>56){const d=gestureDir(dx,dy);card.style.transition='transform .2s,opacity .2s';card.style.transform=`translate(${dx*2.4}px,${dy*2.4}px)`;card.style.opacity='0';
+      setTimeout(()=>{card.style.transition='';card.style.transform='';card.style.opacity='1';answerSwipe(d);},180);}
+    else{card.style.transform='';}},{passive:true});
+}
+function answerSwipe(st){
+  const ov=state.swipeOv;if(!ov||state.swipeLock||swipeAnswered>=10)return;state.swipeLock=true;
+  state.answers.push(st);swipeAnswered++;swipeIdx++;
+  const dots=$$('#swDots i',ov);dots.forEach((d,i)=>d.style.background=i<swipeAnswered?'var(--accent)':'var(--line)');
+  const name=ST[st][0];toast('已记录 · '+name);
+  setTimeout(()=>{state.swipeLock=false;renderSwipeCard();},160);
+}
+function finishSwipe(){
+  const ov=state.swipeOv;if(!ov)return;
+  $('#swImg',ov).innerHTML=`<div style="text-align:center;padding:50px 20px"><div style="font-size:46px">✓</div><h2 style="margin:12px 0">选片完成</h2><p style="color:var(--muted);font-size:13px;line-height:1.7">已表态 ${state.answers.length} 部<br>喜欢 ${state.answers.filter(x=>x==='want').length} · 不喜欢 ${state.answers.filter(x=>x==='no').length}<br>一般 ${state.answers.filter(x=>x==='meh').length} · 没看过 ${state.answers.filter(x=>x==='unseen').length}</p></div>`;
+  $('#swCount',ov).textContent='完成';
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;function toast(msg){
+  let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:999;background:#e8eef6;color:#0b1119;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .2s';document.body.appendChild(el);}
+  el.textContent=msg;el.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity='0',1500);
+}
+
+/* ================= DPAD 空间导航 ================= */
+const FSEL='.card,.tab,.nav button,.hero,.swBtn';
+function center(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function moveFocus(dir){
+  const all=$$(FSEL).filter(el=>el.offsetParent!==null&&!el.closest('.ov-wrap'));
+  const cur=(document.activeElement&&all.includes(document.activeElement))?document.activeElement:state.lastFocus;
+  if(!cur||!all.includes(cur)){all[0]?.focus();state.lastFocus=all[0]||null;return;}
+  const a=center(cur);let best=null,bs=Infinity;
+  all.forEach(el=>{if(el===cur)return;const b=center(el),dx=b.x-a.x,dy=b.y-a.y;
+    const ok=dir==='ArrowLeft'?dx<-4:dir==='ArrowRight'?dx>4:dir==='ArrowUp'?dy<-4:dy>4;if(!ok)return;
+    const perp=(dir==='ArrowLeft'||dir==='ArrowRight')?Math.abs(dy):Math.abs(dx);
+    const main=(dir==='ArrowLeft'||dir==='ArrowRight')?Math.abs(dx):Math.abs(dy);
+    const s=main+perp*2.5;if(s<bs){bs=s;best=el;}});
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'center'});state.lastFocus=best;}
+}
+document.addEventListener('focusin',e=>{
+  const el=e.target;if(!el.matches(FSEL))return;
+  if(state.input==='pointer'){if(el.classList.contains('card'))el.classList.add('hovered');return;}
+  $$('.card.focused').forEach(c=>{if(c!==el)c.classList.remove('focused');});
+  if(el.classList.contains('card'))el.classList.add('focused');
+  state.lastFocus=el;
+});
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','ContextMenu','Escape','Menu','m'].includes(k))setInput('dpad');
+  // 冷启动卡组方向键直接表态（方向键充分利用）
+  if(state.swipeOv){
+    const map={ArrowRight:'want',ArrowLeft:'no',ArrowUp:'meh',ArrowDown:'unseen'};
+    if(map[k]){e.preventDefault();answerSwipe(map[k]);return;}
+    if(k==='Escape'){e.preventDefault();state.swipeOv.remove();state.swipeOv=null;return;}
+    return;
+  }
+  if(k==='Escape'){e.preventDefault();if(state.ov)closeOv();return;}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();moveFocus(k);return;}
+  if(k==='Enter'||k===' '){
+    const el=document.activeElement;if(el&&el.matches('.card')){e.preventDefault();openDetail(+el.dataset.i);}
+    else if(el&&el.classList.contains('hero')){e.preventDefault();openSwipe();}
+  }
+  if(k==='ContextMenu'||k==='Menu'||k==='m'){
+    e.preventDefault();toast('≡ 快捷标记 · 焦点保持稳定后可用');
+  }
+});
+
+/* ---------- 模式切换 ---------- */
+function setMode(m){
+  state.mode=m;
+  $('#phone').classList.toggle('on',m==='phone');$('#tv').classList.toggle('on',m==='tv');
+  $('#mPhone').classList.toggle('on',m==='phone');$('#mTv').classList.toggle('on',m==='tv');
+  $('#remote').style.display=m==='tv'?'flex':'none';
+  setInput(m==='tv'?'dpad':'touch');
+  buildApp($('#phoneApp'),false);buildApp($('#tvApp'),true);
+  state.lastFocus=null;
+}
+$('#mPhone').onclick=()=>setMode('phone');$('#mTv').onclick=()=>setMode('tv');
+$$('#remote [data-k]').forEach(b=>b.onclick=()=>{
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:b.dataset.k,bubbles:true}));
+});
+setMode('phone');
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>契约推荐机制演示</title>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#f5f6f8;color:#222;margin:0;padding:20px;max-width:900px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:16px;margin:24px 0 10px;color:#333}
+.sub{color:#777;font-size:13px;margin-bottom:18px}
+.flow{background:#fff;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.9;color:#444;margin-bottom:18px}
+.flow b{color:#a94442}
+.card{display:flex;gap:14px;background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.poster{width:76px;height:108px;flex:none;border-radius:6px;overflow:hidden;background:#eceff3;display:flex;align-items:center;justify-content:center}
+.poster img{width:100%;height:100%;object-fit:cover}.noposter{font-size:28px;opacity:.4}
+.body{flex:1;min-width:0}.row1{display:flex;align-items:center;gap:8px;font-size:12px}
+.tag{font-weight:700}.watched{background:#eee;color:#999;border-radius:10px;padding:1px 8px;font-size:11px}
+.title{font-size:16px;font-weight:600;margin:6px 0}.year{color:#aaa;font-weight:400;font-size:13px}
+.reason{color:#666;font-size:13px;line-height:1.5;margin:4px 0}.from{color:#999;font-size:12px}.from b{color:#555}
+.legend{display:flex;gap:16px;font-size:12px;color:#666;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{background:#fff8e6;border:1px solid #f0d999;border-radius:10px;padding:12px 16px;font-size:12px;color:#7a6631;line-height:1.7;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#fafafa}
+</style></head><body>
+<div style="background:#fff3cd;border-left:5px solid #ffc107;padding:12px 16px;border-radius:8px;margin:0 24px 18px;font-size:14px;color:#7a5c00">
+<b>⚠ 历史演示（已过时）</b>：本页的「藤木直人→李雪健/陈道明」是<b>升级前</b>的错配。2026-12-10 已将「偶像派 vs 老戏骨」提升为<b>一级人设维度</b>，李雪健/张丰毅/陈道明已沉底。请查看最新报告 <b>《偶像派优先_人设维度升级演示.html》</b>。
+</div>
+<h1>推荐机制（数据契约）· 旧库降级演示</h1>
+<div class="sub">场景：用户喜欢 <b>藤木直人</b>，其作品基本看过 → 触发平替补位。算法严格按《前端推荐数据契约》机制。</div>
+
+<div class="flow">
+<b>契约机制逐条对齐</b>：<br>
+① <b>phase lock</b>：按 era 圈层锁时间片（旧库无精确到年切片，v2 到位后按作品年份取 ph.r）<br>
+② <b>性别隔离</b>：契约禁用标签表 + 性别名单（木村拓哉不再配秀兰·邓波儿）<br>
+③ <b>双权重</b>：同文化 Visual 40%/Vibe 60%；跨文化 Visual 10%/Vibe 30%/Anchor 40%/Eco 20%<br>
+④ <b>anchor 6 值 3 簇</b>：persona 运行时派生锚点（非重打标），同簇视为同气质<br>
+⑤ <b>标签绝不外显</b>：只输出人话文案<br>
+<b>藤木直人跨文化平替</b>：摩根·弗里曼 / 乔治·克鲁尼（旧库 persona 过薄，仅 Vibe_Mature；v2 向量可精确到康纳利/布鲁斯南）
+</div>
+
+<h2>推荐结果</h2>
+<div class="legend">
+  <span><i style="background:#8a6d3b"></i>本人作品</span>
+  <span><i style="background:#2e6da4"></i>同文化平替</span>
+  <span><i style="background:#a94442"></i>跨文化平替</span>
+</div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/7CDcJ9iw6IqflBpuvR1r05TSjev.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">钢之炼金术师完结篇：复仇者斯卡 <span class="year">2022</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">平替影人：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/yfknTBPTYY7nNbcaOIw1MmCmNAW.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">全职猎人剧场版：绯色的幻影 <span class="year">2013</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">平替影人：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/3FPzDpaOk1plb1Ig8WSgeGXswzY.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">进入盛夏之门 <span class="year">2021</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">平替影人：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #2e6da4">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/cAS2e9hUwu6Ydsx7byXj16H00Ai.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#2e6da4">同文化平替</span></div>
+        <div class="title">流浪地球2 <span class="year">2023</span></div>
+        <div class="reason">你喜欢 藤木直人 的成熟稳重；李雪健 也有相近的味道，或许正合你意。</div>
+        <div class="from">平替影人：<b>李雪健</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #2e6da4">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/mVjvyWPH6vlHga4NhDaFRL9jkj5.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#2e6da4">同文化平替</span></div>
+        <div class="title">英雄 <span class="year">2002</span></div>
+        <div class="reason">你喜欢 藤木直人 的成熟稳重；陈道明 也有相近的味道，或许正合你意。</div>
+        <div class="from">平替影人：<b>陈道明</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">跨文化平替</span></div>
+        <div class="title">蝙蝠侠：黑暗骑士 <span class="year">2008</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；摩根·弗里曼 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">平替影人：<b>摩根·弗里曼</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/s8R23txlioy3OjAxXPAU0KZi9m.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">跨文化平替</span></div>
+        <div class="title">地心引力 <span class="year">2013</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的那种克制深情、越品越有味道的成熟魅力；乔治·克鲁尼 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">平替影人：<b>乔治·克鲁尼</b></div>
+      </div>
+    </div>
+
+<div class="note">
+<b>数据口径</b>：影人标签来自 seed_talents v1.2（1041 人）；平替由 talent_contract 按契约机制离线预计算（contract_subs，1041 人）；
+作品来自线上 TMDB 真实代表作。<br>
+<b>与权威数据的差距</b>：契约唯一数据源 talent_library_v2_frontend.json（17/29 维预计算向量 + 1717 时间切片 + g 性别）尚未下发。
+当前为旧库降级——算法机制一致，但精度受旧库粗标签限制。<b>数据到位后替换预计算表即可，推荐链路与算法接口不变。</b>
+</div>
+</body></html>

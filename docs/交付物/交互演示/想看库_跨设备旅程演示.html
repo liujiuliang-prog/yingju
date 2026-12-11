@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>想看库 · 跨设备选片旅程</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#e8eaf0;--sub:#9aa0ad;
+--red:#e5484d;--gold:#e8b04b;--blue:#5b9dff;--green:#30a46c;--purple:#a56bff;--gray:#6b7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:26px;max-width:1120px;margin:0 auto}
+h1{font-size:23px;margin-bottom:5px}
+.sub{color:var(--sub);font-size:13px;margin-bottom:20px}
+.stages{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.stage-btn{background:#222733;border:1px solid var(--line);color:var(--sub);font-size:13px;padding:9px 16px;border-radius:9px;cursor:pointer;transition:.15s}
+.stage-btn:hover{border-color:var(--blue)}
+.stage-btn.on{background:rgba(91,157,255,.14);border-color:var(--blue);color:#9DC2FF;font-weight:600}
+.stage-btn .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#333a48;margin-right:7px;font-size:11px}
+.stage-btn.on .n{background:var(--blue);color:#0f1115}
+.scene{display:none} .scene.on{display:block}
+.devrow{display:flex;gap:22px;flex-wrap:wrap}
+.dev{flex:1;min-width:320px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.dev-tag{font-size:11px;color:var(--sub);letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.dev-tag .ic{font-size:16px}
+.phone{width:100%;max-width:340px;margin:0 auto;background:#0c0e12;border:2px solid #2a2e38;border-radius:26px;padding:14px 12px;min-height:400px}
+.screen-title{font-size:13px;color:var(--sub);margin-bottom:10px;padding:0 4px}
+.film{display:flex;gap:10px;align-items:center;background:#191d25;border-radius:10px;padding:9px;margin-bottom:8px;border:1px solid transparent;transition:.15s}
+.film:hover{border-color:#3a4256}
+.fp{width:42px;height:60px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(145deg,#3a4256,#202534)}
+.finfo{flex:1;min-width:0}
+.fname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta{font-size:10.5px;color:var(--sub);margin-top:2px}
+.wbtn{border:1px solid var(--line);background:#242936;color:var(--sub);font-size:11px;padding:5px 9px;border-radius:7px;cursor:pointer;white-space:nowrap;flex:none}
+.wbtn:hover{border-color:var(--red)}
+.wbtn.on{background:rgba(229,72,77,.16);border-color:var(--red);color:#FF9A9D;font-weight:600}
+.sync-note{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(48,164,108,.08);border:1px solid rgba(48,164,108,.25);font-size:11.5px;color:#7fe0b0;display:none}
+.sync-note.on{display:block}
+.big-screen{border-radius:12px;overflow:hidden}
+.bs-head{background:linear-gradient(135deg,#1e2430,#141922);padding:16px;border-bottom:1px solid var(--line)}
+.bs-title{font-size:16px;font-weight:600}
+.bs-sub{font-size:11px;color:var(--sub);margin-top:2px}
+.wantlist{padding:10px 14px;max-height:300px;overflow:auto}
+.witem{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.witem:last-child{border-bottom:0}
+.wposter{width:38px;height:54px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;background:linear-gradient(145deg,#3a4256,#202534)}
+.winfo{flex:1;min-width:0}
+.wname{font-size:13px;font-weight:600}
+.wsrc{font-size:10.5px;color:var(--purple);margin-top:2px}
+.play-btn{font-size:11px;padding:7px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600;white-space:nowrap}
+.play-now{background:var(--accent);color:#201505}
+.play-out{background:linear-gradient(135deg,rgba(232,176,75,.22),rgba(232,176,75,.1));border:1px solid var(--accent);color:var(--accent)}
+.empty{color:var(--sub);font-size:12px;text-align:center;padding:36px 10px}
+.mode-switch{display:flex;gap:8px;margin:16px 0 6px;align-items:center}
+.mode-switch span{font-size:12px;color:var(--sub)}
+.chip{font-size:11px;padding:4px 10px;border-radius:7px;background:#262b35;color:var(--sub)}
+.chip.on{background:rgba(229,72,77,.16);color:#FF9A9D;border:1px solid var(--red)}
+.chip.on2{background:rgba(48,164,108,.16);color:#7fe0b0;border:1px solid var(--green)}
+.result{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px;font-size:13px;color:#c8cdd8}
+.result b{color:var(--txt)}
+.result .hl{color:var(--gold)}
+.arrow-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.arrow-flow .node{background:#222733;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.arrow-flow .arr{color:var(--sub)}
+.legend{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.9}
+.tag-pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:5px;margin-left:6px}
+.tag-pill.g{background:rgba(48,164,108,.15);color:#7fe0b0}
+.tag-pill.b{background:rgba(91,157,255,.15);color:#9DC2FF}
+</style></head><body>
+
+<h1>想看库 · 跨设备选片旅程</h1>
+<div class="sub">手机碎片时间选片 → 跨设备想看库 → 回家观看 · 当前引流 CPS / 未来应用内播放</div>
+
+<div class="stages">
+  <div class="stage-btn on" data-scene="s1"><span class="n">1</span>手机选片（碎片时间）</div>
+  <div class="stage-btn" data-scene="s2"><span class="n">2</span>跨设备同步</div>
+  <div class="stage-btn" data-scene="s3"><span class="n">3</span>回家观看 + 变现</div>
+</div>
+
+<!-- 场景1 -->
+<div class="scene on" id="s1">
+  <div class="devrow">
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">📱</span>手机 · 白天/通勤路上 · 碎片时间</div>
+      <div class="phone">
+        <div class="screen-title">为你推荐 · 点「想看」收藏</div>
+        <div id="recList"></div>
+        <div class="sync-note" id="syncNote1">✅ 已存入你的跨设备想看库</div>
+      </div>
+    </div>
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">💡</span>这一步在做什么</div>
+      <div class="result" style="margin:0">
+        <b>低成本收集</b>：碎片时间不适合认真看片，但足够"挑片"。点「想看」只需一秒。<br><br>
+        每次点击同时产生三种价值：<br>
+        <span class="tag-pill b">算法</span> 最强正反馈，回流进化推荐<br>
+        <span class="tag-pill g">资产</span> 存进跨设备片单，回家可看<br>
+        <span class="tag-pill" style="background:rgba(232,176,75,.15);color:var(--gold)">商业</span> 进入高意向流量池
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 场景2 -->
+<div class="scene" id="s2">
+  <div class="devrow">
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">📱</span>手机 · 已点「想看」</div>
+      <div class="phone">
+        <div class="screen-title">想看库（已存 N 部）</div>
+        <div id="miniList"></div>
+      </div>
+    </div>
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">☁️</span>账号云同步（已现成的基础设施）</div>
+      <div class="result" style="margin:0">
+        <div class="arrow-flow">
+          <span class="node">手机点想看</span><span class="arr">→</span>
+          <span class="node">云端 wantlist 表</span><span class="arr">→</span>
+          <span class="node">回家设备拉取</span>
+        </div>
+        <div style="margin-top:14px">
+          复用现有跨设备能力：<br>
+          • session token 180 天多设备登录<br>
+          • <b>syncMarkRemote / marks/full</b> 标记同步（扩展一个 want 字段）<br>
+          • 游客期行为注册后归并到正式账号<br><br>
+          <span class="hl">无需重造账号体系，只补一张 wantlist 表。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 场景3 -->
+<div class="scene" id="s3">
+  <div class="devrow">
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">🖥️</span>回家 · 大屏/平板 · 整块时间</div>
+      <div class="big-screen">
+        <div class="bs-head"><div class="bs-title">我的想看库</div><div class="bs-sub">手机挑好的片，已经在这里等你</div></div>
+        <div class="wantlist" id="wantList"></div>
+      </div>
+      <div class="mode-switch">
+        <span>播放模式：</span>
+        <div class="chip on" id="modeOut" style="cursor:pointer">当前 · 去正版平台（引流 CPS）</div>
+        <div class="chip" id="modeIn" style="cursor:pointer">未来 · 应用内播放（VOD/PPV）</div>
+      </div>
+    </div>
+    <div class="dev">
+      <div class="dev-tag"><span class="ic">💰</span>变现路径</div>
+      <div class="result" style="margin:0" id="monetize"></div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+<b>飞轮</b>：推荐 → 手机点想看 → 想看库（资产）→ 回家观看（引流/内播）→ 想看命中率归因 → 下一批推荐更准。<br>
+<b>数据来源</b>：账号同步、CPS 引流渠道、库页 tabs 均为现有代码；想看库页面与 wantlist 表为待新增。
+</div>
+
+<script>
+const FILMS=[
+  {t:'碟中谍8',e:'🎬',m:'汤姆·克鲁斯 · 7.6',src:'因为你喜欢汤姆·克鲁斯'},
+  {t:'沙丘2',e:'🏜️',m:'维伦纽瓦 · 8.1',src:'因为你喜欢科幻'},
+  {t:'花月杀手',e:'🌙',m:'斯科塞斯 · 7.9',src:'因为你喜欢犯罪片'},
+  {t:'奥本海默',e:'💥',m:'诺兰 · 8.8',src:'高分 · 你标记的题材'},
+  {t:'完美的日子',e:'🍃',m:'役所广司 · 8.2',src:'因为你喜欢文艺片'}
+];
+const wanted=new Set();
+function renderRec(){
+  document.getElementById('recList').innerHTML=FILMS.map((f,i)=>`
+    <div class="film"><div class="fp">${f.e}</div><div class="finfo"><div class="fname">${f.t}</div><div class="fmeta">${f.m}</div></div>
+    <button class="wbtn ${wanted.has(i)?'on':''}" data-i="${i}">${wanted.has(i)?'已想看':'＋想看'}</button></div>`).join('');
+  document.querySelectorAll('#recList .wbtn').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i; wanted.has(i)?wanted.delete(i):wanted.add(i);
+    renderRec(); renderMini(); renderWant();
+    document.getElementById('syncNote1').className='sync-note'+(wanted.size?' on':'');
+  });
+}
+function renderMini(){
+  document.getElementById('miniList').innerHTML=wanted.size
+    ? [...wanted].map(i=>`<div class="film"><div class="fp">${FILMS[i].e}</div><div class="finfo"><div class="fname">${FILMS[i].t}</div><div class="fmeta">已同步到云端 ✓</div></div></div>`).join('')
+    : '<div class="empty">还没点「想看」，回上一场点几部</div>';
+}
+let playMode='out';
+function renderWant(){
+  document.getElementById('wantList').innerHTML=wanted.size
+    ? [...wanted].map(i=>`<div class="witem"><div class="wposter">${FILMS[i].e}</div><div class="winfo"><div class="wname">${FILMS[i].t}</div><div class="wsrc">来源：${FILMS[i].src}</div></div>
+        <button class="play-btn ${playMode==='out'?'play-out':'play-now'}">${playMode==='out'?'去正版观看':'▶ 立即播放'}</button></div>`).join('')
+    : '<div class="empty">想看库是空的 — 先在手机上点几部「想看」</div>';
+  const mr=document.getElementById('monetize');
+  if(playMode==='out'){
+    mr.innerHTML=`<b>阶段一 · 引流变现（当前）</b><br><br>
+      想看库每部片 →「去正版观看」→ 复制搜索词 / 跳合作平台。<br>
+      按 IP 做 CPS 地区路由，平台分润。<br><br>
+      <span class="hl">想看库＝高意向流量池</span>，转化率远高于首页泛推荐。<br><br>
+      <span style="color:var(--sub);font-size:12px">💡 用这一阶段的数据验证什么片有人想看，为下一阶段选版权服务。</span>`;
+  }else{
+    mr.innerHTML=`<b>阶段二 · 内容变现（未来）</b><br><br>
+      VOD 单片付费 ｜ PPV 按次付费 ｜ 会员订阅「想看库无限看」。<br>
+      同一个播放按钮，后端按片源配置决定内播还是跳转，前端无感。<br><br>
+      <span class="hl">从"给别人引流"升级为"自己的内容生意"。</span><br><br>
+      <span style="color:var(--sub);font-size:12px">💡 先用引流阶段积累的想看数据，决定哪些片值得谈版权。</span>`;
+  }
+}
+document.querySelectorAll('.stage-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.stage-btn').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.scene').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');document.getElementById(b.dataset.scene).classList.add('on');
+  if(b.dataset.scene==='s2')renderMini();
+  if(b.dataset.scene==='s3')renderWant();
+});
+document.getElementById('modeOut').onclick=()=>{playMode='out';
+  document.getElementById('modeOut').className='chip on';document.getElementById('modeIn').className='chip';renderWant();};
+document.getElementById('modeIn').onclick=()=>{playMode='in';
+  document.getElementById('modeIn').className='chip on2';document.getElementById('modeOut').className='chip';renderWant();};
+renderRec();renderMini();renderWant();
+</script>
+</body></html>

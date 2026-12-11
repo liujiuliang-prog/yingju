@@ -255,12 +255,31 @@ img{display:block;max-width:100%}
 .mobile .ac-key{min-width:74px}
 .mobile .ac-field{min-width:140px}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.taste-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.taste-grid{grid-template-columns:repeat(5,minmax(0,1fr))} /* 有限精选 20 部 = 大屏 5x4 */
 .rec-sentinel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;color:var(--dim);font-size:12px;min-height:56px}
 .rec-sentinel .sp{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 .rec-explore{grid-column:1/-1;text-align:center;color:var(--dim);font-size:11px;padding:6px 0 2px}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (max-width:1100px) and (min-width:761px){.taste-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 有限精选：标题栏换一批主按钮 + 配比图例 */
+.curated-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.curated-head h2{display:flex;align-items:baseline;gap:10px}
+.curated-count{font-size:12px;font-weight:600;color:var(--dim)}
+.curated-refresh{min-height:40px;padding:0 20px;border:1px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,rgba(232,176,75,.18),rgba(232,176,75,.06));color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,background .12s}
+.curated-refresh:hover{background:rgba(232,176,75,.28);transform:translateY(-1px)}
+.curated-refresh:focus-visible,.curated-refresh.focused{outline:3px solid var(--accent);outline-offset:2px}
+.curated-legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 14px;font-size:12px;color:var(--dim)}
+.curated-legend span{display:inline-flex;align-items:center;gap:6px}
+.curated-legend .lg{width:10px;height:10px;border-radius:3px;display:inline-block}
+.curated-legend .lg.hard{background:#4c9be8}
+.curated-legend .lg.person{background:#e8b04b}
+.curated-legend .lg.sub{background:#9b7de8}
+.curated-legend .lg.adv{background:#e8634b}
+/* 卡片角标按 bucket 着色 */
+.card .tag.bucket-hard{background:rgba(76,155,232,.92);color:#04121f}
+.card .tag.bucket-person{background:rgba(232,176,75,.94);color:#1a1204}
+.card .tag.bucket-substitute{background:rgba(155,125,232,.94);color:#0f0820}
+.card .tag.bucket-adventure{background:rgba(232,99,75,.95);color:#1a0604}
+@media (max-width:1100px) and (min-width:761px){.taste-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mobile .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .rail{overflow:hidden;margin-bottom:26px}
 .rail-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;scrollbar-width:none}
@@ -276,6 +295,12 @@ img{display:block;max-width:100%}
 .card .tag{position:absolute;padding:4px 7px;border-radius:7px;font-size:11px;font-weight:900;line-height:1;background:rgba(8,11,16,.82);color:#fff;backdrop-filter:blur(4px)}
 .card .tag.left{left:6px;top:6px;color:var(--accent2)}
 .card .tag.right{right:6px;top:6px;background:rgba(232,176,75,.92);color:#1a1204}
+/* 出演身份角标：本人出镜/客串降权冷色，主演暖色，配角中性 */
+.card .tag.appear{left:6px;top:6px}
+.card .tag.appear-lead{background:rgba(232,176,75,.94);color:#1a1204}
+.card .tag.appear-support{background:rgba(60,80,105,.92);color:#dfe8f2}
+.card .tag.appear-guest{background:rgba(90,70,120,.9);color:#ece4ff}
+.card .tag.appear-self{background:rgba(70,90,110,.9);color:#cfe0ee}
 .card .mark{left:6px;bottom:6px;background:rgba(0,0,0,.78)}
 /* 推荐 v2：策略标签（大冒险 / 美好回忆）与多语解释文案 */
 .card .tag.rec{right:6px;bottom:6px;background:rgba(232,176,75,.94);color:#1a1204;letter-spacing:.2px}
@@ -457,6 +482,11 @@ img{display:block;max-width:100%}
 .mobile .mobile-rec-head .mr-sub{font-size:12px;color:var(--dim)}
 .mobile #mobile-rec-grid{gap:9px}
 .mobile #mobile-rec-grid .rec-sentinel{grid-column:1/-1}
+/* 有限精选：手机端换一批做成整行主按钮，拇指区可达 */
+.mobile .curated-head{padding:2px 2px 8px}
+.mobile .curated-head h2{font-size:18px}
+.mobile .curated-refresh{min-height:38px;padding:0 18px;font-size:13px}
+.mobile .curated-legend{gap:10px;font-size:11px;margin:0 2px 12px}
 /* 菜单构造：推荐页 种类Tab + 地区/排序筛选 + 重测偏好入口 */
 .reco-tools{padding:4px 2px 10px}
 .reco-kind{display:flex;gap:8px;margin-bottom:10px}
@@ -1041,6 +1071,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '查看全部',
     '换一批': '换一批',
+    '今日精选': '今日精选',
+    '部': '部',
+    '正在换一批…': '正在换一批…',
+    '暂时换不出新片，请稍后再试': '暂时换不出新片，请稍后再试',
+    '硬偏好': '硬偏好',
+    '影人作品': '影人作品',
+    '平替出演': '平替出演',
+    '题材多项交集 · 国别语言全中': '题材多项交集 · 国别语言全中',
+    '命中你偏爱的题材': '命中你偏爱的题材',
+    '题材相关 · 放宽匹配': '题材相关 · 放宽匹配',
+    '硬偏好·全中': '硬偏好·全中',
+    '硬偏好·拓展': '硬偏好·拓展',
+    '你喜欢的影人': '你喜欢的影人',
+    '戏路相近': '戏路相近',
+    '题材之外的高分破圈剧': '题材之外的高分破圈剧',
+    '暂时没有为你精选的片子，去发现页逛逛吧。': '暂时没有为你精选的片子，去发现页逛逛吧。',
   '正在为你从全库挖掘…': '正在为你从全库挖掘…',
   '你已探索了全库的': '你已探索了全库的',
   '为你寻找新片的速度变慢了，但我还在继续挖。': '为你寻找新片的速度变慢了，但我还在继续挖。',
@@ -1377,6 +1423,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '查看全部',
     '换一批': '換一批',
+    '今日精选': '今日精選',
+    '部': '部',
+    '正在换一批…': '正在換一批…',
+    '暂时换不出新片，请稍后再试': '暫時換不出新片，請稍後再試',
+    '硬偏好': '硬偏好',
+    '影人作品': '影人作品',
+    '平替出演': '平替出演',
+    '题材多项交集 · 国别语言全中': '題材多項交集 · 國別語言全中',
+    '命中你偏爱的题材': '命中你偏愛的題材',
+    '题材相关 · 放宽匹配': '題材相關 · 放寬匹配',
+    '硬偏好·全中': '硬偏好·全中',
+    '硬偏好·拓展': '硬偏好·拓展',
+    '你喜欢的影人': '你喜歡的影人',
+    '戏路相近': '戲路相近',
+    '题材之外的高分破圈剧': '題材之外的高分破圈劇',
+    '暂时没有为你精选的片子，去发现页逛逛吧。': '暫時沒有為你精選的片子，去發現頁逛逛吧。',
   '正在为你从全库挖掘…': '正在為你從全庫挖掘…',
   '你已探索了全库的': '你已探索了全庫的',
   '为你寻找新片的速度变慢了，但我还在继续挖。': '為你尋找新片的速度變慢了，但我還在繼續挖。',
@@ -1713,6 +1775,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top 250',
     '查看全部': 'See all',
     '换一批': 'Refresh',
+    '今日精选': 'Today\'s Picks',
+    '部': 'titles',
+    '正在换一批…': 'Refreshing…',
+    '暂时换不出新片，请稍后再试': 'No new titles right now, please try again shortly',
+    '硬偏好': 'Your taste',
+    '影人作品': 'Favorite stars',
+    '平替出演': 'Look-alikes',
+    '题材多项交集 · 国别语言全中': 'Multiple genre overlap · region & language match',
+    '命中你偏爱的题材': 'Matches your favorite genres',
+    '题材相关 · 放宽匹配': 'Related genre · relaxed match',
+    '硬偏好·全中': 'Exact match',
+    '硬偏好·拓展': 'Relaxed match',
+    '你喜欢的影人': 'Starring your favorites',
+    '戏路相近': 'Similar style',
+    '题材之外的高分破圈剧': 'Highly rated beyond your usual genres',
+    '暂时没有为你精选的片子，去发现页逛逛吧。': 'No picks yet — explore the Discover page.',
   '正在为你从全库挖掘…': 'Digging through the full library…',
   '你已探索了全库的': 'You have explored',
   '为你寻找新片的速度变慢了，但我还在继续挖。': 'of the library. Finding new titles slows down, but I keep digging.',
@@ -2049,6 +2127,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': 'すべて見る',
     '换一批': '更新',
+    '今日精选': '本日のおすすめ',
+    '部': '作品',
+    '正在换一批…': '切り替え中…',
+    '暂时换不出新片，请稍后再试': '新しい作品が見つかりません。しばらくしてからお試しください',
+    '硬偏好': '好み完全一致',
+    '影人作品': '好きな俳優',
+    '平替出演': '雰囲気の近い俳優',
+    '题材多项交集 · 国别语言全中': 'ジャンル複数一致 · 国と言語も一致',
+    '命中你偏爱的题材': '好みのジャンルに一致',
+    '题材相关 · 放宽匹配': '関連ジャンル · 緩やか一致',
+    '硬偏好·全中': '完全一致',
+    '硬偏好·拓展': '緩やか一致',
+    '你喜欢的影人': '好きな俳優の出演作',
+    '戏路相近': '似た系統',
+    '题材之外的高分破圈剧': 'いつもと違うジャンルの高評価作',
+    '暂时没有为你精选的片子，去发现页逛逛吧。': 'おすすめがありません。発見ページをご覧ください。',
   '正在为你从全库挖掘…': '全ライブラリから探しています…',
   '你已探索了全库的': '全作品の',
   '为你寻找新片的速度变慢了，但我还在继续挖。': 'を探索済みです。新しい作品探しは遅くなりますが、探し続けます。',
@@ -2386,6 +2480,22 @@ const I18N = {
     'IMDb Top250': 'IMDb Top250',
     '查看全部': '전체 보기',
     '换一批': '새로고침',
+    '今日精选': '오늘의 추천',
+    '部': '편',
+    '正在换一批…': '바꾸는 중…',
+    '暂时换不出新片，请稍后再试': '새 작품이 없어요. 잠시 후 다시 시도해 주세요',
+    '硬偏好': '취향 일치',
+    '影人作品': '좋아하는 배우',
+    '平替出演': '닮은 배우 출연',
+    '题材多项交集 · 国别语言全中': '장르 여러 겹침 · 국가·언어 일치',
+    '命中你偏爱的题材': '선호 장르 일치',
+    '题材相关 · 放宽匹配': '관련 장르 · 완화 매칭',
+    '硬偏好·全中': '완전 일치',
+    '硬偏好·拓展': '완화 매칭',
+    '你喜欢的影人': '좋아하는 배우 출연작',
+    '戏路相近': '비슷한 연기 스타일',
+    '题材之外的高分破圈剧': '평소와 다른 장르의 고평점작',
+    '暂时没有为你精选的片子，去发现页逛逛吧。': '추천이 없어요. 발견 페이지를 둘러보세요.',
   '正在为你从全库挖掘…': '전체 라이브러리에서 찾는 중…',
   '你已探索了全库的': '전체 작품의',
   '为你寻找新片的速度变慢了，但我还在继续挖。': '를 탐색했습니다. 새 작품을 찾는 속도가 느려지지만 계속 찾고 있습니다.',
@@ -3248,6 +3358,7 @@ const state = {
   recCursor:'', recHasMore:true, recLoading:false, recInfinite:[], recMetaV13:null, // v1.3 无限流：游标/加载锁/已加载卡片
   // 菜单构造：推荐种类(电影/电视剧) + 五档地区 + 排序
   recKind:'movie', recRegion:'all', recLang:'all', recSort:'', recTvOffset:0, recTvTotal:0,
+  curatedBatch:0, curatedIds:[], curatedMeta:null, // 有限精选：换一批批次种子 + 当前批 id + 配比元信息
   boardFilterDraft:null, boardSeq:0, boardPreviewSeq:0, boardPreviewTimer:null, acTab:'profile', acSeq:0,
   marks:loadMarks(), menu:{open:false, items:[], card:null, from:'card'},
   filters:defaultFilters(), filterDraft:null, filterOpen:false, filterPage:0, filterSeq:0,
@@ -3767,17 +3878,33 @@ function recReasonText(c){
   out=out.replace(/\{(\w+)\}/g,(_,k)=>String(args[k]??''));
   return out;
 }
+/* 出演身份角标（人物页代表作）：self 本人出镜 / lead 主演 / support 配角 / guest 客串。
+   独立多语映射，不改 I18N；拿不准的 unknown 不标注，避免误导。 */
+const APPEARANCE_LABEL={
+  zh:{self:'本人出镜',lead:'主演',support:'配角',guest:'客串'},
+  hant:{self:'本人出鏡',lead:'主演',support:'配角',guest:'客串'},
+  en:{self:'As self',lead:'Lead',support:'Supporting',guest:'Guest'},
+  ja:{self:'本人出演',lead:'主演',support:'助演',guest:'ゲスト'},
+  ko:{self:'본인 출연',lead:'주연',support:'조연',guest:'카메오'}
+};
+function appearanceBadge(code){
+  if(!code||code==='unknown'||code==='movie')return '';
+  const d=APPEARANCE_LABEL[state.lang.code]||APPEARANCE_LABEL.zh;
+  return d[code]?`<span class="tag appear appear-${esc(code)}">${esc(d[code])}</span>`:'';
+}
 function cardHTML(c, opts={}){
   const key=c._key||markKey(c), rank=opts.rank;
   const img=c.poster?`<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">`:'';
   const title=esc(c.title), sc=scoreText(c), q=highQuality(c), badge=badgeText(c);
   const recTag=opts.recTag||c.tag||'', recReason=recReasonText(c);
+  const appear=opts.appearance!==undefined?opts.appearance:c.appearance;
   return `<article class="card focusable ${recTag==='大冒险'?'rec-adventure':''}" tabindex="0" role="button" data-card-key="${esc(key)}" data-watched="${!!(state.marks[key]&&state.marks[key].watched)}" aria-label="${title}">
     <div class="poster">${img}<div class="fallback">${title}</div>
       ${rank?`<span class="tag left">NO.${rank}</span>`:''}
+      ${appearanceBadge(appear)}
       ${q?`<span class="tag right">${esc(q)}</span>`:''}
       ${badge?`<span class="tag mark">${esc(badge)}</span>`:''}
-      ${recTag?`<span class="tag rec">${esc(t(recTag))}</span>`:''}
+      ${recTag?`<span class="tag rec ${c.bucket?'bucket-'+esc(c.bucket.replace('hard_','hard')):''}">${esc(t(recTag))}</span>`:''}
     </div>
     <div class="title">${title}</div>
     <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc((c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
@@ -3874,13 +4001,10 @@ function goto(page, opts={}){
   $('#top-title').textContent=topTitle;
   $('#main').scrollTop=0;
   if(page==='home'){
-    // 每次进入主页都换一批推荐：清掉 taste 缓存并递增页码，让 loadBoard 重新请求新的 offset。
+    // 有限精选 v3：进入主页只重置批次状态，不主动换批；换批由标题栏「换一批」按钮触发。
     Object.keys(state.boardCache||{}).filter(k=>k.startsWith('taste')).forEach(k=>delete state.boardCache[k]);
-    state.recPage=(state.recPage||0)+1;
-    // v1.3：重新进入主页换一批新序（游标重置，已曝光片仍由 recSeen 排除）
+    state.curatedIds=[]; state.curatedBatch=0; state.curatedMeta=null;
     state.recCursor='';state.recHasMore=true;state.recInfinite=[];
-    // v1.0 修复：换一批时同步清掉上一批的曝光 id，否则重渲染会把新请求结果全部
-    // 当作"已看过"排除掉，推荐行变空白（竖版主页曾出现「Swipe for more」空行）。
     state.lastRecIds=[];
     renderHome();
   }
@@ -4078,6 +4202,78 @@ function recExcludeList(){
   const prev=[...(state.recSeen||[]),...(state.lastRecIds||[])];
   return [...new Set([...marked,...prev])].filter(x=>x>0).slice(-200);
 }
+/* ================= 有限精选 v3：一次恰好 20 部，换一批整批替换 =================
+   配比：10 硬偏好(全中→交集→合集) + 5 喜欢影星导演 + 2 平替出演 + 3 大冒险。
+   不再触底无限加载；换一批 = 递增 batch_seed + 把当前批 id 作为 exclude 下推。 */
+let _curatedInflight=null;
+async function fetchCurated(kind){
+  if(_curatedInflight)return _curatedInflight;
+  _curatedInflight=(async()=>{
+    try{
+      const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+      const lang=state.lang.code||'zh';
+      // 剧集卡片 backendWorkId 为负数；取绝对值后下推，保证电视剧换批也能整批排除上一批
+      const ex=(state.curatedIds||[]).map(x=>Math.abs(backendWorkId(x))).filter(x=>x>0);
+      let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+        +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
+        +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+        +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
+      if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
+      const path=kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
+      const d=await api(path+'?'+qs);
+      if(!d||!Array.isArray(d.items))return null;
+      const items=d.items.map(normCard).filter(c=>!markState(c));
+      state.curatedIds=items.map(c=>backendWorkId(c)).filter(x=>x!==0);
+      state.curatedMeta=d.meta||null;
+      return items;
+    }catch(e){ return null; }
+    finally{ _curatedInflight=null; }
+  })();
+  return _curatedInflight;
+}
+function curatedHeadHTML(){
+  // 换一批主按钮放在标题栏内：手机点按、TV 方向键可达 OK 即可，双端一致。
+  const counts=state.curatedMeta?.bucket_counts||{};
+  const sum=Object.values(counts).reduce((a,b)=>a+b,0);
+  return `<div class="section-head curated-head">
+    <h2>${t('今日精选')} <span class="curated-count">${sum||20} ${t('部')}</span></h2>
+    <button class="curated-refresh focusable" id="curated-refresh" type="button" aria-label="${t('换一批')}">↻ ${t('换一批')}</button>
+  </div>
+  <div class="curated-legend">
+    <span><i class="lg hard"></i>${t('硬偏好')} 10</span>
+    <span><i class="lg person"></i>${t('影人作品')} 5</span>
+    <span><i class="lg sub"></i>${t('平替出演')} 2</span>
+    <span><i class="lg adv"></i>${t('大冒险')} 3</span>
+  </div>`;
+}
+function bindCuratedRefresh(grid, kind){
+  const btn=$('#curated-refresh'); if(!btn)return;
+  btn.onclick=async()=>{
+    state.curatedBatch=(state.curatedBatch||0)+1;
+    toast(t('正在换一批…'));
+    const items=await fetchCurated(kind);
+    if(items&&items.length)renderCuratedGrid(grid,items,kind);
+    else toast(t('暂时换不出新片，请稍后再试'));
+  };
+}
+function renderCuratedGrid(grid, items, kind){
+  if(!grid||!grid.isConnected)return;
+  grid.innerHTML=items.map(c=>cardHTML(c)).join('');
+  bindCards(grid,'taste');
+}
+async function initCurated(grid, kind){
+  if(!grid)return;
+  grid.innerHTML='<div class="skeleton"></div>';
+  const items=await fetchCurated(kind);
+  if(!items||!items.length){
+    grid.innerHTML=`<div class="empty rec-empty">${t('暂时没有为你精选的片子，去发现页逛逛吧。')}</div>`;
+    return;
+  }
+  renderCuratedGrid(grid,items,kind);
+  bindCuratedRefresh(grid,kind);
+  trackExposure(items.slice(0,20),'home_curated');
+}
+
 let _recInflight=null;
 async function fetchRecPage(reset){
   // v1.0 修复：首屏渲染会被触发两次（init 里 setLang→renderAll 与随后的 goto('home')），
@@ -4769,17 +4965,18 @@ function recoFilterBarHTML(){
     </div>
   </div>`;
 }
+function resetCurated(){ state.curatedIds=[]; state.curatedBatch=0; state.curatedMeta=null; }
 function bindRecoTools(){
   const box=$('#reco-tools'); if(!box||box._bound)return;
   box._bound=true;
   $$('[data-reco-kind]',box).forEach(b=>b.onclick=()=>{
     const k=b.dataset.recoKind; if(k===state.recKind)return;
-    state.recKind=k; renderHome();
+    state.recKind=k; resetCurated(); renderHome();
   });
   const rg=$('#reco-region'), lg=$('#reco-lang'), so=$('#reco-sort');
-  if(rg)rg.onchange=()=>{state.recRegion=rg.value; renderHome();};
-  if(lg)lg.onchange=()=>{state.recLang=lg.value; renderHome();};
-  if(so)so.onchange=()=>{state.recSort=(so.value==='curated'?'':so.value); renderHome();};
+  if(rg)rg.onchange=()=>{state.recRegion=rg.value; resetCurated(); renderHome();};
+  if(lg)lg.onchange=()=>{state.recLang=lg.value; resetCurated(); renderHome();};
+  if(so)so.onchange=()=>{state.recSort=(so.value==='curated'?'':so.value); resetCurated(); renderHome();};
   const rt=$('#reco-retest');
   if(rt)rt.onclick=()=>{
     if(!isAuthed()){ toast(t('登录后可评价影人')); openAuthModal(); return; }
@@ -4794,21 +4991,12 @@ async function renderHome(){
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
     if(sub==='recommend'){
       root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
-        <div class="section"><div class="section-head"><h2>${t('本站个性推荐')}</h2></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div></div>
-        <div id="nostalgia-rail" class="rail-section hidden"><div class="section-head"><h2>${t('美好回忆 · 你的品味基石')}</h2></div><div class="rail"><div class="rail-track"></div></div></div>`;
+        <div class="section"><div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div></div>`;
       renderHomeTree();
-      const seq=++state.boardSeq;
+      const headSlot=root.querySelector('#curated-head-slot');
+      if(headSlot)headSlot.innerHTML=curatedHeadHTML();
       const tr=root.querySelector('#taste-grid');
-      await initRecInfinite(tr);
-      if(seq!==state.boardSeq)return;
-      if(tr&&!state.recInfinite.length)tr.innerHTML=`<div class="empty rec-empty">${t('你已经把适合的都看完了，去发现页逛逛吧。')}</div>`;
-      if(state.recInfinite.length)trackExposure(state.recInfinite.slice(0,10),'home_taste');
-      const nr=root.querySelector('#nostalgia-rail');
-      if(nr){
-        const ns=state.recNostalgia||[];
-        nr.classList.toggle('hidden',!ns.length);
-        if(ns.length){const track=nr.querySelector('.rail-track');if(track){track.innerHTML=ns.map(c=>cardHTML(c)).join('');bindCards(track,'nostalgia');}}
-      }
+      await initCurated(tr, state.recKind);
       return;
     }
     root.innerHTML=`<div class="page-head"><h1 class="keep">${t(tb.titleKey)}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
@@ -4823,12 +5011,13 @@ async function renderHome(){
   } else {
     // 菜单构造：主页推荐 = 种类(电影/电视剧) + 地区 + 排序 + 再次测试偏好；
     // 纵滑无限流与筛选共存，切换条件即清空重拉。
-    const kindLabel=state.recKind==='tv'?t('电视剧推荐'):t('猜你口味');
     root.innerHTML=`${recoFilterBarHTML()}
-      <div class="mobile-rec-head"><h2>${esc(kindLabel)}</h2><span class="mr-sub">${t('上下滑动，发现更多')}</span></div>
+      <div id="curated-head-slot"></div>
       <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>`;
     bindRecoTools();
-    await initRecInfinite($('#mobile-rec-grid'));
+    const headSlot=root.querySelector('#curated-head-slot');
+    if(headSlot)headSlot.innerHTML=curatedHeadHTML();
+    await initCurated($('#mobile-rec-grid'), state.recKind);
     return;
   }
 }
@@ -5836,14 +6025,18 @@ function personHTML(p){
   if(p.known_for_department){const dep=p.known_for_department;info.push([t('知名领域'),esc(dep==='Acting'?t('演员'):dep==='Directing'?t('导演'):dep)]);}
   // 又名按用户要求不再展示。
   const bio=p.biography||t('暂无简介');
-  // 作品按电影 / 电视剧分组分别展示（原「代表作」合并一栏已弃用）。
+  // 作品按 电影 / 电视剧 / 综艺 三组精确分类（精确 equals，避免 variety 落入电影组）。
+  // 身份角标来自后端 appearance：本人出镜/主演/配角/客串；unknown 不标注。
   const rawCredits=(p.credits||[]);
-  const movies=rawCredits.filter(c=>(c.work_type||c._type||'movie')!=='series').slice(0,12);
-  const series=rawCredits.filter(c=>(c.work_type||c._type)==='series').slice(0,12);
+  const wt=c=>c.work_type||c._type||'movie';
+  const movies=rawCredits.filter(c=>wt(c)==='movie').slice(0,12);
+  const series=rawCredits.filter(c=>wt(c)==='series').slice(0,12);
+  const variety=rawCredits.filter(c=>wt(c)==='variety').slice(0,12);
   // 所有作品卡片先经 normCard 写入 cardCache，保证 bindCards 点击能打开简介页。
-  const mkCards=arr=>arr.map(c=>cardHTML(normCard(c))).join('');
+  const mkCards=arr=>arr.map(c=>cardHTML(normCard(c),{appearance:c.appearance})).join('');
   const movieHTML=movies.length?`<div class="person-section"><h3>${t('电影')}</h3><div class="person-credits" id="person-credits-movie">${mkCards(movies)}</div></div>`:'';
   const seriesHTML=series.length?`<div class="person-section"><h3>${t('电视剧')}</h3><div class="person-credits" id="person-credits-series">${mkCards(series)}</div></div>`:'';
+  const varietyHTML=variety.length?`<div class="person-section"><h3>${t('综艺')}</h3><div class="person-credits" id="person-credits-variety">${mkCards(variety)}</div></div>`:'';
   const nm=canonName(p.name||''); const liked=!!state.personLikes[nm];
   const role=p.known_for_department==='Directing'?'director':'actor';
   return `<div class="person-hero"></div>
@@ -5861,7 +6054,7 @@ function personHTML(p){
       <div class="person-section"><h3>${t('人物简介')}</h3>
         <div class="person-bio fold" id="person-bio">${esc(bio)}</div>
         <button class="person-more" id="person-bio-toggle" type="button">${t('展开全文')} ›</button></div>
-      ${movieHTML}${seriesHTML}
+      ${movieHTML}${seriesHTML}${varietyHTML}
     </div>`;
 }
 function openPerson(pid,name){
@@ -6523,11 +6716,16 @@ function bindQuickTools(){
     closeQuickTools();
     const k=b.dataset.qt;
     if(k==='refresh'){
-      if(state.page!=='home')goto('home');
-      Object.keys(state.boardCache||{}).filter(x=>x.startsWith('taste')).forEach(x=>delete state.boardCache[x]);
-      state.recPage=(state.recPage||0)+1;
+      // 有限精选 v3：整批替换 = 递增批次种子 + exclude 当前批；不在主页则先进主页。
+      if(state.page!=='home'){ goto('home'); }
+      state.curatedBatch=(state.curatedBatch||0)+1;
       track('filter_change',0,'home',{action:'refresh_rec'},'home:quick:refresh');
-      renderHome(); toast(t('已换一批'));
+      const grid=$('#taste-grid')||$('#mobile-rec-grid');
+      if(grid){
+        (async()=>{const items=await fetchCurated(state.recKind);
+          if(items&&items.length){renderCuratedGrid(grid,items,state.recKind);toast(t('已换一批'));}
+          else toast(t('暂时换不出新片，请稍后再试'));})();
+      }else{ renderHome(); toast(t('已换一批')); }
     }else if(k==='random'){
       const pool=Object.values(state.cardCache||{});
       const c=pool[Math.floor(Math.random()*pool.length)];
@@ -6754,6 +6952,27 @@ function bindInputModes(){
   },{passive:true});
   document.addEventListener('pointermove',e=>{if(pointerLike(e))setInput('pointer');});
   document.addEventListener('touchstart',e=>{setInput('touch');},{passive:true});
+  /* 手机手势：详情/人物浮层下滑关闭。面板未滚动、且竖直位移占优时才生效，避免误伤按钮/横滑/视频。 */
+  function bindOverlaySwipe(ovSel,scrollSel){
+    const ov=$(ovSel),sc=$(scrollSel); if(!ov||!sc)return;
+    let sy=0,sx=0,active=false;
+    ov.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1||e.target.closest('button,a,input,iframe,video,[data-act],[data-copy-search]'))return;
+      sy=e.touches[0].clientY; sx=e.touches[0].clientX; active=true;
+    },{passive:true});
+    ov.addEventListener('touchmove',e=>{
+      if(!active)return;
+      const dy=e.touches[0].clientY-sy,dx=e.touches[0].clientX-sx;
+      if(dy>0&&Math.abs(dy)>Math.abs(dx)&&sc.scrollTop<20)sc.style.transform='translateY('+Math.min(dy,160)+'px)';
+    },{passive:true});
+    ov.addEventListener('touchend',e=>{
+      if(!active)return; active=false; sc.style.transform='';
+      const dy=e.changedTouches[0].clientY-sy,dx=e.changedTouches[0].clientX-sx;
+      if(dy>100&&Math.abs(dy)>Math.abs(dx)&&sc.scrollTop<20)closeOverlays();
+    },{passive:true});
+  }
+  bindOverlaySwipe('#detail-overlay','#detail-scroll');
+  bindOverlaySwipe('#person-overlay','#person-scroll');
   // 鼠标右键 = 返回；键盘 ContextMenu 键仍由 keydown 处理为快捷菜单（e.detail===0 跳过）。
   document.addEventListener('contextmenu',e=>{
     if(e.detail===0)return;

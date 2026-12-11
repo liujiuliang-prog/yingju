@@ -2935,6 +2935,124 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
               "meta": rig["meta"], "version": "rec_v2"})
 
 
+
+async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
+                            region="all", lang_codes=""):
+    """有限精选·电影：严格 20 部 = 10 硬偏好 + 5 影星导演 + 2 平替 + 3 大冒险。
+
+    换一批：batch_seed 递增时，对同一配额档位取"下一组"候选（通过扩大候选池切片实现），
+    不靠无限游标翻页。前端把当前批 id 作为 exclude 下推，保证整批替换。
+    """
+    if RE is None:
+        return None
+    code = LANG_KEY.get(lang or "zh", "zh")
+    profile = await rec_profile_of(env, uid) if uid else {}
+    taste = await taste_of(env, uid) if uid else {}
+    marks = await marks_of(env, uid) if uid else {}
+    feedback = await rec_feedback_of(env, uid) if uid else {}
+    light, meta, _, tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=True)
+    graph = await kv_json(env, "rec_graph")
+    try:
+        seed_talents = (await kv_json(env, "seed_talents")).get("talents") or {}
+    except Exception:
+        seed_talents = {}
+    pools = await kv_json(env, "pools")
+    hot = await kv_json(env, "hot")
+    hot_ids = {int(x.get("tmdb_id") or 0)
+               for x in ((hot.get("groups") or {}).get("movie_hot") or []) if x.get("tmdb_id")}
+    ctx = {"by_id": by_id, "graph": graph, "tags": tags or {}, "pools":
+           [x for bucket in pools.values() for x in bucket],
+           "th": graph.get("th") or {}, "name_idx": {n: i for i, n in enumerate(graph.get("pn") or [])},
+           "hot_ids": hot_ids, "seeds": seed_talents}
+    ex = set(int(x) for x in (exclude or []))
+    prefs = await user_prefs(env, uid)
+    if prefs.get("hide_watched") and uid:
+        for w in await watched_of(env, uid):
+            ex.add(int(w))
+    sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
+                     excluded=ex, lang=code, year=current_year(meta))
+    rig = RE.assemble_curated(ctx, sig)
+    dn = domain_names(meta)
+    items = RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main")
+    # 换一批入口：前端整批 exclude，这里不再做游标记数
+    meta_out = dict(rig["meta"])
+    meta_out["batch_seed"] = int(batch_seed or 0)
+    meta_out["curated_version"] = "curated_v1"
+    return J({"items": items, "meta": meta_out,
+              "batch": uuid.uuid4().hex[:12], "version": "curated_v1"})
+
+
+async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
+                               region="all", lang_codes=""):
+    """有限精选·电视剧：与电影共用 rec_engine.assemble_curated，区别仅在样本。
+
+    剧集样本经 adapt_tv_works 翻译成电影同构的 pools/by_id 后交给同一套策略：
+      - hard：题材/国别/语言严格度三档（与电影同一 strategy_hard）；
+      - person/substitute：剧集库无出演字段 → cast_available=False，策略层自动
+        走戏路题材降级并如实标「戏路相近」，不伪装某影星出演；
+      - adventure：题材外的高分破圈剧（与电影同一 strategy_d）。
+    配比、去重、借档补齐、换批与电影完全一致，不再各写一套打分/配额/轮移。
+    """
+    if RE is None:
+        return None
+    code = LANG_KEY.get(lang or "zh", "zh")
+    d = await works_data(env)
+    works = [m for m in (d.get("items") or [])
+             if str(m.get("type") or "") in ("series", "variety")]
+    profile = await rec_profile_of(env, uid) if uid else {}
+    taste = await taste_of(env, uid) if uid else {}
+    marks = await marks_of(env, uid) if uid else {}
+    feedback = await rec_feedback_of(env, uid) if uid else {}
+    spoken = profile.get("spoken_likes") or {}
+
+    # 喜欢的剧集（正 tmdb_id）：题材作为 substitute 降级信号，并从候选排除
+    like_ids = {int(x) for x in (spoken.get("series") or []) if str(x).isdigit()}
+    works_by_tid = {int(m.get("id") or 0): m for m in works}
+    anchor_genres = set()
+    for tid in like_ids:
+        anchor_genres |= set(works_by_tid.get(tid, {}).get("genres_cn") or [])
+    # 喜欢影人的戏路题材（契约机制，旧库降级）
+    contract_cn, contract_hint = await contract_people_genres(env, profile)
+
+    # exclude：前端剧集卡片 id 为负数，统一取绝对值回到正 tmdb_id 空间
+    ex = {abs(int(x)) for x in (exclude or [])}
+    ex |= like_ids
+    prefs = await user_prefs(env, uid)
+    if prefs.get("hide_watched") and uid:
+        for w in await watched_of(env, uid):
+            ex.add(abs(int(w)))
+    # 剧集 mark 以负数 id 存储，归一到正 tmdb_id 供 Signals 统一使用
+    marks_pos = {abs(int(k)): v for k, v in marks.items()}
+
+    # 剧集热播：大冒险破圈候选（按热度取头部）
+    hot_ids = {int(m["id"]) for m in sorted(
+        works, key=lambda x: -float(x.get("vote_count") or 0))[:20] if m.get("id")}
+
+    # 剧集演员图（与电影 rec_graph 同构，构建期由 build_tv_rec_graph.py 产出）。
+    # 有图 → person/substitute 走真实主创/平替；无图或加载失败 → 策略层自动降级戏路，不中断。
+    try:
+        tv_graph = await kv_json(env, "tv_rec_graph")
+        tv_seeds = await kv_json(env, "seed_talents")
+    except Exception:
+        tv_graph, tv_seeds = {}, {}
+    ctx = RE.adapt_tv_works(
+        works, persona_genres=contract_cn, persona_hint=contract_hint,
+        anchor_genres=anchor_genres, lang_tags_of=derive_lang_tags, hot_ids=hot_ids,
+        tv_graph=tv_graph, seeds=tv_seeds)
+    meta = await kv_json(env, "meta")
+    sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
+                     excluded=ex, lang=code, year=current_year(meta))
+    rig = RE.assemble_curated(ctx, sig)
+    dn = domain_names(meta)
+    items = RE.to_items_curated(
+        rig["items"], ctx["by_id"], lambda m, d, l: work_brief(m, l), dn, lang, zone="main")
+    meta_out = dict(rig["meta"])
+    meta_out["batch_seed"] = int(batch_seed or 0)
+    meta_out["curated_version"] = "curated_v1"
+    return J({"items": items, "meta": meta_out,
+              "batch": uuid.uuid4().hex[:12], "version": "curated_v1"})
+
+
 async def rec_feedback(env, b):
     """推荐列表内表态：like / dislike / watched，驱动下一批权重。"""
     token = str((b or {}).get("token") or "")
@@ -3304,13 +3422,29 @@ async def filter_works(env, f, lang="zh", count_only=False):
               "relaxed": relaxed, "channel": channel})
 
 
+async def alias_ids(env, q):
+    """作品别名 → 正 tmdb_id 集合（如「六人行」→[1668]）。快照缺失返回空集。"""
+    qq = norm(q)
+    if not qq:
+        return set()
+    try:
+        d = await kv_json(env, "work_alias") or {}
+    except Exception:
+        return set()
+    ids = (d.get("alias") or {}).get(qq) or []
+    return {int(x) for x in ids if str(x).lstrip("-").isdigit()}
+
+
 async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh"):
-    """频道内搜索：本地轻快照精确命中，TMDB /search/tv 兜底全网。返回 dict 供全站聚合。"""
+    """频道内搜索：本地轻快照精确命中 + 别名命中，TMDB /search/tv 兜底全网。"""
     d = await works_data(env)
     qq = norm(q)
+    aids = await alias_ids(env, q)   # 别名命中（六人行→1668）
     hits = [m for m in d["items"] if m.get("type") == scope and
-            (qq in norm(m.get("title_cn")) or qq in norm(m.get("title_orig")))]
-    hits.sort(key=lambda m: (-(m.get("vote_avg") or 0), -(m.get("popularity") or 0)))
+            (qq in norm(m.get("title_cn")) or qq in norm(m.get("title_orig"))
+             or int(m.get("id") or 0) in aids)]
+    hits.sort(key=lambda m: (-(int(m.get("id") or 0) in aids),
+                             -(m.get("vote_avg") or 0), -(m.get("popularity") or 0)))
     out = [work_brief(m, lang) for m in hits[offset:offset + limit]]
     web, title_out = [], []
     key = await tmdb_key(env)
@@ -3348,7 +3482,7 @@ async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh"):
                 b = work_brief(fake, lang)
                 # 与电影搜索一致：片名真命中进「片名相关」，其余进「相关推荐」
                 cand = norm(b.get("title") or "") + "|" + norm(b.get("title_orig") or "")
-                (title_out if qq in cand else web).append(b)
+                (title_out if (qq in cand or tid in aids) else web).append(b)
                 local.add(tid)
                 if len(title_out) + len(web) >= limit:
                     break
@@ -3708,14 +3842,85 @@ def nationality_from_place(place):
     return ""
 
 
+# ------------------------------------------------------------------ 人物页作品分类 / 出演身份
+# 问题：TMDB combined_credits 把剧集(Scripted)、综艺(Reality/Talk)全塞在 media_type=tv，
+# 且 character/order/episode_count 被 tmdb_brief 丢弃，导致人物页"电视剧"栏混进脱口秀做客、
+# 且看不出主演/客串。修复口径（不瞎猜，优先用本地已校验分类）：
+#   1) 综艺/剧集：先按本地 works_tv 快照的 type（with_type=3|5 综艺 / 4 剧集，构建时已校验）反查；
+#      快照未收录的再用 TMDB genre_ids {10764 Reality,10767 Talk} 兜底。
+#   2) 出演身份：用 TMDB character/order/episode_count 派生 self/lead/support/guest/unknown。
+VARIETY_GENRE_IDS = {10764, 10767}  # TMDB: Reality / Talk
+
+
+def _tv_type_map(env):
+    """tmdb_id -> 本地已校验的 type（series/variety/anime）；整站缓存。"""
+    if "_tv_type_map" in CACHE:
+        return CACHE["_tv_type_map"]
+    m = {}
+    try:
+        d = CACHE.get("_works_tv") or {}
+        for x in (d.get("items") or []):
+            t = x.get("type")
+            if t:
+                m[int(x.get("id") or 0)] = t
+    except Exception:
+        pass
+    CACHE["_tv_type_map"] = m
+    return m
+
+
+_SELF_CHARS = {"self", "himself", "herself", "themselves", "自己", "本人", "他自己", "她自己"}
+
+
+def appearance_of(x, work_type):
+    """从 TMDB cast 条目派生出演身份，返回 (code, character, order, episode_count)。
+    code: self 本人出镜 / lead 主演 / support 配角 / guest 客串 / unknown 未知。
+    只给可判定的信心档，拿不准一律 unknown，不编造。"""
+    ch = str(x.get("character") or "").strip()
+    low = ch.lower()
+    order = x.get("order")
+    eps = x.get("episode_count")
+    is_self = (low in _SELF_CHARS or low.startswith("self as ") or
+               low.startswith("self - ") or " (self)" in low or "（本人）" in ch)
+    if is_self:
+        return "self", ch, order, eps
+    try:
+        order = int(order) if order is not None else None
+    except Exception:
+        order = None
+    try:
+        eps = int(eps) if eps is not None else None
+    except Exception:
+        eps = None
+    if work_type in ("series", "variety") and eps == 1 and (order is None or order > 2):
+        return "guest", ch, order, eps
+    if order is not None and order <= 2:
+        return "lead", ch, order, eps
+    if order is not None and 3 <= order <= 9:
+        return "support", ch, order, eps
+    return "unknown", ch, order, eps
+
+
+def tv_work_type(x, tm):
+    """判定一条 tv cast 是 series / variety / anime：本地已校验分类优先，TMDB genre 兜底。"""
+    tid = int(x.get("id") or 0)
+    if tid in tm:
+        return tm[tid]
+    gids = set(x.get("genre_ids") or [])
+    if gids & VARIETY_GENRE_IDS:
+        return "variety"
+    return "series"
+
+
 async def person_detail(env, pid, lang="zh"):
     """人物详情（TMDB 风格）：个人信息＋简介＋代表作。KV 缓存 24h，避免每次冷加载全量快照。
     中文 biography 缺失时回退英文；代表作优先本地库命中（可点开详情），其余标 source=tmdb。
+    v4：作品按 movie/series/variety 精确分类，并带出演身份标签。
     """
     pid = int(pid or 0)
     if not pid:
         return J({"error": "缺少人物 id"}, 400)
-    ck = "person:v3:%d:%s" % (pid, lang)
+    ck = "person:v4:%d:%s" % (pid, lang)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -3747,6 +3952,7 @@ async def person_detail(env, pid, lang="zh"):
         return J({"error": "未找到该人物"}, 404)
     light, meta, index, _, by_id = await light_ctx(env, lang)
     dn = domain_names(meta)
+    tm = _tv_type_map(env)
     credits = []
     try:
         u = ("https://api.themoviedb.org/3/person/" + str(pid) + "/combined_credits"
@@ -3761,20 +3967,25 @@ async def person_detail(env, pid, lang="zh"):
             (tvs if is_tv else movies).append(x)
         movies.sort(key=lambda x: -(x.get("vote_count") or 0))
         tvs.sort(key=lambda x: -(x.get("vote_count") or 0))
-        # 电影：沿用 TMDB brief（命中本地库可点开详情）
+        # 电影：沿用 TMDB brief（命中本地库可点开详情），带出演身份。
         for x in movies[:12]:
             c = tmdb_brief(x, by_id, dn)
             c["work_type"] = "movie"
+            ap, ch, order, eps = appearance_of(x, "movie")
+            c.update({"appearance": ap, "character": ch, "cast_order": order, "episodes": eps})
             credits.append(c)
-        # 电视剧：TMDB cast 用 name/first_air_date，先归一化成 brief 字段；
-        # 传空 by_id 避免 tv id 与本地电影 id 碰撞误命中；统一标记 series 供前端跳剧集详情。
-        for x in tvs[:12]:
+        # 剧集 / 综艺：本地已校验分类优先（series|variety|anime），TMDB genre 兜底。
+        # 传空 by_id 避免 tv id 与本地电影 id 碰撞误命中；id 保留正数供前端拼剧集详情负 id。
+        for x in tvs[:18]:
+            wt = tv_work_type(x, tm)
             y = dict(x)
             y["title"] = x.get("name") or x.get("original_name")
             y["original_title"] = x.get("original_name")
             y["release_date"] = x.get("first_air_date")
             c = tmdb_brief(y, {}, dn)
-            c["work_type"] = "series"
+            c["work_type"] = wt
+            ap, ch, order, eps = appearance_of(x, wt)
+            c.update({"appearance": ap, "character": ch, "cast_order": order, "episodes": eps})
             credits.append(c)
     except Exception:
         pass
@@ -3836,6 +4047,9 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
     dn = domain_names(meta)
     qq, ql = norm(q), q.strip().lower()
     exact_ids = index["name_exact"].get(qq, [])
+    # 别名命中（六人行→Friends）：并入精确命中，电影/剧集按 by_id 自然隔离
+    aids = await alias_ids(env, q)
+    exact_ids = list(dict.fromkeys(list(exact_ids) + [i for i in aids if i in by_id]))
     prefix_ids = index["name_p2"].get(qq[:2], []) if len(qq) >= 2 else []
     exact = [by_id[i] for i in exact_ids if i in by_id]
     title = []
@@ -3906,7 +4120,7 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
         # 查询词必须是候选片名的子串（用户输"无间道"可命中"无间道风云"）；
         # 反过来查询词的前缀命中候选（输"无间道风云"命中"无间道"）不算匹配，
         # 否则相似片会被误当成选中项——这正是无间道风云国别投诉的根因。
-        if qq in cand:
+        if qq in cand or m["id"] in aids:
             title_out.append(m)
         else:
             related.append(m)
@@ -4754,6 +4968,26 @@ class Default(WorkerEntrypoint):
             return await cold_answer(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/demand":
             return await submit_demand(env, to_py(await request.json()))
+        # 有限精选 v3：一次恰好 20 部（10 硬偏好 + 5 影星导演 + 2 平替 + 3 大冒险），
+        # 换一批靠 exclude 整批替换 + batch_seed 轮换，不无限翻页。
+        if path == "/v1/recommend/curated":
+            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
+            uid = g("user_id") or ""
+            if uid == "guest":
+                uid = ""
+            resp = await recommend_curated(env, uid, g("lang", "zh"), excluded,
+                                           int(g("batch_seed", "0") or 0),
+                                           g("region", "all") or "all", g("langTags", "") or "")
+            if resp is None:
+                return J({"error": "推荐算法暂不可用", "items": []}, 503)
+            return await apply_reco_filters(resp, g("region", "all") or "all",
+                                            "", g("lang", "zh"), g("langTags", "") or "")
+        if path == "/v1/recommend/tv/curated":
+            excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
+            resp = await recommend_tv_curated(env, g("user_id") or "", g("lang", "zh"), excluded,
+                                              int(g("batch_seed", "0") or 0),
+                                              g("region", "all") or "all", g("langTags", "") or "")
+            return resp
         if path == "/v1/recommend":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
             # v1.3：limit 默认 10（设计书每页 10 部），最大 24。

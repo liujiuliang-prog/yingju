@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同文化判据分层：东亚按国别 · 美国按肤色</title>
+<style>
+body{margin:0;padding:24px;background:#f5f6fa;color:#2d3436;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+.wrap{max-width:940px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:28px 0 12px}
+.sub{color:#636e72;margin-bottom:20px}
+.box{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:18px}
+.note{background:#fffbe6;border-left:4px solid #fdcb6e;padding:10px 14px;border-radius:6px;font-size:13px;color:#7a6a2a;margin-top:12px}
+.ok{background:#eafaf1;border-left:4px solid #00b894;padding:10px 14px;border-radius:6px;font-size:13px;color:#1a7a5e;margin-top:12px}
+.bug{background:#fff0f0;border-left:4px solid #d63031;padding:10px 14px;border-radius:6px;font-size:13px;color:#a03030;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #eef0f2}
+th{color:#636e72;font-weight:600;background:#fafbfc}
+.same{color:#00b894;font-weight:700}.diff{color:#d63031;font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;color:#fff}
+.t-jp{background:#0984e3}.t-hy{background:#e17055}.t-b{background:#6c5ce7}.t-w{background:#00b894}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;margin-top:8px}
+.flow .n{border-radius:9px;padding:10px 14px;background:#f0f3ff;color:#2d3436}
+.flow .n b{color:#0984e3}
+.flow .arw{color:#b2bec3;font-weight:700}
+</style></head><body><div class="wrap">
+<h1>同文化判据分层：东亚按国别 · 美国按肤色</h1>
+<div class="sub">2026-12-10 用户订正 · 修复"同种族=同文化"的错误判据，藤木直人不再被误配给李雪健</div>
+
+<div class="box">
+<h2>一句话点破的 bug</h2>
+<p style="font-size:14px;line-height:1.9">
+旧代码用 <code>是谁的种族相同 → 就是同文化</code> 来判定"同温层"。这在两种语境下都出错：</p>
+<div class="bug">
+<b>东亚圈</b>：日/韩/华语有明确的<b>国家与语言划分</b>，而旧库里所有东亚演员的种族字段全是 <code>EastAsian</code>。
+于是 <b>藤木直人（日本）</b> 和 <b>李雪健（华语）</b> 因为"同为 EastAsian"被判成<b>同文化、同温层</b>，白拿 +0.5 加权 —— 这正是"藤木配到李雪健"的根因。<b>种族在东亚根本没有区分力。</b>
+</div>
+<div class="note">
+<b>你的框架</b>：东亚靠国家/语言区分（华语 / 日本 / 韩国各成圈）；
+美国是<b>移民多种族国家</b>，一国之内多肤色，才需要按<b>种族/肤色</b>区分（摩根与丹泽尔同为 Black 才是同类）。
+</div>
+</div>
+
+<div class="box">
+<h2>修正后的判据：culture_realm()</h2>
+<div class="flow">
+  <div class="n">输入：影人 A / B</div><span class="arw">→</span>
+  <div class="n">B 是非东亚种族？<br><b>是 → 按种族/肤色</b>（Black / White / …）</div>
+  <span class="arw">→</span>
+  <div class="n">东亚人？<br><b>按语言文化圈</b>（华语 / 日本 / 韩国）<br><span style="font-size:11px;color:#888">region 优先，修金城武误判</span></div>
+  <span class="arw">→</span>
+  <div class="n">圈键相等 = <b>同文化</b></div>
+</div>
+<table>
+<tr><th>影人对</th><th>旧判据（race）</th><th>新判据（分层）</th><th>说明</th></tr>
+<tr><td>藤木直人 · 高桥一生</td><td class="same">同</td><td class="same">同（jp）</td><td>同日本，始终同类</td></tr>
+<tr><td>藤木直人 · 李雪健</td><td class="diff" style="text-decoration:line-through;color:#b2bec3">同（错）</td><td class="diff">不同（jp≠huayu）</td><td><b>修复</b>：日 vs 华语，不同文化圈</td></tr>
+<tr><td>梁朝伟 · 金城武</td><td class="same">同</td><td class="same">同（huayu）</td><td><b>修复</b>：金城武 region=HK 回归华语圈</td></tr>
+<tr><td>摩根·弗里曼 · 丹泽尔</td><td class="same">同</td><td class="same">同（Black）</td><td>美国多种族国家，按肤色，同类</td></tr>
+<tr><td>摩根·弗里曼 · 汤姆·克鲁斯</td><td class="diff">不同</td><td class="diff">不同（Black≠White）</td><td>同为国籍美国，但肤色不同</td></tr>
+<tr><td>汤姆·克鲁斯 · 唐尼</td><td class="same">同</td><td class="same">同（White）</td><td>同白人圈</td></tr>
+</table>
+</div>
+
+<div class="box">
+<h2>效果：真同温层浮出，老戏骨消失</h2>
+<table>
+<tr><th>源影人（人设）</th><th>修正后的平替</th><th>判读</th></tr>
+<tr><td><b>藤木直人</b> <span class="tag t-jp">jp 偶像派</span></td>
+<td>高桥一生 · 松坂桃李 · 金城武 · 张国荣</td>
+<td>t1 全是 <b>jp 同文化圈</b>（高桥/福山回归）；t2 跨文化落到华语帅哥，无老戏骨</td></tr>
+<tr><td><b>李雪健</b> <span class="tag t-hy">huayu 不帅实力派</span></td>
+<td>陈道明 · 张丰毅 · 摩根·弗里曼 · 丹泽尔</td>
+<td>华语同类互配 + 跨圈同人设（不帅实力派是一类）</td></tr>
+<tr><td><b>梁朝伟</b> <span class="tag t-hy">huayu 帅实力派</span></td>
+<td>金城武 · 吴镇宇 · 张震 · 陈坤</td>
+<td>全 huayu 同文化圈，金城武误判修复后干净呈现</td></tr>
+<tr><td><b>摩根·弗里曼</b> <span class="tag t-b">Black 不帅实力派</span></td>
+<td>丹泽尔·华盛顿 · 西德尼·波蒂埃 · 吴慷仁 · 役所广司</td>
+<td>丹泽尔/西德尼同为 Black 超一流实力派，同圈互配</td></tr>
+</table>
+<div class="ok"><b>回归全过</b>：阿汤哥→唐尼、木村→山下、布鲁斯南→康纳利、梁朝伟→金城武、藤木→高桥、摩根→丹泽尔、李雪健→陈道明、威尔·史密斯→丹泽尔（8项），
+另加"同文化圈纯度"校验：藤木同文化位必须全 jp、梁朝伟全 huayu、摩根全 Black。偶像派/帅实力派源<b>零老戏骨混入</b>。</div>
+</div>
+
+<div class="box">
+<h2>落地状态</h2>
+<p style="font-size:14px;line-height:1.9">
+新增 <code>culture_realm()</code> 分层判据，替换 <code>find_similar</code> 与跨文化排序里的 <code>race_of</code> 判据；
+<code>contract_subs.py</code>（1041 人）已用新算法重建；线上 worker 仍是<b>纯查表 O(1)</b>，服务器压力不变。
+金城武圈层误判（regions=['JP','TW'] 覆盖 region=HK）一并修正为华语圈。
+</p>
+<div class="note">改动尚未提交、未部署（沿用既有约定）。v2 数据的精确国别/语言字段到位后，语言文化圈判据会自动切换为精确值。</div>
+</div>
+
+</div></body></html>

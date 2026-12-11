@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新推荐算法威力演示</title>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#f5f6f8;color:#222;margin:0;padding:20px;max-width:900px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:16px;margin:24px 0 10px;color:#333}
+.sub{color:#777;font-size:13px;margin-bottom:18px}
+.flow{background:#fff;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.9;color:#444;margin-bottom:18px}
+.flow b{color:#a94442}
+.card{display:flex;gap:14px;background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.poster{width:76px;height:108px;flex:none;border-radius:6px;overflow:hidden;background:#eceff3;display:flex;align-items:center;justify-content:center}
+.poster img{width:100%;height:100%;object-fit:cover}.noposter{font-size:28px;opacity:.4}
+.body{flex:1;min-width:0}.row1{display:flex;align-items:center;gap:8px;font-size:12px}
+.tag{font-weight:700}.watched{background:#eee;color:#999;border-radius:10px;padding:1px 8px;font-size:11px}
+.title{font-size:16px;font-weight:600;margin:6px 0}.year{color:#aaa;font-weight:400;font-size:13px}
+.reason{color:#666;font-size:13px;line-height:1.5;margin:4px 0}
+.from{color:#999;font-size:12px}.from b{color:#555}
+.legend{display:flex;gap:16px;font-size:12px;color:#666;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{background:#fff8e6;border:1px solid #f0d999;border-radius:10px;padding:12px 16px;font-size:12px;color:#7a6631;line-height:1.7;margin-top:20px}
+</style></head><body>
+<h1>新推荐算法威力演示</h1>
+<div class="sub">场景：用户喜欢 <b>藤木直人</b>，且他的作品基本都看过（saturated）→ 触发平替补位</div>
+
+<div class="flow">
+<b>旧算法</b>：只推平替影人作品，且跨文化配额被欧美内部跨族配对占满 →
+藤木直人只能配到李雪健/陈道明/张丰毅（把日系儒雅帅哥配成内地老戏骨），东亚→欧美平替为 <b>0 条</b>。<br>
+<b>新算法</b>：① 先推本人作品 → ② 看过饱和后用平替补位 → ③ 同温层 / 跨文明圈交替，跨文化平替单独留席。<br>
+跨文明平替命中：<b>皮尔斯·布鲁斯南 / 肖恩·康纳利 / 乔治·克鲁尼 / 摩根·弗里曼</b>（用户点名的布鲁斯南 / 肖恩·康纳利 / 乔治·克鲁尼全部命中）。
+</div>
+
+<h2>推荐结果（本人 → 同温层平替 → 跨文明平替）</h2>
+<div class="legend">
+  <span><i style="background:#8a6d3b"></i>本人作品</span>
+  <span><i style="background:#2e6da4"></i>同温层平替</span>
+  <span><i style="background:#a94442"></i>跨文明圈平替</span>
+</div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/7CDcJ9iw6IqflBpuvR1r05TSjev.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">钢之炼金术师完结篇：复仇者斯卡 <span class="year">2022</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">推荐源：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/yfknTBPTYY7nNbcaOIw1MmCmNAW.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">全职猎人剧场版：绯色的幻影 <span class="year">2013</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">推荐源：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #8a6d3b">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/3FPzDpaOk1plb1Ig8WSgeGXswzY.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#8a6d3b">因为你喜欢</span><span class='watched'>已看过</span></div>
+        <div class="title">进入盛夏之门 <span class="year">2021</span></div>
+        <div class="reason">因为你喜欢 藤木直人</div>
+        <div class="from">推荐源：<b>藤木直人</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/9CN3GECarukhxKsR6fTnTvJrQdg.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">隔洋同气质</span></div>
+        <div class="title">波西·杰克逊与神火之盗 <span class="year">2010</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的克制深情、越品越有味道的成熟魅力；皮尔斯·布鲁斯南 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">推荐源：<b>皮尔斯·布鲁斯南</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/724IoeDukTIj57GdYMQbWiSTxFW.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">隔洋同气质</span></div>
+        <div class="title">夺宝奇兵3：圣战奇兵 <span class="year">1989</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的克制深情、越品越有味道的成熟魅力；肖恩·康纳利 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">推荐源：<b>肖恩·康纳利</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/s8R23txlioy3OjAxXPAU0KZi9m.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">隔洋同气质</span></div>
+        <div class="title">地心引力 <span class="year">2013</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的克制深情、越品越有味道的成熟魅力；乔治·克鲁尼 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">推荐源：<b>乔治·克鲁尼</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #a94442">
+      <div class="poster"><img src='https://image.tmdb.org/t/p/w342/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg' onerror="this.style.display='none'"></div>
+      <div class="body">
+        <div class="row1"><span class="tag" style="color:#a94442">隔洋同气质</span></div>
+        <div class="title">蝙蝠侠：黑暗骑士 <span class="year">2008</span></div>
+        <div class="reason">你迷恋 藤木直人 身上的克制深情、越品越有味道的成熟魅力；摩根·弗里曼 虽隔着重洋，也有同样的回响。</div>
+        <div class="from">推荐源：<b>摩根·弗里曼</b></div>
+      </div>
+    </div>
+
+<div class="note">
+<b>数据来源与口径</b>：影人气质标签来自 seed_talents v1.2（1041 人）；跨文明平替由 talent_cross.cross_sims 离线预计算（800 人表）；
+作品来自线上 TMDB 真实代表作。旧库 persona 过薄者（如藤木直人仅 Vibe_Mature）用角色原型增强补齐气质——
+契约 v2 向量数据到位后自动失效，直接读预计算向量 s/c，并可精确区分「中年周润发」与「小马哥周润发」的 phase 切片。
+</div>
+</body></html>

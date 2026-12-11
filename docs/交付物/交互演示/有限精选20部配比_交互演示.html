@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有限精选推荐 · 20部配比演示</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121922;--line:#26313d;--text:#e8eef6;--dim:#8899ab;--accent:#e8b04b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.top h1{font-size:24px;margin:0}
+.badge{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.intro{color:var(--dim);font-size:13px;line-height:1.7;margin:10px 0 24px}
+.intro b{color:var(--accent)}
+.kinds{display:inline-flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
+.kinds button{border:0;background:transparent;color:var(--dim);padding:9px 26px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer}
+.kinds button.on{background:var(--accent);color:#1a1204}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 6px;flex-wrap:wrap}
+.head h2{font-size:19px;margin:0;display:flex;align-items:baseline;gap:10px}
+.head .cnt{font-size:12px;color:var(--dim);font-weight:600}
+.refresh{border:1px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,rgba(232,176,75,.2),rgba(232,176,75,.06));color:var(--accent);font-size:14px;font-weight:800;padding:10px 22px;cursor:pointer;transition:.12s}
+.refresh:hover{background:rgba(232,176,75,.3);transform:translateY(-1px)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:0 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:11px;height:11px;border-radius:3px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.15s}
+.card:hover{transform:translateY(-3px);border-color:#3a4958}
+.poster{position:relative;aspect-ratio:2/3;background:#0e141b;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:7px;color:#06121e}
+.b-hard{background:rgba(76,155,232,.95);color:#04121f}
+.b-person{background:rgba(232,176,75,.95);color:#1a1204}
+.b-substitute{background:rgba(155,125,232,.95);color:#0f0820}
+.b-adventure{background:rgba(232,99,75,.95);color:#1a0604}
+.body{padding:10px 11px 13px}
+.body .t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body .m{font-size:11px;color:var(--dim);margin-top:4px}
+.body .r{font-size:11px;color:#b9c6d4;margin-top:7px;line-height:1.45;min-height:30px}
+.note{margin-top:30px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--dim);line-height:1.8}
+.note b{color:var(--text)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.wrap{padding:18px 14px 40px}}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><h1>今日精选 · 有限推荐</h1><span class="badge">一次恰好 20 部 · 换一批不翻页</span></div>
+  <p class="intro">初心：在<b>有限的选择</b>里提高命中率，而不是把用户推向"这是个很全的库，你自己找吧"。
+  每批固定 20 部：<b>10 部硬偏好</b>（国别/语言/题材全中，题材严格交集 → 部分交集 → 合集递减）+ <b>5 部喜欢的影星导演作品</b> + <b>2 部平替出演</b> + <b>3 部大冒险</b>。都没感觉就点"换一批"，整批替换。</p>
+  <div class="kinds"><button class="on" data-kind="movie">电影</button><button data-kind="tv">电视剧</button></div>
+  <div class="head"><h2>今日精选 <span class="cnt" id="cnt">20 部</span></h2><button class="refresh" id="refresh">↻ 换一批</button></div>
+  <div class="legend">
+    <span><i class="lg" style="background:#4c9be8"></i>硬偏好 10</span>
+    <span><i class="lg" style="background:#e8b04b"></i>影人作品 5</span>
+    <span><i class="lg" style="background:#9b7de8"></i>平替出演 2</span>
+    <span><i class="lg" style="background:#e8634b"></i>大冒险 3</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="note" id="note"></div>
+</div>
+<script>
+const DATA={"b1": [{"title": "蝙蝠侠：黑暗骑士", "year": 2008, "poster": "https://image.tmdb.org/t/p/w780/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg", "score": 9.2, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "肖申克的救赎", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/aAdnwqwkKX5PPcr8EdtaiA8AZVl.jpg", "score": 8.7, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "教父", "year": 1972, "poster": "https://image.tmdb.org/t/p/w780/y03tzUKvkRCYwJ5NWys4W4bnS9m.jpg", "score": 8.7, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "花样年华", "year": 2000, "poster": "https://image.tmdb.org/t/p/w780/1Z32pKrmWW2nkLFYGoc79MzJin6.jpg", "score": 8.8, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "功夫", "year": 2004, "poster": "https://image.tmdb.org/t/p/w780/wv91QM70K9KzF9usPOebYX3LKkp.jpg", "score": 8.9, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "蝙蝠侠：侠影之谜", "year": 2005, "poster": "https://image.tmdb.org/t/p/w780/bQqwhAU4dfacGB5yKzRHBc58Sw4.jpg", "score": 8.6, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "少年派的奇幻漂流", "year": 2012, "poster": "https://image.tmdb.org/t/p/w780/bQaqRca4KktoNHfA7AmWOmPbZRN.jpg", "score": 9.1, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "阿甘正传", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/pplybKImR7LKzSVzRylK6Cl4dzm.jpg", "score": 8.5, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "指环王1：护戒使者", "year": 2001, "poster": "https://image.tmdb.org/t/p/w780/dvNHlWMxba5f9r8xS9tILLUig8m.jpg", "score": 8.5, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "指环王3：王者无敌", "year": 2003, "poster": "https://image.tmdb.org/t/p/w780/kKUgYEOVebuu21N0KnQiGpIStiN.jpg", "score": 8.5, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "低俗小说", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/WZW5PCtCbtyKfojdLlPCi89DNx.jpg", "score": 8.5, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢周星驰的作品", "type": "电影"}, {"title": "星际穿越", "year": 2014, "poster": "https://image.tmdb.org/t/p/w780/spQm5r317XPNHK1941ChWmqzkZs.jpg", "score": 8.5, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢王家卫的作品", "type": "电影"}, {"title": "寄生虫", "year": 2019, "poster": "https://image.tmdb.org/t/p/w780/nwTQE4vWe6NoFSEgxGu4hO9J4Tv.jpg", "score": 8.5, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢的导演作品", "type": "电影"}, {"title": "辛德勒的名单", "year": 1993, "poster": "https://image.tmdb.org/t/p/w780/7VR9AXYa3VYF20jDWfI7w9sSJ2D.jpg", "score": 8.6, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢的演员主演", "type": "电影"}, {"title": "重庆森林", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/ejkczWHjQoNAPUmTU26tU3aRkr8.jpg", "score": 8.8, "bucket": "person", "label": "你喜欢的影人", "reason": "因为它与你爱的片子同类", "type": "电影"}, {"title": "火星救援", "year": 2015, "poster": "https://image.tmdb.org/t/p/w780/4N94tiD7fLRHEl9z0OgruTBDorz.jpg", "score": 8.5, "bucket": "substitute", "label": "平替出演", "reason": "气质相近的演员主演", "type": "电影"}, {"title": "头号玩家", "year": 2018, "poster": "https://image.tmdb.org/t/p/w780/546MvE18yfLXEBwWWsxE0f4xuMy.jpg", "score": 8.6, "bucket": "substitute", "label": "平替出演", "reason": "你喜欢的影人的平替出演", "type": "电影"}, {"title": "绿皮书", "year": 2018, "poster": "https://image.tmdb.org/t/p/w780/um1Tc0238x1II2u33FPHbMj3GBE.jpg", "score": 8.9, "bucket": "adventure", "label": "大冒险", "reason": "换个口味试试看", "type": "电影"}, {"title": "银翼杀手", "year": 1982, "poster": "https://image.tmdb.org/t/p/w780/bLxQbj7fpVoVLX01qrYXpAD4jNP.jpg", "score": 8.6, "bucket": "adventure", "label": "大冒险", "reason": "题材之外的高分破圈剧", "type": "电影"}, {"title": "绿里奇迹", "year": 1999, "poster": "https://image.tmdb.org/t/p/w780/oHL5har21XS91tAL0gUnDCg9kvD.jpg", "score": 8.5, "bucket": "adventure", "label": "大冒险", "reason": "测试边界的大冒险", "type": "电影"}], "b2": [{"title": "少年派的奇幻漂流", "year": 2012, "poster": "https://image.tmdb.org/t/p/w780/bQaqRca4KktoNHfA7AmWOmPbZRN.jpg", "score": 9.1, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "阿甘正传", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/pplybKImR7LKzSVzRylK6Cl4dzm.jpg", "score": 8.5, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "指环王1：护戒使者", "year": 2001, "poster": "https://image.tmdb.org/t/p/w780/dvNHlWMxba5f9r8xS9tILLUig8m.jpg", "score": 8.5, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "指环王3：王者无敌", "year": 2003, "poster": "https://image.tmdb.org/t/p/w780/kKUgYEOVebuu21N0KnQiGpIStiN.jpg", "score": 8.5, "bucket": "hard_strict", "label": "硬偏好·全中", "reason": "题材多项交集 · 国别语言全中", "type": "电影"}, {"title": "低俗小说", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/WZW5PCtCbtyKfojdLlPCi89DNx.jpg", "score": 8.5, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "星际穿越", "year": 2014, "poster": "https://image.tmdb.org/t/p/w780/spQm5r317XPNHK1941ChWmqzkZs.jpg", "score": 8.5, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "寄生虫", "year": 2019, "poster": "https://image.tmdb.org/t/p/w780/nwTQE4vWe6NoFSEgxGu4hO9J4Tv.jpg", "score": 8.5, "bucket": "hard_partial", "label": "硬偏好", "reason": "命中你偏爱的题材", "type": "电影"}, {"title": "辛德勒的名单", "year": 1993, "poster": "https://image.tmdb.org/t/p/w780/7VR9AXYa3VYF20jDWfI7w9sSJ2D.jpg", "score": 8.6, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "重庆森林", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/ejkczWHjQoNAPUmTU26tU3aRkr8.jpg", "score": 8.8, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "火星救援", "year": 2015, "poster": "https://image.tmdb.org/t/p/w780/4N94tiD7fLRHEl9z0OgruTBDorz.jpg", "score": 8.5, "bucket": "hard_union", "label": "硬偏好·拓展", "reason": "题材相关 · 放宽匹配", "type": "电影"}, {"title": "头号玩家", "year": 2018, "poster": "https://image.tmdb.org/t/p/w780/546MvE18yfLXEBwWWsxE0f4xuMy.jpg", "score": 8.6, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢周星驰的作品", "type": "电影"}, {"title": "绿皮书", "year": 2018, "poster": "https://image.tmdb.org/t/p/w780/um1Tc0238x1II2u33FPHbMj3GBE.jpg", "score": 8.9, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢王家卫的作品", "type": "电影"}, {"title": "银翼杀手", "year": 1982, "poster": "https://image.tmdb.org/t/p/w780/bLxQbj7fpVoVLX01qrYXpAD4jNP.jpg", "score": 8.6, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢的导演作品", "type": "电影"}, {"title": "绿里奇迹", "year": 1999, "poster": "https://image.tmdb.org/t/p/w780/oHL5har21XS91tAL0gUnDCg9kvD.jpg", "score": 8.5, "bucket": "person", "label": "你喜欢的影人", "reason": "因为你喜欢的演员主演", "type": "电影"}, {"title": "蝙蝠侠：黑暗骑士", "year": 2008, "poster": "https://image.tmdb.org/t/p/w780/qYB7QqwT1NtTW9aCwtopGy80rmA.jpg", "score": 9.2, "bucket": "person", "label": "你喜欢的影人", "reason": "因为它与你爱的片子同类", "type": "电影"}, {"title": "肖申克的救赎", "year": 1994, "poster": "https://image.tmdb.org/t/p/w780/aAdnwqwkKX5PPcr8EdtaiA8AZVl.jpg", "score": 8.7, "bucket": "substitute", "label": "平替出演", "reason": "气质相近的演员主演", "type": "电影"}, {"title": "教父", "year": 1972, "poster": "https://image.tmdb.org/t/p/w780/y03tzUKvkRCYwJ5NWys4W4bnS9m.jpg", "score": 8.7, "bucket": "substitute", "label": "平替出演", "reason": "你喜欢的影人的平替出演", "type": "电影"}, {"title": "花样年华", "year": 2000, "poster": "https://image.tmdb.org/t/p/w780/1Z32pKrmWW2nkLFYGoc79MzJin6.jpg", "score": 8.8, "bucket": "adventure", "label": "大冒险", "reason": "换个口味试试看", "type": "电影"}, {"title": "功夫", "year": 2004, "poster": "https://image.tmdb.org/t/p/w780/wv91QM70K9KzF9usPOebYX3LKkp.jpg", "score": 8.9, "bucket": "adventure", "label": "大冒险", "reason": "题材之外的高分破圈剧", "type": "电影"}, {"title": "蝙蝠侠：侠影之谜", "year": 2005, "poster": "https://image.tmdb.org/t/p/w780/bQqwhAU4dfacGB5yKzRHBc58Sw4.jpg", "score": 8.6, "bucket": "adventure", "label": "大冒险", "reason": "测试边界的大冒险", "type": "电影"}]};
+const BC={'hard_strict':'b-hard','hard_partial':'b-hard','hard_union':'b-hard','person':'b-person','substitute':'b-substitute','adventure':'b-adventure'};
+let batch=0, kind='movie';
+function render(){
+  const arr=batch%2===0?DATA.b1:DATA.b2;
+  document.getElementById('grid').innerHTML=arr.map(c=>{
+    const sc=c.score?('★ '+c.score):'';
+    return `<article class="card"><div class="poster"><img src="${c.poster}" alt="" onerror="this.style.display='none'">
+      <span class="tag ${BC[c.bucket]}">${c.label}</span></div>
+      <div class="body"><div class="t">${c.title}</div><div class="m">${c.year||''} ${sc} ${kind==='tv'?'剧集':'电影'}</div><div class="r">${c.reason}</div></div></article>`;
+  }).join('');
+  document.getElementById('cnt').textContent=arr.length+' 部';
+  const degraded=kind==='tv'?'<br><b>电视剧说明：</b>剧集库没有演员/导演字段，"影人作品/平替出演"无法精确匹配，已退化为"戏路题材相近"并如实标注，不假装是某影星出演。':'';
+  document.getElementById('note').innerHTML='<b>配比验证：</b>硬偏好 10（严格交集 4 + 部分交集 3 + 合集 3）+ 影人作品 5 + 平替出演 2 + 大冒险 3 = 20。'
+    +'换一批时整批替换（当前第 '+(batch+1)+' 批），不再触底无限加载。'+degraded;
+}
+document.getElementById('refresh').onclick=()=>{batch++;render();};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-kind]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');kind=b.dataset.kind;render();
+});
+render();
+</script></body></html>

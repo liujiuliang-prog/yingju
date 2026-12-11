@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推荐反馈闭环 · 两轴正交 · 三级正反馈</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#e8eaf0;--sub:#9aa0ad;
+--red:#e5484d;--gold:#e8b04b;--blue:#5b9dff;--green:#30a46c;--purple:#a56bff;--gray:#6b7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+line-height:1.6;padding:26px;max-width:1080px;margin:0 auto}
+h1{font-size:23px;margin-bottom:5px}
+.sub{color:var(--sub);font-size:13px;margin-bottom:8px}
+.motto{background:#161a21;border-left:3px solid var(--green);padding:9px 14px;border-radius:6px;font-size:12.5px;color:var(--sub);margin-bottom:20px}
+.motto b{color:var(--green)}
+.sec{font-size:13px;color:var(--sub);letter-spacing:.5px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.movie{display:flex;gap:18px;align-items:flex-start}
+.poster{width:78px;height:112px;border-radius:9px;flex:none;background:linear-gradient(145deg,#3a4256,#202534);display:flex;align-items:center;justify-content:center;font-size:30px}
+.minfo{flex:1;min-width:0}
+.mtitle{font-size:19px;font-weight:600}
+.mmeta{font-size:12px;color:var(--sub);margin:3px 0 12px}
+.mtag{display:inline-block;font-size:11px;color:var(--gold);background:rgba(232,176,75,.12);border:1px solid rgba(232,176,75,.3);border-radius:6px;padding:1px 8px;margin-right:6px}
+.axis{margin-top:12px;padding:12px 14px;background:#14171d;border:1px dashed var(--line);border-radius:10px}
+.axis-name{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.axis-name .dot{width:8px;height:8px;border-radius:50%}
+.axis-taste .dot{background:var(--blue)} .axis-watch .dot{background:var(--purple)}
+.axis-desc{font-size:11px;color:var(--sub);font-weight:400;margin-left:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:#242936;border:1px solid var(--line);color:var(--txt);font-size:12.5px;padding:8px 13px;border-radius:9px;cursor:pointer;transition:.15s;user-select:none;display:flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.btn.on{background:rgba(91,157,255,.16);border-color:var(--blue);color:#9DC2FF}
+.btn.on-bad{background:rgba(229,72,77,.14);border-color:var(--red);color:#FF9A9D}
+.btn.on-want{background:rgba(229,72,77,.18);border-color:var(--red);color:#FF9A9D}
+.btn.on-view{background:rgba(107,114,128,.18);border-color:var(--gray)}
+.btn.want{border-color:rgba(229,72,77,.5)}
+.axis-watch .hintline{font-size:11px;color:var(--purple);margin-top:7px}
+.result{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:110px}
+.rhead{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px}
+.badge.w1{background:rgba(107,114,128,.18);color:#b8becb}
+.badge.w2{background:rgba(91,157,255,.18);color:#9DC2FF}
+.badge.w3{background:rgba(229,72,77,.18);color:#FF9A9D}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;margin:9px 0}
+.flow .node{background:#222733;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow .node.hi{border-color:var(--gold);color:var(--gold)}
+.flow .arr{color:var(--sub)}
+.explain{font-size:13px;color:#c8cdd8;line-height:1.8;margin-top:8px}
+.explain b{color:var(--txt)}
+.boost{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;background:rgba(48,164,108,.15);color:#7fe0b0}
+.state-box{margin-top:10px;font-size:12px;color:var(--sub)}
+.chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:6px;background:#262b35;color:#c8cdd8;margin:3px 5px 0 0}
+.chip.hl{background:rgba(48,164,108,.14);color:#7fe0b0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:500;font-size:11.5px}
+td.w{font-weight:600;color:var(--gold)}
+tr.strong td{background:rgba(229,72,77,.05)}
+.legend{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.9}
+</style></head><body>
+
+<h1>推荐反馈闭环 · 两轴正交 · 三级正反馈</h1>
+<div class="sub">暂时没有播放功能，用"用户行为"判断推荐是否被认可 —— 并由反馈反向进化推荐算法</div>
+<div class="motto"><b>定位</b>：推荐用户偏好的影视作品才是目的，演员平替是手段；平替准确性优先，允许没平替。</div>
+
+<div class="sec">① 模拟一次推荐：你分别对「口味」和「观看」做了什么？</div>
+<div class="card movie">
+  <div class="poster">🎬</div>
+  <div class="minfo">
+    <div class="mtitle">《碟中谍》· 推荐位卡片</div>
+    <div class="mmeta">因为你喜欢汤姆·克鲁斯，试试气质相近的推荐 · 命中「平替标签：打星 / 硬汉」</div>
+    <span class="mtag">打星</span><span class="mtag">硬汉</span>
+
+    <div class="axis axis-taste">
+      <div class="axis-name"><span class="dot"></span>口味轴 · 这是不是我的菜？<span class="axis-desc">与看过与否无关，可和右侧任意观看状态共存</span></div>
+      <div class="btns" id="tasteBtns">
+        <div class="btn" data-axis="taste" data-sig="like"><span class="ic">👍</span>喜欢</div>
+        <div class="btn" data-axis="taste" data-sig="soso"><span class="ic">😐</span>一般般</div>
+        <div class="btn" data-axis="taste" data-sig="dislike"><span class="ic">👎</span>不喜欢</div>
+      </div>
+    </div>
+
+    <div class="axis axis-watch">
+      <div class="axis-name"><span class="dot"></span>观看轴 · 看没看过、想不想看？<span class="axis-desc">「已看过」与「我想看」互斥</span></div>
+      <div class="btns" id="watchBtns">
+        <div class="btn want" data-axis="watch" data-sig="want"><span class="ic">⭐</span>我想看</div>
+        <div class="btn" data-axis="watch" data-sig="watched"><span class="ic">✅</span>已看过</div>
+        <div class="btn" data-axis="watch" data-sig="view"><span class="ic">👆</span>点开简介页</div>
+      </div>
+      <div class="hintline">点"想看"会清掉"已看过"，反之亦然——保证"想看=没看过"的信号纯度。</div>
+    </div>
+
+    <div class="hint" style="font-size:11.5px;color:var(--sub);margin-top:12px">试试同时点「喜欢」+「我想看」——两个正交信号叠加，就是推荐命中的极强正反馈。</div>
+  </div>
+</div>
+
+<div class="result" id="result">
+  <div class="rhead">👈 点击上方按钮，这里显示信号如何被记录和使用</div>
+</div>
+
+<div class="sec">② 当前组合与三级信号强度</div>
+<div class="card">
+<table>
+<thead><tr><th>级别</th><th>动作</th><th>轴</th><th>信号</th><th>强度</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>弱正</td><td>点开简介页</td><td>行为</td><td>detail_view</td><td class="w">0.3</td><td>只算推荐来源的；没点开不惩罚</td></tr>
+<tr><td>中正</td><td>喜欢</td><td>口味</td><td>like</td><td class="w">1.0</td><td>是我的菜，与看过无关，可与任意观看状态共存</td></tr>
+<tr class="strong"><td><b style="color:#FF9A9D">极强正</b></td><td><b>我想看</b></td><td>观看</td><td>want</td><td class="w">1.3</td><td>没看过+想看；与已看过互斥</td></tr>
+</tbody>
+</table>
+<div class="legend">
+<b>负反馈</b>：不喜欢 -1.3、一般般 -0.25；连续 3 部同一影人不喜欢 → 封杀影人。（本次聚焦正反馈，负反馈沿用现有逻辑）<br>
+<b>组合最强</b>：喜欢（口味）＋ 想看（观看）= 正交叠加，置信度最高。<br>
+<b>防漂移</b>：曝光未点击不惩罚；行为信号总增益 ≤ L1 显式的 40%；想看/已看互斥保证信号纯度。
+</div>
+</div>
+
+<script>
+const SIG={
+  like:{level:'② 中正反馈 · 口味轴',cls:'w2',state:'mark.rating = like（是我的菜）',w:'1.0',boost:'小幅提权 +boost',
+    flow:['用户点喜欢','L1 口味标记','口味画像 + rec_feedback','标签 <span class="boost">+boost</span>'],
+    txt:'纯口味表态——<b>这是我的菜，与看没看过无关</b>。可以喜欢一部看过的老片，也可以喜欢一部没看过的新片。它和观看状态是两回事、可自由组合。同时给促成推荐的标签小幅提权。'},
+  soso:{level:'弱负反馈 · 口味轴',cls:'w1',state:'mark.rating = neutral',w:'-0.25',boost:'',
+    flow:['用户点一般般','L1 口味标记','画像轻微降权','—'],
+    txt:'轻微负信号 -0.25，表示"不太对我口味"。强度远低于不喜欢，不会推翻已有偏好。'},
+  dislike:{level:'强负反馈 · 口味轴',cls:'w1',state:'mark.rating = dislike',w:'-1.3',boost:'',
+    flow:['用户点不喜欢','L1 口味标记','画像降权 + 影人统计','标签 <span style="font-size:11px;color:#FF9A9D">降权</span>'],
+    txt:'明确"不是我的菜"，权重 -1.3。连续 3 部同一影人不喜欢 → 封杀该影人。负向信号遇已建立的正偏好会打折，一次不喜欢不推翻长期口味。'},
+  want:{level:'③ 极强正反馈 · 观看轴',cls:'w3',state:'新增 want = true（且 watched=false）',w:'1.3',boost:'强提权 ++boost',
+    flow:['用户点我想看','观看轴标记（清掉已看过）','意愿画像 + rec_feedback','标签 <span class="boost">++boost</span>'],
+    txt:'<b>最强信号，权重 1.3</b>。语义＝没看过＋主动想看，是推荐"发现了你会喜欢的新东西"最实的证明。<b>与"已看过"互斥</b>。给促成本次推荐的平替标签强提权。'},
+  watched:{level:'事实标记 · 观看轴',cls:'w1',state:'user_watched = true（且 want=false）',w:'0.8',boost:'',
+    flow:['用户点已看过','user_watched 表','排除已看 + 弱正画像','清掉 want <span style="font-size:11px;color:#FF9A9D">互斥</span>'],
+    txt:'标记看过，用于"隐藏已看"，画像增益 0.8。<b>会清掉想看</b>（互斥），因为"看过了"和"想看"不能同时成立。口味轴不受影响——可以"喜欢且已看过"。'},
+  view:{level:'① 弱正反馈 · 行为',cls:'w1',state:'detail_view 事件',w:'0.3',boost:'',
+    flow:['用户点开简介','L2 行为表 user_event','画像（弱增益 0.3）','排序微调'],
+    txt:'记一笔弱正信号。<b>只统计来自推荐位的点开</b>；关键是——<b>曝光了但没点开不扣分</b>，避免死亡螺旋。这条信号已埋点，但画像引擎还没读它，这正是要接通的断点。'}
+};
+const state={taste:null,watch:null,view:false};
+const result=document.getElementById('result');
+function clearBtns(axis){document.querySelectorAll('#'+axis+'Btns .btn').forEach(b=>b.className=b.className.replace(/ on(-bad|-want|-view)?/g,''));}
+document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const axis=b.dataset.axis,sig=b.dataset.sig;
+    if(axis==='taste'){
+      if(state.taste===sig){clearBtns(axis);state.taste=null;renderFocus('like');}
+      else{clearBtns(axis);state.taste=sig;
+        b.className='btn '+(sig==='dislike'?'on-bad':sig==='soso'?'on-bad':'on');renderFocus(sig);}
+    }else{
+      if(sig==='view'){state.view=!state.view;b.className='btn'+(state.view?' on-view':'');renderFocus('view');}
+      else{
+        if(state.watch===sig){clearBtns('watch');state.watch=null;clearBtns('watch');renderFocus('view');}
+        else{
+          clearBtns('watch');state.watch=sig;
+          b.className='btn '+(sig==='want'?'on-want':'on');renderFocus(sig);
+        }
+      }
+    }
+  });
+});
+function comboSummary(){
+  const t=state.taste,w=state.watch;
+  let bits=[];
+  if(t==='like')bits.push('👍 是我的菜');
+  if(t==='soso')bits.push('😐 一般般');
+  if(t==='dislike')bits.push('👎 不是我的菜');
+  if(w==='want')bits.push('⭐ 想看');
+  if(w==='watched')bits.push('✅ 已看过');
+  if(state.view)bits.push('👆 点开过简介');
+  let cls='',lbl='';
+  if(t==='like'&&w==='want'){cls='w3';lbl='🔥 极强正反馈（两轴正交叠加）';}
+  else if(w==='want'){cls='w3';lbl='③ 想看 · 极强正反馈';}
+  else if(t==='like'){cls='w2';lbl='② 喜欢 · 口味认可';}
+  else if(state.view){cls='w1';lbl='① 弱正反馈';}
+  else if(t||w){cls='w1';lbl='已表态';}
+  return {bits,lbl,cls};
+}
+function renderFocus(sig){
+  const c=comboSummary();
+  const s=SIG[sig];
+  result.innerHTML=`<div class="rhead"><span class="badge ${c.cls}">${c.lbl}</span></div>
+    <div class="state-box">当前状态：<div>${c.bits.length?c.bits.map(x=>`<span class="chip hl">${x}</span>`).join(''):'<span class="chip">未表态</span>'}</div></div>
+    <div class="flow">${s.flow.map((n,i)=>`<span class="node ${i===s.flow.length-1?'hi':''}">${n}</span>${i<s.flow.length-1?'<span class="arr">→</span>':''}`).join('')}</div>
+    <div class="explain">写入 <b>${s.state}</b>，权重 <b>${s.w}</b>。${s.txt}</div>`;
+}
+</script>
+</body></html>
