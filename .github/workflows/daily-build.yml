@@ -144,6 +144,16 @@ jobs:
       # 不入每日 CI；kv_upload.py 遇缺失会跳过并保留 KV 旧值，不阻断电影日更。
       # 需要更新时本地跑：python build_works_tv.py --pages 4 && kv_upload.py --only works_tv
 
+      # 作品别名索引（六人行→老友记）与剧集演员图（电视剧推荐用真实主创）。
+      # 依赖 works_tv 快照：存在则重建，缺失时脚本只产出内置别名/空图，不阻断。
+      - name: 构建作品别名索引 + 剧集演员图
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 yingju-m1/pipeline/build_work_alias.py
+          python3 yingju-m1/pipeline/build_tv_rec_graph.py
+
       - name: B站人气影评增量补充（每日 40 部）
         continue-on-error: true
         run: |
