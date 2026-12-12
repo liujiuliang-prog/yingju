@@ -22,12 +22,26 @@ window.YJ_API_BASE = "https://api.truegrid.cc.cd";
   try{
     if(localStorage.getItem('yj_auth_token'))return;         // 登录用户跳过，避免身份错配
     var base=window.YJ_API_BASE||'';
-    var qs='user_id=guest&lang=zh&batch_seed=0&region=all&langTags=all';
+    // 预判首屏界面语言（与 body 脚本的 resolveInitialLang 前两级同规则）：手动 > 设备 > 默认 zh
+    var lang='zh', saved=''; try{saved=localStorage.getItem('yj_ui_lang')||''}catch(e){}
+    if(/^(zh|hant|en|ja|ko)$/.test(saved))lang=saved;
+    else{
+      var tags=[]; try{tags.push(navigator.language||'');tags=(navigator.languages||[]).concat(tags)}catch(e){}
+      for(var i=0;i<tags.length;i++){
+        var s=tags[i]||'';
+        if(/^zh[-_]?(tw|hk|mo)\b/i.test(s)){lang='hant';break}
+        if(/^zh\b/i.test(s)){lang='zh';break}
+        if(/^en\b/i.test(s)){lang='en';break}
+        if(/^ja\b/i.test(s)){lang='ja';break}
+        if(/^ko\b/i.test(s)){lang='ko';break}
+      }
+    }
+    var qs='user_id=guest&lang='+encodeURIComponent(lang)+'&batch_seed=0&region=all&langTags=all';
     var p=fetch(base+'/v1/recommend/curated?'+qs)
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){return d&&Array.isArray(d.items)?d:null;})
       .catch(function(){return null;});
-    window.__prefetchCurated={sig:'movie|all|all||0|guest|zh',promise:p};
+    window.__prefetchCurated={sig:'movie|all|all||0|guest|'+lang,promise:p};
   }catch(e){}
 })();
 </script>
@@ -4534,7 +4548,7 @@ async function fetchCurated(kind){
   // 严格校验：只在签名一致、游客、默认筛选、首卡首次渲染时消费一次，避免污染换批/切频道/登录后结果。
   if(kind==='movie'&&window.__prefetchCurated&&window.__prefetchCurated.sig===sig
      &&!isAuthed()&&(state.curatedBatch||0)===0
-     &&state.recRegion==='all'&&state.recLang==='all'&&state.lang.code==='zh'){
+     &&state.recRegion==='all'&&state.recLang==='all'){
     const pf=window.__prefetchCurated; window.__prefetchCurated=null;   // 一次性消费
     try{
       const d=await pf.promise;                                  // 可能仍在途，等它完成
