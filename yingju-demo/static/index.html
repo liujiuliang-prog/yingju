@@ -6,6 +6,7 @@
 <title>品味 · 懂你的影视指南</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
+<script src="qrcode.min.js"></script>
 <style>
 :root{
   --bg:#0E1116;--bg2:#141A22;--panel:#181F29;--panel2:#202936;
@@ -552,6 +553,26 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .mobile .search-hero{display:none}
 .search-page .search-hero input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#121922;padding:0 16px;outline:none}
 .search-page .search-hero input:focus{border-color:var(--accent)}
+/* v1.10 搜索页温馨提示 + 手机扫码输入入口 */
+.search-tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(232,176,75,.11),rgba(232,176,75,.03));border:1px solid rgba(232,176,75,.28);border-radius:12px;padding:12px 16px;margin-bottom:18px;max-width:900px}
+.search-tip .st-ico{color:var(--accent);font-size:16px;flex:none}
+.search-tip .st-text{color:var(--dim);font-size:13px;line-height:1.55;flex:1 1 300px}
+.search-tip .st-phone{flex:none;border:1px solid var(--accent);background:rgba(232,176,75,.12);color:var(--accent2);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
+.search-tip .st-phone:hover,.search-tip .st-phone:focus{background:var(--accent);color:#1a1206}
+.mobile .search-tip{padding:10px 12px;gap:8px}
+.mobile .search-tip .st-text{font-size:12px;flex-basis:100%}
+.mobile .search-tip .st-phone{width:100%;text-align:center}
+/* 二维码弹窗 */
+.pair-modal{text-align:center;max-width:420px;margin:0 auto}
+.pair-modal h3{margin:0 0 8px;font-size:20px;color:var(--text)}
+.pair-modal .pm-sub{color:var(--dim);font-size:13px;line-height:1.6;margin:0 0 18px}
+.pair-qr{width:236px;height:236px;margin:0 auto 14px;padding:12px;background:#fff;border-radius:14px;display:grid;place-items:center}
+.pair-qr img,.pair-qr canvas{display:block}
+.pair-code{font-size:30px;font-weight:800;letter-spacing:8px;color:var(--accent2);font-family:ui-monospace,Menlo,Consolas,monospace;margin:6px 0}
+.pair-state{font-size:13px;color:var(--muted);min-height:20px;margin-top:10px}
+.pair-state.got{color:var(--green)}
+.pair-row{display:flex;gap:10px;margin-top:16px}
+.pair-row .btn{flex:1}
 /* v1.9 近期搜索胶囊墙：登录存 D1、游客存本地；高度上限约 2/3 屏，留结果区 */
 .search-recent{max-height:min(58vh,520px);overflow-y:auto;margin-bottom:18px;padding-right:4px}
 .search-recent[hidden]{display:none}
@@ -1008,6 +1029,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
     <section class="page" id="page-discover"></section>
     <section class="page search-page" id="page-search">
       <div class="page-head"><h1 data-i18n="搜索">搜索</h1><div class="sub" id="search-sub" data-i18n="片名、导演、演员均可搜索">片名、导演、演员均可搜索</div></div>
+      <div class="search-tip" id="search-tip"><span class="st-ico">✦</span><span class="st-text" id="search-tip-text"></span><button class="st-phone focusable" id="st-phone" aria-label="手机输入">📱 <span data-i18n="手机输入">手机输入</span></button></div>
       <div id="search-recent" class="search-recent"></div>
       <div id="search-result"></div>
     </section>
@@ -1132,6 +1154,16 @@ const I18N = {
     '设置': '设置',
     '支持': '支持',
     '片名、导演、演员均可搜索': '片名、导演、演员均可搜索',
+    '手机输入': '手机输入',
+    '手机扫码输入': '手机扫码输入',
+    '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。': '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。',
+    '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。': '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。',
+    '等待手机发送…（10 分钟内有效）': '等待手机发送…（10 分钟内有效）',
+    '取消': '取消',
+    '获取配对码失败': '获取配对码失败',
+    '配对已超时，请重新获取': '配对已超时，请重新获取',
+    '配对码已过期，请重新获取': '配对码已过期，请重新获取',
+    '已收到手机输入': '已收到手机输入',
     '您可以搜索一切…': '你可以搜任何想看的…',
     '猜你口味': '猜你口味',
     '电视剧推荐': '电视剧推荐',
@@ -1484,6 +1516,16 @@ const I18N = {
     '设置': '設置',
     '支持': '支持',
     '片名、导演、演员均可搜索': '片名、導演、演員均可搜索',
+    '手机输入': '手機輸入',
+    '手机扫码输入': '手機掃碼輸入',
+    '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。': '手機搜過的字會存進「最近搜尋」，回到電視點一下歷史條目就能搜；也可用手機掃碼直接把字投進來。',
+    '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。': '用手機掃描下方二維碼，在手機裡輸入片名 / 演員 / 導演，發送後電視會自動搜尋。',
+    '等待手机发送…（10 分钟内有效）': '等待手機發送…（10 分鐘內有效）',
+    '取消': '取消',
+    '获取配对码失败': '取得配對碼失敗',
+    '配对已超时，请重新获取': '配對已逾時，請重新取得',
+    '配对码已过期，请重新获取': '配對碼已過期，請重新取得',
+    '已收到手机输入': '已收到手機輸入',
     '您可以搜索一切…': '你可以搜任何想看的…',
     '猜你口味': '猜你口味',
     '电视剧推荐': '電視劇推薦',
@@ -1837,6 +1879,16 @@ const I18N = {
     '设置': 'Settings',
     '支持': 'Support',
     '片名、导演、演员均可搜索': 'Search titles, directors and cast',
+    '手机输入': 'Phone input',
+    '手机扫码输入': 'Scan to type on phone',
+    '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。': 'Terms you search on your phone are saved to Recent searches — just pick one on the TV. Or scan the QR to push a word straight from your phone.',
+    '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。': 'Scan the QR below with your phone, type a title / actor / director, and the TV will search automatically.',
+    '等待手机发送…（10 分钟内有效）': 'Waiting for phone… (valid 10 min)',
+    '取消': 'Cancel',
+    '获取配对码失败': 'Failed to get pairing code',
+    '配对已超时，请重新获取': 'Pairing timed out — please retry',
+    '配对码已过期，请重新获取': 'Pairing code expired — please retry',
+    '已收到手机输入': 'Received phone input',
     '您可以搜索一切…': 'Search anything you want to watch…',
     '猜你口味': 'For your taste',
     '电视剧推荐': 'TV series for you',
@@ -2190,6 +2242,16 @@ const I18N = {
     '设置': '設定',
     '支持': 'サポート',
     '片名、导演、演员均可搜索': '作品名・監督・俳優を検索',
+    '手机输入': 'スマホ入力',
+    '手机扫码输入': 'QRでスマホ入力',
+    '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。': 'スマホで検索した語は「最近の検索」に保存されます。テレビで履歴をタップするか、QRをスキャンして直接送信できます。',
+    '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。': '下のQRをスマホでスキャンし、作品名・俳優・監督を入力すると、テレビが自動で検索します。',
+    '等待手机发送…（10 分钟内有效）': 'スマホの送信を待っています…（10分有効）',
+    '取消': 'キャンセル',
+    '获取配对码失败': 'ペアリングコード取得失敗',
+    '配对已超时，请重新获取': 'ペアリングがタイムアウトしました。再取得してください',
+    '配对码已过期，请重新获取': 'コードが期限切れです。再取得してください',
+    '已收到手机输入': 'スマホ入力を受信しました',
     '您可以搜索一切…': '観たい作品を自由に検索…',
     '猜你口味': 'あなたへのおすすめ',
     '电视剧推荐': 'おすすめドラマ',
@@ -2544,6 +2606,16 @@ const I18N = {
     '设置': '설정',
     '支持': '지원',
     '片名、导演、演员均可搜索': '제목, 감독, 배우 검색',
+    '手机输入': '휴대폰 입력',
+    '手机扫码输入': 'QR로 휴대폰 입력',
+    '手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。': '휴대폰에서 검색한 단어는 「최근 검색」에 저장됩니다. TV에서 기록을 탭하거나 QR을 스캔해 바로 보낼 수도 있어요.',
+    '用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。': '아래 QR을 휴대폰으로 스캔하고 제목, 배우 또는 감독을 입력하면 TV가 자동으로 검색합니다.',
+    '等待手机发送…（10 分钟内有效）': '휴대폰 전송 대기 중… (10분 유효)',
+    '取消': '취소',
+    '获取配对码失败': '페어링 코드 가져오기 실패',
+    '配对已超时，请重新获取': '페어링 시간 초과. 다시 시도하세요',
+    '配对码已过期，请重新获取': '페어링 코드 만료. 다시 시도하세요',
+    '已收到手机输入': '휴대폰 입력을 받았어요',
     '您可以搜索一切…': '보고 싶은 작품을 자유롭게 검색…',
     '猜你口味': '취향 추천',
     '电视剧推荐': '추천 드라마',
@@ -4131,7 +4203,7 @@ function goto(page, opts={}){
   if(page==='library')renderLibrary();
   if(page==='settings')renderSettings();
   // v1.6：横竖版统一——搜索态都用顶栏 q-top（横版改为顶部搜索条，不再聚焦左栏 q-side）。
-  if(page==='search'){shLoad();setTimeout(()=>{$('#q-top')?.focus();},40);}
+  if(page==='search'){initSearchTip();shLoad();setTimeout(()=>{$('#q-top')?.focus();},40);}
   closeMobileMenu();
   closeQuickTools();
 }
@@ -5947,6 +6019,62 @@ async function clearSearchHistory(){
   shLoad();toast(atc('已清空搜索历史'));
 }
 
+/* ---------- 跨设备输入：扫码把手机的搜索词投到 TV ---------- */
+let pairPollTimer=null;
+function stopPairPoll(){ if(pairPollTimer){clearInterval(pairPollTimer);pairPollTimer=null;} }
+function phoneInputURL(code){
+  // 手机扫码打开的地址：指向同源的 phone-input.html，带配对码
+  const base=(location.origin||'')+location.pathname.replace(/[^/]*$/,'');
+  return base+'phone-input.html?code='+encodeURIComponent(code);
+}
+async function openPhoneInput(){
+  const btn=$('#st-phone'); if(btn)btn.disabled=true;
+  let d;
+  try{d=await post('/v1/pair/create',{});}catch(e){toast(atc('获取配对码失败'));if(btn)btn.disabled=false;return;}
+  const code=d.code||''; if(!code){toast(atc('获取配对码失败'));if(btn)btn.disabled=false;return;}
+  const url=phoneInputURL(code);
+  openModal(`<div class="pair-modal">
+    <h3>${esc(atc('手机扫码输入'))}</h3>
+    <p class="pm-sub">${esc(atc('用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。'))}</p>
+    <div class="pair-qr" id="pair-qr"></div>
+    <div class="pair-code">${esc(code)}</div>
+    <div class="pair-state" id="pair-state">${esc(atc('等待手机发送…（10 分钟内有效）'))}</div>
+    <div class="pair-row"><button class="btn" id="pair-cancel">${esc(atc('取消'))}</button></div>
+  </div>`);
+  // 画二维码（qrcode.min.js 已本地引入）
+  try{
+    const qrBox=$('#pair-qr');
+    if(window.QRCode&&qrBox){
+      qrBox.innerHTML='';
+      new QRCode(qrBox,{text:url,width:212,height:212,colorDark:'#0E1116',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    }else if(qrBox){ qrBox.innerHTML='<img src="brand-mark.svg" alt="QR">'; }
+  }catch(e){}
+  const cancel=$('#pair-cancel');if(cancel)cancel.onclick=()=>{stopPairPoll();closeOverlays();};
+  // 轮询拉取手机推送的词
+  stopPairPoll();
+  let ticks=0;
+  pairPollTimer=setInterval(async()=>{
+    ticks++;
+    if(!$('#pair-qr')){stopPairPoll();return;} // 弹窗已关
+    if(ticks>300){stopPairPoll();const st=$('#pair-state');if(st)st.textContent=atc('配对已超时，请重新获取');return;}
+    try{
+      const r=await api('/v1/pair/poll?code='+encodeURIComponent(code));
+      if(r&&r.text){
+        stopPairPoll();closeOverlays();
+        const q=String(r.text).trim();
+        if(q){const top=$('#q-top');if(top)top.value=q;doSearch(q);toast(atc('已收到手机输入'));}
+      }else if(r&&r.expired){
+        stopPairPoll();const st=$('#pair-state');if(st)st.textContent=atc('配对码已过期，请重新获取');
+      }
+    }catch(e){}
+  },2000);
+}
+// 进入搜索页时填充温馨提示文案
+function initSearchTip(){
+  const el=$('#search-tip-text'); if(!el)return;
+  el.textContent=atc('手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。');
+}
+
 /* ---------- 搜索 ---------- */
 async function doSearch(q){
   q=(q||'').trim(); if(!q)return;
@@ -6956,6 +7084,9 @@ function bindTopActions(){
   // v1.6 横版搜索入口：点顶栏搜索图标 → 进入搜索态，顶部切出搜索条（任意页面可用）。
   const tvSearch=$('#tv-search-btn');
   if(tvSearch)tvSearch.onclick=()=>{goto('search');setTimeout(()=>$('#q-top')?.focus(),60);};
+  // v1.10 手机扫码输入：搜索页提示条上的「手机输入」按钮
+  const stPhone=$('#st-phone');
+  if(stPhone)stPhone.onclick=openPhoneInput;
   // v1.6 推荐指南：点击弹出「推荐是什么」话术。
   const guide=$('#reco-guide-btn');
   if(guide)guide.onclick=()=>openModal(`<div class="guide-card">

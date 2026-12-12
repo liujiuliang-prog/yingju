@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import re
+import time as _time
 import unicodedata
 import uuid
 from urllib.parse import parse_qs, quote, urlsplit
@@ -820,6 +821,70 @@ async def clear_search_history(env, uid, q=""):
     except Exception:
         pass
     return J({"ok": True})
+
+
+# ------------------------------------------------------------------ 跨设备输入：扫码配对码（KV，无登录，一次性消费）
+PAIR_TTL = 600  # 配对码 10 分钟有效
+
+
+def _new_pair_code():
+    """6 位大写字母数字，去掉易混字符 0/O/1/I。"""
+    import random as _r, string as _s
+    alphabet = "".join(c for c in (_s.ascii_uppercase + _s.digits) if c not in "01IO")
+    return "".join(_r.choice(alphabet) for _ in range(6))
+
+
+async def pair_create(env):
+    """TV 端生成配对码：存 KV（待推送文本为空），返回码与有效期。"""
+    for _ in range(8):
+        code = _new_pair_code()
+        if not await env.KV.get("pair:" + code):
+            break
+    await env.KV.put("pair:" + code,
+                     json.dumps({"text": "", "exp": int(_time.time()) + PAIR_TTL, "used": 0}),
+                     expirationTtl=PAIR_TTL)
+    return J({"code": code, "expires_in": PAIR_TTL})
+
+
+async def pair_push(env, b):
+    """手机端推送文本：码必须存在且未过期；覆盖式写入，TTL 续期。"""
+    code = str(b.get("code") or "").strip().upper()[:12]
+    text = str(b.get("text") or "").strip()[:200]
+    if not code or not text:
+        return J({"error": "缺少配对码或输入内容"}, 400)
+    raw = await env.KV.get("pair:" + code, "text")
+    if not raw:
+        return J({"error": "配对码无效或已过期"}, 400)
+    try:
+        rec = json.loads(to_py(raw))
+    except Exception:
+        rec = {}
+    if int(rec.get("exp") or 0) < int(_time.time()):
+        return J({"error": "配对码已过期"}, 400)
+    rec["text"] = text
+    await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
+    return J({"ok": True})
+
+
+async def pair_poll(env, code):
+    """TV 端轮询：有文本则取出并清空（一次性消费），无则返回空。"""
+    code = str(code or "").strip().upper()[:12]
+    if not code:
+        return J({"text": ""})
+    raw = await env.KV.get("pair:" + code, "text")
+    if not raw:
+        return J({"text": "", "expired": True})
+    try:
+        rec = json.loads(to_py(raw))
+    except Exception:
+        return J({"text": "", "expired": True})
+    if int(rec.get("exp") or 0) < int(_time.time()):
+        return J({"text": "", "expired": True})
+    text = str(rec.get("text") or "")
+    if text:
+        rec["text"] = ""  # 消费后清空，避免重复搜索
+        await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
+    return J({"text": text, "expired": False})
 
 
 async def user_context(env, uid, limit=120):
@@ -5022,6 +5087,12 @@ class Default(WorkerEntrypoint):
             uid = await resolve_uid(env, {"user_id": g("user_id") or _shb.get("user_id", ""),
                                           "token": g("token") or _shb.get("token", "")})
             return await clear_search_history(env, uid, str(_shb.get("query") or "")) if uid else J({"ok": True})
+        if method == "POST" and path == "/v1/pair/create":
+            return await pair_create(env)
+        if method == "POST" and path == "/v1/pair/push":
+            return await pair_push(env, to_py(await request.json()))
+        if method == "GET" and path == "/v1/pair/poll":
+            return await pair_poll(env, g("code"))
         if method == "GET" and path == "/v1/user/context":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return await user_context(env, uid) if uid else J({"error": "缺少用户身份"}, 400)
