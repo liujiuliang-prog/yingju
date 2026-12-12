@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>品味 · 懂你的影视指南</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="config.js"></script>
-<script src="qrcode.min.js"></script>
+<script>window.YJ_API_BASE = "https://api.truegrid.cc.cd";</script>
+<script defer src="qrcode.min.js"></script>
 <style>
 :root{
   --bg:#0E1116;--bg2:#141A22;--panel:#181F29;--panel2:#202936;
@@ -7595,12 +7595,12 @@ async function init(){
   document.documentElement.lang=(state.lang.code==='hant'?'zh-Hant':state.lang.code);
   $$('#lang-label,.side-lang-label').forEach(el=>{el.textContent=state.lang.label;});
   navBindings();bindQuickTools();bindSearch();bindTopActions();bindInputModes();
-  await loadOptions();
-  await loadChartIndex();
   updateAuthUI();
   setLang(state.lang.code, fromStore); // 自动判定时 persist=false，不落 localStorage
-  goto('home');
+  goto('home');                       // 首屏先渲染，不等筛选选项/榜单索引接口
   document.body.classList.add('ready');
+  // 筛选题材与榜单索引只服务发现/榜单页，后台并行加载，不阻塞首屏
+  Promise.all([loadOptions().catch(()=>{}), loadChartIndex().catch(()=>{})]);
   await restoreSession();
   await loadCrewPreferences(); // v0.8.4：种子库名单 + 已喜欢影人（非阻塞失败降级）
   refreshAfterMark();

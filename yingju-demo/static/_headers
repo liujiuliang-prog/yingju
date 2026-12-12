@@ -1,5 +1,30 @@
-/*
-  Cache-Control: no-cache, no-store, must-revalidate
+# HTML 与手机页保持不缓存，保证改版立即生效
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/phone-input.html
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+# 静态资源长缓存：二次进入秒开。这些文件极少变动；
+# 若日后更新，给引用加 ?v=版本号 即可破缓存。
+/qrcode.min.js
+  Cache-Control: public, max-age=604800, immutable
+  Content-Type: application/javascript
+
+/brand.svg
+  Cache-Control: public, max-age=604800, immutable
+
+/brand-mark.svg
+  Cache-Control: public, max-age=604800, immutable
+
+/favicon.svg
+  Cache-Control: public, max-age=604800, immutable
+
+/config.js
+  Cache-Control: no-cache, must-revalidate
 
 /spider.py
   Content-Type: text/x-python
