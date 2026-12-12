@@ -3671,6 +3671,7 @@ const state = {
   // 菜单构造：推荐种类(电影/电视剧) + 五档地区 + 排序
   recKind:'movie', recRegion:'all', recLang:'all', recSort:'', recTvOffset:0, recTvTotal:0,
   curatedBatch:0, curatedIds:[], curatedMeta:null, // 有限精选：换一批批次种子 + 当前批 id + 配比元信息
+  curatedSeen:loadCuratedSeen(), // v1.21：各频道累计展示过的影片 id（滑动窗口），换批下推 exclude 保证出全新一批
   boardFilterDraft:null, boardSeq:0, boardPreviewSeq:0, boardPreviewTimer:null, acTab:'profile', acSeq:0,
   marks:loadMarks(), menu:{open:false, items:[], card:null, from:'card'},
   filters:defaultFilters(), filterDraft:null, filterOpen:false, filterPage:0, filterSeq:0,
@@ -3828,6 +3829,16 @@ function loadRecSeen(){
 }
 function saveRecSeen(ids){
   try{localStorage.setItem('yj_rec_seen_v1',JSON.stringify((ids||[]).slice(-24)));}catch(e){}
+}
+// v1.21：换一批累计去重历史（各频道独立、跨会话保留、滑动窗口200）。
+function loadCuratedSeen(){
+  try{const o=JSON.parse(localStorage.getItem('yj_curated_seen_v1')||'{}');
+    return {movie:Array.isArray(o.movie)?o.movie.map(Number).filter(x=>x>0).slice(-200):[],
+            tv:Array.isArray(o.tv)?o.tv.map(Number).filter(x=>x>0).slice(-200):[]};
+  }catch(e){ return {movie:[],tv:[]}; }
+}
+function saveCuratedSeen(){
+  try{localStorage.setItem('yj_curated_seen_v1',JSON.stringify(state.curatedSeen));}catch(e){}
 }
 function loadMarks(key){
   try{ return JSON.parse(localStorage.getItem(key||'yj_marks_v3')||'{}') || {}; }catch(e){ return {}; }
@@ -4092,6 +4103,7 @@ function confirmClearLocalData(){
     Object.keys(localStorage).filter(k=>k.startsWith('yj_')&&k!=='yj_ui_lang'&&k!=='yj_anon_id').forEach(k=>localStorage.removeItem(k));
     state.auth={token:'',user:null};
     state.marks={}; saveMarks();
+    state.curatedSeen={movie:[],tv:[]}; clearCuratedCache(); // v1.21：清空推荐去重历史，让推荐重新开始
     updateAuthUI(); refreshAfterMark(); closeOverlays(); toast(t('已清空本机数据'));
   };
 }
@@ -4543,9 +4555,11 @@ function curatedSig(kind){
 function curatedQuery(kind){
   const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
   const lang=state.lang.code||'zh';
-  // v1.20 换批修复：curatedIds 存的是 backendWorkId 结果（已是数字 id，剧集为负），
-  // 不能再当成卡片对象传给 backendWorkId（会取 .id/.tmdb_id 得到 0 → exclude 恒空 → 换批返回同一批）。
-  const ex=(state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0)).filter(x=>x>0);
+  // v1.21：exclude 用「累计展示过的所有影片」（滑动窗口）而非仅当前批，
+  // 让每次换批都排除历史看过的，算法从池里给出全新一批——真正的「池内另一批20部」。
+  // id 已是 backendWorkId 结果（数字，剧集为负），取绝对值即可。
+  const seenKey = kind==='tv' ? 'tv' : 'movie';
+  const ex=(state.curatedSeen?.[seenKey]||state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0)).filter(x=>x>0);
   let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
     +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
     +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
@@ -4555,10 +4569,16 @@ function curatedQuery(kind){
 }
 // v1.20 统一出口：任何返回路径（缓存/预取/新请求）都同步 curatedIds/curatedMeta，
 // 保证「换一批」下推的 exclude 永远是当前这批的真实 id（旧代码缓存命中直接 return，ids 被 goto 清空后不再恢复）。
-function applyCurated(sig, items, meta){
+function applyCurated(sig, items, meta, kind){
   const arr=Array.isArray(items)?items:[];
   state.curatedIds=arr.map(c=>backendWorkId(c)).filter(x=>x!==0);
   state.curatedMeta=meta||null;
+  // v1.21：把本批 id 并入累计历史（去重、滑动窗口200、持久化），换批下推 exclude 保证出全新一批。
+  const seenKey=kind==='tv'?'tv':'movie';
+  state.curatedSeen=state.curatedSeen||{movie:[],tv:[]};
+  const merged=[...(state.curatedSeen[seenKey]||[]),...state.curatedIds.map(x=>Math.abs(x))];
+  state.curatedSeen[seenKey]=[...new Set(merged)].filter(x=>x>0).slice(-200);
+  saveCuratedSeen();
   _curatedCache[sig]={items:arr, meta:meta||null};
   return arr;
 }
@@ -4581,7 +4601,7 @@ async function fetchCurated(kind){
       const d=await pf.promise;                                  // 可能仍在途，等它完成
       if(d&&Array.isArray(d.items)){
         const items=d.items.map(normCard).filter(c=>!markState(c));
-        return applyCurated(sig, items, d.meta);                // 命中预取，省去一次冷启动往返
+        return applyCurated(sig, items, d.meta, kind);           // 命中预取，省去一次冷启动往返
       }
     }catch(e){}
   }
@@ -4594,7 +4614,7 @@ async function fetchCurated(kind){
       if(gen!==_curatedGen)return null;  // 条件已变（用户切了频道/筛选），丢弃过期结果
       if(!d||!Array.isArray(d.items))return null;
       const items=d.items.map(normCard).filter(c=>!markState(c));
-      return applyCurated(sig, items, d.meta);                   // 存缓存 + 同步 ids
+      return applyCurated(sig, items, d.meta, kind);             // 存缓存 + 同步 ids
     }catch(e){ return null; }
     finally{ if(gen===_curatedGen){_curatedInflight=null;_curatedInflightKey='';} }
   })();
