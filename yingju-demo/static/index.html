@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>品味 · 懂你的影视指南</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>window.YJ_API_BASE = "https://api.truegrid.cc.cd";</script>
+<script>
+// 首帧模式判定：必须在 CSS 之前给 html 打上正确的 mobile/tv + 方向类，
+// 避免 JS 在 body 末尾执行前先按默认横版渲染一帧（首次进入闪横版）。
+window.YJ_API_BASE = "https://api.truegrid.cc.cd";
+(function(){
+  var ua=navigator.userAgent||'', d=document.documentElement;
+  var mobile=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
+  d.classList.add(mobile?'mobile':'tv');
+  d.classList.add(innerWidth>=innerHeight?'landscape':'portrait');
+})();
+</script>
 <script defer src="qrcode.min.js"></script>
 <style>
 :root{
@@ -3832,6 +3842,9 @@ function applyMode(){
   // device 终身固定：只在首次确定；旋转屏幕/resize 只重算 orient，不改 device、不改 input。
   if(!state._deviceLocked){ state.mode=detectDevice(); state._deviceLocked=true; }
   const isTV=state.mode==='tv';
+  const root=document.documentElement;
+  root.classList.toggle('tv',isTV);
+  root.classList.toggle('mobile',!isTV);
   $('#app').classList.toggle('tv',isTV);
   $('#app').classList.toggle('mobile',!isTV);
   // 详情/筛选/菜单等弹窗挂在 #app 之外（body 下），必须把模式类同步到 body，
@@ -3840,6 +3853,8 @@ function applyMode(){
   document.body.classList.toggle('mobile',!isTV);
   // 方向只做布局：旋转即变，与控制方式无关。
   state.orient=detectOrient();
+  root.classList.toggle('landscape',state.orient==='landscape');
+  root.classList.toggle('portrait',state.orient==='portrait');
   document.body.classList.toggle('landscape',state.orient==='landscape');
   document.body.classList.toggle('portrait',state.orient==='portrait');
   // input 默认按设备起手，之后只由最后一次真实输入事件改写。
@@ -6610,7 +6625,7 @@ function detailHTML(c,m={}){
   // 否则 --hero:url(" 会把属性提前截断，详情页顶部大图永远不显示（无 backdrop 时用海报兜底）。
   const heroSrc=c.backdrop||c.poster||'';
   const backdrop=heroSrc?`url(&quot;${esc(heroSrc)}&quot;)`:'var(--bg2)';
-  const synopsis=c.synopsis||c.overview||t('暂无简介'); // v0.9.0：列表卡片无 synopsis 但详情/快照有 overview
+  const synopsis=c.synopsis||c.overview||atc('正在加载影片介绍…'); // 列表卡片无简介时先显示加载态，后台预取/详情补充后覆盖
   const typeLabel=c._type==='series'?t('电视剧'):c._type==='variety'?t('综艺'):t('电影');
   const meta=[];
   if(c.runtime)meta.push(`<span>${esc(c.runtime)}min</span>`);
@@ -6926,6 +6941,37 @@ async function enrichDetail(c){
   await ensureGeoCountry();
   if(detailIsCurrent(c))renderWatchOptions(c, d?.watch_options||dcard.watch_options||[]);
   loadDetailVideos(c,dcard);
+}
+
+/* 简介预取：首页列表卡片不带简介，详情接口冷启动约 3s。
+   首屏渲染完成后，后台并发把前若干张的数字 id 影片简介拉回写进 cardCache，
+   这样点开详情时 renderDetailLayer 直接用已增强缓存，简介秒出。 */
+let _synWarmed=false;
+function warmDetailSynopsis(){
+  if(_synWarmed)return; _synWarmed=true;
+  const cards=Object.values(state.cardCache||{}).filter(c=>{
+    if(!c||c.synopsis||c.overview)return false;          // 已有简介跳过
+    const id=String(c._id||'');
+    return /^-?\d+$/.test(id) && (c._type||'movie')==='movie'; // 仅数字 tmdb id 的电影
+  }).slice(0,12);
+  if(!cards.length)return;
+  let idx=0;
+  const run=async()=>{
+    while(idx<cards.length){
+      const c=cards[idx++];
+      try{
+        const d=await api('/v1/movies/'+encodeURIComponent(c._id));
+        if(d&&(d.overview||d.synopsis)){
+          const cached=state.cardCache[c._key];
+          if(cached&&!cached.synopsis)cached.synopsis=d.overview||d.synopsis;
+        }
+      }catch(e){}
+    }
+  };
+  // 4 路并发，首屏后再跑，避免抢首屏带宽
+  const kick=()=>{for(let n=0;n<Math.min(4,cards.length);n++)run();};
+  if(window.requestIdleCallback)requestIdleCallback(kick,{timeout:1500});
+  else setTimeout(kick,600);
 }
 function fillCrew(c){
   if(!detailIsCurrent(c))return;
@@ -7604,6 +7650,7 @@ async function init(){
   await restoreSession();
   await loadCrewPreferences(); // v0.8.4：种子库名单 + 已喜欢影人（非阻塞失败降级）
   refreshAfterMark();
+  warmDetailSynopsis(); // 后台预取首屏详情简介，点开详情时秒出
 }
 init();
 })();
