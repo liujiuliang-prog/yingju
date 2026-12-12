@@ -295,6 +295,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .curated-refresh{min-height:40px;padding:0 20px;border:1px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,rgba(232,176,75,.18),rgba(232,176,75,.06));color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,background .12s}
 .curated-refresh:hover{background:rgba(232,176,75,.28);transform:translateY(-1px)}
 .curated-refresh:focus-visible,.curated-refresh.focused{outline:3px solid var(--accent);outline-offset:2px}
+.curated-test{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--dim);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,border-color .12s}
+.curated-test:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.curated-test:focus-visible,.curated-test.focused{outline:3px solid var(--accent);outline-offset:2px}
+.mobile .curated-test{min-height:38px;padding:0 12px;font-size:13px}
 .curated-legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 14px;font-size:12px;color:var(--dim)}
 .curated-legend span{display:inline-flex;align-items:center;gap:6px}
 .curated-legend .lg{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -837,6 +841,14 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .modal-field input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:15px;font-weight:600;outline:none}
 .modal-field input:focus{border-color:var(--accent)}
 .modal.download-modal{width:min(680px,94vw)}
+/* v1.18 登录/注册左右并列：宽屏两栏，窄屏堆叠。 */
+.modal.auth-modal{width:min(820px,94vw)}
+.auth-split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.auth-split>.auth-pane{min-width:0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.auth-split>.auth-pane h3{margin:0 0 4px;font-size:18px}
+.auth-split .auth-pane .modal-field{margin:9px 0}
+.auth-divider{display:none}
+@media(max-width:560px){.auth-split{grid-template-columns:1fr;gap:14px}.modal.auth-modal{width:min(460px,94vw)}}
 .dl-lead{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:14px;font-size:13px;color:var(--dim)}
 .dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dl-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#121922;display:flex;flex-direction:column;gap:6px;min-height:118px}
@@ -3033,6 +3045,8 @@ const AUTH_TEXT = {
     '立即注册': '立即注册',
     '继续标记': '继续标记',
     '注册成功提示': '注册成功！接下来一起摸清你的观影口味吧',
+    '要现在测口味吗': '要不要现在花两分钟，测一测你的观影口味？测完往后推荐会更准。',
+    '先不了': '先不了，去主页逛逛',
   },
   hant: {
     '登录': '登錄',
@@ -3059,6 +3073,8 @@ const AUTH_TEXT = {
     '立即注册': '立即註冊',
     '继续标记': '繼續標記',
     '注册成功提示': '註冊成功！接下來一起摸清你的觀影口味吧',
+    '要现在测口味吗': '要不要現在花兩分鐘，測一測你的觀影口味？測完往後推薦會更準。',
+    '先不了': '先不了，去主頁逛逛',
   },
   en: {
     '登录': 'Sign in',
@@ -3085,6 +3101,8 @@ const AUTH_TEXT = {
     '立即注册': 'Sign up',
     '继续标记': 'Keep marking',
     '注册成功提示': 'You\'re in! Let\'s get to know your taste',
+    '要现在测口味吗': 'Want to spend two minutes finding out what you like? It makes future picks better.',
+    '先不了': 'Not now, take me home',
   },
   ja: {
     '登录': 'ログイン',
@@ -3111,6 +3129,8 @@ const AUTH_TEXT = {
     '立即注册': '会員登録',
     '继续标记': '引き続き評価',
     '注册成功提示': '登録完了！これからあなたの映画の好みを教えてください',
+    '要现在测口味吗': '2分ほどで映画の好みを診断しませんか？診断するとおすすめがより正確になります。',
+    '先不了': 'あとで、ホームを見る',
   },
   ko: {
     '登录': '로그인',
@@ -3137,6 +3157,8 @@ const AUTH_TEXT = {
     '立即注册': '회원 가입',
     '继续标记': '계속 표시하기',
     '注册成功提示': '가입 완료! 이제 감상 취향을 함께 알아가요',
+    '要现在测口味吗': '2분 정도 영화 취향을 알아볼까요? 하면 앞으로 추천이 더 정확해져요.',
+    '先不了': '나중에, 홈으로 가기',
   },
 };
 function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TEXT.zh[s]||s); }
@@ -4011,7 +4033,7 @@ function renderUserSheet(){
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
-    if(act==='login')return openPairSession('login');
+    if(act==='login')return openAuthModal(); // v1.18：网页端统一走账号密码登录；扫码登录仅 APP 使用
     if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
     if(act==='settings')return goto('settings');
@@ -4546,6 +4568,7 @@ function curatedHeadHTML(){
   const sum=Object.values(counts).reduce((a,b)=>a+b,0);
   return `<div class="section-head curated-head">
     <h2>${t(state.recKind==='tv'?'我猜你喜欢的电视剧':'我猜你喜欢的电影')} <span class="curated-count">${sum||20} ${t('部')}</span></h2>
+    <button class="curated-test focusable" id="curated-test" type="button" aria-label="${atc('开始测试')}">✦ ${atc('开始测试')}</button>
     <button class="curated-refresh focusable" id="curated-refresh" data-curated-refresh type="button" aria-label="${t('换一批')}">↻ ${t('换一批')}</button>
   </div>
   <div class="curated-legend">
@@ -5570,6 +5593,7 @@ async function renderAccountTab(){
       <div class="ac-row"><span class="ac-key">${esc(atc('注册邮箱'))}</span><span class="ac-val">${esc(p.email||'—')}</span><span class="ac-sub" style="margin:0">${esc(atc('只读，用于账单与安全通知'))}</span></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('加入时间'))}</span><span class="ac-val">${esc(fmtJoin(p.created_at))}</span></div>
       <div class="ac-row"><span class="ac-key"></span><button class="ac-btn focusable" id="ac-save">${esc(atc('保存'))}</button><button class="ac-btn focusable" id="ac-pw">${esc(atc('修改密码'))}</button></div>
+      <div class="ac-row"><span class="ac-key"></span><button class="ac-btn focusable danger" id="ac-logout">${esc(at('退出登录'))}</button></div>
     </div>`;
     // v0.8.7：偏好按钮只改本地草稿，按「保存偏好」才写库，避免误触。
     let draftPref={...state.prefs};
@@ -5597,6 +5621,8 @@ async function renderAccountTab(){
     };
     q('#ac-pw').onclick=openChangePassword;
     q('#ac-taste').onclick=()=>{location.href='taste-test.html?from=account';};
+    // v1.18：账户管理页提供明确的「退出登录」入口
+    q('#ac-logout').onclick=()=>logoutAccount();
     return;
   }
   if(tab==='privacy'){
@@ -7208,6 +7234,7 @@ function closeOverlays(){
   state.detailKey=null;
   $('#modal-overlay').classList.remove('on');
   $('#modal-box').classList.remove('download-modal');
+  $('#modal-box').classList.remove('auth-modal'); // v1.18 清掉登录/注册并列弹窗宽度
   $$('.lang-menu').forEach(m=>m.classList.add('hidden'));
   closeUserSheet();
   $$('.suggest').forEach(s=>s.classList.add('hidden'));
@@ -7220,42 +7247,47 @@ window.__pinweiBack=function(){
   if(state.filterOpen||$('#user-sheet-overlay').classList.contains('on')||!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')||ids.some(id=>$('#'+id).classList.contains('on'))){closeOverlays();return true;}
   return false;
 };
+/* v1.18 注册成功后的询问：是否现在做口味测试，明确允许「先不了」。 */
+function askTasteTestAfterRegister(){
+  openModal(`<div class="reg-welcome">
+    <h3>${esc(at('注册成功提示'))}</h3>
+    <p>${esc(at('要现在测口味吗'))}</p>
+    <button class="btn primary focusable" id="reg-test-yes">${esc(atc('开始测试'))}</button>
+    <button class="btn ghost focusable" id="reg-test-no">${esc(at('先不了'))}</button>
+  </div>`);
+  $('#reg-test-yes').onclick=()=>{closeOverlays();location.href='taste-test.html?from=register';};
+  $('#reg-test-no').onclick=()=>{closeOverlays();goto('home');};
+}
 function openAuthModal(){
-  let mode='login';
-  const render=()=>{
-    $('#auth-title').textContent=at(mode==='login'?'登录':'注册');
-    $('#auth-pass2-wrap').classList.toggle('hidden',mode!=='register');
-    $('#auth-email-wrap').classList.toggle('hidden',mode!=='register');
-    $('#auth-submit').textContent=at(mode==='login'?'登录':'注册');
-    $('#auth-pass').autocomplete=mode==='login'?'current-password':'new-password';
-    $('#auth-error').textContent='';
-  };
-  openModal(`<div class="modal-tabs">
-      <button class="on" data-auth-tab="login">${at('登录')}</button>
-      <button data-auth-tab="register">${at('注册')}</button>
+  // v1.18：登录 / 注册左右并列，两套表单各自提交；网页端不再提供扫码登录（那是 APP 功能）。
+  $('#modal-box').classList.add('auth-modal');
+  openModal(`<div class="auth-split">
+      <div class="auth-pane">
+        <h3>${at('登录')}</h3>
+        <form id="login-form">
+          <label class="modal-field"><span>${at('用户名')}</span><input id="login-user" autocomplete="username" required></label>
+          <label class="modal-field"><span>${at('密码')}</span><input id="login-pass" type="password" autocomplete="current-password" required></label>
+          <div class="modal-error" id="login-error"></div>
+          <button class="btn primary" type="submit">${at('登录')}</button>
+        </form>
+      </div>
+      <div class="auth-pane">
+        <h3>${at('注册')}</h3>
+        <form id="register-form">
+          <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required></label>
+          <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required></label>
+          <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
+          <label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"></label>
+          <div class="modal-error" id="register-error"></div>
+          <button class="btn primary" type="submit">${at('注册')}</button>
+        </form>
+      </div>
     </div>
-    <h3 id="auth-title">${at('登录')}</h3>
-    <form id="auth-form">
-      <label class="modal-field"><span>${at('用户名')}</span><input id="auth-user" autocomplete="username" required></label>
-      <label class="modal-field"><span>${at('密码')}</span><input id="auth-pass" type="password" required></label>
-      <label class="modal-field hidden" id="auth-pass2-wrap"><span>${at('确认密码')}</span><input id="auth-pass2" type="password" autocomplete="new-password"></label>
-      <label class="modal-field hidden" id="auth-email-wrap"><span>${at('邮箱（选填）')}</span><input id="auth-email" type="email"></label>
-      <div class="modal-error" id="auth-error"></div>
-      <button class="btn primary" id="auth-submit" type="submit">${at('登录')}</button>
-    </form>
     <p class="auth-note">${at('原型账号：标记会保存到云端；登录后会把本机标记合并到账号。')}</p>
     <button class="link-btn" id="auth-taste-link" style="width:100%;text-align:center" type="button">${atc('观影口味小档案')} ›</button>`);
-  $('#auth-taste-link').onclick=()=>{location.href='taste-test.html?from=account';};
-  $$('[data-auth-tab]').forEach(b=>b.onclick=()=>{
-    mode=b.dataset.authTab;
-    $$('[data-auth-tab]').forEach(x=>x.classList.toggle('on',x===b));
-    render();
-  });
-  $('#auth-form').onsubmit=async e=>{
-    e.preventDefault();
-    const username=$('#auth-user').value.trim(), password=$('#auth-pass').value;
-    const password2=$('#auth-pass2').value, email=$('#auth-email').value.trim();
-    const err=$('#auth-error'), btn=$('#auth-submit');
+  $('#auth-taste-link').onclick=()=>{closeOverlays();location.href='taste-test.html?from=account';};
+
+  const doAuth=async(mode,username,password,password2,email,err,btn)=>{
     err.textContent='';
     if(!username||!password){err.textContent=at('请输入用户名和密码');return;}
     if(mode==='register'&&password!==password2){err.textContent=at('两次输入的密码不一致');return;}
@@ -7269,20 +7301,27 @@ function openAuthModal(){
       try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest))}catch(_){}
       saveAuth(res.token,res,true);
       closeOverlays();
-      toast(at(mode==='login'?'已登录，本机标记已合并到账号':'注册成功提示'));
+      if(mode==='login')toast(at('已登录，本机标记已合并到账号'));
       await mergeGuestMarks(guest);
-      await mergeGuestSearch(); // 游客期近期搜索词合并到账号，跨设备可见
+      await mergeGuestSearch();
       await loadRemoteMarks();
       refreshAfterMark();
-      // 注册完成后直接进入「认识你的观影口味」v1.1 测试页；登录不强制打断。
-      if(mode==='register'){setTimeout(()=>{location.href='taste-test.html?from=register';},350);return;}
+      // v1.18：注册成功后先弹欢迎/询问框，由用户决定现在测还是先逛逛；登录不打断。
+      if(mode==='register')setTimeout(askTasteTestAfterRegister,320);
     }catch(ex){
       err.textContent=(ex&&ex.message)||at('操作失败');
       btn.disabled=false; btn.textContent=at(mode==='login'?'登录':'注册');
     }
   };
-  render();
-  $('#auth-user').focus();
+  $('#login-form').onsubmit=e=>{
+    e.preventDefault();
+    doAuth('login',$('#login-user').value.trim(),$('#login-pass').value,'','',$('#login-error'),$('#login-submit')||e.target.querySelector('[type=submit]'));
+  };
+  $('#register-form').onsubmit=e=>{
+    e.preventDefault();
+    doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,$('#reg-email').value.trim(),$('#register-error'),e.target.querySelector('[type=submit]'));
+  };
+  $('#login-user').focus();
 }
 /* 帮助弹窗：应用介绍 / 使用帮助共用，section 指定滚动定位 */
 function openHelpDoc(section){
@@ -7357,6 +7396,10 @@ function bindTopActions(){
   if(acctGear)acctGear.onclick=e=>{e.stopPropagation();if(!isAuthed()){openAuthModal();return;}goto('settings');};
   $('#mobile-avatar').onclick=e=>{e.stopPropagation();openUserSheet();};
   document.addEventListener('click',e=>{if(e.target.id==='support-ok')closeOverlays();});
+  // v1.18：主页推荐区「开始测试」按钮（事件委托，任何渲染时机都生效），随时可测。
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#curated-test'))location.href='taste-test.html?from=home';
+  });
   ['person-overlay','detail-overlay','menu-overlay','modal-overlay','user-sheet-overlay'].forEach(id=>{
     $('#'+id).addEventListener('click',e=>{if(e.target.id===id)closeOverlays();});
   });
@@ -7514,6 +7557,10 @@ function bindInputModes(){
     // 方向键 / OK / 菜单 → dpad 输入；其余按键不改输入来源。
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','Tab','ContextMenu','Menu'].includes(e.key)||e.key.toLowerCase()==='m')setInput('dpad');
     if(e.key==='Escape'||e.key==='Backspace'){
+      // v1.18：正在输入框里按退格＝删字符，不能当成「返回」把登录/注册弹窗关掉；
+      // Escape 仍可随时关闭（明确的取消意图）。
+      const typingNow=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+      if(e.key==='Backspace'&&typingNow)return;
       stopHold();clearOkHold();
       if(anyOverlay()){e.preventDefault();closeOverlays();}
       return;
