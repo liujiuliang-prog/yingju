@@ -4468,30 +4468,76 @@ function recExcludeList(){
    配比：10 硬偏好(全中→交集→合集) + 5 喜欢影星导演 + 2 平替出演 + 3 大冒险。
    不再触底无限加载；换一批 = 递增 batch_seed + 把当前批 id 作为 exclude 下推。 */
 let _curatedInflight=null;
+let _curatedInflightKey='';          // 在途主请求所属的「频道+筛选+批次」签名
+let _curatedGen=0;                   // 主请求代号：条件一变即递增，旧结果作废（防电影/电视剧串台）
+const _curatedCache={};              // 会话内缓存：切回已看过的频道/筛选秒显，不必再等慢接口
+function curatedSig(kind){
+  const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+  const lang=state.lang.code||'zh';
+  return [kind,state.recRegion,state.recLang,state.recSort||'',state.curatedBatch||0,uid,lang].join('|');
+}
+// 拼推荐请求参数（预热与主流程共用）
+function curatedQuery(kind){
+  const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+  const lang=state.lang.code||'zh';
+  const ex=(state.curatedIds||[]).map(x=>Math.abs(backendWorkId(x))).filter(x=>x>0);
+  let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+    +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
+    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+    +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
+  if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
+  return {qs, path:kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated'};
+}
 async function fetchCurated(kind){
-  if(_curatedInflight)return _curatedInflight;
+  const sig=curatedSig(kind);
+  if(_curatedCache[sig])return _curatedCache[sig];               // 命中会话缓存，秒出
+  if(_curatedInflight&&_curatedInflightKey===sig)return _curatedInflight; // 同签名在途复用
+  const gen=++_curatedGen;
+  _curatedInflightKey=sig;
   _curatedInflight=(async()=>{
     try{
-      const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
-      const lang=state.lang.code||'zh';
-      // 剧集卡片 backendWorkId 为负数；取绝对值后下推，保证电视剧换批也能整批排除上一批
-      const ex=(state.curatedIds||[]).map(x=>Math.abs(backendWorkId(x))).filter(x=>x>0);
-      let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
-        +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
-        +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
-        +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
-      if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
-      const path=kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
-      const d=await api(path+'?'+qs);
+      const q=curatedQuery(kind);
+      const d=await api(q.path+'?'+q.qs);
+      if(gen!==_curatedGen)return null;  // 条件已变（用户切了频道/筛选），丢弃过期结果
       if(!d||!Array.isArray(d.items))return null;
       const items=d.items.map(normCard).filter(c=>!markState(c));
       state.curatedIds=items.map(c=>backendWorkId(c)).filter(x=>x!==0);
       state.curatedMeta=d.meta||null;
+      _curatedCache[sig]=items;          // 存缓存，切回来秒出
       return items;
     }catch(e){ return null; }
-    finally{ _curatedInflight=null; }
+    finally{ if(gen===_curatedGen){_curatedInflight=null;_curatedInflightKey='';} }
   })();
   return _curatedInflight;
+}
+function clearCuratedCache(){ for(const k in _curatedCache)delete _curatedCache[k]; }
+// 后台预热另一频道（电影↔电视剧）：首屏播完、浏览器空闲时才拉，慢接口(剧集5-8s)提前备好，
+// 用户切过去直接命中缓存秒出。完全独立路径：不碰主请求代号/在途锁、不写 state。
+function warmOtherCuratedChannel(){
+  try{
+    const other=state.recKind==='tv'?'movie':'tv';
+    // 切频道会 resetCurated→batch 归 0，故用 batch=0 算签名（临时改写再还原）
+    const _b=state.curatedBatch; state.curatedBatch=0;
+    const sig=curatedSig(other); state.curatedBatch=_b;
+    if(_curatedCache[sig])return; // 已缓存
+    const idle=window.requestIdleCallback||(cb=>setTimeout(cb,1200));
+    idle(async()=>{
+      try{
+        const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+        const lang=state.lang.code||'zh';
+        // 另一频道按「切换后会用到的签名」预热：batch=0，其余筛选沿用当前值（切频道不清筛选）
+        let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+          +'&batch_seed=0'
+          +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+          +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
+        const path=other==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
+        const d=await api(path+'?'+qs);
+        if(d&&Array.isArray(d.items)){
+          _curatedCache[sig]=d.items.map(normCard).filter(c=>!markState(c));
+        }
+      }catch(e){}
+    });
+  }catch(e){}
 }
 function curatedHeadHTML(){
   // 换一批主按钮放在标题栏内：手机点按、TV 方向键可达 OK 即可，双端一致。
@@ -4528,10 +4574,14 @@ function renderCuratedGrid(grid, items, kind){
   let foot=grid.parentElement&&grid.parentElement.querySelector('.curated-foot');
   if(foot)foot.innerHTML=`<button class="curated-refresh focusable" data-curated-refresh type="button">↻ ${t(kind==='tv'?'换一批电视剧':'换一批电影')}</button>`;
 }
+let _curatedRenderGen=0;
 async function initCurated(grid, kind){
   if(!grid)return;
+  const myGen=++_curatedRenderGen;
   grid.innerHTML='<div class="skeleton"></div>';
   const items=await fetchCurated(kind);
+  if(myGen!==_curatedRenderGen)return;  // 已被更新的渲染取代（如切频道），丢弃旧结果不覆盖
+  if(!grid.isConnected)return;
   if(!items||!items.length){
     grid.innerHTML=`<div class="empty rec-empty">${t('暂时没有为你精选的片子，去发现页逛逛吧。')}</div>`;
     return;
@@ -7651,6 +7701,7 @@ async function init(){
   await loadCrewPreferences(); // v0.8.4：种子库名单 + 已喜欢影人（非阻塞失败降级）
   refreshAfterMark();
   warmDetailSynopsis(); // 后台预取首屏详情简介，点开详情时秒出
+  warmOtherCuratedChannel(); // v1.16：后台预热另一频道，切电影/电视剧秒出
 }
 init();
 })();

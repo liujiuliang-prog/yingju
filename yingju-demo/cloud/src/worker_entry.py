@@ -5173,18 +5173,66 @@ class Default(WorkerEntrypoint):
             uid = g("user_id") or ""
             if uid == "guest":
                 uid = ""
-            resp = await recommend_curated(env, uid, g("lang", "zh"), excluded,
-                                           int(g("batch_seed", "0") or 0),
-                                           g("region", "all") or "all", g("langTags", "") or "")
+            _lang = g("lang", "zh")
+            _region = g("region", "all") or "all"
+            _ltags = g("langTags", "") or ""
+            _bseed = int(g("batch_seed", "0") or 0)
+            # 游客结果缓存：电影精选冷启动 3-4s，缓存后新访客秒出；登录用户依赖画像不缓存。
+            _ck = ""
+            if not uid:
+                import hashlib
+                _raw = "|".join([_lang, _region, _ltags, str(_bseed),
+                                 ",".join(str(x) for x in excluded[:60])])
+                _ck = "rcur:movie:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                try:
+                    _hit = await env.KV.get(_ck, "text")
+                    if _hit:
+                        return J(json.loads(to_py(_hit)))
+                except Exception:
+                    pass
+            resp = await recommend_curated(env, uid, _lang, excluded, _bseed, _region, _ltags)
             if resp is None:
                 return J({"error": "推荐算法暂不可用", "items": []}, 503)
-            return await apply_reco_filters(resp, g("region", "all") or "all",
-                                            "", g("lang", "zh"), g("langTags", "") or "")
+            final = await apply_reco_filters(resp, _region, "", _lang, _ltags)
+            if _ck:
+                try:
+                    _body = json.loads(to_py(await final.text()))
+                    await env.KV.put(_ck, json.dumps(_body, ensure_ascii=False), {"expirationTtl": 21600})
+                    return J(_body)
+                except Exception:
+                    pass
+            return final
         if path == "/v1/recommend/tv/curated":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
-            resp = await recommend_tv_curated(env, g("user_id") or "", g("lang", "zh"), excluded,
-                                              int(g("batch_seed", "0") or 0),
-                                              g("region", "all") or "all", g("langTags", "") or "")
+            _tv_uid = g("user_id") or ""
+            _lang = g("lang", "zh")
+            _region = g("region", "all") or "all"
+            _ltags = g("langTags", "") or ""
+            _bseed = int(g("batch_seed", "0") or 0)
+            # 游客结果缓存：剧集精选接口每次 5-8s（全量剧集适配+建图），游客结果固定，
+            # 缓存 6 小时可让所有新访客秒出。登录用户依赖个人画像，绝不缓存。
+            _ck = ""
+            if not _tv_uid or _tv_uid == "guest":
+                import hashlib
+                _raw = "|".join([_lang, _region, _ltags, str(_bseed),
+                                 ",".join(str(x) for x in excluded[:60])])
+                _ck = "rcur:tv:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                try:
+                    _hit = await env.KV.get(_ck, "text")
+                    if _hit:
+                        return J(json.loads(to_py(_hit)))
+                except Exception:
+                    pass
+            resp = await recommend_tv_curated(env, _tv_uid, _lang, excluded, _bseed, _region, _ltags)
+            if resp is None:
+                return J({"error": "推荐算法暂不可用", "items": []}, 503)
+            if _ck:
+                try:
+                    _body = json.loads(to_py(await resp.text()))
+                    await env.KV.put(_ck, json.dumps(_body, ensure_ascii=False), {"expirationTtl": 21600})
+                    return J(_body)
+                except Exception:
+                    pass
             return resp
         if path == "/v1/recommend":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
