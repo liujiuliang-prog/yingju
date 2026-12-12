@@ -2,6 +2,11 @@ name: 影视荐 · 仅部署 API Worker
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'yingju-demo/cloud/**'
+      - '.github/workflows/deploy-worker.yml'
 
 jobs:
   deploy:

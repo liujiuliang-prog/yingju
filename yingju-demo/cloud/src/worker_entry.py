@@ -750,6 +750,78 @@ async def events_of(env, uid, limit=120):
         return []
 
 
+# ------------------------------------------------------------------ 搜索历史（近期搜索词，跨设备共享）
+_SEARCH_HIST_READY = False
+
+
+async def ensure_search_history_table(env):
+    """近期搜索词：登录用户存 D1，按 user_id 隔离；按 query 去重、重复词置顶。"""
+    global _SEARCH_HIST_READY
+    if _SEARCH_HIST_READY:
+        return
+    try:
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS search_history ("
+            "user_id TEXT, query TEXT, scope TEXT DEFAULT 'all', "
+            "hits INTEGER DEFAULT 1, "
+            "created_at TEXT DEFAULT (datetime('now')), "
+            "PRIMARY KEY (user_id, query))")
+        await d1_run(env,
+            "CREATE INDEX IF NOT EXISTS idx_search_hist_user ON search_history(user_id, created_at)")
+        _SEARCH_HIST_READY = True
+    except Exception:
+        pass
+
+
+def _clean_query(q, limit=80):
+    s = str(q or "").strip()
+    return s[:limit]
+
+
+async def save_search_history(env, b):
+    """上报搜索词；scope 为 all/movie/tv/person。重复词累加 hits 并置顶。"""
+    uid = await resolve_uid(env, b)
+    if not uid:
+        return J({"error": "缺少用户身份"}, 401)
+    q = _clean_query(b.get("query"))
+    if not q:
+        return J({"ok": True})
+    scope = str(b.get("scope") or "all")[:16]
+    await ensure_search_history_table(env)
+    try:
+        await d1_run(env,
+            "INSERT INTO search_history(user_id,query,scope,hits,created_at) "
+            "VALUES(?,?,?,1,datetime('now')) "
+            "ON CONFLICT(user_id,query) DO UPDATE SET "
+            "scope=excluded.scope, hits=hits+1, created_at=datetime('now')",
+            (uid, q, scope))
+    except Exception:
+        pass
+    return J({"ok": True})
+
+
+async def get_search_history(env, uid, limit=30):
+    await ensure_search_history_table(env)
+    try:
+        return await d1_all(env,
+            "SELECT query,scope,hits,created_at FROM search_history "
+            "WHERE user_id=? ORDER BY created_at DESC LIMIT ?", (uid, limit))
+    except Exception:
+        return []
+
+
+async def clear_search_history(env, uid, q=""):
+    await ensure_search_history_table(env)
+    try:
+        if q:
+            await d1_run(env, "DELETE FROM search_history WHERE user_id=? AND query=?", (uid, _clean_query(q)))
+        else:
+            await d1_run(env, "DELETE FROM search_history WHERE user_id=?", (uid,))
+    except Exception:
+        pass
+    return J({"ok": True})
+
+
 async def user_context(env, uid, limit=120):
     """画像引擎合并层：分层返回 L1/L2/L3，不把行为信号写回显式库。"""
     marks = await marks_of(env, uid)
@@ -4937,6 +5009,18 @@ class Default(WorkerEntrypoint):
         if method == "GET" and path == "/v1/user/events":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return J({"items": await events_of(env, uid)}) if uid else J({"error": "缺少用户身份"}, 400)
+        if method == "POST" and path == "/v1/user/search-history":
+            return await save_search_history(env, to_py(await request.json()))
+        if method == "GET" and path == "/v1/user/search-history":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            return J({"items": await get_search_history(env, uid, min(int(g("limit", "30") or 30), 60))}) if uid else J({"items": []})
+        if method == "DELETE" and path == "/v1/user/search-history":
+            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
+            try:
+                _shb = to_py(await request.json())
+            except Exception:
+                _shb = {}
+            return await clear_search_history(env, uid, str(_shb.get("query") or "")) if uid else J({"ok": True})
         if method == "GET" and path == "/v1/user/context":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return await user_context(env, uid) if uid else J({"error": "缺少用户身份"}, 400)

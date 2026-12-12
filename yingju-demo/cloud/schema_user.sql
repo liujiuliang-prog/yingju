@@ -49,6 +49,18 @@ CREATE TABLE IF NOT EXISTS user_event (
 CREATE INDEX IF NOT EXISTS idx_user_event_user ON user_event(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_user_event_work ON user_event(work_id, kind);
 
+-- 近期搜索词：登录用户存 D1（跨设备共享），按 query 去重、重复词置顶。
+-- 未登录时由前端存 localStorage，登录后合并上报。
+CREATE TABLE IF NOT EXISTS search_history (
+  user_id TEXT,
+  query TEXT,
+  scope TEXT DEFAULT 'all',
+  hits INTEGER DEFAULT 1,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, query)
+);
+CREATE INDEX IF NOT EXISTS idx_search_hist_user ON search_history(user_id, created_at);
+
 -- 冷启动画像：性别 / 出生年代 / 语言与地区偏好 / 自选最爱影片与影人（全部选填）
 -- experience = novice / casual / enthusiast（阅历）
 -- generation = g10/g00/g90/g80/g70/g60/g50（十年一档出生年代，界面展示客观出生年份区间）

@@ -552,6 +552,19 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .mobile .search-hero{display:none}
 .search-page .search-hero input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#121922;padding:0 16px;outline:none}
 .search-page .search-hero input:focus{border-color:var(--accent)}
+/* v1.9 近期搜索胶囊墙：登录存 D1、游客存本地；高度上限约 2/3 屏，留结果区 */
+.search-recent{max-height:min(58vh,520px);overflow-y:auto;margin-bottom:18px;padding-right:4px}
+.search-recent[hidden]{display:none}
+.search-recent .sr-head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.search-recent .sr-head h3{font-size:15px;font-weight:700;color:var(--dim);margin:0;letter-spacing:.5px}
+.search-recent .sr-clear{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px;outline:none}
+.search-recent .sh-chips{display:flex;flex-wrap:wrap;gap:10px}
+.search-recent .sh-chip{display:inline-flex;align-items:center;gap:7px;max-width:min(46vw,320px);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#141b25;color:#e8edf4;font-size:14px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
+.search-recent .sh-chip:hover,.search-recent .sh-chip:focus{border-color:var(--accent);background:#1a2331}
+.mobile .search-recent .sh-chip{font-size:13px;padding:8px 12px}
+.search-recent .sh-chip .sr-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.search-recent .sh-chip-x{font-size:13px;color:var(--muted);line-height:1;padding:0 2px}
+.search-recent .sh-chip-x:hover{color:#ff7a7a}
 .people-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .mobile .people-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .person-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;cursor:pointer;overflow:hidden}
@@ -995,6 +1008,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
     <section class="page" id="page-discover"></section>
     <section class="page search-page" id="page-search">
       <div class="page-head"><h1 data-i18n="搜索">搜索</h1><div class="sub" id="search-sub" data-i18n="片名、导演、演员均可搜索">片名、导演、演员均可搜索</div></div>
+      <div id="search-recent" class="search-recent"></div>
       <div id="search-result"></div>
     </section>
     <section class="page" id="page-library"></section>
@@ -3025,6 +3039,12 @@ const ACC = {
     '标记越多，画像越懂你。打开作品标记喜欢 / 不喜欢 / 一般般即可加速。': '标记得越多，我就越懂你。点开看过的作品，随手标个「喜欢 / 一般般 / 不喜欢」吧。',
     '偏好标签': '从你标记里读出的偏爱',
     '导出我的数据': '导出我的数据',
+    '最近搜索': '最近搜索',
+    '清空': '清空',
+    '近期搜索词': '近期搜索词',
+    '清空搜索历史': '清空搜索历史',
+    '登录账号后，搜索历史会跨设备同步': '登录账号后，搜索历史会跨设备同步',
+    '已清空搜索历史': '已清空搜索历史',
     '下载全部标记记录（CSV）': '下载全部标记记录（CSV 表格）',
     '已导出': '已导出',
     '导出失败': '导出失败',
@@ -3107,6 +3127,12 @@ const ACC = {
     '标记越多，画像越懂你。打开作品标记喜欢 / 不喜欢 / 一般般即可加速。': '標記得越多，我就越懂你。點開看過的作品，隨手標個「喜歡 / 一般般 / 不喜歡」吧。',
     '偏好标签': '從你標記裡讀出的偏愛',
     '导出我的数据': '匯出我的數據',
+    '最近搜索': '最近搜尋',
+    '清空': '清空',
+    '近期搜索词': '近期搜尋詞',
+    '清空搜索历史': '清空搜尋記錄',
+    '登录账号后，搜索历史会跨设备同步': '登入帳號後，搜尋記錄會跨裝置同步',
+    '已清空搜索历史': '已清空搜尋記錄',
     '下载全部标记记录（CSV）': '下載全部標記記錄（CSV 表格）',
     '已导出': '已匯出',
     '导出失败': '匯出失敗',
@@ -3189,6 +3215,12 @@ const ACC = {
     '标记越多，画像越懂你。打开作品标记喜欢 / 不喜欢 / 一般般即可加速。': 'The more you mark, the better I get your taste. Open any title and tap Like, So-so, or Dislike.',
     '偏好标签': 'What your marks say you love',
     '导出我的数据': 'Export my data',
+    '最近搜索': 'Recent searches',
+    '清空': 'Clear',
+    '近期搜索词': 'Recent search terms',
+    '清空搜索历史': 'Clear search history',
+    '登录账号后，搜索历史会跨设备同步': 'Sign in to sync search history across devices',
+    '已清空搜索历史': 'Search history cleared',
     '下载全部标记记录（CSV）': 'Download all marks (CSV)',
     '已导出': 'Exported',
     '导出失败': 'Export failed',
@@ -3271,6 +3303,12 @@ const ACC = {
     '标记越多，画像越懂你。打开作品标记喜欢 / 不喜欢 / 一般般即可加速。': '評価が増えるほど、あなたの好みを深く理解できます。作品を開いて「好き / まあまあ / 嫌い」を選んでみてください。',
     '偏好标签': 'あなたの評価から見えた好み',
     '导出我的数据': 'データを書き出す',
+    '最近搜索': '最近の検索',
+    '清空': 'クリア',
+    '近期搜索词': '最近の検索語',
+    '清空搜索历史': '検索履歴を消去',
+    '登录账号后，搜索历史会跨设备同步': 'ログインすると検索履歴がデバイス間で同期されます',
+    '已清空搜索历史': '検索履歴を消去しました',
     '下载全部标记记录（CSV）': 'すべての評価履歴をダウンロード（CSV）',
     '已导出': '書き出しました',
     '导出失败': '書き出し失敗',
@@ -3353,6 +3391,12 @@ const ACC = {
     '标记越多，画像越懂你。打开作品标记喜欢 / 不喜欢 / 一般般即可加速。': '표시를 많이 남길수록 취향을 더 잘 이해하게 돼요. 작품을 열어 \'좋아요 / 그저 그래요 / 싫어요\'를 눌러 보세요.',
     '偏好标签': '남기신 표시에서 읽어낸 취향',
     '导出我的数据': '내 데이터 내보내기',
+    '最近搜索': '최근 검색',
+    '清空': '지우기',
+    '近期搜索词': '최근 검색어',
+    '清空搜索历史': '검색 기록 지우기',
+    '登录账号后，搜索历史会跨设备同步': '로그인하면 검색 기록이 기기 간 동기화됩니다',
+    '已清空搜索历史': '검색 기록을 지웠어요',
     '下载全部标记记录（CSV）': '전체 표시 기록 다운로드 (CSV)',
     '已导出': '내보냄',
     '导出失败': '내보내기 실패',
@@ -4087,7 +4131,7 @@ function goto(page, opts={}){
   if(page==='library')renderLibrary();
   if(page==='settings')renderSettings();
   // v1.6：横竖版统一——搜索态都用顶栏 q-top（横版改为顶部搜索条，不再聚焦左栏 q-side）。
-  if(page==='search')setTimeout(()=>{$('#q-top')?.focus();},40);
+  if(page==='search'){shLoad();setTimeout(()=>{$('#q-top')?.focus();},40);}
   closeMobileMenu();
   closeQuickTools();
 }
@@ -5370,6 +5414,9 @@ async function renderAccountTab(){
         <span class="ac-sub" style="margin:0">${esc(atc('关闭后仅依靠显式标记推荐，不收集停留时长等隐式信号。'))}</span></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('导出我的数据'))}</span>
         <button class="ac-btn focusable" id="ac-export">${esc(atc('下载全部标记记录（CSV）'))}</button></div>
+      <div class="ac-row"><span class="ac-key">${esc(atc('近期搜索词'))}</span>
+        <button class="ac-btn focusable" id="ac-clear-sh">${esc(atc('清空搜索历史'))}</button>
+        <span class="ac-sub" style="margin:0">${esc(atc('登录账号后，搜索历史会跨设备同步'))}</span></div>
       <div class="ac-danger"><h4>${esc(atc('危险操作'))}</h4>
         <div class="ac-sub">${esc(atc('清空后，品味将重新学习你的喜好，且不可恢复'))}</div>
         <button class="ac-btn focusable" id="ac-clear">${esc(atc('清空观看记录与标记'))}</button></div>
@@ -5379,6 +5426,7 @@ async function renderAccountTab(){
       post('/v1/user/profile/update',{token:state.auth.token,analytics_opt:on?1:0}).catch(()=>{});
     };
     q('#ac-export').onclick=exportAccountData;
+    q('#ac-clear-sh').onclick=clearSearchHistory;
     q('#ac-clear').onclick=openClearData;
     return;
   }
@@ -5825,10 +5873,85 @@ async function applyFilters(append=false){
   }
 }
 
+/* ---------- 搜索历史（近期搜索词；登录存 D1 跨设备，游客存本地） ---------- */
+const SH_KEY='yj_search_recent', SH_MAX=30;
+function shLocal(){
+  try{const a=JSON.parse(localStorage.getItem(SH_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+function shSaveLocal(list){
+  try{localStorage.setItem(SH_KEY,JSON.stringify((list||[]).slice(0,SH_MAX)));}catch(e){}
+}
+// 统一写入：登录→D1（fire-and-forget）+ 本地镜像；游客→仅本地。
+function shAdd(q,scope){
+  q=(q||'').trim(); if(!q)return;
+  const scopeV=scope||state.searchScope||'all';
+  let list=shLocal().filter(x=>x.q!==q);
+  list.unshift({q,scope:scopeV,ts:Date.now()});
+  shSaveLocal(list);
+  if(state.auth.token)post('/v1/user/search-history',{query:q,scope:scopeV}).catch(()=>{});
+  // 即时刷新胶囊墙：游客走纯本地，登录走云端为准但本地镜像已更新，quick 避免重复请求。
+  if(state.page==='search')shLoad(true);
+}
+// 登录后把游客期本地词合并上云（最多 SH_MAX 条，逐条写入，失败不影响登录）。
+async function mergeGuestSearch(){
+  if(!state.auth.token)return;
+  const list=shLocal(); if(!list.length)return;
+  for(const it of list.slice(0,SH_MAX)){
+    try{await post('/v1/user/search-history',{query:it.q,scope:it.scope||'all'});}catch(e){}
+  }
+}
+async function shLoad(quick){
+  let items=[];
+  const localItems=()=>shLocal().map(x=>({query:x.q,scope:x.scope,created_at:''}));
+  if(quick||!state.auth.token){
+    // quick 刷新 / 游客：直接用本地镜像，不发网络请求
+    items=localItems();
+  }else if(state.auth.token){
+    try{const d=await api('/v1/user/search-history?limit='+SH_MAX);items=(d&&d.items)||[];}catch(e){}
+    if(items.length){
+      // 云端为准，同步回本地镜像
+      shSaveLocal(items.map(x=>({q:x.query,scope:x.scope,ts:Date.parse(x.created_at)||0})));
+    }else{
+      // 云端为空但本地有词：合并上云后以本地展示
+      await mergeGuestSearch();
+      items=localItems();
+    }
+  }
+  const box=$('#search-recent'); if(!box)return;
+  if(!items.length){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  const uniq=[],seen=new Set();
+  for(const it of items){const q=String(it.query||'').trim();if(q&&!seen.has(q)){seen.add(q);uniq.push(it);}}
+  box.innerHTML=`<div class="section-head"><h2>${esc(atc('最近搜索'))}</h2><span class="spacer"></span><button class="sh-clear-all focusable" id="sh-clear-all" style="background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer">${esc(atc('清空'))}</button></div>
+    <div class="sh-chips">${uniq.slice(0,SH_MAX).map((it,i)=>`<button class="sh-chip focusable" data-sh-i="${i}" title="${esc(String(it.query))}"><span class="sr-q">${esc(String(it.query))}</span><span class="sh-chip-x" data-sh-x="${i}">✕</span></button>`).join('')}</div>`;
+  $$('.sh-chip',box).forEach(btn=>{
+    btn.onclick=e=>{
+      if(e.target.dataset.shX!==undefined){shRemove(uniq[Number(e.target.dataset.shX)].query);e.stopPropagation();return;}
+      const it=uniq[Number(btn.dataset.shI)];if(!it)return;
+      const q=String(it.query);
+      if(it.scope&&it.scope!=='all')state.searchScope=it.scope;
+      const top=$('#q-top');if(top)top.value=q;
+      doSearch(q);
+    };
+  });
+  const clr=$('#sh-clear-all');if(clr)clr.onclick=clearSearchHistory;
+}
+function shRemove(q){
+  shSaveLocal(shLocal().filter(x=>x.q!==q));
+  if(state.auth.token)api('/v1/user/search-history',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:state.auth.token,query:q})}).catch(()=>{});
+  shLoad();
+}
+async function clearSearchHistory(){
+  shSaveLocal([]);
+  if(state.auth.token){try{await api('/v1/user/search-history',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:state.auth.token,all:1})});}catch(e){}}
+  shLoad();toast(atc('已清空搜索历史'));
+}
+
 /* ---------- 搜索 ---------- */
 async function doSearch(q){
   q=(q||'').trim(); if(!q)return;
   state.searchQuery=q;
+  shAdd(q,state.searchScope); // 近期搜索词：写入本地 + 登录同步云端
   const box=$('#search-result'); if(!box)return;
   const scope=state.searchScope||'all';
   box.innerHTML=`<div class="skeleton" style="height:180px"></div>`;
@@ -6765,6 +6888,7 @@ function openAuthModal(){
       closeOverlays();
       toast(at(mode==='login'?'已登录，本机标记已合并到账号':'注册成功提示'));
       await mergeGuestMarks(guest);
+      await mergeGuestSearch(); // 游客期近期搜索词合并到账号，跨设备可见
       await loadRemoteMarks();
       refreshAfterMark();
       // 注册完成后直接进入「认识你的观影口味」v1.1 测试页；登录不强制打断。
