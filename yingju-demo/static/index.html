@@ -15,6 +15,21 @@ window.YJ_API_BASE = "https://api.truegrid.cc.cd";
   d.classList.add(mobile?'mobile':'tv');
   d.classList.add(innerWidth>=innerHeight?'landscape':'portrait');
 })();
+// v1.19 首屏提速：在 head 解析阶段就抢先发出首屏推荐主请求（游客/电影/默认筛选），
+// 与随后 29 万字符的内联 JS 解析并行，抢在 Worker 冷启动前发出。结果存全局供首卡复用。
+// 只对「无登录态 + 默认筛选 + 电影频道」预取；命中即省去主流程的一次冷启动往返。
+(function(){
+  try{
+    if(localStorage.getItem('yj_auth_token'))return;         // 登录用户跳过，避免身份错配
+    var base=window.YJ_API_BASE||'';
+    var qs='user_id=guest&lang=zh&batch_seed=0&region=all&langTags=all';
+    var p=fetch(base+'/v1/recommend/curated?'+qs)
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){return d&&Array.isArray(d.items)?d:null;})
+      .catch(function(){return null;});
+    window.__prefetchCurated={sig:'movie|all|all||0|guest|zh',promise:p};
+  }catch(e){}
+})();
 </script>
 <script defer src="qrcode.min.js"></script>
 <style>
@@ -4515,6 +4530,23 @@ async function fetchCurated(kind){
   const sig=curatedSig(kind);
   if(_curatedCache[sig])return _curatedCache[sig];               // 命中会话缓存，秒出
   if(_curatedInflight&&_curatedInflightKey===sig)return _curatedInflight; // 同签名在途复用
+  // v1.19 首屏提速：复用 head 阶段抢先发出的预取请求（游客/电影/默认筛选/中文）。
+  // 严格校验：只在签名一致、游客、默认筛选、首卡首次渲染时消费一次，避免污染换批/切频道/登录后结果。
+  if(kind==='movie'&&window.__prefetchCurated&&window.__prefetchCurated.sig===sig
+     &&!isAuthed()&&(state.curatedBatch||0)===0
+     &&state.recRegion==='all'&&state.recLang==='all'&&state.lang.code==='zh'){
+    const pf=window.__prefetchCurated; window.__prefetchCurated=null;   // 一次性消费
+    try{
+      const d=await pf.promise;                                  // 可能仍在途，等它完成
+      if(d&&Array.isArray(d.items)){
+        const items=d.items.map(normCard).filter(c=>!markState(c));
+        state.curatedIds=items.map(c=>backendWorkId(c)).filter(x=>x!==0);
+        state.curatedMeta=d.meta||null;
+        _curatedCache[sig]=items;
+        return items;                                            // 命中预取，省去一次冷启动往返
+      }
+    }catch(e){}
+  }
   const gen=++_curatedGen;
   _curatedInflightKey=sig;
   _curatedInflight=(async()=>{
