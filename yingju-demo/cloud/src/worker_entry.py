@@ -834,24 +834,33 @@ def _new_pair_code():
     return "".join(_r.choice(alphabet) for _ in range(6))
 
 
-async def pair_create(env):
-    """TV 端生成配对码：存 KV（待推送文本为空），返回码与有效期。"""
+async def pair_create(env, b=None):
+    """TV 端生成配对码：会话内消息队列为(msg列表)，支持 login / search 两类消息。
+    兼容旧调用（无 body）：默认 type=input。"""
+    b = b or {}
+    ptype = str(b.get("type") or "input")[:16]
     for _ in range(8):
         code = _new_pair_code()
         if not await env.KV.get("pair:" + code):
             break
-    await env.KV.put("pair:" + code,
-                     json.dumps({"text": "", "exp": int(_time.time()) + PAIR_TTL, "used": 0}),
-                     expirationTtl=PAIR_TTL)
-    return J({"code": code, "expires_in": PAIR_TTL})
+    rec = {"text": "", "msgs": [], "type": ptype,
+           "exp": int(_time.time()) + PAIR_TTL, "used": 0}
+    await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
+    return J({"code": code, "expires_in": PAIR_TTL, "type": ptype})
 
 
 async def pair_push(env, b):
-    """手机端推送文本：码必须存在且未过期；覆盖式写入，TTL 续期。"""
+    """手机端推送一条消息到会话队列：
+      - 登录授权：type=login + token + user -> msg{t:'login',...}
+      - 实时搜词：text / query / type=search -> msg{t:'search',text}
+    一条一条 append，TV 端 poll 批量取回并清空；兼容旧 text 覆盖语义。"""
     code = str(b.get("code") or "").strip().upper()[:12]
-    text = str(b.get("text") or "").strip()[:200]
-    if not code or not text:
-        return J({"error": "缺少配对码或输入内容"}, 400)
+    if not code:
+        return J({"error": "缺少配对码"}, 400)
+    ptype = str(b.get("type") or "")
+    token = str(b.get("token") or "")[:2000]
+    user = b.get("user")
+    text = str(b.get("text") or b.get("query") or "").strip()[:200]
     raw = await env.KV.get("pair:" + code, "text")
     if not raw:
         return J({"error": "配对码无效或已过期"}, 400)
@@ -861,30 +870,59 @@ async def pair_push(env, b):
         rec = {}
     if int(rec.get("exp") or 0) < int(_time.time()):
         return J({"error": "配对码已过期"}, 400)
-    rec["text"] = text
+    if ptype == "login" or (token and user):
+        if not token:
+            return J({"error": "缺少登录凭证"}, 400)
+        if isinstance(user, (str, bytes)):
+            try:
+                user = json.loads(to_py(user))
+            except Exception:
+                user = {"username": str(user)[:80]}
+        msg = {"t": "login", "token": token, "user": user or {}}
+    elif text:
+        msg = {"t": "search", "text": text}
+    else:
+        return J({"error": "缺少输入内容"}, 400)
+    msgs = rec.get("msgs") or []
+    if not isinstance(msgs, list):
+        msgs = []
+    msgs.append(msg)
+    if len(msgs) > 60:            # 防止队列无界膨胀
+        msgs = msgs[-60:]
+    rec["msgs"] = msgs
+    rec["text"] = ""              # 兼容旧字段
     await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
     return J({"ok": True})
 
 
 async def pair_poll(env, code):
-    """TV 端轮询：有文本则取出并清空（一次性消费），无则返回空。"""
+    """TV 端轮询：批量取出并清空队列消息。兼容旧 {text:''} 返回结构。"""
     code = str(code or "").strip().upper()[:12]
     if not code:
-        return J({"text": ""})
+        return J({"text": "", "msgs": []})
     raw = await env.KV.get("pair:" + code, "text")
     if not raw:
-        return J({"text": "", "expired": True})
+        return J({"text": "", "msgs": [], "expired": True})
     try:
         rec = json.loads(to_py(raw))
     except Exception:
-        return J({"text": "", "expired": True})
+        return J({"text": "", "msgs": [], "expired": True})
     if int(rec.get("exp") or 0) < int(_time.time()):
-        return J({"text": "", "expired": True})
-    text = str(rec.get("text") or "")
-    if text:
-        rec["text"] = ""  # 消费后清空，避免重复搜索
+        return J({"text": "", "msgs": [], "expired": True})
+    msgs = rec.get("msgs") or []
+    if not isinstance(msgs, list):
+        msgs = []
+    if not msgs and rec.get("text"):      # 兼容旧格式单条文本
+        msgs = [{"t": "search", "text": str(rec.get("text"))}]
+    first_text = ""
+    for m in msgs:
+        if isinstance(m, dict) and m.get("t") == "search" and not first_text:
+            first_text = str(m.get("text") or "")
+    if msgs:
+        rec["msgs"] = []
+        rec["text"] = ""
         await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
-    return J({"text": text, "expired": False})
+    return J({"text": first_text, "msgs": msgs, "expired": False})
 
 
 async def user_context(env, uid, limit=120):
@@ -5088,7 +5126,11 @@ class Default(WorkerEntrypoint):
                                           "token": g("token") or _shb.get("token", "")})
             return await clear_search_history(env, uid, str(_shb.get("query") or "")) if uid else J({"ok": True})
         if method == "POST" and path == "/v1/pair/create":
-            return await pair_create(env)
+            try:
+                _pcb = to_py(await request.json())
+            except Exception:
+                _pcb = {}
+            return await pair_create(env, _pcb)
         if method == "POST" and path == "/v1/pair/push":
             return await pair_push(env, to_py(await request.json()))
         if method == "GET" and path == "/v1/pair/poll":

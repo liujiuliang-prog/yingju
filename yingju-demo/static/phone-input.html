@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>品味 · 手机输入</title>
+<title>品味 · 手机同步</title>
 <style>
 :root{
   --bg:#0E1116;--bg2:#141A22;--panel:#181F29;--panel2:#202936;
@@ -12,31 +12,46 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Roboto,sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:32px 22px calc(40px + env(safe-area-inset-bottom))}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.wrap{max-width:520px;margin:0 auto;padding:28px 20px calc(44px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .brand img{width:40px;height:40px}
 .brand b{font-size:20px;letter-spacing:2px}
 .brand small{color:var(--muted);font-size:12px;margin-left:2px}
-h1{font-size:22px;margin:22px 0 6px}
-.sub{color:var(--dim);font-size:14px;line-height:1.6;margin:0 0 24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
-.code-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:21px;margin:20px 0 6px;line-height:1.3}
+.sub{color:var(--dim);font-size:14px;line-height:1.6;margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 14px;color:var(--accent2);display:flex;align-items:center;gap:8px}
+.card h2 .n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#1a1206;font-size:12px;display:grid;place-items:center;font-weight:800}
+.code-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .code-row .lbl{color:var(--muted);font-size:13px}
-.code{font-size:26px;font-weight:800;letter-spacing:6px;color:var(--accent2);font-family:ui-monospace,Menlo,Consolas,monospace}
-label{display:block;color:var(--dim);font-size:13px;margin-bottom:8px}
-input[type=text]{width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:17px;padding:0 15px;outline:none}
-input[type=text]:focus{border-color:var(--accent)}
-.btn{width:100%;height:52px;border:0;border-radius:12px;background:var(--accent);color:#1a1206;font-size:16px;font-weight:800;cursor:pointer;margin-top:14px}
+.code{font-size:24px;font-weight:800;letter-spacing:5px;color:var(--accent2);font-family:ui-monospace,Menlo,Consolas,monospace}
+label{display:block;color:var(--dim);font-size:13px;margin-bottom:7px}
+input[type=text],input[type=password]{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px;padding:0 14px;outline:none;margin-bottom:12px}
+input:focus{border-color:var(--accent)}
+.btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--accent);color:#1a1206;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px}
+.btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent)}
 .btn:active{opacity:.85}
 .btn:disabled{opacity:.5;cursor:default}
-.msg{min-height:22px;margin-top:12px;font-size:14px;text-align:center}
+.msg{min-height:20px;margin-top:10px;font-size:13.5px;line-height:1.5;text-align:center}
 .msg.ok{color:var(--green)}
 .msg.err{color:var(--red)}
-.tip{color:var(--muted);font-size:12.5px;line-height:1.7;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px}
+.role{font-size:13px;color:var(--text)}
+.role b{color:var(--accent2)}
+.pill{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);cursor:pointer;background:var(--bg2)}
+.pill.on{color:var(--green);border-color:var(--green)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);cursor:pointer;margin:10px 0 2px}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.tip{color:var(--muted);font-size:12.5px;line-height:1.7;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 .tip b{color:var(--accent2)}
-.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hidden{display:none!important}
+.auth-done{display:flex;align-items:center;gap:10px;background:rgba(85,201,155,.08);border:1px solid rgba(85,201,155,.3);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.auth-done .ua{width:34px;height:34px;border-radius:50%;background:rgba(85,201,155,.18);color:var(--green);display:grid;place-items:center;font-weight:800}
+.auth-done .who{flex:1;font-size:14px;color:var(--text)}
+.auth-done .who small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sync-badge{font-size:11px;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:2px 8px}
 </style>
 <script src="config.js"></script>
 </head>
@@ -44,24 +59,31 @@ input[type=text]:focus{border-color:var(--accent)}
 <div class="wrap">
   <div class="brand">
     <img src="brand-mark.svg" alt="品味">
-    <b>品味</b><small id="tagline">手机输入 · 投到电视</small>
+    <b>品味</b><small id="tagline">手机 · 电视同步</small>
   </div>
-  <h1 id="ttl">把要搜的内容发到电视</h1>
-  <p class="sub" id="desc">在下方输入片名、演员或导演，点发送后电视搜索栏会自动填入并开始搜索。</p>
+  <h1 id="ttl">用手机，给电视输入和登录</h1>
+  <p class="sub" id="desc">扫一次码即完成：把你的账号同步到电视，之后在手机里搜索，电视实时跟着搜。</p>
 
-  <div class="card">
+  <div class="card" id="sessCard">
     <div class="code-row"><span class="lbl" id="codeLbl">电视配对码</span><span class="code" id="code">———</span></div>
-    <label for="kw" id="kwLbl">输入搜索内容</label>
-    <input id="kw" type="text" autocomplete="off" placeholder="片名 / 演员 / 导演" maxlength="60">
+    <div class="msg" id="sessMsg"></div>
+  </div>
+
+  <div class="card" id="authCard">
+    <h2><span class="n">1</span><span id="authTitle">同步账号到电视</span></h2>
+    <div id="authOut"></div>
+  </div>
+
+  <div class="card" id="searchCard">
+    <h2><span class="n">2</span><span id="searchTitle">搜索 · 电视实时跟随</span></h2>
+    <label for="kw" id="kwLbl">片名 / 演员 / 导演</label>
+    <input id="kw" type="text" autocomplete="off" maxlength="60">
+    <label class="toggle"><input type="checkbox" id="liveChk" checked><span id="liveLbl">边输入边同步（停 0.6 秒自动发）</span></label>
     <div class="msg" id="msg"></div>
     <button class="btn" id="send" disabled>发送</button>
   </div>
 
-  <div class="tip" id="tip">
-    <b>为什么要这样搜？</b><br>
-    电视遥控器打字不方便。你用手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；或直接扫码用本页把词投到电视。<br><br>
-    <b>小提示</b>：配对码 10 分钟内有效，仅当前电视会话可用。
-  </div>
+  <div class="tip" id="tip"></div>
 </div>
 
 <script>
@@ -69,49 +91,110 @@ input[type=text]:focus{border-color:var(--accent)}
   'use strict';
   var API=window.YJ_API_BASE||'';
   var $=function(s){return document.querySelector(s);};
-  var code=new URLSearchParams(location.search).get('code')||'';
-  code=code.toUpperCase();
+  var qs=new URLSearchParams(location.search);
+  var code=(qs.get('code')||'').toUpperCase().trim();
   $('#code').textContent=code||'———';
 
-  // 极简多语言：按浏览器语言选一套文案（与 APP 正文一致）
   var lang=(navigator.language||'zh').toLowerCase();
   var isTW=/zh-tw|zh-hk/.test(lang), isEN=/^en/.test(lang), isJA=/^ja/.test(lang), isKO=/^ko/.test(lang);
   var D={
-    zh:{tagline:'手机输入 · 投到电视',ttl:'把要搜的内容发到电视',desc:'在下方输入片名、演员或导演，点发送后电视搜索栏会自动填入并开始搜索。',codeLbl:'电视配对码',kwLbl:'输入搜索内容',ph:'片名 / 演员 / 导演',send:'发送',tipB1:'为什么要这样搜？',tip1:'电视遥控器打字不方便。你用手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；或直接扫码用本页把词投到电视。',tipB2:'小提示',tip2:'配对码 10 分钟内有效，仅当前电视会话可用。',needCode:'配对码无效，请重新扫描电视上的二维码',empty:'请输入要搜索的内容',sending:'发送中…',ok:'已发送，请看电视',err:'发送失败，请重试',okSub:'可继续输入下一条'},
-    tw:{tagline:'手機輸入 · 投到電視',ttl:'把要搜的內容發到電視',desc:'在下方輸入片名、演員或導演，點發送後電視搜尋欄會自動填入並開始搜尋。',codeLbl:'電視配對碼',kwLbl:'輸入搜尋內容',ph:'片名 / 演員 / 導演',send:'發送',tipB1:'為什麼要這樣搜？',tip1:'電視遙控器打字不方便。你用手機搜過的字會存進「最近搜尋」，回到電視點一下歷史條目就能搜；或直接掃碼用本頁把字投到電視。',tipB2:'小提示',tip2:'配對碼 10 分鐘內有效，僅當前電視工作階段可用。',needCode:'配對碼無效，請重新掃描電視上的二維碼',empty:'請輸入要搜尋的內容',sending:'發送中…',ok:'已發送，請看電視',err:'發送失敗，請重試',okSub:'可繼續輸入下一條'},
-    en:{tagline:'Phone input · send to TV',ttl:'Send your search to the TV',desc:'Type a title, actor or director below. Tap send and the TV search bar will fill in and search automatically.',codeLbl:'TV pairing code',kwLbl:'Enter search term',ph:'Title / actor / director',send:'Send',tipB1:'Why search this way?',tip1:'Typing on a TV remote is awkward. Terms you search on your phone are saved to Recent searches — just pick one on the TV. Or scan the code to push words from this page straight to the TV.',tipB2:'Tip',tip2:'Pairing codes are valid for 10 minutes and only work for the current TV session.',needCode:'Invalid pairing code — please rescan the TV QR code',empty:'Please enter something to search',sending:'Sending…',ok:'Sent — check your TV',err:'Send failed, please retry',okSub:'You can send another'},
-    ja:{tagline:'スマホ入力 · テレビへ送信',ttl:'検索したい内容をテレビへ',desc:'下に作品名・俳優・監督を入力すると、送信後にテレビの検索欄へ自動入力して検索します。',codeLbl:'テレビのペアリングコード',kwLbl:'検索内容を入力',ph:'作品名 / 俳優 / 監督',send:'送信',tipB1:'なぜこの方法？',tip1:'テレビのリモコンで文字入力するのは不便です。スマホで検索した語は「最近の検索」に保存されるので、テレビで履歴をタップするだけで検索できます。またはQRをスキャンしてこのページから送信できます。',tipB2:'ヒント',tip2:'ペアリングコードは10分間有効で、現在のテレビセッションのみ使用できます。',needCode:'コードが無効です。テレビのQRをもう一度スキャンしてください',empty:'検索内容を入力してください',sending:'送信中…',ok:'送信しました。テレビをご確認ください',err:'送信失敗。もう一度お試しください',okSub:'続けて入力できます'},
-    ko:{tagline:'휴대폰 입력 · TV로 전송',ttl:'검색할 내용을 TV로 보내기',desc:'아래에 제목, 배우 또는 감독을 입력하면 전송 후 TV 검색창에 자동으로 입력되어 검색됩니다.',codeLbl:'TV 페어링 코드',kwLbl:'검색 내용 입력',ph:'제목 / 배우 / 감독',send:'보내기',tipB1:'왜 이렇게 검색하나요?',tip1:'TV 리모컨으로 타이핑하기는 불편합니다. 휴대폰에서 검색한 단어는 「최근 검색」에 저장되므로 TV에서 기록을 탭하기만 하면 검색됩니다. 또는 QR을 스캔해 이 페이지에서 바로 보낼 수도 있습니다.',tipB2:'팁',tip2:'페어링 코드는 10분간 유효하며 현재 TV 세션에서만 사용할 수 있습니다.',needCode:'코드가 유효하지 않습니다. TV의 QR 코드를 다시 스캔하세요',empty:'검색할 내용을 입력하세요',sending:'전송 중…',ok:'전송했어요. TV를 확인하세요',err:'전송 실패. 다시 시도하세요',okSub:'계속 입력할 수 있어요'}
+    zh:{tagline:'手机 · 电视同步',ttl:'用手机，给电视输入和登录',desc:'扫一次码即完成：把你的账号同步到电视，之后在手机里搜索，电视实时跟着搜。',codeLbl:'电视配对码',authTitle:'同步账号到电视',searchTitle:'搜索 · 电视实时跟随',kwLbl:'片名 / 演员 / 导演',ph:'片名 / 演员 / 导演',send:'发送',liveLbl:'边输入边同步（停 0.6 秒自动发）',needCode:'没有有效的配对码，请重新扫描电视上的二维码',sessOk:'已连接电视会话，配对码 10 分钟内有效。',loginTitle:'先登录手机版账号',user:'用户名',pass:'密码',loginBtn:'登录并同步到电视',loginHint:'在手机上登录一次，之后这台手机就记住了；电视端无需再输入。',logged:'已登录为',syncing:'正在同步到电视…',synced:'账号已同步到电视',syncFail:'同步失败，请重试',authGo:'授权电视登录',logout:'退出登录',searchHint:'输入即发送，电视会自动填入搜索栏并开始搜索',empty:'请输入要搜索的内容',sending:'发送中…',ok:'已同步到电视',err:'发送失败，请重试',tipB1:'为什么用手机？',tip1:'电视遥控器打字麻烦、登录更难。手机扫一次码，账号同步过去，之后手机搜索电视就跟着搜，全程不用在电视上打字。',tipB2:'小提示',tip2:'配对会话 10 分钟内有效，仅当前电视可用；账号仅同步你主动授权的内容。'},
+    tw:{tagline:'手機 · 電視同步',ttl:'用手機，給電視輸入和登入',desc:'掃一次碼即完成：把你的帳號同步到電視，之後在手機裡搜尋，電視即時跟著搜。',codeLbl:'電視配對碼',authTitle:'同步帳號到電視',searchTitle:'搜尋 · 電視即時跟隨',kwLbl:'片名 / 演員 / 導演',ph:'片名 / 演員 / 導演',send:'發送',liveLbl:'邊輸入邊同步（停 0.6 秒自動發）',needCode:'沒有有效的配對碼，請重新掃描電視上的二維碼',sessOk:'已連線電視工作階段，配對碼 10 分鐘內有效。',loginTitle:'先登入手機版帳號',user:'使用者名稱',pass:'密碼',loginBtn:'登入並同步到電視',loginHint:'在手機上登入一次，之後這台手機就記住了；電視端無需再輸入。',logged:'已登入為',syncing:'正在同步到電視…',synced:'帳號已同步到電視',syncFail:'同步失敗，請重試',authGo:'授權電視登入',logout:'登出',searchHint:'輸入即傳送，電視會自動填入搜尋欄並開始搜尋',empty:'請輸入要搜尋的內容',sending:'傳送中…',ok:'已同步到電視',err:'傳送失敗，請重試',tipB1:'為什麼用手機？',tip1:'電視遙控器打字麻煩、登入更難。手機掃一次碼，帳號同步過去，之後手機搜尋電視就跟著搜，全程不用在電視上打字。',tipB2:'小提示',tip2:'配對工作階段 10 分鐘內有效，僅當前電視可用；帳號僅同步你主動授權的內容。'},
+    en:{tagline:'Phone · TV sync',ttl:'Use your phone to sign in and search on TV',desc:'One scan does it all: sync your account to the TV, then search on your phone and the TV follows in real time.',codeLbl:'TV pairing code',authTitle:'Sync account to TV',searchTitle:'Search · TV follows live',kwLbl:'Title / actor / director',ph:'Title / actor / director',send:'Send',liveLbl:'Sync as you type (auto-send after 0.6s)',needCode:'No valid pairing code — please rescan the TV QR code',sessOk:'Connected to TV session, code valid for 10 minutes.',loginTitle:'Sign in to your phone account first',user:'Username',pass:'Password',loginBtn:'Sign in & sync to TV',loginHint:'Sign in once on your phone and it remembers you; no typing needed on the TV.',logged:'Signed in as',syncing:'Syncing to TV…',synced:'Account synced to TV',syncFail:'Sync failed, please retry',authGo:'Authorize TV sign-in',logout:'Sign out',searchHint:'Type and it sends — the TV fills in and searches automatically',empty:'Please enter something to search',sending:'Sending…',ok:'Synced to TV',err:'Send failed, please retry',tipB1:'Why use your phone?',tip1:'Typing and signing in on a TV remote is awkward. Scan once with your phone to sync your account, then search on your phone and the TV follows — no typing on the TV at all.',tipB2:'Tip',tip2:'The pairing session is valid for 10 minutes and works only for this TV. Only what you authorize is synced.'},
+    ja:{tagline:'スマホ · テレビ同期',ttl:'スマホでテレビに入力とログイン',desc:'一度スキャンするだけで完了：アカウントをテレビに同期し、以降はスマホで検索するとテレビがリアルタイムで追従します。',codeLbl:'テレビのペアリングコード',authTitle:'アカウントをテレビに同期',searchTitle:'検索 · テレビがリアルタイム追従',kwLbl:'作品名 / 俳優 / 監督',ph:'作品名 / 俳優 / 監督',send:'送信',liveLbl:'入力しながら同期（0.6秒で自動送信）',needCode:'有効なコードがありません。テレビのQRをもう一度スキャンしてください',sessOk:'テレビセッションに接続しました。コードは10分間有効です。',loginTitle:'まずスマホ版アカウントにログイン',user:'ユーザー名',pass:'パスワード',loginBtn:'ログインしてテレビに同期',loginHint:'スマホで一度ログインすれば記憶されます。テレビでの入力は不要です。',logged:'ログイン中',syncing:'テレビに同期中…',synced:'アカウントをテレビに同期しました',syncFail:'同期失敗。もう一度お試しください',authGo:'テレビログインを承認',logout:'ログアウト',searchHint:'入力すると送信され、テレビが検索欄に自動入力して検索します',empty:'検索内容を入力してください',sending:'送信中…',ok:'テレビに同期しました',err:'送信失敗。もう一度お試しください',tipB1:'なぜスマホ？',tip1:'テレビのリモコンは入力もログインも不便です。スマホで一度スキャンしてアカウントを同期すれば、以降はスマホで検索するだけでテレビが追従します。',tipB2:'ヒント',tip2:'ペアリングは10分間有効で、このテレビのみで使用できます。同期されるのは承認した内容だけです。'},
+    ko:{tagline:'휴대폰 · TV 동기화',ttl:'휴대폰으로 TV 입력과 로그인',desc:'한 번 스캔하면 끝: 계정을 TV에 동기화하고, 이후 휴대폰에서 검색하면 TV가 실시간으로 따라갑니다.',codeLbl:'TV 페어링 코드',authTitle:'계정을 TV에 동기화',searchTitle:'검색 · TV 실시간跟随',kwLbl:'제목 / 배우 / 감독',ph:'제목 / 배우 / 감독',send:'보내기',liveLbl:'입력하며 동기화 (0.6초 후 자동 전송)',needCode:'유효한 코드가 없습니다. TV QR 코드를 다시 스캔하세요',sessOk:'TV 세션에 연결되었어요. 코드는 10분간 유효합니다.',loginTitle:'먼저 휴대폰 계정에 로그인',user:'사용자 이름',pass:'비밀번호',loginBtn:'로그인하고 TV에 동기화',loginHint:'휴대폰에서 한 번 로그인하면 기억합니다. TV에서는 입력할 필요가 없어요.',logged:'로그인됨',syncing:'TV에 동기화 중…',synced:'계정이 TV에 동기화되었어요',syncFail:'동기화 실패. 다시 시도하세요',authGo:'TV 로그인 승인',logout:'로그아웃',searchHint:'입력하면 전송되어 TV가 검색창에 자동 입력하고 검색합니다',empty:'검색할 내용을 입력하세요',sending:'전송 중…',ok:'TV에 동기화되었어요',err:'전송 실패. 다시 시도하세요',tipB1:'왜 휴대폰인가요?',tip1:'TV 리모컨은 입력도 로그인도 불편합니다. 휴대폰으로 한 번 스캔해 계정을 동기화하면, 이후 휴대폰에서 검색하기만 해도 TV가 따라갑니다.',tipB2:'팁',tip2:'페어링 세션은 10분간 유효하며 이 TV에서만 사용됩니다. 승인한 내용만 동기화됩니다.'}
   };
   var d=isTW?D.tw:isEN?D.en:isJA?D.ja:isKO?D.ko:D.zh;
   $('#tagline').textContent=d.tagline;$('#ttl').textContent=d.ttl;$('#desc').textContent=d.desc;
-  $('#codeLbl').textContent=d.codeLbl;$('#kwLbl').textContent=d.kwLbl;
-  $('#kw').placeholder=d.ph;$('#send').textContent=d.send;
+  $('#codeLbl').textContent=d.codeLbl;$('#authTitle').textContent=d.authTitle;$('#searchTitle').textContent=d.searchTitle;
+  $('#kwLbl').textContent=d.kwLbl;$('#kw').placeholder=d.ph;$('#send').textContent=d.send;$('#liveLbl').textContent=d.liveLbl;
   $('#tip').innerHTML='<b>'+d.tipB1+'</b><br>'+d.tip1+'<br><br><b>'+d.tipB2+'</b>：'+d.tip2;
 
-  var msg=$('#msg'), send=$('#send'), kw=$('#kw');
+  var msg=$('#msg'), send=$('#send'), kw=$('#kw'), liveChk=$('#liveChk');
+  var sessMsg=$('#sessMsg'), authOut=$('#authOut');
   function setMsg(t,cls){msg.innerHTML=t;msg.className='msg'+(cls?' '+cls:'');}
-  function valid(){send.disabled=!(code&&kw.value.trim());}
-  kw.addEventListener('input',valid);
-  kw.addEventListener('keydown',function(e){if(e.key==='Enter'&&!send.disabled){e.preventDefault();doSend();}});
+  if(!code){sessMsg.textContent=d.needCode;sessMsg.className='msg err';}
+  else{sessMsg.textContent=d.sessOk;sessMsg.className='msg ok';}
 
-  async function doSend(){
+  // ---- 账号：本机登录态（手机浏览器/APP WebView 记住）----
+  var TOKEN_KEY='yj_auth_token', USER_KEY='yj_auth_user', ANON_KEY='yj_anon_id';
+  function token(){try{return localStorage.getItem(TOKEN_KEY)||'';}catch(e){return '';}}
+  function user(){try{return JSON.parse(localStorage.getItem(USER_KEY)||'null');}catch(e){return null;}}
+  function anonId(){try{var a=localStorage.getItem(ANON_KEY);if(!a){a='p'+Date.now()+Math.random().toString(36).slice(2,8);localStorage.setItem(ANON_KEY,a);}return a;}catch(e){return 'p'+Date.now();}}
+  function push(payload){
+    return fetch(API+'/v1/pair/push',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({code:code},payload))}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});
+  }
+  function syncAccount(){
+    var t=token(),u=user();
+    if(!t||!u){renderAuth();return;}
+    setAuthMsg('<span class="spin"></span>'+d.syncing,'');
+    push({type:'login',token:t,user:u}).then(function(r){
+      if(r.ok&&r.j.ok){setAuthMsg('✓ '+d.synced,'ok');}
+      else{setAuthMsg(d.syncFail,'err');}
+    }).catch(function(){setAuthMsg(d.syncFail,'err');});
+  }
+  function setAuthMsg(t,cls){var el=$('#authMsg');if(el){el.innerHTML=t;el.className='msg'+(cls?' '+cls:'');}}
+  function doLogin(){
+    var username=$('#lg-user').value.trim(), password=$('#lg-pass').value;
+    var err=$('#lg-err'), btn=$('#lg-btn');
+    if(!username||!password){err.textContent=d.empty;return;}
+    btn.disabled=true;btn.textContent=d.syncing;
+    fetch(API+'/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:username,password:password,anon_id:anonId()})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(r){
+        if(!r.ok||!r.j||!r.j.token)throw new Error((r.j&&r.j.error)||d.syncFail);
+        try{localStorage.setItem(TOKEN_KEY,r.j.token);localStorage.setItem(USER_KEY,JSON.stringify(r.j));}catch(e){}
+        renderAuth();syncAccount();
+      }).catch(function(e){err.textContent=(e&&e.message)||d.syncFail;btn.disabled=false;btn.textContent=d.loginBtn;});
+  }
+  function doLogout(){try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(USER_KEY);}catch(e){}renderAuth();}
+  function renderAuth(){
+    var t=token(),u=user();
+    if(t&&u){
+      authOut.innerHTML='<div class="auth-done"><div class="ua">'+esc((u.username||'?').slice(0,1).toUpperCase())+'</div>'
+        +'<div class="who">'+d.logged+' <b>'+esc(u.username||'')+'</b><small id="authMsg" class="msg"></small></div>'
+        +'<span class="sync-badge">✓</span></div>'
+        +'<div class="row"><button class="btn ghost" id="auth-again">'+esc(d.authGo)+'</button>'
+        +'<button class="pill" id="auth-logout">'+esc(d.logout)+'</button></div>';
+      $('#auth-again').onclick=syncAccount;
+      $('#auth-logout').onclick=doLogout;
+    }else{
+      authOut.innerHTML='<p class="sub" style="margin:0 0 12px">'+esc(d.loginHint)+'</p>'
+        +'<label for="lg-user">'+esc(d.user)+'</label><input id="lg-user" type="text" autocomplete="username">'
+        +'<label for="lg-pass">'+esc(d.pass)+'</label><input id="lg-pass" type="password" autocomplete="current-password">'
+        +'<div class="msg err" id="lg-err"></div>'
+        +'<button class="btn" id="lg-btn">'+esc(d.loginBtn)+'</button>';
+      $('#lg-btn').onclick=doLogin;
+      $('#lg-pass').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doLogin();}});
+    }
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  // ---- 搜索：单条发送 + 边输入边同步 ----
+  function valid(){send.disabled=!(code&&kw.value.trim());}
+  kw.addEventListener('input',function(){valid();if(liveChk.checked&&code&&kw.value.trim()){schedLive();}});
+  kw.addEventListener('keydown',function(e){if(e.key==='Enter'&&!send.disabled){e.preventDefault();doSend();}});
+  send.addEventListener('click',doSend);
+  var liveTimer=null;
+  function schedLive(){clearTimeout(liveTimer);liveTimer=setTimeout(function(){if(kw.value.trim())doSend(true);},600);}
+  function doSend(silent){
+    if(liveTimer){clearTimeout(liveTimer);liveTimer=null;} // 手动发送时取消待触发的自动同步，避免重复推送
     if(!code){setMsg(d.needCode,'err');return;}
     var v=kw.value.trim();if(!v){setMsg(d.empty,'err');return;}
     send.disabled=true;
-    setMsg('<span class="spin"></span>'+d.sending,'');
-    try{
-      var res=await fetch(API+'/v1/pair/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,text:v})});
-      var j=await res.json();
-      if(!res.ok||!j.ok)throw new Error(j.error||d.err);
-      setMsg('✓ '+d.ok+' · '+d.okSub,'ok');
-      kw.value='';kw.focus();
-    }catch(e){setMsg(d.err,'err');}
+    if(!silent)setMsg('<span class="spin"></span>'+d.sending,'');
+    push({text:v}).then(function(r){
+      if(r.ok&&r.j.ok){setMsg('✓ '+d.ok,'ok');}
+      else{setMsg(d.err,'err');}
+    }).catch(function(){setMsg(d.err,'err');});
     valid();
   }
-  send.addEventListener('click',doSend);
-  if(!code){send.disabled=true;setMsg(d.needCode,'err');}
-  else setTimeout(function(){kw.focus();},200);
+
+  renderAuth();
+  if(!code){send.disabled=true;$('#authCard').classList.add('hidden');$('#searchCard').classList.add('hidden');}
+  else{setTimeout(function(){kw.focus();},250);}
 })();
 </script>
 </body>

@@ -586,6 +586,30 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .search-recent .sh-chip .sr-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 .search-recent .sh-chip-x{font-size:13px;color:var(--muted);line-height:1;padding:0 2px}
 .search-recent .sh-chip-x:hover{color:#ff7a7a}
+/* v1.12 搜索三栏布局：左历史 / 中输入+软键盘+远程搜索 / 右热搜（TV 横版） */
+.search-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.1fr) minmax(0,1.25fr);gap:18px;align-items:start;margin-bottom:16px}
+.sg-col{min-width:0}
+.sg-col-head{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sg-col-head h3{font-size:15px;font-weight:800;color:var(--dim);margin:0;letter-spacing:.5px}
+.sg-col-head .sg-clear{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px;outline:none;margin-left:auto}
+.sg-col .search-recent{max-height:none;margin-bottom:0;overflow:visible}
+.sg-center .sg-input-wrap{display:flex;gap:8px;margin-bottom:10px}
+.sg-center .sg-input-wrap input{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);background:#121922;color:var(--text);font-size:17px;padding:0 14px;outline:none}
+.sg-center .sg-input-wrap input:focus{border-color:var(--accent)}
+.sg-mini-btn{flex:none;border:1px solid var(--line);background:#141b25;color:var(--text);border-radius:10px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
+.sg-mini-btn:hover,.sg-mini-btn:focus{border-color:var(--accent);color:var(--accent2)}
+.sg-remote-row{display:flex;gap:8px;margin-bottom:12px}
+.sg-remote-row .sg-mini-btn{flex:1;height:38px}
+.sg-remote-row .sg-remote{border-color:rgba(232,176,75,.5);color:var(--accent2);background:rgba(232,176,75,.09)}
+.sg-keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:430px}
+.sg-key{height:42px;border:1px solid var(--line);background:#141b25;color:var(--text);border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;outline:none;display:grid;place-items:center}
+.sg-key:hover,.sg-key:focus{border-color:var(--accent);background:#1c2533;color:var(--accent2)}
+.sg-hot-chips{display:flex;flex-wrap:wrap;gap:9px}
+.sg-hot-chip{border:1px solid var(--line);background:#141b25;color:#e8edf4;border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;outline:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-hot-chip:hover,.sg-hot-chip:focus{border-color:var(--accent);background:#1a2331}
+.sg-hot-chip.hot1{border-color:rgba(232,176,75,.45);color:var(--accent2)}
+.mobile .search-grid{grid-template-columns:1fr;gap:20px}
+.mobile .sg-center{display:none} /* 手机用系统键盘 + 顶栏输入，隐藏三栏软键盘 */
 .people-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .mobile .people-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .person-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;cursor:pointer;overflow:hidden}
@@ -1030,7 +1054,22 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
     <section class="page search-page" id="page-search">
       <div class="page-head"><h1 data-i18n="搜索">搜索</h1><div class="sub" id="search-sub" data-i18n="片名、导演、演员均可搜索">片名、导演、演员均可搜索</div></div>
       <div class="search-tip" id="search-tip"><span class="st-ico">✦</span><span class="st-text" id="search-tip-text"></span><button class="st-phone focusable" id="st-phone" aria-label="手机输入">📱 <span data-i18n="手机输入">手机输入</span></button></div>
-      <div id="search-recent" class="search-recent"></div>
+      <div class="search-grid" id="search-grid">
+        <div class="sg-col sg-history">
+          <div class="sg-col-head"><h3 data-i18n="搜索历史">搜索历史</h3><button class="sg-clear focusable" id="sg-hist-clear" data-i18n="清空">清空</button></div>
+          <div id="search-recent" class="search-recent"></div>
+        </div>
+        <div class="sg-col sg-center">
+          <div class="sg-col-head"><h3 data-i18n="指定搜索源">指定搜索源</h3></div>
+          <div class="sg-input-wrap"><input id="q-center" type="search" autocomplete="off" data-i18n="片名、导演、演员均可搜索" aria-label="搜索" placeholder="片名、导演、演员均可搜索"><button class="sg-mini-btn focusable" id="sg-search" data-i18n="搜索">搜索</button><button class="sg-mini-btn focusable" id="sg-clear" data-i18n="清空">清空</button></div>
+          <div class="sg-remote-row"><button class="sg-mini-btn sg-remote focusable" id="sg-remote">📱 <span data-i18n="远程搜索">远程搜索</span></button><button class="sg-mini-btn focusable" id="sg-del" data-i18n="删除">删除</button></div>
+          <div class="sg-keypad" id="sg-keypad"></div>
+        </div>
+        <div class="sg-col sg-hot">
+          <div class="sg-col-head"><h3 data-i18n="热门搜索">热门搜索</h3></div>
+          <div class="sg-hot-chips" id="sg-hot"></div>
+        </div>
+      </div>
       <div id="search-result"></div>
     </section>
     <section class="page" id="page-library"></section>
@@ -2945,6 +2984,17 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '프런트엔드 v0.7.8: 계층형 아코디언 메뉴, 작품 전용 영역, 검색 범위 전환, 정식 시청 채널 준비 중. 재생 기능은 아직 제공되지 않습니다.',
   },
 };
+/* v1.12 三栏搜索新增词：补进 I18N 五语（t() 已有 zh 回退） */
+(function(){
+  const Q={
+    zh:{搜索历史:'搜索历史',指定搜索源:'指定搜索源',远程搜索:'远程搜索',热门搜索:'热门搜索',删除:'删除',清空:'清空',手机输入:'手机输入'},
+    tw:{搜索历史:'搜尋歷史',指定搜索源:'指定搜尋來源',远程搜索:'遠端搜尋',热门搜索:'熱門搜尋',删除:'刪除',清空:'清空',手机输入:'手機輸入'},
+    en:{搜索历史:'Recent searches',指定搜索源:'Search source',远程搜索:'Remote input',热门搜索:'Trending',删除:'Delete',清空:'Clear',手机输入:'Phone input'},
+    ja:{搜索历史:'検索履歴',指定搜索源:'検索ソース',远程搜索:'リモート入力',热门搜索:'人気検索',删除:'削除',清空:'クリア',手机输入:'スマホ入力'},
+    ko:{搜索历史:'검색 기록',指定搜索源:'검색 출처',远程搜索:'원격 입력',热门搜索:'인기 검색',删除:'삭제',清空:'지우기',手机输入:'휴대폰 입력'}
+  };
+  Object.keys(Q).forEach(k=>{ I18N[k]=Object.assign({},I18N[k]||{},Q[k]); });
+})();
 
 /* 登录原型文案：独立于内容字典，避免改动四语大表 */
 const AUTH_TEXT = {
@@ -3520,6 +3570,17 @@ const ACC = {
     '至少 6 位': '6자 이상',
   },
 };
+// v1.12 跨设备会话新增词条（补齐五语，缺项由 atc 回退 zh）
+(function(){
+  const P={
+    zh:{'扫码登录':'扫码登录','关闭':'关闭','改用账号密码登录':'改用账号密码登录','等待手机扫码…（10 分钟内有效）':'等待手机扫码…（10 分钟内有效）','已同步账号：':'已同步账号：','已同步搜索：':'已同步搜索：','手机扫码输入':'手机扫码输入','用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。':'用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。','用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。':'用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。','扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。':'扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。'},
+    tw:{'扫码登录':'掃碼登入','关闭':'關閉','改用账号密码登录':'改用帳號密碼登入','等待手机扫码…（10 分钟内有效）':'等待手機掃碼…（10 分鐘內有效）','已同步账号：':'已同步帳號：','已同步搜索：':'已同步搜尋：','手机扫码输入':'手機掃碼輸入','用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。':'用手機掃描二維碼，在手機上登入或授權，電視即同步你的帳號；之後手機搜尋，電視會即時跟隨。','用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。':'用手機掃描下方二維碼，手機登入後會同步帳號；之後在手機裡搜尋，電視即時跟著搜。','扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。':'掃一次碼同步手機帳號；之後手機搜尋，電視即時跟隨。搜尋歷史也會存到帳號，跨裝置可見。'},
+    en:{'扫码登录':'Scan to sign in','关闭':'Close','改用账号密码登录':'Use password instead','等待手机扫码…（10 分钟内有效）':'Waiting for phone scan… (valid 10 min)','已同步账号：':'Account synced: ','已同步搜索：':'Search synced: ','手机扫码输入':'Scan to type on phone','用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。':'Scan the QR with your phone, sign in or authorize there, and the TV syncs your account; then phone searches follow on TV in real time.','用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。':'Scan the QR below with your phone — signing in syncs your account, then phone searches follow on TV live.','扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。':'One scan syncs your phone account; then phone searches follow on TV in real time. Search history is saved to your account and syncs across devices.'},
+    ja:{'扫码登录':'QRでログイン','关闭':'閉じる','改用账号密码登录':'パスワードでログイン','等待手机扫码…（10 分钟内有效）':'スマホのスキャン待ち…（10分有効）','已同步账号：':'アカウント同期済み：','已同步搜索：':'検索同期済み：','手机扫码输入':'QRでスマホ入力','用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。':'スマホでQRをスキャンしてログインまたは承認すると、テレビにアカウントが同期されます。以降はスマホの検索がテレビにリアルタイムで反映されます。','用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。':'下のQRをスマホでスキャンしてログインするとアカウントが同期され、以降スマホで検索するとテレビが追従します。','扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。':'一度スキャンすればスマホのアカウントを同期。以降はスマホの検索がテレビにリアルタイムで反映され、検索履歴もアカウントに保存され端末間で同期されます。'},
+    ko:{'扫码登录':'QR 로그인','关闭':'닫기','改用账号密码登录':'비밀번호로 로그인','等待手机扫码…（10 分钟内有效）':'휴대폰 스캔 대기 중… (10분 유효)','已同步账号：':'계정 동기화됨: ','已同步搜索：':'검색 동기화됨: ','手机扫码输入':'QR로 휴대폰 입력','用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。':'휴대폰으로 QR을 스캔해 로그인 또는 승인하면 TV에 계정이 동기화됩니다. 이후 휴대폰 검색이 TV에 실시간으로 반영됩니다.','用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。':'아래 QR을 휴대폰으로 스캔해 로그인하면 계정이 동기화되고, 이후 휴대폰에서 검색하면 TV가 따라갑니다.','扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。':'한 번 스캔하면 휴대폰 계정이 동기화되고, 이후 휴대폰 검색이 TV에 실시간 반영됩니다. 검색 기록도 계정에 저장되어 기기 간 동기화됩니다.'}
+  };
+  Object.keys(P).forEach(k=>{ ACC[k]=Object.assign({},ACC[k]||{},P[k]); });
+})();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
 function loadAuthUser(){
   try{ return JSON.parse(localStorage.getItem('yj_auth_user')||'null'); }catch(e){ return null; }
@@ -3934,7 +3995,7 @@ function renderUserSheet(){
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
-    if(act==='login')return openAuthModal();
+    if(act==='login')return openPairSession('login');
     if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
     if(act==='settings')return goto('settings');
@@ -4203,7 +4264,7 @@ function goto(page, opts={}){
   if(page==='library')renderLibrary();
   if(page==='settings')renderSettings();
   // v1.6：横竖版统一——搜索态都用顶栏 q-top（横版改为顶部搜索条，不再聚焦左栏 q-side）。
-  if(page==='search'){initSearchTip();shLoad();setTimeout(()=>{$('#q-top')?.focus();},40);}
+  if(page==='search'){initSearchTip();shLoad();setTimeout(()=>{const c=$('#q-center');(c&&state.input!=='touch'?c:$('#q-top'))?.focus();},40);}
   closeMobileMenu();
   closeQuickTools();
 }
@@ -6002,7 +6063,7 @@ async function shLoad(quick){
       const it=uniq[Number(btn.dataset.shI)];if(!it)return;
       const q=String(it.query);
       if(it.scope&&it.scope!=='all')state.searchScope=it.scope;
-      const top=$('#q-top');if(top)top.value=q;
+      setSearchInput(q);
       doSearch(q);
     };
   });
@@ -6019,29 +6080,49 @@ async function clearSearchHistory(){
   shLoad();toast(atc('已清空搜索历史'));
 }
 
-/* ---------- 跨设备输入：扫码把手机的搜索词投到 TV ---------- */
-let pairPollTimer=null;
+/* ---------- 跨设备会话：扫码登录 + 实时搜词同步（手机 APP 扫码，线上中转） ---------- */
+let pairPollTimer=null, pairSessionCode='';
 function stopPairPoll(){ if(pairPollTimer){clearInterval(pairPollTimer);pairPollTimer=null;} }
 function phoneInputURL(code){
-  // 手机扫码打开的地址：指向同源的 phone-input.html，带配对码
   const base=(location.origin||'')+location.pathname.replace(/[^/]*$/,'');
   return base+'phone-input.html?code='+encodeURIComponent(code);
 }
-async function openPhoneInput(){
-  const btn=$('#st-phone'); if(btn)btn.disabled=true;
+// 把手机推来的账号落地到 TV：保存会话 + 合并游客标记/搜索历史 + 刷新界面
+async function applyRemoteLogin(msg){
+  const token=String(msg.token||''), user=msg.user||{};
+  if(!token)return false;
+  const guest={...state.marks};
+  try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest))}catch(_){}
+  saveAuth(token,user,true);
+  try{
+    await Promise.allSettled([mergeGuestMarks(guest),mergeGuestSearch(),loadRemoteMarks()]);
+  }catch(e){}
+  refreshAfterMark();
+  updateAuthUI();
+  return true;
+}
+// kind: 'input'（远程搜索页）/ 'login'（账号栏扫码登录）——同一套会话，两类消息都能收
+async function openPairSession(kind){
+  kind=kind||'input';
+  stopPairPoll();
   let d;
-  try{d=await post('/v1/pair/create',{});}catch(e){toast(atc('获取配对码失败'));if(btn)btn.disabled=false;return;}
-  const code=d.code||''; if(!code){toast(atc('获取配对码失败'));if(btn)btn.disabled=false;return;}
+  try{d=await post('/v1/pair/create',{type:kind==='login'?'login':'input'});}
+  catch(e){toast(atc('获取配对码失败'));return;}
+  const code=d.code||''; if(!code){toast(atc('获取配对码失败'));return;}
+  pairSessionCode=code;
   const url=phoneInputURL(code);
+  const isLogin=kind==='login';
   openModal(`<div class="pair-modal">
-    <h3>${esc(atc('手机扫码输入'))}</h3>
-    <p class="pm-sub">${esc(atc('用手机扫描下方二维码，在手机里输入片名 / 演员 / 导演，发送后电视会自动搜索。'))}</p>
+    <h3>${esc(atc(isLogin?'扫码登录':'手机扫码输入'))}</h3>
+    <p class="pm-sub">${esc(atc(isLogin
+      ?'用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。'
+      :'用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。'))}</p>
     <div class="pair-qr" id="pair-qr"></div>
     <div class="pair-code">${esc(code)}</div>
-    <div class="pair-state" id="pair-state">${esc(atc('等待手机发送…（10 分钟内有效）'))}</div>
-    <div class="pair-row"><button class="btn" id="pair-cancel">${esc(atc('取消'))}</button></div>
+    <div class="pair-state" id="pair-state">${esc(atc('等待手机扫码…（10 分钟内有效）'))}</div>
+    <div class="pair-row"><button class="btn" id="pair-cancel">${esc(atc('关闭'))}</button></div>
+    ${isLogin?`<button class="link-btn" id="pair-pw" style="width:100%;text-align:center;margin-top:12px">${esc(atc('改用账号密码登录'))}</button>`:''}
   </div>`);
-  // 画二维码（qrcode.min.js 已本地引入）
   try{
     const qrBox=$('#pair-qr');
     if(window.QRCode&&qrBox){
@@ -6050,30 +6131,93 @@ async function openPhoneInput(){
     }else if(qrBox){ qrBox.innerHTML='<img src="brand-mark.svg" alt="QR">'; }
   }catch(e){}
   const cancel=$('#pair-cancel');if(cancel)cancel.onclick=()=>{stopPairPoll();closeOverlays();};
-  // 轮询拉取手机推送的词
-  stopPairPoll();
-  let ticks=0;
+  const pw=$('#pair-pw');if(pw)pw.onclick=()=>{stopPairPoll();closeOverlays();setTimeout(openAuthModal,120);};
+  // 持续轮询：队列里每条消息消费一次，登录落地、搜词实时跟随，弹窗保持打开直到关闭/超时。
+  let ticks=0, gotLogin=false;
   pairPollTimer=setInterval(async()=>{
     ticks++;
-    if(!$('#pair-qr')){stopPairPoll();return;} // 弹窗已关
+    if(!$('#pair-qr')){stopPairPoll();return;}
     if(ticks>300){stopPairPoll();const st=$('#pair-state');if(st)st.textContent=atc('配对已超时，请重新获取');return;}
     try{
       const r=await api('/v1/pair/poll?code='+encodeURIComponent(code));
-      if(r&&r.text){
-        stopPairPoll();closeOverlays();
+      if(r&&r.expired){stopPairPoll();const st=$('#pair-state');if(st)st.textContent=atc('配对码已过期，请重新获取');return;}
+      const msgs=(r&&r.msgs)||[];
+      for(const m of msgs){
+        if(!m||typeof m!=='object')continue;
+        if(m.t==='login'&&!gotLogin){
+          gotLogin=true;
+          await applyRemoteLogin(m);
+          const st=$('#pair-state');if(st){st.classList.add('got');st.textContent=atc('已同步账号：')+(m.user&&m.user.username||'');}
+        }else if(m.t==='search'){
+          const q=String(m.text||'').trim();
+          if(q){
+            const c=$('#q-center');if(c)c.value=q;
+            const top=$('#q-top');if(top)top.value=q;
+            if(state.page!=='search')goto('search');
+            doSearch(q);
+            const st=$('#pair-state');if(st){st.classList.add('got');st.textContent=atc('已同步搜索：')+q;}
+          }
+        }
+      }
+      // 兼容旧版只有 text 的返回
+      if(!msgs.length&&r&&r.text){
         const q=String(r.text).trim();
-        if(q){const top=$('#q-top');if(top)top.value=q;doSearch(q);toast(atc('已收到手机输入'));}
-      }else if(r&&r.expired){
-        stopPairPoll();const st=$('#pair-state');if(st)st.textContent=atc('配对码已过期，请重新获取');
+        if(q){const c=$('#q-center');if(c)c.value=q;const top=$('#q-top');if(top)top.value=q;if(state.page!=='search')goto('search');doSearch(q);
+          const st=$('#pair-state');if(st){st.classList.add('got');st.textContent=atc('已同步搜索：')+q;}}
       }
     }catch(e){}
-  },2000);
+  },1500);
 }
-// 进入搜索页时填充温馨提示文案
+function openPhoneInput(){ return openPairSession('input'); }
+// 进入搜索页时填充温馨提示 + 渲染三栏（热搜 + 软键盘）
 function initSearchTip(){
   const el=$('#search-tip-text'); if(!el)return;
-  el.textContent=atc('手机搜过的词会存进「最近搜索」，回到电视点一下历史条目就能搜；也可用手机扫码直接把词投进来。');
+  el.textContent=atc('扫一次码同步手机账号；之后手机搜索，电视实时跟随。搜索历史也会存到账号，跨设备可见。');
+  renderSearchGrid();
 }
+/* 三栏：热门搜索胶囊 + 软键盘；按钮与输入框绑定 */
+function renderSearchGrid(){
+  // 热搜：优先热播 trending 片名，失败用兜底词
+  const hotBox=$('#sg-hot');
+  if(hotBox){
+    const fallback=['肖申克的救赎','教父','千与千寻','星际穿越','霸王别姬','疯狂动物城','阿甘正传','你的名字','三体','狂飙','奥本海默','流浪地球'];
+    hotBox.innerHTML=fallback.map((q,i)=>`<button class="sg-hot-chip focusable ${i<3?'hot1':''}" data-hot="${esc(q)}">${esc(q)}</button>`).join('');
+    $$('[data-hot]',hotBox).forEach(b=>b.onclick=()=>{const q=b.dataset.hot;setSearchInput(q);doSearch(q);});
+    // 异步用真实热榜覆盖
+    api('/v1/hot?group=trending&limit=18').then(d=>{
+      const items=(d&&d.items)||[];
+      const names=items.map(x=>x.title||x.name).filter(Boolean).slice(0,18);
+      if(names.length&&hotBox.isConnected){
+        hotBox.innerHTML=names.map((q,i)=>`<button class="sg-hot-chip focusable ${i<3?'hot1':''}" data-hot="${esc(q)}">${esc(q)}</button>`).join('');
+        $$('[data-hot]',hotBox).forEach(b=>b.onclick=()=>{const q=b.dataset.hot;setSearchInput(q);doSearch(q);});
+      }
+    }).catch(()=>{});
+  }
+  // 软键盘：A-Z + 0-9（截图 6 列：26 字母 + 10 数字 + 占位）
+  const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+  const kb=$('#sg-keypad');
+  if(kb&&!kb.dataset.built){
+    kb.innerHTML=keys.map(ch=>`<button class="sg-key focusable" data-ch="${ch}">${ch}</button>`).join('');
+    kb.dataset.built='1';
+    $$('[data-ch]',kb).forEach(b=>b.onclick=()=>{
+      const c=$('#q-center'); if(!c)return;
+      c.value+=b.dataset.ch; syncQFromCenter(); c.focus();
+    });
+  }
+  const sb=$('#sg-search');if(sb)sb.onclick=()=>{const c=$('#q-center');const q=c?c.value.trim():'';if(q)doSearch(q);};
+  const clr=$('#sg-clear');if(clr)clr.onclick=()=>{const c=$('#q-center');if(c)c.value='';const top=$('#q-top');if(top)top.value='';};
+  const del=$('#sg-del');if(del)del.onclick=()=>{const c=$('#q-center');if(c){c.value=c.value.slice(0,-1);syncQFromCenter();c.focus();}};
+  const rem=$('#sg-remote');if(rem)rem.onclick=()=>openPairSession('input');
+  const hc=$('#sg-hist-clear');if(hc)hc.onclick=clearSearchHistory;
+  const cen=$('#q-center');
+  if(cen&&!cen.dataset.bound){
+    cen.addEventListener('input',syncQFromCenter);
+    cen.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=cen.value.trim();if(q)doSearch(q);}});
+    cen.dataset.bound='1';
+  }
+}
+function setSearchInput(q){const c=$('#q-center');if(c)c.value=q;const top=$('#q-top');if(top)top.value=q;}
+function syncQFromCenter(){const c=$('#q-center'),top=$('#q-top');if(c&&top)top.value=c.value;}
 
 /* ---------- 搜索 ---------- */
 async function doSearch(q){
