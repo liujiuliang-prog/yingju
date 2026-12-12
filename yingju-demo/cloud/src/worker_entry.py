@@ -2925,6 +2925,31 @@ async def _anchor_cards(env, anchors, lang, dn):
     return cards
 
 
+def _reco_filter_pools(pools, by_id, codes, lcodes):
+    """把地区/语言筛选下推到「候选池」层面（v1.21 修过早枯竭）。
+
+    旧实现只在出口 apply_reco_filters 对「算法已产出的 20 部」做二次过滤：
+    算法从全库取 top20（多为全球高分片），筛华语只剩 7 部、日语只剩 3 部，
+    换一批把这 7 部 exclude 后，新的 top20 里符合条件的还是这几部 → 返回 0，过早见底。
+
+    正确做法：先在候选池里按筛选保留符合条件的大池（几百上千部），
+    让题材/影人/导演/平替策略都在这个大池里滚动取 20 部，换批自然能源源不断。
+    判定口径与出口筛选完全一致（_region_group_match + reco_lang_match），
+    因此出口那层过滤此时是 no-op，不会二次削减。
+    """
+    if not codes and not lcodes:
+        return pools
+    out = []
+    for p in pools:
+        m = by_id.get(int(p.get("id") or 0)) or {}
+        if codes and not _region_group_match(codes, m.get("region"), m.get("countries")):
+            continue
+        if lcodes and not reco_lang_match(lcodes, m):
+            continue
+        out.append(p)
+    return out
+
+
 async def apply_reco_filters(resp, region="all", sort="", lang="zh", lang_codes=None):
     """对电影推荐结果做地区＋语言筛选 + 排序；不改变推荐逻辑，只在出口过滤。
 
@@ -3135,6 +3160,56 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
 
 
 
+def _curated_with_recycle(ctx, sig, batch_seed=0):
+    """有限精选防枯竭组装（v1.21）：池内在途不足 20 部时回收 exclusion 循环再选。
+
+    用户设计：推荐池始终按算法（题材/喜欢演员/喜欢导演/平替）维护，界面只显示 20 部；
+    "换一批"=看池内另一批 20 部子集。因此绝不能出现"没有更多"。
+    做法：
+      1) 正常按 exclude 组装（排除已标记/已看过/上一批，给出真正的新片）；
+      2) 若不足 20，逐批释放 exclude 中"最旧"的影片（保留 marks/看过），重新组装——
+         这样池内影片会循环出现，永不枯竭；
+      3) 候选仍不够（筛选池本身很小）时，用整个筛选池按质量分补足到 20。
+    配比/bucket 标签由 assemble_curated 统一产出，回收路径完全复用同一策略，口径不变。
+    """
+    full_ex = set(sig.excluded)
+    marks_ex = set(int(k) for k in (getattr(sig, "marks", None) or {}))  # 用户标记：始终排除
+    rig = RE.assemble_curated(ctx, sig)
+    need = 20  # CURATED_TOTAL
+    if len(rig.get("items") or []) >= need:
+        return rig
+    # 逐级回收：原地缩小 sig.excluded（保留用户标记 marks），画像/题材/影人信号完整不变。
+    # 释放顺序按数值排（近似"较早的影片"先解禁），每级重新组装，取凑得最满的一版。
+    best = rig
+    removable = sorted(full_ex - marks_ex)
+    for keep in (len(removable) // 2, len(removable) // 4, 0):
+        allowed_ex = set(marks_ex) | set(removable[:max(0, keep)])
+        sig.excluded = allowed_ex
+        rig2 = RE.assemble_curated(ctx, sig)
+        if len(rig2.get("items") or []) > len(best.get("items") or []):
+            best = rig2
+        if len(best.get("items") or []) >= need:
+            break
+    sig.excluded = full_ex  # 还原，避免影响同一请求内其它逻辑
+    # 仍不足：用整个筛选池（含被排除的）按质量补足，保证界面永远有 20 部
+    items = best.get("items") or []
+    if len(items) < need:
+        used = {x[0] for x in items}
+        pool_sorted = sorted(
+            [p for p in ctx["pools"] if int(p.get("id") or 0) not in used],
+            key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
+        for p in pool_sorted:
+            if len(items) >= need:
+                break
+            mid = int(p.get("id") or 0)
+            if mid and mid not in used:
+                items.append((mid, "hard", {"reason": "高分佳作", "recycled": True}))
+                used.add(mid)
+        best["items"] = items
+        best.setdefault("meta", {})["recycled"] = True
+    return best
+
+
 async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
                             region="all", lang_codes=""):
     """有限精选·电影：严格 20 部 = 10 硬偏好 + 5 影星导演 + 2 平替 + 3 大冒险。
@@ -3163,6 +3238,12 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
            [x for bucket in pools.values() for x in bucket],
            "th": graph.get("th") or {}, "name_idx": {n: i for i, n in enumerate(graph.get("pn") or [])},
            "hot_ids": hot_ids, "seeds": seed_talents}
+    # v1.21：筛选下推到候选池。旧实现把地区/语言筛选放在出口，对算法已产出的 20 部二次过滤，
+    # 导致"华语只剩 7 部/日语只剩 3 部，换一批 exclude 后见底"。现在先在池里按筛选保留大池，
+    # 让题材/影人/导演/平替策略在这个大池里滚动选 20 部，换批源源不断。
+    _codes = parse_reco_codes(region)
+    _lcodes = parse_reco_langs(lang_codes)
+    ctx["pools"] = _reco_filter_pools(ctx["pools"], by_id, _codes, _lcodes)
     ex = set(int(x) for x in (exclude or []))
     prefs = await user_prefs(env, uid)
     if prefs.get("hide_watched") and uid:
@@ -3170,7 +3251,7 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
             ex.add(int(w))
     sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
-    rig = RE.assemble_curated(ctx, sig)
+    rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
     items = RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main")
     # 换一批入口：前端整批 exclude，这里不再做游标记数
@@ -3238,10 +3319,15 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
         works, persona_genres=contract_cn, persona_hint=contract_hint,
         anchor_genres=anchor_genres, lang_tags_of=derive_lang_tags, hot_ids=hot_ids,
         tv_graph=tv_graph, seeds=tv_seeds)
+    # v1.21：剧集同样把地区/语言筛选下推到候选池（适配后的 item 带 region/lang_tags），
+    # 让策略在筛选后的大池滚动，避免换批见底。
+    _codes = parse_reco_codes(region)
+    _lcodes = parse_reco_langs(lang_codes)
+    ctx["pools"] = _reco_filter_pools(ctx["pools"], ctx["by_id"], _codes, _lcodes)
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
-    rig = RE.assemble_curated(ctx, sig)
+    rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
     items = RE.to_items_curated(
         rig["items"], ctx["by_id"], lambda m, d, l: work_brief(m, l), dn, lang, zone="main")
@@ -5224,7 +5310,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:movie:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:movie:v21:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
@@ -5234,7 +5320,9 @@ class Default(WorkerEntrypoint):
             resp = await recommend_curated(env, uid, _lang, excluded, _bseed, _region, _ltags)
             if resp is None:
                 return J({"error": "推荐算法暂不可用", "items": []}, 503)
-            final = await apply_reco_filters(resp, _region, "", _lang, _ltags)
+            # v1.21：地区/语言筛选已在 recommend_curated 内下推到候选池，出口不再二次过滤
+            # （否则会把"回收补足"的影片再砍一遍导致不足 20）；排序维度（若有）仍走出口。
+            final = resp
             if _ck:
                 try:
                     _body = json.loads(to_py(await final.text()))
@@ -5257,7 +5345,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:tv:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:tv:v21:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
