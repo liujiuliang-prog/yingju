@@ -29,8 +29,10 @@ img{display:block;max-width:100%}
 .app.tv{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
 .app.mobile{display:flex;flex-direction:column}
 .sidebar{grid-row:1/3;background:#0B0F14;border-right:1px solid rgba(255,255,255,.05);padding:22px 14px 12px;display:flex;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative;z-index:30}
-.brand{display:block;margin:0 6px 26px;line-height:0;text-decoration:none}
-.brand img{width:170px;max-width:100%;height:auto}
+.brand{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:12px;margin:0 6px 26px;line-height:1;text-decoration:none}
+.brand img{grid-row:1/3;width:56px;max-width:100%;height:auto}
+.brand-word{grid-column:2;align-self:end;font-size:26px;font-weight:900;letter-spacing:.12em;color:var(--accent2,#E8B04B);white-space:nowrap}
+.brand-tag{grid-column:2;align-self:start;margin-top:4px;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:#8B92A5;white-space:nowrap}
 .nav-main{display:flex;flex-direction:column;gap:2px}
 .nav-item{position:relative;display:flex;align-items:center;min-height:42px;padding:9px 12px;border:0;border-radius:8px;color:#98A2B1;font-weight:700;font-size:16px;background:transparent;text-align:left;width:100%;outline:none;letter-spacing:.02em}
 .nav-item:hover:not(.on){background:#141922;color:var(--text)}
@@ -73,6 +75,13 @@ img{display:block;max-width:100%}
 .side-user .un{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-user .uc{font-size:11px;color:var(--muted)}
 .side-foot{color:var(--dim2);font-size:11px;line-height:1.6;padding:4px 10px 0}
+/* v1.6 横版左下角常驻账户栏：账户名 + ⚙️ 账户管理 */
+.sidebar{display:flex;flex-direction:column}
+.side-account-bar{display:flex;align-items:center;gap:6px;margin-top:auto;padding:12px 10px 14px;border-top:1px solid rgba(255,255,255,.07)}
+.side-account-bar .side-user{flex:1;min-width:0}
+.side-account-gear{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#141922;color:var(--dim);border-radius:10px;font-size:18px;font-weight:800;outline:none;display:grid;place-items:center}
+.side-account-gear:hover{color:var(--accent);border-color:var(--accent)}
+.mobile .side-account-bar{display:none}
 
 .topbar{grid-column:2;min-width:0;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(14,17,22,.94);backdrop-filter:blur(12px);position:relative;z-index:20}
 .tv .top-actions{display:none}
@@ -94,13 +103,14 @@ img{display:block;max-width:100%}
 .mobile #active-chips::-webkit-scrollbar{display:none}
 .mobile #page-discover{padding-top:52px} /* 顶栏下方只让出固定的筛选状态条高度 */
 .mobile .topbar{height:56px;padding:0 6px;gap:2px;flex:0 0 56px}
-.brand-mobile{line-height:0;white-space:nowrap}
-.brand-mobile img{width:62px;height:auto}
+.brand-mobile{display:flex;align-items:center;gap:6px;white-space:nowrap;line-height:1}
+.brand-mobile img{width:30px;height:auto}
+.brand-mobile .brand-word{font-size:18px;font-weight:900;letter-spacing:.08em;color:var(--accent2,#E8B04B)}
 .mobile .avatar-btn{display:none} /* v0.9.2：头像入口移到「我的」页，顶栏空间留给常驻搜索框 */
 .top-title{font-size:20px;font-weight:900;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v1.0 竖版顶栏（设计书 §2）：左 Logo ＋ 当前页标题 ＋ 右搜索图标 ＋ 快捷工具，各 44×44 触控热区 */
 .mobile .brand-mobile{display:flex;align-items:center;flex:none;padding-left:2px}
-.mobile .brand-mobile img{width:78px;height:auto;display:block}
+.mobile .brand-mobile img{width:30px;height:auto;display:block}
 .mobile .top-title{display:block;flex:1;min-width:0;font-size:16px;font-weight:800;letter-spacing:.02em;padding:0 2px}
 .m-icon-btn,.m-back{display:none}
 .mobile .m-icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--text);font-size:21px;line-height:1;border-radius:12px;flex:none;outline:none}
@@ -108,7 +118,14 @@ img{display:block;max-width:100%}
 .mobile .top-actions{margin-left:0;gap:0}
 .mobile .lang-wrap{display:none} /* 语言切换下沉到「我的」页，顶栏只留全局操作 */
 .top-search{position:relative;flex:1;max-width:460px}
-.tv .top-search{display:none}
+/* v1.6 横版搜索：点顶栏搜索图标 → 顶部切出搜索条（与竖版一致的搜索态）。 */
+.tv-search-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);background:#121922;color:var(--text);border-radius:9px;font-size:18px;font-weight:800;outline:none;cursor:pointer}
+.tv .top-actions .tv-search-btn{display:inline-flex}
+.tv-search-btn:hover{color:var(--accent);border-color:var(--accent)}
+body.search-mode .tv .top-title,body.search-mode .tv .reco-guide-btn,body.search-mode .tv .lang-wrap,body.search-mode .tv .tv-search-btn{display:none}
+body.search-mode .tv .m-back{display:grid;place-items:center;width:40px;height:40px;border:0;background:transparent;color:var(--text);font-size:26px;flex:none;outline:none;border-radius:10px}
+/* 覆盖 859 行 .app.tv .top-search{display:none}：搜索态必须显示顶栏搜索条 */
+body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .top-search{display:none;max-width:none}
 /* 竖版搜索态：顶栏整体切换为「返回 ＋ 输入框」，不再有 Logo/标题/工具 */
 .mobile.search-mode .brand-mobile,.mobile.search-mode .top-title,
@@ -370,11 +387,18 @@ img{display:block;max-width:100%}
 .acc-row{display:flex;flex-wrap:wrap;gap:0}
 .acc-lg-name{font-size:11px;color:var(--dim2);font-weight:700;margin:2px 0 6px;letter-spacing:.04em}
 .acc-hint{font-size:11px;color:var(--dim2);line-height:1.6;margin:2px 4px 8px}
+/* v1.6 筛选指南条 */
+.fd-guide{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(232,176,75,.06)}
+.fd-guide b{font-size:12px;color:var(--accent2)}
+.fd-guide span{font-size:11px;color:var(--muted);line-height:1.6}
 .acc-info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid var(--dim2);border-radius:50%;font-size:10px;color:var(--dim2);cursor:help;margin-left:4px}
 /* 横版：面板常驻左栏控制台，去掉抽屉外壳与固定高度；计数移到内容区右上角 */
 .tv #filter-panel{display:block;height:auto;overflow:visible}
 .tv #discover-side #filter-panel .fd-body{padding:0 2px;overflow:visible}
 .tv #discover-side .acc-group{padding:0 4px}
+/* v1.7 确认制：横版左栏面板底部的「查看结果」主按钮，紧凑通栏 */
+.tv #discover-side .fd-foot{padding:10px 4px 2px;border-top:1px solid rgba(255,255,255,.07);background:transparent;gap:6px}
+.tv #discover-side .fd-ok{width:100%;min-width:0;margin-left:0;padding:9px 14px;font-size:13px;border-radius:10px!important}
 .tv #discover-count{margin-left:auto}
 .tv #open-filter,.mobile #clear-filters-side{display:none}
 /* 左栏极细滚动条：只留灰色滑块，轨道透明 */
@@ -428,6 +452,9 @@ img{display:block;max-width:100%}
 .fd-and.none{background:rgba(255,255,255,.03);color:var(--dim2)}
 .fd-genres{display:flex;flex-wrap:wrap;gap:8px}
 .fd-foot{display:flex;align-items:center;gap:12px;padding:16px 26px;border-top:1px solid rgba(255,255,255,.06);background:rgba(10,13,18,.6);flex:none}
+/* v1.8 即时生效：无确认按钮，底部为纯信息条 */
+.fd-foot-info span{font-size:12px;color:var(--muted)}
+.tv #discover-side .fd-foot-info{padding:8px 4px 2px}
 .fd-count{font-size:12px;color:var(--muted)}
 .fd-count b{color:var(--accent2);font-size:14px}
 .fd-ok{margin-left:auto;min-width:132px;border-radius:999px!important;background:rgba(232,176,75,.16)!important;color:var(--accent2)!important;border:1px solid rgba(232,176,75,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:11px 24px;font-size:14px;font-weight:800}
@@ -504,6 +531,22 @@ img{display:block;max-width:100%}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
 .btn.ghost{background:transparent;color:var(--dim)}
 .btn:disabled{opacity:.45;cursor:default}
+/* v1.6 推荐指南按钮（顶栏页名右侧） */
+.reco-guide-btn{display:none;align-items:center;gap:4px;margin-left:8px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;outline:none;cursor:pointer;white-space:nowrap}
+.reco-guide-btn:hover{color:var(--accent);border-color:var(--accent)}
+body.page-home .reco-guide-btn{display:inline-flex}
+.mobile .reco-guide-btn span{display:none}
+/* v1.6 底部换一批主按钮（拇指区可达） */
+.curated-foot{display:flex;justify-content:center;margin:10px 0 26px}
+.curated-foot .curated-refresh{min-width:200px;justify-content:center}
+/* v1.6 榜单选择器 */
+.chart-picker{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
+.chart-picker .rf-label{font-size:12px;color:var(--dim);font-weight:700}
+.chart-picker select{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;outline:none;max-width:70%}
+.guide-card{max-width:520px}
+.guide-card h2{margin:0 0 12px;font-size:20px}
+.guide-card p{margin:0 0 12px;line-height:1.7;color:var(--muted);font-size:14px}
+.guide-card .btn{margin-top:6px}
 
 .search-page .search-hero{display:flex;gap:10px;max-width:760px;margin-bottom:18px}
 .mobile .search-hero{display:none}
@@ -777,7 +820,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .tree-body .side-group:first-child{margin-top:2px}
 .tree-body .side-btns{grid-template-columns:1fr 1fr}
 /* v0.8.4：账号卡片置于账户菜单最底部，用上分隔线与菜单项区分 */
-#account-side .side-user{margin:10px 2px 0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:12px}
 #account-tree .tree-act::after{content:none}
 .side-search{display:flex;gap:6px;padding:2px 6px 6px}
 .side-search input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:#111822;padding:0 10px;outline:none;font-size:13px}
@@ -846,7 +888,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 <body>
 <div class="app tv" id="app">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#" id="brand-home" aria-label="品味 首页"><img src="brand.svg" alt="品味 TRUE GRID | Your Taste"></a>
+    <a class="brand" href="#" id="brand-home" aria-label="品味 首页"><img src="brand-mark.svg" alt="品味 主标识"><span class="brand-word">品味</span><span class="brand-tag">TRUE GRID | Your Taste</span></a>
     <div class="nav-main">
       <div class="nav-group" data-group="home">
         <button class="nav-item focusable" data-nav="home" data-nav-root="home" aria-expanded="false"><span class="nav-ico">⌂</span><span data-i18n="主页">主页</span><span class="nav-caret">›</span></button>
@@ -891,9 +933,12 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
           <div id="account-tree"></div>
           <div class="sponsor-line"><b data-i18n="赞助品味">赞助品味</b> · <span data-i18n="支持者账号与二维码即将开放">支持者账号与二维码即将开放</span></div>
           <div class="side-foot" data-input-hint>方向键移动焦点 · OK 确认 · ≡ 快捷菜单</div>
-          <!-- v0.8.4：已登录账号卡片移到最下面（参考 Gemini 左下角账号位置） -->
-          <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">点击登录</span><span class="uc"></span></button>
         </div>
+      </div>
+      <!-- v1.6 常驻账户栏：横版左下角账户名（未登录＝请登录）＋ 并排 ⚙️ 进账户管理 -->
+      <div class="side-account-bar">
+        <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">请登录</span><span class="uc"></span></button>
+        <button class="side-account-gear focusable" id="side-account-gear" aria-label="${t('账号管理')}" title="${t('账号管理')}">⚙</button>
       </div>
       <div class="flyout hidden" id="flyout-home"></div>
       <div class="flyout hidden" id="flyout-discover"></div>
@@ -902,14 +947,16 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 
   <header class="topbar">
     <button class="m-back focusable" id="m-back" aria-label="返回">‹</button>
-    <div class="brand-mobile"><img src="brand.svg" alt="品味"></div>
+    <div class="brand-mobile"><img src="brand-mark.svg" alt="品味"><span class="brand-word">品味</span></div>
     <div class="top-title" id="top-title">主页</div>
+    <button class="reco-guide-btn focusable" id="reco-guide-btn" type="button" title="${t('推荐指南')}" aria-label="${t('推荐指南')}">? <span data-i18n="推荐指南">推荐指南</span></button>
     <div class="top-search suggest-wrap">
       <input id="q-top" type="search" autocomplete="off" data-i18n="您可以搜索一切…" aria-label="搜索" placeholder="您可以搜索一切…">
       <button class="go" id="q-top-go" aria-label="搜索">⌕</button>
       <div class="suggest hidden" id="sug-top"></div>
     </div>
     <div class="top-actions">
+      <button class="tv-search-btn focusable" id="tv-search-btn" aria-label="${t('搜索')}" title="${t('搜索')}">⌕</button>
       <div class="lang-wrap">
         <button class="lang-btn focusable" id="lang-btn" aria-haspopup="true" aria-label="界面语言"><span class="lang-glyph" aria-hidden="true">◎</span><span id="lang-label">中文</span><span aria-hidden="true">⌄</span></button>
         <div class="lang-menu hidden" id="lang-menu"></div>
@@ -1034,6 +1081,20 @@ async function resolveInitialLang(){
 
 const I18N = {
   zh: {
+    // v1.6 推荐页/筛选页文案
+    '我猜你喜欢的电影': '我猜你喜欢的电影',
+    '我猜你喜欢的电视剧': '我猜你喜欢的电视剧',
+    '全部地区': '全部地区',
+    '全部语言': '全部语言',
+    '智能排序': '智能排序',
+    '推荐指南': '推荐指南',
+    '推荐指南-正文': '根据您的偏好、观影历史，我们给您推荐。换一批可探索更多，喜欢的影片越多，推荐越懂你。',
+    '点选即时生效': '点选即时生效',
+    '换一批电影': '换一批电影',
+    '换一批电视剧': '换一批电视剧',
+    '筛选指南-标题': '如何使用筛选',
+    '筛选指南-正文': '先选类型，再逐项点开地区、语言、题材、年代与排序。题材可多选（需同时满足），其余满足其一即可。选好后查看结果。',
+    '题材-多选提示': '题材可多选（需同时满足）',
     '热播': '热播',
     '上下滑动，发现更多': '上下滑动，发现更多',
     '更多': '更多',
@@ -1738,6 +1799,7 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '當前前端 v0.7.8：分級手風琴選單、右側純影片區、搜尋範圍切換、正版觀看渠道準備中。播放功能本版本暫不開放。',
   },
   en: {
+    '点选即时生效': 'Applies instantly',
     '热播': 'Trending',
     '上下滑动，发现更多': 'Scroll down to discover more',
     '更多': 'More',
@@ -2090,6 +2152,7 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'Frontend v0.7.8: hierarchical accordion menu, titles-only content area, search scopes, official watch links coming. Playback is not available in this build.',
   },
   ja: {
+    '点选即时生效': '選択すると即時反映',
     '热播': 'トレンド',
     '上下滑动，发现更多': '下にスクロールしてさらに探す',
     '更多': 'もっと見る',
@@ -2443,6 +2506,7 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'フロントエンド v0.7.8：階層アコーディオン、作品のみの表示、検索範囲切替、正規視聴チャネル準備中。再生機能は未公開です。',
   },
   ko: {
+    '点选即时生效': '선택하면 즉시 적용',
     '热播': '트렌드',
     '上下滑动，发现更多': '아래로 스크롤해 더 찾기',
     '更多': '더보기',
@@ -3429,7 +3493,7 @@ const CHART_LABEL=(()=>{const m={taste:'猜你口味'};Object.values(CHART_PICKS
 // v0.6.1 地区 6 组：华语统合大陆/港澳台及新马华语文化圈，规避区划争议；不单列港台为「国家」。
 // value 为前端 key；下推时展开为后端现有地区码（OR），后端无需改动。
 const REGION_MATRIX = [
-  ['华语','huayu'],['美加','us'],['欧洲','eu'],['日本','jp'],['韩国','kr'],['其它','other']
+  ['华语区','huayu'],['美加','us'],['欧洲','eu'],['日本','jp'],['韩国','kr'],['其它','other']
 ];
 const REGION_EXPAND = {
   huayu:['cn','hk','tw'],              // 华语文化圈＝大陆 + 中国香港 + 中国台湾
@@ -3453,10 +3517,10 @@ function expandRegionKeys(keys){ const out=[]; (keys||[]).forEach(k=>(REGION_EXP
 function expandLangKeys(keys){ const out=[]; (keys||[]).forEach(k=>(LANG_EXPAND[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
 // 推荐/热播/榜单的地区筛选与发现页共用 REGION_MATRIX + expandRegionKeys：
 // 选项值用前端 key（huayu/us/eu/jp/kr/other，all=全部），下推后端前统一展开为 11 桶码串。
-const RECO_REGION_OPTS=[['all','全部'],...REGION_MATRIX.map(([label,key])=>[key,label])];
+const RECO_REGION_OPTS=[['all','全部地区'],...REGION_MATRIX.map(([label,key])=>[key,label])];
 function recoRegionParam(key){ return (!key||key==='all')?'all':expandRegionKeys([key]).join(','); }
 // 推荐/热播的语言筛选与发现页共用 LANG_MATRIX + expandLangKeys：选项值用前端 key，下推前展开为 14 桶码。
-const RECO_LANG_OPTS=[['all','全部'],...LANG_MATRIX.flatMap(g=>g.items.map(([label,key])=>[key,label]))];
+const RECO_LANG_OPTS=[['all','全部语言'],...LANG_MATRIX.flatMap(g=>g.items.map(([label,key])=>[key,label]))];
 function recoLangParam(key){ return (!key||key==='all')?'all':expandLangKeys([key]).join(','); }
 const QUALITY_RANK = {'4K':4,'1080p':3,'720p':2,'其他':1};
 // 年代离散档位（左→右）：1960 前「更早」，1960-2019 每十年一档，2020 起一年一档。
@@ -3986,6 +4050,7 @@ function goto(page, opts={}){
   // v1.0 竖版：搜索页把顶栏切成「返回＋输入框」形态（设计书 §2.1 搜索入口）
   document.body.classList.toggle('search-mode',page==='search');
   document.body.classList.toggle('subpage',page==='board');
+  document.body.classList.toggle('page-home',page==='home');
   $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.navRoot));
   syncFlyoutHighlight();
   mountSidePanels();
@@ -3994,7 +4059,11 @@ function goto(page, opts={}){
   let topTitle=t(titleMap[page]||'主页');
   if(page==='board'){
     try{
-      if(state.mode==='mobile'&&(state.navRoot==='hot'||state.navRoot==='chart'))topTitle=t(state.navRoot==='hot'?'热播':'榜单');
+      if(state.mode==='mobile'&&state.navRoot==='hot')topTitle=t('热播');
+      else if(state.navRoot==='chart'||boardTab().kind==='chart'){
+        try{ topTitle=CHART_LABEL[activeChartKey()]||boardOptLabel('chart',activeChartKey())||t('榜单'); }
+        catch(e){ topTitle=t('榜单'); }
+      }
       else topTitle=t(boardTab().titleKey);
     }catch(e){}
   }
@@ -4017,7 +4086,8 @@ function goto(page, opts={}){
   }
   if(page==='library')renderLibrary();
   if(page==='settings')renderSettings();
-  if(page==='search')setTimeout(()=>{const el=state.mode==='mobile'?$('#q-top'):$('#q-side');el&&el.focus();},40);
+  // v1.6：横竖版统一——搜索态都用顶栏 q-top（横版改为顶部搜索条，不再聚焦左栏 q-side）。
+  if(page==='search')setTimeout(()=>{$('#q-top')?.focus();},40);
   closeMobileMenu();
   closeQuickTools();
 }
@@ -4236,8 +4306,8 @@ function curatedHeadHTML(){
   const counts=state.curatedMeta?.bucket_counts||{};
   const sum=Object.values(counts).reduce((a,b)=>a+b,0);
   return `<div class="section-head curated-head">
-    <h2>${t('今日精选')} <span class="curated-count">${sum||20} ${t('部')}</span></h2>
-    <button class="curated-refresh focusable" id="curated-refresh" type="button" aria-label="${t('换一批')}">↻ ${t('换一批')}</button>
+    <h2>${t(state.recKind==='tv'?'我猜你喜欢的电视剧':'我猜你喜欢的电影')} <span class="curated-count">${sum||20} ${t('部')}</span></h2>
+    <button class="curated-refresh focusable" id="curated-refresh" data-curated-refresh type="button" aria-label="${t('换一批')}">↻ ${t('换一批')}</button>
   </div>
   <div class="curated-legend">
     <span><i class="lg hard"></i>${t('硬偏好')} 10</span>
@@ -4247,19 +4317,24 @@ function curatedHeadHTML(){
   </div>`;
 }
 function bindCuratedRefresh(grid, kind){
-  const btn=$('#curated-refresh'); if(!btn)return;
-  btn.onclick=async()=>{
+  const btns=[$('#curated-refresh'),...(grid.parentElement?Array.from(grid.parentElement.querySelectorAll('[data-curated-refresh]')):[])].filter(Boolean);
+  if(!btns.length)return;
+  const doRefresh=async()=>{
     state.curatedBatch=(state.curatedBatch||0)+1;
     toast(t('正在换一批…'));
     const items=await fetchCurated(kind);
     if(items&&items.length)renderCuratedGrid(grid,items,kind);
     else toast(t('暂时换不出新片，请稍后再试'));
   };
+  btns.forEach(b=>b.onclick=doRefresh);
 }
 function renderCuratedGrid(grid, items, kind){
   if(!grid||!grid.isConnected)return;
   grid.innerHTML=items.map(c=>cardHTML(c)).join('');
   bindCards(grid,'taste');
+  // v1.6：网格下方补一个「换一批」主按钮，与标题栏按钮双端可达。
+  let foot=grid.parentElement&&grid.parentElement.querySelector('.curated-foot');
+  if(foot)foot.innerHTML=`<button class="curated-refresh focusable" data-curated-refresh type="button">↻ ${t(kind==='tv'?'换一批电视剧':'换一批电影')}</button>`;
 }
 async function initCurated(grid, kind){
   if(!grid)return;
@@ -4495,6 +4570,30 @@ const BOARD_SCORES=[['0','不限'],['7','7+'],['8','8+'],['9','9+']];
 const YNOW=new Date().getFullYear();
 const BOARD_YEARS=[['0','不限'],[String(YNOW-2),'近三年'],[String(YNOW-1),'近两年'],[String(YNOW),'本年']];
 const BOARD_SORTS=[['hot','热度'],['rating','评分'],['year','新旧']];
+// v1.6 热播筛选栏：项目完全照搬推荐页（地区/语言/排序），走 boardFilter 提交链路。
+function hotFilterBarHTML(){
+  const cur=boardFilterCurrent();
+  const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t(l))}</option>`).join('');
+  return `<div class="reco-tools hot-filter-bar" id="hot-filter-bar">
+    <div class="reco-filters">
+      <span class="rf-label">${t('地区筛选')}</span>
+      <select id="hot-region" aria-label="${t('地区筛选')}">${sel(RECO_REGIONS,cur.region)}</select>
+      <span class="rf-label">${t('语言')}</span>
+      <select id="hot-lang" aria-label="${t('语言')}">${sel(RECO_LANG_OPTS,cur.langTags||'all')}</select>
+      <span class="rf-label">${t('排序')}</span>
+      <select id="hot-sort" aria-label="${t('排序')}">${sel(BOARD_SORTS,cur.sort)}</select>
+    </div>
+  </div>`;
+}
+function bindHotFilterBar(root){
+  const bar=root&&root.querySelector('#hot-filter-bar'); if(!bar||bar._bound)return;
+  bar._bound=true;
+  const commitPart=(key,val)=>{const d=boardFilterCurrent();d[key]=val;commitBoardValues(d);};
+  const rg=bar.querySelector('#hot-region'),lg=bar.querySelector('#hot-lang'),so=bar.querySelector('#hot-sort');
+  if(rg)rg.onchange=()=>commitPart('region',rg.value);
+  if(lg)lg.onchange=()=>commitPart('langTags',lg.value);
+  if(so)so.onchange=()=>commitPart('sort',so.value);
+}
 function boardTabsHTML(){
   return `<div class="board-selector" id="board-selector">${BOARD_TABS.map(x=>
     `<button class="board-chip focusable ${x.key===state.boardTab?'on':''}" data-board-tab="${x.key}">${t(x.titleKey)}</button>`).join('')}</div>`;
@@ -4592,6 +4691,7 @@ function commitBoardValues(d){
   }else state.boardFilter.sort=d.sort;
   state.boardCache={};
   rerenderBoardArea();
+  queueBoardPreviewCount(); // 即选即生效：同步弹窗底部「共 N 部」计数
 }
 function rerenderBoardArea(){
   if(state.page==='board')renderBoard(state.boardTab);
@@ -4618,19 +4718,18 @@ function queueBoardPreviewCount(){
   },160);
 }
 function openBoardFilter(){
-  state.boardFilterDraft=boardFilterCurrent();
+  state.boardFilterDraft=null; // v1.8：即时生效制，面板直接读写已生效值，不建草稿
   $('#board-filter-overlay').classList.add('on');
   renderBoardFilterPanel();
   refreshBoardChips();
   queueBoardPreviewCount();
 }
 function commitBoardFilter(){
+  // v1.8：关闭弹窗即可——点选时已即时生效，无需再提交草稿
   const ov=$('#board-filter-overlay');
   if(!ov.classList.contains('on'))return;
-  const d=state.boardFilterDraft||boardFilterCurrent();
   state.boardFilterDraft=null;
   ov.classList.remove('on');
-  commitBoardValues(d);
   refreshBoardChips();
 }
 function renderBoardFilterPanel(){
@@ -4647,23 +4746,22 @@ function renderBoardFilterPanel(){
         <div class="fd-seg">${g.opts.map(([v,label])=>`<button class="focusable ${d[g.key]===v?'on':''}" data-bfk="${esc(g.key)}" data-bfv="${esc(v)}">${esc(label)}</button>`).join('')}</div>
       </div>`).join('')}
     </div>
-    <div class="fd-foot">
-      <span class="fd-count">${t('共找到')} <b id="board-fd-count">—</b> ${t('部')}</span>
-      <button class="btn primary fd-ok focusable" id="board-fd-apply">${t('查看结果')}</button>
+    <div class="fd-foot fd-foot-info">
+      <span class="fd-count">${t('共找到')} <b id="board-fd-count">—</b> ${t('部')} · ${t('点选即时生效')}</span>
     </div>`;
-  // 面板内点击＝取反/单选，只改 draft：就地高亮 + chips + 轻量计数；不重算列表。
+  // v1.8：即时生效制——面板内点选＝取反/单选，直接提交并重算列表，无需确认键。
   $$('[data-bfk]',panel).forEach(b=>b.onclick=()=>{
-    const k=b.dataset.bfk, v=b.dataset.bfv, dd=state.boardFilterDraft||boardFilterCurrent();
+    const k=b.dataset.bfk, v=b.dataset.bfv, dd=boardFilterCurrent();
     dd[k]=v;
     $$(`[data-bfk="${k}"]`,panel).forEach(x=>x.classList.toggle('on',x===b));
-    refreshBoardChips(); queueBoardPreviewCount();
+    commitBoardValues(dd);
+    refreshBoardChips();
   });
   $('#board-clear-filters').onclick=()=>{
-    Object.assign(state.boardFilterDraft||boardFilterCurrent(),boardFilterDefaults());
-    renderBoardFilterPanel(); refreshBoardChips(); queueBoardPreviewCount();
+    commitBoardValues(boardFilterDefaults());
+    renderBoardFilterPanel(); refreshBoardChips();
   };
   $('#board-fd-close').onclick=commitBoardFilter;
-  $('#board-fd-apply').onclick=commitBoardFilter;
 }
 function bindBoardArea(root,rerender){
   if(!root)return;
@@ -4840,6 +4938,7 @@ function hotChildren(){
   const cur=boardFilterCurrent();
   return [
     menuOptsNode('region','地区筛选','region',HOT_REGIONS,cur.region,rerenderBoardArea),
+    menuOptsNode('langTags','语言','langTags',RECO_LANG_OPTS,cur.langTags||'all',rerenderBoardArea),
     menuOptsNode('sort','排序','sort',BOARD_SORTS,cur.sort,rerenderBoardArea)
   ];
 }
@@ -4949,7 +5048,7 @@ function renderSearchSide(){
 const RECO_KINDS=[['movie','电影'],['tv','电视剧']];
 // 地区筛选与发现页共用 REGION_MATRIX（华语/美加/欧洲/日本/韩国/其它）。
 const RECO_REGIONS=RECO_REGION_OPTS;
-const RECO_SORTS=[['curated','智能'],['rating','评分'],['hot','热度'],['year','新旧']];
+const RECO_SORTS=[['curated','智能排序'],['rating','评分'],['hot','热度'],['year','新旧']];
 function recoFilterBarHTML(){
   const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t(l))}</option>`).join('');
   return `<div class="reco-tools" id="reco-tools">
@@ -4991,7 +5090,7 @@ async function renderHome(){
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
     if(sub==='recommend'){
       root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
-        <div class="section"><div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div></div>`;
+        <div class="section"><div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div><div class="curated-foot" id="curated-foot"></div></div>`;
       renderHomeTree();
       const headSlot=root.querySelector('#curated-head-slot');
       if(headSlot)headSlot.innerHTML=curatedHeadHTML();
@@ -5013,13 +5112,28 @@ async function renderHome(){
     // 纵滑无限流与筛选共存，切换条件即清空重拉。
     root.innerHTML=`${recoFilterBarHTML()}
       <div id="curated-head-slot"></div>
-      <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>`;
+      <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>
+      <div class="curated-foot" id="curated-foot"></div>`;
     bindRecoTools();
     const headSlot=root.querySelector('#curated-head-slot');
     if(headSlot)headSlot.innerHTML=curatedHeadHTML();
     await initCurated($('#mobile-rec-grid'), state.recKind);
     return;
   }
+}
+// v1.6 榜单选择器：电影/剧集/综艺 各自从候选中选一个榜单显示，缺省＝当前热度榜（首个）。
+function chartPickerHTML(tb){
+  const picks=CHART_PICKS[tb.key]||[];
+  const cur=activeChartKey()||boardFilterDefaults().chart||(picks[0]&&picks[0][0]);
+  return `<div class="chart-picker"><span class="rf-label">${t('榜单')}</span>
+    <select id="chart-pick-sel" aria-label="${t('榜单')}">${picks.map(([k,l])=>
+      `<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(t(l))}</option>`).join('')}</select>
+  </div>`;
+}
+function bindChartPicker(root,tb){
+  const sel=root&&root.querySelector('#chart-pick-sel'); if(!sel||sel._bound)return;
+  sel._bound=true;
+  sel.onchange=()=>{ state.chartPick[tb.key]=sel.value; renderBoard(tb.key); };
 }
 // v1.1：竖版「热播 / 榜单」两个一级菜单各自的二级 Tab（电影 / 剧集 / 综艺）
 const HOT_SUBTABS=[['hot_movie','电影'],['hot_tv','剧集'],['hot_variety','综艺']];
@@ -5030,6 +5144,7 @@ async function renderBoard(key){
   const root=$('#page-board');
   // 竖版：顶栏显示「热播 / 榜单」，二级 Tab 在内容区切换电影/剧集/综艺。
   const isMobile=state.mode==='mobile';
+  const chartTitle=isChart?(CHART_LABEL[ck]||boardOptLabel('chart',ck)||t('榜单')):t(tb.titleKey);
   const subTabs=isChart?CHART_SUBTABS:HOT_SUBTABS;
   const curKey=state.boardTab||key;
   // 记住本次是从「热播」还是「榜单」入口进来（navRoot），用于顶栏标题与高亮
@@ -5038,9 +5153,11 @@ async function renderBoard(key){
     else state.chartBoard=key;
   }
   root.innerHTML=(isMobile?`<div class="page-tabs mhome-tabs" id="board-subtabs">${subTabs.map(([k,l])=>`<button class="focusable ${k===curKey?'on':''}" data-bsub="${esc(k)}">${t(l)}</button>`).join('')}</div>`:'')
-    +`<div class="page-head"><h1 class="keep">${esc(t(tb.titleKey))}</h1><div class="sub"></div></div>
+    +`<div class="page-head"><h1 class="keep">${esc(chartTitle)}</h1><div class="sub"></div></div>
+    ${!isChart?hotFilterBarHTML():chartPickerHTML(tb)}
     ${isChart?`<div class="chart-note" id="chart-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
     <div id="board-grid"><div class="skeleton"></div></div>`;
+  if(!isChart)bindHotFilterBar(root); else bindChartPicker(root,tb);
   if(isMobile)$$('#board-subtabs [data-bsub]',root).forEach(b=>b.onclick=()=>{
     const k=b.dataset.bsub; if(k===state.boardTab)return;
     if(state.navRoot==='chart')state.chartBoard=k; else state.hotBoard=k;
@@ -5381,7 +5498,8 @@ function chipValueLabel(k,v){
 // chips 显示"当前编辑值"：面板打开时显示 draft（待提交），否则显示已生效的 filters。
 // 标签化呈现：去掉冒号与代码感，一个值一枚胶囊；排序用向下箭头暗示"从高到低"。
 function activeChipsHTML(){
-  const f=state.filterDraft||state.filters, out=[];
+  // v1.8：即时生效制——chips 直接反映 state.filters，不再区分 draft。
+  const f=state.filters, out=[];
   Object.keys(f).forEach(k=>{
     const v=f[k], def=defaultFilters()[k];
     if(filterEquals(v,def))return;
@@ -5432,15 +5550,17 @@ function mountFilterPanel(){
   if(host&&panel.parentNode!==host)host.appendChild(panel);
   return panel;
 }
-function liveFilterTarget(){ return state.mode==='mobile'?(state.filterDraft||state.filters):state.filters; }
+// v1.8：发现页横竖统一即时生效制——点选项即改 filters 并刷新结果，无需确认键。
+// 电视遥控器没有鼠标、移到确认键不便，故所有选择框点选即执行；draft 相关逻辑保留为空壳以兼容旧调用。
+function liveFilterTarget(){ return state.filters; }
 function afterFilterEdit(){
   refreshChips();
-  if(state.mode==='mobile'){ queuePreviewCount(); }
-  else { state.filterPage=0; $('#main').scrollTop=0; applyFilters(); } // 切换筛选回第 1 页并置顶
+  applyFilters(); // 即选即生效：直接重算列表，不等待确认
 }
 function openFilterDrawer(){
   if(state.mode!=='mobile'||state.filterOpen||!$('#filter-drawer'))return;
-  state.filterDraft=deepClone(state.filters);
+  state.filterDraft=null; // v1.8：即时生效制，不再建草稿
+  state.accOpen={genres:true}; state.accInit=true; // v1.6：每次打开筛选默认展开题材（卖点，排第一）
   state.filterOpen=true;
   $('#filter-drawer').classList.add('on');
   $('#filter-overlay')?.classList.add('on');
@@ -5458,12 +5578,15 @@ function renderDiscover(){
     <div id="discover-grid"><div class="skeleton"></div></div><div id="discover-extra"></div>
     <div class="disc-more"><button class="btn hidden" id="more-results">${t('加载更多')}</button></div>`;
   mountFilterPanel();
+  // v1.8：即时生效制——横竖统一直接操作 state.filters，不再维护 draft。
+  state.filterDraft=null;
   $('#filter-drawer').classList.toggle('on',state.filterOpen);
   $('#filter-overlay')?.classList.toggle('on',state.filterOpen);
   bindActiveChips();
   renderFilterPanel();
   refreshChips();
   applyFilters();
+  if(state.mode!=='mobile')queuePreviewCount(); // v1.7：横版填充「查看结果」按钮的初始计数
 }
 // 实时计数：面板内每次改动只发一个轻量 count 请求（debounce），只改底部数字，
 // 列表不重排、面板不消失、焦点不丢；带序号防止旧结果覆盖新数字。
@@ -5497,8 +5620,22 @@ function closeFilterDrawer(commit=false){
   refreshChips();
   if(commit){state.filterPage=0;$('#main').scrollTop=0;applyFilters();}
 }
-function commitFilter(){ closeFilterDrawer(true); }
-function discardFilter(){ closeFilterDrawer(false); }
+// v1.7：确认制提交——横竖版都把 draft 提交为 filters；横版面板常驻，提交后重建 draft 便于继续编辑。
+function commitFilter(){
+  if(state.mode!=='mobile'){
+    if(!state.filterDraft)return;
+    state.filters=deepClone(state.filterDraft);
+    state.filterDraft=deepClone(state.filters);
+    state.filterPage=0; $('#main').scrollTop=0;
+    renderFilterPanel(); refreshChips(); applyFilters();
+    return;
+  }
+  closeFilterDrawer(true);
+}
+function discardFilter(){
+  if(state.mode!=='mobile'){ state.filterDraft=deepClone(state.filters); renderFilterPanel(); refreshChips(); return; }
+  closeFilterDrawer(false);
+}
 function renderFilterPanel(){
   const panel=mountFilterPanel(); if(!panel)return;
   const groups=filterGroups();
@@ -5507,35 +5644,31 @@ function renderFilterPanel(){
   const ysel=yearBandIndices(d.yearBands);
   const mobile=state.mode==='mobile';
   if(!state.accOpen)state.accOpen={};
-  // 竖版：设计书 §3.1 要求「平铺 ＋ 标题分组」，不做折叠，所以不重置展开态。
-  if(!mobile)Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='genres'));
+  // v1.6：分级手风琴——缺省只展开题材（卖点）。仅在首次未初始化时设定，避免覆盖用户展开态。
+  if(!state.accInit){Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='genres'));state.accInit=true;}
   const genreNames=(d.genres||[]).map(x=>t(typeof x==='object'?(x.name||x.id):x));
   const pill=(k,v,label,on)=>`<button class="acc-pill focusable ${on?'on':''}" data-fk="${k}" data-fv="${esc(JSON.stringify(v))}" aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
   const acc=(key,title,inner,info)=>{
-    // 竖版平铺：组标题只作分组标识，点标题不折叠，避免多一次点击（设计书 §3.1）。
-    if(mobile){
-      const n=Array.isArray(d[key])?d[key].length:0;
-      return `<div class="acc-group open flat" data-acc="${key}">
-        <div class="acc-head flat-head"><span>${esc(title)}</span>${n?`<span class="acc-n">${n}</span>`:''}</div>
-        <div class="acc-body">${inner}</div></div>`;
-    }
+    // v1.6：分级手风琴——点标题才展开选项，题材默认展开（卖点，排第一）。
     const open=state.accOpen[key]===true;
     const n=Array.isArray(d[key])?d[key].length:0;
     return `<div class="acc-group ${open?'open':''}" data-acc="${key}">
       <button class="acc-head focusable" data-acc-toggle="${key}" aria-expanded="${open}"><span>${esc(title)}</span>${info?`<span class="acc-info" title="${esc(t('交叉筛选提示'))}">i</span>`:''}${n?`<span class="acc-n">${n}</span>`:''}<span class="acc-caret">›</span></button>
       <div class="acc-body">${inner}</div></div>`;
   };
+  const guide=`<div class="fd-guide"><b>${esc(t('筛选指南-标题'))}</b><span>${esc(t('筛选指南-正文'))}</span></div>`;
   panel.innerHTML=
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('收起')}">✕ ${t('收起')}</button></div>`:'')+
     `<div class="fd-body">
+      ${guide}
+      ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,label,(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('type',t('类型'),`<div class="acc-row">${gOf('type').opts.map(([v,label])=>pill('type',v,label,filterEquals(d.type,v))).join('')}</div>`)}
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
       ${acc('langTags',t(gOf('langTags').title),`<div class="fd-langmatrix">${LANG_MATRIX.map(g=>`<div class="fd-lg"><span class="fd-lg-name">${t(g.group)}</span><div class="acc-row">${g.items.map(([label,code])=>pill('langTags',code,t(label),(d.langTags||[]).some(x=>filterEquals(x,code)))).join('')}</div></div>`).join('')}</div>`,true)}
-      ${acc('genres',t('题材'),`<div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,label,(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('year',t('年代'),`<div class="fd-range"><div class="yr-slider" id="yr-slider"><div class="yr-track"></div><div class="yr-fill" id="yr-fill"></div><input type="range" id="year-lo" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[0]}" aria-label="${t('起始年代')}"><input type="range" id="year-hi" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[1]}" aria-label="${t('结束年代')}"></div><div class="yr-ticks"><span class="key" id="tick-lo"></span><span class="key" id="tick-hi"></span></div><div class="fd-range-val" id="year-range-label">${esc(yearRangeText(ysel))}</div></div>`)}
       ${acc('sort',t('排序'),`<div class="acc-row">${gOf('sort').opts.map(([v,label])=>pill('sort',v,label,d.sort===v)).join('')}</div>`)}
     </div>`+
-    (mobile?`<div class="fd-foot"><button class="btn primary fd-ok focusable" id="fd-apply">${t('查看')} <b id="fd-count">—</b> ${t('部结果')}</button></div>`:'');
+    `<div class="fd-foot fd-foot-info"><span>${t('共找到')} <b id="fd-count">—</b> ${t('部')} · ${t('点选即时生效')}</span></div>`;
   // Accordion 展开/收起：只切 class，不动数据，焦点不丢。
   $$('[data-acc-toggle]',panel).forEach(h=>h.onclick=()=>{
     const key=h.dataset.accToggle, g=h.closest('.acc-group'), open=!g.classList.contains('open');
@@ -5602,7 +5735,6 @@ function renderFilterPanel(){
   const cl=$('#clear-filters'); if(cl)cl.onclick=doClear;
   const cs=$('#clear-filters-side'); if(cs)cs.onclick=doClear;
   const fc=$('#fd-close'); if(fc)fc.onclick=discardFilter;
-  const fa=$('#fd-apply'); if(fa)fa.onclick=commitFilter;
 }
 function localMatch(c){
   const f=state.filters;
@@ -5666,6 +5798,7 @@ async function applyFilters(append=false){
       bindCards(grid);
       const er=$('#empty-reset'); if(er)er.onclick=()=>{Object.assign(state.filters,defaultFilters());renderDiscover();};
       if(count)count.textContent=t('共')+' '+(data.total||items.length)+' '+t('部');
+      const fdc=$('#fd-count'); if(fdc)fdc.textContent=data.total??items.length; // 同步抽屉/横版底部计数条
       const extra=$('#discover-extra');
       if(!items.length&&extra){
         const suggestions=[];
@@ -5923,6 +6056,16 @@ function forceCloseAllNav(){
   $('#detail-overlay').classList.remove('on'); $('#detail-overlay').style.zIndex='';
   $('#person-overlay').classList.remove('on');
   navStack=[]; state.detailKey=null; navClosing=false;
+  // v1.6：从推荐进详情后返回 → 换一批，避免把个性化推荐误认成固定榜单。
+  if(state.recoBackRefresh && state.page==='home'){
+    state.recoBackRefresh=false;
+    const kind=state.recKind;
+    const grid=state.mode==='tv'?$('#taste-grid'):$('#mobile-rec-grid');
+    if(grid&&grid.isConnected){
+      state.curatedBatch=(state.curatedBatch||0)+1;
+      setTimeout(async()=>{ const items=await fetchCurated(kind); if(items&&items.length)renderCuratedGrid(grid,items,kind); },60);
+    }
+  }
 }
 function pushNav(layer){
   saveTopScroll();
@@ -6062,6 +6205,8 @@ function openPerson(pid,name){
   pushNav({kind:'person',pid,name:name||''});
 }
 function openDetail(card,source=''){
+  // v1.6：从「我猜你喜欢」卡片进详情，返回后自动换一批（个性化推荐是灵魂，不是固定榜单）。
+  if(source==='taste')state.recoBackRefresh=true;
   pushNav({kind:'detail',card:normCard(card),source});
 }
 function detailHTML(c,m={}){
@@ -6682,10 +6827,24 @@ function bindTopActions(){
   });
   // 竖版顶栏搜索是入口：点击直接进搜索页，输入统一在搜索页完成。
   if($('#q-top'))$('#q-top').addEventListener('focus',()=>{
-    if(state.page!=='search'){goto('search');setTimeout(()=>$(state.mode==='mobile'?'#q-top':'#q-side')?.focus(),60);}
+    if(state.page!=='search'){goto('search');setTimeout(()=>$('#q-top')?.focus(),60);}
   });
+  // v1.6 横版搜索入口：点顶栏搜索图标 → 进入搜索态，顶部切出搜索条（任意页面可用）。
+  const tvSearch=$('#tv-search-btn');
+  if(tvSearch)tvSearch.onclick=()=>{goto('search');setTimeout(()=>$('#q-top')?.focus(),60);};
+  // v1.6 推荐指南：点击弹出「推荐是什么」话术。
+  const guide=$('#reco-guide-btn');
+  if(guide)guide.onclick=()=>openModal(`<div class="guide-card">
+    <h2>${esc(t('推荐指南'))}</h2>
+    <p>${esc(t('推荐指南-正文'))}</p>
+    <button class="btn primary focusable" id="guide-ok">${esc(t('知道了'))}</button>
+  </div>`);
+  document.addEventListener('click',e=>{if(e.target.id==='guide-ok')closeOverlays();});
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
+  // v1.6 ⚙️ 进账户管理：已登录进设置页，未登录先登录。
+  const acctGear=$('#side-account-gear');
+  if(acctGear)acctGear.onclick=e=>{e.stopPropagation();if(!isAuthed()){openAuthModal();return;}goto('settings');};
   $('#mobile-avatar').onclick=e=>{e.stopPropagation();openUserSheet();};
   document.addEventListener('click',e=>{if(e.target.id==='support-ok')closeOverlays();});
   ['person-overlay','detail-overlay','menu-overlay','modal-overlay','user-sheet-overlay'].forEach(id=>{
