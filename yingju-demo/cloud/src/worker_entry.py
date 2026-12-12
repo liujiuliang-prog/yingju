@@ -44,7 +44,9 @@ except Exception:
     def _t2s(s):
         return s  # 降级：繁简模块缺失时原文返回（不影响主流程）
 
-TMDB_IMG = "https://image.tmdb.org/t/p/w342"
+TMDB_IMG = "https://image.tmdb.org/t/p/w342"          # 列表/海报墙：多图小图，显示尺寸小、够清晰且省流量
+TMDB_POSTER_HD = "https://image.tmdb.org/t/p/w500"    # 详情页专用：竖版海报大图（详情图少，提升质感）
+TMDB_BACKDROP = "https://image.tmdb.org/t/p/w1280"    # 详情页顶部 hero：横版剧照大图（TV 全宽需要）
 CACHE = {}
 _TASTE_READY = False
 STATE_W = {"want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
@@ -297,6 +299,28 @@ def poster_url(p):
     if p.startswith("/posters/"):
         return TMDB_IMG + "/" + p.split("/")[-1].lstrip("_")
     return TMDB_IMG + (p if p.startswith("/") else "/" + p)
+
+
+def _hd_url(p, base):
+    """详情大图 URL：base 为 w500/w1280 前缀；已是 http 时按原路径升级尺寸。"""
+    if not p:
+        return None
+    p = str(p)
+    if p.startswith("http"):
+        # 已是绝对 URL（如 TMDB w342），把尺寸段替换为高清（base 形如 .../w500）
+        size = base.rstrip("/").split("/")[-1]
+        return re.sub(r"/t/p/w\d+/", "/t/p/" + size + "/", p)
+    return base + (p if p.startswith("/") else "/" + p)
+
+
+def hd_poster_url(p):
+    """详情页竖版海报：w500。"""
+    return _hd_url(p, TMDB_POSTER_HD)
+
+
+def hd_backdrop_url(p):
+    """详情页顶部横幅剧照：w1280。"""
+    return _hd_url(p, TMDB_BACKDROP)
 
 
 def norm(s):
@@ -4785,7 +4809,7 @@ async def credits_i18n(env, mid, lang):
     code = LANG_KEY.get(lang or "zh", "zh")
     # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
     # v0.9.2：缓存键升 v2，强制刷新旧缓存（旧缓存可能存了空 overview 而未走繁中转简）
-    ck = "credit_i18n_v2_" + code + "_" + str(mid)
+    ck = "credit_i18n_v3_" + code + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -4828,6 +4852,10 @@ async def credits_i18n(env, mid, lang):
                     ov = _t2s(tw_ov)
             except Exception:
                 pass
+        # v1.17：详情专用高分辨率图。海报墙/榜单/筛选等「多图页」统一 w342 小图（图多、要快）；
+        # 详情页图少，单独给 w500 竖版海报 + w780 横版剧照（顶部 hero 大图），不再用竖海报硬拉横幅。
+        bp = data.get("backdrop_path")
+        pp = data.get("poster_path")
         out = {
             # v0.9.1：TMDB 官方多语简介（权威、随平台更新；为空时详情回退本地快照）
             # v0.9.2：简体缺简中时用繁中转简补全，仍空才回退快照
@@ -4837,8 +4865,11 @@ async def credits_i18n(env, mid, lang):
             # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
             "crew": {"director": [x for x in dirs if x][:6],
                      "actor": [x for x in casts if x][:8]},
+            # v1.17：详情大图（海报墙仍用 brief() 的 w342，不受影响）
+            "poster_hd": (hd_poster_url(pp) if pp else None),
+            "backdrop": (hd_backdrop_url(bp) if bp else None),
         }
-        if out["overview"] or out["directors"] or out["cast"]:
+        if out["overview"] or out["directors"] or out["cast"] or out["backdrop"]:
             try:
                 # v0.9.1：24h 过期，TMDB 简介/译名更新后次日自动生效
                 await env.KV.put(ck, json.dumps(out, ensure_ascii=False),
@@ -4880,6 +4911,9 @@ async def tv_detail(env, tid, uid, lang="zh"):
                 ov = _t2s(tw_ov)
         except Exception:
             pass
+    # v1.17：详情专用大图，与列表 poster(w342) 分开写入，避免污染海报墙缓存
+    bp = data.get("backdrop_path")
+    pp = data.get("poster_path")
     out.update({
         "overview": ov,
         "directors": [x.get("name") for x in (data.get("created_by") or []) if x.get("name")][:5],
@@ -4888,6 +4922,8 @@ async def tv_detail(env, tid, uid, lang="zh"):
         "tags": {}, "video_links": [],
         "domain_name": " / ".join(m.get("country_names") or []),
         "runtime": None,
+        "poster_hd": (hd_poster_url(pp) if pp else (hd_poster_url(m.get("poster_path")) if m.get("poster_path") else None)),
+        "backdrop": (hd_backdrop_url(bp) if bp else None),
     })
     seasons = int(m.get("seasons") or data.get("number_of_seasons") or 0)
     eps = int(m.get("episodes") or data.get("number_of_episodes") or 0)
@@ -5000,6 +5036,11 @@ async def detail(env, mid, uid, lang="zh"):
     if local:
         if local.get("overview"):
             out["overview"] = local["overview"]
+        # v1.17：详情专用大图，与列表 poster(w342) 分开写入，避免污染海报墙缓存
+        if local.get("poster_hd"):
+            out["poster_hd"] = local["poster_hd"]
+        if local.get("backdrop"):
+            out["backdrop"] = local["backdrop"]
         if local["directors"] or local["cast"]:
             out["directors"] = local["directors"]
             out["cast"] = local["cast"]

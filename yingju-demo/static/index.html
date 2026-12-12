@@ -3896,6 +3896,7 @@ function normCard(x={}){
     title:x.title||x.name||x.original_title||x.title_orig||'未命名',
     original_title:x.original_title||x.title_orig||'',
     poster:x.poster||x.poster_url||null,
+    poster_hd:x.poster_hd||null, // v1.17 详情专用大图（列表仍用 poster=w342，多图页保持小图提速）
     backdrop:x.backdrop||x.backdrop_url||null,
     rating:rating,
     rating_source:x.rating_source||x.score_source||'',
@@ -6673,7 +6674,9 @@ function detailHTML(c,m={}){
   const sc=scoreText(c), genres=(c.genres||[]).slice(0,8).map(g=>`<span>${esc(typeof g==='object'?(g.name||''):g)}</span>`).join('');
   // v1.0 修复：style 属性用双引号包裹，url() 里的引号必须转义成 &quot;，
   // 否则 --hero:url(" 会把属性提前截断，详情页顶部大图永远不显示（无 backdrop 时用海报兜底）。
-  const heroSrc=c.backdrop||c.poster||'';
+  // v1.17：顶部大图优先用横版剧照(backdrop)，其次详情高清海报(poster_hd)，最后才用列表小图兜底。
+  // 多图页(海报墙)仍统一小图，详情页图少则用大图，二者分工。
+  const heroSrc=c.backdrop||c.poster_hd||c.poster||'';
   const backdrop=heroSrc?`url(&quot;${esc(heroSrc)}&quot;)`:'var(--bg2)';
   const synopsis=c.synopsis||c.overview||atc('正在加载影片介绍…'); // 列表卡片无简介时先显示加载态，后台预取/详情补充后覆盖
   const typeLabel=c._type==='series'?t('电视剧'):c._type==='variety'?t('综艺'):t('电影');
@@ -6719,7 +6722,7 @@ function detailHTML(c,m={}){
     <div class="detail-body">
       <div class="detail-info">
         <div class="detail-headline">
-          <div class="detail-poster">${c.poster?`<img src="${esc(c.poster)}" alt="">`:''}</div>
+          <div class="detail-poster">${(c.poster_hd||c.poster)?`<img src="${esc(c.poster_hd||c.poster)}" alt="">`:''}</div>
           <div class="detail-titlewrap">
             <h2>${esc(c.title)}</h2>
             <div class="detail-meta">${metaHTML}</div>
@@ -6966,6 +6969,18 @@ async function enrichDetail(c){
   const dcard=normCard(d||c); dcard._key=c._key; dcard.reason=c.reason;
   // 详情接口返回的演职员/发行日期补回卡片，供后续标记与复用。
   if(d){
+    // v1.17：拿到详情后把高清大图写回缓存，并即时替换首帧的小图（详情异步，首帧先用列表小图占位）。
+    // 海报墙仍用 poster=w342，多图页不受影响；只在详情页把这一张换成大图。
+    const heroSrc=dcard.backdrop||dcard.poster_hd||'';
+    if(heroSrc){
+      const heroEl=document.querySelector('#detail-box .detail-hero');
+      if(heroEl)heroEl.style.setProperty('--hero',`url("${heroSrc}")`);
+    }
+    const bigPoster=dcard.poster_hd||dcard.poster;
+    if(bigPoster){
+      const pImg=document.querySelector('#detail-box .detail-poster img');
+      if(pImg&&pImg.getAttribute('src')!==bigPoster)pImg.src=bigPoster;
+    }
     dcard.directors=d.directors||c.directors||[];
     dcard.cast=d.cast||c.cast||[];
     dcard.release_date=d.first_air_date||d.release_date||c.release_date||'';
