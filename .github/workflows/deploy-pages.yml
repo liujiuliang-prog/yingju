@@ -2,6 +2,11 @@ name: 影视荐 · 仅部署网页
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'yingju-demo/static/**'
+      - '.github/workflows/deploy-pages.yml'
 
 jobs:
   deploy:
