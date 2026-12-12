@@ -5015,11 +5015,12 @@ class Default(WorkerEntrypoint):
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return J({"items": await get_search_history(env, uid, min(int(g("limit", "30") or 30), 60))}) if uid else J({"items": []})
         if method == "DELETE" and path == "/v1/user/search-history":
-            uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             try:
                 _shb = to_py(await request.json())
             except Exception:
                 _shb = {}
+            uid = await resolve_uid(env, {"user_id": g("user_id") or _shb.get("user_id", ""),
+                                          "token": g("token") or _shb.get("token", "")})
             return await clear_search_history(env, uid, str(_shb.get("query") or "")) if uid else J({"ok": True})
         if method == "GET" and path == "/v1/user/context":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
