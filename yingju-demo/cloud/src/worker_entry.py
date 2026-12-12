@@ -2925,6 +2925,23 @@ async def _anchor_cards(env, anchors, lang, dn):
     return cards
 
 
+def _batch_skip_ids(pools, batch_seed, page=20):
+    """v1.21：把「换一批」的 batch_seed 变成真正的池内翻页偏移。
+
+    取筛选池中按质量序排列的前 (batch_seed×page) 部影片 id 作为本轮排除，
+    这样第 N 批跳过前 N 批看过的影片，从池内取出「另一批 20 部子集」。
+    超过池容量时按池大小取模循环，保证无限换批永不越界/见底。
+    """
+    b = int(batch_seed or 0)
+    if b <= 0 or not pools:
+        return set()
+    ranked = sorted(pools, key=lambda p: -(float(p.get("q") or 0) * 0.65
+                                          + float(p.get("p") or 0) * 0.35))
+    n = len(ranked)
+    skip = (b * page) % n  # 循环回绕：池被翻完后从头再来，绝不越界
+    return {int(p.get("id")) for p in ranked[:skip] if p.get("id")}
+
+
 def _reco_filter_pools(pools, by_id, codes, lcodes):
     """把地区/语言筛选下推到「候选池」层面（v1.21 修过早枯竭）。
 
@@ -3160,8 +3177,9 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
 
 
 
-def _curated_with_recycle(ctx, sig, batch_seed=0):
+def _curated_with_recycle(ctx, sig, batch_seed=0, protected=None):
     """有限精选防枯竭组装（v1.21）：池内在途不足 20 部时回收 exclusion 循环再选。
+    protected：不可回收的排除集合（如 batch 翻页偏移），回收时始终保留，避免翻页震荡。
 
     用户设计：推荐池始终按算法（题材/喜欢演员/喜欢导演/平替）维护，界面只显示 20 部；
     "换一批"=看池内另一批 20 部子集。因此绝不能出现"没有更多"。
@@ -3174,6 +3192,7 @@ def _curated_with_recycle(ctx, sig, batch_seed=0):
     """
     full_ex = set(sig.excluded)
     marks_ex = set(int(k) for k in (getattr(sig, "marks", None) or {}))  # 用户标记：始终排除
+    marks_ex |= set(protected or ())  # 翻页偏移也不可回收，否则换批结果来回震荡
     rig = RE.assemble_curated(ctx, sig)
     need = 20  # CURATED_TOTAL
     if len(rig.get("items") or []) >= need:
@@ -3245,13 +3264,18 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
     _lcodes = parse_reco_langs(lang_codes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], by_id, _codes, _lcodes)
     ex = set(int(x) for x in (exclude or []))
+    # v1.21：batch_seed 真正参与选片——把筛选池中按质量序排在前 (batch_seed×20) 部的影片
+    # 加入本轮排除，实现「池内顺序翻页」。旧实现 batch_seed 只进 meta，换批靠 exclude 碰运气，
+    # 结果算法每次都从池头重取 top20，在两批间来回震荡（新增0部）。
+    _skip = _batch_skip_ids(ctx["pools"], batch_seed)
+    ex |= _skip
     prefs = await user_prefs(env, uid)
     if prefs.get("hide_watched") and uid:
         for w in await watched_of(env, uid):
             ex.add(int(w))
     sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
-    rig = _curated_with_recycle(ctx, sig, batch_seed)
+    rig = _curated_with_recycle(ctx, sig, batch_seed, protected=_skip)
     dn = domain_names(meta)
     items = RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main")
     # 换一批入口：前端整批 exclude，这里不再做游标记数
@@ -3324,10 +3348,12 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     _codes = parse_reco_codes(region)
     _lcodes = parse_reco_langs(lang_codes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], ctx["by_id"], _codes, _lcodes)
+    _skip = _batch_skip_ids(ctx["pools"], batch_seed)
+    ex |= _skip
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
-    rig = _curated_with_recycle(ctx, sig, batch_seed)
+    rig = _curated_with_recycle(ctx, sig, batch_seed, protected=_skip)
     dn = domain_names(meta)
     items = RE.to_items_curated(
         rig["items"], ctx["by_id"], lambda m, d, l: work_brief(m, l), dn, lang, zone="main")
