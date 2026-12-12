@@ -11,8 +11,14 @@
 window.YJ_API_BASE = "https://api.truegrid.cc.cd";
 (function(){
   var ua=navigator.userAgent||'', d=document.documentElement;
-  var mobile=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
-  d.classList.add(mobile?'mobile':'tv');
+  // v1.20：与 detectDevice() 同规则——先认 ?mode=，再用 TV 白名单，最后才是手机 UA。
+  // 旧版只判 Android=手机，导致安卓 TV 首帧竖版、body 又改横版，横竖闪跳/不一致。
+  var q=new URLSearchParams(location.search).get('mode');
+  var isTV;
+  if(q==='tv'||q==='mobile')isTV=(q==='tv');
+  else if(/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua))isTV=true;
+  else isTV=!/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
+  d.classList.add(isTV?'tv':'mobile');
   d.classList.add(innerWidth>=innerHeight?'landscape':'portrait');
 })();
 // v1.19 首屏提速：在 head 解析阶段就抢先发出首屏推荐主请求（游客/电影/默认筛选），
@@ -563,6 +569,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .reco-kind{display:flex;gap:8px;margin-bottom:10px}
 .reco-kind button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:10px;padding:10px;font-weight:800;font-size:14px}
 .reco-kind button.on{background:var(--accent);border-color:var(--accent);color:#201505}
+/* v1.20 横版频道切换：宽度收敛，遥控器焦点清晰，不撑满宽屏 */
+.tv-reco-kind{max-width:360px}
+.tv-reco-kind button{padding:12px 18px;font-size:15px}
+.tv-reco-kind button.focus{outline:3px solid var(--focus);outline-offset:2px}
 .reco-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .reco-filters .rf-label{font-size:12px;color:var(--dim);flex:none}
 .reco-filters select,.reco-filters .rf-chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;outline:none}
@@ -3835,7 +3845,7 @@ function toast(msg){
   const el=$('#toast'); el.textContent=msg; el.classList.add('on');
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800);
 }
-function setLang(code, persist=true){
+function setLang(code, persist=true, deferRender=false){
   const l=LANGS.find(x=>x.code===code)||LANGS[0];
   const changed=l.code!==state.lang.code;
   state.lang=l;
@@ -3849,7 +3859,8 @@ function setLang(code, persist=true){
   $$('.lang-menu button').forEach(b=>b.classList.toggle('on',b.dataset.code===l.code));
   updateAuthUI();
   $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; if(el.tagName==='INPUT')el.placeholder=t(k); else el.textContent=t(k);});
-  renderAll();
+  // v1.20 首屏提速：deferRender 时跳过重复渲染，紧接着的 goto('home') 会统一渲染一次。
+  if(!deferRender)renderAll();
   refreshInputHints();
 }
 function detectDevice(){
@@ -4532,7 +4543,9 @@ function curatedSig(kind){
 function curatedQuery(kind){
   const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
   const lang=state.lang.code||'zh';
-  const ex=(state.curatedIds||[]).map(x=>Math.abs(backendWorkId(x))).filter(x=>x>0);
+  // v1.20 换批修复：curatedIds 存的是 backendWorkId 结果（已是数字 id，剧集为负），
+  // 不能再当成卡片对象传给 backendWorkId（会取 .id/.tmdb_id 得到 0 → exclude 恒空 → 换批返回同一批）。
+  const ex=(state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0)).filter(x=>x>0);
   let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
     +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
     +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
@@ -4540,9 +4553,23 @@ function curatedQuery(kind){
   if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
   return {qs, path:kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated'};
 }
+// v1.20 统一出口：任何返回路径（缓存/预取/新请求）都同步 curatedIds/curatedMeta，
+// 保证「换一批」下推的 exclude 永远是当前这批的真实 id（旧代码缓存命中直接 return，ids 被 goto 清空后不再恢复）。
+function applyCurated(sig, items, meta){
+  const arr=Array.isArray(items)?items:[];
+  state.curatedIds=arr.map(c=>backendWorkId(c)).filter(x=>x!==0);
+  state.curatedMeta=meta||null;
+  _curatedCache[sig]={items:arr, meta:meta||null};
+  return arr;
+}
 async function fetchCurated(kind){
   const sig=curatedSig(kind);
-  if(_curatedCache[sig])return _curatedCache[sig];               // 命中会话缓存，秒出
+  const hit=_curatedCache[sig];
+  if(hit){                                                       // 命中会话缓存，秒出且恢复 ids（v1.20）
+    state.curatedIds=hit.items.map(c=>backendWorkId(c)).filter(x=>x!==0);
+    state.curatedMeta=hit.meta||null;
+    return hit.items;
+  }
   if(_curatedInflight&&_curatedInflightKey===sig)return _curatedInflight; // 同签名在途复用
   // v1.19 首屏提速：复用 head 阶段抢先发出的预取请求（游客/电影/默认筛选/中文）。
   // 严格校验：只在签名一致、游客、默认筛选、首卡首次渲染时消费一次，避免污染换批/切频道/登录后结果。
@@ -4554,10 +4581,7 @@ async function fetchCurated(kind){
       const d=await pf.promise;                                  // 可能仍在途，等它完成
       if(d&&Array.isArray(d.items)){
         const items=d.items.map(normCard).filter(c=>!markState(c));
-        state.curatedIds=items.map(c=>backendWorkId(c)).filter(x=>x!==0);
-        state.curatedMeta=d.meta||null;
-        _curatedCache[sig]=items;
-        return items;                                            // 命中预取，省去一次冷启动往返
+        return applyCurated(sig, items, d.meta);                // 命中预取，省去一次冷启动往返
       }
     }catch(e){}
   }
@@ -4570,10 +4594,7 @@ async function fetchCurated(kind){
       if(gen!==_curatedGen)return null;  // 条件已变（用户切了频道/筛选），丢弃过期结果
       if(!d||!Array.isArray(d.items))return null;
       const items=d.items.map(normCard).filter(c=>!markState(c));
-      state.curatedIds=items.map(c=>backendWorkId(c)).filter(x=>x!==0);
-      state.curatedMeta=d.meta||null;
-      _curatedCache[sig]=items;          // 存缓存，切回来秒出
-      return items;
+      return applyCurated(sig, items, d.meta);                   // 存缓存 + 同步 ids
     }catch(e){ return null; }
     finally{ if(gen===_curatedGen){_curatedInflight=null;_curatedInflightKey='';} }
   })();
@@ -4602,7 +4623,7 @@ function warmOtherCuratedChannel(){
         const path=other==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
         const d=await api(path+'?'+qs);
         if(d&&Array.isArray(d.items)){
-          _curatedCache[sig]=d.items.map(normCard).filter(c=>!markState(c));
+          _curatedCache[sig]={items:d.items.map(normCard).filter(c=>!markState(c)), meta:d.meta||null};
         }
       }catch(e){}
     });
@@ -5377,8 +5398,9 @@ function recoFilterBarHTML(){
   </div>`;
 }
 function resetCurated(){ state.curatedIds=[]; state.curatedBatch=0; state.curatedMeta=null; }
-function bindRecoTools(){
-  const box=$('#reco-tools'); if(!box||box._bound)return;
+function bindRecoTools(scope){
+  // v1.20：可传入限定范围（横版传 #tv-reco-kind）；默认竖版 #reco-tools。
+  const box=scope||$('#reco-tools'); if(!box||box._bound)return;
   box._bound=true;
   $$('[data-reco-kind]',box).forEach(b=>b.onclick=()=>{
     const k=b.dataset.recoKind; if(k===state.recKind)return;
@@ -5401,9 +5423,16 @@ async function renderHome(){
     const tb=boardTab(), ck=activeChartKey(), sub='recommend'; // v1.4 主页纯推荐，热播/榜单已移至趋势
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
     if(sub==='recommend'){
+      // v1.20 双端一致：横版(TV)也提供电影/电视剧频道切换，与竖版 reco-kind 对齐。
+      // 横版遥控器可达：复用 .reco-kind 按钮样式，点击即切（即选即执行）。
       root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
-        <div class="section"><div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div><div class="curated-foot" id="curated-foot"></div></div>`;
+        <div class="section">
+          <div class="reco-kind tv-reco-kind" id="tv-reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
+          <div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div><div class="curated-foot" id="curated-foot"></div>
+        </div>`;
       renderHomeTree();
+      // v1.20：横版频道切换绑定（标签在 #tv-reco-kind 内，用 box 限定范围）。
+      bindRecoTools($('#tv-reco-kind'));
       const headSlot=root.querySelector('#curated-head-slot');
       if(headSlot)headSlot.innerHTML=curatedHeadHTML();
       const tr=root.querySelector('#taste-grid');
@@ -7800,16 +7829,20 @@ async function init(){
   $$('#lang-label,.side-lang-label').forEach(el=>{el.textContent=state.lang.label;});
   navBindings();bindQuickTools();bindSearch();bindTopActions();bindInputModes();
   updateAuthUI();
-  setLang(state.lang.code, fromStore); // 自动判定时 persist=false，不落 localStorage
-  goto('home');                       // 首屏先渲染，不等筛选选项/榜单索引接口
+  setLang(state.lang.code, fromStore, true); // v1.20：首屏跳过 renderAll，避免与 goto 重复渲染一次
+  goto('home');                       // 首屏唯一一次渲染，不等筛选选项/榜单索引接口
   document.body.classList.add('ready');
   // 筛选题材与榜单索引只服务发现/榜单页，后台并行加载，不阻塞首屏
   Promise.all([loadOptions().catch(()=>{}), loadChartIndex().catch(()=>{})]);
   await restoreSession();
   await loadCrewPreferences(); // v0.8.4：种子库名单 + 已喜欢影人（非阻塞失败降级）
-  refreshAfterMark();
+  // v1.20：首屏 goto('home') 已渲染，游客无需再刷。登录用户 restoreSession 刚加载了云端标记，
+  // 需刷一次让标记徽章生效；游客跳过，省去一次重复 renderHome（重复重建 DOM + 重复埋点 + 重复请求）。
+  if(isAuthed())refreshAfterMark();
   warmDetailSynopsis(); // 后台预取首屏详情简介，点开详情时秒出
-  warmOtherCuratedChannel(); // v1.16：后台预热另一频道，切电影/电视剧秒出
+  // v1.20：另一频道预热是慢接口(tv 5-8s)，首屏刚渲染完就发会与冷启动主请求抢资源，
+  // 延后到浏览器空闲且首卡稳定后（2.5s），避免拖慢首屏；切频道时按需拉取仍会命中缓存。
+  setTimeout(()=>warmOtherCuratedChannel(), 2500);
 }
 init();
 })();
