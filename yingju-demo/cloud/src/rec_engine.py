@@ -121,6 +121,15 @@ class Signals:
         for name, sc in (self.learned.get("person") or {}).items():
             if float(sc) >= 0.5 and name not in known_people:
                 self.people.append({"name": str(name), "role": "actor", "coverage": "learned"})
+        # v1.27：学习层软标签（点过赞的电影/电视剧累积的 6 维气质）并入「推测」。
+        # tag 的 val 形如 "维度|取值"（如 "节奏|紧凑"）；只取正分做正向召回，
+        # 负分沿用 tag_penalty 规避，绝不伪造显式档案。
+        self.learned_soft = {}
+        for tv, sc in (self.learned.get("tag") or {}).items():
+            if float(sc) >= 0.5 and "|" in str(tv):
+                d, v = str(tv).split("|", 1)
+                if d in SOFT_DIMS and v:
+                    self.learned_soft.setdefault(d, set()).add(v)
         self.lang = lang
         self.year = year
 
@@ -399,6 +408,11 @@ def strategy_d(ctx, sig, n=None):
         for d, vals in _soft_sig(tags, mid).items():
             for v in vals:
                 core[(d, v)] += 1
+    # v1.27：把学习层软标签（喜欢电影/电视剧点赞沉淀的正向气质）并入推测核心，
+    # 让「点赞过的片子是什么气质」真正参与大冒险召回；负分已被 Signals 过滤掉。
+    for d, vals in (getattr(sig, "learned_soft", None) or {}).items():
+        for v in vals:
+            core[(d, v)] += 1
     core_pairs = {k for k, c in core.items() if c >= 1}
     user_people = {p["name"] for p in sig.people}
     # 破圈必须真的破圈：点名影片的主创与题材不算「舒适区外」。

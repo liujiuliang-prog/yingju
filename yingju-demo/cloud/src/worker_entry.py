@@ -3532,7 +3532,7 @@ def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None):
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib4",
+        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib5",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3890,12 +3890,17 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         counts = {}
         for it in picked:
             counts[it.get("bucket") or "hard"] = counts.get(it.get("bucket") or "hard", 0) + 1
+        # v1.27：枯竭度分级（只读判定，供前端「口味复检/喜欢库回填」引导用；
+        # 引导卡由前端决定显示与否，后端只给信号，不打扰、可忽略）。
+        unseen = len(fresh)
+        depletion = "dry" if (unseen < 20 or recycled) else ("nearing" if unseen < 60 else "fresh")
         meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
                 "quota": dict(LIB_BATCH_QUOTA), "cast_available": True,
                 "source": "userlib", "lib_total": len(items), "recycled": recycled,
-                "curated_version": "userlib_v4", "learned": True}
+                "unseen": unseen, "depletion": depletion,
+                "curated_version": "userlib_v5", "learned": True}
         return J({"items": picked, "meta": meta,
-                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v4"})
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v5"})
     except Exception:
         return None
 
