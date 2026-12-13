@@ -3649,6 +3649,7 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
     if RE is None or not uid:
         return None
     try:
+        await ensure_user_reco_lib_table(env)  # 首次部署表可能尚未建立，先幂等建表再读
         prefs = await user_prefs(env, uid)
         profile = await rec_profile_of(env, uid)
         taste = await taste_of(env, uid)
