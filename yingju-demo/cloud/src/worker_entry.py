@@ -3389,21 +3389,29 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
               "batch": uuid.uuid4().hex[:12], "version": "curated_v1"})
 
 
-# ================================================================ v1.22 注册用户推荐库
-# 设计（PM 定稿）：为「注册用户」物化一份按优先级排序的推荐库，登录后更新一次；
-# 每次推荐只从库里取「尚未显示过的最高优先级 20 部」，请求退化为一次 D1 读取 + 即时筛选。
-#   pri 1 = 多题材交集 ∩ 地区合集 ∩ 偏好语言（strategy_hard_exact min_genre=2 严格档）
-#   pri 2 = 题材合集 ∩ 产地合集 ∩ 语言合集（strategy_hard_exact min_genre=1 合集档，避免枯竭）★v1.23新增
-#   pri 3 = 偏好演员作品（喜欢演员的主创作品）
-#   pri 4 = 偏好导演作品（喜欢导演的主创作品）
-#   pri 5 = 平替演员作品（strategy_substitute）——必须在 pri 3 偏好演员作品枯竭后才开始
-#   pri 6 = 大冒险（strategy_d，破圈探索；v1.23 补回，此前物化库遗漏）
-#   pri 7 = 质量兜底（永远给满 20，不出现「没有更多」）
-# 优先级严格串行消费：前一档未用完不给下一档，保证「最高优先级的未显示 20 部」。
+# ================================================================ v1.24 注册用户推荐库（配比版）
+# 设计（PM 定稿）：为「注册用户」物化一份按 lane（档位）分桶的推荐库，登录后更新一次；
+# 每次推荐按固定配比从各 lane 取未显示项，拼成 20 部，按优先级先后排列——避免单调。
+#   v1.24 每批配比（PM 定稿）：题材地区语言 10 + 偏好演员 5 + 偏好导演 2 + 大冒险 3 = 20
+#   lane=hard_strict  多题材交集 ∩ 地区 ∩ 语言（严格档）——题材10部的首选来源
+#   lane=hard_coll    题材合集 ∩ 产地合集 ∩ 语言合集（合集档）——题材10部里严格档枯竭后的缓冲，避免见底
+#   lane=actor        偏好演员作品（喜欢演员的主创作品）
+#   lane=director     偏好导演作品（喜欢导演的主创作品）
+#   lane=substitute   平替演员作品——仅当 actor 偏好演员作品枯竭后才启用（按优先级先后）
+#   lane=adventure    大冒险（strategy_d，破圈探索）
+#   lane=coldstart    高分佳作兜底——保证配比不足时给满 20
+# 取数：先按配比从各 lane 取未显示项；某 lane 枯竭则按优先级顺序回退到下一 lane；仍不足则回收已显示项。
 # 红线：游客不建库，继续走 KV 缓存路径；筛选（地区/语言）在读取时即时过滤，不烘进库。
 _RECO_LIB_READY = False
-LIB_CAP = 360            # 每位用户每频道入库上限（题材/演员/导演/平替/兜底去重后）
-LIB_SHOWN_WINDOW = 400   # 显示标记滑动窗口：超出后最旧的重新可推荐，永不枯竭
+# 每批 20 部的固定配比（key 为 lane）；按 PM 定稿 10/5/2/3。
+LIB_BATCH_QUOTA = (("hard", 10), ("actor", 5), ("director", 2), ("adventure", 3))
+LANE_PRIORITY = ("hard_strict", "hard_coll", "actor", "director",
+                 "substitute", "adventure", "coldstart")  # 档位回退顺序（优先级先后）
+LIB_CAP = 460            # 每位用户每频道入库上限（各 lane 去重后合计）
+# 各 lane 独立入库上限：按配比×约18批估算，避免单一 lane 吃光配额挤掉其它档。
+LANE_CAP = {"hard": 180, "actor": 90, "director": 36,
+            "substitute": 40, "adventure": 54, "coldstart": 60}
+LIB_SHOWN_WINDOW = 520   # 显示标记滑动窗口（>LIB_CAP）：超出后最旧的重新可推荐，永不枯竭
 LIB_TTL = 86400          # 库超过 24h 视为过期，下次推荐懒重建（对齐「每次登录更新一次」）
 
 
@@ -3431,7 +3439,7 @@ def _lib_sig(uid, kind, lang, profile, taste, marks, prefs):
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "v": "ulib2",
+        "prefs": prefs or {}, "v": "ulib3",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3583,15 +3591,14 @@ async def build_user_reco_lib(env, uid, kind, lang):
 
         actor = _lib_talent_works(ctx, sig_obj, "actor", LIB_CAP)
         director = _lib_talent_works(ctx, sig_obj, "director", LIB_CAP)
-        if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住 pri 3
+        if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住演员档
             actor = [x[0] for x in RE.strategy_person(ctx, sig_obj, n=LIB_CAP)]
-        # v1.23：硬偏好拆成两档各自充分展开——严格档(多题材交集) 与 合集档(题材∩产地∩语言合集)。
-        # 严格档枯竭后由合集档缓冲，避免「过早见底」。
+        # v1.24：题材档(hard)内部先严格档(多题材交集∩地区∩语言)，再合集档(题材∩产地∩语言合集)缓冲，
+        # 严格档枯竭后由合集档续上，避免过早见底。两档都打 lane=hard，按此顺序入库即优先级顺序。
         hard_strict = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=2)
         hard_collection = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
-        # 平替严格排在演员/导演之后（pri 5），由 tiers 串行顺序保证「演员作品枯竭后才平替」。
+        # 平替仅当演员档枯竭后启用：单独 lane，配比回退顺序里排在 actor 之后。
         substitute = [x[0] for x in RE.strategy_substitute(ctx, sig_obj, n=LIB_CAP)]
-        # v1.23：补回大冒险（此前物化库遗漏），破圈探索档 pri 6。
         try:
             adventure = RE.strategy_d(ctx, sig_obj, n=LIB_CAP)
         except Exception:
@@ -3601,35 +3608,35 @@ async def build_user_reco_lib(env, uid, kind, lang):
             key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
         fill = [int(p["id"]) for p in ranked if p.get("id")]
 
-        tiers = [
-            (1, hard_strict, None),
-            (2, hard_collection, None),
-            (3, actor, "你喜欢的影人"),
-            (4, director, "你喜欢的影人"),
-            (5, substitute, None),
-            (6, adventure, None),
-            (7, fill, "高分佳作"),
+        # v1.24：按 lane 分桶入库，各 lane 独立配额；每批配比取数在 serve 侧完成。
+        # (lane, seq, 默认bucket, label)；tuple 项自带 bucket 时以其为准。
+        lane_defs = [
+            ("hard", hard_strict, "hard_strict", None),
+            ("hard", hard_collection, "hard_partial", None),  # 严格档后续上合集档
+            ("actor", actor, "person", "你喜欢的影人"),
+            ("director", director, "person", "你喜欢的影人"),
+            ("substitute", substitute, "substitute", None),
+            ("adventure", adventure, "adventure", None),
+            ("coldstart", fill, "coldstart", "高分佳作"),
         ]
         specs, seen = [], set()
-        for pri, seq, label in tiers:
+        lane_count = {}
+        for lane, seq, def_bucket, label in lane_defs:
+            cap = LANE_CAP.get(lane, LIB_CAP)
             for x in seq:
+                if lane_count.get(lane, 0) >= cap or len(specs) >= LIB_CAP:
+                    break
                 if isinstance(x, (tuple, list)):
                     mid, bucket, arg = int(x[0]), x[1], dict(x[2] or {})
                 else:
-                    # 裸 id 档位：pri3/4=影人作品, pri5=平替, pri7=高分兜底。
-                    # pri1/2（硬偏好 tuple）与 pri6（大冒险 tuple）自带 bucket，不走这里。
-                    mid, bucket, arg = int(x), ("person" if pri in (3, 4) else
-                                                "substitute" if pri == 5 else "coldstart"), {}
+                    mid, bucket, arg = int(x), def_bucket, {}
                 if mid in seen or mid in sig_obj.excluded:
                     continue
                 seen.add(mid)
                 if label and "label" not in arg:
                     arg["label"] = label
-                specs.append((mid, bucket, arg, pri))
-                if len(specs) >= LIB_CAP:
-                    break
-            if len(specs) >= LIB_CAP:
-                break
+                lane_count[lane] = lane_count.get(lane, 0) + 1
+                specs.append((mid, bucket, arg, lane))
         if not specs:
             return None
         cards = RE.to_items_curated(
@@ -3641,12 +3648,13 @@ async def build_user_reco_lib(env, uid, kind, lang):
             if k:
                 card_by_id[k] = c
         items = []
-        for mid, bucket, arg, pri in specs:
+        for mid, bucket, arg, lane in specs:
             src = card_by_id.get(abs(int(mid)))
             if not src:
                 continue
             c = dict(src)
-            c["pri"] = pri
+            c["lane"] = lane
+            c["pri"] = LANE_PRIORITY.index(lane) if lane in LANE_PRIORITY else 99
             if kind == "tv":  # 剧集卡片补筛选字段（work_brief 无 region/lang_tags）
                 m = by_id.get(abs(int(mid))) or {}
                 c["region"] = m.get("region")
@@ -3708,20 +3716,68 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
             return abs(int(c.get("tmdb_id") or 0) or int(c.get("id") or 0))
 
         fresh = [it for it in items if wid(it) not in shown_set]
-        picked = fresh[:limit]
+        # v1.24 配比取数：每批 10 题材 / 5 演员 / 2 导演 / 3 大冒险，按优先级先后排列。
+        # 按 lane 分桶（列表已按库内顺序=优先级顺序排列）。
+        lane_items = {}
+        for it in fresh:
+            lane_items.setdefault(it.get("lane") or "coldstart", []).append(it)
+        lane_ptr = {k: 0 for k in lane_items}
+
+        def take(lane, n):
+            """从某 lane 取 n 部未用项，返回实际取到的列表。"""
+            seq, out = lane_items.get(lane) or [], []
+            for _ in range(n):
+                while lane_ptr.get(lane, 0) < len(seq):
+                    it = seq[lane_ptr[lane]]
+                    lane_ptr[lane] += 1
+                    out.append(it)
+                    break
+                if len(out) >= n:
+                    break
+            return out
+
+        # 第一轮：严格按配比取（hard 内部严格档在前、合集档在后）。
+        picked = []
+        for lane, n in LIB_BATCH_QUOTA:
+            picked.extend(take(lane, n))
+        # 第二轮：配比不足（某 lane 枯竭）→ 按优先级顺序从各 lane 补位，凑满 limit。
+        if len(picked) < limit:
+            for lane in LANE_PRIORITY:
+                if len(picked) >= limit:
+                    break
+                rest = take(lane, limit - len(picked))
+                picked.extend(rest)
+        # 去重保护（同片可能落在多 lane，此处 only-once）
+        seen_pick, uniq = set(), []
+        for it in picked:
+            w = wid(it)
+            if w in seen_pick:
+                continue
+            seen_pick.add(w)
+            uniq.append(it)
+        picked = uniq
+        # 补位再兜底：若去重后仍不足（库太小/筛选太窄），按优先级继续取未显示项。
+        if len(picked) < limit:
+            for lane in LANE_PRIORITY:
+                if len(picked) >= limit:
+                    break
+                for it in take(lane, limit - len(picked)):
+                    if wid(it) not in seen_pick:
+                        seen_pick.add(wid(it))
+                        picked.append(it)
         recycled = False
-        if len(picked) < limit:  # 已显示完 → 取最旧显示的回收补足，永不「没有更多」
+        if len(picked) < limit:  # 仍未显示项耗尽 → 取最旧显示的回收补足，永不「没有更多」
             recycled = True
-            fill = [it for it in items if wid(it) in shown_set]
+            fill = [it for it in items if wid(it) in seen_pick or wid(it) in shown_set]
             fill.sort(key=lambda it: shown.index(wid(it)) if wid(it) in shown else 10**9)
-            have = {wid(it) for it in picked}
             for it in fill:
                 if len(picked) >= limit:
                     break
-                if wid(it) in have:
+                w = wid(it)
+                if w in seen_pick:
                     continue
+                seen_pick.add(w)
                 picked.append(it)
-                have.add(wid(it))
 
         for it in picked:
             w = wid(it)
@@ -3739,11 +3795,11 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         for it in picked:
             counts[it.get("bucket") or "hard"] = counts.get(it.get("bucket") or "hard", 0) + 1
         meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
-                "quota": dict(RE.CURATED_QUOTA), "cast_available": True,
+                "quota": dict(LIB_BATCH_QUOTA), "cast_available": True,
                 "source": "userlib", "lib_total": len(items), "recycled": recycled,
-                "curated_version": "userlib_v2"}
+                "curated_version": "userlib_v3"}
         return J({"items": picked, "meta": meta,
-                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v2"})
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v3"})
     except Exception:
         return None
 
