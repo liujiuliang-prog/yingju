@@ -3529,7 +3529,7 @@ def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None):
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib5",
+        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib6",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3685,9 +3685,11 @@ async def build_user_reco_lib(env, uid, kind, lang):
         director = _lib_talent_works(ctx, sig_obj, "director", LIB_CAP)
         if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住演员档
             actor = [x[0] for x in RE.strategy_person(ctx, sig_obj, n=LIB_CAP)]
-        # v1.24：题材档(hard)内部先严格档(多题材交集∩地区∩语言)，再合集档(题材∩产地∩语言合集)缓冲，
-        # 严格档枯竭后由合集档续上，避免过早见底。两档都打 lane=hard，按此顺序入库即优先级顺序。
-        hard_strict = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=2)
+        # v1.30：题材档放宽为「命中任一题材」即可（min_genre=1）。
+        # 旧版严格档要求多题材交集>=2，题材选得多时交集为空、候选偏少易见底；
+        # 现两档均按命中任一（题材∩地区∩语言各命中其一），仍保留两档作排序梯度与兜底，
+        # 第二档经 seen 去重后自然成为缓冲，避免题材档枯竭。两档都打 lane=hard。
+        hard_strict = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
         hard_collection = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
         # 平替仅当演员档枯竭后启用：单独 lane，配比回退顺序里排在 actor 之后。
         substitute = [x[0] for x in RE.strategy_substitute(ctx, sig_obj, n=LIB_CAP)]

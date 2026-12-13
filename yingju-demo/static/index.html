@@ -7897,13 +7897,10 @@ function renderAll(){
   if(state.page==='board')renderBoard();
   if(state.page==='settings')renderSettings();
 }
-/* v1.1：离开网页前确认（浏览器只显示标准提示，不能自定义文案）。
-   只拦真正的整页离开/刷新；页内 SPA 导航与外链新窗口不触发。 */
-window.addEventListener('beforeunload',e=>{
-  e.preventDefault();
-  e.returnValue='';
-  return '';
-});
+/* v1.30：移除全局 beforeunload。
+   旧版用它拦"确定离开"，但偏好测试等站内跳转(location.href)会被一并拦下，
+   出现"再测一次弹确定离开"。应用数据（marks/草稿/画像）均已即时落盘，无需再拦，
+   故去掉，避免误伤正常站内导航。 */
 async function init(){
   applyMode();
   // 界面语言阶梯判定；设备/IP 自动判定不写 localStorage，保留后续重判能力。
