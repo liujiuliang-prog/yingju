@@ -524,6 +524,11 @@ async def login(env, b, ua=""):
         return J({"error": "用户名或密码错误"}, 401)
     token = await new_session(env, r["id"], await _device_label(ua))
     merged = await _merge_anon_events(env, r["id"], b.get("anon_id"))
+    # v1.22：每次登录让推荐库失效，下次推荐按当前画像重建一次（PM：登录后更新一次）
+    try:
+        await invalidate_user_reco_lib(env, r["id"])
+    except Exception:
+        pass
     return J({**auth_payload(r), "token": token, "merged_events": merged})
 
 
@@ -1539,6 +1544,11 @@ async def _sync_user_taste_from_profile(env, uid, p):
         "preferred_regions=excluded.preferred_regions, updated_at=datetime('now')",
         (uid, gender, age, json.dumps(fav_movies), json.dumps(fav_people, ensure_ascii=False),
          "casual", gen, json.dumps(langs), json.dumps(regions), ""))
+    # v1.22：口味变化 → 物化推荐库失效，下次推荐重建
+    try:
+        await invalidate_user_reco_lib(env, uid)
+    except Exception:
+        pass
 
 
 async def save_taste_profile(env, b):
@@ -1577,6 +1587,11 @@ async def save_taste_profile(env, b):
         await d1_run(env, sql, tuple(args))
     await _sync_user_taste_from_profile(env, uid, p)
     await d1_run(env, "UPDATE app_user SET calibrated=1 WHERE id=?", (uid,))
+    # v1.22：口味测试提交 → 物化推荐库失效，下次推荐按新画像重建
+    try:
+        await invalidate_user_reco_lib(env, uid)
+    except Exception:
+        pass
     return J({"ok": True, "profile": p, "calibrated": 1})
 
 
@@ -1887,6 +1902,11 @@ async def user_clear_data(env, b):
             await d1_run(env, sql, (uid,))
         except Exception:
             pass
+    # v1.22：清空数据同步清掉物化推荐库
+    try:
+        await invalidate_user_reco_lib(env, uid)
+    except Exception:
+        pass
     return J({"ok": True})
 
 
@@ -3367,6 +3387,348 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     meta_out["curated_version"] = "curated_v1"
     return J({"items": items, "meta": meta_out,
               "batch": uuid.uuid4().hex[:12], "version": "curated_v1"})
+
+
+# ================================================================ v1.22 注册用户推荐库
+# 设计（PM 定稿）：为「注册用户」物化一份按优先级排序的推荐库，登录后更新一次；
+# 每次推荐只从库里取「尚未显示过的最高优先级 20 部」，请求退化为一次 D1 读取 + 即时筛选。
+#   pri 1 = 偏好题材 ∩ 地区 ∩ 语言（strategy_hard strict/partial/union）
+#   pri 2 = 偏好演员作品（喜欢演员的主创作品）
+#   pri 3 = 偏好导演作品（喜欢导演的主创作品）
+#   pri 4 = 平替演员作品（strategy_substitute）
+#   pri 5 = 质量兜底（永远给满 20，不出现「没有更多」）
+# 红线：游客不建库，继续走 KV 缓存路径；筛选（地区/语言）在读取时即时过滤，不烘进库。
+_RECO_LIB_READY = False
+LIB_CAP = 360            # 每位用户每频道入库上限（题材/演员/导演/平替/兜底去重后）
+LIB_SHOWN_WINDOW = 400   # 显示标记滑动窗口：超出后最旧的重新可推荐，永不枯竭
+LIB_TTL = 86400          # 库超过 24h 视为过期，下次推荐懒重建（对齐「每次登录更新一次」）
+
+
+async def ensure_user_reco_lib_table(env):
+    global _RECO_LIB_READY
+    if _RECO_LIB_READY:
+        return
+    try:
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS user_reco_lib ("
+            "user_id TEXT, kind TEXT, sig TEXT, items TEXT, total INTEGER DEFAULT 0, "
+            "built_at TEXT, PRIMARY KEY(user_id, kind))")
+        await d1_run(env,
+            "CREATE TABLE IF NOT EXISTS user_reco_state ("
+            "user_id TEXT, kind TEXT, shown TEXT, updated_at TEXT, "
+            "PRIMARY KEY(user_id, kind))")
+        _RECO_LIB_READY = True
+    except Exception:
+        pass
+
+
+def _lib_sig(uid, kind, lang, profile, taste, marks, prefs):
+    """推荐库输入签名：任一画像/口味/标记/偏好/语言变化即触发重建。"""
+    payload = {
+        "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
+        "profile": profile or {}, "taste": taste or {},
+        "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
+        "prefs": prefs or {}, "v": "ulib1",
+    }
+    return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                                  default=str).encode("utf-8")).hexdigest()
+
+
+def _lib_stale(built_at, ttl=LIB_TTL):
+    if not built_at:
+        return True
+    try:
+        import datetime as _dt
+        s = str(built_at).replace("T", " ")[:19]
+        t = _dt.datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
+        return (_dt.datetime.utcnow() - t).total_seconds() > ttl
+    except Exception:
+        return True
+
+
+def _lib_talent_works(ctx, sig, role, cap):
+    """从演员图取「喜欢演员/导演」的主创作品，按质量分排序（对应 pri 2 / pri 3）。"""
+    graph = ctx.get("graph") or {}
+    pm = graph.get("pm") or []
+    ni = ctx.get("name_idx") or {}
+    by_id, th = ctx["by_id"], ctx["th"]
+    out, seen = [], set()
+    for p in (getattr(sig, "people", None) or []):
+        if p.get("role") != role:
+            continue
+        pi = ni.get(p.get("name"))
+        if pi is None or pi >= len(pm):
+            continue
+        for mid in (pm[pi] or []):
+            mid = int(mid)
+            if mid in seen or mid in sig.excluded:
+                continue
+            m = by_id.get(mid)
+            if not m or not RE._pass_quality(m, th):
+                continue
+            seen.add(mid)
+            out.append((mid, RE._q(m)))
+    out.sort(key=lambda x: -x[1])
+    return [mid for mid, _ in out[:cap]]
+
+
+async def _lib_ctx_movie(env, uid, lang):
+    code = LANG_KEY.get(lang or "zh", "zh")
+    profile = await rec_profile_of(env, uid) if uid else {}
+    taste = await taste_of(env, uid) if uid else {}
+    marks = await marks_of(env, uid) if uid else {}
+    feedback = await rec_feedback_of(env, uid) if uid else {}
+    light, meta, _, tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=True)
+    graph = await kv_json(env, "rec_graph")
+    try:
+        seeds = (await kv_json(env, "seed_talents")).get("talents") or {}
+    except Exception:
+        seeds = {}
+    pools = await kv_json(env, "pools")
+    hot = await kv_json(env, "hot")
+    hot_ids = {int(x.get("tmdb_id") or 0)
+               for x in ((hot.get("groups") or {}).get("movie_hot") or []) if x.get("tmdb_id")}
+    ctx = {"by_id": by_id, "graph": graph, "tags": tags or {},
+           "pools": [x for bucket in pools.values() for x in bucket],
+           "th": graph.get("th") or {},
+           "name_idx": {n: i for i, n in enumerate(graph.get("pn") or [])},
+           "hot_ids": hot_ids, "seeds": seeds}
+    return ctx, meta, profile, taste, marks, feedback, brief
+
+
+async def _lib_ctx_tv(env, uid, lang):
+    d = await works_data(env)
+    works = [m for m in (d.get("items") or [])
+             if str(m.get("type") or "") in ("series", "variety")]
+    profile = await rec_profile_of(env, uid) if uid else {}
+    taste = await taste_of(env, uid) if uid else {}
+    marks = await marks_of(env, uid) if uid else {}
+    feedback = await rec_feedback_of(env, uid) if uid else {}
+    spoken = profile.get("spoken_likes") or {}
+    like_ids = {int(x) for x in (spoken.get("series") or []) if str(x).isdigit()}
+    works_by_tid = {int(m.get("id") or 0): m for m in works}
+    anchor = set()
+    for tid in like_ids:
+        anchor |= set(works_by_tid.get(tid, {}).get("genres_cn") or [])
+    contract_cn, contract_hint = await contract_people_genres(env, profile)
+    hot_ids = {int(m["id"]) for m in sorted(
+        works, key=lambda x: -float(x.get("vote_count") or 0))[:20] if m.get("id")}
+    try:
+        tv_graph = await kv_json(env, "tv_rec_graph")
+        tv_seeds = await kv_json(env, "seed_talents")
+    except Exception:
+        tv_graph, tv_seeds = {}, {}
+    ctx = RE.adapt_tv_works(
+        works, persona_genres=contract_cn, persona_hint=contract_hint,
+        anchor_genres=anchor, lang_tags_of=derive_lang_tags, hot_ids=hot_ids,
+        tv_graph=tv_graph, seeds=tv_seeds)
+    meta = await kv_json(env, "meta")
+    return ctx, meta, profile, taste, marks, feedback, like_ids, lambda m, d2, l: work_brief(m, l)
+
+
+async def _save_user_reco_lib(env, uid, kind, sig, items):
+    await ensure_user_reco_lib_table(env)
+    await d1_run(env,
+        "INSERT INTO user_reco_lib(user_id,kind,sig,items,total,built_at) "
+        "VALUES(?,?,?,?,?,datetime('now')) "
+        "ON CONFLICT(user_id,kind) DO UPDATE SET sig=excluded.sig, items=excluded.items, "
+        "total=excluded.total, built_at=datetime('now')",
+        (uid, kind, sig, json.dumps(items, ensure_ascii=False), len(items)))
+    await d1_run(env, "DELETE FROM user_reco_state WHERE user_id=? AND kind=?", (uid, kind))
+
+
+async def invalidate_user_reco_lib(env, uid):
+    """登录/口味提交/清空数据时调用：删除物化库，下次推荐重建。"""
+    if not uid:
+        return
+    try:
+        await ensure_user_reco_lib_table(env)
+        await d1_run(env, "DELETE FROM user_reco_lib WHERE user_id=?", (uid,))
+        await d1_run(env, "DELETE FROM user_reco_state WHERE user_id=?", (uid,))
+    except Exception:
+        pass
+
+
+async def build_user_reco_lib(env, uid, kind, lang):
+    """按优先级物化注册用户推荐库；返回 (sig, items)。失败返回 None（上层回退实时算法）。"""
+    if RE is None:
+        return None
+    try:
+        prefs = await user_prefs(env, uid)
+        if kind == "tv":
+            ctx, meta, profile, taste, marks, feedback, like_ids, brief_fn = await _lib_ctx_tv(env, uid, lang)
+            ex = set(like_ids) | {abs(int(k)) for k in marks}
+            if prefs.get("hide_watched"):
+                ex |= {abs(int(w)) for w in await watched_of(env, uid)}
+            sig_obj = RE.Signals(profile=profile, taste=taste,
+                                 marks={abs(int(k)): v for k, v in marks.items()},
+                                 feedback=feedback, excluded=ex,
+                                 lang=LANG_KEY.get(lang or "zh", "zh"), year=current_year(meta))
+            dn = domain_names(meta)
+            by_id = ctx["by_id"]
+        else:
+            ctx, meta, profile, taste, marks, feedback, brief_fn = await _lib_ctx_movie(env, uid, lang)
+            ex = {int(k) for k in marks}
+            if prefs.get("hide_watched"):
+                ex |= {int(w) for w in await watched_of(env, uid)}
+            sig_obj = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
+                                 excluded=ex, lang=LANG_KEY.get(lang or "zh", "zh"),
+                                 year=current_year(meta))
+            dn = domain_names(meta)
+            by_id = ctx["by_id"]
+        sig_obj.excluded = set(ex) | set(sig_obj.excluded)
+
+        actor = _lib_talent_works(ctx, sig_obj, "actor", LIB_CAP)
+        director = _lib_talent_works(ctx, sig_obj, "director", LIB_CAP)
+        if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住 pri 2
+            actor = [x[0] for x in RE.strategy_person(ctx, sig_obj, n=LIB_CAP)]
+        hard = RE.strategy_hard(ctx, sig_obj, quota=LIB_CAP)
+        substitute = [x[0] for x in RE.strategy_substitute(ctx, sig_obj, n=LIB_CAP)]
+        ranked = sorted(
+            [p for p in ctx["pools"] if int(p.get("id") or 0) not in sig_obj.excluded],
+            key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
+        fill = [int(p["id"]) for p in ranked if p.get("id")]
+
+        tiers = [
+            (1, hard, None),
+            (2, actor, "你喜欢的影人"),
+            (3, director, "你喜欢的影人"),
+            (4, substitute, None),
+            (5, fill, "高分佳作"),
+        ]
+        specs, seen = [], set()
+        for pri, seq, label in tiers:
+            for x in seq:
+                if isinstance(x, (tuple, list)):
+                    mid, bucket, arg = int(x[0]), x[1], dict(x[2] or {})
+                else:
+                    mid, bucket, arg = int(x), ("person" if pri in (2, 3) else
+                                                "substitute" if pri == 4 else "coldstart"), {}
+                if mid in seen or mid in sig_obj.excluded:
+                    continue
+                seen.add(mid)
+                if label and "label" not in arg:
+                    arg["label"] = label
+                specs.append((mid, bucket, arg, pri))
+                if len(specs) >= LIB_CAP:
+                    break
+            if len(specs) >= LIB_CAP:
+                break
+        if not specs:
+            return None
+        cards = RE.to_items_curated(
+            [(m, b, a) for m, b, a, _ in specs], by_id, brief_fn, dn, lang, zone="main")
+        # 按 id 对齐（to_items_curated 会跳过 by_id 缺失的影片，zip 会错位）
+        card_by_id = {}
+        for c in cards:
+            k = abs(int(c.get("tmdb_id") or c.get("id") or 0))
+            if k:
+                card_by_id[k] = c
+        items = []
+        for mid, bucket, arg, pri in specs:
+            src = card_by_id.get(abs(int(mid)))
+            if not src:
+                continue
+            c = dict(src)
+            c["pri"] = pri
+            if kind == "tv":  # 剧集卡片补筛选字段（work_brief 无 region/lang_tags）
+                m = by_id.get(abs(int(mid))) or {}
+                c["region"] = m.get("region")
+                c["countries"] = m.get("countries") or c.get("countries") or []
+                c["lang_tags"] = m.get("lang_tags") or derive_lang_tags(m)
+            items.append(c)
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs)
+        await _save_user_reco_lib(env, uid, kind, sig, items)
+        return sig, items
+    except Exception:
+        return None
+
+
+async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="", limit=20):
+    """注册用户推荐主路径：读库 → 即时筛选 → 取未显示过的最高优先级 20 部。失败回退 None。"""
+    if RE is None or not uid:
+        return None
+    try:
+        prefs = await user_prefs(env, uid)
+        profile = await rec_profile_of(env, uid)
+        taste = await taste_of(env, uid)
+        marks = await marks_of(env, uid)
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs)
+        row = await d1_all(env,
+            "SELECT sig,items,built_at FROM user_reco_lib WHERE user_id=? AND kind=?", (uid, kind))
+        if row and row[0].get("sig") == sig and not _lib_stale(row[0].get("built_at")):
+            items = json.loads(row[0].get("items") or "[]")
+        else:
+            built = await build_user_reco_lib(env, uid, kind, lang)
+            if not built:
+                return None
+            items = built[1]
+        if not items:
+            return None
+
+        codes = parse_reco_codes(region)
+        lcodes = parse_reco_langs(lang_codes)
+        if codes or lcodes:
+            kept = []
+            for it in items:
+                if codes and not _region_group_match(codes, it.get("region"), it.get("countries")):
+                    continue
+                if lcodes and not reco_lang_match(lcodes, it):
+                    continue
+                kept.append(it)
+            if kept:
+                items = kept
+
+        st = await d1_all(env,
+            "SELECT shown FROM user_reco_state WHERE user_id=? AND kind=?", (uid, kind))
+        try:
+            shown = [int(x) for x in json.loads(st[0].get("shown") or "[]")] if st else []
+        except Exception:
+            shown = []
+        shown_set = set(shown)
+
+        def wid(c):
+            return abs(int(c.get("tmdb_id") or 0) or int(c.get("id") or 0))
+
+        fresh = [it for it in items if wid(it) not in shown_set]
+        picked = fresh[:limit]
+        recycled = False
+        if len(picked) < limit:  # 已显示完 → 取最旧显示的回收补足，永不「没有更多」
+            recycled = True
+            fill = [it for it in items if wid(it) in shown_set]
+            fill.sort(key=lambda it: shown.index(wid(it)) if wid(it) in shown else 10**9)
+            have = {wid(it) for it in picked}
+            for it in fill:
+                if len(picked) >= limit:
+                    break
+                if wid(it) in have:
+                    continue
+                picked.append(it)
+                have.add(wid(it))
+
+        for it in picked:
+            w = wid(it)
+            if w in shown_set:
+                shown.remove(w)
+            shown.append(w)
+        shown = shown[-LIB_SHOWN_WINDOW:]
+        await ensure_user_reco_lib_table(env)
+        await d1_run(env,
+            "INSERT INTO user_reco_state(user_id,kind,shown,updated_at) VALUES(?,?,?,datetime('now')) "
+            "ON CONFLICT(user_id,kind) DO UPDATE SET shown=excluded.shown, updated_at=datetime('now')",
+            (uid, kind, json.dumps(shown),))
+
+        counts = {}
+        for it in picked:
+            counts[it.get("bucket") or "hard"] = counts.get(it.get("bucket") or "hard", 0) + 1
+        meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
+                "quota": dict(RE.CURATED_QUOTA), "cast_available": True,
+                "source": "userlib", "lib_total": len(items), "recycled": recycled,
+                "curated_version": "userlib_v1"}
+        return J({"items": picked, "meta": meta,
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v1"})
+    except Exception:
+        return None
 
 
 async def rec_feedback(env, b):
@@ -5335,6 +5697,15 @@ class Default(WorkerEntrypoint):
             _region = g("region", "all") or "all"
             _ltags = g("langTags", "") or ""
             _bseed = int(g("batch_seed", "0") or 0)
+            # v1.22：注册用户走「物化推荐库」——一次 D1 读取 + 即时筛选，取未显示的最高优先级 20 部。
+            # 失败（未建库/算法不可用）自动回退到原实时算法，保证不空手。
+            if uid:
+                try:
+                    _lib = await serve_user_reco_lib(env, uid, "movie", _lang, _region, _ltags)
+                    if _lib is not None:
+                        return _lib
+                except Exception:
+                    pass
             # 游客结果缓存：电影精选冷启动 3-4s，缓存后新访客秒出；登录用户依赖画像不缓存。
             _ck = ""
             if not uid:
@@ -5365,10 +5736,20 @@ class Default(WorkerEntrypoint):
         if path == "/v1/recommend/tv/curated":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
             _tv_uid = g("user_id") or ""
+            if _tv_uid == "guest":
+                _tv_uid = ""
             _lang = g("lang", "zh")
             _region = g("region", "all") or "all"
             _ltags = g("langTags", "") or ""
             _bseed = int(g("batch_seed", "0") or 0)
+            # v1.22：注册用户走物化推荐库（剧集），失败回退实时算法。
+            if _tv_uid:
+                try:
+                    _lib = await serve_user_reco_lib(env, _tv_uid, "tv", _lang, _region, _ltags)
+                    if _lib is not None:
+                        return _lib
+                except Exception:
+                    pass
             # 游客结果缓存：剧集精选接口每次 5-8s（全量剧集适配+建图），游客结果固定，
             # 缓存 6 小时可让所有新访客秒出。登录用户依赖个人画像，绝不缓存。
             _ck = ""
