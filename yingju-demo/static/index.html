@@ -1009,12 +1009,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#" id="brand-home" aria-label="品味 首页"><img src="brand-mark.svg" alt="品味 主标识"><span class="brand-word">品味</span><span class="brand-tag">TRUE GRID | Your Taste</span></a>
     <div class="nav-main">
-      <div class="nav-group" data-group="home">
-        <button class="nav-item focusable" data-nav="home" data-nav-root="home" aria-expanded="false"><span class="nav-ico">⌂</span><span data-i18n="主页">主页</span><span class="nav-caret">›</span></button>
-        <div class="nav-sub" id="home-side">
-          <div id="home-tree"></div>
-        </div>
-      </div>
       <div class="nav-group" data-group="trend">
         <button class="nav-item focusable" data-nav="trend" data-nav-root="trend" aria-expanded="false"><span class="nav-ico">◈</span><span data-i18n="趋势">趋势</span><span class="nav-caret">›</span></button>
         <div class="nav-sub hidden" id="trend-side"><div id="trend-tree"></div></div>
@@ -1025,6 +1019,13 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
           <div class="sp-head"><span data-i18n="筛选">筛选</span><button class="sp-toggle focusable" id="clear-filters-side" data-i18n="清空全部">清空全部</button><button class="sp-toggle focusable" id="open-filter" aria-expanded="false" data-i18n="筛选">筛选</button></div>
           <div id="filter-panel"></div>
           <div id="active-chips" class="chips"></div>
+        </div>
+      </div>
+      <!-- v1.28 推荐后置：登录用户首屏走热播，推荐入口移到「发现/筛选」之后 -->
+      <div class="nav-group" data-group="home">
+        <button class="nav-item focusable" data-nav="home" data-nav-root="home" aria-expanded="false"><span class="nav-ico">⌂</span><span data-i18n="主页">主页</span><span class="nav-caret">›</span></button>
+        <div class="nav-sub" id="home-side">
+          <div id="home-tree"></div>
         </div>
       </div>
       <div class="nav-group" data-group="search">
@@ -1087,10 +1088,10 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
   </header>
 
   <nav class="bottom-tabs" id="bottom-tabs">
-    <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
     <button class="focusable" data-nav="hot"><span class="bi">◈</span><span data-i18n="热播">热播</span></button>
     <button class="focusable" data-nav="chart"><span class="bi">▤</span><span data-i18n="榜单">榜单</span></button>
     <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
+    <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
   </nav>
@@ -4649,6 +4650,18 @@ function warmOtherCuratedChannel(){
     });
   }catch(e){}
 }
+// v1.28 登录用户首屏热播提速：热播显示期间，浏览器空闲时后台预热「当前推荐频道」到会话缓存。
+// 关键点：复用 fetchCurated 的完整路径（curatedSig 签名 + curatedQuery 的 exclude + applyCurated 写缓存），
+// 而不是像 warmOtherCuratedChannel 那样手写简化 qs——后者不带 exclude，写出的缓存会与真实请求不一致。
+// 这样用户点进推荐页时 fetchCurated 直接命中本函数预热的缓存，秒出；不碰 state 的展示态、不改页面。
+function warmCuratedForAuthed(){
+  if(!isAuthed())return;
+  const kind=state.recKind==='tv'?'tv':'movie';
+  const sig=curatedSig(kind);
+  if(_curatedCache[sig])return; // 已缓存（含在途已写入）则不重复
+  const idle=window.requestIdleCallback||(cb=>setTimeout(cb,400));
+  idle(()=>{ try{ fetchCurated(kind).catch(()=>{}); }catch(e){} });
+}
 function curatedHeadHTML(){
   // 换一批主按钮放在标题栏内：手机点按、TV 方向键可达 OK 即可，双端一致。
   const counts=state.curatedMeta?.bucket_counts||{};
@@ -7850,15 +7863,30 @@ async function init(){
   navBindings();bindQuickTools();bindSearch();bindTopActions();bindInputModes();
   updateAuthUI();
   setLang(state.lang.code, fromStore, true); // v1.20：首屏跳过 renderAll，避免与 goto 重复渲染一次
-  goto('home');                       // 首屏唯一一次渲染，不等筛选选项/榜单索引接口
+  // v1.28 打开流畅度：实测登录用户推荐库首次 5~10s（建库/读库）、热播仅 ~1.2s。
+  // 登录用户首屏改走热播（缺省页），推荐入口后置到「发现/筛选」之后；热播显示期间后台预热推荐，
+  // 用户逛到推荐时直接命中缓存秒出。游客推荐有 head 预取(~1.9s)已够快，首屏保持推荐不变。
+  if(isAuthed()){
+    // 横版首屏落在「趋势」栏目（热播/榜单在其内），需主动展开该栏目手风琴
+    if(state.mode!=='mobile')['home','trend','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r==='trend'));
+    goto('board',{navRoot:(state.mode==='mobile'?'hot':'trend'),boardKey:state.hotBoard||'hot_movie'});
+  } else {
+    goto('home');                     // 游客首屏仍是推荐，与 head 预取签名对齐，秒出
+  }
   document.body.classList.add('ready');
   // 筛选题材与榜单索引只服务发现/榜单页，后台并行加载，不阻塞首屏
   Promise.all([loadOptions().catch(()=>{}), loadChartIndex().catch(()=>{})]);
   await restoreSession();
   await loadCrewPreferences(); // v0.8.4：种子库名单 + 已喜欢影人（非阻塞失败降级）
-  // v1.20：首屏 goto('home') 已渲染，游客无需再刷。登录用户 restoreSession 刚加载了云端标记，
-  // 需刷一次让标记徽章生效；游客跳过，省去一次重复 renderHome（重复重建 DOM + 重复埋点 + 重复请求）。
-  if(isAuthed())refreshAfterMark();
+  // v1.20：首屏已渲染，游客无需再刷。登录用户 restoreSession 刚加载了云端标记，
+  // 需刷一次让标记徽章生效；游客跳过，省去一次重复渲染（重复重建 DOM + 重复埋点 + 重复请求）。
+  if(isAuthed()){
+    refreshAfterMark();
+    // v1.28：热播首屏已渲染，浏览器空闲时后台预热推荐主频道（默认电影）。
+    // 直接复用 fetchCurated 走与真实进入推荐页完全相同的路径（缓存/在途锁/applyCurated），
+    // 保证缓存签名与结果一致；用户切到推荐或换频道时秒出。
+    setTimeout(()=>warmCuratedForAuthed(), 500);
+  }
   warmDetailSynopsis(); // 后台预取首屏详情简介，点开详情时秒出
   // v1.20：另一频道预热是慢接口(tv 5-8s)，首屏刚渲染完就发会与冷启动主请求抢资源，
   // 延后到浏览器空闲且首卡稳定后（2.5s），避免拖慢首屏；切频道时按需拉取仍会命中缓存。
