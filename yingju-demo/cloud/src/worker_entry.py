@@ -1897,7 +1897,8 @@ async def user_clear_data(env, b):
         return J({"error": "密码不正确"}, 403)
     for sql in ("DELETE FROM mark WHERE user_id=?", "DELETE FROM user_watched WHERE user_id=?",
                 "DELETE FROM user_event WHERE user_id=?", "DELETE FROM user_taste WHERE user_id=?",
-                "DELETE FROM answer_log WHERE user_id=?"):
+                "DELETE FROM answer_log WHERE user_id=?", "DELETE FROM user_learned_taste WHERE user_id=?",
+                "DELETE FROM rec_feedback WHERE user_id=?", "DELETE FROM rec_ban WHERE user_id=?"):
         try:
             await d1_run(env, sql, (uid,))
         except Exception:
@@ -2442,6 +2443,98 @@ async def ensure_rec_feedback_table(env):
         "user_id TEXT, combo TEXT, created_at TEXT, "
         "PRIMARY KEY(user_id,combo))")
     _RECFB_READY = True
+
+
+# ============================================================ v1.25 反馈学习层（长期化）
+# 设计：把用户在推荐流里的 like/dislike 沉淀成「增量偏好权重」，与显式口味档案分离——
+#   显式档案（user_taste_profile）只放用户说出口的喜欢，绝不伪造；
+#   学习层（user_learned_taste）放从行为推测的偏好，可增可减、长期累积（90 天窗口）。
+# like 加分 / dislike 减分：同一信号可先加后减归零（实现「增减调整」）。
+# 正向信号并入推荐召回（Signals），点赞的大冒险片题材就此「转正」进常规档。
+LEARN_TTL_DAYS = 90       # 学习信号有效窗口（与 rec_ban 3 个月对齐）
+LEARN_CLAMP = 6.0         # 单个信号累计分上下限，防单片反复刷爆
+LEARN_MIN = 0.5           # 达此绝对值才作为正向偏好/负向规避生效
+LEARN_W = {"genre": 1.0, "region": 0.5, "lang": 0.5, "person": 1.2, "tag": 0.3}
+_LEARNED_READY = False
+
+
+async def ensure_learned_taste_table(env):
+    global _LEARNED_READY
+    if _LEARNED_READY:
+        return
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS user_learned_taste ("
+        "user_id TEXT, dim TEXT, val TEXT, score REAL, hits INTEGER, updated_at TEXT, "
+        "PRIMARY KEY(user_id,dim,val))")
+    await d1_run(env,
+        "CREATE INDEX IF NOT EXISTS idx_ult_user ON user_learned_taste(user_id,updated_at)")
+    _LEARNED_READY = True
+
+
+async def learn_from_feedback(env, uid, mid, signal, dims, people, m):
+    """一次 like/dislike → 拆成题材/地区/语言/影人/软标签信号，增量写入学习层。
+    like +w / dislike -w；同一信号可增可减（先喜欢后不喜欢→归零）。错误静默，绝不影响反馈主流程。"""
+    if not uid or signal not in ("like", "dislike"):
+        return
+    try:
+        sign = 1.0 if signal == "like" else -1.0
+        sigs = []
+        for g in set(m.get("_gs") or []):
+            sigs.append(("genre", str(g), LEARN_W["genre"]))
+        for c in set(m.get("countries") or []):
+            sigs.append(("region", str(c).lower(), LEARN_W["region"]))
+        if m.get("region"):
+            sigs.append(("region", str(m["region"]).lower(), LEARN_W["region"]))
+        for l in set(m.get("lang_tags") or []):
+            sigs.append(("lang", str(l).lower(), LEARN_W["lang"]))
+        for p in (people or [])[:12]:
+            sigs.append(("person", str(p), LEARN_W["person"]))
+        for d, vals in (dims or {}).items():
+            for v in (vals or []):
+                sigs.append(("tag", str(d) + "|" + str(v), LEARN_W["tag"]))
+        if not sigs:
+            return
+        await ensure_learned_taste_table(env)
+        for dim, val, w in sigs[:40]:
+            delta = sign * w
+            await d1_run(env,
+                "INSERT INTO user_learned_taste(user_id,dim,val,score,hits,updated_at) "
+                "VALUES(?,?,?,?,1,datetime('now')) "
+                "ON CONFLICT(user_id,dim,val) DO UPDATE SET "
+                "score=MAX(-?,MIN(?,score+excluded.score)), hits=hits+1, "
+                "updated_at=datetime('now')",
+                (uid, dim, val, delta, LEARN_CLAMP, LEARN_CLAMP))
+    except Exception:
+        pass
+
+
+async def learned_taste_of(env, uid):
+    """读学习层：按维度分组返回 {genre:{val:score},...}；90 天内、|score|≥LEARN_MIN 才生效。
+    正分=正向偏好（并入召回），负分=规避信号（大冒险避开）。"""
+    out = {"genre": {}, "region": {}, "lang": {}, "person": {}, "tag": {}}
+    if not uid:
+        return out
+    try:
+        await ensure_learned_taste_table(env)
+        rows = await d1_all(env,
+            "SELECT dim,val,score FROM user_learned_taste "
+            f"WHERE user_id=? AND updated_at>=datetime('now','-{int(LEARN_TTL_DAYS)} day')", (uid,))
+        for r in rows:
+            dim, val = str(r.get("dim") or ""), str(r.get("val") or "")
+            sc = float(r.get("score") or 0)
+            if dim in out and val and abs(sc) >= LEARN_MIN:
+                out[dim][val] = sc
+    except Exception:
+        pass
+    return out
+
+
+def _learned_digest(learned):
+    """学习层摘要（签名用）：稳定排序，任一增减都改变签名→触发推荐库重建。"""
+    if not learned:
+        return {}
+    return {k: sorted((str(x), round(float(y), 2)) for x, y in (v or {}).items() if abs(float(y)) >= LEARN_MIN)
+            for k, v in learned.items() if isinstance(v, dict)}
 
 
 async def rec_exposure_of(env, uid):
@@ -3433,13 +3526,13 @@ async def ensure_user_reco_lib_table(env):
         pass
 
 
-def _lib_sig(uid, kind, lang, profile, taste, marks, prefs):
-    """推荐库输入签名：任一画像/口味/标记/偏好/语言变化即触发重建。"""
+def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None):
+    """推荐库输入签名：任一画像/口味/标记/偏好/语言/反馈学习信号变化即触发重建。"""
     payload = {
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "v": "ulib3",
+        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib4",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3566,6 +3659,7 @@ async def build_user_reco_lib(env, uid, kind, lang):
         return None
     try:
         prefs = await user_prefs(env, uid)
+        learned = await learned_taste_of(env, uid)  # v1.25 反馈学习层（点赞转正/增减调整）
         if kind == "tv":
             ctx, meta, profile, taste, marks, feedback, like_ids, brief_fn = await _lib_ctx_tv(env, uid, lang)
             ex = set(like_ids) | {abs(int(k)) for k in marks}
@@ -3573,7 +3667,7 @@ async def build_user_reco_lib(env, uid, kind, lang):
                 ex |= {abs(int(w)) for w in await watched_of(env, uid)}
             sig_obj = RE.Signals(profile=profile, taste=taste,
                                  marks={abs(int(k)): v for k, v in marks.items()},
-                                 feedback=feedback, excluded=ex,
+                                 feedback=feedback, excluded=ex, learned=learned,
                                  lang=LANG_KEY.get(lang or "zh", "zh"), year=current_year(meta))
             dn = domain_names(meta)
             by_id = ctx["by_id"]
@@ -3583,7 +3677,8 @@ async def build_user_reco_lib(env, uid, kind, lang):
             if prefs.get("hide_watched"):
                 ex |= {int(w) for w in await watched_of(env, uid)}
             sig_obj = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
-                                 excluded=ex, lang=LANG_KEY.get(lang or "zh", "zh"),
+                                 excluded=ex, learned=learned,
+                                 lang=LANG_KEY.get(lang or "zh", "zh"),
                                  year=current_year(meta))
             dn = domain_names(meta)
             by_id = ctx["by_id"]
@@ -3661,7 +3756,7 @@ async def build_user_reco_lib(env, uid, kind, lang):
                 c["countries"] = m.get("countries") or c.get("countries") or []
                 c["lang_tags"] = m.get("lang_tags") or derive_lang_tags(m)
             items.append(c)
-        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs)
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned)
         await _save_user_reco_lib(env, uid, kind, sig, items)
         return sig, items
     except Exception:
@@ -3678,7 +3773,8 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         profile = await rec_profile_of(env, uid)
         taste = await taste_of(env, uid)
         marks = await marks_of(env, uid)
-        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs)
+        learned = await learned_taste_of(env, uid)  # v1.25：反馈变化纳入签名，点赞后立即重建
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned)
         row = await d1_all(env,
             "SELECT sig,items,built_at FROM user_reco_lib WHERE user_id=? AND kind=?", (uid, kind))
         if row and row[0].get("sig") == sig and not _lib_stale(row[0].get("built_at")):
@@ -3797,9 +3893,9 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
                 "quota": dict(LIB_BATCH_QUOTA), "cast_available": True,
                 "source": "userlib", "lib_total": len(items), "recycled": recycled,
-                "curated_version": "userlib_v3"}
+                "curated_version": "userlib_v4", "learned": True}
         return J({"items": picked, "meta": meta,
-                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v3"})
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v4"})
     except Exception:
         return None
 
@@ -3839,6 +3935,8 @@ async def rec_feedback(env, b):
         "VALUES(?,?,?,?,?,?,datetime('now'))",
         (uid, batch or "manual", mid, signal,
          json.dumps(dims, ensure_ascii=False), json.dumps(people[:12], ensure_ascii=False)))
+    # v1.25：like/dislike 沉淀为增量偏好权重（可增可减、长期化），题材/影人/软标签入学习层
+    await learn_from_feedback(env, uid, mid, signal, dims, people, m)
     # v1.3 §3.3：点「不感兴趣」→ 该片导演 + 题材组合拉黑 3 个月（雪崩阻断）
     if signal == "dislike":
         gs = set(m.get("_gs") or [])

@@ -67,7 +67,7 @@ class Signals:
     """把 L1/L3 显式数据整理成召回信号。"""
 
     def __init__(self, profile=None, taste=None, marks=None, feedback=None,
-                 excluded=None, lang="zh", year=2026):
+                 excluded=None, lang="zh", year=2026, learned=None):
         p = profile or {}
         spoken = p.get("spoken_likes") or {}
         directions = p.get("preferred_directions") or {}
@@ -104,6 +104,23 @@ class Signals:
         self.excluded |= {int(x) for x in ((profile or {}).get("excluded_ids") or [])}
         self.excluded |= set(self.marks)
         self.feedback = feedback or {}
+        # v1.25 反馈学习层：把 like 沉淀的正向题材/地区/语言/影人并入召回信号，
+        # 点赞的大冒险片题材就此「转正」进常规档；dislike 权重归零自然退出。
+        # 学习信号只做「正向并入」，绝不伪造显式档案；负向规避仍走 rec_ban/banned_people。
+        self.learned = learned or {}
+        for g, sc in (self.learned.get("genre") or {}).items():
+            if float(sc) >= 0.5:
+                self.genres.add(str(g))
+        for r, sc in (self.learned.get("region") or {}).items():
+            if float(sc) >= 0.5:
+                self.regions.add(str(r).lower())
+        for l, sc in (self.learned.get("lang") or {}).items():
+            if float(sc) >= 0.5:
+                self.langs.add(str(l).lower())
+        known_people = {p["name"] for p in self.people}
+        for name, sc in (self.learned.get("person") or {}).items():
+            if float(sc) >= 0.5 and name not in known_people:
+                self.people.append({"name": str(name), "role": "actor", "coverage": "learned"})
         self.lang = lang
         self.year = year
 
