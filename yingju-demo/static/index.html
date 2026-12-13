@@ -72,6 +72,12 @@ img{display:block;max-width:100%}
 
 /* ---------- 双端骨架 ---------- */
 .app{height:100dvh;overflow:hidden}
+/* v1.31 修问题6：head 首帧判定已给 <html> 打模式类，但 #app 容器原先硬编码 class="app tv"，
+   要等 body 末尾 applyMode() 才切成 mobile；这段启动期 tv grid 布局会把顶栏 .brand-mobile
+   错位排到右下角（竖版等待期右下角的藤叶「品味」logo）。去掉硬编码 tv 后，JS 接管前
+   先用 <html> 的模式类让 #app 按正确端布局；applyMode() 给 #app 补上 tv/mobile 后此兜底自动失效。 */
+html.mobile .app:not(.tv):not(.mobile){display:flex;flex-direction:column}
+html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
 .app.tv{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
 .app.mobile{display:flex;flex-direction:column}
 .sidebar{grid-row:1/3;background:#0B0F14;border-right:1px solid rgba(255,255,255,.05);padding:22px 14px 12px;display:flex;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative;z-index:30}
@@ -1016,7 +1022,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 </style>
 </head>
 <body>
-<div class="app tv" id="app">
+<div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#" id="brand-home" aria-label="品味 首页"><img src="brand-mark.svg" alt="品味 主标识"><span class="brand-word">品味</span><span class="brand-tag">TRUE GRID | Your Taste</span></a>
     <div class="nav-main">
