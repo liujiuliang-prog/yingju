@@ -23,6 +23,8 @@ id = "fb1a47682abb475cba766bab183d9447"
 
 [vars]
 API_TITLE = "影视荐 API"
+# 运维端点密钥（/v1/ops/*，仅预建推荐库，无破坏性）；只走 header/query，不下发前端。
+OPS_KEY = "yjops_747dd33bb1a172cf675aadb6bb075f52"
 
 # 部署命令：
 #   npx wrangler d1 create yingju-users

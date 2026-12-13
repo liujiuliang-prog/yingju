@@ -524,11 +524,8 @@ async def login(env, b, ua=""):
         return J({"error": "用户名或密码错误"}, 401)
     token = await new_session(env, r["id"], await _device_label(ua))
     merged = await _merge_anon_events(env, r["id"], b.get("anon_id"))
-    # v1.22：每次登录让推荐库失效，下次推荐按当前画像重建一次（PM：登录后更新一次）
-    try:
-        await invalidate_user_reco_lib(env, r["id"])
-    except Exception:
-        pass
+    # v1.29：不再每次登录强制清库。库签名 _lib_sig 已含 profile/taste/marks/prefs/learned，
+    # 画像真变了 natural 重建；登录直接命中运维端预建的库，秒出。清库仅在口味提交/清数据时做。
     return J({**auth_payload(r), "token": token, "merged_events": merged})
 
 
@@ -3763,6 +3760,69 @@ async def build_user_reco_lib(env, uid, kind, lang):
         return None
 
 
+# ------------------------------------------------------------------ 运维：批量预建推荐库（v1.29）
+# 背景：库原本「按读懒建」，老用户从没请求过就没有库，首次推荐要等 5-10s。
+# 该端点让 Worker 自己遍历已注册用户、提前 build 好 movie+tv 库并落 D1，供登录后直接命中秒出。
+# 鉴权：运维密钥在 [vars] OPS_KEY（不下发前端），调用需带 ?key= 或 header X-Ops-Key。
+async def _ops_authorized(env, key):
+    if not key:
+        return False
+    try:
+        expect = getattr(env, "OPS_KEY", "") or ""
+        return bool(expect) and str(key) == str(expect)
+    except Exception:
+        return False
+
+
+async def ops_list_users(env, only_unbuilt=False, limit=500):
+    """列出 app_user 中有密码的正式注册用户（排除游客自动注册），附库状态。"""
+    await ensure_user_reco_lib_table(env)
+    rows = await d1_all(env,
+        "SELECT id,username,calibrated,created_at FROM app_user "
+        "WHERE password_hash IS NOT NULL AND password_hash<>'' ORDER BY created_at LIMIT ?", (limit,))
+    users = []
+    for r in rows:
+        uid = r["id"]
+        libs = await d1_all(env, "SELECT kind,total,built_at FROM user_reco_lib WHERE user_id=?", (uid,))
+        m = next((x for x in libs if x.get("kind") == "movie"), None)
+        tv = next((x for x in libs if x.get("kind") == "tv"), None)
+        has = bool(m and int(m.get("total") or 0) > 0) and bool(tv and int(tv.get("total") or 0) > 0)
+        if only_unbuilt and has:
+            continue
+        users.append({"uid": uid, "username": r.get("username"),
+                      "calibrated": int(r.get("calibrated") or 0),
+                      "movie": int((m or {}).get("total") or 0),
+                      "tv": int((tv or {}).get("total") or 0)})
+    return users
+
+
+async def ops_prewarm(env, only_unbuilt=True, kinds=("movie", "tv"), limit=500, uid=None):
+    """对已注册用户逐个 build 推荐库；返回成功/失败明细，幂等可重跑。
+    uid 指定时只处理单个用户（配合外部循环，避免单请求建太多用户超时）。"""
+    await ensure_user_reco_lib_table(env)
+    if uid:
+        users = [{"uid": uid, "username": "", "calibrated": 1, "movie": 0, "tv": 0}]
+    else:
+        users = await ops_list_users(env, only_unbuilt=only_unbuilt, limit=limit)
+    ok, fail = [], []
+    for u in users:
+        uid_i = u["uid"]
+        built, totals = {}, {}
+        for kind in kinds:
+            try:
+                r = await build_user_reco_lib(env, uid_i, kind, "zh")
+                built[kind] = bool(r and len(r[1]) > 0)
+                totals[kind] = len(r[1]) if r else 0
+            except Exception:
+                built[kind] = False
+                totals[kind] = 0
+        if all(built.values()):
+            ok.append({**u, "built": built, "totals": totals})
+        else:
+            fail.append({**u, "built": built, "totals": totals})
+    return {"scanned": len(users), "ok": len(ok), "fail": len(fail), "ok_list": ok, "fail_list": fail}
+
+
 async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="", limit=20):
     """注册用户推荐主路径：读库 → 即时筛选 → 取未显示过的最高优先级 20 部。失败回退 None。"""
     if RE is None or not uid:
@@ -5727,6 +5787,22 @@ class Default(WorkerEntrypoint):
 
         if path == "/health":
             return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE)})
+        # 运维端点（v1.29）：批量预建注册用户推荐库；密钥取 [vars] OPS_KEY，不下发前端。
+        if path in ("/v1/ops/prewarm", "/v1/ops/users"):
+            _key = g("key") or request.headers.get("X-Ops-Key", "")
+            if not await _ops_authorized(env, _key):
+                return J({"error": "forbidden"}, 403)
+            if path == "/v1/ops/users":
+                return J({"users": await ops_list_users(env,
+                          only_unbuilt=g("only_unbuilt", "0") in ("1", "true"),
+                          limit=int(g("limit", "500") or 500))})
+            _kinds = g("kind", "both")
+            _kinds = ("movie", "tv") if _kinds == "both" else (_kinds,)
+            return J(await ops_prewarm(env,
+                     only_unbuilt=g("only_unbuilt", "1") not in ("0", "false"),
+                     kinds=tuple(k for k in _kinds if k in ("movie", "tv")),
+                     limit=int(g("limit", "3") or 3),
+                     uid=g("uid", "") or None))
         if path == "/v1/geo":
             # UI 语言 IP 兜底：只回传 Cloudflare 注入的国家码，不做定位、不写库。
             # 前端读取顺序：手动存储 > navigator.language > 本接口 > 默认 zh-CN。
