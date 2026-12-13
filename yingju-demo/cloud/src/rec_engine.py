@@ -667,6 +667,69 @@ def strategy_hard(ctx, sig, quota=CURATED_QUOTA["hard"]):
     return out[:quota]
 
 
+# 用户偏好语言存的是宏观码（zh/ja/ko/en_other），影片 lang_tags 是 14 桶细码。
+# 展开后再匹配，避免拿 zh 直接撞 hans 而全部落空（旧 _geo_ok 的隐性口径坑）。
+_MACRO_LANG_EXPAND = {
+    "zh": ("hans", "hant", "yue"), "ja": ("ja",), "ko": ("ko",),
+    "en_other": ("en", "fr", "de", "it", "es", "ru", "pt", "nl", "sv", "da", "tr", "th", "other"),
+}
+
+
+def _expand_want_langs(codes):
+    out = set()
+    for c in (codes or []):
+        c = str(c).strip().lower()
+        if not c:
+            continue
+        for x in _MACRO_LANG_EXPAND.get(c, (c,)):
+            out.add(x)
+    return out
+
+
+def strategy_hard_exact(ctx, sig, quota=CURATED_QUOTA["hard"], min_genre=2):
+    """硬偏好·单档充分展开（注册用户物化推荐库专用）。
+
+    min_genre=2 → 严格档：多题材交集(>=2) ∩ 地区合集 ∩ 偏好语言；
+    min_genre=1 → 合集档：题材合集(>=1) ∩ 产地合集 ∩ 语言合集。
+    三个维度都按「合集命中」判定（命中用户偏好之一即可），未填的维度不设限。
+    与 strategy_hard 的区别：只出一档、按质量充分展开到 quota，供物化库
+    按优先级串行消费——严格档枯竭后还有合集档缓冲，避免过早见底。
+    """
+    by_id, th = ctx["by_id"], ctx["th"]
+    want_g = set(sig.genres)
+    want_r = {str(x).lower() for x in (sig.regions or []) if str(x)}
+    want_l = _expand_want_langs(sig.langs)
+    if not (want_g or want_r or want_l):
+        return []
+    if min_genre >= 2 and not want_g:
+        return []  # 严格档必须有多题材信号
+    out = []
+    for p in ctx["pools"]:
+        mid = int(p["id"])
+        if mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not _pass_quality(m, th):
+            continue
+        n_hit = len(_m_genres(m) & want_g)
+        if want_g and n_hit < min_genre:
+            continue
+        # 地区/语言各按「合集命中」：用户填了就要求命中其一，没填不设限。
+        rs, ls = _m_regions(m), _m_langs(m)
+        if want_r and not (rs & want_r):
+            continue
+        if want_l and not (ls & want_l):
+            continue
+        if min_genre >= 2:
+            out.append((mid, "hard_strict",
+                        {"reason": "题材多项交集 · 国别语言全中", "overlap": n_hit, "tier": "strict"}))
+        else:
+            out.append((mid, "hard_partial",
+                        {"reason": "题材/产地/语言都合你意", "overlap": n_hit, "tier": "collection"}))
+    out.sort(key=lambda x: -_q(by_id.get(x[0]) or {}))
+    return out[:quota]
+
+
 def _persona_recall(ctx, sig, n, kind):
     """样本无演员/导演出演字段时的统一戏路降级路径（电影/剧集共用）。
 

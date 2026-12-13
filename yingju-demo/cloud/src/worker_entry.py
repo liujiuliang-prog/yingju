@@ -3392,11 +3392,14 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
 # ================================================================ v1.22 注册用户推荐库
 # 设计（PM 定稿）：为「注册用户」物化一份按优先级排序的推荐库，登录后更新一次；
 # 每次推荐只从库里取「尚未显示过的最高优先级 20 部」，请求退化为一次 D1 读取 + 即时筛选。
-#   pri 1 = 偏好题材 ∩ 地区 ∩ 语言（strategy_hard strict/partial/union）
-#   pri 2 = 偏好演员作品（喜欢演员的主创作品）
-#   pri 3 = 偏好导演作品（喜欢导演的主创作品）
-#   pri 4 = 平替演员作品（strategy_substitute）
-#   pri 5 = 质量兜底（永远给满 20，不出现「没有更多」）
+#   pri 1 = 多题材交集 ∩ 地区合集 ∩ 偏好语言（strategy_hard_exact min_genre=2 严格档）
+#   pri 2 = 题材合集 ∩ 产地合集 ∩ 语言合集（strategy_hard_exact min_genre=1 合集档，避免枯竭）★v1.23新增
+#   pri 3 = 偏好演员作品（喜欢演员的主创作品）
+#   pri 4 = 偏好导演作品（喜欢导演的主创作品）
+#   pri 5 = 平替演员作品（strategy_substitute）——必须在 pri 3 偏好演员作品枯竭后才开始
+#   pri 6 = 大冒险（strategy_d，破圈探索；v1.23 补回，此前物化库遗漏）
+#   pri 7 = 质量兜底（永远给满 20，不出现「没有更多」）
+# 优先级严格串行消费：前一档未用完不给下一档，保证「最高优先级的未显示 20 部」。
 # 红线：游客不建库，继续走 KV 缓存路径；筛选（地区/语言）在读取时即时过滤，不烘进库。
 _RECO_LIB_READY = False
 LIB_CAP = 360            # 每位用户每频道入库上限（题材/演员/导演/平替/兜底去重后）
@@ -3428,7 +3431,7 @@ def _lib_sig(uid, kind, lang, profile, taste, marks, prefs):
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "v": "ulib1",
+        "prefs": prefs or {}, "v": "ulib2",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3580,21 +3583,32 @@ async def build_user_reco_lib(env, uid, kind, lang):
 
         actor = _lib_talent_works(ctx, sig_obj, "actor", LIB_CAP)
         director = _lib_talent_works(ctx, sig_obj, "director", LIB_CAP)
-        if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住 pri 2
+        if not actor and not director:  # 无演员图（剧集降级）：用戏路策略兜住 pri 3
             actor = [x[0] for x in RE.strategy_person(ctx, sig_obj, n=LIB_CAP)]
-        hard = RE.strategy_hard(ctx, sig_obj, quota=LIB_CAP)
+        # v1.23：硬偏好拆成两档各自充分展开——严格档(多题材交集) 与 合集档(题材∩产地∩语言合集)。
+        # 严格档枯竭后由合集档缓冲，避免「过早见底」。
+        hard_strict = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=2)
+        hard_collection = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
+        # 平替严格排在演员/导演之后（pri 5），由 tiers 串行顺序保证「演员作品枯竭后才平替」。
         substitute = [x[0] for x in RE.strategy_substitute(ctx, sig_obj, n=LIB_CAP)]
+        # v1.23：补回大冒险（此前物化库遗漏），破圈探索档 pri 6。
+        try:
+            adventure = RE.strategy_d(ctx, sig_obj, n=LIB_CAP)
+        except Exception:
+            adventure = []
         ranked = sorted(
             [p for p in ctx["pools"] if int(p.get("id") or 0) not in sig_obj.excluded],
             key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
         fill = [int(p["id"]) for p in ranked if p.get("id")]
 
         tiers = [
-            (1, hard, None),
-            (2, actor, "你喜欢的影人"),
-            (3, director, "你喜欢的影人"),
-            (4, substitute, None),
-            (5, fill, "高分佳作"),
+            (1, hard_strict, None),
+            (2, hard_collection, None),
+            (3, actor, "你喜欢的影人"),
+            (4, director, "你喜欢的影人"),
+            (5, substitute, None),
+            (6, adventure, None),
+            (7, fill, "高分佳作"),
         ]
         specs, seen = [], set()
         for pri, seq, label in tiers:
@@ -3602,8 +3616,10 @@ async def build_user_reco_lib(env, uid, kind, lang):
                 if isinstance(x, (tuple, list)):
                     mid, bucket, arg = int(x[0]), x[1], dict(x[2] or {})
                 else:
-                    mid, bucket, arg = int(x), ("person" if pri in (2, 3) else
-                                                "substitute" if pri == 4 else "coldstart"), {}
+                    # 裸 id 档位：pri3/4=影人作品, pri5=平替, pri7=高分兜底。
+                    # pri1/2（硬偏好 tuple）与 pri6（大冒险 tuple）自带 bucket，不走这里。
+                    mid, bucket, arg = int(x), ("person" if pri in (3, 4) else
+                                                "substitute" if pri == 5 else "coldstart"), {}
                 if mid in seen or mid in sig_obj.excluded:
                     continue
                 seen.add(mid)
@@ -3725,9 +3741,9 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
                 "quota": dict(RE.CURATED_QUOTA), "cast_available": True,
                 "source": "userlib", "lib_total": len(items), "recycled": recycled,
-                "curated_version": "userlib_v1"}
+                "curated_version": "userlib_v2"}
         return J({"items": picked, "meta": meta,
-                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v1"})
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v2"})
     except Exception:
         return None
 
