@@ -5995,7 +5995,7 @@ class Default(WorkerEntrypoint):
             return await cold_answer(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/demand":
             return await submit_demand(env, to_py(await request.json()))
-        # 有限精选 v3：一次恰好 20 部（10 硬偏好 + 5 影星导演 + 2 平替 + 3 大冒险），
+        # 有限精选：一次恰好 24 部（12 硬偏好 + 6 影星导演 + 3 平替 + 3 大冒险），
         # 换一批靠 exclude 整批替换 + batch_seed 轮换，不无限翻页。
         if path == "/v1/recommend/curated":
             excluded = [int(x) for x in re.findall(r"\d+", g("exclude", ""))][:400]
@@ -6021,7 +6021,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:movie:v21:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:movie:v22:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
@@ -6066,7 +6066,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:tv:v21:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:tv:v22:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:

@@ -837,7 +837,7 @@ def strategy_substitute(ctx, sig, n=CURATED_QUOTA["substitute"]):
 
 
 def assemble_curated(ctx, sig):
-    """有限精选统一入口：严格 10+5+2+3=20，带 bucket/中文标签，去重后不足按档补齐。
+    """有限精选统一入口：严格 12+6+3+3=24，带 bucket/中文标签，去重后不足按档补齐。
 
     电影与电视剧共用本函数，区别只在喂进来的样本（ctx）：
       - 样本带演员/导演图 → cast_available=True，person/substitute 走精确主创/平替；
