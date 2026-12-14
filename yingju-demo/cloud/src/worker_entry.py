@@ -439,10 +439,18 @@ def OPTIONS():
 
 
 # ------------------------------------------------------------------ 业务
+def valid_password(pw):
+    """v1.47：6-12 位，仅英文字母与数字（大小写均可）；大小写不敏感由 pw_verify 保证。"""
+    s = str(pw or "")
+    return 6 <= len(s) <= 12 and bool(re.fullmatch(r"[A-Za-z0-9]+", s))
+
+
 def pw_encode(pw, salt=None):
-    """轻量加盐摘要（Worker CPU 有限，不引入第三方库）。"""
+    """轻量加盐摘要（Worker CPU 有限，不引入第三方库）。
+    v1.47：新规则大小写不敏感——注册/改密码一律存小写归一化后的摘要。"""
     salt = salt or uuid.uuid4().hex[:12]
-    h = hashlib.sha256((salt + "|" + pw).encode("utf-8")).hexdigest()
+    p = str(pw or "").lower()
+    h = hashlib.sha256((salt + "|" + p).encode("utf-8")).hexdigest()
     for _ in range(800):
         h = hashlib.sha256((h + salt).encode("utf-8")).hexdigest()
     return salt + "$" + h
@@ -452,7 +460,14 @@ def pw_verify(pw, stored):
     if not stored or "$" not in stored:
         return False
     salt = stored.split("$", 1)[0]
-    return pw_encode(pw, salt) == stored
+    # 新账号：按小写归一化验证（大小写不敏感）。
+    if pw_encode(pw, salt) == stored:
+        return True
+    # 兼容老账号：老密码按原大小写存储，再按原样验证一次，避免老用户突然登不进。
+    h = hashlib.sha256((salt + "|" + str(pw or "")).encode("utf-8")).hexdigest()
+    for _ in range(800):
+        h = hashlib.sha256((h + salt).encode("utf-8")).hexdigest()
+    return (salt + "$" + h) == stored
 
 
 def valid_username(name):
@@ -470,6 +485,33 @@ async def user_by_name(env, name):
         "SELECT id,auto_id,username,password_hash,email,phone,calibrated FROM app_user "
         "WHERE username=? COLLATE NOCASE", (name,))
     return rows[0] if rows else None
+
+
+async def username_suggestions(env, name, limit=3):
+    """用户名被占用时，参照邮箱常用方式给 3 个可用建议（后缀/数字），供用户点选或自改。
+    只返回确实未被占用的候选；越权/异常静默跳过，绝不影响注册主流程。"""
+    out = []
+    seen = {str(name).lower()}
+    base = str(name or "").strip()
+    # 邮箱用户名保留 @ 前的本地部分做词根，避免建议出整串邮箱加后缀的怪样子。
+    root = base.split("@", 1)[0] if "@" in base else base
+    root = root.strip(".+-_") or base
+    # 候选顺序：数字后缀（最自然）→ 下划线 → 双下划线数字，覆盖常见习惯。
+    cands = [f"{root}{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9)]
+    cands += [f"{root}_{n}" for n in (1, 2, 3, 4, 5)]
+    cands += [f"{root}{n}" for n in (10, 20, 30, 88)]
+    for c in cands:
+        if len(out) >= limit:
+            break
+        if not valid_username(c) or c.lower() in seen:
+            continue
+        seen.add(c.lower())
+        try:
+            if not await user_by_name(env, c):
+                out.append(c)
+        except Exception:
+            continue
+    return out
 
 
 _SESSION_DEV_READY = False
@@ -521,12 +563,16 @@ async def register(env, b, ua=""):
     pw2 = str(b.get("password2") or "")
     if not valid_username(name):
         return J({"error": "账号需 2-64 位，可用各国文字（中文/繁体/日文/韩文等）、字母、数字、邮箱或点横线"}, 400)
-    if len(pw) < 6:
-        return J({"error": "密码至少 6 位"}, 400)
+    if not valid_password(pw):
+        return J({"error": "密码需 6-12 位，仅限英文字母和数字（大小写均可）"}, 400)
     if pw != pw2:
         return J({"error": "两次输入的密码不一致"}, 400)
     if await user_by_name(env, name):
-        return J({"error": "账号已被占用，请换一个或直接用邮箱登录"}, 409)
+        sug = await username_suggestions(env, name)
+        payload = {"error": "账号已被占用，请换一个或直接用邮箱登录"}
+        if sug:
+            payload["suggestions"] = sug
+        return J(payload, 409)
     uid = "u" + uuid.uuid4().hex[:10]
     aid = "YJ" + uuid.uuid4().hex[:8].upper()
     email = str(b.get("email") or "").strip()[:120]
@@ -1530,6 +1576,13 @@ async def taste_candidates(env, b):
                 m = by_id.get(mid)
                 if not m or mid in excluded or mid in used:
                     continue
+                # v1.47：验证位同样遵守「不喜欢」题材一票否决。
+                try:
+                    _vg = {TASTE_GENRE_CN_ID.get(x) for x in json.loads(m.get("genres") or "[]")}
+                    if _vg & dislike:
+                        continue
+                except Exception:
+                    pass
                 yr = int(m.get("year") or 0)
                 if cov == "saturated" and yr and yr < CURRENT_YEAR - 3:
                     continue
@@ -1560,10 +1613,13 @@ async def taste_candidates(env, b):
         except Exception:
             gnames = []
         gids = {TASTE_GENRE_CN_ID.get(x) for x in gnames}
+        # v1.47：显式「不喜欢」题材一票否决——含该题材的作品直接不进候选（强信号）。
+        if gids & dislike:
+            continue
         tags = charts.get(norm(m.get("title_cn") or m.get("title_orig") or ""), [])
         in_list = bool(tags)
         w = 3.0 if in_list else 0.0
-        w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok)) - 4.0 * len(gids & dislike)
+        w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok))
         region = _taste_region_of(m)
         if region in countries:
             w += 2.0
@@ -1894,8 +1950,8 @@ async def change_password(env, b):
         return J({"error": "当前账号未设置密码，无法修改"}, 400)
     if not pw_verify(old, stored):
         return J({"error": "旧密码不正确"}, 403)
-    if len(new) < 6:
-        return J({"error": "新密码至少 6 位"}, 400)
+    if not valid_password(new):
+        return J({"error": "新密码需 6-12 位，仅限英文字母和数字（大小写均可）"}, 400)
     await d1_run(env, "UPDATE app_user SET password_hash=? WHERE id=?", (pw_encode(new), r["id"]))
     return J({"ok": True})
 

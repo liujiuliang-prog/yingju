@@ -88,10 +88,19 @@ class Signals:
             (36, "历史"), (27, "恐怖"), (10402, "音乐"), (10749, "爱情"), (878, "科幻"),
             (10770, "电视电影"), (53, "惊悚"), (10752, "战争"), (37, "西部"))}
         self.genres = set()
+        self.disliked_genres = set()   # v1.47：显式「不喜欢」题材，一票否决，强信号不推荐
+        self.disliked_gids = set()     # 数字 id，供按 id 判断的候选池过滤
         for x in (directions.get("genres") or []):
             if isinstance(x, dict):
-                cn = genre_cn.get(int(x.get("genre_id") or 0))
-                if cn:
+                gid = int(x.get("genre_id") or 0)
+                cn = genre_cn.get(gid)
+                st = str(x.get("strength") or "")
+                if st == "dislike":
+                    if cn:
+                        self.disliked_genres.add(cn)
+                    if gid:
+                        self.disliked_gids.add(gid)
+                elif cn and st in ("love", "ok", ""):
                     self.genres.add(cn)
         self.regions = set(str(x) for x in (directions.get("countries") or []))
         self.langs = set(str(x) for x in ((taste or {}).get("preferred_langs") or []))
@@ -897,6 +906,23 @@ def assemble_curated(ctx, sig):
       - 样本无出演字段   → cast_available=False，person/substitute 走戏路题材降级，
         策略内部已如实标注 degraded/label，这里不再按媒介做二次软化。
     """
+    # v1.47：显式「不喜欢」题材一票否决——含这些题材的作品在任何 bucket 都不推荐。
+    by_id = ctx.get("by_id") or {}
+    def blocked(mid):
+        if not sig.disliked_gids and not sig.disliked_genres:
+            return False
+        m = by_id.get(int(mid)) or {}
+        if _m_genres(m) & sig.disliked_gids:
+            return True
+        # 兼容题材以中文名存储的数据（genres_cn / _gs 文案）。
+        try:
+            gs = json.loads(m.get("genres") or "[]")
+            if isinstance(gs, list) and (set(map(str, gs)) & sig.disliked_genres):
+                return True
+        except Exception:
+            pass
+        return False
+
     H = strategy_hard(ctx, sig)
     P = strategy_person(ctx, sig)
     S = strategy_substitute(ctx, sig)
@@ -907,7 +933,7 @@ def assemble_curated(ctx, sig):
     picked = {k: [] for k, _ in groups}
     for k, items in groups:
         for x in items:
-            if x[0] in used:
+            if x[0] in used or blocked(x[0]):
                 continue
             used.add(x[0])
             picked[k].append(x)
@@ -917,6 +943,7 @@ def assemble_curated(ctx, sig):
     ranked = sorted(
         [x for x in ctx["pools"]
          if int(x["id"]) not in sig.excluded
+         and not blocked(int(x["id"]))
          and _pass_quality(ctx["by_id"].get(int(x["id"])) or {}, ctx["th"])],
         key=lambda x: -(float(x.get("q") or 0) * 0.65 + float(x.get("p") or 0) * 0.35))
 
@@ -931,10 +958,10 @@ def assemble_curated(ctx, sig):
                     continue
                 # 只从超额的类里借（这里各池独立，借用其原始候选）
                 extra = {
-                    "hard": lambda: [x for x in strategy_hard(ctx, sig, quota=20) if x[0] not in used],
-                    "person": lambda: [x for x in strategy_person(ctx, sig, n=20) if x[0] not in used],
-                    "substitute": lambda: [x for x in strategy_substitute(ctx, sig, n=20) if x[0] not in used],
-                    "adventure": lambda: [x for x in strategy_d(ctx, sig, n=20) if x[0] not in used],
+                    "hard": lambda: [x for x in strategy_hard(ctx, sig, quota=20) if x[0] not in used and not blocked(x[0])],
+                    "person": lambda: [x for x in strategy_person(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
+                    "substitute": lambda: [x for x in strategy_substitute(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
+                    "adventure": lambda: [x for x in strategy_d(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
                 }
                 cand = extra[d]()
                 if cand:

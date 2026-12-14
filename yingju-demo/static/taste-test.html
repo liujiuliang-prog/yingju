@@ -83,6 +83,8 @@ input.search:focus{border-color:var(--accent)}
 @media(max-width:640px){.genre-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .genre{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer}
 .genre.on{border-color:var(--accent);color:var(--accent2);background:rgba(198,161,92,.14)}
+.genre.dislike{border-color:#b5564d;color:#e08a82;background:rgba(181,86,77,.14)}
+.genre .g-mark{font-size:11px;margin-left:2px}
 .strength{display:flex;gap:5px;margin-top:6px}
 .strength button{flex:1;border:1px solid var(--line);background:#11151B;color:var(--dim);border-radius:6px;padding:5px 2px;font-size:10px;cursor:pointer}
 .strength button.on{background:var(--accent);border-color:var(--accent);color:#161206;font-weight:800}
@@ -227,12 +229,14 @@ const S={step:1,token:token(),opts:null,demo:{age_band:'',gender:'undisclosed'},
 let searchSeq={},searchTimer={};
 
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({demo:S.demo,spoken:S.spoken,spokenStage:S.spokenStage,genreSel:S.genreSel,genres:S.genres,countries:S.countries,candidates:S.candidates,candIndex:S.candIndex,feedback:S.feedback,step:S.step,reasonFor:S.reasonFor}))}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;const sp=d.spoken||S.spoken;if(!sp.series)sp.series=[];Object.assign(S,{demo:d.demo||S.demo,spoken:sp,spokenStage:Math.min(Math.max(Number(d.spokenStage)||0,0),SPEAK_GROUPS.length),genreSel:d.genreSel||[],genres:d.genres||{},countries:d.countries||[],candidates:d.candidates||[],candIndex:d.candIndex||0,feedback:d.feedback||[],step:Math.min(Math.max(d.step||1,1),6),reasonFor:d.reasonFor||null});}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;const sp=d.spoken||S.spoken;if(!sp.series)sp.series=[];Object.assign(S,{demo:d.demo||S.demo,spoken:sp,spokenStage:Math.min(Math.max(Number(d.spokenStage)||0,0),SPEAK_GROUPS.length),genreSel:d.genreSel||[],genres:d.genres||{},countries:d.countries||[],candidates:d.candidates||[],candIndex:d.candIndex||0,feedback:d.feedback||[],step:Math.min(Math.max(d.step||1,1),6),reasonFor:d.reasonFor||null});
+    S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
 function profileJSON(){
-  // 题材：点选即代表喜欢，不再让用户选强度；统一记为 love。
-  const genres=S.genreSel.map(id=>({genre_id:Number(id),strength:'love'}));
+  // v1.47：题材三态——love / dislike / 跳过。dislike 作为强信号进推荐一票否决。
+  const genres=Object.keys(S.genres).filter(id=>S.genres[id]==='love'||S.genres[id]==='dislike')
+    .map(id=>({genre_id:Number(id),strength:S.genres[id]}));
   // v1.45：把每部喜欢作品的原因打平为 [{kind:'movie'|'tv',id,reasons}]；无原因的作品不发送。
   const likeReasons=[
     ...S.spoken.movies.filter(x=>x.reasons&&x.reasons.length).map(x=>({kind:'movie',id:Number(x.id),reasons:x.reasons})),
@@ -414,14 +418,21 @@ function renderStep2(el){
 }
 
 function renderStep3(el){
-  el.innerHTML=`<div class="step-head"><div class="kicker">③ 你偏爱的题材</div><h1>哪些故事更对你胃口？</h1><p>点选即代表「我喜欢这类故事」，不需要再选喜欢程度。题材指剧情、科幻、悬疑这类<strong>故事类型</strong>（不是电影/电视这种载体）；没点的题材我们当作「还没想好」，不会被当成不喜欢。</p></div>
+  const st=g=>S.genres[String(g.id)]||'';
+  const loveN=S.opts.genres.filter(g=>st(g)==='love').length;
+  const disN=S.opts.genres.filter(g=>st(g)==='dislike').length;
+  el.innerHTML=`<div class="step-head"><div class="kicker">③ 你偏爱的题材</div><h1>哪些故事更对你胃口？</h1><p>点一下=喜欢，再点一下=不喜欢，第三下=跳过。题材指剧情、科幻、悬疑这类<strong>故事类型</strong>（不是电影/电视这种载体）。标了「不喜欢」的题材我们不会推荐给你。</p></div>
   <div class="card"><div class="genre-grid">${S.opts.genres.map(g=>{
-    const on=S.genreSel.includes(String(g.id));
-    return `<div class="genre ${on?'on':''}"><button class="opt" style="width:100%;border:0;background:none;color:inherit;padding:0" data-genre="${g.id}">${on?'✓ ':''}${esc(g.name)}</button></div>`;
-  }).join('')}</div><div class="hint" style="margin-top:12px">已选 ${S.genreSel.length} 个题材；可多选，再次点击取消。</div></div>`;
+    const s=st(g);
+    const mark=s==='love'?'<span class="g-mark">✓喜欢</span>':(s==='dislike'?'<span class="g-mark">✕不喜欢</span>':'');
+    return `<div class="genre ${s==='love'?'on':(s==='dislike'?'dislike':'')}"><button class="opt" style="width:100%;border:0;background:none;color:inherit;padding:0" data-genre="${g.id}">${esc(g.name)}${mark}</button></div>`;
+  }).join('')}</div><div class="hint" style="margin-top:12px">喜欢 ${loveN} 个 · 不喜欢 ${disN} 个；不点的题材当作「还没想好」。</div></div>`;
   el.querySelectorAll('[data-genre]').forEach(b=>b.onclick=()=>{
-    const id=String(b.dataset.genre),i=S.genreSel.indexOf(id);
-    if(i>=0){S.genreSel.splice(i,1);delete S.genres[id];}else S.genreSel.push(id);
+    const id=String(b.dataset.genre);
+    const next=S.genres[id]==='love'?'dislike':(S.genres[id]==='dislike'?null:'love');
+    if(next)S.genres[id]=next;else delete S.genres[id];
+    // 同步兼容字段 genreSel（只含 love），供草稿/旧逻辑使用。
+    S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');
     saveDraft();renderStep3(el);
   });
 }
@@ -480,7 +491,8 @@ function renderStep6(el){
   const genreNames=Object.fromEntries(S.opts.genres.map(x=>[x.id,x.name]));
   const stName=Object.fromEntries(S.opts.strengths.map(x=>[x.value,x.name]));
   const covName=Object.fromEntries(S.opts.coverages.map(x=>[x.value,x.name]));
-  const gs=p.preferred_directions.genres.map(x=>genreNames[x.genre_id]).join('、')||'还没想好';
+  const gs=p.preferred_directions.genres.filter(x=>x.strength!=='dislike').map(x=>genreNames[x.genre_id]).join('、')||'还没想好';
+  const gd=p.preferred_directions.genres.filter(x=>x.strength==='dislike').map(x=>genreNames[x.genre_id]).join('、');
   const people=[...p.spoken_likes.actors,...p.spoken_likes.directors];
   const peopleLine=people.length?people.map(x=>x.coverage?`${x.name}（${covName[x.coverage]}）`:`${x.name}（熟悉程度还没选，我们会按「看过一部分」处理，不降权）`).join('、'):'没有点名影人，验证位为 0，不会替你推断';
   const movies=p.spoken_likes.movies.length;
@@ -496,6 +508,7 @@ function renderStep6(el){
   el.innerHTML=`<div class="step-head"><div class="kicker">⑥ 你的观影口味小档案</div><h1>这是你刚才告诉我们的</h1><p>测试结果会进入你的用户数据：说出口的喜欢与判断写入显式标记，猜片反馈单独保存，不会被后续判断回溯削弱。</p></div>
   <div class="card summary">
     <div class="line">你喜欢的题材：<b>${esc(gs)}</b> <button class="link" data-edit="3">修改</button></div>
+    ${gd?`<div class="line">你不喜欢的题材：<b>${esc(gd)}</b>（这些类型的作品不会推荐给你） <button class="link" data-edit="3">修改</button></div>`:''}
     <div class="line">你提到的电影：已确认 <b>${movies}</b> 部；这些片子不会再出现在猜片里。 <button class="link" data-edit="2">修改</button></div>
     <div class="line">你喜欢的电视剧：${series?`<b>${series}</b> 部，已记进剧集口味。`:'还没填，会根据你的电影偏好推断（例如喜欢《偷天陷阱》这类犯罪 / 悬疑片，会推荐《绝命毒师》《绝命律师》；喜欢喜剧则推荐《老友记》）。'} <button class="link" data-edit="2">${series?'修改':'去补充'}</button></div>
     <div class="line">你喜欢这些作品的缘由：<b>${esc(reasonLine)}</b> <button class="link" data-edit="2">修改</button></div>
@@ -581,8 +594,8 @@ async function init(){
         const it=arr.find(x=>String(x.id)===String(lr.id));
         if(it)it.reasons=lr.reasons.slice();
       });
-      S.genreSel=(p.preferred_directions?.genres||[]).map(x=>String(x.genre_id));
       S.genres=Object.fromEntries((p.preferred_directions?.genres||[]).map(x=>[String(x.genre_id),x.strength]));
+      S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');
       S.countries=p.preferred_directions?.countries||[];
       // v0.8.1：已有档案（含年龄/性别）即以旧值为缺省，直接从第 6 步小档案展示；
       // 想重新测请带 ?edit=new 或点小档案里的「重新测试」。
