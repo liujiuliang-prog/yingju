@@ -343,10 +343,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .ac-card{padding:16px}
 .mobile .ac-key{min-width:74px}
 .mobile .ac-field{min-width:140px}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-/* v1.37：推荐 24 部固定布局——横版 6 列×4 行。用双 class 提高特异性，
-   压过文中 761–1100px 的通用 .grid{repeat(5)}，避免被冲成 5 列而排不齐（看似 15/30）。 */
-.grid.taste-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* v1.50 横版参照 TMDB 观感：海报放大 + 4 列（24 部＝4 列×6 行）。竖版 .mobile .grid 仍为 3 列不变。 */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+/* 推荐 24 部固定 4 列，双 class 提高特异性，压过 761–1100px 断点的通用 .grid，避免被冲成别的列数。 */
+.grid.taste-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rec-sentinel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;color:var(--dim);font-size:12px;min-height:56px}
 .rec-sentinel .sp{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 .rec-explore{grid-column:1/-1;text-align:center;color:var(--dim);font-size:11px;padding:6px 0 2px}
@@ -384,10 +384,13 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .rail-track .card{flex:0 0 150px;scroll-snap-align:start}
 .tv .rail-track .card{flex-basis:178px}
 
-.card{position:relative;border:0;padding:0;background:transparent;text-align:left;border-radius:11px;outline:none;cursor:pointer;min-width:0}
+/* v1.50 横版卡片参照 TMDB：海报 + 深色圆角信息条接成一体卡片；竖版下面 .mobile 覆盖回裸文字。 */
+.card{position:relative;border:1px solid var(--line);padding:0;background:#171B21;text-align:left;border-radius:12px;outline:none;cursor:pointer;min-width:0;overflow:hidden;transition:border-color .15s ease}
+.card:hover,.card.focused{border-color:var(--accent)}
 /* v1.33：推荐位评价后单卡移出队列的淡出动画（递补新卡从网格末尾追加）。 */
 .card.reflow-out{opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
-.card .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(145deg,#1d2633,#101720);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.card .poster{position:relative;aspect-ratio:2/3;border-radius:0;overflow:hidden;background:linear-gradient(145deg,#1d2633,#101720)}
+.card .card-info{padding:10px 11px 11px}
 .card .poster img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
 .card:hover .poster img,.card.focused .poster img{transform:scale(1.04)}
 .card .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:12px;padding:10px;text-align:center}
@@ -408,10 +411,17 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .rail-section{margin-bottom:26px}
 .rail-section.hidden{display:none}
 .rec-empty{display:grid;place-items:center;min-height:120px;color:var(--dim);font-size:13px;text-align:center;padding:16px}
-.card .title{font-size:14px;line-height:1.35;margin-top:9px;font-weight:700;color:var(--text);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.card .title{font-size:14px;line-height:1.35;margin-top:0;font-weight:700;color:var(--text);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .mobile .card .title{font-size:12px}
-.card .meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:6px;align-items:center}
+.card .meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
 .card .meta .score{color:var(--accent2);font-weight:900}
+/* v1.50 竖版保持原观感：卡片透明、海报圆角、文字裸露，不用横版的一体信息条 */
+.mobile .card{background:transparent;border:0;border-radius:0;box-shadow:none!important}
+.mobile .card .poster{border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.5)!important}
+.mobile .card .card-info{padding:0}
+.mobile .card .title{margin-top:9px}
+/* 推荐理由内嵌在信息条底部，去掉原来的 min-height 留出 */
+.card .card-info .rec-reason{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.06);min-height:0}
 .empty{border:0;border-radius:14px;padding:56px 20px;text-align:center;color:var(--dim);background:transparent}
 .empty-msg{font-size:16px;color:var(--dim);margin-bottom:18px;line-height:1.7}
 .empty-reset{border-radius:999px;background:rgba(198,161,92,.12);color:var(--accent2);border:1px solid rgba(198,161,92,.4);padding:10px 22px;font-weight:800}
@@ -1015,7 +1025,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .help-doc .sponsor-box b{color:var(--accent2)}
 @media (max-width:1100px) and (min-width:761px){
   .app.tv{grid-template-columns:240px minmax(0,1fr)}
-  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ============================================================
@@ -1031,10 +1041,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .nav-item.on{font-weight:700}
 /* 3. 侧栏选中竖条收敛为 2px 柔金，弱化"指示牌"感 */
 .nav-item.on::before{width:2px;background:var(--accent);opacity:.9}
-/* 4. 卡片：更柔和的多层投影 + 更内敛的图标描边；海报圆角统一 */
-.card .poster{border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.42)}
-.card:hover .poster,.card.hovered .poster{box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(198,161,92,.28)}
-.card.focused .poster{box-shadow:0 0 0 2px var(--accent),0 10px 28px rgba(0,0,0,.5)}
+/* 4. 卡片：v1.50 一体卡片投影落在整卡上，海报无圆角以贴合信息条（TMDB 观感） */
+.card{box-shadow:0 6px 18px rgba(0,0,0,.42)}
+.card:hover,.card.hovered{box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(198,161,92,.28)}
+.card.focused{box-shadow:0 0 0 2px var(--accent),0 10px 28px rgba(0,0,0,.5)}
 /* 5. 卡片角标：金色实心块改半透明哑光 + 细描边，去掉"贴纸感" */
 .card .tag.right,.card .tag.rec,.card .tag.appear-lead{background:rgba(198,161,92,.9);color:#161206}
 .card .tag.left{color:var(--accent2)}
@@ -4489,9 +4499,11 @@ function cardHTML(c, opts={}){
       ${badge?`<span class="tag mark">${esc(badge)}</span>`:''}
       ${recTag?`<span class="tag rec ${c.bucket?'bucket-'+esc(c.bucket.replace('hard_','hard')):''}">${esc(recTagText(c,recTag))}</span>`:''}
     </div>
-    <div class="title">${title}</div>
-    <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc(t(c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
-    ${(window.YJ_SHOW_REASON!==false&&recReason)?`<div class="rec-reason">${esc(recReason)}</div>`:''}
+    <div class="card-info">
+      <div class="title">${title}</div>
+      <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc(t(c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
+      ${(window.YJ_SHOW_REASON!==false&&recReason)?`<div class="rec-reason">${esc(recReason)}</div>`:''}
+    </div>
   </article>`;
 }
 function bindCards(root,source=''){
