@@ -9,6 +9,9 @@
 // 首帧模式判定：必须在 CSS 之前给 html 打上正确的 mobile/tv + 方向类，
 // 避免 JS 在 body 末尾执行前先按默认横版渲染一帧（首次进入闪横版）。
 window.YJ_API_BASE = "https://api.truegrid.cc.cd";
+// 推荐理由显示总开关：内测版 true —— 首页卡片(.rec-reason)与详情页("为什么合你口味")均显示。
+// 正式版上线时把 true 改为 false 即全站隐藏推荐理由；仅控制展示，不影响推荐逻辑/埋点/数据。
+window.YJ_SHOW_REASON = true;
 (function(){
   var ua=navigator.userAgent||'', d=document.documentElement;
   // v1.20：与 detectDevice() 同规则——先认 ?mode=，再用 TV 白名单，最后才是手机 UA。
@@ -4528,7 +4531,7 @@ function cardHTML(c, opts={}){
     </div>
     <div class="title">${title}</div>
     <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc(t(c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
-    ${recReason?`<div class="rec-reason">${esc(recReason)}</div>`:''}
+    ${(window.YJ_SHOW_REASON!==false&&recReason)?`<div class="rec-reason">${esc(recReason)}</div>`:''}
   </article>`;
 }
 function bindCards(root,source=''){
@@ -7293,7 +7296,7 @@ function detailHTML(c,m={}){
         </div>
         <div class="detail-synopsis">${esc(synopsis)}</div>
         <div class="detail-tags">${genres}</div>
-        ${c.reason?`<div class="reason">${t('为什么推荐')}：${esc(c.reason)}</div>`:''}
+        ${(window.YJ_SHOW_REASON!==false&&c.reason)?`<div class="reason">${t('为什么推荐')}：${esc(c.reason)}</div>`:''}
         <div class="detail-crew" id="detail-crew">
           ${state.seedTalents?`<div class="crew-tip">${t('喜欢就点心')}</div>`:''}
           <div class="line"><span class="k">${t('发行时间')}</span><span class="v" id="crew-release">${esc(c.release_date||(c.year?String(c.year):t('未标注')))}</span></div>
