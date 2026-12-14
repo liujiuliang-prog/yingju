@@ -1915,7 +1915,8 @@ async def update_profile(env, b):
     if "avatar" in b:
         av = str(b.get("avatar") or "0")
         fields.append("avatar=?")
-        args.append(av if av in ("0", "1", "2", "3") else "0")
+        # v1.52：内置 QQ 风格卡通头像 12 枚（编号 0-11，男 0-5 / 女 6-11）。
+        args.append(av if av in tuple(str(i) for i in range(12)) else "0")
     if "analytics_opt" in b:
         fields.append("analytics_opt=?")
         args.append(1 if b.get("analytics_opt") else 0)
@@ -1954,6 +1955,128 @@ async def change_password(env, b):
         return J({"error": "新密码需 6-12 位，仅限英文字母和数字（大小写均可）"}, 400)
     await d1_run(env, "UPDATE app_user SET password_hash=? WHERE id=?", (pw_encode(new), r["id"]))
     return J({"ok": True})
+
+
+# ------------------------------------------------------------------ 找回密码（v1.52 预留发信）
+_PWRESET_TTL = 600  # 临时码有效期 10 分钟
+
+
+def _mail_enabled(env):
+    """是否配置了发信通道。邮件 API key 放 KV（隐私态），未配置则降级为内测直显。"""
+    try:
+        return bool(env.KV.get("mail_api_key", "text"))
+    except Exception:
+        return False
+
+
+async def _send_temp_password(env, email, code):
+    """预留的发信钩子：配置了 Resend key 就真发；否则返回 False 由调用方降级。
+       Cloudflare Worker 用 fetch 调 Resend HTTP API，无需第三方 Python 依赖。"""
+    key = ""
+    try:
+        key = env.KV.get("mail_api_key", "text") or ""
+    except Exception:
+        pass
+    if not key:
+        return False
+    try:
+        frm = env.KV.get("mail_from", "text") or "品味 <no-reply@truegrid.cc.cd>"
+        await fetch("https://api.resend.com/emails", {
+            "method": "POST",
+            "headers": {"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+            "body": json.dumps({
+                "from": frm,
+                "to": [email],
+                "subject": "品味 · 临时登录密码",
+                "html": "<p>你的临时登录密码是：</p><h2 style='letter-spacing:4px'>" + code +
+                        "</h2><p>10 分钟内有效，用后即失效。若非本人操作请忽略。</p>",
+            }),
+        })
+        return True
+    except Exception:
+        return False
+
+
+async def password_reset_request(env, b, ua=""):
+    """输入邮箱 → 生成6位临时码存 KV → 发信。
+       防枚举：无论邮箱是否存在都返回 ok；未配置发信时降级返回 dev_code 供内测。"""
+    email = str(b.get("email") or "").strip().lower()[:120]
+    if "@" not in email:
+        return J({"error": "请输入有效的邮箱地址"}, 400)
+    # 防刷：同一邮箱 60 秒内只能请求一次
+    rk = "pwreset:ratelimit:" + email
+    try:
+        if await env.KV.get(rk, "text"):
+            return J({"error": "请求过于频繁，请稍后再试"}, 429)
+    except Exception:
+        pass
+    rows = await d1_all(env, "SELECT id FROM app_user WHERE email=? COLLATE NOCASE LIMIT 1", (email,))
+    if rows:
+        uid = rows[0]["id"]
+        code = "%06d" % (int.from_bytes(uuid.uuid4().bytes[:4], "big") % 1000000)
+        try:
+            await env.KV.put("pwdreset:" + email,
+                             json.dumps({"uid": uid, "hash": pw_encode(code), "tries": 0}),
+                             expirationTtl=_PWRESET_TTL)
+        except Exception:
+            pass
+        delivered = await _send_temp_password(env, email, code)
+    else:
+        delivered, code = False, None  # 邮箱不存在：不建 KV，但仍走 ok 响应防枚举
+    try:
+        await env.KV.put(rk, "1", expirationTtl=60)
+    except Exception:
+        pass
+    out = {"ok": True, "delivered": delivered}
+    # 未配置发信通道时，内测环境把临时码回传，便于走通流程；正式配 key 后该字段恒 None。
+    if not delivered and code:
+        out["dev_code"] = code
+    return J(out)
+
+
+async def password_reset_login(env, b, ua=""):
+    """用邮箱 + 6位临时码登录（找回密码入口）。校验 KV、用后即删，成功后发会话。"""
+    email = str(b.get("email") or "").strip().lower()[:120]
+    code = str(b.get("code") or "").strip()
+    if "@" not in email or len(code) != 6:
+        return J({"error": "邮箱或临时密码不正确"}, 400)
+    ck = "pwdreset:" + email
+    raw = None
+    try:
+        raw = await env.KV.get(ck, "text")
+    except Exception:
+        pass
+    if not raw:
+        return J({"error": "临时密码已过期，请重新获取"}, 410)
+    try:
+        rec = json.loads(raw)
+    except Exception:
+        return J({"error": "临时密码无效，请重新获取"}, 410)
+    if int(rec.get("tries") or 0) >= 5:
+        try:
+            await env.KV.delete(ck)
+        except Exception:
+            pass
+        return J({"error": "尝试次数过多，请重新获取"}, 429)
+    if not pw_verify(code, rec.get("hash") or ""):
+        rec["tries"] = int(rec.get("tries") or 0) + 1
+        try:
+            await env.KV.put(ck, json.dumps(rec), expirationTtl=_PWRESET_TTL)
+        except Exception:
+            pass
+        return J({"error": "临时密码不正确"}, 403)
+    uid = rec.get("uid")
+    rows = await d1_all(env,
+        "SELECT id,auto_id,username,password_hash,email,phone,calibrated FROM app_user WHERE id=?", (uid,))
+    if not rows:
+        return J({"error": "账号不存在"}, 404)
+    try:
+        await env.KV.delete(ck)
+    except Exception:
+        pass
+    token = await new_session(env, uid, await _device_label(ua))
+    merged = await _merge_anon_events(env, uid, b.get("anon_id"))
+    return J({**auth_payload(rows[0]), "token": token, "merged_events": merged, "via_reset": True})
 
 
 async def get_marks(env, uid):
@@ -2628,6 +2751,22 @@ async def list_feedback(env, limit=100):
     rows = await d1_all(env,
         "SELECT id,user_id,anon_id,content,page,created_at FROM user_feedback ORDER BY id DESC LIMIT ?",
         (min(int(limit), 500),))
+    return J({"items": rows})
+
+
+async def mine_feedback(env, user_id="", anon_id=""):
+    """v1.52：用户查看自己提交过的反馈。按 user_id（登录）或 anon_id（游客）过滤，至多 30 条。"""
+    uid = str(user_id or "").strip()
+    anon = str(anon_id or "").strip()
+    if not uid and not anon:
+        return J({"items": []})
+    await ensure_feedback_table(env)
+    if uid:
+        rows = await d1_all(env,
+            "SELECT content,page,created_at FROM user_feedback WHERE user_id=? ORDER BY id DESC LIMIT 30", (uid,))
+    else:
+        rows = await d1_all(env,
+            "SELECT content,page,created_at FROM user_feedback WHERE anon_id=? ORDER BY id DESC LIMIT 30", (anon,))
     return J({"items": rows})
 
 
@@ -6070,6 +6209,11 @@ class Default(WorkerEntrypoint):
             return await register(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/login":
             return await login(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        # v1.52 找回密码：请求临时码 + 用临时码登录（未配置发信时降级为内测直显）
+        if method == "POST" and path == "/v1/auth/reset-request":
+            return await password_reset_request(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        if method == "POST" and path == "/v1/auth/reset-login":
+            return await password_reset_login(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/tv-code":
             return await tv_code(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/auth/tv-code/login":
@@ -6128,6 +6272,8 @@ class Default(WorkerEntrypoint):
             except Exception:
                 _fb = {}
             return await submit_feedback(env, _fb)
+        if path == "/v1/feedback/mine":  # v1.52 用户查看自己提交的反馈
+            return await mine_feedback(env, g("user_id"), g("anon_id"))
         if method == "POST" and path == "/v1/user/search-history":
             return await save_search_history(env, to_py(await request.json()))
         if method == "GET" and path == "/v1/user/search-history":

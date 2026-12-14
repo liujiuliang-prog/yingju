@@ -130,6 +130,8 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minm
 .side-user{display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:10px;background:#181C22;color:var(--text);text-align:left;outline:none}
 .side-user:hover,.side-user:focus{background:var(--navon)}
 .side-user .ua{width:32px;height:32px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:16px;font-weight:900;color:var(--accent2);flex:none}
+.side-user .ua.ua-avatar,.sheet-head .ua.ua-avatar,#mobile-avatar{background:transparent;overflow:hidden}
+.side-user .ua.ua-avatar svg,.sheet-head .ua.ua-avatar svg,#mobile-avatar svg{display:block;border-radius:50%}
 .side-user .un{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-user .uc{font-size:11px;color:var(--muted)}
 .side-foot{color:var(--dim2);font-size:11px;line-height:1.6;padding:4px 10px 0}
@@ -189,7 +191,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .top-search{display:none;max-width:none}
 /* 竖版搜索态：顶栏整体切换为「返回 ＋ 输入框」，不再有 Logo/标题/工具 */
 .mobile.search-mode .brand-mobile,.mobile.search-mode .top-title,
-.mobile.search-mode .m-icon-btn,.mobile.search-mode .mobile-catalog-btn{display:none}
+.mobile.search-mode .m-icon-btn{display:none}
 .mobile.search-mode .top-search{display:block;flex:1}
 .mobile.search-mode .m-back{display:grid;place-items:center;width:40px;height:44px;border:0;background:transparent;color:var(--text);font-size:26px;line-height:1;flex:none;outline:none;border-radius:12px}
 /* 榜单等二级页：顶栏让出返回箭头，直接退回主页 */
@@ -245,7 +247,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .tv .page-head h1.keep{display:block}
 .mobile .page-head{margin-bottom:12px}
 
-/* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索，☰ 改为全局快捷工具（见 quick-tools） */
+/* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索（v1.52 已移除 ☰ 快捷工具） */
 .bottom-tabs{display:none}
 .mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
 .mobile .main{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -305,14 +307,31 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-field{border:1px solid var(--line);background:#161A20;color:var(--text);border-radius:9px;padding:9px 12px;font-size:14px;min-width:220px;flex:1;outline:none}
 .ac-field:focus,.ac-field:hover{border-color:var(--accent)}
 .ac-field[readonly]{color:var(--dim);background:#0e141c}
-.ac-avatars{display:flex;gap:12px}
-.ac-av{width:52px;height:52px;border:2px solid transparent;border-radius:14px;outline:none;background:#16202b;display:flex;align-items:center;justify-content:center;position:relative}
+.ac-avatars{display:flex;gap:12px;flex-wrap:wrap}
+.ac-av{width:54px;height:54px;padding:0;border:2px solid transparent;border-radius:14px;outline:none;background:#16202b;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
 .ac-av.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,161,92,.2)}
-.ac-av i{display:block;width:26px;height:26px}
-.ac-av[data-av="0"] i{border-radius:50%;background:linear-gradient(145deg,#c6a15c,#a9853f)}
-.ac-av[data-av="1"] i{border-radius:6px;background:linear-gradient(145deg,#9aa7b4,#6b7886)}
-.ac-av[data-av="2"] i{border-radius:50% 6px 50% 6px;background:linear-gradient(145deg,#c98f6a,#9a6a4d)}
-.ac-av[data-av="3"] i{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(145deg,#7fa89b,#50796d)}
+.ac-av svg{display:block;width:50px;height:50px}
+.ac-avatar-group{margin:6px 0 2px}
+.ac-avatar-group .ac-sub{margin:0 0 10px}
+.ac-avatar-title{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.5px}
+/* v1.52 账号页：树状菜单 + 内容面板（横版两栏，风格同侧栏栏目） */
+.ac-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:start}
+.ac-navtree{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015);padding:6px 4px}
+.ac-navtree .tree-node{border-top:1px solid rgba(255,255,255,.045)}
+.ac-navtree .tree-node:first-child{border-top:0}
+.ac-body-wrap{min-width:0}
+.ac-auth-entry{display:flex;gap:12px;flex-wrap:wrap}
+.ac-auth-entry .btn{flex:1 1 160px}
+.mf-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.mf-time{font-size:11px;color:var(--muted)}
+.mf-text{font-size:14px;color:var(--text);margin-top:4px;white-space:pre-wrap;word-break:break-word}
+@media(max-width:760px){.ac-layout{grid-template-columns:1fr}}
+.mobile .ac-navtree.me-tree{margin-bottom:8px}
+.me-head-static{cursor:default;width:100%}
+.help-sheet-tree .tree-head{min-height:48px;font-size:15px}
+.help-sheet-tree .tree-act{min-height:46px;font-size:14px;padding:10px 12px}
+.help-sheet-tree .tree-body{padding-left:12px}
+.help-sheet-tree .tree-node+.tree-node{border-top:1px solid rgba(255,255,255,.07)}
 .ac-stat{display:flex;gap:26px;flex-wrap:wrap;padding:6px 0 16px}
 .ac-stat div{min-width:110px}
 .ac-stat b{display:block;font-size:26px;color:var(--accent2)}
@@ -591,6 +610,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .me-head{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:10px 4px 18px;margin-bottom:6px;border-bottom:1px solid var(--line);outline:none}
 .mobile .me-av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--accent);
   background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(198,161,92,.28)}
+.mobile .me-av.me-av-avatar{background:transparent;box-shadow:none;overflow:hidden}
+.mobile .me-av.me-av-avatar svg{display:block;border-radius:50%}
 .mobile .me-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mobile .me-id b{font-size:17px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mobile .me-id span{font-size:12px;color:var(--dim)}
@@ -974,8 +995,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .side-search input:focus{border-color:var(--accent)}
 .side-search button{border:0;border-radius:8px;background:var(--accent);color:#161206;font-weight:800;padding:0 12px;font-size:13px;flex:none}
 /* v0.8.0 竖版多级手风琴：底栏触发，从底部向上逐级展开；点父级才显示下一级 */
-.mobile-catalog-btn{display:none}
-.mobile .mobile-catalog-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--accent2);font-size:18px;font-weight:900;flex:none;outline:none}
 .mobile .mobile-menu-sheet{width:100%;max-width:none}
 /* v0.8.3：竖版栏目菜单由「底部弹出」改为「从顶部栏下拉的抽屉」。
    多级手风琴树带面包屑＋独立滚动区，内容量大，用抽屉(drawer)比轻量下拉(dropdown)更稳妥。 */
@@ -984,17 +1003,8 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100dvh - 120px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
 .mobile-menu-sheet{display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 @keyframes topSheetIn{from{transform:translateY(-16px);opacity:.5}to{transform:none;opacity:1}}
-/* v0.9.2：☰ 不是底栏二级菜单，改为贴按钮的全局快捷工具 */
+/* v1.52：☰ 快捷工具已移除，浏览工具收编进账号菜单；mobile-menu-overlay 保留兼容但不再由顶栏触发 */
 .mobile #mobile-menu-overlay{display:none}
-.quick-tools{display:none}
-.mobile .quick-tools{position:fixed;top:62px;right:10px;width:264px;z-index:85;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 18px 48px rgba(0,0,0,.7)}
-.mobile .quick-tools.on{display:block;animation:qtIn .16s ease-out}
-@keyframes qtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.quick-tools .qt-title{margin:0 0 2px;font-size:14px;font-weight:900;color:var(--text)}
-.quick-tools .qt-hint{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5}
-.quick-tools .qt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.quick-tools .qt-grid button{min-height:62px;border:1px solid var(--line);background:#161A20;border-radius:10px;color:var(--text);font-size:11px;font-weight:700;outline:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
-.quick-tools .qt-grid button i{font-style:normal;font-size:18px;color:var(--accent)}
 .mobile-menu-sheet .mm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}
 .mobile-menu-sheet .mm-title{font-size:15px;font-weight:700;color:var(--accent2);letter-spacing:.04em}
 .mobile-menu-sheet .mm-level{margin-left:auto;font-size:11px;color:var(--dim2)}
@@ -1012,7 +1022,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .side-lang-dock{display:none}
 /* 横版顶栏右上角显示紧凑语言按钮；☰/头像是竖版专属，横版隐藏 */
 .tv .top-actions{display:flex}
-.tv .mobile-catalog-btn,.tv .avatar-btn{display:none}
+.tv .avatar-btn{display:none}
 .top-actions .lang-btn{height:30px;min-width:0;padding:0 9px;font-size:12px;gap:5px;color:var(--dim)}
 .top-actions .lang-btn:hover{color:var(--text)}
 .lang-btn .lang-glyph{font-size:14px;line-height:1}
@@ -1133,10 +1143,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
         <div class="lang-menu hidden" id="side-lang-menu"></div>
       </div>
       <div class="nav-group" data-group="account">
-        <button class="nav-item focusable" data-nav="account" data-nav-root="account" aria-expanded="false"><span class="nav-ico">◉</span><span data-i18n="账户与帮助">账户与帮助</span><span class="nav-caret">›</span></button>
+        <button class="nav-item focusable" data-nav="account" data-nav-root="account" aria-expanded="false"><span class="nav-ico">?</span><span data-i18n="帮助">帮助</span><span class="nav-caret">›</span></button>
         <div class="nav-sub hidden" id="account-side">
           <div id="account-tree"></div>
-          <div class="sponsor-line"><b data-i18n="赞助品味">赞助品味</b> · <span data-i18n="支持者账号与二维码即将开放">支持者账号与二维码即将开放</span></div>
           <div class="side-foot" data-input-hint>用方向键选片 · 按 OK 打开 · ≡ 更多</div>
         </div>
       </div>
@@ -1160,7 +1169,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
       <div class="suggest hidden" id="sug-top"></div>
     </div>
     <div class="top-actions">
-      <button class="test-fb-btn focusable" id="test-fb-btn" type="button"><span class="fb-ico">✎</span> <span id="fb-label">意见反馈</span></button>
       <button class="test-fb-btn top-dl-btn focusable" id="top-dl-btn" type="button"><span class="dl-ico">⬇</span> <span id="dl-label" data-i18n="App 下载">App 下载</span></button>
       <button class="tv-search-btn focusable" id="tv-search-btn" aria-label="搜索" title="搜索">⌕</button>
       <div class="lang-wrap">
@@ -1168,7 +1176,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
         <div class="lang-menu hidden" id="lang-menu"></div>
       </div>
       <button class="m-icon-btn focusable" id="m-search-btn" aria-label="搜索">⌕</button>
-      <button class="mobile-catalog-btn focusable" id="mobile-catalog" aria-haspopup="true" aria-label="快捷工具">☰</button>
       <button class="avatar-btn focusable" id="mobile-avatar" aria-haspopup="true">◎</button>
     </div>
   </header>
@@ -1181,19 +1188,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
   </nav>
-
-  <div class="quick-tools" id="quick-tools" aria-hidden="true">
-    <div class="qt-title" data-i18n="快捷工具">快捷工具</div>
-    <div class="qt-hint" data-i18n="全局操作 · 不属于底部导航的二级菜单">全局操作 · 不属于底部导航的二级菜单</div>
-    <div class="qt-grid">
-      <button class="focusable" data-qt="refresh"><i>↻</i><span data-i18n="换一批">换一批</span></button>
-      <button class="focusable" data-qt="random"><i>◇</i><span data-i18n="随机一部">随机一部</span></button>
-      <button class="focusable" data-qt="unwatched"><i>◎</i><span data-i18n="只看未看">只看未看</span></button>
-      <button class="focusable" data-qt="compact"><i>▦</i><span data-i18n="紧凑视图">紧凑视图</span></button>
-      <button class="focusable" data-qt="taste"><i>✎</i><span data-i18n="偏好测试">偏好测试</span></button>
-      <button class="focusable" data-qt="help"><i>?</i><span data-i18n="帮助反馈">帮助反馈</span></button>
-    </div>
-  </div>
 
   <main class="main" id="main">
     <section class="page on" id="page-home"></section>
@@ -3431,6 +3425,65 @@ const AUTH_TEXT = {
   },
 };
 function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TEXT.zh[s]||s); }
+/* v1.52 账号/找回/帮助文案补丁：同时并入 I18N(t) 与 AUTH_TEXT(at)，避免改动两个五语大表。 */
+(function(){
+  const V={
+    zh:{'忘记密码？':'忘记密码？','用于找回密码':'用于找回密码','找回密码':'找回密码',
+      '发送临时密码':'发送临时密码','用临时密码登录':'用临时密码登录','返回登录':'返回登录',
+      '我提交的反馈':'我提交的反馈','帮助与关于':'帮助与关于','账号管理':'账号管理',
+      '登录以同步你的标记':'登录以同步你的标记','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。',
+      '临时登录密码':'临时登录密码','请输入有效的邮箱地址':'请输入有效的邮箱地址','请输入 6 位临时密码':'请输入 6 位临时密码',
+      '发送中…':'发送中…','登录中…':'登录中…','内测模式：临时密码已自动填入':'内测模式：临时密码已自动填入',
+      '若邮箱已注册，临时密码已发送':'若邮箱已注册，临时密码已发送','临时密码已发送到邮箱':'临时密码已发送到邮箱',
+      '已登录，建议尽快修改密码':'已登录，建议尽快修改密码','发送失败，请稍后再试':'发送失败，请稍后再试',
+      '加载中…':'加载中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你还没有提交过反馈。点「意见反馈」告诉我们你的想法。',
+      '暂时无法加载，请稍后再试':'暂时无法加载，请稍后再试','登录失败':'登录失败','男生':'男生','女生':'女生'},
+    hant:{'忘记密码？':'忘記密碼？','用于找回密码':'用於找回密碼','找回密码':'找回密碼',
+      '发送临时密码':'發送臨時密碼','用临时密码登录':'用臨時密碼登入','返回登录':'返回登入',
+      '我提交的反馈':'我提交的回饋','帮助与关于':'說明與關於','账号管理':'帳號管理',
+      '登录以同步你的标记':'登入以同步你的標記','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'輸入註冊郵箱，我們會發送一個 10 分鐘內有效的臨時登入密碼。',
+      '临时登录密码':'臨時登入密碼','请输入有效的邮箱地址':'請輸入有效的郵箱地址','请输入 6 位临时密码':'請輸入 6 位臨時密碼',
+      '发送中…':'發送中…','登录中…':'登入中…','内测模式：临时密码已自动填入':'內測模式：臨時密碼已自動填入',
+      '若邮箱已注册，临时密码已发送':'若郵箱已註冊，臨時密碼已發送','临时密码已发送到邮箱':'臨時密碼已發送到郵箱',
+      '已登录，建议尽快修改密码':'已登入，建議趕緊修改密碼','发送失败，请稍后再试':'發送失敗，請稍後再試',
+      '加载中…':'載入中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你還沒有提交過回饋。點「意見回饋」告訴我們你的想法。',
+      '暂时无法加载，请稍后再试':'暫時無法載入，請稍後再試','登录失败':'登入失敗','男生':'男生','女生':'女生'},
+    en:{'忘记密码？':'Forgot password?','用于找回密码':'For password recovery','找回密码':'Recover password',
+      '发送临时密码':'Send temporary code','用临时密码登录':'Sign in with code','返回登录':'Back to sign in',
+      '我提交的反馈':'My feedback','帮助与关于':'Help & about','账号管理':'Account',
+      '登录以同步你的标记':'Sign in to sync your marks','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'Enter your registered email; we will send a temporary code valid for 10 minutes.',
+      '临时登录密码':'Temporary code','请输入有效的邮箱地址':'Enter a valid email','请输入 6 位临时密码':'Enter the 6-digit code',
+      '发送中…':'Sending…','登录中…':'Signing in…','内测模式：临时密码已自动填入':'Beta: code filled in for you',
+      '若邮箱已注册，临时密码已发送':'If registered, a code has been sent','临时密码已发送到邮箱':'Temporary code sent to your email',
+      '已登录，建议尽快修改密码':'Signed in — please change your password soon','发送失败，请稍后再试':'Could not send, try again',
+      '加载中…':'Loading…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'No feedback yet. Tap “Send feedback” to share your thoughts.',
+      '暂时无法加载，请稍后再试':'Could not load, try again','登录失败':'Sign in failed','男生':'Male','女生':'Female'},
+    ja:{'忘记密码？':'パスワードをお忘れですか？','用于找回密码':'パスワード再設定用','找回密码':'パスワードを探す',
+      '发送临时密码':'一時パスワードを送信','用临时密码登录':'一時パスワードでログイン','返回登录':'ログインに戻る',
+      '我提交的反馈':'送信したフィードバック','帮助与关于':'ヘルプと概要','账号管理':'アカウント管理',
+      '登录以同步你的标记':'ログインして記録を同期','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'登録メールを入力してください。10分有効な一時パスワードをお送りします。',
+      '临时登录密码':'一時パスワード','请输入有效的邮箱地址':'有効なメールを入力してください','请输入 6 位临时密码':'6桁のコードを入力してください',
+      '发送中…':'送信中…','登录中…':'ログイン中…','内测模式：临时密码已自动填入':'ベータ版：コードを自動入力しました',
+      '若邮箱已注册，临时密码已发送':'登録済みならコードを送信しました','临时密码已发送到邮箱':'一時パスワードをメールに送信しました',
+      '已登录，建议尽快修改密码':'ログインしました。早めにパスワードを変更してください','发送失败，请稍后再试':'送信できませんでした。もう一度お試しください',
+      '加载中…':'読み込み中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'まだフィードバックがありません。「フィードバック」からご意見をお聞かせください。',
+      '暂时无法加载，请稍后再试':'読み込めません。もう一度お試しください','登录失败':'ログイン失敗','男生':'男性','女生':'女性'},
+    ko:{'忘记密码？':'비밀번호를 잊으셨나요?','用于找回密码':'비밀번호 찾기용','找回密码':'비밀번호 찾기',
+      '发送临时密码':'임시 비밀번호 보내기','用临时密码登录':'임시 비밀번호로 로그인','返回登录':'로그인으로 돌아가기',
+      '我提交的反馈':'내가 보낸 의견','帮助与关于':'도움말 및 정보','账号管理':'계정 관리',
+      '登录以同步你的标记':'로그인해 기록을 동기화','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'가입 이메일을 입력하세요. 10분간 유효한 임시 비밀번호를 보내드립니다.',
+      '临时登录密码':'임시 비밀번호','请输入有效的邮箱地址':'유효한 이메일을 입력하세요','请输入 6 位临时密码':'6자리 코드를 입력하세요',
+      '发送中…':'보내는 중…','登录中…':'로그인 중…','内测模式：临时密码已自动填入':'베타: 코드가 자동 입력되었습니다',
+      '若邮箱已注册，临时密码已发送':'가입된 이메일이면 코드를 보냈습니다','临时密码已发送到邮箱':'임시 비밀번호를 이메일로 보냈습니다',
+      '已登录，建议尽快修改密码':'로그인되었습니다. 비밀번호를 빨리 변경하세요','发送失败，请稍后再试':'전송 실패, 다시 시도해 주세요',
+      '加载中…':'불러오는 중…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'아직 의견이 없습니다. “의견 보내기”로 생각을 알려주세요.',
+      '暂时无法加载，请稍后再试':'불러올 수 없습니다. 다시 시도해 주세요','登录失败':'로그인 실패','男生':'남성','女生':'여성'}
+  };
+  Object.keys(V).forEach(k=>{
+    I18N[k]=Object.assign({},I18N[k]||{},V[k]);
+    AUTH_TEXT[k]=Object.assign({},AUTH_TEXT[k]||{},V[k]);
+  });
+})();
 /* 账号管理文案（设计书 §3）：克制、安静，无社交虚荣。 */
 const ACC = {
   zh: {
@@ -4104,9 +4157,6 @@ function setLang(code, persist=true, deferRender=false){
   $$('.lang-menu button').forEach(b=>b.classList.toggle('on',b.dataset.code===l.code));
   updateAuthUI();
   $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; if(el.tagName==='INPUT')el.placeholder=t(k); else el.textContent=t(k);});
-  // v1.31：测试中反馈按钮文案随语言更新。
-  const fbLbl=$('#fb-label'); if(fbLbl)fbLbl.textContent=t('意见反馈');
-  const fbBtn=$('#test-fb-btn'); if(fbBtn){fbBtn.title=t('意见反馈');fbBtn.setAttribute('aria-label',t('意见反馈'));}
   // v1.51：顶栏下载 APP 预留按钮文案随语言更新（data-i18n 已覆盖文字，补 title/aria）。
   const dlBtn=$('#top-dl-btn'); if(dlBtn){const d=t('App 下载');dlBtn.title=d;dlBtn.setAttribute('aria-label',d);}
   // v1.32：横版左下角齿轮 title/aria 随语言更新，避免静态 HTML 里出现 ${t()} 字面量。
@@ -4298,16 +4348,21 @@ function clearAuth(){
   updateAuthUI();
 }
 function userInitial(){ return isAuthed()?String(state.auth.user.username||'?').slice(0,1).toUpperCase():'◎'; }
+/* v1.52：当前头像 HTML——用户选了卡通头像就用它，否则回退首字。 */
+function avatarHTML(size){
+  if(isAuthed()&&state.auth.user.avatar!=null)return avatarSVG(state.auth.user.avatar,size||36);
+  return esc(userInitial());
+}
 function updateAuthUI(){
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
   const side=$('#side-user'), avatar=$('#mobile-avatar');
   if(side){
-    side.querySelector('.ua').textContent=userInitial();
+    const ua=side.querySelector('.ua'); if(ua){ua.innerHTML=authed?avatarHTML(22):esc(userInitial());ua.classList.add('ua-avatar');}
     side.querySelector('.un').textContent=name;
     side.querySelector('.uc').textContent=authed?at('已登录'):'';
     side.setAttribute('aria-label',name);
   }
-  if(avatar){avatar.textContent=userInitial();avatar.title=name;}
+  if(avatar){avatar.innerHTML=authed?avatarHTML(30):esc(userInitial());avatar.title=name;}
   $$('.side-lang-label,#lang-label').forEach(el=>{el.textContent=state.lang.label;});
   if($('#user-sheet-overlay').classList.contains('on'))renderUserSheet();
 }
@@ -4321,7 +4376,7 @@ function renderUserSheet(){
   const box=$('#user-sheet'); if(!box)return;
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
   box.innerHTML=`<div class="sheet-head">
-      <span class="ua">${esc(userInitial())}</span>
+      <span class="ua ua-avatar">${authed?avatarHTML(42):esc(userInitial())}</span>
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
     </div>
     <div class="sheet-actions">
@@ -4635,7 +4690,6 @@ function goto(page, opts={}){
   // web 版搜索态统一聚焦顶栏 q-top（输入用顶部搜索栏）。
   if(page==='search'){initSearchTip();shLoad();setTimeout(()=>$('#q-top')?.focus(),40);}
   closeMobileMenu();
-  closeQuickTools();
 }
 // v1.33：任一浮层是否打开（全局，供 appBack 与输入模式共用）。
 function anyOverlay(){
@@ -4700,11 +4754,6 @@ function navBindings(){
     else if(p==='discover')goto('discover',{navRoot:'discover',subKey:'filter'});
     else goto(p);
   }));
-  const catalog=$('#mobile-catalog');
-  if(catalog)catalog.addEventListener('click',e=>{
-    e.stopPropagation();
-    toggleQuickTools();
-  });
   // v1.0 竖版顶栏：搜索图标进入搜索页；返回回到进入搜索前的页面
   const mSearch=$('#m-search-btn');
   if(mSearch)mSearch.addEventListener('click',()=>goto('search'));
@@ -5775,24 +5824,81 @@ function renderHomeTree(){
   bindMenuTree(box,reg);
   renderTrendTree();
 }
-function accountMenuNodes(){
-  const nodes=[
-    {id:'login',label:isAuthed()?'快速切换账号':'登入/注册',act:()=>openAuthModal()},
-    {id:'taste',label:'偏好测试',act:()=>{if(!isAuthed()){openAuthModal();return;}location.href='taste-test.html?from=account';}},
-    {id:'app',label:'应用介绍',act:()=>openHelpDoc('about')},
-    {id:'help',label:'使用帮助',act:()=>openHelpDoc('guide')},
-    {id:'logout',label:'登出',act:()=>logoutAccount(),hidden:!isAuthed()},
-    {id:'account',label:'账号管理',act:()=>goto('settings')},
+/* v1.52 账号与帮助菜单：未登录=登录/注册；已登录=账号信息/设置头像/切换账号/退出/帮助。
+   清晰的单 Permission 分级，不再混入注册、偏好、下载等无关项。 */
+/* v1.52 信息架构重构：信息类归「帮助」栏目，账号类归 ⚙️ / 「我的」。两棵树风格与侧栏一致。
+   A. 帮助栏目（横版侧栏「库」下方）：网站介绍/使用指南/App下载/界面语言/意见反馈/赞助我们/关于我们 */
+function helpMenuNodes(){
+  const lang={id:'lang',label:'界面语言',children:LANGS.map(l=>({id:'lang_'+l.code,label:l.label,
+    active:l.code===state.lang.code,act:()=>setLang(l.code)}))};
+  return [
+    {id:'about',label:'网站介绍',act:()=>openHelpDoc('about')},
+    {id:'guide',label:'使用指南',act:()=>openHelpDoc('guide')},
     {id:'download',label:'App 下载',act:()=>openAppDownload()},
-    {id:'lang',label:'界面语言',children:LANGS.map(l=>({id:'lang_'+l.code,label:l.label,
-      active:l.code===state.lang.code,act:()=>setLang(l.code)}))}
-  ].filter(n=>!n.hidden);
-  return nodes;
+    {id:'feedback',label:'意见反馈',act:()=>openFeedback()},
+    {id:'myfeedback',label:'我提交的反馈',act:()=>openMyFeedback()},
+    lang,
+    {id:'support',label:'赞助我们',act:()=>openHelpDoc('about')},
+    {id:'aboutus',label:'关于我们',act:()=>openHelpDoc('about')}
+  ];
+}
+/* B. 账号菜单（横版 ⚙️ / 竖版「我的」）：账号信息/头像设置/修改密码/切换账号/退出。
+   未登录：登录 / 注册（两个明确按钮）。 */
+function accountMenuNodes(){
+  const authed=isAuthed();
+  const goView=(v,scrollTo)=>()=>{
+    state.acView=v;
+    if(state.page==='settings')renderSettings(); else goto('settings');
+    if(scrollTo)setTimeout(()=>{const el=$('#'+scrollTo);el&&el.scrollIntoView({behavior:'smooth',block:'center'});},140);
+  };
+  if(!authed)return [
+    {id:'login',label:'登录',act:()=>openAuthModal('login')},
+    {id:'register',label:'注册',act:()=>openAuthModal('register')}
+  ];
+  return [
+    {id:'info',label:'账号信息',act:goView('info',null)},
+    {id:'avatar',label:'头像设置',act:goView('avatar','ac-avatar-anchor')},
+    {id:'pw',label:'修改密码',act:()=>openChangePassword()},
+    {id:'switch',label:'切换账号',act:()=>switchAccount()},
+    {id:'logout',label:'退出',act:()=>logoutAccount()}
+  ];
+}
+/* 切换账号：保留数据、退出到登录/注册界面（区别于「退出」仅登出）。 */
+function switchAccount(){
+  try{post('/v1/auth/logout',{token:state.auth.token});}catch(e){}
+  clearAuth();
+  state.marks=loadMarks('yj_marks_guest_v3');saveMarks();
+  clearCuratedCache();resetCurated();
+  openAuthModal('login');
+}
+/* v1.52 浏览工具动作（原 ☰ 快捷工具，收编进账号菜单；横竖版一致）。 */
+function quickAct(k){
+  if(k==='refresh'){
+    if(state.page!=='home')goto('home');
+    state.curatedBatch=(state.curatedBatch||0)+1;
+    const grid=$('#taste-grid')||$('#mobile-rec-grid');
+    if(grid){(async()=>{const items=await fetchCurated(state.recKind);
+      if(items&&items.length){renderCuratedGrid(grid,items,state.recKind);toast(t('已换一批'));}
+      else toast(t('暂时换不出新片，请稍后再试'));})();}
+    else{renderHome();toast(t('已换一批'));}
+  }else if(k==='random'){
+    const pool=Object.values(state.cardCache||{}), c=pool[Math.floor(Math.random()*pool.length)];
+    if(c)openDetail(c,'quick_random');else toast(t('暂无可选作品'));
+  }else if(k==='unwatched'){
+    state.onlyUnwatched=!state.onlyUnwatched;
+    document.body.classList.toggle('hide-watched',state.onlyUnwatched);
+    toast(state.onlyUnwatched?t('只看未看'):t('显示全部'));
+    if(state.page==='library')renderLibrary();
+  }else if(k==='compact'){
+    document.body.classList.toggle('compact');
+    toast(document.body.classList.contains('compact')?t('紧凑视图'):t('舒适视图'));
+  }
 }
 function renderAccountTree(){
   const box=$('#account-tree'); if(!box)return;
   const reg=state.menuReg.account={};
-  box.innerHTML=menuTreeHTML(accountMenuNodes(),'',reg);
+  // v1.52：横版侧栏此组已改为「帮助」——渲染信息类菜单；账号类移到 ⚙️ / 「我的」页。
+  box.innerHTML=menuTreeHTML(helpMenuNodes(),'',reg);
   bindMenuTree(box,reg);
 }
 // 搜索左栏：范围（全部/电影/电视剧/人名）+ 输入框；右侧只显示结果。
@@ -5958,13 +6064,45 @@ function acctTabHTML(){
   return `<div class="ac-tabs">${ACCOUNT_TABS.map(([k,l])=>
     `<button class="ac-tab focusable ${state.acTab===k?'on':''}" data-ac-tab="${k}">${esc(atc(l))}</button>`).join('')}</div>`;
 }
-function avatarSVG(n){
-  const shapes=[`<circle cx="16" cy="16" r="13"/>`,
-    `<rect x="4" y="4" width="24" height="24" rx="5"/>`,
-    `<path d="M16 3 L29 16 L16 29 L3 16 Z"/>`,
-    `<path d="M16 2 L30 16 L16 30 L2 16 Z M16 9 L23 16 L16 23 L9 16 Z"/>`];
-  return `<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">${shapes[Number(n)||0]||shapes[0]}</svg>`;
+/* v1.52 QQ 早期风格卡通头像：男 0-5 / 女 6-11，参数化内联 SVG，零外部依赖。
+   圆脸 + 大眼 + 不同发色发型肤色表情，男女各 6 枚，五语通用。 */
+const AVATAR_DEFS=[
+  {bg:'#3f72af',skin:'#f6d0ab',hair:'#2b211b',cut:'short',mood:'smile'},
+  {bg:'#b5654a',skin:'#e9bb92',hair:'#171310',cut:'spike',mood:'grin'},
+  {bg:'#4f8f70',skin:'#f2c69b',hair:'#4a3520',cut:'short',mood:'wink'},
+  {bg:'#7165a5',skin:'#d9a273',hair:'#100d0c',cut:'side', mood:'cool'},
+  {bg:'#c68a3a',skin:'#f6d2ad',hair:'#3a2a18',cut:'short',mood:'smile'},
+  {bg:'#3e8f9a',skin:'#ecc199',hair:'#241a14',cut:'spike',mood:'smile'},
+  {bg:'#b3647f',skin:'#f6d0ab',hair:'#2b1c15',cut:'long', mood:'smile',blush:1},
+  {bg:'#5f78b0',skin:'#f2c69b',hair:'#4a2e18',cut:'bob',  mood:'smile',blush:1},
+  {bg:'#8a63a0',skin:'#e9bb92',hair:'#171310',cut:'pony', mood:'grin', blush:1},
+  {bg:'#bd8443',skin:'#f6d2ad',hair:'#3a2418',cut:'long', mood:'wink', blush:1},
+  {bg:'#4f9878',skin:'#d9a273',hair:'#2b1c15',cut:'bob',  mood:'smile',blush:1},
+  {bg:'#a85a5a',skin:'#f2c69b',hair:'#4a2e18',cut:'long', mood:'smile',blush:1}
+];
+function avatarSVG(n,size){
+  size=size||48;
+  const a=AVATAR_DEFS[Math.max(0,Math.min(11,Number(n)||0))];
+  let back='',front='';
+  if(a.cut==='long')back='<path d="M9 30 Q9 7 32 7 Q55 7 55 30 L57 56 Q49 43 47 30 Q32 20 17 30 L15 56 Q15 43 9 30 Z" fill="'+a.hair+'"/>';
+  else if(a.cut==='bob')back='<path d="M11 30 Q11 9 32 9 Q53 9 53 30 L54 47 Q46 38 46 28 Q32 19 18 28 L18 47 Q13 42 11 30 Z" fill="'+a.hair+'"/>';
+  else if(a.cut==='pony')back='<path d="M46 19 Q59 17 58 35 Q57 46 50 45 Q56 30 45 27 Z" fill="'+a.hair+'"/>';
+  if(a.cut==='spike')front='<path d="M13 31 L16 18 L22 24 L26 14 L32 22 L38 13 L43 23 L49 17 L51 31 Q44 20 32 20 Q20 20 13 31 Z" fill="'+a.hair+'"/>';
+  else if(a.cut==='side')front='<path d="M13 31 Q12 13 33 12 Q51 12 51 30 Q45 20 30 21 L20 34 Q16 33 13 31 Z" fill="'+a.hair+'"/>';
+  else front='<path d="M13 31 Q13 12 32 12 Q51 12 51 31 Q44 21 32 21 Q20 21 13 31 Z" fill="'+a.hair+'"/>';
+  const eyes=a.mood==='wink'
+    ? '<ellipse cx="26" cy="35" rx="2.2" ry="3" fill="#2b211b"/><path d="M35 35 Q38 33 41 35" stroke="#2b211b" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    : '<ellipse cx="26" cy="35" rx="2.2" ry="3" fill="#2b211b"/><ellipse cx="38" cy="35" rx="2.2" ry="3" fill="#2b211b"/><circle cx="26.8" cy="34" r=".7" fill="#fff"/><circle cx="38.8" cy="34" r=".7" fill="#fff"/>';
+  const mouth=a.mood==='grin'?'<path d="M27 43 Q32 50 37 43 Q32 46 27 43 Z" fill="#a8473a"/>'
+    :a.mood==='cool'?'<path d="M28 44 Q32 45 36 44" stroke="#9a5a48" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    :'<path d="M27 43 Q32 48 37 43" stroke="#a8473a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const blush=a.blush?'<ellipse cx="21" cy="40" rx="3.4" ry="2" fill="#e8846f" opacity=".55"/><ellipse cx="43" cy="40" rx="3.4" ry="2" fill="#e8846f" opacity=".55"/>':'';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'+
+    '<circle cx="32" cy="32" r="32" fill="'+a.bg+'"/>'+back+
+    '<ellipse cx="32" cy="35" rx="19" ry="20" fill="'+a.skin+'"/>'+
+    front+blush+eyes+mouth+'</svg>';
 }
+function myAvatar(){ return state.myAvatar!=null?state.myAvatar:0; }
 function tasteEntryHTML(){
   return `<div class="ac-card ac-taste-entry"><div><h3>${esc(atc('观影口味小档案'))}</h3>
     <div class="ac-sub">${esc(atc('六步测出你的口味，喜欢的演员与导演也会用于推荐。'))}</div></div>
@@ -5977,54 +6115,40 @@ function bindTasteEntry(root){
     location.href='taste-test.html?from=account';
   };
 }
-/* v1.0 竖版「我的」（设计书 §2.4）：头像/昵称 ＋ 纵向列表项，账户细项收在下方，避免首屏两个大卡片。 */
+/* v1.52 竖版「我的」：头像/昵称概览 ＋ 账号菜单树（与横版同级风格）＋ 资料面板；帮助另成一入口。 */
 function renderMeMobile(root){
   const authed=isAuthed();
   const name=authed?(state.auth.user.nickname||state.auth.user.username||''):t('点击登录');
   const sub=authed?t('标记与口味档案跨设备同步'):t('登录后标记不丢失');
-  const av=authed?esc(String(name||'品').slice(0,1).toUpperCase()):'◎';
-  const tasteDone=!!(state.auth&&state.auth.user&&state.auth.user.taste_done);
+  const av=authed?avatarHTML(50):'◎';
   root.innerHTML=`
-    <button class="me-head focusable" id="me-head">
-      <span class="me-av">${av}</span>
+    <div class="me-head me-head-static">
+      <span class="me-av me-av-avatar">${av}</span>
       <span class="me-id"><b>${esc(name)}</b><span>${esc(sub)}</span></span>
-      <span class="me-chev">›</span>
-    </button>
-    <div class="me-list">
-      <button class="me-item focusable" id="me-taste"><span class="me-ico">✎</span><span class="me-label">${esc(t('观影口味档案'))}</span><span class="me-val">${esc(tasteDone?t('已完成'):t('去测试'))} ›</span></button>
-      <button class="me-item focusable" id="me-lang"><span class="me-ico">◎</span><span class="me-label">${esc(t('界面语言'))}</span><span class="me-val">${esc(state.lang.label)} ›</span></button>
-      <button class="me-item focusable" id="me-privacy"><span class="me-ico">▤</span><span class="me-label">${esc(t('隐私与数据'))}</span><span class="me-val">›</span></button>
-      <button class="me-item focusable" id="me-feedback"><span class="me-ico">✎</span><span class="me-label">${esc(t('意见反馈'))}</span><span class="me-val">${esc(t('测试中'))} ›</span></button>
-      <button class="me-item focusable" id="me-guide"><span class="me-ico">?</span><span class="me-label">${esc(t('使用帮助'))}</span><span class="me-val">›</span></button>
-      <button class="me-item focusable" id="me-download"><span class="me-ico">⬇</span><span class="me-label">${esc(t('App 下载'))}</span><span class="me-val">${esc(t('即将开放'))} ›</span></button>
-      <button class="me-item focusable" id="me-about"><span class="me-ico">ℹ</span><span class="me-label">${esc(t('关于品味'))}</span><span class="me-val">v1.0 ›</span></button>
     </div>
-    <div id="me-account"></div>`;
+    <div class="ac-navtree me-tree" id="ac-navtree"></div>
+    <div id="me-account"></div>
+    <button class="me-item focusable" id="me-helpentry"><span class="me-ico">?</span><span class="me-label">${esc(t('帮助与关于'))}</span><span class="me-val">›</span></button>`;
+  // 账号菜单树（登录/注册 或 账号信息/头像/密码/切换/退出），与横版 accountMenuNodes 同源。
+  const nav=$('#ac-navtree',root), reg=state.menuReg.acnav={};
+  nav.innerHTML=menuTreeHTML(accountMenuNodes(),'',reg);
+  bindMenuTree(nav,reg);
   const acct=$('#me-account',root);
   if(authed){
-    acct.innerHTML=acctTabHTML()+'<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:160px"></div></div></div>';
-    $$('[data-ac-tab]',acct).forEach(b=>b.onclick=()=>{state.acTab=b.dataset.acTab;renderMeMobile(root);});
+    acct.innerHTML='<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:160px"></div></div></div>';
     renderAccountTab();
-  }else{
-    acct.innerHTML=`<div class="ac-card ac-cta"><h3>${esc(atc('先登录再管理'))}</h3><p>${esc(atc('登录后即可管理资料、查看画像、掌控数据同步。'))}</p>
-      <button class="btn primary focusable" id="ac-signin">${esc(atc('登录 / 注册'))}</button></div>`;
-    $('#ac-signin',acct).onclick=()=>openAuthModal();
   }
-  $('#me-head',root).onclick=()=>{ if(!authed)openAuthModal(); };
-  $('#me-taste',root).onclick=()=>{
-    if(!authed){openAuthModal();return;}
-    location.href='taste-test.html?from=account';
-  };
-  $('#me-lang',root).onclick=openLangSheet;
-  $('#me-privacy',root).onclick=()=>{
-    if(!authed){openAuthModal();return;}
-    state.acTab='privacy';renderMeMobile(root);
-    setTimeout(()=>$('#me-account')?.scrollIntoView({behavior:'smooth',block:'start'}),60);
-  };
-  $('#me-feedback',root).onclick=()=>openFeedback();
-  $('#me-guide',root).onclick=()=>openHelpDoc('guide');
-  $('#me-download',root).onclick=()=>openAppDownload();
-  $('#me-about',root).onclick=()=>toast(t('品味 TRUE GRID · 只为找对下一部')+' · v1.0');
+  // 帮助入口：用底部抽屉承载信息类树（网站介绍/使用指南/App下载/界面语言/反馈/赞助/关于）。
+  $('#me-helpentry',root).onclick=()=>openHelpSheet();
+}
+/* v1.52 竖版帮助抽屉：复用用户抽屉容器渲染 helpMenuNodes 风格的树。 */
+function openHelpSheet(){
+  const ov=$('#user-sheet-overlay'), box=$('#user-sheet'); if(!ov||!box)return;
+  const reg=state.menuReg.helpsheet={};
+  box.innerHTML=`<div class="sheet-head"><b>${esc(t('帮助与关于'))}</b></div>
+    <div class="help-sheet-tree">${menuTreeHTML(helpMenuNodes(),'',reg)}</div>`;
+  bindMenuTree(box,reg);
+  ov.classList.add('on');
 }
 /* 语言切换从顶栏下沉到「我的」后，用底部弹出层承载（保持五语可切换）。 */
 function openLangSheet(){
@@ -6037,22 +6161,31 @@ function openLangSheet(){
 }
 function renderSettings(){
   const root=$('#page-settings'); if(!root)return;
-  // v1.0：竖版「我的」按设计书 §2.4 重排——头像/昵称 ＋ 纵向列表项（口味档案 / 语言 / 隐私 / 关于）。
   if(state.mode==='mobile'){ renderMeMobile(root); return; }
+  // v1.52 未登录：明确的「登录 / 注册」两个按钮（有账号点登录，没账号点注册）。
   if(!isAuthed()){
-    root.innerHTML=`<div class="page-head"><h1>${esc(t('账号'))}</h1><div class="sub">${esc(atc('克制的管理，透明的画像'))}</div></div>
-      ${tasteEntryHTML()}
-      <div class="ac-card ac-cta"><h3>${esc(atc('先登录再管理'))}</h3><p>${esc(atc('登录后即可管理资料、查看画像、掌控数据同步。'))}</p>
-      <button class="btn primary focusable" id="ac-signin">${esc(atc('登录 / 注册'))}</button></div>`;
-    $('#ac-signin').onclick=()=>openAuthModal();
-    bindTasteEntry(root);
+    root.innerHTML=`<div class="page-head"><h1>${esc(t('账号'))}</h1><div class="sub">${esc(atc('登录以同步你的标记与口味档案'))}</div></div>
+      <div class="ac-card ac-auth-entry">
+        <button class="btn primary focusable" id="ac-login">${esc(at('登录'))}</button>
+        <button class="btn focusable" id="ac-register">${esc(at('注册'))}</button>
+      </div>
+      <div class="ac-card"><h3>${esc(atc('找回密码'))}</h3>
+        <div class="ac-sub">${esc(atc('忘记密码？用注册邮箱接收临时登录码'))}</div>
+        <button class="ac-btn focusable" id="ac-forgot">${esc(atc('找回密码'))}</button></div>`;
+    $('#ac-login').onclick=()=>openAuthModal('login');
+    $('#ac-register').onclick=()=>openAuthModal('register');
+    $('#ac-forgot').onclick=()=>openPasswordReset();
     return;
   }
-  root.innerHTML=`<div class="page-head"><h1>${esc(t('账号'))}</h1><div class="sub">${esc(atc('克制的管理，透明的画像'))}</div></div>
-    ${tasteEntryHTML()}
-    ${acctTabHTML()}<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:200px"></div></div></div>`;
-  bindTasteEntry(root);
-  $$('[data-ac-tab]',root).forEach(b=>b.onclick=()=>{state.acTab=b.dataset.acTab;renderSettings();});
+  // 已登录：树状账号菜单（与其它栏目风格一致）+ 资料面板。
+  root.innerHTML=`<div class="page-head"><h1>${esc(t('账号管理'))}</h1><div class="sub">${esc(atc('克制的管理，透明的画像'))}</div></div>
+    <div class="ac-layout">
+      <nav class="ac-navtree" id="ac-navtree"></nav>
+      <div class="ac-body-wrap" id="ac-body"><div class="ac-card"><div class="skeleton" style="height:200px"></div></div></div>
+    </div>`;
+  const nav=$('#ac-navtree'), reg=state.menuReg.acnav={};
+  nav.innerHTML=menuTreeHTML(accountMenuNodes(),'',reg);
+  bindMenuTree(nav,reg);
   renderAccountTab();
 }
 function fmtJoin(created){
@@ -6064,11 +6197,12 @@ function fmtJoin(created){
 async function renderAccountTab(){
   const seq=++state.acSeq;
   const body=$('#ac-body'); if(!body)return;
-  const tab=state.acTab||'profile';
+  // v1.52：账号页只保留「账号信息」面板（含头像/资料/偏好/反馈）；privacy/devices/support 分支保留兼容但不再从菜单进入。
+  const tab='profile';
   const live=()=>seq===state.acSeq && document.body.contains(body);
   const q=s=>body.querySelector(s);
   const qa=s=>Array.from(body.querySelectorAll(s));
-  if(tab==='support'){
+  if(tab==='__never_support'){
     body.innerHTML=`<div class="ac-card"><h3>${esc(atc('永久免费'))}</h3>
       <div class="ac-sub">${esc(atc('支持者计划筹备中，核心功能将始终免费。'))}</div>
       <button class="ac-btn primary focusable" id="ac-support">${esc(atc('成为品味支持者'))}</button></div>
@@ -6083,6 +6217,8 @@ async function renderAccountTab(){
   let p={}, s={};
   try{p=await api('/v1/user/profile?token='+encodeURIComponent(state.auth.token))||{};}catch(e){}
   if(!live())return;
+  // v1.52：把头像/昵称同步进会话，供侧栏、抽屉、「我的」页一致显示。
+  if(state.auth&&state.auth.user){state.auth.user.avatar=p.avatar!=null?p.avatar:state.auth.user.avatar;state.auth.user.nickname=p.nickname||state.auth.user.nickname;updateAuthUI();}
   try{s=await api('/v1/user/stats?token='+encodeURIComponent(state.auth.token))||{};}catch(e){}
   if(!live())return;
   if(tab==='profile'){
@@ -6111,8 +6247,13 @@ async function renderAccountTab(){
           <button class="ac-btn focusable ac-watched-show ${state.prefs.hide_watched?'on':''}" data-hide-watched="1" aria-pressed="${!!state.prefs.hide_watched}">${esc(atc('不显示'))}</button>
         </div>
         <button class="ac-btn focusable" id="ac-pref-save">${esc(atc('保存偏好'))}</button></div>
-      <div class="ac-row"><span class="ac-key">${esc(atc('头像'))}</span>
-        <div class="ac-avatars">${[0,1,2,3].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}"><i></i></button>`).join('')}</div></div>
+      <div class="ac-row ac-avatar-pick" id="ac-avatar-anchor"><span class="ac-key">${esc(atc('头像'))}</span>
+        <div style="flex:1;min-width:0">
+          <div class="ac-avatar-group"><div class="ac-sub ac-avatar-title">${esc(atc('男生'))}</div>
+            <div class="ac-avatars">${[0,1,2,3,4,5].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
+          <div class="ac-avatar-group"><div class="ac-sub ac-avatar-title">${esc(atc('女生'))}</div>
+            <div class="ac-avatars">${[6,7,8,9,10,11].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
+        </div></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('昵称'))}</span><input class="ac-field focusable" id="ac-nick" value="${esc(nick)}" placeholder="${esc(atc('填写昵称'))}" maxlength="40"></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('注册邮箱'))}</span><span class="ac-val">${esc(p.email||'—')}</span><span class="ac-sub" style="margin:0">${esc(atc('只读，用于账单与安全通知'))}</span></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('加入时间'))}</span><span class="ac-val">${esc(fmtJoin(p.created_at))}</span></div>
@@ -6135,6 +6276,8 @@ async function renderAccountTab(){
     };
     qa('.ac-av').forEach(b=>b.onclick=()=>{
       qa('.ac-av').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+      if(state.auth&&state.auth.user)state.auth.user.avatar=Number(b.dataset.av);
+      updateAuthUI();
       post('/v1/user/profile/update',{token:state.auth.token,avatar:b.dataset.av}).then(()=>toast(atc('已保存'))).catch(()=>{});
     });
     q('#ac-save').onclick=async()=>{
@@ -7724,8 +7867,63 @@ function openFeedback(){
     }catch(e){ btn.disabled=false; btn.textContent=t('提交反馈'); toast(t('反馈发布失败，请稍后再试')); }
   };
 }
+/* v1.52 找回密码：两步——① 输入邮箱请求临时码；② 输入邮箱+临时码登录。
+   未配置发信通道时后端返回 dev_code，内测可直接带入，正式配 key 后该码仅发到邮箱。 */
+function openPasswordReset(){
+  openModal(`<h3>${esc(atc('找回密码'))}</h3>
+    <p class="auth-note">${esc(atc('输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。'))}</p>
+    <label class="modal-field"><span>${esc(atc('注册邮箱'))}</span><input id="pr-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+    <div class="modal-error" id="pr-err"></div>
+    <div id="pr-step2" class="hidden">
+      <label class="modal-field"><span>${esc(atc('临时登录密码'))}</span><input id="pr-code" inputmode="numeric" maxlength="6" placeholder="6 位数字"></label>
+    </div>
+    <button class="btn primary" id="pr-send">${esc(atc('发送临时密码'))}</button>
+    <button class="btn focusable hidden" id="pr-login">${esc(atc('用临时密码登录'))}</button>
+    <button class="link-btn" id="pr-back" type="button" style="width:100%;text-align:center">${esc(atc('返回登录'))}</button>`);
+  const err=$('#pr-err'), send=$('#pr-send'), loginBtn=$('#pr-login'), step2=$('#pr-step2');
+  const emailVal=()=>($('#pr-email').value||'').trim();
+  send.onclick=async()=>{
+    err.textContent='';
+    if(emailVal().indexOf('@')<0){err.textContent=atc('请输入有效的邮箱地址');return;}
+    send.disabled=true;send.textContent=atc('发送中…');
+    try{
+      const d=await post('/v1/auth/reset-request',{email:emailVal(),anon_id:anonId()});
+      step2.classList.remove('hidden');send.classList.add('hidden');loginBtn.classList.remove('hidden');
+      if(d&&d.dev_code){$('#pr-code').value=d.dev_code;toast(atc('内测模式：临时密码已自动填入'));}
+      else toast(d&&d.delivered?atc('临时密码已发送到邮箱'):atc('若邮箱已注册，临时密码已发送'));
+    }catch(e){err.textContent=(e&&e.message)||atc('发送失败，请稍后再试');send.disabled=false;send.textContent=atc('发送临时密码');}
+  };
+  loginBtn.onclick=async()=>{
+    err.textContent='';
+    const code=($('#pr-code').value||'').trim();
+    if(code.length!==6){err.textContent=atc('请输入 6 位临时密码');return;}
+    loginBtn.disabled=true;loginBtn.textContent=atc('登录中…');
+    try{
+      const res=await post('/v1/auth/reset-login',{email:emailVal(),code,anon_id:anonId()});
+      if(!res||!res.token)throw new Error((res&&res.error)||atc('登录失败'));
+      const guest={...state.marks};
+      try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest));}catch(_){}
+      saveAuth(res.token,res,true);closeOverlays();
+      await mergeGuestMarks(guest);await mergeGuestSearch();await loadRemoteMarks();refreshAfterMark();
+      toast(atc('已登录，建议尽快修改密码'));
+    }catch(e){err.textContent=(e&&e.message)||atc('登录失败');loginBtn.disabled=false;loginBtn.textContent=atc('用临时密码登录');}
+  };
+  $('#pr-back').onclick=()=>openAuthModal('login');
+}
+/* v1.52 我提交的反馈：按当前账号/游客标识拉取自己提交过的反馈。 */
+async function openMyFeedback(){
+  openModal(`<h3>${esc(atc('我提交的反馈'))}</h3><div id="mf-list" class="ac-sub">${esc(atc('加载中…'))}</div>
+    <button class="btn primary" id="mf-close">${esc(t('知道了'))}</button>`);
+  $('#mf-close').onclick=()=>closeOverlays();
+  try{
+    const d=await api('/v1/feedback/mine?user_id='+encodeURIComponent(isAuthed()?String(state.auth.user.id||''):'')+'&anon_id='+encodeURIComponent(anonId()));
+    const items=(d&&d.items)||[], box=$('#mf-list');
+    if(!box)return;
+    box.innerHTML=items.length?items.map(x=>`<div class="mf-item"><div class="mf-time">${esc(x.created_at||'')}</div><div class="mf-text">${esc(x.content||'')}</div></div>`).join('')
+      :esc(atc('你还没有提交过反馈。点「意见反馈」告诉我们你的想法。'));
+  }catch(e){const b=$('#mf-list');if(b)b.textContent=atc('暂时无法加载，请稍后再试');}
+}
 function closeOverlays(){
-  if($('#quick-tools')?.classList.contains('on')){closeQuickTools();return;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return;}
   if($('#user-sheet-overlay').classList.contains('on')){closeUserSheet();return;}
   if(!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')){closeFlyouts();return;}
@@ -7746,7 +7944,6 @@ function closeOverlays(){
 /* 安卓外壳返回键入口：有浮层先关浮层，无浮层交外壳走系统返回/双击退出。 */
 window.__pinweiBack=function(){
   const ids=['person-overlay','detail-overlay','menu-overlay','modal-overlay','board-filter-overlay'];
-  if($('#quick-tools')?.classList.contains('on')){closeQuickTools();return true;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return true;}
   if(state.filterOpen||$('#user-sheet-overlay').classList.contains('on')||!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')||ids.some(id=>$('#'+id).classList.contains('on'))){closeOverlays();return true;}
   return false;
@@ -7762,34 +7959,38 @@ function askTasteTestAfterRegister(){
   $('#reg-test-yes').onclick=()=>{closeOverlays();location.href='taste-test.html?from=register';};
   $('#reg-test-no').onclick=()=>{closeOverlays();goto('home');};
 }
-function openAuthModal(){
-  // v1.18：登录 / 注册左右并列，两套表单各自提交；网页端不再提供扫码登录（那是 APP 功能）。
+function openAuthModal(mode){
+  // v1.52：未登录入口分「登录 / 注册」两个明确按钮，点各自打开对应表单（mode='login'|'register'）。
+  // 传 mode 时只显示该面板；不传则并列（兼容用户抽屉等旧入口）。
+  const only=(mode==='login'||mode==='register')?mode:null;
   $('#modal-box').classList.add('auth-modal');
-  openModal(`<div class="auth-split">
-      <div class="auth-pane">
+  const loginPane=`<div class="auth-pane">
         <h3>${at('登录')}</h3>
         <form id="login-form">
           <label class="modal-field"><span>${at('用户名')}</span><input id="login-user" autocomplete="username" required></label>
           <label class="modal-field"><span>${at('密码')}</span><input id="login-pass" type="password" autocomplete="current-password" required></label>
           <div class="modal-error" id="login-error"></div>
           <button class="btn primary" type="submit">${at('登录')}</button>
+          <button class="link-btn" id="auth-forgot" type="button" style="margin-top:8px;width:100%;text-align:center">${atc('忘记密码？')}</button>
         </form>
-      </div>
-      <div class="auth-pane">
+      </div>`;
+  const regPane=`<div class="auth-pane">
         <h3>${at('注册')}</h3>
         <form id="register-form">
           <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required><span class="field-tip">${at('用户名提示')}</span></label>
           <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required><span class="field-tip">${at('密码提示')}</span></label>
           <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
-          <label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"></label>
+          <label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"><span class="field-tip">${atc('用于找回密码')}</span></label>
           <div class="modal-error" id="register-error"></div>
           <button class="btn primary" type="submit">${at('注册')}</button>
         </form>
-      </div>
-    </div>
+      </div>`;
+  const panes=only==='login'?loginPane:only==='register'?regPane:loginPane+regPane;
+  openModal(`<div class="auth-split ${only?'auth-single':''}">${panes}</div>
     <p class="auth-note">${at('原型账号：标记会保存到云端；登录后会把本机标记合并到账号。')}</p>
     <button class="link-btn" id="auth-taste-link" style="width:100%;text-align:center" type="button">${atc('观影口味小档案')} ›</button>`);
   $('#auth-taste-link').onclick=()=>{closeOverlays();location.href='taste-test.html?from=account';};
+  const forgot=$('#auth-forgot'); if(forgot)forgot.onclick=()=>openPasswordReset();
 
   const doAuth=async(mode,username,password,password2,email,err,btn)=>{
     err.textContent='';
@@ -7832,15 +8033,15 @@ function openAuthModal(){
       }
     }
   };
-  $('#login-form').onsubmit=e=>{
+  const lf=$('#login-form'); if(lf)lf.onsubmit=e=>{
     e.preventDefault();
-    doAuth('login',$('#login-user').value.trim(),$('#login-pass').value,'','',$('#login-error'),$('#login-submit')||e.target.querySelector('[type=submit]'));
+    doAuth('login',$('#login-user').value.trim(),$('#login-pass').value,'','',$('#login-error'),e.target.querySelector('[type=submit]'));
   };
-  $('#register-form').onsubmit=e=>{
+  const rf=$('#register-form'); if(rf)rf.onsubmit=e=>{
     e.preventDefault();
-    doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,$('#reg-email').value.trim(),$('#register-error'),e.target.querySelector('[type=submit]'));
+    doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,($('#reg-email')?.value||'').trim(),$('#register-error'),e.target.querySelector('[type=submit]'));
   };
-  $('#login-user').focus();
+  ($('#login-user')||$('#reg-user'))?.focus();
 }
 /* 帮助弹窗：应用介绍 / 使用帮助共用，section 指定滚动定位 */
 function openHelpDoc(section){
@@ -7894,13 +8095,6 @@ function bindTopActions(){
   // v1.6 横版搜索入口：点顶栏搜索图标 → 进入搜索态，顶部切出搜索条（任意页面可用）。
   const tvSearch=$('#tv-search-btn');
   if(tvSearch)tvSearch.onclick=()=>{goto('search');setTimeout(()=>$('#q-top')?.focus(),60);};
-  // v1.31 测试中反馈入口（顶栏按钮）：静态 HTML 不解析 ${t()}，用 JS 填多语言文案。
-  const fbBtn=$('#test-fb-btn');
-  if(fbBtn){
-    fbBtn.title=t('意见反馈'); fbBtn.setAttribute('aria-label',t('意见反馈'));
-    const lbl=$('#fb-label'); if(lbl)lbl.textContent=t('意见反馈');
-    fbBtn.onclick=()=>openFeedback();
-  }
   // v1.51 顶栏下载 APP 预留入口（横版/TV）：点击复用 openAppDownload 的预留弹窗。
   const dlTopBtn=$('#top-dl-btn');
   if(dlTopBtn){
@@ -7928,58 +8122,6 @@ function bindTopActions(){
 }
 
 /* ---------- v0.9.2：☰ 全局快捷工具（与底栏导航无父子关系） ---------- */
-function toggleQuickTools(){
-  const box=$('#quick-tools'); if(!box)return;
-  const on=!box.classList.contains('on');
-  box.classList.toggle('on',on);
-  box.setAttribute('aria-hidden',on?'false':'true');
-  $('#mobile-catalog')?.setAttribute('aria-expanded',on?'true':'false');
-}
-function closeQuickTools(){
-  const box=$('#quick-tools'); if(!box)return;
-  box.classList.remove('on'); box.setAttribute('aria-hidden','true');
-  $('#mobile-catalog')?.setAttribute('aria-expanded','false');
-}
-function bindQuickTools(){
-  const box=$('#quick-tools'); if(!box)return;
-  box.addEventListener('click',e=>{
-    const b=e.target.closest('[data-qt]'); if(!b)return;
-    closeQuickTools();
-    const k=b.dataset.qt;
-    if(k==='refresh'){
-      // 有限精选 v3：整批替换 = 递增批次种子 + exclude 当前批；不在主页则先进主页。
-      if(state.page!=='home'){ goto('home'); }
-      state.curatedBatch=(state.curatedBatch||0)+1;
-      track('filter_change',0,'home',{action:'refresh_rec'},'home:quick:refresh');
-      const grid=$('#taste-grid')||$('#mobile-rec-grid');
-      if(grid){
-        (async()=>{const items=await fetchCurated(state.recKind);
-          if(items&&items.length){renderCuratedGrid(grid,items,state.recKind);toast(t('已换一批'));}
-          else toast(t('暂时换不出新片，请稍后再试'));})();
-      }else{ renderHome(); toast(t('已换一批')); }
-    }else if(k==='random'){
-      const pool=Object.values(state.cardCache||{});
-      const c=pool[Math.floor(Math.random()*pool.length)];
-      if(c)openDetail(c,'quick_random'); else toast(t('暂无可选作品'));
-    }else if(k==='unwatched'){
-      state.onlyUnwatched=!state.onlyUnwatched;
-      document.body.classList.toggle('hide-watched',state.onlyUnwatched);
-      toast(state.onlyUnwatched?t('只看未看'):t('显示全部'));
-      if(state.page==='library')renderLibrary();
-    }else if(k==='compact'){
-      document.body.classList.toggle('compact');
-      toast(document.body.classList.contains('compact')?t('紧凑视图'):t('舒适视图'));
-    }else if(k==='taste'){
-      if(!isAuthed())openAuthModal(); else location.href='taste-test.html?from=account';
-    }else if(k==='help'){
-      openHelpDoc();
-    }
-  });
-  document.addEventListener('click',e=>{
-    if(!e.target.closest('#quick-tools')&&!e.target.closest('#mobile-catalog'))closeQuickTools();
-  });
-}
-
 /* ---------- 键盘 / 鼠标 ---------- */
 const FOCUS_SEL='button:not([disabled]),input,[tabindex="0"]';
 function rectCenter(el){const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,r};}
@@ -8269,7 +8411,7 @@ async function init(){
   state.lang=LANGS.find(l=>l.code===initial)||LANGS[0];
   document.documentElement.lang=(state.lang.code==='hant'?'zh-Hant':state.lang.code);
   $$('#lang-label,.side-lang-label').forEach(el=>{el.textContent=state.lang.label;});
-  navBindings();bindQuickTools();bindSearch();bindTopActions();bindInputModes();
+  navBindings();bindSearch();bindTopActions();bindInputModes();
   updateAuthUI();
   setLang(state.lang.code, fromStore, true); // v1.20：首屏跳过 renderAll，避免与 goto 重复渲染一次
   // v1.28 打开流畅度：实测登录用户推荐库首次 5~10s（建库/读库）、热播仅 ~1.2s。
