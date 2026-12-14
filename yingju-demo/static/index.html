@@ -915,6 +915,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .modal-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px;color:var(--dim);font-weight:700}
 .modal-field input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:15px;font-weight:600;outline:none}
 .modal-field input:focus{border-color:var(--accent)}
+.modal-field .field-tip{font-size:11px;font-weight:400;line-height:1.5;color:var(--dim);opacity:.85;margin-top:-2px}
 .modal.download-modal{width:min(680px,94vw)}
 /* v1.18 登录/注册左右并列：宽屏两栏，窄屏堆叠。 */
 .modal.auth-modal{width:min(820px,94vw)}
@@ -3296,6 +3297,8 @@ const AUTH_TEXT = {
     '登录': '登录',
     '注册': '注册',
     '用户名': '用户名',
+    '用户名提示': '2-64 位，可用字母、数字、下划线、@、中文、点、横线；可直接用邮箱注册',
+    '密码提示': '密码至少 6 位',
     '密码': '密码',
     '确认密码': '确认密码',
     '邮箱（选填）': '邮箱（选填）',
@@ -3324,6 +3327,8 @@ const AUTH_TEXT = {
     '登录': '登錄',
     '注册': '註冊',
     '用户名': '用戶名',
+    '用户名提示': '2-64 位，可用字母、數字、底線、@、中文、點、橫線；可直接用郵箱註冊',
+    '密码提示': '密碼至少 6 位',
     '密码': '密碼',
     '确认密码': '確認密碼',
     '邮箱（选填）': '郵箱（選填）',
@@ -3352,6 +3357,8 @@ const AUTH_TEXT = {
     '登录': 'Sign in',
     '注册': 'Sign up',
     '用户名': 'Username',
+    '用户名提示': '2-64 chars: letters, digits, _, @, CJK, dot, hyphen. Email works too',
+    '密码提示': 'At least 6 characters',
     '密码': 'Password',
     '确认密码': 'Confirm password',
     '邮箱（选填）': 'Email (optional)',
@@ -3380,6 +3387,8 @@ const AUTH_TEXT = {
     '登录': 'ログイン',
     '注册': '登録',
     '用户名': 'ユーザー名',
+    '用户名提示': '2-64文字：英数字・_・@・漢字・ドット・ハイフン。メールも使用可',
+    '密码提示': '6文字以上',
     '密码': 'パスワード',
     '确认密码': 'パスワード確認',
     '邮箱（选填）': 'メール（任意）',
@@ -3408,6 +3417,8 @@ const AUTH_TEXT = {
     '登录': '로그인',
     '注册': '회원가입',
     '用户名': '사용자 이름',
+    '用户名提示': '2-64자: 영문, 숫자, _, @, 한글, 점, 하이픈. 이메일도 가능',
+    '密码提示': '최소 6자 이상',
     '密码': '비밀번호',
     '确认密码': '비밀번호 확인',
     '邮箱（选填）': '이메일 (선택)',
@@ -7815,8 +7826,8 @@ function openAuthModal(){
       <div class="auth-pane">
         <h3>${at('注册')}</h3>
         <form id="register-form">
-          <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required></label>
-          <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required></label>
+          <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required><span class="field-tip">${at('用户名提示')}</span></label>
+          <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required><span class="field-tip">${at('密码提示')}</span></label>
           <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
           <label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"></label>
           <div class="modal-error" id="register-error"></div>
