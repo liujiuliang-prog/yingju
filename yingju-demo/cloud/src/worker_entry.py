@@ -429,7 +429,9 @@ def pw_verify(pw, stored):
 
 def valid_username(name):
     s = str(name or "").strip()
-    return 2 <= len(s) <= 20 and bool(re.fullmatch(r"[\w\u4e00-\u9fa5.-]+", s))
+    # v1.43：允许邮箱当用户名（含 @ 与 +），长度放宽到 2-64。
+    # 用户本能地用邮箱注册，不该因字段规则被拒（符合人性而非迁就工程师习惯）。
+    return 2 <= len(s) <= 64 and bool(re.fullmatch(r"[\w\u4e00-\u9fa5.@+-]+", s))
 
 
 async def user_by_name(env, name):
@@ -487,16 +489,20 @@ async def register(env, b, ua=""):
     pw = str(b.get("password") or "")
     pw2 = str(b.get("password2") or "")
     if not valid_username(name):
-        return J({"error": "用户名需 2-20 位，仅限中英文、数字、点、横线"}, 400)
+        return J({"error": "账号需 2-64 位，可用中英文、数字、邮箱或点横线"}, 400)
     if len(pw) < 6:
         return J({"error": "密码至少 6 位"}, 400)
     if pw != pw2:
         return J({"error": "两次输入的密码不一致"}, 400)
     if await user_by_name(env, name):
-        return J({"error": "用户名已被占用"}, 409)
+        return J({"error": "账号已被占用，请换一个或直接用邮箱登录"}, 409)
     uid = "u" + uuid.uuid4().hex[:10]
     aid = "YJ" + uuid.uuid4().hex[:8].upper()
     email = str(b.get("email") or "").strip()[:120]
+    # v1.43：用户名本身就是邮箱且邮箱框留空时，自动用用户名作为邮箱，
+    # 便于今后「用邮箱登录」与密码找回，无需用户重复填写。
+    if not email and "@" in name:
+        email = name[:120]
     phone = str(b.get("phone") or "").strip()[:30]
     if email:
         dup = await d1_all(env, "SELECT id FROM app_user WHERE email=? LIMIT 1", (email,))
@@ -520,8 +526,15 @@ async def login(env, b, ua=""):
     name = str(b.get("username") or "").strip()
     pw = str(b.get("password") or "")
     r = await user_by_name(env, name)
+    # v1.43：用户名没匹配到且输入像邮箱时，再按 email 列查，
+    # 兼容「用邮箱注册、用邮箱登录」的自然习惯。
+    if not r and "@" in name:
+        rows = await d1_all(env,
+            "SELECT id,auto_id,username,password_hash,email,phone,calibrated FROM app_user "
+            "WHERE email=? COLLATE NOCASE LIMIT 1", (name,))
+        r = rows[0] if rows else None
     if not r or not pw_verify(pw, r.get("password_hash") or ""):
-        return J({"error": "用户名或密码错误"}, 401)
+        return J({"error": "账号或密码错误"}, 401)
     token = await new_session(env, r["id"], await _device_label(ua))
     merged = await _merge_anon_events(env, r["id"], b.get("anon_id"))
     # v1.29：不再每次登录强制清库。库签名 _lib_sig 已含 profile/taste/marks/prefs/learned，
