@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>品味 · 认识你的观影口味</title>
 <style>
-:root{--bg:#070A0F;--panel:#101720;--panel2:#151E29;--line:#243141;--text:#E8EEF5;--dim:#92A0AF;--accent:#E8B04B;--accent2:#F5D48A;--ok:#21E6C1;--bad:#FF6B7A}
+:root{--bg:#0B0D11;--panel:#141920;--panel2:#1B212A;--line:#282E37;--text:#ECEFF3;--dim:#9BA4B0;--accent:#C6A15C;--accent2:#E6CD97;--ok:#5FBE97;--bad:#D97474}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(900px 520px at 50% -20%,#12242D,transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+body{background:radial-gradient(900px 520px at 50% -20%,#151A20,transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
 #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header{flex:none;height:58px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(7,10,15,.8)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
@@ -17,9 +17,9 @@ header{flex:none;height:58px;display:flex;align-items:center;gap:14px;padding:0 
 .subtitle{font-size:11px;color:var(--dim);white-space:nowrap}
 .spacer{flex:1}
 .dots{display:flex;gap:6px}
-.dots i{width:22px;height:5px;border-radius:3px;background:#283544;transition:.25s}
-.dots i.on{background:var(--accent);box-shadow:0 0 10px rgba(232,176,75,.45)}
-.dots i.done{background:#4B6B62}
+.dots i{width:22px;height:5px;border-radius:3px;background:#2A313B;transition:.25s}
+.dots i.on{background:var(--accent);box-shadow:0 0 10px rgba(198,161,92,.45)}
+.dots i.done{background:#497A68}
 .link{border:0;background:none;color:var(--dim);font-size:13px;cursor:pointer;padding:8px}
 .link:hover{color:var(--text)}
 main{flex:1;min-height:0;overflow-y:auto;padding:26px 20px 110px}
@@ -34,58 +34,58 @@ main{flex:1;min-height:0;overflow-y:auto;padding:26px 20px 110px}
 .hint{font-size:12px;color:var(--dim);line-height:1.7}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{border:1px solid var(--line);background:#121A24;color:var(--dim);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
-.opt:hover{border-color:#41546A;color:var(--text)}
-.opt.on{background:rgba(232,176,75,.16);border-color:var(--accent);color:var(--accent2)}
+.opt{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.opt:hover{border-color:#414A57;color:var(--text)}
+.opt.on{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
 .muted{color:var(--dim)}
 .field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
 .field label{font-size:13px;font-weight:800}
-input.search{width:100%;border:1px solid var(--line);background:#0D141C;color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
+input.search{width:100%;border:1px solid var(--line);background:#11151B;color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
 input.search:focus{border-color:var(--accent)}
 .results{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:420px;overflow-y:auto;padding:2px}
-.res{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);background:#0D141C;border-radius:12px;padding:8px;min-width:0}
-.res img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1B2633}
+.res{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);background:#11151B;border-radius:12px;padding:8px;min-width:0}
+.res img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1C222A}
 .res .who{min-width:0}
 .res .who b{display:block;font-size:12px;line-height:1.4;height:34px;overflow:hidden;text-overflow:ellipsis;white-space:normal}
 .res .who span{font-size:10px;color:var(--dim);display:block;height:28px;overflow:hidden}
-.res button{width:100%;border:1px solid var(--accent);background:rgba(232,176,75,.15);color:var(--accent2);border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer}
+.res button{width:100%;border:1px solid var(--accent);background:rgba(198,161,92,.15);color:var(--accent2);border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chip{border:1px solid var(--accent);background:rgba(232,176,75,.15);color:var(--accent2);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.chip{border:1px solid var(--accent);background:rgba(198,161,92,.15);color:var(--accent2);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;line-height:1}
-.coverage-block{margin-top:12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;background:rgba(232,176,75,.05)}
+.coverage-block{margin-top:12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;background:rgba(198,161,92,.05)}
 .coverage{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.coverage button{border:1px solid var(--line);background:#121A24;color:var(--dim);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
-.coverage button.on{background:rgba(232,176,75,.16);border-color:var(--accent);color:var(--accent2)}
+.coverage button{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
+.coverage button.on{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
 /* 逐个填写：一次只出现一个空框，确认后自动追加下一个；跳过进入下一种 */
 .speak-progress{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:var(--dim)}
-.speak-progress span{padding:5px 11px;border-radius:999px;background:#121A24}
-.speak-progress span.on{background:rgba(232,176,75,.16);color:var(--accent2);font-weight:800}
-.speak-progress span.done{color:#5B8F80}
-.speak-progress i{font-style:normal;color:#3A4A5E}
+.speak-progress span{padding:5px 11px;border-radius:999px;background:#171C23}
+.speak-progress span.on{background:rgba(198,161,92,.16);color:var(--accent2);font-weight:800}
+.speak-progress span.done{color:#5B8F7C}
+.speak-progress i{font-style:normal;color:#3A424E}
 .speak-card{padding:18px}
 .speak-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .speak-head h2{margin:0}
 .speak-back{margin-bottom:10px;padding:4px 0}
 .speak-entry{display:flex;gap:8px;align-items:center}
 .speak-entry .search{flex:1;min-width:0}
-.speak-entry .skip{flex:none;background:#121A24;border-color:var(--line);color:var(--dim)}
-.speak-entry .skip:hover{color:var(--text);border-color:#41546A}
+.speak-entry .skip{flex:none;background:#171C23;border-color:var(--line);color:var(--dim)}
+.speak-entry .skip:hover{color:var(--text);border-color:#414A57}
 .genre-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 @media(max-width:640px){.genre-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.genre{border:1px solid var(--line);background:#121A24;color:var(--dim);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer}
-.genre.on{border-color:var(--accent);color:var(--accent2);background:rgba(232,176,75,.14)}
+.genre{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer}
+.genre.on{border-color:var(--accent);color:var(--accent2);background:rgba(198,161,92,.14)}
 .strength{display:flex;gap:5px;margin-top:6px}
-.strength button{flex:1;border:1px solid var(--line);background:#0D141C;color:var(--dim);border-radius:6px;padding:5px 2px;font-size:10px;cursor:pointer}
-.strength button.on{background:var(--accent);border-color:var(--accent);color:#1B1204;font-weight:800}
+.strength button{flex:1;border:1px solid var(--line);background:#11151B;color:var(--dim);border-radius:6px;padding:5px 2px;font-size:10px;cursor:pointer}
+.strength button.on{background:var(--accent);border-color:var(--accent);color:#161206;font-weight:800}
 .candidate{display:flex;gap:16px;align-items:flex-start}
-.candidate img{width:132px;height:190px;object-fit:cover;border-radius:12px;background:#1B2633;flex:none}
+.candidate img{width:132px;height:190px;object-fit:cover;border-radius:12px;background:#1C222A;flex:none}
 @media(max-width:640px){.candidate img{width:96px;height:140px}}
 .candidate h2{font-size:22px;margin:4px 0 8px}
 .reason{font-size:13px;color:var(--accent2);line-height:1.7;margin:10px 0}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 8px}
 .verdicts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.verdicts button{border:1px solid var(--line);background:#121A24;color:var(--text);border-radius:10px;padding:10px 4px;font-size:12px;font-weight:800;cursor:pointer}
+.verdicts button{border:1px solid var(--line);background:#171C23;color:var(--text);border-radius:10px;padding:10px 4px;font-size:12px;font-weight:800;cursor:pointer}
 .verdicts button:hover{border-color:var(--accent)}
 .verdicts button.confirm{background:rgba(33,230,193,.18);border-color:var(--ok);color:var(--ok)}
 .verdicts button{color:var(--text)}
@@ -95,11 +95,79 @@ input.search:focus{border-color:var(--accent)}
 .summary .line{padding:6px 0;border-bottom:1px solid rgba(36,49,65,.6)}
 footer{flex:none;border-top:1px solid var(--line);background:rgba(7,10,15,.9);padding:12px 20px}
 .footer-inner{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.btn{border:1px solid var(--line);background:#121A24;color:var(--text);border-radius:10px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#1B1204}
+.btn{border:1px solid var(--line);background:#171C23;color:var(--text);border-radius:10px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#161206}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.err{color:#FF9AA6;font-size:12px;margin-top:10px}
+.err{color:#F09BA6;font-size:12px;margin-top:10px}
 .hidden{display:none!important}
+/* v1.34 PC/宽屏适配：桌面 Firefox 下不再像手机竖屏——内容铺开、字号放大、间距收紧、选片横排。手机端(min-width:960px 以下)完全沿用原样式。 */
+@media(min-width:960px){
+  body{font-size:16px}
+  header{height:66px;padding:0 34px}
+  .brand{font-size:18px}
+  .brand i{width:11px;height:11px}
+  .title{font-size:19px}
+  .subtitle{font-size:13px}
+  .dots i{width:30px;height:6px}
+  .link{font-size:15px}
+  main{padding:22px 34px 120px}
+  .wrap{max-width:1240px}
+  .step-head{margin-bottom:16px}
+  .step-head .kicker{font-size:13px}
+  .step-head h1{font-size:30px;margin:6px 0}
+  .step-head p{font-size:15px;line-height:1.6}
+  .step-head p.sub-note{font-size:14px}
+  .card{padding:18px 20px;margin-bottom:14px;border-radius:14px}
+  .card h2{font-size:17px}
+  .hint{font-size:14px;line-height:1.6}
+  .opt{font-size:15px;padding:9px 16px}
+  .field label{font-size:15px}
+  input.search{font-size:15px;padding:12px 14px}
+  /* 选片结果横排：宽屏改成「左侧小海报 + 右侧信息/按钮」的横向卡片，一排多个，减少竖向翻滚 */
+  .results{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;max-height:none;overflow:visible}
+  /* 搜索结果按分组包了一层 div，宽屏下用 contents 让卡片直接成为 grid item 才能横排 */
+  .results>div{display:contents}
+  .res{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 12px;align-items:start;padding:10px}
+  .res img{grid-row:1/3;width:76px;height:112px;aspect-ratio:auto}
+  .res .who{grid-column:2}
+  .res .who b{font-size:15px;height:auto;min-height:0;white-space:nowrap;line-height:1.5}
+  .res .who span{font-size:13px;height:auto;min-height:0;white-space:nowrap}
+  .res button{grid-column:2;width:100%;font-size:14px;padding:9px}
+  .chips{margin-top:12px}
+  .chip{font-size:14px;padding:7px 12px}
+  .coverage button{font-size:13px;padding:8px 11px}
+  .speak-card{padding:20px}
+  .speak-head h2{font-size:18px}
+  .speak-progress{font-size:14px;margin-bottom:12px}
+  .speak-progress span{padding:6px 14px}
+  .genre-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+  .genre{padding:14px 8px;font-size:15px}
+  .genre .opt{font-size:15px}
+  .strength button{font-size:12px;padding:7px 2px}
+  .candidate{gap:22px}
+  .candidate img{width:180px;height:258px}
+  .candidate h2{font-size:28px}
+  .reason{font-size:15px}
+  .tag{font-size:13px;padding:5px 10px}
+  .verdicts button{font-size:14px;padding:12px 4px}
+  .progress-note{font-size:13px}
+  .summary{font-size:16px;line-height:1.8}
+  .summary .line{padding:8px 0}
+  footer{padding:14px 34px}
+  .footer-inner{max-width:1240px}
+  .btn{font-size:15px;padding:12px 22px}
+  .err{font-size:14px}
+}
+@media(min-width:960px) and (max-width:1280px){
+  .wrap,.footer-inner{max-width:1100px}
+}
+/* v1.37 精致化：与主站一致的字体与内敛观感 */
+html,body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+.step-head h1{font-weight:750;letter-spacing:-.01em}
+.opt.on{background:rgba(198,161,92,.16)}
+.btn.primary{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
+.btn.primary:hover{background:rgba(198,161,92,.24)}
 </style>
 </head>
 <body>
@@ -137,7 +205,7 @@ const SPEAK_GROUPS=[
 ];
 const S={step:1,token:token(),opts:null,demo:{age_band:'',gender:'undisclosed'},
   spoken:{movies:[],series:[],actors:[],directors:[]},spokenStage:0,genreSel:[],genres:{},countries:[],
-  candidates:[],candIndex:0,feedback:[],undo:[]};
+  candidates:[],candIndex:0,feedback:[],undo:[],covOpen:false,editFromSummary:false};
 let searchSeq={},searchTimer={};
 
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({demo:S.demo,spoken:S.spoken,spokenStage:S.spokenStage,genreSel:S.genreSel,genres:S.genres,countries:S.countries,candidates:S.candidates,candIndex:S.candIndex,feedback:S.feedback,step:S.step}))}catch(e){}}
@@ -168,7 +236,8 @@ function renderDots(){
   $('#prev').disabled=S.step===1;
   // v1.30：第2步底部按钮承担"下一项"——未到最后一类时切到下一类，最后一类显示"下一步"。
   const step2Next=S.step===2&&S.spokenStage<SPEAK_GROUPS.length-1;
-  $('#next').textContent=step2Next?'下一项':(S.step===5?'生成小档案':(S.step===6?'完成':'下一步'));
+  // v1.33：从确认页进来修改时，按钮直接提示「返回确认」。
+  $('#next').textContent=S.editFromSummary?'返回确认':(step2Next?'下一项':(S.step===5?'生成小档案':(S.step===6?'完成':'下一步')));
   $('#next').disabled=(S.step===1&&!S.demo.age_band)||(S.step===5&&S.feedback.length<3);
   $('#foot-note').textContent=S.step===5?`已判断 ${S.feedback.length} / ${S.candidates.length}`:'';
 }
@@ -190,10 +259,16 @@ async function render(){
   else renderStep6(stage);
 }
 
+// v1.37：性别选项按直觉顺序展示——男在前、女在后，其余（非二元/不愿透露）随后。
+// 前端兜底排序：即使后端 /v1/taste/options 仍是旧顺序也能立刻生效，不依赖部署。
+function genderOpts(){
+  const rank={male:0,female:1,non_binary:2,undisclosed:3};
+  return (S.opts.genders||[]).slice().sort((a,b)=>(rank[a.value]??9)-(rank[b.value]??9));
+}
 function renderStep1(el){
   el.innerHTML=`<div class="step-head"><div class="kicker">① 先认识一下你</div><h1>先花十秒钟，让我们大概知道你是谁</h1><p>年龄必选；性别可以选「不愿透露」，不影响推荐。我们只采集分段，不采集生日。</p></div>
   <div class="card"><h2>你的年龄分段</h2><div class="opts" id="ages">${S.opts.age_bands.map(x=>`<button class="opt ${S.demo.age_band===x.value?'on':''}" data-age="${x.value}">${esc(x.name)}</button>`).join('')}</div></div>
-  <div class="card"><h2>性别（选填）</h2><div class="opts" id="genders">${S.opts.genders.map(x=>`<button class="opt ${S.demo.gender===x.value?'on':''}" data-gender="${x.value}">${esc(x.name)}</button>`).join('')}</div><div class="hint" style="margin-top:10px">只作弱参考，不做「选男就推动作片」这类硬规则。</div></div>`;
+  <div class="card"><h2>性别（选填）</h2><div class="opts" id="genders">${genderOpts().map(x=>`<button class="opt ${S.demo.gender===x.value?'on':''}" data-gender="${x.value}">${esc(x.name)}</button>`).join('')}</div><div class="hint" style="margin-top:10px">只作弱参考，不做「选男就推动作片」这类硬规则。</div></div>`;
   el.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{S.demo.age_band=b.dataset.age;saveDraft();renderStep1(el);renderDots();});
   el.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{S.demo.gender=b.dataset.gender;saveDraft();renderStep1(el);});
 }
@@ -206,8 +281,13 @@ function renderStep2(el){
   const last=S.spokenStage>=SPEAK_GROUPS.length-1;
   const progress=`<div class="speak-progress">${SPEAK_GROUPS.map((x,i)=>`<span class="${i===S.spokenStage?'on':(i<S.spokenStage?'done':'')}">${esc(x.short)}</span>`).join('<i>›</i>')}</div>`;
   const chips=picked.map((x,i)=>`<span class="chip">${esc(x.name||x.id)}<button data-rm="${g.key}|${i}" aria-label="移除">×</button></span>`).join('');
-  // 影人确认后立刻显示熟悉程度选择（用户反馈"没看到"：改为常显，且未选时高亮提示）
-  const covs=isPerson&&picked.length?`<div class="coverage-block"><div class="hint" style="color:var(--accent2);font-weight:800;margin-bottom:6px">↓ 请告诉我们你对这些人的熟悉程度（帮助我们判断该推荐多少他们的作品）</div>${picked.map((x,i)=>`<div class="coverage"><span class="hint">${esc(x.name)}：</span>${conf.map(c=>`<button class="${x.coverage===c.value?'on':''}" data-cov="${g.key}|${i}|${c.value}">${esc(c.name)}</button>`).join('')}${x.coverage?'':'<span class="hint" style="color:var(--accent2)">← 待选</span>'}</div>`).join('')}</div>`:'';
+  // v1.33：选完艺人后只显示名字（chip），熟悉程度默认收起——不再一上来铺开所有条件/候选，
+  // 太啰嗦占空间。需要一个可选的「补充熟悉程度」入口，点击才展开（可完全跳过，后端按默认处理）。
+  const covs=isPerson&&picked.length?`<div class="coverage-block">${
+    S.covOpen
+      ? `<div class="hint" style="color:var(--accent2);font-weight:800;margin-bottom:6px">熟悉程度（可选，帮我们判断推荐多少他们的作品）</div>${picked.map((x,i)=>`<div class="coverage"><span class="hint">${esc(x.name)}：</span>${conf.map(c=>`<button class="${x.coverage===c.value?'on':''}" data-cov="${g.key}|${i}|${c.value}">${esc(c.name)}</button>`).join('')}${x.coverage?'':'<span class="hint" style="color:var(--accent2)">← 待选</span>'}</div>`).join('')}<button class="link" id="cov-collapse" style="margin-top:6px">收起熟悉程度</button>`
+      : `<button class="link" id="cov-expand">♡ 为这些人补充熟悉程度（可选，可跳过）</button>`
+  }</div>`:'';
   el.innerHTML=`<div class="step-head"><div class="kicker">② 你喜欢的影视作品和人</div><h1>先把你已经喜欢的东西说出来</h1><p>这里填的是你喜欢的<strong>电影、电视剧</strong>和<strong>影人</strong>。输入一个关键词即可，从 TMDB 全库结果里点选作品、再看海报点确认，之后自动再出现一个空框；填完一类点「下一项」。剧集会单独记进你的剧集口味，不会当成电影。全部选填，数量不限。</p></div>
   ${progress}
   <div class="card speak-card">
@@ -233,7 +313,9 @@ function renderStep2(el){
       box.innerHTML=groups.map(gr=>`<div><div class="hint" style="margin:4px 0">${esc(gr.label)}</div>${(gr.items||[]).map(x=>{
         const payload=encodeURIComponent(JSON.stringify(x));
         const img=x.poster||x.image||'';
-        return `<div class="res">${img?`<img src="${esc(img)}" alt="">`:'<img alt="">'}<div class="who"><b>${esc(x.name||'')}</b><span>${esc(x.known_for||'')}${x.year?' · '+esc(x.year):''}${x.score?' · TMDB '+esc(x.score):''}</span></div><button data-pick="${g.key}" data-payload="${payload}">+ 喜欢这部</button></div>`;
+        // v1.33：艺人（演员/导演）按钮文案改「喜欢 ♥」，作品仍用「喜欢这部」。
+        const pickLabel=isPerson?'♥ 喜欢':'+ 喜欢这部';
+        return `<div class="res">${img?`<img src="${esc(img)}" alt="">`:'<img alt="">'}<div class="who"><b>${esc(x.name||'')}</b><span>${esc(x.known_for||'')}${x.year?' · '+esc(x.year):''}${x.score?' · TMDB '+esc(x.score):''}</span></div><button data-pick="${g.key}" data-payload="${payload}">${pickLabel}</button></div>`;
       }).join('')}</div>`).join('');
       box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
         const x=JSON.parse(decodeURIComponent(b.dataset.payload));
@@ -260,6 +342,10 @@ function renderStep2(el){
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
     const [k,i]=b.dataset.rm.split('|');S.spoken[k].splice(Number(i),1);saveDraft();renderStep2(el);renderDots();
   });
+  const covExpand=el.querySelector('#cov-expand');
+  if(covExpand)covExpand.onclick=()=>{S.covOpen=true;saveDraft();renderStep2(el);};
+  const covCollapse=el.querySelector('#cov-collapse');
+  if(covCollapse)covCollapse.onclick=()=>{S.covOpen=false;saveDraft();renderStep2(el);};
   el.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{
     const [k,i,v]=b.dataset.cov.split('|');S.spoken[k][Number(i)].coverage=v;saveDraft();renderStep2(el);
   });
@@ -349,7 +435,8 @@ function renderStep6(el){
     <div class="line">猜片判断：${judged} 部，其中 <b>${unknown}</b> 部「还没看过」，这部分不会当成「一般」。 <button class="link" data-edit="5">修改</button></div>
   </div>
   <div class="card"><div class="err hidden" id="save-err"></div><button class="btn primary" id="save-taste">保存我的观影口味小档案</button><button class="btn" id="retest" style="margin-left:8px">重新测试</button><button class="btn hidden" id="go-home">返回品味首页</button></div>`;
-  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>go(Number(b.dataset.edit)));
+  // v1.33：从确认页点「修改」进入某步，标记来源；改完点下一步直接回确认页，不再走完整流程。
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{S.editFromSummary=true;go(Number(b.dataset.edit));});
   $('#save-taste').onclick=async()=>{
     const btn=$('#save-taste'),err=$('#save-err');btn.disabled=true;btn.textContent='正在保存…';err.classList.add('hidden');
     try{
@@ -365,6 +452,13 @@ $('#next').onclick=()=>{
   if(S.step===1&&!S.demo.age_band)return;
   if(S.step===5&&S.feedback.length<3)return;
   if(S.step===6)return;
+  // v1.33：从确认页点「修改」进来后，改完直接回确认页，不再走完整测试流程。
+  if(S.editFromSummary){
+    S.editFromSummary=false;
+    // renderStep6 每次都用 profileJSON() 从 S 重新生成，直接回第6步即拿到修改后的结果。
+    go(6);
+    return;
+  }
   // v1.30：第2步底部「下一步/下一项」——未到最后一种时只切到下一类（电影→剧→演员→导演），
   // 最后一种才真正进入第3步。移除卡片内重复的「下一项」按钮后，此处为唯一推进入口。
   if(S.step===2&&S.spokenStage<SPEAK_GROUPS.length-1){
@@ -374,7 +468,11 @@ $('#next').onclick=()=>{
   if(S.step===2)S.spokenStage=SPEAK_GROUPS.length;
   go(S.step+1);
 };
-$('#prev').onclick=()=>go(S.step-1);
+// v1.33：第2步内「上一步」退回上一个影人类别（导演→演员→电视剧→电影），而不是跳回性别年龄。
+$('#prev').onclick=()=>{
+  if(S.step===2&&S.spokenStage>0){S.spokenStage--;saveDraft();render();return;}
+  go(S.step-1);
+};
 $('#leave').onclick=()=>{saveDraft();location.href='index.html';};
 
 async function init(){

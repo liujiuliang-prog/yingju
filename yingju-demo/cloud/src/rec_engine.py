@@ -591,14 +591,15 @@ def to_items(specs, by_id, brief_fn, dn, lang, zone="main"):
 
 # ================================================================ 有限精选配比 v3
 # 产品初心：有限选择里提高命中率，而非无限全库。一次恰好 20 部，配比固定：
-#   hard=10   硬偏好：国别/语言/题材全中；题材严格度 严格交集→部分交集→合集 递减
-#   person=5  喜欢的影星/导演作品
-#   substitute=2 喜欢影星的平替出演影片
+#   hard=12   硬偏好：国别/语言/题材全中；题材严格度 严格交集→部分交集→合集 递减
+#   person=6  喜欢的影星/导演作品（用户强调：喜欢的演员/导演要占一部分）
+#   substitute=3 喜欢影星的平替出演影片
 #   adventure=3  测试边界的大冒险
-CURATED_TOTAL = 20
-CURATED_QUOTA = {"hard": 10, "person": 5, "substitute": 2, "adventure": 3}
-# 硬偏好 10 部内部题材严格度梯度：4 严格交集 + 3 部分交集 + 3 合集
-HARD_TIERS = (("strict", 4), ("partial", 3), ("union", 3))
+# v1.33：总数 20→24（竖版 8×3、横版 6×4 都整齐），配比按比例放大并保持影人份额。
+CURATED_TOTAL = 24
+CURATED_QUOTA = {"hard": 12, "person": 6, "substitute": 3, "adventure": 3}
+# 硬偏好 12 部内部题材严格度梯度：5 严格交集 + 4 部分交集 + 3 合集
+HARD_TIERS = (("strict", 5), ("partial", 4), ("union", 3))
 
 
 def _m_genres(m):
@@ -917,6 +918,7 @@ def assemble_curated(ctx, sig):
         ("hard", 4), ("hard", 5), ("adventure", 1), ("person", 2),
         ("hard", 6), ("substitute", 1), ("person", 3), ("hard", 7),
         ("adventure", 2), ("person", 4), ("hard", 8), ("hard", 9),
+        ("person", 5), ("hard", 10), ("substitute", 2), ("hard", 11),
     ]
     emitted = set()
     for k, idx in seq:

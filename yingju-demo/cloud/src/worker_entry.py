@@ -1217,8 +1217,9 @@ async def taste_options(env):
                             (("le17", "17 岁及以下"), ("18-24", "18–24 岁"),
                              ("25-34", "25–34 岁"), ("35-44", "35–44 岁"),
                              ("45-54", "45–54 岁"), ("55+", "55 岁以上"))],
+              # v1.37：按直觉顺序展示——男在前、女在后（用户按第一项=男的直觉点，原顺序易点错）。
               "genders": [{"value": v, "name": n} for v, n in
-                          (("female", "女性"), ("male", "男性"),
+                          (("male", "男性"), ("female", "女性"),
                            ("non_binary", "非二元"), ("undisclosed", "不愿透露"))],
               "countries": [{"value": v, "name": n} for v, n in TASTE_COUNTRIES],
               "coverages": [{"value": v, "name": n} for v, n in
@@ -2412,6 +2413,49 @@ COUNTRY_LANG = {"CN": "zh", "TW": "zh", "JP": "ja", "KR": "ko",
                 "US": "en", "GB": "en", "CA": "en", "AU": "en"}
 HUAYU_COUNTRIES = {"CN", "TW", "HK"}
 
+# ---------------------------------------------------------------- 用户意见反馈（测试中）
+_FEEDBACK_READY = False
+
+
+async def ensure_feedback_table(env):
+    global _FEEDBACK_READY
+    if _FEEDBACK_READY:
+        return
+    await d1_run(env,
+        "CREATE TABLE IF NOT EXISTS user_feedback ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, anon_id TEXT, "
+        "content TEXT, page TEXT, created_at TEXT)")
+    await d1_run(env,
+        "CREATE INDEX IF NOT EXISTS idx_fb_created ON user_feedback(created_at)")
+    _FEEDBACK_READY = True
+
+
+async def submit_feedback(env, b):
+    """用户意见反馈：登录用户带 user_id，游客带 anon_id；内容 1..2000 字。错误不影响主流程。"""
+    content = str((b or {}).get("content") or "").strip()
+    if not content or len(content) > 2000:
+        return J({"error": "反馈内容需 1-2000 字"}, 400)
+    try:
+        uid = str((b or {}).get("user_id") or "").strip()
+        anon = str((b or {}).get("anon_id") or "").strip()
+        page = str((b or {}).get("page") or "")[:60]
+        await ensure_feedback_table(env)
+        await d1_run(env,
+            "INSERT INTO user_feedback(user_id,anon_id,content,page,created_at) VALUES(?,?,?,?,datetime('now'))",
+            (uid, anon, content[:2000], page))
+        return J({"ok": True})
+    except Exception as e:
+        return J({"ok": False, "error": str(e)[:120]}, 500)
+
+
+async def list_feedback(env, limit=100):
+    await ensure_feedback_table(env)
+    rows = await d1_all(env,
+        "SELECT id,user_id,anon_id,content,page,created_at FROM user_feedback ORDER BY id DESC LIMIT ?",
+        (min(int(limit), 500),))
+    return J({"items": rows})
+
+
 # ---------------------------------------------------------------- 推荐算法 v2（设计书 v1.0）
 _RECFB_READY = False
 
@@ -3297,23 +3341,23 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
 
 
 def _curated_with_recycle(ctx, sig, batch_seed=0, protected=None):
-    """有限精选防枯竭组装（v1.21）：池内在途不足 20 部时回收 exclusion 循环再选。
+    """有限精选防枯竭组装（v1.21）：池内在途不足 CURATED_TOTAL 部时回收 exclusion 循环再选。
     protected：不可回收的排除集合（如 batch 翻页偏移），回收时始终保留，避免翻页震荡。
 
-    用户设计：推荐池始终按算法（题材/喜欢演员/喜欢导演/平替）维护，界面只显示 20 部；
-    "换一批"=看池内另一批 20 部子集。因此绝不能出现"没有更多"。
+    用户设计：推荐池始终按算法（题材/喜欢演员/喜欢导演/平替）维护，界面只显示一批；
+    "换一批"=看池内另一批子集。因此绝不能出现"没有更多"。
     做法：
       1) 正常按 exclude 组装（排除已标记/已看过/上一批，给出真正的新片）；
-      2) 若不足 20，逐批释放 exclude 中"最旧"的影片（保留 marks/看过），重新组装——
+      2) 若不足一批，逐批释放 exclude 中"最旧"的影片（保留 marks/看过），重新组装——
          这样池内影片会循环出现，永不枯竭；
-      3) 候选仍不够（筛选池本身很小）时，用整个筛选池按质量分补足到 20。
+      3) 候选仍不够（筛选池本身很小）时，用整个筛选池按质量分补足到一批。
     配比/bucket 标签由 assemble_curated 统一产出，回收路径完全复用同一策略，口径不变。
     """
     full_ex = set(sig.excluded)
     marks_ex = set(int(k) for k in (getattr(sig, "marks", None) or {}))  # 用户标记：始终排除
     marks_ex |= set(protected or ())  # 翻页偏移也不可回收，否则换批结果来回震荡
     rig = RE.assemble_curated(ctx, sig)
-    need = 20  # CURATED_TOTAL
+    need = RE.CURATED_TOTAL  # v1.33：24 部，随配比常量统一，不再写死 20
     if len(rig.get("items") or []) >= need:
         return rig
     # 逐级回收：原地缩小 sig.excluded（保留用户标记 marks），画像/题材/影人信号完整不变。
@@ -3350,7 +3394,7 @@ def _curated_with_recycle(ctx, sig, batch_seed=0, protected=None):
 
 async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
                             region="all", lang_codes=""):
-    """有限精选·电影：严格 20 部 = 10 硬偏好 + 5 影星导演 + 2 平替 + 3 大冒险。
+    """有限精选·电影：严格 24 部 = 12 硬偏好 + 6 影星导演 + 3 平替 + 3 大冒险。
 
     换一批：batch_seed 递增时，对同一配额档位取"下一组"候选（通过扩大候选池切片实现），
     不靠无限游标翻页。前端把当前批 id 作为 exclude 下推，保证整批替换。
@@ -3481,20 +3525,20 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
 
 # ================================================================ v1.24 注册用户推荐库（配比版）
 # 设计（PM 定稿）：为「注册用户」物化一份按 lane（档位）分桶的推荐库，登录后更新一次；
-# 每次推荐按固定配比从各 lane 取未显示项，拼成 20 部，按优先级先后排列——避免单调。
-#   v1.24 每批配比（PM 定稿）：题材地区语言 10 + 偏好演员 5 + 偏好导演 2 + 大冒险 3 = 20
+# 每次推荐按固定配比从各 lane 取未显示项，拼成一批，按优先级先后排列——避免单调。
+#   v1.33 每批配比：题材地区语言 12 + 偏好演员 6 + 偏好导演 3 + 大冒险 3 = 24（竖版8×3/横版6×4）
 #   lane=hard_strict  多题材交集 ∩ 地区 ∩ 语言（严格档）——题材10部的首选来源
 #   lane=hard_coll    题材合集 ∩ 产地合集 ∩ 语言合集（合集档）——题材10部里严格档枯竭后的缓冲，避免见底
 #   lane=actor        偏好演员作品（喜欢演员的主创作品）
 #   lane=director     偏好导演作品（喜欢导演的主创作品）
 #   lane=substitute   平替演员作品——仅当 actor 偏好演员作品枯竭后才启用（按优先级先后）
 #   lane=adventure    大冒险（strategy_d，破圈探索）
-#   lane=coldstart    高分佳作兜底——保证配比不足时给满 20
+#   lane=coldstart    高分佳作兜底——保证配比不足时给满一批
 # 取数：先按配比从各 lane 取未显示项；某 lane 枯竭则按优先级顺序回退到下一 lane；仍不足则回收已显示项。
 # 红线：游客不建库，继续走 KV 缓存路径；筛选（地区/语言）在读取时即时过滤，不烘进库。
 _RECO_LIB_READY = False
-# 每批 20 部的固定配比（key 为 lane）；按 PM 定稿 10/5/2/3。
-LIB_BATCH_QUOTA = (("hard", 10), ("actor", 5), ("director", 2), ("adventure", 3))
+# 每批 24 部的固定配比（key 为 lane）；v1.33 由 10/5/2/3 放大为 12/6/3/3。
+LIB_BATCH_QUOTA = (("hard", 12), ("actor", 6), ("director", 3), ("adventure", 3))
 LANE_PRIORITY = ("hard_strict", "hard_coll", "actor", "director",
                  "substitute", "adventure", "coldstart")  # 档位回退顺序（优先级先后）
 LIB_CAP = 460            # 每位用户每频道入库上限（各 lane 去重后合计）
@@ -3825,8 +3869,8 @@ async def ops_prewarm(env, only_unbuilt=True, kinds=("movie", "tv"), limit=500, 
     return {"scanned": len(users), "ok": len(ok), "fail": len(fail), "ok_list": ok, "fail_list": fail}
 
 
-async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="", limit=20):
-    """注册用户推荐主路径：读库 → 即时筛选 → 取未显示过的最高优先级 20 部。失败回退 None。"""
+async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="", limit=24):
+    """注册用户推荐主路径：读库 → 即时筛选 → 取未显示过的最高优先级 24 部。失败回退 None。"""
     if RE is None or not uid:
         return None
     try:
@@ -5790,6 +5834,11 @@ class Default(WorkerEntrypoint):
         if path == "/health":
             return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE)})
         # 运维端点（v1.29）：批量预建注册用户推荐库；密钥取 [vars] OPS_KEY，不下发前端。
+        if path == "/v1/ops/feedback":
+            _key = g("key") or request.headers.get("X-Ops-Key", "")
+            if not await _ops_authorized(env, _key):
+                return J({"error": "forbidden"}, 403)
+            return await list_feedback(env, int(g("limit", "100") or 100))
         if path in ("/v1/ops/prewarm", "/v1/ops/users"):
             _key = g("key") or request.headers.get("X-Ops-Key", "")
             if not await _ops_authorized(env, _key):
@@ -5886,6 +5935,12 @@ class Default(WorkerEntrypoint):
         if method == "GET" and path == "/v1/user/events":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return J({"items": await events_of(env, uid)}) if uid else J({"error": "缺少用户身份"}, 400)
+        if method == "POST" and path == "/v1/feedback/submit":
+            try:
+                _fb = to_py(await request.json())
+            except Exception:
+                _fb = {}
+            return await submit_feedback(env, _fb)
         if method == "POST" and path == "/v1/user/search-history":
             return await save_search_history(env, to_py(await request.json()))
         if method == "GET" and path == "/v1/user/search-history":

@@ -54,10 +54,11 @@ window.YJ_API_BASE = "https://api.truegrid.cc.cd";
 <script defer src="qrcode.min.js"></script>
 <style>
 :root{
-  --bg:#0E1116;--bg2:#141A22;--panel:#181F29;--panel2:#202936;
-  --line:#2A3442;--text:#F4F6F8;--dim:#A8B3C2;--dim2:#6F7C8C;--muted:#8B92A5;
-  --accent:#E8B04B;--accent2:#FFD37A;--navon:#1A1D24;--red:#E45B5B;--green:#55C99B;--blue:#5B9BFF;
-  --focus:#E8B04B;--safe:48px;
+  /* v1.37 视觉升级：中性石墨阶 + 哑光香槟金，简约内敛、去高饱和 */
+  --bg:#0D0F12;--bg2:#14171C;--panel:#181C22;--panel2:#1F242B;
+  --line:#292E36;--text:#EDEFF2;--dim:#9DA6B2;--dim2:#6B7480;--muted:#87909C;
+  --accent:#C6A15C;--accent2:#E6CD97;--navon:#1C2027;--red:#D96A6A;--green:#5FBE97;--blue:#6C9BE8;
+  --focus:#C6A15C;--safe:48px;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text)}
@@ -80,23 +81,24 @@ html.mobile .app:not(.tv):not(.mobile){display:flex;flex-direction:column}
 html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
 .app.tv{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
 .app.mobile{display:flex;flex-direction:column}
-.sidebar{grid-row:1/3;background:#0B0F14;border-right:1px solid rgba(255,255,255,.05);padding:22px 14px 12px;display:flex;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative;z-index:30}
+.sidebar{grid-row:1/3;background:#0B0D10;border-right:1px solid rgba(255,255,255,.05);padding:22px 14px 12px;display:flex;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative;z-index:30}
 .brand{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:12px;margin:0 6px 26px;line-height:1;text-decoration:none}
 .brand img{grid-row:1/3;width:56px;max-width:100%;height:auto}
-.brand-word{grid-column:2;align-self:end;font-size:26px;font-weight:900;letter-spacing:.12em;color:var(--accent2,#E8B04B);white-space:nowrap}
-.brand-tag{grid-column:2;align-self:start;margin-top:4px;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:#8B92A5;white-space:nowrap}
+.brand-word{grid-column:2;align-self:end;font-size:26px;font-weight:900;letter-spacing:.12em;color:var(--accent2,#C6A15C);white-space:nowrap}
+.brand-tag{grid-column:2;align-self:start;margin-top:4px;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:#87909C;white-space:nowrap}
 .nav-main{display:flex;flex-direction:column;gap:2px}
-.nav-item{position:relative;display:flex;align-items:center;min-height:42px;padding:9px 12px;border:0;border-radius:8px;color:#98A2B1;font-weight:700;font-size:16px;background:transparent;text-align:left;width:100%;outline:none;letter-spacing:.02em}
-.nav-item:hover:not(.on){background:#141922;color:var(--text)}
-/* 选中态：不用粗描边，用背景色差 + 3px 金色竖条，留白更通透 */
-.nav-item.on{background:var(--navon);color:#fff}
+/* v1.35 导航层级（对标 IMDB/TMDB）：一级栏目收敛到 15px/600，选中加粗；用明度与字距分层，不靠满屏粗体。 */
+.nav-item{position:relative;display:flex;align-items:center;min-height:42px;padding:9px 12px;border:0;border-radius:8px;color:#9DA6B2;font-weight:600;font-size:15px;background:transparent;text-align:left;width:100%;outline:none;letter-spacing:.01em}
+.nav-item:hover:not(.on){background:#181C22;color:var(--text)}
+/* 选中态：不用粗描边，用背景色差 + 3px 金色竖条 + 字重加重，留白更通透 */
+.nav-item.on{background:var(--navon);color:#fff;font-weight:700}
 .nav-item.on::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .nav-ico,.nav-caret{display:none}
 .nav-group{position:relative}
 .flyout{display:none!important}
 /* v0.7.6 手风琴层级：子菜单挂在各自栏目按钮正下方，展开时把后面的栏目往下推。 */
 .nav-group{position:relative}
-.nav-sub{margin:2px 0 10px;padding:10px 8px 12px 14px;border-left:2px solid rgba(232,176,75,.35);background:rgba(255,255,255,.018);border-radius:0 10px 10px 0}
+.nav-sub{margin:2px 0 10px;padding:10px 8px 12px 14px;border-left:2px solid rgba(198,161,92,.35);background:rgba(255,255,255,.018);border-radius:0 10px 10px 0}
 .nav-sub.hidden{display:none}
 .nav-sub .sp-head{margin-top:0}
 /* v0.7.5 发现项手风琴整体折叠：点「发现」整组拉开/收起，组内 accordion 照旧。 */
@@ -109,29 +111,30 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minm
 #discover-side.folded .sp-head{margin-bottom:2px}
 #discover-side.folded .sp-head>span::after{content:' ›';color:var(--dim2)}
 #discover-side:not(.folded) .sp-head>span::after{content:' ⌄';color:var(--dim2)}
-.sp-head{display:flex;align-items:center;gap:8px;margin:0 8px 10px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.08em}
-.sp-head .sp-toggle{margin-left:auto;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:800;padding:4px 2px;outline:none}
+/* 分组标签：小字 + 大字距 + 偏灰，弱化到"标签"层级（IMDB/TMDB 的 section label 做法） */
+.sp-head{display:flex;align-items:center;gap:8px;margin:0 8px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.14em}
+.sp-head .sp-toggle{margin-left:auto;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;padding:4px 2px;outline:none}
 /* v0.6.0 §2.1：热播/榜单大类在横版左栏纵向单列排布（不是两列网格）。 */
 .side-seg{display:grid;grid-template-columns:1fr;gap:2px}
-.side-seg button{border:0;background:transparent;color:#98A2B1;border-radius:7px;padding:8px 10px;font-size:14px;font-weight:700;outline:none;min-height:36px;text-align:left}
+.side-seg button{border:0;background:transparent;color:#9DA6B2;border-radius:7px;padding:8px 10px;font-size:14px;font-weight:600;outline:none;min-height:36px;text-align:left}
 .side-seg button.on{background:var(--navon);color:var(--accent2)}
 .side-group{margin-top:14px}
-.sg-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;margin:0 8px 6px}
+.sg-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.12em;margin:0 8px 6px}
 .side-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.side-btns button{border:1px solid rgba(255,255,255,.05);background:#121820;color:#A9B2BE;border-radius:7px;padding:7px 4px;font-size:13px;font-weight:700;outline:none;min-height:34px;line-height:1.2}
-.side-btns button.on{background:rgba(232,176,75,.14);border-color:rgba(232,176,75,.4);color:var(--accent2)}
-.nav-bottom{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);background:#0B0F14}
-.side-user{display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:10px;background:#141922;color:var(--text);text-align:left;outline:none}
+.side-btns button{border:1px solid rgba(255,255,255,.05);background:#161A20;color:#A4ADB8;border-radius:7px;padding:7px 4px;font-size:13px;font-weight:600;outline:none;min-height:34px;line-height:1.2}
+.side-btns button.on{background:rgba(198,161,92,.14);border-color:rgba(198,161,92,.4);color:var(--accent2)}
+.nav-bottom{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);background:#0B0D10}
+.side-user{display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:10px;background:#181C22;color:var(--text);text-align:left;outline:none}
 .side-user:hover,.side-user:focus{background:var(--navon)}
 .side-user .ua{width:32px;height:32px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:16px;font-weight:900;color:var(--accent2);flex:none}
-.side-user .un{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-user .un{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-user .uc{font-size:11px;color:var(--muted)}
 .side-foot{color:var(--dim2);font-size:11px;line-height:1.6;padding:4px 10px 0}
 /* v1.6 横版左下角常驻账户栏：账户名 + ⚙️ 账户管理 */
 .sidebar{display:flex;flex-direction:column}
 .side-account-bar{display:flex;align-items:center;gap:6px;margin-top:auto;padding:12px 10px 14px;border-top:1px solid rgba(255,255,255,.07)}
 .side-account-bar .side-user{flex:1;min-width:0}
-.side-account-gear{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#141922;color:var(--dim);border-radius:10px;font-size:18px;font-weight:800;outline:none;display:grid;place-items:center}
+.side-account-gear{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#181C22;color:var(--dim);border-radius:10px;font-size:18px;font-weight:800;outline:none;display:grid;place-items:center}
 .side-account-gear:hover{color:var(--accent);border-color:var(--accent)}
 .mobile .side-account-bar{display:none}
 
@@ -147,19 +150,21 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minm
 .mobile .sidebar>.nav-main{display:contents}
 .mobile .nav-group>.nav-item,.mobile .nav-group>.nav-sub:not(#discover-side),.mobile .flyout{display:none}
 /* v0.6.0 竖版顶部状态栏：[筛选] + 当前条件 chips，点击整条呼出下拉面板 */
-.mobile #discover-side{display:flex;align-items:center;gap:8px;position:fixed;top:56px;left:0;right:0;z-index:16;margin:0;padding:5px 12px;min-height:46px;box-sizing:border-box;background:rgba(14,17,22,.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);border-left:0;border-radius:0}
+/* v1.33 修「顶栏/浮动筛选栏空隙露内容」：两条栏背景改为不透明并连成一体，
+   滚动时内容不再透过半透明筛选栏露出；之前 .97 透明+blur 会让下方文字透上来。 */
+.mobile #discover-side{display:flex;align-items:center;gap:8px;position:fixed;top:56px;left:0;right:0;z-index:16;margin:0;padding:5px 12px;min-height:46px;box-sizing:border-box;background:#0d0f12;border-bottom:1px solid rgba(255,255,255,.06);border-left:0;border-radius:0}
 .mobile #discover-side .sp-head{margin:0;flex:none}
 .mobile #discover-side .sp-head>span{display:none}
-.mobile #open-filter{display:inline-flex;align-items:center;gap:4px;border:0;background:#1C1F26;color:var(--accent2);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800}
+.mobile #open-filter{display:inline-flex;align-items:center;gap:4px;border:0;background:#1B1F26;color:var(--accent2);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800}
 .mobile #active-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;scrollbar-width:none;flex:1;min-width:0}
 .mobile #active-chips::-webkit-scrollbar{display:none}
 .mobile #page-discover{padding-top:52px} /* 顶栏下方只让出固定的筛选状态条高度 */
-.mobile .topbar{height:56px;padding:0 6px;gap:2px;flex:0 0 56px}
+.mobile .topbar{height:56px;padding:0 6px;gap:2px;flex:0 0 56px;background:#0d0f12} /* v1.33：不透明，与下方筛选栏无缝衔接 */
 .brand-mobile{display:flex;align-items:center;gap:6px;white-space:nowrap;line-height:1}
 .brand-mobile img{width:30px;height:auto}
-.brand-mobile .brand-word{font-size:18px;font-weight:900;letter-spacing:.08em;color:var(--accent2,#E8B04B)}
+.brand-mobile .brand-word{font-size:18px;font-weight:900;letter-spacing:.08em;color:var(--accent2,#C6A15C)}
 .mobile .avatar-btn{display:none} /* v0.9.2：头像入口移到「我的」页，顶栏空间留给常驻搜索框 */
-.top-title{font-size:20px;font-weight:900;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title{font-size:18px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v1.0 竖版顶栏（设计书 §2）：左 Logo ＋ 当前页标题 ＋ 右搜索图标 ＋ 快捷工具，各 44×44 触控热区 */
 .mobile .brand-mobile{display:flex;align-items:center;flex:none;padding-left:2px}
 .mobile .brand-mobile img{width:30px;height:auto;display:block}
@@ -171,10 +176,10 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minm
 .mobile .lang-wrap{display:none} /* 语言切换下沉到「我的」页，顶栏只留全局操作 */
 .top-search{position:relative;flex:1;max-width:460px}
 /* v1.6 横版搜索：点顶栏搜索图标 → 顶部切出搜索条（与竖版一致的搜索态）。 */
-.tv-search-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);background:#121922;color:var(--text);border-radius:9px;font-size:18px;font-weight:800;outline:none;cursor:pointer}
+.tv-search-btn{display:none;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);background:#161A20;color:var(--text);border-radius:9px;font-size:18px;font-weight:800;outline:none;cursor:pointer}
 .tv .top-actions .tv-search-btn{display:inline-flex}
 .tv-search-btn:hover{color:var(--accent);border-color:var(--accent)}
-body.search-mode .tv .top-title,body.search-mode .tv .reco-guide-btn,body.search-mode .tv .lang-wrap,body.search-mode .tv .tv-search-btn{display:none}
+body.search-mode .tv .top-title,body.search-mode .tv .lang-wrap,body.search-mode .tv .tv-search-btn{display:none}
 body.search-mode .tv .m-back{display:grid;place-items:center;width:40px;height:40px;border:0;background:transparent;color:var(--text);font-size:26px;flex:none;outline:none;border-radius:10px}
 /* 覆盖 859 行 .app.tv .top-search{display:none}：搜索态必须显示顶栏搜索条 */
 body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
@@ -188,12 +193,17 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile.subpage .m-back{display:grid;place-items:center;width:40px;height:44px;border:0;background:transparent;color:var(--text);font-size:26px;line-height:1;flex:none;outline:none;border-radius:12px}
 .mobile.subpage .brand-mobile{display:none}
 .mobile.subpage .top-title{padding-left:6px}
-.top-search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#111822;padding:0 38px 0 15px;outline:none}
-.top-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,176,75,.12)}
+.top-search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#12161B;padding:0 38px 0 15px;outline:none}
+.top-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,161,92,.12)}
 .top-search .go{position:absolute;right:6px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dim)}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+/* v1.31 测试中反馈入口：横版显示完整文案，竖版缩为 ✎ 图标不占顶栏空间。 */
+.test-fb-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(198,161,92,.45);background:rgba(198,161,92,.10);color:var(--accent2,#C6A15C);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;outline:none}
+.test-fb-btn:hover{background:rgba(198,161,92,.18)}
+.mobile .test-fb-btn{padding:0;width:34px;height:34px;justify-content:center;font-size:17px}
+.mobile .test-fb-btn #fb-label{display:none}
 .avatar-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--accent2);font-weight:900;outline:none;display:grid;place-items:center;flex:none}
-.lang-btn{height:36px;border-radius:999px;border:1px solid var(--line);background:#121922;color:var(--text);padding:0 12px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:92px;justify-content:center}
+.lang-btn{height:36px;border-radius:999px;border:1px solid var(--line);background:#161A20;color:var(--text);padding:0 12px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:92px;justify-content:center}
 .lang-wrap,.suggest-wrap{position:relative}
 .lang-menu,.suggest{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:80}
 .lang-menu button,.suggest button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;color:var(--text);font-size:14px;font-weight:700;outline:none}
@@ -206,6 +216,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 
 .main{grid-column:2;min-height:0;overflow:auto;padding:36px 40px 88px}
 .mobile .main{flex:1;min-height:0;padding:14px 12px 28px}
+/* v1.31 修问题F：竖版热播/榜单等二级页的分类栏(.page-tabs, sticky top:0)应紧贴顶栏，
+   原先被 .main 顶部 14px padding 顶出空隙。二级页(subpage)去掉顶部 padding 让栏框贴顶；
+   首页推荐/发现页非 subpage，保留原 14px 留白不受影响。 */
+.mobile.subpage .main{padding-top:0}
 .page{display:none;animation:fade .18s ease}
 .page.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -216,6 +230,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .page-head h1{display:none} /* 竖版页名已在顶栏，内容区不再重复大标题（设计书 §2） */
 .mobile .page-head h1.keep{display:none;margin-top:4px} /* 榜单页名已在顶栏，内容区不重复 */
 .page-head .sub{color:var(--muted);font-size:13px}
+/* v1.36 横版榜单计数条：顶栏已有页名、左侧已能切榜单，这里只保留一行轻量计数，不重复大标题 */
+.board-meta{display:flex;align-items:center;min-height:20px;margin:0 0 12px}
+.board-meta-count{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.02em}
 /* v0.8.4：横版顶栏 top-title 已显示当前页名称，内容区大标题重复，隐藏；副标题(数量/提示)保留。
    竖版顶栏无标题(.mobile .top-title{display:none})，保留 h1。具体榜单名有价值，用 .keep 保留。 */
 .tv .page-head h1{display:none}
@@ -244,16 +261,16 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .rail-more{display:inline-flex;align-items:center;margin-left:auto;border:0;background:transparent;color:var(--dim);font-size:12px;font-weight:700;padding:6px 2px;min-height:32px;outline:none}
 .section-head .spacer{flex:1}
 .link-btn{border:0;background:transparent;color:var(--accent);font-weight:800;padding:6px 8px;border-radius:8px}
-.link-btn:hover{background:rgba(232,176,75,.1)}
-.focusable:focus,.card.focused,.nav-item.focused,.chip.focused,.board-chip.focused,.action-btn.focused{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 5px rgba(232,176,75,.12)}
+.link-btn:hover{background:rgba(198,161,92,.1)}
+.focusable:focus,.card.focused,.nav-item.focused,.chip.focused,.board-chip.focused,.action-btn.focused{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 5px rgba(198,161,92,.12)}
 /* 悬停态(Hover)=指针模式：细边框；焦点态(Focus)=D-pad 模式：放大 + 光晕。两种态可并存、视觉可区分。 */
-.focusable:hover{outline:2px solid rgba(232,176,75,.55);outline-offset:2px}
+.focusable:hover{outline:2px solid rgba(198,161,92,.55);outline-offset:2px}
 /* 海报是主角：圆角 + 弱投影；指针悬停与遥控器焦点都轻微上浮并透出金色微光 */
 .card.hovered,.card:hover{transform:translateY(-3px) scale(1.05);transition:transform .18s ease}
 .card.hovered .poster img,.card:hover .poster img{transform:scale(1.04)}
-.card:hover .poster,.card.hovered .poster{box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 1px rgba(232,176,75,.35),0 0 18px rgba(232,176,75,.16)}
+.card:hover .poster,.card.hovered .poster{box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 1px rgba(198,161,92,.35),0 0 18px rgba(198,161,92,.16)}
 .card.focused{transform:scale(1.05);transition:transform .18s ease}
-.card.focused .poster{box-shadow:0 0 0 2px var(--accent),0 0 24px rgba(232,176,75,.34)}
+.card.focused .poster{box-shadow:0 0 0 2px var(--accent),0 0 24px rgba(198,161,92,.34)}
 
 .board-selector{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bf-sep{color:var(--dim2);align-self:center;padding:0 4px}
@@ -261,17 +278,17 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .bf-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .bf-label{font-size:12px;font-weight:900;color:var(--accent2);min-width:36px}
 .bf-chips{display:flex;gap:6px;flex-wrap:wrap}
-.bf-chip{border:1px solid var(--line);background:#121922;color:var(--dim);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;outline:none}
-.bf-chip.on{background:var(--accent);border-color:var(--accent);color:#201505}
+.bf-chip{border:1px solid var(--line);background:#161A20;color:var(--dim);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;outline:none}
+.bf-chip.on{background:var(--accent);border-color:var(--accent);color:#161206}
 .bf-label{font-size:12px;font-weight:800;color:var(--dim);white-space:nowrap}
 .chart-note{color:var(--dim);font-size:13px;margin:-4px 0 12px;line-height:1.5}
 .mobile .board-filter{padding:10px}
 .board-chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-weight:800;outline:none}
-.board-chip.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+.board-chip.on{background:var(--accent);color:#161206;border-color:var(--accent)}
 /* 账号管理：克制的管理，透明的画像 */
 .ac-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .ac-tab{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:10px;padding:10px 16px;font-size:13px;font-weight:800;outline:none}
-.ac-tab.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+.ac-tab.on{background:var(--accent);color:#161206;border-color:var(--accent)}
 .ac-card{border:1px solid var(--line);border-radius:16px;background:rgba(20,26,34,.72);padding:22px;max-width:820px}
 .ac-card h3{margin:0 0 4px;font-size:17px}
 .ac-sub{color:var(--dim);font-size:12px;margin-bottom:18px;line-height:1.6}
@@ -279,14 +296,14 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-row:last-child{border-bottom:none}
 .ac-key{font-size:13px;font-weight:800;color:var(--dim);min-width:96px}
 .ac-val{font-size:14px;font-weight:700;flex:1;min-width:140px}
-.ac-field{border:1px solid var(--line);background:#121922;color:var(--text);border-radius:9px;padding:9px 12px;font-size:14px;min-width:220px;flex:1;outline:none}
+.ac-field{border:1px solid var(--line);background:#161A20;color:var(--text);border-radius:9px;padding:9px 12px;font-size:14px;min-width:220px;flex:1;outline:none}
 .ac-field:focus,.ac-field:hover{border-color:var(--accent)}
 .ac-field[readonly]{color:var(--dim);background:#0e141c}
 .ac-avatars{display:flex;gap:12px}
 .ac-av{width:52px;height:52px;border:2px solid transparent;border-radius:14px;outline:none;background:#16202b;display:flex;align-items:center;justify-content:center;position:relative}
-.ac-av.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,176,75,.2)}
+.ac-av.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,161,92,.2)}
 .ac-av i{display:block;width:26px;height:26px}
-.ac-av[data-av="0"] i{border-radius:50%;background:linear-gradient(145deg,#e8b04b,#c78a34)}
+.ac-av[data-av="0"] i{border-radius:50%;background:linear-gradient(145deg,#c6a15c,#a9853f)}
 .ac-av[data-av="1"] i{border-radius:6px;background:linear-gradient(145deg,#9aa7b4,#6b7886)}
 .ac-av[data-av="2"] i{border-radius:50% 6px 50% 6px;background:linear-gradient(145deg,#c98f6a,#9a6a4d)}
 .ac-av[data-av="3"] i{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(145deg,#7fa89b,#50796d)}
@@ -295,15 +312,15 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-stat b{display:block;font-size:26px;color:var(--accent2)}
 .ac-stat span{font-size:12px;color:var(--dim)}
 .ac-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.ac-tag{border:1px solid var(--accent);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;color:var(--accent2);background:rgba(232,176,75,.1)}
+.ac-tag{border:1px solid var(--accent);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;color:var(--accent2);background:rgba(198,161,92,.1)}
 .ac-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:9px 16px;font-size:13px;font-weight:800;outline:none}
 .ac-btn:hover,.ac-btn:focus{border-color:var(--accent)}
-.ac-btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
+.ac-btn.primary{background:var(--accent);border-color:var(--accent);color:#161206}
 .ac-account-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ac-account-actions .ac-btn{flex:1 1 auto}
-.ac-switch{width:46px;height:26px;border-radius:999px;border:1px solid var(--line);background:#121922;position:relative;outline:none;flex:none}
+.ac-switch{width:46px;height:26px;border-radius:999px;border:1px solid var(--line);background:#161A20;position:relative;outline:none;flex:none}
 .ac-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:left .16s}
-.ac-switch.on{background:rgba(232,176,75,.25);border-color:var(--accent)}
+.ac-switch.on{background:rgba(198,161,92,.25);border-color:var(--accent)}
 .ac-switch.on::after{left:22px;background:var(--accent)}
 .ac-danger{margin-top:26px;padding-top:18px;border-top:1px solid #4a2323}
 .ac-danger h4{margin:0 0 6px;color:#d4695c;font-size:14px}
@@ -315,7 +332,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-cta{text-align:center;padding:40px 20px}
 .ac-cta h3{font-size:20px;margin:0 0 8px}
 .ac-cta p{color:var(--dim);line-height:1.7;margin-bottom:20px}
-.ac-taste-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:rgba(232,176,75,.5);background:linear-gradient(90deg,rgba(255,183,77,.12),rgba(255,183,77,.02));margin-bottom:14px}
+.ac-taste-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:rgba(198,161,92,.5);background:linear-gradient(90deg,rgba(198,161,92,.12),rgba(198,161,92,.02));margin-bottom:14px}
 .ac-taste-entry h3{margin-bottom:2px}
 .ac-taste-entry .ac-sub{margin:0}
 .ac-taste-entry .ac-btn{flex:0 0 auto}
@@ -324,7 +341,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .ac-key{min-width:74px}
 .mobile .ac-field{min-width:140px}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.taste-grid{grid-template-columns:repeat(5,minmax(0,1fr))} /* 有限精选 20 部 = 大屏 5x4 */
+/* v1.37：推荐 24 部固定布局——横版 6 列×4 行。用双 class 提高特异性，
+   压过文中 761–1100px 的通用 .grid{repeat(5)}，避免被冲成 5 列而排不齐（看似 15/30）。 */
+.grid.taste-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 .rec-sentinel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;color:var(--dim);font-size:12px;min-height:56px}
 .rec-sentinel .sp{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 .rec-explore{grid-column:1/-1;text-align:center;color:var(--dim);font-size:11px;padding:6px 0 2px}
@@ -333,8 +352,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .curated-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .curated-head h2{display:flex;align-items:baseline;gap:10px}
 .curated-count{font-size:12px;font-weight:600;color:var(--dim)}
-.curated-refresh{min-height:40px;padding:0 20px;border:1px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,rgba(232,176,75,.18),rgba(232,176,75,.06));color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,background .12s}
-.curated-refresh:hover{background:rgba(232,176,75,.28);transform:translateY(-1px)}
+.curated-refresh{min-height:40px;padding:0 20px;border:1px solid var(--accent);border-radius:10px;background:linear-gradient(180deg,rgba(198,161,92,.18),rgba(198,161,92,.06));color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,background .12s}
+.curated-refresh:hover{background:rgba(198,161,92,.28);transform:translateY(-1px)}
 .curated-refresh:focus-visible,.curated-refresh.focused{outline:3px solid var(--accent);outline-offset:2px}
 .curated-test{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--dim);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,border-color .12s}
 .curated-test:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
@@ -343,17 +362,19 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .curated-legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 14px;font-size:12px;color:var(--dim)}
 .curated-legend span{display:inline-flex;align-items:center;gap:6px}
 .curated-legend .lg{width:10px;height:10px;border-radius:3px;display:inline-block}
-.curated-legend .lg.hard{background:#4c9be8}
-.curated-legend .lg.person{background:#e8b04b}
-.curated-legend .lg.sub{background:#9b7de8}
-.curated-legend .lg.adv{background:#e8634b}
+.curated-legend .lg.hard{background:#5C93C4}
+.curated-legend .lg.person{background:#c6a15c}
+.curated-legend .lg.sub{background:#937FC0}
+.curated-legend .lg.adv{background:#C97461}
 /* 卡片角标按 bucket 着色 */
-.card .tag.bucket-hard{background:rgba(76,155,232,.92);color:#04121f}
-.card .tag.bucket-person{background:rgba(232,176,75,.94);color:#1a1204}
-.card .tag.bucket-substitute{background:rgba(155,125,232,.94);color:#0f0820}
-.card .tag.bucket-adventure{background:rgba(232,99,75,.95);color:#1a0604}
-@media (max-width:1100px) and (min-width:761px){.taste-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card .tag.bucket-hard{background:rgba(92,147,196,.92);color:#04121f}
+.card .tag.bucket-person{background:rgba(198,161,92,.94);color:#161206}
+.card .tag.bucket-substitute{background:rgba(147,127,192,.94);color:#0f0820}
+.card .tag.bucket-adventure{background:rgba(201,116,97,.95);color:#1a0604}
+/* v1.37：移除旧的 4 列断点；横版推荐统一锁 6 列（见 .grid.taste-grid）。 */
 .mobile .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+/* v1.37：竖版推荐 24 部 = 3 列×8 行，提高特异性压过通用 .grid 断点。 */
+.mobile #mobile-rec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rail{overflow:hidden;margin-bottom:26px}
 .rail-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;scrollbar-width:none}
 .rail-track::-webkit-scrollbar{display:none}
@@ -361,22 +382,24 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .tv .rail-track .card{flex-basis:178px}
 
 .card{position:relative;border:0;padding:0;background:transparent;text-align:left;border-radius:11px;outline:none;cursor:pointer;min-width:0}
+/* v1.33：推荐位评价后单卡移出队列的淡出动画（递补新卡从网格末尾追加）。 */
+.card.reflow-out{opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
 .card .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(145deg,#1d2633,#101720);box-shadow:0 4px 20px rgba(0,0,0,.5)}
 .card .poster img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
 .card:hover .poster img,.card.focused .poster img{transform:scale(1.04)}
 .card .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:12px;padding:10px;text-align:center}
 .card .tag{position:absolute;padding:4px 7px;border-radius:7px;font-size:11px;font-weight:900;line-height:1;background:rgba(8,11,16,.82);color:#fff;backdrop-filter:blur(4px)}
 .card .tag.left{left:6px;top:6px;color:var(--accent2)}
-.card .tag.right{right:6px;top:6px;background:rgba(232,176,75,.92);color:#1a1204}
+.card .tag.right{right:6px;top:6px;background:rgba(198,161,92,.92);color:#161206}
 /* 出演身份角标：本人出镜/客串降权冷色，主演暖色，配角中性 */
 .card .tag.appear{left:6px;top:6px}
-.card .tag.appear-lead{background:rgba(232,176,75,.94);color:#1a1204}
+.card .tag.appear-lead{background:rgba(198,161,92,.94);color:#161206}
 .card .tag.appear-support{background:rgba(60,80,105,.92);color:#dfe8f2}
 .card .tag.appear-guest{background:rgba(90,70,120,.9);color:#ece4ff}
 .card .tag.appear-self{background:rgba(70,90,110,.9);color:#cfe0ee}
 .card .mark{left:6px;bottom:6px;background:rgba(0,0,0,.78)}
 /* 推荐 v2：策略标签（大冒险 / 美好回忆）与多语解释文案 */
-.card .tag.rec{right:6px;bottom:6px;background:rgba(232,176,75,.94);color:#1a1204;letter-spacing:.2px}
+.card .tag.rec{right:6px;bottom:6px;background:rgba(198,161,92,.94);color:#161206;letter-spacing:.2px}
 .card.rec-adventure .poster{box-shadow:0 0 0 1px var(--accent),0 12px 30px rgba(0,0,0,.5)}
 .card .rec-reason{font-size:11px;line-height:1.3;color:var(--dim);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:28px}
 .rail-section{margin-bottom:26px}
@@ -388,7 +411,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .card .meta .score{color:var(--accent2);font-weight:900}
 .empty{border:0;border-radius:14px;padding:56px 20px;text-align:center;color:var(--dim);background:transparent}
 .empty-msg{font-size:16px;color:var(--dim);margin-bottom:18px;line-height:1.7}
-.empty-reset{border-radius:999px;background:rgba(232,176,75,.12);color:var(--accent2);border:1px solid rgba(232,176,75,.4);padding:10px 22px;font-weight:800}
+.empty-reset{border-radius:999px;background:rgba(198,161,92,.12);color:var(--accent2);border:1px solid rgba(198,161,92,.4);padding:10px 22px;font-weight:800}
 .skeleton{height:260px;border-radius:12px;background:linear-gradient(90deg,#17202b,#202b38,#17202b);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 /* v1.28b 建库「思考中」提示：让慢推荐期间的等待可被感知，不是卡死。
@@ -404,17 +427,17 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .thinking-dots i.on{background:var(--accent)}
 
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
-.chip{border:0;background:#1C1F26;color:#B9C2CE;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;outline:none}
-.chip:hover{background:#252A33;color:var(--text)}
-.chip.on{background:rgba(232,176,75,.14);border:0;color:var(--accent2);font-weight:700}
+.chip{border:0;background:#1B1F26;color:#ADB5C0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;outline:none}
+.chip:hover{background:#232831;color:var(--text)}
+.chip.on{background:rgba(198,161,92,.14);border:0;color:var(--accent2);font-weight:700}
 .chip .x{color:var(--dim2);font-size:10px;margin-left:2px}
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(20,26,34,.72)}
 .filter-bar .count{margin-left:auto;color:var(--dim);font-size:13px;font-weight:700}
 /* 排序常驻筛选栏：用户边看海报边换排序，点击即时生效 */
 .sort-live{display:flex;align-items:center;gap:6px}
 .sort-live .lbl{font-size:12px;color:var(--dim);font-weight:700}
-.sort-live button{border:1px solid var(--line);background:#121922;color:var(--dim);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;outline:none}
-.sort-live button.on{background:var(--accent);border-color:var(--accent);color:#201505}
+.sort-live button{border:1px solid var(--line);background:#161A20;color:var(--dim);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;outline:none}
+.sort-live button.on{background:var(--accent);border-color:var(--accent);color:#161206}
 /* 发现筛选：默认只有核心行；更多筛选从右侧滑出为胶囊抽屉，竖版同结构贴底 */
 .filter-overlay{justify-content:flex-end;padding:0;background:rgba(5,8,12,.58);backdrop-filter:blur(12px);z-index:95}
 .filter-drawer{display:none;flex-direction:column;width:min(644px,94vw);height:100dvh;max-height:none;margin:0;border:0;border-left:1px solid rgba(255,255,255,.07);border-radius:0;background:linear-gradient(180deg,rgba(22,27,35,.98),rgba(16,20,27,.98));box-shadow:-30px 0 80px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .24s ease;overflow:hidden}
@@ -435,27 +458,28 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 /* 侧栏默认核心行：类型 / 排序，点击即时生效 */
 .core-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 8px 10px}
 .core-line .k{width:30px;flex:none;font-size:11px;color:var(--dim2);font-weight:800;letter-spacing:.04em}
-.core-pill{border:0;background:#1C1F26;color:#B9C2CE;border-radius:999px;padding:7px 11px;min-height:32px;font-size:13px;font-weight:700;outline:none;white-space:nowrap}
-.core-pill:hover{background:#252A33;color:var(--text)}
-.core-pill.on{background:var(--accent);color:#18130A;font-weight:800}
+.core-pill{border:0;background:#1B1F26;color:#ADB5C0;border-radius:999px;padding:7px 11px;min-height:32px;font-size:13px;font-weight:700;outline:none;white-space:nowrap}
+.core-pill:hover{background:#232831;color:var(--text)}
+.core-pill.on{background:var(--accent);color:#161206;font-weight:800}
 #discover-count{font-size:11px!important;color:var(--dim2)!important;font-weight:600!important}
 /* v0.6.0 左栏控制台：折叠式 Accordion，默认展开题材，其余收起 */
 .acc-group{border-bottom:1px solid rgba(255,255,255,.05)}
-.acc-head{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;padding:12px 6px;outline:none;text-align:left}
+/* 手风琴标题=二级可点项：比分组标签大一号、更亮、正常字距（v1.35 层级） */
+.acc-head{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--dim);font-size:13px;font-weight:600;letter-spacing:0;padding:12px 6px;outline:none;text-align:left}
 .acc-head:hover{color:var(--text)}
-.acc-head .acc-n{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent2);background:rgba(232,176,75,.14);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.acc-head .acc-n{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent2);background:rgba(198,161,92,.14);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
 .acc-head .acc-caret{font-size:12px;color:var(--dim2);transition:transform .18s}
 .acc-group.open .acc-caret{transform:rotate(90deg)}
 .acc-body{display:none;padding:2px 2px 14px}
 .acc-group.open .acc-body{display:block}
-.acc-pill{border:0;background:#1C1F26;color:#B9C2CE;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;outline:none;line-height:1.2;margin:0 6px 7px 0;min-height:34px}
-.acc-pill:hover{background:#252A33;color:var(--text)}
-.acc-pill.on{background:var(--accent);color:#18130A;font-weight:800}
+.acc-pill{border:0;background:#1B1F26;color:#ADB5C0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;outline:none;line-height:1.2;margin:0 6px 7px 0;min-height:34px}
+.acc-pill:hover{background:#232831;color:var(--text)}
+.acc-pill.on{background:var(--accent);color:#161206;font-weight:700}
 .acc-row{display:flex;flex-wrap:wrap;gap:0}
 .acc-lg-name{font-size:11px;color:var(--dim2);font-weight:700;margin:2px 0 6px;letter-spacing:.04em}
 .acc-hint{font-size:11px;color:var(--dim2);line-height:1.6;margin:2px 4px 8px}
 /* v1.6 筛选指南条 */
-.fd-guide{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(232,176,75,.06)}
+.fd-guide{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(198,161,92,.06)}
 .fd-guide b{font-size:12px;color:var(--accent2)}
 .fd-guide span{font-size:11px;color:var(--muted);line-height:1.6}
 .acc-info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid var(--dim2);border-radius:50%;font-size:10px;color:var(--dim2);cursor:help;margin-left:4px}
@@ -488,8 +512,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .fd-sub{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;letter-spacing:.04em}
 .fd-sub small{font-weight:600;color:var(--dim2);font-size:11px;margin-left:6px;letter-spacing:0}
 .fd-seg{display:flex;flex-wrap:wrap;gap:8px}
-.fd-seg button{border:0;background:#1C1F26;color:#B9C2CE;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;outline:none;min-height:40px}
-.fd-seg button.on{background:var(--accent);color:#18130A;font-weight:800}
+.fd-seg button{border:0;background:#1B1F26;color:#ADB5C0;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;outline:none;min-height:40px}
+.fd-seg button.on{background:var(--accent);color:#161206;font-weight:800}
 /* 年代离散双滑块：选中区间黄色、未选白色，两端均可拖动 */
 .fd-range{display:flex;flex-direction:column;gap:2px}
 .yr-slider{position:relative;height:26px;margin:1px 0 0}
@@ -511,11 +535,11 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .fd-checks{display:flex;flex-wrap:wrap;gap:8px}
 .fd-region-checks{display:flex;flex-wrap:wrap;gap:8px}
 /* 胶囊筛选：无边框、淡灰底、浅灰字；选中金底黑字 */
-.fd-check,.fd-genre{display:inline-flex;align-items:center;justify-content:center;border:0;background:#1C1F26;color:#B9C2CE;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;outline:none;text-align:center;line-height:1.2;min-height:40px;white-space:nowrap;transition:background .16s,color .16s}
-.fd-check:hover,.fd-genre:hover{background:#252A33;color:var(--text)}
-.fd-check.on,.fd-genre.on{background:var(--accent);color:#18130A;font-weight:800}
+.fd-check,.fd-genre{display:inline-flex;align-items:center;justify-content:center;border:0;background:#1B1F26;color:#ADB5C0;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;outline:none;text-align:center;line-height:1.2;min-height:40px;white-space:nowrap;transition:background .16s,color .16s}
+.fd-check:hover,.fd-genre:hover{background:#232831;color:var(--text)}
+.fd-check.on,.fd-genre.on{background:var(--accent);color:#161206;font-weight:800}
 .fd-check .box{display:none}
-.fd-and{display:inline-block;background:rgba(232,176,75,.08);border:0;border-radius:999px;padding:8px 14px;font-size:12px;color:var(--accent2);margin-bottom:12px}
+.fd-and{display:inline-block;background:rgba(198,161,92,.08);border:0;border-radius:999px;padding:8px 14px;font-size:12px;color:var(--accent2);margin-bottom:12px}
 .fd-and.none{background:rgba(255,255,255,.03);color:var(--dim2)}
 .fd-genres{display:flex;flex-wrap:wrap;gap:8px}
 .fd-foot{display:flex;align-items:center;gap:12px;padding:16px 26px;border-top:1px solid rgba(255,255,255,.06);background:rgba(10,13,18,.6);flex:none}
@@ -524,7 +548,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .tv #discover-side .fd-foot-info{padding:8px 4px 2px}
 .fd-count{font-size:12px;color:var(--muted)}
 .fd-count b{color:var(--accent2);font-size:14px}
-.fd-ok{margin-left:auto;min-width:132px;border-radius:999px!important;background:rgba(232,176,75,.16)!important;color:var(--accent2)!important;border:1px solid rgba(232,176,75,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:11px 24px;font-size:14px;font-weight:800}
+.fd-ok{margin-left:auto;min-width:132px;border-radius:999px!important;background:rgba(198,161,92,.16)!important;color:var(--accent2)!important;border:1px solid rgba(198,161,92,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:11px 24px;font-size:14px;font-weight:800}
 /* v0.9.2 竖版：点状态栏「筛选」→ 85% 底部抽屉；分组平铺，不做折叠树 */
 .mobile .overlay.filter-overlay{align-items:flex-end;padding:0}
 .mobile .filter-dialog{width:100%;max-height:86dvh;border-radius:18px 18px 0 0}
@@ -550,7 +574,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 /* v1.0 竖版「我的」：头像 + 昵称 + 列表项（设计书 §2.4） */
 .mobile .me-head{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:10px 4px 18px;margin-bottom:6px;border-bottom:1px solid var(--line);outline:none}
 .mobile .me-av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--accent);
-  background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(232,176,75,.28)}
+  background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(198,161,92,.28)}
 .mobile .me-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mobile .me-id b{font-size:17px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mobile .me-id span{font-size:12px;color:var(--dim)}
@@ -585,7 +609,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .reco-tools{padding:4px 2px 10px}
 .reco-kind{display:flex;gap:8px;margin-bottom:10px}
 .reco-kind button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:10px;padding:10px;font-weight:800;font-size:14px}
-.reco-kind button.on{background:var(--accent);border-color:var(--accent);color:#201505}
+.reco-kind button.on{background:var(--accent);border-color:var(--accent);color:#161206}
 /* v1.20 横版频道切换：宽度收敛，遥控器焦点清晰，不撑满宽屏 */
 .tv-reco-kind{max-width:360px}
 .tv-reco-kind button{padding:12px 18px;font-size:15px}
@@ -599,14 +623,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .reco-retest{margin-left:0}
 .mobile .yr-ticks span:not(.key){display:none}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 16px;font-weight:800}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#201505}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#161206}
 .btn.ghost{background:transparent;color:var(--dim)}
 .btn:disabled{opacity:.45;cursor:default}
-/* v1.6 推荐指南按钮（顶栏页名右侧） */
-.reco-guide-btn{display:none;align-items:center;gap:4px;margin-left:8px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;outline:none;cursor:pointer;white-space:nowrap}
-.reco-guide-btn:hover{color:var(--accent);border-color:var(--accent)}
-body.page-home .reco-guide-btn{display:inline-flex}
-.mobile .reco-guide-btn span{display:none}
 /* v1.6 底部换一批主按钮（拇指区可达） */
 .curated-foot{display:flex;justify-content:center;margin:10px 0 26px}
 .curated-foot .curated-refresh{min-width:200px;justify-content:center}
@@ -621,13 +640,13 @@ body.page-home .reco-guide-btn{display:inline-flex}
 
 .search-page .search-hero{display:flex;gap:10px;max-width:760px;margin-bottom:18px}
 .mobile .search-hero{display:none}
-.search-page .search-hero input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#121922;padding:0 16px;outline:none}
+.search-page .search-hero input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:#161A20;padding:0 16px;outline:none}
 .search-page .search-hero input:focus{border-color:var(--accent)}
 /* v1.10 搜索页温馨提示 + 手机扫码输入入口 */
-.search-tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(232,176,75,.11),rgba(232,176,75,.03));border:1px solid rgba(232,176,75,.28);border-radius:12px;padding:12px 16px;margin-bottom:18px;max-width:900px}
+.search-tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(198,161,92,.11),rgba(198,161,92,.03));border:1px solid rgba(198,161,92,.28);border-radius:12px;padding:12px 16px;margin-bottom:18px;max-width:900px}
 .search-tip .st-ico{color:var(--accent);font-size:16px;flex:none}
 .search-tip .st-text{color:var(--dim);font-size:13px;line-height:1.55;flex:1 1 300px}
-.search-tip .st-phone{flex:none;border:1px solid var(--accent);background:rgba(232,176,75,.12);color:var(--accent2);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
+.search-tip .st-phone{flex:none;border:1px solid var(--accent);background:rgba(198,161,92,.12);color:var(--accent2);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
 .search-tip .st-phone:hover,.search-tip .st-phone:focus{background:var(--accent);color:#1a1206}
 .mobile .search-tip{padding:10px 12px;gap:8px}
 .mobile .search-tip .st-text{font-size:12px;flex-basis:100%}
@@ -650,7 +669,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .search-recent .sr-head h3{font-size:15px;font-weight:700;color:var(--dim);margin:0;letter-spacing:.5px}
 .search-recent .sr-clear{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px;outline:none}
 .search-recent .sh-chips{display:flex;flex-wrap:wrap;gap:10px}
-.search-recent .sh-chip{display:inline-flex;align-items:center;gap:7px;max-width:min(46vw,320px);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#141b25;color:#e8edf4;font-size:14px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
+.search-recent .sh-chip{display:inline-flex;align-items:center;gap:7px;max-width:min(46vw,320px);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#171B21;color:#e8edf4;font-size:14px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
 .search-recent .sh-chip:hover,.search-recent .sh-chip:focus{border-color:var(--accent);background:#1a2331}
 .mobile .search-recent .sh-chip{font-size:13px;padding:8px 12px}
 .search-recent .sh-chip .sr-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
@@ -664,32 +683,32 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .sg-col-head .sg-clear{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px;outline:none;margin-left:auto}
 .sg-col .search-recent{max-height:none;margin-bottom:0;overflow:visible}
 .sg-center .sg-input-wrap{display:flex;gap:8px;margin-bottom:10px}
-.sg-center .sg-input-wrap input{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);background:#121922;color:var(--text);font-size:17px;padding:0 14px;outline:none}
+.sg-center .sg-input-wrap input{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);background:#161A20;color:var(--text);font-size:17px;padding:0 14px;outline:none}
 .sg-center .sg-input-wrap input:focus{border-color:var(--accent)}
-.sg-mini-btn{flex:none;border:1px solid var(--line);background:#141b25;color:var(--text);border-radius:10px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
+.sg-mini-btn{flex:none;border:1px solid var(--line);background:#171B21;color:var(--text);border-radius:10px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;outline:none}
 .sg-mini-btn:hover,.sg-mini-btn:focus{border-color:var(--accent);color:var(--accent2)}
 .sg-remote-row{display:flex;gap:8px;margin-bottom:12px}
 .sg-remote-row .sg-mini-btn{flex:1;height:38px}
-.sg-remote-row .sg-remote{border-color:rgba(232,176,75,.5);color:var(--accent2);background:rgba(232,176,75,.09)}
+.sg-remote-row .sg-remote{border-color:rgba(198,161,92,.5);color:var(--accent2);background:rgba(198,161,92,.09)}
 .sg-keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:430px}
-.sg-key{height:42px;border:1px solid var(--line);background:#141b25;color:var(--text);border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;outline:none;display:grid;place-items:center}
+.sg-key{height:42px;border:1px solid var(--line);background:#171B21;color:var(--text);border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;outline:none;display:grid;place-items:center}
 .sg-key:hover,.sg-key:focus{border-color:var(--accent);background:#1c2533;color:var(--accent2)}
 .sg-hot-chips{display:flex;flex-wrap:wrap;gap:9px}
-.sg-hot-chip{border:1px solid var(--line);background:#141b25;color:#e8edf4;border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;outline:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-hot-chip{border:1px solid var(--line);background:#171B21;color:#e8edf4;border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;outline:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-hot-chip:hover,.sg-hot-chip:focus{border-color:var(--accent);background:#1a2331}
-.sg-hot-chip.hot1{border-color:rgba(232,176,75,.45);color:var(--accent2)}
+.sg-hot-chip.hot1{border-color:rgba(198,161,92,.45);color:var(--accent2)}
 .mobile .search-grid{grid-template-columns:1fr;gap:20px}
 .mobile .sg-center{display:none} /* 手机用系统键盘 + 顶栏输入，隐藏三栏软键盘 */
 .people-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .mobile .people-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .person-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;cursor:pointer;overflow:hidden}
-.person-card img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top center;border-radius:8px;margin-bottom:8px;background:#1b2430}
+.person-card img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top center;border-radius:8px;margin-bottom:8px;background:#1B2027}
 .person-card h4{margin:0 0 4px;font-size:14px}
 .person-card p{margin:0;color:var(--dim);font-size:12px;line-height:1.5}
 
 .library-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .library-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 15px;color:var(--dim);font-weight:800}
-.mobile .library-tabs button.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+.mobile .library-tabs button.on{background:var(--accent);color:#161206;border-color:var(--accent)}
 /* v0.9.2：二级导航改为页面内横向 Tabs（主页 / 库），不依赖底栏展开 */
 .mobile .page-tabs,.mobile .library-tabs{position:sticky;top:0;z-index:12;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
 .mobile .page-tabs::-webkit-scrollbar,.mobile .library-tabs::-webkit-scrollbar{display:none}
@@ -723,13 +742,13 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .detail-hero{height:150px;background:linear-gradient(180deg,rgba(17,24,32,.28),rgba(17,24,32,.96)),var(--hero,#222);background-size:cover;background-position:center;position:relative}
 /* 返回按钮固定在浮层上，不随详情正文滚动；返回箭头＋文字，手机/TV 均可按返回键关闭。
    right 对齐详情正文右内边距（28px / 手机 16px），不再贴屏幕最右。 */
-.detail-close{position:absolute;right:28px;top:14px;z-index:30;border:1px solid rgba(232,176,75,.65);background:rgba(8,11,16,.92);border-radius:999px;height:44px;padding:0 16px;color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;box-shadow:0 6px 20px rgba(0,0,0,.55)}
+.detail-close{position:absolute;right:28px;top:14px;z-index:30;border:1px solid rgba(198,161,92,.65);background:rgba(8,11,16,.92);border-radius:999px;height:44px;padding:0 16px;color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;box-shadow:0 6px 20px rgba(0,0,0,.55)}
 .detail-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.detail-close:hover{background:var(--accent);color:#201505}
+.detail-close:hover{background:var(--accent);color:#161206}
 /* Stremio 风格：顶部大图 + 下方全宽信息流（横竖版同一结构，仅尺寸不同） */
 .detail-body{display:block;padding:0 28px 28px;position:relative;margin-top:-44px}
 .detail-headline{display:flex;gap:18px;align-items:flex-start}
-.detail-poster{width:112px;flex:0 0 112px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:2px solid #2A3442;background:#1b2430;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.detail-poster{width:112px;flex:0 0 112px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:2px solid #2A3442;background:#1B2027;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 .detail-poster img{width:100%;height:100%;object-fit:cover}
 .detail-titlewrap{flex:1;min-width:0;padding-top:0}
 .detail-info{min-width:0}
@@ -738,11 +757,11 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .detail-meta .sep{color:#465263}
 .detail-meta .score{color:var(--accent2);font-weight:900;font-size:16px}
 .detail-meta .src{color:var(--dim2);font-size:12px}
-.detail-synopsis{line-height:1.75;color:#D8DEE7;font-size:14px;max-width:820px}
-.detail-crew{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-size:13px;color:#D8DEE7;line-height:1.6}
+.detail-synopsis{line-height:1.75;color:#D3D9E1;font-size:14px;max-width:820px}
+.detail-crew{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-size:13px;color:#D3D9E1;line-height:1.6}
 .detail-crew .line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .detail-crew .k{color:var(--dim);display:inline-block;min-width:56px;flex:0 0 56px;padding-top:6px}
-.detail-crew .v{color:#EDF1F6;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
+.detail-crew .v{color:#EDEFF2;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
 .detail-crew .v.pills{display:flex;flex-wrap:wrap;gap:7px;padding-top:2px}
 /* v0.8.4 演职员：每人一行（头像+姓名链接+心形），横竖同一 DOM */
 .crew-rows{display:flex;flex-direction:column;gap:2px}
@@ -753,7 +772,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .crew-av span{line-height:1}
 .crew-name.plain{color:var(--dim);pointer-events:none;text-decoration:none} /* v0.9.0：无人物资料＝不加链接、低调显示 */
 .crew-name.plain:hover{color:var(--dim);text-decoration:none}
-.crew-name{border:0;background:transparent;color:#EDF1F6;font-size:13px;font-weight:700;text-align:left;padding:0;cursor:pointer;flex:0 1 auto;min-width:0;max-width:calc(100% - 40px);outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crew-name{border:0;background:transparent;color:#EDEFF2;font-size:13px;font-weight:700;text-align:left;padding:0;cursor:pointer;flex:0 1 auto;min-width:0;max-width:calc(100% - 40px);outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crew-name:hover,.crew-name:focus{color:var(--accent2);text-decoration:underline}
 .crew-heart{border:0;background:transparent;color:#5a6272;font-size:18px;line-height:1;padding:2px 2px 2px 5px;margin-left:1px;cursor:pointer;flex:none;outline:none}
 .crew-tip{font-size:11px;color:var(--dim2);line-height:1.5;padding:0 8px 7px}
@@ -772,8 +791,8 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .video-sub::after{content:'';flex:1;height:1px;background:var(--line)}
 .video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mobile .video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.vcard{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:#1b2430 center/cover no-repeat;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end}
-.vcard.bili{background:linear-gradient(135deg,#3a2733,#1b2430)}
+.vcard{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:#1B2027 center/cover no-repeat;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end}
+.vcard.bili{background:linear-gradient(135deg,#3a2733,#1B2027)}
 .vcard .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;text-shadow:0 2px 8px #000;background:rgba(0,0,0,.18)}
 .vcard .vsrc{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;letter-spacing:.2px}
 .vcard .vcap{position:relative;width:100%;padding:6px 8px;font-size:11px;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));max-height:48px;overflow:hidden}
@@ -785,16 +804,16 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .detail-tags span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--dim);font-size:12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .action-btn{border:1px solid var(--line);background:#161F2A;border-radius:10px;padding:11px 16px;font-weight:900;color:var(--dim)}
-.action-btn.on{background:rgba(232,176,75,.2);border-color:var(--accent);color:var(--accent2)}
+.action-btn.on{background:rgba(198,161,92,.2);border-color:var(--accent);color:var(--accent2)}
 .action-btn[data-act="dislike"].on{background:rgba(228,91,91,.18);border-color:var(--red);color:#FF9999}
 .action-btn[data-act="so-so"].on{background:rgba(91,155,255,.16);border-color:var(--blue);color:#9DC2FF}
 .action-btn.play{opacity:.45;cursor:not-allowed}
 /* 正版观看渠道（CPS）：有渠道时金色可点，无渠道保留禁用态 */
 .watch-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.action-btn.watch{background:linear-gradient(135deg,rgba(232,176,75,.22),rgba(232,176,75,.10));border-color:var(--accent);color:var(--accent2);cursor:pointer;opacity:1;display:inline-flex;align-items:center;gap:8px}
-.action-btn.watch:hover,.action-btn.watch.focused{background:rgba(232,176,75,.32)}
-.action-btn.watch .plat{font-size:11px;font-weight:800;opacity:.75;border:1px solid rgba(232,176,75,.4);border-radius:999px;padding:1px 7px}
-.reason{border-left:3px solid var(--accent);background:rgba(232,176,75,.08);padding:10px 14px;border-radius:0 10px 10px 0;color:var(--accent2);font-size:13px;margin-bottom:14px}
+.action-btn.watch{background:linear-gradient(135deg,rgba(198,161,92,.22),rgba(198,161,92,.10));border-color:var(--accent);color:var(--accent2);cursor:pointer;opacity:1;display:inline-flex;align-items:center;gap:8px}
+.action-btn.watch:hover,.action-btn.watch.focused{background:rgba(198,161,92,.32)}
+.action-btn.watch .plat{font-size:11px;font-weight:800;opacity:.75;border:1px solid rgba(198,161,92,.4);border-radius:999px;padding:1px 7px}
+.reason{border-left:3px solid var(--accent);background:rgba(198,161,92,.08);padding:10px 14px;border-radius:0 10px 10px 0;color:var(--accent2);font-size:13px;margin-bottom:14px}
 .mobile .overlay{padding:0;align-items:flex-end}
 .mobile .detail{width:100%;max-height:94dvh;border-radius:18px 18px 0 0}
 .mobile .detail-close{right:16px;top:12px;height:40px;font-size:14px}
@@ -822,7 +841,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .mobile .actions .watch-options::-webkit-scrollbar{display:none}
 .mobile .actions .watch-label{display:none}
 .mobile .actions .watch-options .action-btn.watch{flex:0 0 auto;min-height:44px;white-space:nowrap;border-radius:999px;padding:0 14px;font-size:13px}
-.mobile .actions .watch-options .action-btn.watch:first-of-type{background:var(--accent);color:#201505;border-color:var(--accent);font-weight:800}
+.mobile .actions .watch-options .action-btn.watch:first-of-type{background:var(--accent);color:#161206;border-color:var(--accent);font-weight:800}
 .mobile .actions .watch-options .action-btn.watch .plat{opacity:.75;font-size:10px;margin-left:5px}
 .mobile .actions .copy-search{display:none}
 .mobile .detail-synopsis{order:3}
@@ -846,7 +865,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .person-hero{height:170px;background:linear-gradient(120deg,#1b2634,#2b3444);position:relative}
 .person-body{padding:0 28px 28px;margin-top:-96px;position:relative}
 .person-top{display:flex;gap:20px;align-items:flex-end}
-.person-avatar{width:160px;flex:0 0 160px;aspect-ratio:2/3;border-radius:14px;border:3px solid #2A3442;background:#1b2430 center/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.person-avatar{width:160px;flex:0 0 160px;aspect-ratio:2/3;border-radius:14px;border:3px solid #2A3442;background:#1B2027 center/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .person-ident{flex:1;min-width:0;padding-bottom:8px}
 .person-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .person-ident h2{font-size:30px;margin:0 0 8px;line-height:1.2;overflow-wrap:anywhere}
@@ -857,10 +876,10 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .person-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;max-width:760px}
 .person-info .line{display:flex;gap:8px;font-size:13px;line-height:1.5}
 .person-info .k{color:var(--dim);flex:0 0 76px}
-.person-info .v{color:#EDF1F6;font-weight:700;overflow-wrap:anywhere}
+.person-info .v{color:#EDEFF2;font-weight:700;overflow-wrap:anywhere}
 .person-section{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .person-section h3{font-size:16px;margin:0 0 10px;color:var(--accent2)}
-.person-bio{line-height:1.85;color:#D8DEE7;font-size:14px;max-width:900px;white-space:pre-line}
+.person-bio{line-height:1.85;color:#D3D9E1;font-size:14px;max-width:900px;white-space:pre-line}
 .person-bio.fold{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .person-more{border:0;background:transparent;color:var(--accent);font-weight:800;padding:6px 0;font-size:13px;cursor:pointer}
 .person-credits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
@@ -878,10 +897,10 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .menu-card{width:min(520px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
 .menu-card h3{margin:0 0 14px;font-size:18px}
 .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.menu-grid .mi{min-height:86px;border:1px solid var(--line);border-radius:12px;background:#121922;color:var(--text);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-weight:900}
+.menu-grid .mi{min-height:86px;border:1px solid var(--line);border-radius:12px;background:#161A20;color:var(--text);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-weight:900}
 .menu-grid .mi .hint{color:var(--accent);font-size:12px}
 .menu-list{display:flex;flex-direction:column;gap:8px}
-.menu-list .mi{border:1px solid var(--line);border-radius:10px;background:#121922;color:var(--text);padding:12px;text-align:left;font-weight:800}
+.menu-list .mi{border:1px solid var(--line);border-radius:10px;background:#161A20;color:var(--text);padding:12px;text-align:left;font-weight:800}
 .menu-foot{color:var(--dim2);font-size:12px;margin-top:14px;text-align:center}
 .mobile .menu-card{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .mobile .menu-grid .mi{min-height:64px}
@@ -890,8 +909,8 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .modal h3{margin:0 0 12px;font-size:20px}
 .modal p{color:var(--dim);line-height:1.7;font-size:14px}
 .modal-tabs{display:flex;gap:8px;margin-bottom:14px}
-.modal-tabs button{flex:1;border:1px solid var(--line);background:#121922;border-radius:10px;padding:10px;font-weight:800;color:var(--dim)}
-.modal-tabs button.on{background:var(--accent);color:#201505;border-color:var(--accent)}
+.modal-tabs button{flex:1;border:1px solid var(--line);background:#161A20;border-radius:10px;padding:10px;font-weight:800;color:var(--dim)}
+.modal-tabs button.on{background:var(--accent);color:#161206;border-color:var(--accent)}
 .modal .btn{width:100%;margin-top:8px}
 .modal-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px;color:var(--dim);font-weight:700}
 .modal-field input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:15px;font-weight:600;outline:none}
@@ -907,7 +926,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 @media(max-width:560px){.auth-split{grid-template-columns:1fr;gap:14px}.modal.auth-modal{width:min(460px,94vw)}}
 .dl-lead{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:14px;font-size:13px;color:var(--dim)}
 .dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.dl-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#121922;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.dl-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#161A20;display:flex;flex-direction:column;gap:6px;min-height:118px}
 .dl-card .dl-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dl-card b{font-size:16px}
 .dl-card .dl-tag{font-size:11px;font-weight:800;color:var(--accent2);border:1px solid var(--accent);border-radius:999px;padding:3px 8px;white-space:nowrap}
@@ -918,7 +937,7 @@ body.page-home .reco-guide-btn{display:inline-flex}
 .mobile .dl-grid{grid-template-columns:1fr}
 .modal-error{min-height:18px;color:#ff8f8f;font-size:13px;margin-top:4px}
 .auth-note{font-size:12px!important;line-height:1.6!important}
-.rec-note{margin:10px 0 18px;padding:12px 14px;border:1px solid #3a4a5f;border-radius:12px;background:linear-gradient(90deg,rgba(255,183,77,.10),rgba(255,183,77,.02));display:flex;gap:14px;align-items:center;color:var(--dim);font-size:13px;line-height:1.7}
+.rec-note{margin:10px 0 18px;padding:12px 14px;border:1px solid #3a4a5f;border-radius:12px;background:linear-gradient(90deg,rgba(198,161,92,.10),rgba(198,161,92,.02));display:flex;gap:14px;align-items:center;color:var(--dim);font-size:13px;line-height:1.7}
 .rec-note span{flex:1;min-width:0}
 .rec-note .link-btn{flex:0 0 auto;white-space:nowrap}
 .rec-note-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
@@ -943,14 +962,14 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 /* ---------- v0.7.8 分级菜单：栏目 > 子项 > 动作，三级手风琴 ---------- */
 .tree-node{border-top:1px solid rgba(255,255,255,.045)}
 .tree-node:first-child{border-top:0}
-.tree-head{display:flex;align-items:center;width:100%;min-height:38px;padding:8px 10px;border:0;background:transparent;color:#A9B2BE;border-radius:7px;font-size:14px;font-weight:800;text-align:left;outline:none}
-.tree-head:hover{background:#141922;color:var(--text)}
-.tree-head.on{color:var(--accent2);background:var(--navon)}
+.tree-head{display:flex;align-items:center;width:100%;min-height:38px;padding:8px 10px;border:0;background:transparent;color:#A4ADB8;border-radius:7px;font-size:14px;font-weight:600;text-align:left;outline:none}
+.tree-head:hover{background:#181C22;color:var(--text)}
+.tree-head.on{color:var(--accent2);background:var(--navon);font-weight:700}
 .tree-head::after{content:'›';margin-left:auto;color:var(--dim2);font-size:15px;transition:transform .18s}
 .tree-head[aria-expanded="true"]::after{transform:rotate(90deg);color:var(--accent)}
 .tree-body{padding:2px 0 8px 8px}
 .tree-body.hidden{display:none}
-.tree-act{display:block;width:100%;min-height:34px;padding:7px 10px;border:0;background:transparent;color:#98A2B1;border-radius:7px;font-size:13px;font-weight:700;text-align:left;outline:none}
+.tree-act{display:block;width:100%;min-height:34px;padding:7px 10px;border:0;background:transparent;color:#9DA6B2;border-radius:7px;font-size:13px;font-weight:600;text-align:left;outline:none}
 .tree-act:hover,.tree-act.on{background:var(--navon);color:var(--accent2)}
 .tree-body .side-group{margin-top:8px}
 .tree-body .side-group:first-child{margin-top:2px}
@@ -958,9 +977,9 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 /* v0.8.4：账号卡片置于账户菜单最底部，用上分隔线与菜单项区分 */
 #account-tree .tree-act::after{content:none}
 .side-search{display:flex;gap:6px;padding:2px 6px 6px}
-.side-search input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:#111822;padding:0 10px;outline:none;font-size:13px}
+.side-search input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:#12161B;padding:0 10px;outline:none;font-size:13px}
 .side-search input:focus{border-color:var(--accent)}
-.side-search button{border:0;border-radius:8px;background:var(--accent);color:#201505;font-weight:800;padding:0 12px;font-size:13px;flex:none}
+.side-search button{border:0;border-radius:8px;background:var(--accent);color:#161206;font-weight:800;padding:0 12px;font-size:13px;flex:none}
 /* v0.8.0 竖版多级手风琴：底栏触发，从底部向上逐级展开；点父级才显示下一级 */
 .mobile-catalog-btn{display:none}
 .mobile .mobile-catalog-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--accent2);font-size:18px;font-weight:900;flex:none;outline:none}
@@ -981,12 +1000,12 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .quick-tools .qt-title{margin:0 0 2px;font-size:14px;font-weight:900;color:var(--text)}
 .quick-tools .qt-hint{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5}
 .quick-tools .qt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.quick-tools .qt-grid button{min-height:62px;border:1px solid var(--line);background:#121922;border-radius:10px;color:var(--text);font-size:11px;font-weight:700;outline:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.quick-tools .qt-grid button{min-height:62px;border:1px solid var(--line);background:#161A20;border-radius:10px;color:var(--text);font-size:11px;font-weight:700;outline:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
 .quick-tools .qt-grid button i{font-style:normal;font-size:18px;color:var(--accent)}
 .mobile-menu-sheet .mm-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:none}
-.mobile-menu-sheet .mm-title{font-size:15px;font-weight:900;color:var(--accent2);letter-spacing:.04em}
+.mobile-menu-sheet .mm-title{font-size:15px;font-weight:700;color:var(--accent2);letter-spacing:.04em}
 .mobile-menu-sheet .mm-level{margin-left:auto;font-size:11px;color:var(--dim2)}
-.mobile-menu-sheet .mm-close{border:0;background:#1C1F26;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;outline:none}
+.mobile-menu-sheet .mm-close{border:0;background:#1B1F26;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;outline:none}
 .mobile-menu-sheet .mm-body{overflow-y:auto;flex:1 1 auto;min-height:0;padding:6px 10px 18px}
 .mobile-menu-sheet .tree-head{min-height:48px;font-size:15px}
 .mobile-menu-sheet .tree-act{min-height:46px;font-size:14px;padding:10px 12px}
@@ -1012,13 +1031,69 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .help-doc h3:first-child{margin-top:0}
 .help-doc p,.help-doc li{font-size:13px;line-height:1.75;color:var(--dim);margin:4px 0}
 .help-doc ul{padding-left:18px;margin:4px 0}
-.help-doc .sponsor-box{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(232,176,75,.08);border:1px solid rgba(232,176,75,.22)}
+.help-doc .sponsor-box{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(198,161,92,.08);border:1px solid rgba(198,161,92,.22)}
 .help-doc .sponsor-box b{color:var(--accent2)}
 @media (max-width:1100px) and (min-width:761px){
   .app.tv{grid-template-columns:240px minmax(0,1fr)}
   .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ============================================================
+   v1.37 视觉精致化（简约 · 内敛 · 高级）
+   仅覆盖观感，不动布局框架/功能。集中在本段便于回退。
+   ============================================================ */
+/* 1. 字体：更细腻的抗锯齿与字距，中文优先苹方/雅黑 */
+html,body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+/* 2. 标题层级：降一级粗度、收紧字距——高级感来自克制而非满屏加粗 */
+.page-head h1,.section-head h2{font-weight:750;letter-spacing:-.01em}
+.brand-word{font-weight:800;letter-spacing:.1em}
+.nav-item.on{font-weight:700}
+/* 3. 侧栏选中竖条收敛为 2px 柔金，弱化"指示牌"感 */
+.nav-item.on::before{width:2px;background:var(--accent);opacity:.9}
+/* 4. 卡片：更柔和的多层投影 + 更内敛的图标描边；海报圆角统一 */
+.card .poster{border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.42)}
+.card:hover .poster,.card.hovered .poster{box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(198,161,92,.28)}
+.card.focused .poster{box-shadow:0 0 0 2px var(--accent),0 10px 28px rgba(0,0,0,.5)}
+/* 5. 卡片角标：金色实心块改半透明哑光 + 细描边，去掉"贴纸感" */
+.card .tag.right,.card .tag.rec,.card .tag.appear-lead{background:rgba(198,161,92,.9);color:#161206}
+.card .tag.left{color:var(--accent2)}
+/* 6. 主按钮/胶囊选中态：降低实心金面积，描边+淡底更内敛 */
+.btn.primary,.curated-refresh{background:rgba(198,161,92,.14);border-color:var(--accent);color:var(--accent2)}
+.btn.primary:hover,.curated-refresh:hover{background:rgba(198,161,92,.22)}
+.bf-chip.on,.board-chip.on,.ac-tab.on{background:rgba(198,161,92,.18);color:var(--accent2)}
+/* 7. 分区/图例：细分隔、留白节奏更从容 */
+.section{margin-bottom:38px}
+.curated-legend{color:var(--dim2)}
+/* 8. 滚动条：更细更低调 */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2A3039;border-radius:8px}
+
+/* ============================================================
+   v1.39 顶栏即搜索栏（无处不在的搜索） + 取消左侧搜索导航
+   纯 CSS 覆盖，DOM 保留（避免 bindSearch 对 q-side/search-scope 引用报错），便于回退。
+   v1.40/41：帮助入口统一到账户与帮助 / 我的，顶栏 ? 已彻底移除。
+   ============================================================ */
+/* 1) 搜索框常驻顶栏主体：覆盖 .app.tv .top-search / .mobile .top-search 的 display:none。
+      横版限宽 560 保持克制；竖版占满中间主体。 */
+.app.tv .top-search{display:flex!important;flex:1 1 auto!important;max-width:560px!important;min-width:0}
+.mobile .top-search{display:flex!important;flex:1 1 auto!important;max-width:none!important;min-width:0}
+/* 2) 竖版 logo 保持最左，页名让位给搜索栏（页名在内容区 page-head 仍有体现）。 */
+.mobile .brand-mobile{order:-2;flex:none}
+.mobile .top-title{display:none}
+/* 3) 移除冗余的独立搜索图标：搜索框已常驻承担入口（点击即进搜索页）。 */
+.app.tv .tv-search-btn,.mobile .m-icon-btn{display:none!important}
+/* 4) 取消左侧栏「搜索」导航组（网页版）：顶栏搜索框即全局唯一入口，侧栏不再重复。 */
+.app.tv .nav-group[data-group="search"]{display:none!important}
+/* 5) 常驻态微调：搜索框贴合顶栏高度；竖版反馈按钮收起（反馈在快捷工具/账户里仍有入口）。 */
+.top-search input{height:38px}
+.mobile .test-fb-btn{display:none}
+.mobile .topbar{gap:6px}
+/* 6) v1.42：「推荐」下只有一个「本站个性推荐」，不构成二级菜单，仅为解释行——去掉。
+      子面板与展开箭头都不显示；DOM 保留（renderHomeTree 内部还要借它触发 renderTrendTree）。
+      点「推荐」仍直接 goto('home')，行为不变。 */
+.app.tv .nav-group[data-group="home"] .nav-sub,
+.app.tv .nav-group[data-group="home"] .nav-caret{display:none!important}
 </style>
 </head>
 <body>
@@ -1040,7 +1115,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
       </div>
       <!-- v1.28 推荐后置：登录用户首屏走热播，推荐入口移到「发现/筛选」之后 -->
       <div class="nav-group" data-group="home">
-        <button class="nav-item focusable" data-nav="home" data-nav-root="home" aria-expanded="false"><span class="nav-ico">⌂</span><span data-i18n="主页">主页</span><span class="nav-caret">›</span></button>
+        <button class="nav-item focusable" data-nav="home" data-nav-root="home" aria-expanded="false"><span class="nav-ico">⌂</span><span data-i18n="推荐">推荐</span><span class="nav-caret">›</span></button>
         <div class="nav-sub" id="home-side">
           <div id="home-tree"></div>
         </div>
@@ -1075,7 +1150,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
       <!-- v1.6 常驻账户栏：横版左下角账户名（未登录＝请登录）＋ 并排 ⚙️ 进账户管理 -->
       <div class="side-account-bar">
         <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">请登录</span><span class="uc"></span></button>
-        <button class="side-account-gear focusable" id="side-account-gear" aria-label="${t('账号管理')}" title="${t('账号管理')}">⚙</button>
+        <button class="side-account-gear focusable" id="side-account-gear" aria-label="账号管理" title="账号管理">⚙</button>
       </div>
       <div class="flyout hidden" id="flyout-home"></div>
       <div class="flyout hidden" id="flyout-discover"></div>
@@ -1085,15 +1160,15 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
   <header class="topbar">
     <button class="m-back focusable" id="m-back" aria-label="返回">‹</button>
     <div class="brand-mobile"><img src="brand-mark.svg" alt="品味"><span class="brand-word">品味</span></div>
-    <div class="top-title" id="top-title">主页</div>
-    <button class="reco-guide-btn focusable" id="reco-guide-btn" type="button" title="${t('推荐指南')}" aria-label="${t('推荐指南')}">? <span data-i18n="推荐指南">推荐指南</span></button>
+    <div class="top-title" id="top-title">推荐</div>
     <div class="top-search suggest-wrap">
       <input id="q-top" type="search" autocomplete="off" data-i18n="您可以搜索一切…" aria-label="搜索" placeholder="您可以搜索一切…">
       <button class="go" id="q-top-go" aria-label="搜索">⌕</button>
       <div class="suggest hidden" id="sug-top"></div>
     </div>
     <div class="top-actions">
-      <button class="tv-search-btn focusable" id="tv-search-btn" aria-label="${t('搜索')}" title="${t('搜索')}">⌕</button>
+      <button class="test-fb-btn focusable" id="test-fb-btn" type="button"><span class="fb-ico">✎</span> <span id="fb-label">测试中 · 欢迎反馈</span></button>
+      <button class="tv-search-btn focusable" id="tv-search-btn" aria-label="搜索" title="搜索">⌕</button>
       <div class="lang-wrap">
         <button class="lang-btn focusable" id="lang-btn" aria-haspopup="true" aria-label="界面语言"><span class="lang-glyph" aria-hidden="true">◎</span><span id="lang-label">中文</span><span aria-hidden="true">⌄</span></button>
         <div class="lang-menu hidden" id="lang-menu"></div>
@@ -1383,6 +1458,7 @@ const I18N = {
     '画质': '画质',
     '观看状态': '观看状态',
     '华语': '华语',
+    '中文': '中文',
     '简中': '简中',
     '繁中': '繁中',
     '粤语': '粤语',
@@ -1585,6 +1661,20 @@ const I18N = {
     '逐级展开': '逐级展开',
     '帮助': '帮助',
     '帮助与更新': '帮助与更新',
+    '使用指南': '使用指南',
+    '本站个性推荐': '本站个性推荐',
+    '指南-推荐': '推荐',
+    '指南-推荐-文': '「推荐」按你的口味精选一批作品：点「换一批」探索更多，点「开始测试」完善偏好；喜欢的作品越多，推荐越懂你。卡片角标含义——硬偏好：最贴合口味；影人作品：喜欢的演员/导演；平替出演：相似演员；大冒险：口味之外的高分破圈。',
+    '指南-发现': '发现与筛选',
+    '指南-发现-文': '按类型、地区、语言、题材、年代与排序逐项筛选；题材可多选且需同时满足，地区与语言可交叉组合（如欧洲×法语＝法国片）。选好后查看结果，手机端点顶部「筛选」打开抽屉。',
+    '指南-搜索': '搜索',
+    '指南-搜索-文': '输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名范围；手机上点顶部搜索图标进入。',
+    '指南-详情': '影片详情与标记',
+    '指南-详情-文': '点海报进入详情，可标记喜欢 / 一般般 / 不喜欢 / 已观看；手机长按海报也能标记，返回键关闭详情。',
+    '指南-账户': '账户与口味测试',
+    '指南-账户-文': '左下角账户可登录 / 注册、做口味测试、管理账号或退出；同一账号跨设备同步标记与偏好。',
+    '指南-操作': '横屏与竖屏操作',
+    '指南-操作-文': '横屏支持方向键移动、OK 打开、≡ 快捷菜单，鼠标与遥控器按最后使用的输入方式自动切换；手机竖屏用底部导航与触摸操作。',
     '关于品味': '关于品味',
     '网站与 App 操作指南': '网站与 App 操作指南',
     '账户操作': '账户操作',
@@ -1748,6 +1838,7 @@ const I18N = {
     '画质': '畫質',
     '观看状态': '觀看狀態',
     '华语': '華語',
+    '中文': '中文',
     '简中': '簡中',
     '繁中': '繁中',
     '粤语': '粵語',
@@ -1950,6 +2041,24 @@ const I18N = {
     '逐级展开': '逐級展開',
     '帮助': '說明',
     '帮助与更新': '說明與更新',
+    '使用指南': '使用指南',
+    '本站个性推荐': '本站個性推薦',
+    '指南-推荐': '推薦',
+    '指南-推荐-文': '「推薦」依照你的口味精選一批作品：點「換一批」探索更多，點「開始測試」完善偏好；喜歡的作品越多，推薦越懂你。卡片角標含義——硬偏好：最貼合口味；影人作品：喜歡的演員/導演；平替出演：相似演員；大冒險：口味之外的高分破圈。',
+    '指南-发现': '發現與篩選',
+    '指南-发现-文': '依類型、地區、語言、題材、年代與排序逐項篩選；題材可多選且需同時滿足，地區與語言可交叉組合（如歐洲×法語＝法國片）。選好後查看結果，手機端點頂部「篩選」開啟抽屜。',
+    '指南-搜索': '搜尋',
+    '指南-搜索-文': '輸入片名、演員或導演，可切換全部 / 電影 / 電視劇 / 人名範圍；手機端點頂部搜尋圖標進入。',
+    '指南-详情': '影片詳情與標記',
+    '指南-详情-文': '點海報進入詳情，可標記喜歡 / 一般般 / 不喜歡 / 已觀看；手機長按海報也能標記，返回鍵關閉詳情。',
+    '指南-账户': '帳戶與口味測試',
+    '指南-账户-文': '左下角帳戶可登入 / 註冊、做口味測試、管理帳號或登出；同一帳號跨裝置同步標記與偏好。',
+    '指南-操作': '橫屏與豎屏操作',
+    '指南-操作-文': '橫屏支援方向鍵移動、OK 開啟、≡ 快捷選單，滑鼠與遙控器按最後使用的輸入方式自動切換；手機豎屏用底部導覽與觸控操作。',
+    '我猜你喜欢的电影': '我猜你喜歡的電影',
+    '我猜你喜欢的电视剧': '我猜你喜歡的電視劇',
+    '推荐指南-正文': '根據您的偏好與觀影歷史推薦。換一批可探索更多，喜歡的影片越多，推薦越懂你。',
+    '筛选指南-正文': '先選類型，再逐項點開地區、語言、題材、年代與排序。題材可多選（需同時滿足），其餘滿足其一即可。',
     '关于品味': '關於品味',
     '网站与 App 操作指南': '網站與 App 操作指南',
     '账户操作': '帳戶操作',
@@ -2118,6 +2227,7 @@ const I18N = {
     '画质': 'Quality',
     '观看状态': 'Watch status',
     '华语': 'Chinese',
+    '中文': 'Chinese',
     '简中': 'Simplified Chinese',
     '繁中': 'Traditional Chinese',
     '粤语': 'Cantonese',
@@ -2316,6 +2426,24 @@ const I18N = {
     '逐级展开': 'Step by step',
     '帮助': 'Help',
     '帮助与更新': 'Help & Updates',
+    '使用指南': 'User Guide',
+    '本站个性推荐': 'Picks for you',
+    '指南-推荐': 'Recommendations',
+    '指南-推荐-文': 'Recommendations curates a batch for your taste: tap Refresh to explore more and Start the quiz to refine your profile. The more you like, the better it gets. Badges — Exact match: closest to your taste; Favorite stars: by actors/directors you love; Look-alikes: similar actors; Wild Card: high-rated picks beyond your usual taste.',
+    '指南-发现': 'Discover & Filter',
+    '指南-发现-文': 'Filter by type, region, language, genre, decade and sort. Genres are combinable and must all match; region and language can be combined (e.g. Europe x French = French film). Apply when ready; on mobile tap Filter in the top bar.',
+    '指南-搜索': 'Search',
+    '指南-搜索-文': 'Type a title, actor or director, and switch between All / Movies / TV / People. On mobile, tap the search icon in the top bar.',
+    '指南-详情': 'Details & Marking',
+    '指南-详情-文': 'Open a poster to mark Like / So-so / Dislike / Watched; long-press works on mobile, and Back closes details.',
+    '指南-账户': 'Account & Taste Test',
+    '指南-账户-文': 'Use the bottom-left account to sign in / up, take the taste test, manage your account or sign out. Marks and preferences sync across devices.',
+    '指南-操作': 'Landscape & Portrait',
+    '指南-操作-文': 'On TV use arrow keys to move, OK to open and = for quick tools; mouse and remote switch automatically. On mobile use the bottom navigation and touch.',
+    '我猜你喜欢的电影': 'Movies picked for you',
+    '我猜你喜欢的电视剧': 'Series picked for you',
+    '推荐指南-正文': 'Picks based on your preferences and watch history. Refresh to explore more; the more you like, the better it gets.',
+    '筛选指南-正文': 'Pick a type, then open region, language, genre, decade and sort. Genres are combinable (all must match); others match any one.',
     '关于品味': 'About Taste',
     '网站与 App 操作指南': 'Web & App Guide',
     '账户操作': 'Account Actions',
@@ -2484,6 +2612,7 @@ const I18N = {
     '画质': '画質',
     '观看状态': '視聴状態',
     '华语': '華語・中国語',
+    '中文': '中国語',
     '简中': '簡体中国語',
     '繁中': '繁体中国語',
     '粤语': '広東語',
@@ -2683,6 +2812,24 @@ const I18N = {
     '逐级展开': '段階的に展開',
     '帮助': 'ヘルプ',
     '帮助与更新': 'ヘルプと更新',
+    '使用指南': '使い方ガイド',
+    '本站个性推荐': 'あなたへのおすすめ',
+    '指南-推荐': 'おすすめ',
+    '指南-推荐-文': '「おすすめ」は好みに合わせて作品を厳選します。「切り替え」でさらに探索、「診断を始める」で好みを調整。好きな作品が多いほど精度が上がります。バッジの意味——硬偏好：最も好みに合う；影人作品：好きな俳優/監督；平替出演：似た俳優；大冒険：好みの外れた高評価作品。',
+    '指南-发现': '発見・絞り込み',
+    '指南-发现-文': '種類、地域、言語、ジャンル、年代、並び順で絞り込みます。ジャンルは複数選択ですべて一致が必要、地域と言語は組み合わせ可能（例：欧州×フランス語＝フランス映画）。選んだら結果を表示、スマホは上部の「絞り込み」をタップ。',
+    '指南-搜索': '検索',
+    '指南-搜索-文': '作品名、俳優、監督を入力し、すべて / 映画 / ドラマ / 人物を切り替えられます。スマホは上部の検索アイコンから。',
+    '指南-详情': '作品詳細とマーク',
+    '指南-详情-文': 'ポスターを開いて「好き / まあまあ / 嫌い / 視聴済み」をマーク。スマホは長押しでもマーク、戻るキーで閉じます。',
+    '指南-账户': 'アカウントと好み診断',
+    '指南-账户-文': '左下のアカウントでログイン / 登録、好み診断、管理、ログアウト。同じアカウントでデバイス間同期。',
+    '指南-操作': '横向きと縦向き',
+    '指南-操作-文': 'TV は矢印キーで移動、OK で決定、≡ でクイックメニュー。マウスとリモコンは自動切替。スマホは下部ナビとタッチ操作。',
+    '我猜你喜欢的电影': 'あなたへの映画',
+    '我猜你喜欢的电视剧': 'あなたへのドラマ',
+    '推荐指南-正文': '好みと視聴履歴に基づくおすすめです。切り替えでさらに探索でき、好きな作品が多いほど精度が上がります。',
+    '筛选指南-正文': 'まず種類を選び、地域、言語、ジャンル、年代、並び順を指定。ジャンルは複数選択（すべて一致）、他はいずれか一致。',
     '关于品味': '品味について',
     '网站与 App 操作指南': 'Web / App 操作ガイド',
     '账户操作': 'アカウント操作',
@@ -2851,6 +2998,7 @@ const I18N = {
     '画质': '화질',
     '观看状态': '시청 상태',
     '华语': '중화권',
+    '中文': '중국어',
     '简中': '간체 중국어',
     '繁中': '번체 중국어',
     '粤语': '광둥어',
@@ -3049,6 +3197,24 @@ const I18N = {
     '逐级展开': '단계별 펼치기',
     '帮助': '도움말',
     '帮助与更新': '도움말 및 업데이트',
+    '使用指南': '사용 가이드',
+    '本站个性推荐': '나를 위한 추천',
+    '指南-推荐': '추천',
+    '指南-推荐-文': '추천은 취향에 맞는 작품을 골라줍니다. 새로고침으로 더 둘러보고 테스트 시작으로 취향을 다듬으세요. 좋아하는 작품이 많을수록 더 잘 맞습니다. 배지 의미——취향 일치: 가장 부합; 좋아하는 인물: 좋아하는 배우/감독; 닮은 배우: 비슷한 배우; 대모험: 취향 밖 고평가 작품.',
+    '指南-发现': '발견 및 필터',
+    '指南-发现-文': '유형, 지역, 언어, 장르, 연대, 정렬로 필터링합니다. 장르는 여러 개 선택 시 모두 일치해야 하며, 지역과 언어는 조합 가능(예: 유럽×프랑스어=프랑스 영화). 선택 후 결과 보기, 모바일은 상단 필터를 탭하세요.',
+    '指南-搜索': '검색',
+    '指南-搜索-文': '제목, 배우, 감독을 입력하고 전체/영화/드라마/인물로 전환할 수 있습니다. 모바일은 상단 검색 아이콘을 누르세요.',
+    '指南-详情': '작품 상세 및 표시',
+    '指南-详情-文': '포스터를 눌러 좋아요/보통/싫어요/본 기록을 표시하세요. 모바일에서는 길게 눌러도 표시되며, 뒤로 가기로 닫습니다.',
+    '指南-账户': '계정 및 취향 테스트',
+    '指南-账户-文': '왼쪽 하단 계정에서 로그인/가입, 취향 테스트, 계정 관리, 로그아웃. 같은 계정으로 기기 간 동기화됩니다.',
+    '指南-操作': '가로/세로 모드',
+    '指南-操作-文': 'TV에서는 방향키로 이동, OK로 열기, ≡로 빠른 메뉴. 마우스와 리모컨은 자동 전환. 모바일은 하단 탐색과 터치로 조작합니다.',
+    '我猜你喜欢的电影': '당신을 위한 영화',
+    '我猜你喜欢的电视剧': '당신을 위한 드라마',
+    '推荐指南-正文': '취향과 시청 기록을 바탕으로 추천합니다. 새로고침으로 더 둘러보고, 좋아하는 작품이 많을수록 더 잘 맞습니다.',
+    '筛选指南-正文': '유형을 고른 뒤 지역, 언어, 장르, 연대, 정렬을 지정하세요. 장르는 여러 선택(모두 일치), 나머지는 하나만 일치.',
     '关于品味': '品味 소개',
     '网站与 App 操作指南': '웹 / App 사용 가이드',
     '账户操作': '계정 작업',
@@ -3090,6 +3256,40 @@ const I18N = {
   Object.keys(Q).forEach(k=>{ I18N[k]=Object.assign({},I18N[k]||{},Q[k]); });
 })();
 
+/* v1.31 测试中反馈文案：独立补丁，避免改动五语大表 */
+(function(){
+  const FB={
+    zh:{'测试中':'测试中','欢迎反馈':'欢迎反馈','意见反馈':'意见反馈','把问题或建议告诉我们':'把问题或建议告诉我们',
+        '反馈内容':'反馈内容','请输入你的想法…':'请输入你的想法…','提交反馈':'提交反馈','感谢反馈':'感谢你的反馈！',
+        '提交中…':'提交中…','反馈发布失败，请稍后再试':'反馈发布失败，请稍后再试','至少写几个字':'至少写几个字吧'},
+    hant:{'测试中':'測試中','欢迎反馈':'歡迎回饋','意见反馈':'意見回饋','把问题或建议告诉我们':'把問題或建議告訴我們',
+        '反馈内容':'回饋內容','请输入你的想法…':'請輸入你的想法…','提交反馈':'提交回饋','感谢反馈':'感謝你的回饋！',
+        '提交中…':'提交中…','反馈发布失败，请稍后再试':'回饋發布失敗，請稍後再試','至少写几个字':'至少寫幾個字吧'},
+    en:{'测试中':'Testing','欢迎反馈':'Feedback welcome','意见反馈':'Send feedback','把问题或建议告诉我们':'Tell us issues or ideas',
+        '反馈内容':'Your feedback','请输入你的想法…':'Type your thoughts…','提交反馈':'Submit','感谢反馈':'Thanks for your feedback!',
+        '提交中…':'Submitting…','反馈发布失败，请稍后再试':'Could not submit, try again','至少写几个字':'Please write a few words'},
+    ja:{'测试中':'テスト中','欢迎反馈':'ご意見をお聞かせください','意见反馈':'フィードバック','把问题或建议告诉我们':'問題やご提案をお聞かせください',
+        '反馈内容':'ご意見','请输入你的想法…':'ご意見を入力…','提交反馈':'送信','感谢反馈':'ご意見ありがとうございます！',
+        '提交中…':'送信中…','反馈发布失败，请稍后再试':'送信できませんでした。もう一度お試しください','至少写几个字':'もう少し書いてください'},
+    ko:{'测试中':'테스트 중','欢迎反馈':'의견 환영','意见反馈':'의견 보내기','把问题或建议告诉我们':'문제나 제안을 알려주세요',
+        '反馈内容':'의견 내용','请输入你的想法…':'생각을 입력하세요…','提交反馈':'보내기','感谢反馈':'소중한 의견 감사합니다!',
+        '提交中…':'전송 중…','反馈发布失败，请稍后再试':'전송 실패, 다시 시도해 주세요','至少写几个字':'몇 글자 더 써주세요'}
+  };
+  Object.keys(FB).forEach(k=>{ I18N[k]=Object.assign({},I18N[k]||{},FB[k]); });
+})();
+
+/* v1.33 退出确认文案：独立补丁，避免改动五语大表 */
+(function(){
+  const EX={
+    zh:{'确定要退出品味吗？':'确定要退出品味吗？','退出':'退出','再逛逛':'再逛逛','返回上一页':'返回上一页'},
+    hant:{'确定要退出品味吗？':'確定要退出品味嗎？','退出':'退出','再逛逛':'再逛逛','返回上一页':'返回上一頁'},
+    en:{'确定要退出品味吗？':'Leave Pinwei?','退出':'Leave','再逛逛':'Keep browsing','返回上一页':'Back to previous'},
+    ja:{'确定要退出品味吗？':'品味を終了しますか？','退出':'終了','再逛逛':'まだ見る','返回上一页':'前のページへ'},
+    ko:{'确定要退出品味吗？':'品味를 종료할까요?','退出':'종료','再逛逛':'계속 둘러보기','返回上一页':'이전 페이지로'}
+  };
+  Object.keys(EX).forEach(k=>{ I18N[k]=Object.assign({},I18N[k]||{},EX[k]); });
+})();
+
 /* 登录原型文案：独立于内容字典，避免改动四语大表 */
 const AUTH_TEXT = {
   zh: {
@@ -3118,7 +3318,7 @@ const AUTH_TEXT = {
     '继续标记': '继续标记',
     '注册成功提示': '注册成功！接下来一起摸清你的观影口味吧',
     '要现在测口味吗': '要不要现在花两分钟，测一测你的观影口味？测完往后推荐会更准。',
-    '先不了': '先不了，去主页逛逛',
+    '先不了': '先不了，去推荐逛逛',
   },
   hant: {
     '登录': '登錄',
@@ -3698,6 +3898,7 @@ const state = {
   boardFilter:{region:'all', langTags:'all', minScore:'0', yearFrom:'0', sort:'hot'}, chartPick:{}, chartSort:{}, chartIndex:null, chartMeta:{},
   seedTalents:null, personLikes:{}, // v0.8.4 种子库名单 + 已点心影人（name->true）
   detailLikeDraft:[], // 本次详情内点心/取消的草稿，退出时批量上报
+  pageStack:[], // v1.33 应用内页面返回栈：栏目内返回回退到上一页，栈顶才询问退出
   prefs:loadPrefs(), // v0.8.7 账号偏好：strict|loose + hide_watched
   recSeen:loadRecSeen(), // v0.8.7 推荐曝光历史（跨会话换批去重）
   recCursor:'', recHasMore:true, recLoading:false, recInfinite:[], recMetaV13:null, // v1.3 无限流：游标/加载锁/已加载卡片
@@ -3752,7 +3953,9 @@ const CHART_PICKS = {
   // v0.8.6：Filmarks 只保留官方 trend 两榜（推荐电影/推荐电视剧，均为新片）；
   // 电影榜增日本/韩国电影票房榜（分开），剧集榜增日本/韩国经典剧集榜。
   chart_movie:[['hot_movie','实时热门电影'],['week_movie','一周口碑电影榜'],['douban_top250','豆瓣电影Top250'],['imdb_top200','IMDb Top200'],
-    ['filmarks_rec_movie','Filmarks推荐电影榜'],['box_jp_movie','日本电影票房榜'],['box_kr_movie','韩国电影票房榜']],
+    // v1.31 修问题A：filmarks_rec_movie 数据源混入43部动漫+1部剧集（仅5部真电影），
+    // 电影榜名不副实。改用干净的 filmarks_trend_movie（49部纯电影）。不动画像数据源本身。
+    ['filmarks_trend_movie','Filmarks热门电影榜'],['box_jp_movie','日本电影票房榜'],['box_kr_movie','韩国电影票房榜']],
   chart_tv:[['hot_tv','实时热门电视'],['rank_tv_cn','中文口碑剧集榜 · 豆瓣'],['rank_tv_filmarks','Filmarks推荐电视剧榜'],
     ['classic_jp_tv','日本经典剧集榜'],['classic_kr_tv','韩国经典剧集榜'],
     ['rank_tv_kr','韩国口碑剧集榜'],['rank_tv_us','美国口碑剧集榜'],['rank_tv_global','全球口碑剧集榜']],
@@ -3784,7 +3987,8 @@ const REGION_EXPAND = {
 };
 // v0.6.1 语言 10 项，三行分组排版（华语及东亚 / 欧美主流 / 其它）。华语合并简中/繁中/粤语。
 const LANG_MATRIX = [
-  {group:'华语及东亚', items:[['华语','zh'],['日语','ja'],['韩语','ko']]},
+  // v1.33：语言项「华语」改「中文」——这是语言，不是地区（地区筛选仍用「华语地区」）。
+  {group:'华语及东亚', items:[['中文','zh'],['日语','ja'],['韩语','ko']]},
   {group:'欧美主流', items:[['英语','en'],['法语','fr'],['德语','de'],['西班牙语','es'],['俄语','ru']]},
   {group:'其它', items:[['印地语','hi'],['其它','other']]}
 ];
@@ -3903,6 +4107,12 @@ function setLang(code, persist=true, deferRender=false){
   $$('.lang-menu button').forEach(b=>b.classList.toggle('on',b.dataset.code===l.code));
   updateAuthUI();
   $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; if(el.tagName==='INPUT')el.placeholder=t(k); else el.textContent=t(k);});
+  // v1.31：测试中反馈按钮文案随语言更新。
+  const fbLbl=$('#fb-label'); if(fbLbl)fbLbl.textContent=t('测试中')+' · '+t('欢迎反馈');
+  const fbBtn=$('#test-fb-btn'); if(fbBtn){fbBtn.title=t('意见反馈');fbBtn.setAttribute('aria-label',t('意见反馈'));}
+  // v1.32：横版左下角齿轮 title/aria 随语言更新，避免静态 HTML 里出现 ${t()} 字面量。
+  const gear=$('#side-account-gear'); if(gear){const g=t('账号管理');gear.title=g;gear.setAttribute('aria-label',g);}
+  const tvSrh=$('#tv-search-btn'); if(tvSrh){const g=t('搜索');tvSrh.title=g;tvSrh.setAttribute('aria-label',g);}
   // v1.20 首屏提速：deferRender 时跳过重复渲染，紧接着的 goto('home') 会统一渲染一次。
   if(!deferRender)renderAll();
   refreshInputHints();
@@ -4028,6 +4238,13 @@ function highQuality(c){
   return qs.slice().sort((a,b)=>(QUALITY_RANK[b]||0)-(QUALITY_RANK[a]||0))[0];
 }
 function markState(c){ return state.marks[c._key]||null; }
+// v1.31 修问题D：会员测过偏好后标记多，若推荐结果被 markState 全部过滤会误显「没有为你精选」。
+// 过滤已标记项，但万一全被过滤则保留原结果（宁可看到标记过的，也不要空白页）。
+function dedupeMarkedKeepFallback(items){
+  const arr=Array.isArray(items)?items:[];
+  const kept=arr.filter(c=>!markState(c));
+  return kept.length?kept:arr;
+}
 
 /* ---------- 登录原型：账号态与云端标记 ---------- */
 const RATING_TO_STATE={like:'want_watch',dislike:'not_watch','so-so':'neutral'};
@@ -4256,6 +4473,14 @@ function appearanceBadge(code){
   const d=APPEARANCE_LABEL[state.lang.code]||APPEARANCE_LABEL.zh;
   return d[code]?`<span class="tag appear appear-${esc(code)}">${esc(d[code])}</span>`:'';
 }
+// v1.38：推荐角标按 bucket/tag_key 走多语言，避免英文界面出现「为你精选」这类中文角标。
+function recTagText(c, recTag){
+  const b=c.bucket||c.tag_key||'';
+  const map={hard:'硬偏好',person:'影人作品',substitute:'平替出演',adventure:'大冒险'};
+  const k=map[String(b).replace('hard_','hard')];
+  if(k)return t(k);
+  return t(recTag)||recTag;
+}
 function cardHTML(c, opts={}){
   const key=c._key||markKey(c), rank=opts.rank;
   const img=c.poster?`<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">`:'';
@@ -4268,10 +4493,10 @@ function cardHTML(c, opts={}){
       ${appearanceBadge(appear)}
       ${q?`<span class="tag right">${esc(q)}</span>`:''}
       ${badge?`<span class="tag mark">${esc(badge)}</span>`:''}
-      ${recTag?`<span class="tag rec ${c.bucket?'bucket-'+esc(c.bucket.replace('hard_','hard')):''}">${esc(t(recTag))}</span>`:''}
+      ${recTag?`<span class="tag rec ${c.bucket?'bucket-'+esc(c.bucket.replace('hard_','hard')):''}">${esc(recTagText(c,recTag))}</span>`:''}
     </div>
     <div class="title">${title}</div>
-    <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc((c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
+    <div class="meta">${c.year?`<span>${c.year}</span>`:''}${sc?`<span class="score">★ ${sc}</span>`:''}<span>${esc(t(c._type==='series'?'剧集':c._type==='variety'?'综艺':'电影'))}</span></div>
     ${recReason?`<div class="rec-reason">${esc(recReason)}</div>`:''}
   </article>`;
 }
@@ -4335,6 +4560,13 @@ function goto(page, opts={}){
   // 发现筛选抽屉属于发现页，离开时放弃 draft，避免回到发现后残留一堆待提交选择。
   if(state.filterOpen&&page!=='discover')discardFilter();
   closeFlyouts(); closeUserSheet();
+  // v1.33：切页压栈（返回时回退到这里）。opts.fromBack 表示是返回动作，不再压栈。
+  // 只记「页面级」跳转，board/home/discover 等；同一页重复 goto 不入栈。
+  if(!opts.fromBack && state.page && state.page!==page){
+    state.pageStack=state.pageStack||[];
+    state.pageStack.push({page:state.page,navRoot:state.navRoot,boardTab:state.boardTab});
+    if(state.pageStack.length>40)state.pageStack.shift();
+  }
   state.prevPage=state.page;
   state.page=page;
   // v0.7.8：横版进入某栏目即展开该栏手风琴、收起其它；竖版左栏不显示，状态无关紧要但保持同步。
@@ -4354,9 +4586,9 @@ function goto(page, opts={}){
   $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===state.navRoot));
   syncFlyoutHighlight();
   mountSidePanels();
-  const titleMap={home:state.mode==='mobile'?'推荐':'主页',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
+  const titleMap={home:'推荐',trend:'趋势',board:'趋势',discover:'发现',search:'搜索',library:'库',settings:state.mode==='mobile'?'我的':'设置'};
   // 竖版顶栏是页名唯一出口：榜单页直接显示榜单名（如「实时热门电影」），不再笼统写「趋势」。
-  let topTitle=t(titleMap[page]||'主页');
+  let topTitle=t(titleMap[page]||'推荐');
   if(page==='board'){
     try{
       if(state.mode==='mobile'&&state.navRoot==='hot')topTitle=t('热播');
@@ -4367,6 +4599,8 @@ function goto(page, opts={}){
       else topTitle=t(boardTab().titleKey);
     }catch(e){}
   }
+  // v1.38：横版左侧菜单已高亮当前栏目，顶栏不再重复页名；竖版顶栏是唯一页名出口，保留。
+  if(state.mode==='tv'&&page==='home')topTitle='';
   $('#top-title').textContent=topTitle;
   $('#main').scrollTop=0;
   if(page==='home'){
@@ -4390,6 +4624,49 @@ function goto(page, opts={}){
   if(page==='search'){initSearchTip();shLoad();setTimeout(()=>{const c=$('#q-center');(c&&state.input!=='touch'?c:$('#q-top'))?.focus();},40);}
   closeMobileMenu();
   closeQuickTools();
+}
+// v1.33：任一浮层是否打开（全局，供 appBack 与输入模式共用）。
+function anyOverlay(){
+  return !!($('#mobile-menu-overlay')?.classList.contains('on'))
+    || !!state.filterOpen
+    || !!$('#user-sheet-overlay')?.classList.contains('on')
+    || !$('#flyout-home')?.classList.contains('hidden')
+    || !$('#flyout-discover')?.classList.contains('hidden')
+    || ['person-overlay','detail-overlay','menu-overlay','modal-overlay','board-filter-overlay'].some(id=>$('#'+id)?.classList.contains('on'));
+}
+// v1.33 统一返回：栏目内逐层回退到上一页；没有上一页（已在首页）才弹「确认退出」，
+// 避免遥控器/右键误触直接把用户带离站点。浮层/详情栈优先由 closeOverlays/navBack 处理。
+function appBack(){
+  // 1) 任意浮层（详情、艺人、菜单、筛选抽屉、用户面板、快捷工具…）先关闭它。
+  if(anyOverlay()){ closeOverlays(); return true; }
+  // 2) 深层详情/艺人导航栈逐层回退。
+  if(typeof navStack!=='undefined'&&navStack.length){ navBack(); return true; }
+  // 3) 页面栈回退到上一栏目/页面。
+  if(state.pageStack&&state.pageStack.length){
+    const prev=state.pageStack.pop();
+    goto(prev.page||'home',{fromBack:true,navRoot:prev.navRoot||prev.page,
+      boardKey:prev.boardTab||state.boardTab});
+    return true;
+  }
+  // 4) 已在栈底（首页）→ 询问是否退出，而不是直接离开。
+  confirmExit();
+  return true;
+}
+function confirmExit(){
+  $('#modal-overlay').classList.add('on');
+  const box=$('#modal-box');
+  if(box){
+    box.innerHTML=`<div class="guide-card">
+      <h2>${esc(t('确定要退出品味吗？'))}</h2>
+      <div class="dlg-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+        <button class="btn focusable" id="exit-cancel">${esc(t('再逛逛'))}</button>
+        <button class="btn primary focusable" id="exit-ok">${esc(t('退出'))}</button>
+      </div>
+    </div>`;
+    $('#exit-cancel').onclick=closeOverlays;
+    $('#exit-ok').onclick=()=>{ try{window.close();}catch(e){} history.back(); };
+    $('#exit-cancel')?.focus?.({preventScroll:true});
+  }
 }
 function navBindings(){
   // 左侧栏即操作台：主页/发现都直接把筛选展开在导航下方，不再向右弹出二级菜单。
@@ -4420,11 +4697,7 @@ function navBindings(){
   const mSearch=$('#m-search-btn');
   if(mSearch)mSearch.addEventListener('click',()=>goto('search'));
   const mBack=$('#m-back');
-  if(mBack)mBack.addEventListener('click',()=>{
-    const prev=state.prevPage;
-    const back=['home','discover','library','settings','search'].includes(prev)?prev:'home';
-    goto(back==='search'?back:back,{navRoot:back==='search'?undefined:back});
-  });
+  if(mBack)mBack.addEventListener('click',()=>appBack()); // v1.33：统一走应用内返回栈，栈底才确认退出
   const brand=$('#brand-home');
   if(brand)brand.addEventListener('click',e=>{e.preventDefault();goto('home',{navRoot:'home'});});
   const mmOv=$('#mobile-menu-overlay');
@@ -4633,7 +4906,7 @@ async function fetchCurated(kind){
     try{
       const d=await pf.promise;                                  // 可能仍在途，等它完成
       if(d&&Array.isArray(d.items)){
-        const items=d.items.map(normCard).filter(c=>!markState(c));
+        const items=dedupeMarkedKeepFallback(d.items.map(normCard));
         return applyCurated(sig, items, d.meta, kind);           // 命中预取，省去一次冷启动往返
       }
     }catch(e){}
@@ -4646,7 +4919,7 @@ async function fetchCurated(kind){
       const d=await api(q.path+'?'+q.qs);
       if(gen!==_curatedGen)return null;  // 条件已变（用户切了频道/筛选），丢弃过期结果
       if(!d||!Array.isArray(d.items))return null;
-      const items=d.items.map(normCard).filter(c=>!markState(c));
+      const items=dedupeMarkedKeepFallback(d.items.map(normCard));
       return applyCurated(sig, items, d.meta, kind);             // 存缓存 + 同步 ids
     }catch(e){ return null; }
     finally{ if(gen===_curatedGen){_curatedInflight=null;_curatedInflightKey='';} }
@@ -4698,16 +4971,18 @@ function curatedHeadHTML(){
   // 换一批主按钮放在标题栏内：手机点按、TV 方向键可达 OK 即可，双端一致。
   const counts=state.curatedMeta?.bucket_counts||{};
   const sum=Object.values(counts).reduce((a,b)=>a+b,0);
+  // v1.33：24 部配比 12/6/3/3；图例数字优先用后端实际 bucket_counts，缺省回退到配额。
+  const n=(k,d)=>counts[k]!=null?counts[k]:d;
   return `<div class="section-head curated-head">
-    <h2>${t(state.recKind==='tv'?'我猜你喜欢的电视剧':'我猜你喜欢的电影')} <span class="curated-count">${sum||20} ${t('部')}</span></h2>
+    <h2>${t(state.recKind==='tv'?'我猜你喜欢的电视剧':'我猜你喜欢的电影')} <span class="curated-count">${sum||24} ${t('部')}</span></h2>
     <button class="curated-test focusable" id="curated-test" type="button" aria-label="${atc('开始测试')}">✦ ${atc('开始测试')}</button>
     <button class="curated-refresh focusable" id="curated-refresh" data-curated-refresh type="button" aria-label="${t('换一批')}">↻ ${t('换一批')}</button>
   </div>
   <div class="curated-legend">
-    <span><i class="lg hard"></i>${t('硬偏好')} 10</span>
-    <span><i class="lg person"></i>${t('影人作品')} 5</span>
-    <span><i class="lg sub"></i>${t('平替出演')} 2</span>
-    <span><i class="lg adv"></i>${t('大冒险')} 3</span>
+    <span><i class="lg hard"></i>${t('硬偏好')} ${n('hard',12)}</span>
+    <span><i class="lg person"></i>${t('影人作品')} ${n('person',6)}</span>
+    <span><i class="lg sub"></i>${t('平替出演')} ${n('substitute',3)}</span>
+    <span><i class="lg adv"></i>${t('大冒险')} ${n('adventure',3)}</span>
   </div>`;
 }
 function bindCuratedRefresh(grid, kind){
@@ -4729,6 +5004,48 @@ function renderCuratedGrid(grid, items, kind){
   // v1.6：网格下方补一个「换一批」主按钮，与标题栏按钮双端可达。
   let foot=grid.parentElement&&grid.parentElement.querySelector('.curated-foot');
   if(foot)foot.innerHTML=`<button class="curated-refresh focusable" data-curated-refresh type="button">↻ ${t(kind==='tv'?'换一批电视剧':'换一批电影')}</button>`;
+}
+// v1.33：评价推荐位卡片后——不整批刷新。把这张卡从队列移出，并递补一张未看过的新片。
+// 用户约定：不喜欢 / 喜欢但看过 → 移出队列、递进下一部；绝不能因此换掉整批。
+let _reflowSeq=0;
+function reflowCuratedAfterMark(card){
+  if(state.page!=='home'||!card)return;
+  const grid=state.mode==='tv'?$('#taste-grid'):$('#mobile-rec-grid');
+  if(!grid||!grid.isConnected)return;
+  const key=card._key;
+  const el=grid.querySelector('[data-card-key="'+CSS.escape(key)+'"]');
+  if(!el)return;                       // 标记的不是当前这批里的卡 → 不动
+  const myGen=++_reflowSeq;
+  el.classList.add('reflow-out');      // 淡出（无该 CSS 也无害）
+  setTimeout(()=>{ if(el.isConnected)el.remove(); },180);
+  // 递补：用「当前批 id + 被标记 id」作 exclude 拉一张新的，保持配比主题但绝不重复。
+  const kind=state.recKind;
+  const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
+  const lang=state.lang.code||'zh';
+  const seen={};
+  (state.curatedSeen?.[kind==='tv'?'tv':'movie']||[]).forEach(x=>seen[Math.abs(parseInt(x,10)||0)]=1);
+  (state.curatedIds||[]).forEach(x=>seen[Math.abs(parseInt(x,10)||0)]=1);
+  const mid=backendWorkId(card); if(mid)seen[Math.abs(mid)]=1;
+  const ex=Object.keys(seen).filter(x=>+x>0).slice(-200).join(',');
+  let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
+    +'&batch_seed='+encodeURIComponent((state.curatedBatch||0)+1)
+    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+    +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
+  if(ex)qs+='&exclude='+encodeURIComponent(ex);
+  const path=kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
+  api(path+'?'+qs).then(d=>{
+    if(myGen!==_reflowSeq||!grid.isConnected)return;       // 期间批次变了，丢弃
+    const cand=(d&&Array.isArray(d.items)?d.items:[]).map(normCard)
+      .filter(c=>!markState(c)&&!grid.querySelector('[data-card-key="'+CSS.escape(c._key)+'"]'))[0];
+    if(!cand)return;                                        // 无补位则仅移出，不换批
+    state.cardCache[cand._key]=cand;
+    const tmp=document.createElement('div'); tmp.innerHTML=cardHTML(cand);
+    const node=tmp.firstElementChild;
+    if(!node)return;
+    grid.appendChild(node);
+    bindCards(node.parentElement,'taste');
+    bindCuratedRefresh(grid,kind);
+  }).catch(()=>{});
 }
 let _curatedRenderGen=0;
 let _thinkingTimers=[];
@@ -4762,7 +5079,13 @@ async function initCurated(grid, kind){
   const myGen=++_curatedRenderGen;
   grid.innerHTML='<div class="skeleton"></div>';
   startThinking(grid);   // 慢路径才显示，快路径在 350ms 内完成则不出现
-  const items=await fetchCurated(kind);
+  let items=await fetchCurated(kind);
+  // v1.31 修问题D：会员无 head 预取，首屏双重渲染的竞态会让首个在途请求作废返回 null，
+  // 直接误显「没有为你精选」。空结果时清掉可能的空缓存、重试一次再判空。
+  if((!items||!items.length)&&myGen===_curatedRenderGen){
+    delete _curatedCache[curatedSig(kind)];
+    items=await fetchCurated(kind);
+  }
   clearThinking();  // 无论成败都停掉阶段推进，避免结果出来后文案还在跳
   if(myGen!==_curatedRenderGen)return;  // 已被更新的渲染取代（如切频道），丢弃旧结果不覆盖
   if(!grid.isConnected)return;
@@ -4772,7 +5095,7 @@ async function initCurated(grid, kind){
   }
   renderCuratedGrid(grid,items,kind);
   bindCuratedRefresh(grid,kind);
-  trackExposure(items.slice(0,20),'home_curated');
+  trackExposure(items.slice(0,24),'home_curated');
 }
 
 let _recInflight=null;
@@ -4981,7 +5304,14 @@ async function loadBoard(key){
     } else {
       // 榜单也支持排序：后端 /v1/charts 已接收 sort 并调用 _sort_items，前端必须下推。
       const d=await api('/v1/charts?key='+encodeURIComponent(ckey)+'&sort='+encodeURIComponent(bSort));
-      items=(d.items||[]).map(normCard);
+      // v1.31 修问题A：电影榜按原始 type 兜底过滤，动漫(anime)/剧集(series)不混进电影榜。
+      // 数据源(KV charts)由数据侧维护，这里只做读取层归类保护，不改动源数据。
+      const movieChart=CHART_PICKS.chart_movie.some(([k])=>k===ckey);
+      const rawItems=movieChart?(d.items||[]).filter(x=>{
+        const t=x.work_type||x.type||'movie';
+        return t==='movie';
+      }):(d.items||[]);
+      items=rawItems.map(normCard);
       state.chartMeta[ckey]={title:d.title,count:d.count,note:d.note,total:items.length};
     }
   }catch(e){ items=[]; }
@@ -5266,7 +5596,7 @@ function renderMobileMenuTree(root,crumbPath){
 }
 function renderMobileMenuCrumb(root,path){
   const el=$('#mm-crumb'); if(!el)return;
-  const names={home:'主页',discover:'发现',search:'搜索',library:'库',account:'账户与帮助'};
+  const names={home:'推荐',discover:'发现',search:'搜索',library:'库',account:'账户与帮助'};
   let html=`<button data-mcrumb="${esc(root)}">${esc(t(names[root]||'栏目'))}</button>`;
   const parts=path?path.split('/'):[];
   parts.forEach((p,i)=>{
@@ -5382,16 +5712,10 @@ function homeMenuNodes(){
     setSub('chart',board);
   };
   const nodes=[
-    {id:'recommend',label:'本站个性推荐',active:sub==='recommend',act:()=>setSub('recommend'),children:[
-      {id:'refresh',label:'换一批',act:()=>{
-        // 只清 taste 相关缓存，避免误清热播/榜单；exclude 由 recShownIds 累积保证换批。
-        Object.keys(state.boardCache||{}).filter(k=>k.startsWith('taste')).forEach(k=>delete state.boardCache[k]);
-        state.recCursor='';state.recHasMore=true;state.recInfinite=[];
-        track('filter_change',0,'home',{action:'refresh_rec'},'home:recommend:refresh');
-        renderHome();
-      }},
-      {id:'taste',label:'开始测试',act:()=>{if(!isAuthed()){openAuthModal();return;}location.href='taste-test.html?from=account';}}
-    ]},
+    // v1.32：推荐页右侧主内容区标题栏已有「换一批 / 开始测试」两个按钮，
+    // 侧栏「本站个性推荐」不再做手风琴展开（点开后那行子菜单看着像空白、影响美观）；
+    // 直接做成普通叶子项，点一下就进入推荐页，横竖两端共用同一棵树、行为一致。
+    {id:'recommend',label:'本站个性推荐',active:sub==='recommend',act:()=>setSub('recommend')},
   ];
   return nodes;
 }
@@ -5511,14 +5835,14 @@ function bindRecoTools(scope){
 }
 async function renderHome(){
   const root=$('#page-home');
-  root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div><div class="skeleton"></div>`;
+  root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div><div class="skeleton"></div>`;
   if(state.mode==='tv'){
     const tb=boardTab(), ck=activeChartKey(), sub='recommend'; // v1.4 主页纯推荐，热播/榜单已移至趋势
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
     if(sub==='recommend'){
       // v1.20 双端一致：横版(TV)也提供电影/电视剧频道切换，与竖版 reco-kind 对齐。
       // 横版遥控器可达：复用 .reco-kind 按钮样式，点击即切（即选即执行）。
-      root.innerHTML=`<div class="page-head"><h1>${t('主页')}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
+      root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>
         <div class="section">
           <div class="reco-kind tv-reco-kind" id="tv-reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
           <div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div><div class="curated-foot" id="curated-foot"></div>
@@ -5532,7 +5856,7 @@ async function renderHome(){
       await initCurated(tr, state.recKind);
       return;
     }
-    root.innerHTML=`<div class="page-head"><h1 class="keep">${t(tb.titleKey)}</h1><div class="sub" data-input-hint>${hintText()}</div></div>
+    root.innerHTML=`<div class="page-head"><h1 class="keep">${t(tb.titleKey)}</h1></div>
       ${tb.kind==='chart'?`<div class="chart-note" id="board-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
       <div id="board-grid"><div class="skeleton"></div></div>`;
     renderHomeTree();
@@ -5586,10 +5910,18 @@ async function renderBoard(key){
     if(state.navRoot==='hot')state.hotBoard=key;
     else state.chartBoard=key;
   }
+  // v1.36 去重复：横版左侧「趋势」树已能选到每个具体榜单，右侧不再渲染「榜单」下拉选择器；
+  // 竖版无左侧树、必须靠下拉切换具体榜单，保留。
+  const pickerHTML=isChart?(isMobile?chartPickerHTML(tb):''):hotFilterBarHTML();
+  // v1.36 去重复：横版顶栏已显示具体榜单名、左侧树已能切换榜单，内容区不再重复大标题，
+  // 仅保留紧凑计数条；竖版沿用二级 Tab + 标题体系。
+  const headHTML=isMobile
+    ? `<div class="page-head"><h1 class="keep">${esc(chartTitle)}</h1><div class="sub"></div></div>`
+    : `<div class="board-meta"><span class="board-meta-count" id="board-count"></span></div>`;
   root.innerHTML=(isMobile?`<div class="page-tabs mhome-tabs" id="board-subtabs">${subTabs.map(([k,l])=>`<button class="focusable ${k===curKey?'on':''}" data-bsub="${esc(k)}">${t(l)}</button>`).join('')}</div>`:'')
-    +`<div class="page-head"><h1 class="keep">${esc(chartTitle)}</h1><div class="sub"></div></div>
-    ${!isChart?hotFilterBarHTML():chartPickerHTML(tb)}
-    ${isChart?`<div class="chart-note" id="chart-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
+    + headHTML
+    + pickerHTML
+    + `${isChart?`<div class="chart-note" id="chart-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
     <div id="board-grid"><div class="skeleton"></div></div>`;
   if(!isChart)bindHotFilterBar(root); else bindChartPicker(root,tb);
   if(isMobile)$$('#board-subtabs [data-bsub]',root).forEach(b=>b.onclick=()=>{
@@ -5600,7 +5932,9 @@ async function renderBoard(key){
   const seq=++state.boardSeq;
   const items=await loadBoard(state.boardTab);
   if(seq!==state.boardSeq)return;
-  const sub=root.querySelector('.page-head .sub'); if(sub)sub.textContent=t('共')+' '+items.length+' '+t('部');
+  const cnt=t('共')+' '+items.length+' '+t('部');
+  const sub=root.querySelector('.page-head .sub'); if(sub)sub.textContent=cnt;
+  const metaCount=root.querySelector('#board-count'); if(metaCount)metaCount.textContent=cnt;
   if(isChart){const n=root.querySelector('#chart-note');if(n)n.textContent=state.chartMeta[ck]?.note||'';}
   const bg=root.querySelector('#board-grid');
   if(bg){bg.innerHTML=gridHTML(items,{ranked:isChart});bindCards(bg,'board');}
@@ -5648,6 +5982,8 @@ function renderMeMobile(root){
       <button class="me-item focusable" id="me-taste"><span class="me-ico">✎</span><span class="me-label">${esc(t('观影口味档案'))}</span><span class="me-val">${esc(tasteDone?t('已完成'):t('去测试'))} ›</span></button>
       <button class="me-item focusable" id="me-lang"><span class="me-ico">◎</span><span class="me-label">${esc(t('界面语言'))}</span><span class="me-val">${esc(state.lang.label)} ›</span></button>
       <button class="me-item focusable" id="me-privacy"><span class="me-ico">▤</span><span class="me-label">${esc(t('隐私与数据'))}</span><span class="me-val">›</span></button>
+      <button class="me-item focusable" id="me-feedback"><span class="me-ico">✎</span><span class="me-label">${esc(t('意见反馈'))}</span><span class="me-val">${esc(t('测试中'))} ›</span></button>
+      <button class="me-item focusable" id="me-guide"><span class="me-ico">?</span><span class="me-label">${esc(t('使用帮助'))}</span><span class="me-val">›</span></button>
       <button class="me-item focusable" id="me-about"><span class="me-ico">ℹ</span><span class="me-label">${esc(t('关于品味'))}</span><span class="me-val">v1.0 ›</span></button>
     </div>
     <div id="me-account"></div>`;
@@ -5672,6 +6008,8 @@ function renderMeMobile(root){
     state.acTab='privacy';renderMeMobile(root);
     setTimeout(()=>$('#me-account')?.scrollIntoView({behavior:'smooth',block:'start'}),60);
   };
+  $('#me-feedback',root).onclick=()=>openFeedback();
+  $('#me-guide',root).onclick=()=>openHelpDoc('guide');
   $('#me-about',root).onclick=()=>toast(t('品味 TRUE GRID · 只为找对下一部')+' · v1.0');
 }
 /* 语言切换从顶栏下沉到「我的」后，用底部弹出层承载（保持五语可切换）。 */
@@ -5719,8 +6057,12 @@ async function renderAccountTab(){
   if(tab==='support'){
     body.innerHTML=`<div class="ac-card"><h3>${esc(atc('永久免费'))}</h3>
       <div class="ac-sub">${esc(atc('支持者计划筹备中，核心功能将始终免费。'))}</div>
-      <button class="ac-btn primary focusable" id="ac-support">${esc(atc('成为品味支持者'))}</button></div>`;
+      <button class="ac-btn primary focusable" id="ac-support">${esc(atc('成为品味支持者'))}</button></div>
+      <div class="ac-card"><h3>${esc(t('意见反馈'))}</h3>
+      <div class="ac-sub">${esc(t('把问题或建议告诉我们'))} · ${esc(t('测试中'))}</div>
+      <button class="ac-btn focusable" id="ac-feedback">${esc(t('意见反馈'))}</button></div>`;
     q('#ac-support').onclick=()=>toast(atc('支持者计划筹备中，核心功能将始终免费。'));
+    q('#ac-feedback').onclick=()=>openFeedback();
     return;
   }
   // 拉取资料（昵称/头像/邮箱/加入时间）与统计
@@ -6001,7 +6343,7 @@ function afterFilterEdit(){
 function openFilterDrawer(){
   if(state.mode!=='mobile'||state.filterOpen||!$('#filter-drawer'))return;
   state.filterDraft=null; // v1.8：即时生效制，不再建草稿
-  state.accOpen={genres:true}; state.accInit=true; // v1.6：每次打开筛选默认展开题材（卖点，排第一）
+  state.accOpen={type:true}; state.accInit=true; // v1.31：每次打开筛选默认展开「类型」(电影/剧/综艺)，三类一眼可见
   state.filterOpen=true;
   $('#filter-drawer').classList.add('on');
   $('#filter-overlay')?.classList.add('on');
@@ -6085,8 +6427,10 @@ function renderFilterPanel(){
   const ysel=yearBandIndices(d.yearBands);
   const mobile=state.mode==='mobile';
   if(!state.accOpen)state.accOpen={};
-  // v1.6：分级手风琴——缺省只展开题材（卖点）。仅在首次未初始化时设定，避免覆盖用户展开态。
-  if(!state.accInit){Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='genres'));state.accInit=true;}
+  // v1.6：分级手风琴——缺省只展开一项。仅在首次未初始化时设定，避免覆盖用户展开态。
+  // v1.31 修问题E：发现页默认展开「类型」(电影/电视剧/综艺)，让三类一眼可见、可切换，
+  // 不再只露出题材、让人误以为发现页只有电影。
+  if(!state.accInit){Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='type'));state.accInit=true;}
   const genreNames=(d.genres||[]).map(x=>t(typeof x==='object'?(x.name||x.id):x));
   const pill=(k,v,label,on)=>`<button class="acc-pill focusable ${on?'on':''}" data-fk="${k}" data-fv="${esc(JSON.stringify(v))}" aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
   const acc=(key,title,inner,info)=>{
@@ -6097,13 +6441,11 @@ function renderFilterPanel(){
       <button class="acc-head focusable" data-acc-toggle="${key}" aria-expanded="${open}"><span>${esc(title)}</span>${info?`<span class="acc-info" title="${esc(t('交叉筛选提示'))}">i</span>`:''}${n?`<span class="acc-n">${n}</span>`:''}<span class="acc-caret">›</span></button>
       <div class="acc-body">${inner}</div></div>`;
   };
-  const guide=`<div class="fd-guide"><b>${esc(t('筛选指南-标题'))}</b><span>${esc(t('筛选指南-正文'))}</span></div>`;
   panel.innerHTML=
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('收起')}">✕ ${t('收起')}</button></div>`:'')+
     `<div class="fd-body">
-      ${guide}
-      ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,label,(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('type',t('类型'),`<div class="acc-row">${gOf('type').opts.map(([v,label])=>pill('type',v,label,filterEquals(d.type,v))).join('')}</div>`)}
+      ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,label,(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
       ${acc('langTags',t(gOf('langTags').title),`<div class="fd-langmatrix">${LANG_MATRIX.map(g=>`<div class="fd-lg"><span class="fd-lg-name">${t(g.group)}</span><div class="acc-row">${g.items.map(([label,code])=>pill('langTags',code,t(label),(d.langTags||[]).some(x=>filterEquals(x,code)))).join('')}</div></div>`).join('')}</div>`,true)}
       ${acc('year',t('年代'),`<div class="fd-range"><div class="yr-slider" id="yr-slider"><div class="yr-track"></div><div class="yr-fill" id="yr-fill"></div><input type="range" id="year-lo" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[0]}" aria-label="${t('起始年代')}"><input type="range" id="year-hi" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[1]}" aria-label="${t('结束年代')}"></div><div class="yr-ticks"><span class="key" id="tick-lo"></span><span class="key" id="tick-hi"></span></div><div class="fd-range-val" id="year-range-label">${esc(yearRangeText(ysel))}</div></div>`)}
@@ -6387,7 +6729,7 @@ async function openPairSession(kind){
     const qrBox=$('#pair-qr');
     if(window.QRCode&&qrBox){
       qrBox.innerHTML='';
-      new QRCode(qrBox,{text:url,width:212,height:212,colorDark:'#0E1116',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(qrBox,{text:url,width:212,height:212,colorDark:'#0D0F12',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
     }else if(qrBox){ qrBox.innerHTML='<img src="brand-mark.svg" alt="QR">'; }
   }catch(e){}
   const cancel=$('#pair-cancel');if(cancel)cancel.onclick=()=>{stopPairPoll();closeOverlays();};
@@ -6711,16 +7053,7 @@ function forceCloseAllNav(){
   $('#detail-overlay').classList.remove('on'); $('#detail-overlay').style.zIndex='';
   $('#person-overlay').classList.remove('on');
   navStack=[]; state.detailKey=null; navClosing=false;
-  // v1.6：从推荐进详情后返回 → 换一批，避免把个性化推荐误认成固定榜单。
-  if(state.recoBackRefresh && state.page==='home'){
-    state.recoBackRefresh=false;
-    const kind=state.recKind;
-    const grid=state.mode==='tv'?$('#taste-grid'):$('#mobile-rec-grid');
-    if(grid&&grid.isConnected){
-      state.curatedBatch=(state.curatedBatch||0)+1;
-      setTimeout(async()=>{ const items=await fetchCurated(kind); if(items&&items.length)renderCuratedGrid(grid,items,kind); },60);
-    }
-  }
+  // v1.33：移除「从推荐返回就整批刷新」——表态只影响单卡，不推倒整批。
 }
 function pushNav(layer){
   saveTopScroll();
@@ -6860,8 +7193,8 @@ function openPerson(pid,name){
   pushNav({kind:'person',pid,name:name||''});
 }
 function openDetail(card,source=''){
-  // v1.6：从「我猜你喜欢」卡片进详情，返回后自动换一批（个性化推荐是灵魂，不是固定榜单）。
-  if(source==='taste')state.recoBackRefresh=true;
+  // v1.33：从推荐进详情返回不再自动换整批——用户在详情里点喜欢/不喜欢只是表态，
+  // 不该把整批推倒重来。改为：标记后单独把那张卡移出队列并递补（见 reflowCuratedAfterMark）。
   pushNav({kind:'detail',card:normCard(card),source});
 }
 function detailHTML(c,m={}){
@@ -7211,8 +7544,10 @@ function warmDetailSynopsis(){
   const cards=Object.values(state.cardCache||{}).filter(c=>{
     if(!c||c.synopsis||c.overview)return false;          // 已有简介跳过
     const id=String(c._id||'');
-    return /^-?\d+$/.test(id) && (c._type||'movie')==='movie'; // 仅数字 tmdb id 的电影
-  }).slice(0,12);
+    // v1.31 修问题B：剧集(负 tmdb id)详情接口同样返回 overview，一并预热，
+    // 否则剧集/动漫点开详情首帧一直是「正在加载…」，冷启动下像简介出不来。
+    return /^-?\d+$/.test(id); // 电影(正id)与剧集(负id)都预热
+  }).slice(0,16);
   if(!cards.length)return;
   let idx=0;
   const run=async()=>{
@@ -7340,7 +7675,15 @@ function setMark(card,action){
   }
   if(isAuthed())syncMarkRemote(c,state.marks[key]||{rating:null,watched:false});
   toast(t('已更新标记')+'：'+t(MARK_ACTIONS.find(a=>a.id===action)?.label||action));
-  refreshAfterMark();
+  // v1.33：推荐页表态后不整批刷新——只把这张卡移出队列并递补一张（见 reflowCuratedAfterMark）。
+  // 取消标记（再次点同一按钮）时不移出，保留原卡。
+  const stillMarked=!!state.marks[key];
+  if(state.page==='home'&&stillMarked&&(action==='like'||action==='dislike'||action==='watched')){
+    state.boardCache={};
+    reflowCuratedAfterMark(c);
+  } else {
+    refreshAfterMark();
+  }
 }
 function refreshAfterMark(){
   state.boardCache={};
@@ -7388,6 +7731,32 @@ function menuDirection(key){
 
 /* ---------- 顶部弹窗 ---------- */
 function openModal(html){ $('#modal-box').innerHTML=html; $('#modal-overlay').classList.add('on'); }
+/* v1.31 意见反馈：顶栏「测试中·欢迎反馈」与账户页共用。游客用 anon_id，会员另带 user_id。 */
+function openFeedback(){
+  const box=$('#modal-box'); if(!box)return;
+  box.innerHTML=`<div class="guide-card" style="max-width:520px">
+    <h2>${esc(t('意见反馈'))}</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 10px">${esc(t('把问题或建议告诉我们'))}</p>
+    <textarea id="fb-text" rows="5" maxlength="2000" placeholder="${esc(t('请输入你的想法…'))}"
+      style="width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:14px;resize:vertical;outline:none"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="fb-cancel">${esc(t('取消'))}</button>
+      <button class="btn primary focusable" id="fb-send">${esc(t('提交反馈'))}</button>
+    </div></div>`;
+  $('#modal-overlay').classList.add('on');
+  const ta=$('#fb-text'); setTimeout(()=>ta&&ta.focus(),40);
+  $('#fb-cancel').onclick=()=>closeOverlays();
+  $('#fb-send').onclick=async()=>{
+    const content=(ta.value||'').trim();
+    if(content.length<1){toast(t('至少写几个字'));return;}
+    const btn=$('#fb-send'); btn.disabled=true; btn.textContent=t('提交中…');
+    try{
+      const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'';
+      await post('/v1/feedback/submit',{content,user_id:uid,anon_id:anonId(),page:state.page||''});
+      closeOverlays(); toast(t('感谢反馈'));
+    }catch(e){ btn.disabled=false; btn.textContent=t('提交反馈'); toast(t('反馈发布失败，请稍后再试')); }
+  };
+}
 function closeOverlays(){
   if($('#quick-tools')?.classList.contains('on')){closeQuickTools();return;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return;}
@@ -7493,28 +7862,25 @@ function openAuthModal(){
 }
 /* 帮助弹窗：应用介绍 / 使用帮助共用，section 指定滚动定位 */
 function openHelpDoc(section){
-  openModal(`<h3>${esc(t('帮助与更新'))}</h3>
+  // v1.38：所有散落在页面各处的使用/操作指南，统一集中为这一篇《使用指南》。
+  // 页面内不再重复写指南；需要时点顶栏 ? 或「账户与帮助 → 使用帮助」打开。
+  const sec=(h,b)=>`<h3>${esc(t(h))}</h3><p>${esc(t(b))}</p>`;
+  openModal(`<h3>${esc(t('使用指南'))}</h3>
     <div class="help-doc">
-      <h3>${esc(t('关于品味'))}</h3>
-      <p>${esc(t('品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。'))}</p>
-      <h3>${esc(t('网站与 App 操作指南'))}</h3>
-      <ul>
-        <li>${esc(t('主页：左侧展开推荐、热播、榜单三级菜单；推荐可一键测试口味与换一批，右侧只展示影片。'))}</li>
-        <li>${esc(t('发现：左侧筛选地区、语言、年代与题材，点「查看结果」生效；手机端点状态栏「筛选」打开底部抽屉。'))}</li>
-        <li>${esc(t('搜索：左侧输入片名、演员或导演，可切换全部 / 电影 / 电视剧 / 人名搜索。'))}</li>
-        <li>${esc(t('影片详情：点选海报进入，可标记喜欢、一般般、不喜欢、已观看；手机长按海报也可标记，返回键关闭详情。'))}</li>
-        <li>${esc(t('横版支持遥控器方向键与 OK 确认、≡ 快捷菜单；蓝牙鼠标与遥控器按最后使用的输入方式自动切换。'))}</li>
-      </ul>
-      <h3>${esc(t('账户操作'))}</h3>
-      <p>${esc(t('点击左下角账户可登录 / 注册、进入口味测试、管理账号或退出登录；账号页提供资料、隐私与设备同步管理。'))}</p>
-      <h3>${esc(t('版本与更新'))}</h3>
-      <p>${esc(t('当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。'))}</p>
+      ${sec('关于品味','品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。网站与 App 数据共享，同一账号跨设备同步。')}
+      ${sec('指南-推荐','指南-推荐-文')}
+      ${sec('指南-发现','指南-发现-文')}
+      ${sec('指南-搜索','指南-搜索-文')}
+      ${sec('指南-详情','指南-详情-文')}
+      ${sec('指南-账户','指南-账户-文')}
+      ${sec('指南-操作','指南-操作-文')}
+      ${sec('版本与更新','当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。')}
       <div class="sponsor-box"><b>${esc(t('赞助品味'))}</b><p>${esc(t('支持者账号与二维码即将开放；核心功能将始终免费。'))}</p></div>
     </div>
     <button class="btn primary" id="support-ok">${esc(t('知道了'))}</button>`);
   if(section){
     const heads=[...document.querySelectorAll('#modal-overlay .help-doc h3')];
-    const hit=heads.find(h=>h.textContent.includes(section==='about'?t('关于品味'):t('网站与 App 操作指南')));
+    const hit=heads.find(h=>h.textContent.includes(section==='about'?t('关于品味'):t('指南-推荐')));
     if(hit)hit.scrollIntoView({block:'nearest'});
   }
 }
@@ -7549,14 +7915,13 @@ function bindTopActions(){
   // v1.10 手机扫码输入：搜索页提示条上的「手机输入」按钮
   const stPhone=$('#st-phone');
   if(stPhone)stPhone.onclick=openPhoneInput;
-  // v1.6 推荐指南：点击弹出「推荐是什么」话术。
-  const guide=$('#reco-guide-btn');
-  if(guide)guide.onclick=()=>openModal(`<div class="guide-card">
-    <h2>${esc(t('推荐指南'))}</h2>
-    <p>${esc(t('推荐指南-正文'))}</p>
-    <button class="btn primary focusable" id="guide-ok">${esc(t('知道了'))}</button>
-  </div>`);
-  document.addEventListener('click',e=>{if(e.target.id==='guide-ok')closeOverlays();});
+  // v1.31 测试中反馈入口（顶栏按钮）：静态 HTML 不解析 ${t()}，用 JS 填多语言文案。
+  const fbBtn=$('#test-fb-btn');
+  if(fbBtn){
+    fbBtn.title=t('意见反馈'); fbBtn.setAttribute('aria-label',t('意见反馈'));
+    const lbl=$('#fb-label'); if(lbl)lbl.textContent=t('测试中')+' · '+t('欢迎反馈');
+    fbBtn.onclick=()=>openFeedback();
+  }
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
   // v1.6 ⚙️ 进账户管理：已登录进设置页，未登录先登录。
@@ -7655,7 +8020,7 @@ function focusedCard(){
 }
 function bindInputModes(){
   const ARROWS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-  const anyOverlay=()=>$('#mobile-menu-overlay')?.classList.contains('on')||state.filterOpen||$('#user-sheet-overlay').classList.contains('on')||!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')||['person-overlay','detail-overlay','menu-overlay','modal-overlay','board-filter-overlay'].some(id=>$('#'+id).classList.contains('on'));
+  // v1.33：anyOverlay 已提升为全局函数（供 appBack 复用），此处不再重复定义。
 
   /* 焦点态(Focus)：键盘/DPAD 产生，放大 + 光晕；稳定时间作为 ≡ 的前置条件 */
   function setFocusRing(el){
@@ -7730,7 +8095,9 @@ function bindInputModes(){
       const typingNow=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
       if(e.key==='Backspace'&&typingNow)return;
       stopHold();clearOkHold();
-      if(anyOverlay()){e.preventDefault();closeOverlays();}
+      e.preventDefault();
+      // v1.33：Escape/返回键统一走应用内返回——先关浮层、再逐层回退页面，栈底才确认退出。
+      appBack();
       return;
     }
     if(state.menu.open){
@@ -7862,10 +8229,9 @@ function bindInputModes(){
     if(e.detail===0)return;
     setInput('pointer');
     e.preventDefault();
-    if(anyOverlay()){closeOverlays();return;}
-    // 无浮层时交给 APK 外壳的系统返回处理；网页端只在应用自己压过导航栈时回退，
-    // 避免误把用户带离站点。
-    if(history.state?.yjNav)navBack();
+    // v1.33：右键/返回键统一走应用内返回栈（关浮层→回退页面→栈底确认退出），
+    // 不再静默把用户带离站点。
+    appBack();
   });
   document.addEventListener('wheel',e=>{
     const rail=e.target.closest?.('.rail-track');
