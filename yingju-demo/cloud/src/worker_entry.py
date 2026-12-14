@@ -129,6 +129,9 @@ TASTE_COUNTRIES = (("cn", "中国大陆"), ("hk", "中国香港"), ("tw", "中�
                    ("us", "美国"), ("eu", "欧洲"), ("jp", "日本"), ("kr", "韩国"), ("other", "其它"))
 TASTE_SIGNALS = ("like", "dislike", "neutral", "unknown")
 TASTE_SLOTS = ("validation_actor", "validation_director", "discovery")
+# v1.45：喜欢原因白名单（题材/演员/导演/其它）。只绑定用户主动点名的电影/剧集，
+# 「其它」仅记录、不参与信号展开，绝不替用户擅自归因。
+TASTE_REASONS = ("genre", "actor", "director", "other")
 TASTE_COUNTRY_HINT = {"cn": "cn", "hk": "hk", "tw": "tw", "us": "us", "eu": "eu",
                       "jp": "jp", "kr": "kr"}
 # 文档建议权重：主观偏好主导，口碑/热度只做池内微调
@@ -328,6 +331,31 @@ def norm(s):
     return re.sub(r"[\s·・,，.。!！?？:：'\"“”‘’()（）\[\]【】《》\-—_]", "", s)
 
 
+def series_keys(m):
+    """v1.46：提取片名的「系列主干」键，用于识别续集/同系列，避免测试候选撞车。
+
+    大话西游之月光宝盒 / 大话西游之大圣娶亲 / 大话西游3 → {大话西游}
+    速度与激情7 / 速度与激情：特别行动            → {速度与激情}
+    同时取中文名与原名两个字段，任一命中即视为同系列；主干太短则不作为键以免误伤。
+    """
+    out = set()
+    for field in ("title_cn", "title_orig"):
+        s = str((m or {}).get(field) or "").strip()
+        if not s:
+            continue
+        # 副标题：中文「之」、冒号、英文括号后的内容都去掉
+        core = re.split(r"之|[:：]|\(", s)[0]
+        # 尾部数字序号（第3部 / 3 / Ⅱ）去掉
+        core = re.sub(r"[第]?\s*[0-9０-９]+\s*[部集]?\s*$", "", core).strip()
+        # 英文 part/vol/roman 序号
+        core = re.sub(r"\s*(part|vol|volume|chapter|episode|ii|iii|iv|v|vi|vii|viii|ix|x)\s*$",
+                      "", core, flags=re.I).strip()
+        n = norm(core)
+        if len(n) >= 2:
+            out.add(n)
+    return out
+
+
 def brief(m, dn=None, lang="zh"):
     gs = m.get("_gs")
     if gs is None:
@@ -431,7 +459,10 @@ def valid_username(name):
     s = str(name or "").strip()
     # v1.43：允许邮箱当用户名（含 @ 与 +），长度放宽到 2-64。
     # 用户本能地用邮箱注册，不该因字段规则被拒（符合人性而非迁就工程师习惯）。
-    return 2 <= len(s) <= 64 and bool(re.fullmatch(r"[\w\u4e00-\u9fa5.@+-]+", s))
+    # v1.46：Python 3 的 \w 本身即 Unicode 感知，已覆盖中文/繁体/日文假名与汉字/韩文
+    # 以及各国字母数字，无需再单列 \u4e00-\u9fa5；只放行文字/数字/下划线 + . @ + -，
+    # 拒绝空格、emoji 与标点，避免伪装与混淆。
+    return 2 <= len(s) <= 64 and bool(re.fullmatch(r"[\w.@+-]+", s))
 
 
 async def user_by_name(env, name):
@@ -489,7 +520,7 @@ async def register(env, b, ua=""):
     pw = str(b.get("password") or "")
     pw2 = str(b.get("password2") or "")
     if not valid_username(name):
-        return J({"error": "账号需 2-64 位，可用中英文、数字、邮箱或点横线"}, 400)
+        return J({"error": "账号需 2-64 位，可用各国文字（中文/繁体/日文/韩文等）、字母、数字、邮箱或点横线"}, 400)
     if len(pw) < 6:
         return J({"error": "密码至少 6 位"}, 400)
     if pw != pw2:
@@ -1151,6 +1182,36 @@ def _clean_taste_profile(body):
                     "coverage": cov if cov in TASTE_COVERAGES else None}
             (actors if key == "actors" else directors).append(item)
     out["spoken_likes"] = {"movies": movies, "series": series, "actors": actors, "directors": directors}
+    # v1.45：喜欢原因。只接收白名单 kind/reasons，且 id 必须在本人的作品列表里，
+    # 防止伪造对他人作品的归因；去重、限量，脏数据一律丢弃。
+    like_reasons = []
+    valid_ids = {"movie": set(movies), "tv": set(series)}
+    seen_pairs = set()
+    for x in (p.get("like_reasons") or [])[:200]:
+        if not isinstance(x, dict):
+            continue
+        kind = str(x.get("kind") or "")[:6]
+        if kind not in ("movie", "tv"):
+            continue
+        try:
+            mid = int(x.get("id") or 0)
+        except (TypeError, ValueError):
+            continue
+        if mid <= 0 or mid not in valid_ids[kind]:
+            continue
+        rs = []
+        for r in (x.get("reasons") or [])[:4]:
+            r = str(r)[:10]
+            if r in TASTE_REASONS and r not in rs:
+                rs.append(r)
+        if not rs:
+            continue
+        pair = (kind, mid)
+        if pair in seen_pairs:
+            continue
+        seen_pairs.add(pair)
+        like_reasons.append({"kind": kind, "id": mid, "reasons": rs})
+    out["like_reasons"] = like_reasons
     directions = p.get("preferred_directions") or {}
     genres = []
     for x in (directions.get("genres") or [])[:19]:
@@ -1421,11 +1482,23 @@ async def taste_candidates(env, b):
     charts = await _taste_chart_titles(env)
     items = []
     used = set()
+    # v1.46：已用系列键。用户已表态/已排除作品的系列也纳入，避免「说过大话西游1、又推大话西游2」。
+    used_series = set()
+    for mid in excluded:
+        m0 = by_id.get(mid)
+        if m0:
+            used_series |= series_keys(m0)
 
     def _add(mid, slot, reason, in_list, trigger, source_tags, boost=0):
         m = by_id.get(mid)
         if not m or mid in excluded or mid in used:
             return False
+        keys = series_keys(m)
+        # 同系列在本批里最多一部；与主创本人作品位也不重复（验证位先于发现位加入）。
+        if keys and (keys & used_series):
+            return False
+        if keys:
+            used_series.update(keys)  # 用 update 而非 |=，避免闭包内被当作局部变量
         used.add(mid)
         items.append({"id": int(mid), "tmdb_id": int(mid),
                       "title": m.get("title_cn") or m.get("title_orig") or "",
@@ -1491,7 +1564,8 @@ async def taste_candidates(env, b):
         in_list = bool(tags)
         w = 3.0 if in_list else 0.0
         w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok)) - 4.0 * len(gids & dislike)
-        if _taste_region_of(m) in countries:
+        region = _taste_region_of(m)
+        if region in countries:
             w += 2.0
         sc = float(m.get("_score") or m.get("vote_avg") or 0)
         if sc < 6.0:
@@ -1499,22 +1573,54 @@ async def taste_candidates(env, b):
         # 榜外准入门槛（本地快照没有独立投票数字段时，以统一分≥7.5 近似豆瓣线）。
         if not in_list and sc < 7.5:
             continue
-        pool.append((w + sc / 10.0, sc, mid, tags, in_list))
-    pool.sort(reverse=True)
+        yr = int(m.get("year") or 0)
+        pool.append({"score": w + sc / 10.0, "mid": mid, "tags": tags, "in_list": in_list,
+                     "gids": gids, "region": region,
+                     "decade": (yr // 10) if yr else 0})
+
+    # v1.46：贪心挑选 + 多样性惩罚，避免 10 部同质化（同题材/同地区/同年代扎堆）。
+    # 系列已在 _add 里硬去重（同系列最多一部）；这里再对软维度 penalize。
+    pool.sort(key=lambda x: -x["score"])
+    picked_genres = collections.Counter()
+    picked_regions = collections.Counter()
+    picked_decades = collections.Counter()
     outside = 0
-    for _w, _sc, mid, tags, in_list in pool:
-        if len(items) >= 10:
+    # 逐轮挑选：每轮按多样性调整分从高到低选一部能加入的（同系列会被 _add 拒绝而跳过），
+    # 选中后更新题材/地区/年代计数并重算剩余分，直到满 10 部或候选耗尽。
+    remaining = pool[:]
+    while len(items) < 10 and remaining:
+        for c in remaining:
+            c["adj"] = c["score"]
+            for g in c["gids"]:
+                c["adj"] -= 0.9 * picked_genres.get(g, 0)
+            c["adj"] -= 1.1 * picked_regions.get(c["region"], 0)
+            if c["decade"]:
+                c["adj"] -= 0.35 * picked_decades.get(c["decade"], 0)
+        remaining.sort(key=lambda x: -x["adj"])
+        progressed = False
+        for c in list(remaining):
+            if len(items) >= 10:
+                break
+            if not c["in_list"] and outside >= 3:
+                continue
+            label = "、".join(c["tags"]) if c["tags"] else "榜外"
+            reason = "这部来自%s，我们想请你判断它是否合你的口味。" % label
+            if not c["in_list"] and trigger:
+                reason = "这部不在常见榜单里，但口碑很好，想请你看一眼。"
+            ok = _add(c["mid"], "discovery", reason, c["in_list"],
+                      "" if c["in_list"] else trigger, c["tags"] or ["榜外"], c["score"])
+            remaining.remove(c)
+            if ok:
+                progressed = True
+                for g in c["gids"]:
+                    picked_genres[g] += 1
+                picked_regions[c["region"]] += 1
+                if c["decade"]:
+                    picked_decades[c["decade"]] += 1
+                if not c["in_list"]:
+                    outside += 1
+        if not progressed:
             break
-        if not in_list and outside >= 3:
-            continue
-        if not in_list:
-            outside += 1
-        label = "、".join(tags) if tags else "榜外"
-        reason = "这部来自%s，我们想请你判断它是否合你的口味。" % label
-        if not in_list and trigger:
-            reason = "这部不在常见榜单里，但口碑很好，想请你看一眼。"
-        _add(mid, "discovery", reason, in_list, "" if in_list else trigger,
-             tags or ["榜外"], _w)
     # 榜内不足且榜外已到上限：允许发现位少于 8 部，不拿已输入影片补位。
     return J({"items": items[:10], "excluded_ids": sorted(excluded),
               "target_count": 10, "outside_list_count": outside,
@@ -3204,6 +3310,13 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
     anchor_genres = set()
     for m in anchors:
         anchor_genres |= set(m.get("genres_cn") or [])
+    # v1.45：旧链路降级——如用户点名「喜欢某剧是因为题材」，把该剧题材并入锚点题材。
+    # （主链路 curated 已用 expand_like_reasons 完整展开题材+主创，此处保持轻量。）
+    works_by_tid = {int(m.get("id") or 0): m for m in works}
+    for lr in (profile.get("like_reasons") or []):
+        if isinstance(lr, dict) and lr.get("kind") == "tv" and "genre" in (lr.get("reasons") or []):
+            _rc = works_by_tid.get(int(lr.get("id") or 0)) or {}
+            anchor_genres |= set(_rc.get("genres_cn") or [])
 
     excluded = {int(x) for x in (exclude or [])}
     scored = []
@@ -3283,6 +3396,7 @@ async def recommend_v2(env, uid, lang="zh", offset=0, limit=10, exclude=None):
     prefs = await user_prefs(env, uid)
     sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
                      excluded=exclude or [], lang=code, year=current_year(meta))
+    RE.expand_like_reasons(sig, profile, ctx)
     if prefs["hide_watched"] and uid:
         for w in await watched_of(env, uid):
             sig.excluded.add(int(w))
@@ -3449,6 +3563,8 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
             ex.add(int(w))
     sig = RE.Signals(profile=profile, taste=taste, marks=marks, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
+    # v1.45：把「喜欢原因」展开成题材/主创信号，把握用户为什么喜欢那些作品。
+    RE.expand_like_reasons(sig, profile, ctx)
     rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
     items = RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main")
@@ -3525,6 +3641,8 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
+    # v1.45：剧集侧同样展开喜欢原因（kind=tv 的题材/主创信号）。
+    RE.expand_like_reasons(sig, profile, ctx)
     rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
     items = RE.to_items_curated(

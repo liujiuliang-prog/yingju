@@ -150,6 +150,59 @@ class Signals:
         return recent / len(years)
 
 
+def expand_like_reasons(sig, profile, ctx=None):
+    """v1.45：把偏好测试里「喜欢某作品的原因」展开成召回信号——把握用户为什么喜欢。
+
+    - genre    → 该作品题材并入 sig.genres（走硬偏好/戏路题材召回）
+    - actor/director → 该作品主创并入 sig.people（走本人作品 + 契约平替）
+    - other    → 只记录（写入 sig.like_reasons），不擅自归因、不放大任何一路
+    只做「正向并入」，绝不新增显式档案；查不到作品/主创时安全跳过，异常不外抛。
+    """
+    lr = (profile or {}).get("like_reasons") or []
+    sig.like_reasons = list(lr)  # 供文案/调试读取；不参与打分
+    if not lr or not ctx:
+        return sig
+    by_id = ctx.get("by_id") or {}
+    graph = ctx.get("graph") or {}
+    pn = graph.get("pn") or []
+    mp = graph.get("mp") or {}
+    gcn = {28: "动作", 12: "冒险", 16: "动画", 35: "喜剧", 80: "犯罪", 99: "纪录片",
+           9648: "悬疑", 18: "剧情", 10751: "家庭", 14: "奇幻", 36: "历史", 27: "恐怖",
+           10402: "音乐", 10749: "爱情", 878: "科幻", 10770: "电视电影", 53: "惊悚",
+           10752: "战争", 37: "西部"}
+    known = {str(p.get("name") or "") for p in sig.people}
+    for item in lr:
+        if not isinstance(item, dict):
+            continue
+        try:
+            mid = int(item.get("id") or 0)
+        except (TypeError, ValueError):
+            continue
+        reasons = item.get("reasons") or []
+        m = by_id.get(mid) or {}
+        if "genre" in reasons:
+            for g in _m_genres(m):
+                cn = None
+                if str(g).lstrip("-").isdigit():
+                    cn = gcn.get(int(g))
+                elif str(g):
+                    cn = str(g)  # 剧集库直接是中文题材
+                if cn:
+                    sig.genres.add(cn)
+        if "actor" in reasons or "director" in reasons:
+            idxs = mp.get(str(mid)) or mp.get(mid) or []
+            for pi in idxs:
+                try:
+                    name = pn[int(pi)]
+                except (ValueError, IndexError, TypeError):
+                    continue
+                name = str(name or "").strip()
+                if name and name not in known:
+                    known.add(name)
+                    sig.people.append({"name": name, "role": "reason", "coverage": "reason"})
+    return sig
+
+
 # ---------------------------------------------------------------- 策略 A/B/C/D/E
 def strategy_a(ctx, sig, n=6):
     """单点锚定：点名影片的主创其它作品 + 软标签 ≥4 维重合的高分作品。"""

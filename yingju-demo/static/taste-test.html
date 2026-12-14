@@ -52,6 +52,15 @@ input.search:focus{border-color:var(--accent)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{border:1px solid var(--accent);background:rgba(198,161,92,.15);color:var(--accent2);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;line-height:1}
+/* v1.45：喜欢原因——点选作品后就地轻问一句「主要喜欢它的什么」，可多选/跳过 */
+.reason-bar{margin-top:12px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:rgba(198,161,92,.07)}
+.reason-bar .rb-q{font-size:13px;font-weight:800;color:var(--accent2);margin-bottom:2px}
+.reason-bar .rb-sub{font-size:11px;color:var(--dim);margin-bottom:10px}
+.reason-bar .rb-opts{display:flex;gap:8px;flex-wrap:wrap}
+.reason-bar .rb-opt{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.reason-bar .rb-opt.on{background:rgba(198,161,92,.18);border-color:var(--accent);color:var(--accent2)}
+.reason-bar .rb-done{border:1px solid var(--ok);background:rgba(95,190,151,.14);color:var(--ok);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
+.chip .rb-mini{font-size:10px;opacity:.8;font-weight:500}
 .coverage-block{margin-top:12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;background:rgba(198,161,92,.05)}
 .coverage{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .coverage button{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
@@ -135,6 +144,11 @@ footer{flex:none;border-top:1px solid var(--line);background:rgba(7,10,15,.9);pa
   .res button{grid-column:2;width:100%;font-size:14px;padding:9px}
   .chips{margin-top:12px}
   .chip{font-size:14px;padding:7px 12px}
+  .reason-bar{padding:14px 16px;margin-top:14px}
+  .reason-bar .rb-q{font-size:15px}
+  .reason-bar .rb-sub{font-size:13px}
+  .reason-bar .rb-opt{font-size:14px;padding:9px 16px}
+  .reason-bar .rb-done{font-size:14px;padding:9px 18px}
   .coverage button{font-size:13px;padding:8px 11px}
   .speak-card{padding:20px}
   .speak-head h2{font-size:18px}
@@ -203,32 +217,42 @@ const SPEAK_GROUPS=[
   {key:'actors',kind:'actor',label:'喜欢的演员',short:'演员',unit:'位',ph:'输入一位演员，例如：梁朝伟 / Tom Hanks'},
   {key:'directors',kind:'director',label:'喜欢的导演',short:'导演',unit:'位',ph:'输入一位导演，例如：诺兰 / Christopher Nolan'}
 ];
+// v1.45：喜欢原因枚举（题材/演员/导演/其它），只问电影与剧集，值与后端白名单一致。
+const REASONS=[['genre','题材 / 故事'],['actor','演员'],['director','导演'],['other','其它 / 说不清']];
+const REASON_LABEL={genre:'题材',actor:'演员',director:'导演',other:'其它'};
 const S={step:1,token:token(),opts:null,demo:{age_band:'',gender:'undisclosed'},
   spoken:{movies:[],series:[],actors:[],directors:[]},spokenStage:0,genreSel:[],genres:{},countries:[],
-  candidates:[],candIndex:0,feedback:[],undo:[],covOpen:false,editFromSummary:false};
+  candidates:[],candIndex:0,feedback:[],undo:[],covOpen:false,editFromSummary:false,
+  reasonFor:null}; // v1.45：{key,idx} 表示正在追问原因的那部作品；null 表示无
 let searchSeq={},searchTimer={};
 
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({demo:S.demo,spoken:S.spoken,spokenStage:S.spokenStage,genreSel:S.genreSel,genres:S.genres,countries:S.countries,candidates:S.candidates,candIndex:S.candIndex,feedback:S.feedback,step:S.step}))}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;const sp=d.spoken||S.spoken;if(!sp.series)sp.series=[];Object.assign(S,{demo:d.demo||S.demo,spoken:sp,spokenStage:Math.min(Math.max(Number(d.spokenStage)||0,0),SPEAK_GROUPS.length),genreSel:d.genreSel||[],genres:d.genres||{},countries:d.countries||[],candidates:d.candidates||[],candIndex:d.candIndex||0,feedback:d.feedback||[],step:Math.min(Math.max(d.step||1,1),6)});}catch(e){}}
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({demo:S.demo,spoken:S.spoken,spokenStage:S.spokenStage,genreSel:S.genreSel,genres:S.genres,countries:S.countries,candidates:S.candidates,candIndex:S.candIndex,feedback:S.feedback,step:S.step,reasonFor:S.reasonFor}))}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;const sp=d.spoken||S.spoken;if(!sp.series)sp.series=[];Object.assign(S,{demo:d.demo||S.demo,spoken:sp,spokenStage:Math.min(Math.max(Number(d.spokenStage)||0,0),SPEAK_GROUPS.length),genreSel:d.genreSel||[],genres:d.genres||{},countries:d.countries||[],candidates:d.candidates||[],candIndex:d.candIndex||0,feedback:d.feedback||[],step:Math.min(Math.max(d.step||1,1),6),reasonFor:d.reasonFor||null});}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
 function profileJSON(){
   // 题材：点选即代表喜欢，不再让用户选强度；统一记为 love。
   const genres=S.genreSel.map(id=>({genre_id:Number(id),strength:'love'}));
-  return {profile_version:'taste_v1_2',
+  // v1.45：把每部喜欢作品的原因打平为 [{kind:'movie'|'tv',id,reasons}]；无原因的作品不发送。
+  const likeReasons=[
+    ...S.spoken.movies.filter(x=>x.reasons&&x.reasons.length).map(x=>({kind:'movie',id:Number(x.id),reasons:x.reasons})),
+    ...S.spoken.series.filter(x=>x.reasons&&x.reasons.length).map(x=>({kind:'tv',id:Number(x.id),reasons:x.reasons}))];
+  return {profile_version:'taste_v1_3',
     demographics:{age_band:S.demo.age_band,gender:S.demo.gender||'undisclosed'},
     spoken_likes:{movies:S.spoken.movies.map(x=>Number(x.id)),
       series:S.spoken.series.map(x=>Number(x.id)),
       actors:S.spoken.actors.map(x=>({id:String(x.id||x.name),name:x.name,coverage:x.coverage||null})),
       directors:S.spoken.directors.map(x=>({id:String(x.id||x.name),name:x.name,coverage:x.coverage||null}))},
     preferred_directions:{genres,countries:S.countries},
+    like_reasons:likeReasons,
     guess_feedback:S.feedback.map(x=>({movie_id:Number(x.id),slot_type:x.slot_type,in_list:!!x.in_list,outside_trigger:x.outside_trigger||'',signal:x.signal,title:x.title||''})),
     excluded_ids:[...new Set([...S.spoken.movies.map(x=>Number(x.id)),...S.feedback.map(x=>Number(x.id))])],
     session_meta:{target_count:10,feedback_count:S.feedback.length,
       series_count:S.spoken.series.length,
       unknown_count:S.feedback.filter(x=>x.signal==='unknown').length,
       coverage_missing_count:[...S.spoken.actors,...S.spoken.directors].filter(x=>!x.coverage).length,
-      outside_list_count:S.feedback.filter(x=>!x.in_list).length}};
+      outside_list_count:S.feedback.filter(x=>!x.in_list).length,
+      reason_count:likeReasons.length}};
 }
 
 function renderDots(){
@@ -240,6 +264,10 @@ function renderDots(){
   $('#next').textContent=S.editFromSummary?'返回确认':(step2Next?'下一项':(S.step===5?'生成小档案':(S.step===6?'完成':'下一步')));
   $('#next').disabled=(S.step===1&&!S.demo.age_band)||(S.step===5&&S.feedback.length<3);
   $('#foot-note').textContent=S.step===5?`已判断 ${S.feedback.length} / ${S.candidates.length}`:'';
+  // v1.46：第6步的操作全部收进卡片里那一个「完成并返回首页」，底部「上一步 / 完成」隐藏，
+  // 避免「返回 / 完成 / 返回首页」三处重复、以及底部「完成」点了没反应的误会。
+  $('#prev').classList.toggle('hidden',S.step===6);
+  $('#next').classList.toggle('hidden',S.step===6);
 }
 function go(n){
   const to=Math.min(Math.max(n,1),6);
@@ -280,7 +308,22 @@ function renderStep2(el){
   const isPerson=g.key==='actors'||g.key==='directors';
   const last=S.spokenStage>=SPEAK_GROUPS.length-1;
   const progress=`<div class="speak-progress">${SPEAK_GROUPS.map((x,i)=>`<span class="${i===S.spokenStage?'on':(i<S.spokenStage?'done':'')}">${esc(x.short)}</span>`).join('<i>›</i>')}</div>`;
-  const chips=picked.map((x,i)=>`<span class="chip">${esc(x.name||x.id)}<button data-rm="${g.key}|${i}" aria-label="移除">×</button></span>`).join('');
+  const chips=picked.map((x,i)=>{
+    const mini=(x.reasons&&x.reasons.length)?`<span class="rb-mini"> · ${esc(x.reasons.map(r=>REASON_LABEL[r]||r).join('/'))}</span>`:'';
+    return `<span class="chip">${esc(x.name||x.id)}${mini}<button data-rm="${g.key}|${i}" aria-label="移除">×</button></span>`;
+  }).join('');
+  // v1.45：点选喜欢作品后就地追问原因。一次只问一部，可多选/跳过。
+  const isWork=(g.key==='movies'||g.key==='series');
+  let reasonBar='';
+  if(isWork&&S.reasonFor&&S.reasonFor.key===g.key&&picked[S.reasonFor.idx]){
+    const target=picked[S.reasonFor.idx];
+    const chosen=target.reasons||[];
+    reasonBar=`<div class="reason-bar">
+      <div class="rb-q">你喜欢《${esc(target.name||target.id)}》主要因为什么？</div>
+      <div class="rb-sub">可多选，也可全部跳过；这会帮我们更准确地找同类作品。</div>
+      <div class="rb-opts">${REASONS.map(([v,l])=>`<button class="rb-opt ${chosen.includes(v)?'on':''}" data-reason="${v}">${esc(l)}</button>`).join('')}<button class="rb-done" id="rb-done">${chosen.length?'就这样':'跳过'}</button></div>
+    </div>`;
+  }
   // v1.33：选完艺人后只显示名字（chip），熟悉程度默认收起——不再一上来铺开所有条件/候选，
   // 太啰嗦占空间。需要一个可选的「补充熟悉程度」入口，点击才展开（可完全跳过，后端按默认处理）。
   const covs=isPerson&&picked.length?`<div class="coverage-block">${
@@ -294,6 +337,7 @@ function renderStep2(el){
     <div class="speak-head"><h2>${esc(g.label)}</h2><span class="hint">已确认 ${picked.length} ${esc(g.unit)} · ${last?'填完进入下一步':'填完进入下一项'}</span></div>
     ${S.spokenStage>0?'<button class="link speak-back" id="speak-back">‹ 返回上一种</button>':''}
     ${chips?`<div class="chips">${chips}</div>`:''}
+    ${reasonBar}
     ${covs}
     <div class="speak-entry"><input class="search" data-input="${g.kind}" data-key="${g.key}" placeholder="${esc(g.ph)}" autocomplete="off"><button class="btn primary" id="speak-search">搜索</button></div>
     <div class="results" id="res-${g.key}"><div class="hint">输入关键词后，点「搜索」或按回车，从 TMDB 全库查找（中英文、不完整片名都可以，例如「罗汉」「Tom Hanks」）。</div></div>
@@ -321,11 +365,14 @@ function renderStep2(el){
         const x=JSON.parse(decodeURIComponent(b.dataset.payload));
         const pid=g.kind==='movie'||g.kind==='tv'?x.tmdb_id:(x.local_id||x.id);
         if(S.spoken[g.key].some(y=>String(y.id)===String(pid))){box.innerHTML='<div class="hint">这条已经记下了，换一个试试。</div>';return;}
-        if(g.key==='movies')S.spoken.movies.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster});
-        else if(g.key==='series')S.spoken.series.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster});
+        let addedIdx=-1;
+        if(g.key==='movies'){S.spoken.movies.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster,reasons:[]});addedIdx=S.spoken.movies.length-1;}
+        else if(g.key==='series'){S.spoken.series.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster,reasons:[]});addedIdx=S.spoken.series.length-1;}
         else S.spoken[g.key].push({id:pid,name:x.name,known_for:x.known_for,coverage:null});
-        saveDraft();renderStep2(el);renderDots();
-        el.querySelector('[data-input]')?.focus({preventScroll:true});
+        // v1.45：作品类点选后先追问喜欢原因，答完（或跳过）再回到搜索框。
+        if(addedIdx>=0){S.reasonFor={key:g.key,idx:addedIdx};saveDraft();renderStep2(el);renderDots();
+          el.querySelector('.reason-bar .rb-q')?.scrollIntoView({block:'nearest'});}
+        else{saveDraft();renderStep2(el);renderDots();el.querySelector('[data-input]')?.focus({preventScroll:true});}
       });
     }catch(e){if(seq===searchSeq[g.key])box.innerHTML='<div class="err">搜索服务暂时不可用，可换个关键词再试。</div>';}
   };
@@ -338,9 +385,13 @@ function renderStep2(el){
     else{e.preventDefault();doSearch();}
   };
   const back=el.querySelector('#speak-back');
-  if(back)back.onclick=()=>{S.spokenStage=Math.max(0,S.spokenStage-1);saveDraft();renderStep2(el);renderDots();};
+  if(back)back.onclick=()=>{S.reasonFor=null;S.spokenStage=Math.max(0,S.spokenStage-1);saveDraft();renderStep2(el);renderDots();};
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
-    const [k,i]=b.dataset.rm.split('|');S.spoken[k].splice(Number(i),1);saveDraft();renderStep2(el);renderDots();
+    const [k,i]=b.dataset.rm.split('|'),idx=Number(i);
+    S.spoken[k].splice(idx,1);
+    // v1.45：删掉正在追问原因的那部（或其前面那部导致下标变化）时，取消追问避免错位。
+    if(S.reasonFor&&S.reasonFor.key===k){if(S.reasonFor.idx===idx||S.reasonFor.idx>idx)S.reasonFor=null;}
+    saveDraft();renderStep2(el);renderDots();
   });
   const covExpand=el.querySelector('#cov-expand');
   if(covExpand)covExpand.onclick=()=>{S.covOpen=true;saveDraft();renderStep2(el);};
@@ -349,6 +400,17 @@ function renderStep2(el){
   el.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{
     const [k,i,v]=b.dataset.cov.split('|');S.spoken[k][Number(i)].coverage=v;saveDraft();renderStep2(el);
   });
+  // v1.45：喜欢原因——多选 toggle；完成/跳过后清除追问并回到搜索框。
+  el.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{
+    if(!S.reasonFor)return;
+    const t=S.spoken[S.reasonFor.key][S.reasonFor.idx];
+    t.reasons=t.reasons||[];
+    const v=b.dataset.reason,i=t.reasons.indexOf(v);
+    if(i>=0)t.reasons.splice(i,1);else t.reasons.push(v);
+    saveDraft();renderStep2(el);
+  });
+  const rbDone=el.querySelector('#rb-done');
+  if(rbDone)rbDone.onclick=()=>{S.reasonFor=null;saveDraft();renderStep2(el);el.querySelector('[data-input]')?.focus({preventScroll:true});};
 }
 
 function renderStep3(el){
@@ -425,27 +487,36 @@ function renderStep6(el){
   const series=p.spoken_likes.series.length;
   const unknown=p.session_meta.unknown_count;
   const judged=p.session_meta.feedback_count;
+  // v1.45：按原因汇总，让用户看到「为什么喜欢」已被记下。
+  const reasonCount={};
+  (p.like_reasons||[]).forEach(lr=>(lr.reasons||[]).forEach(r=>{reasonCount[r]=(reasonCount[r]||0)+1;}));
+  const reasonLine=Object.keys(reasonCount).length
+    ?Object.entries(reasonCount).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${REASON_LABEL[r]||r} ${n}`).join('、')
+    :'还没说，跳过也不影响推荐';
   el.innerHTML=`<div class="step-head"><div class="kicker">⑥ 你的观影口味小档案</div><h1>这是你刚才告诉我们的</h1><p>测试结果会进入你的用户数据：说出口的喜欢与判断写入显式标记，猜片反馈单独保存，不会被后续判断回溯削弱。</p></div>
   <div class="card summary">
     <div class="line">你喜欢的题材：<b>${esc(gs)}</b> <button class="link" data-edit="3">修改</button></div>
     <div class="line">你提到的电影：已确认 <b>${movies}</b> 部；这些片子不会再出现在猜片里。 <button class="link" data-edit="2">修改</button></div>
     <div class="line">你喜欢的电视剧：${series?`<b>${series}</b> 部，已记进剧集口味。`:'还没填，会根据你的电影偏好推断（例如喜欢《偷天陷阱》这类犯罪 / 悬疑片，会推荐《绝命毒师》《绝命律师》；喜欢喜剧则推荐《老友记》）。'} <button class="link" data-edit="2">${series?'修改':'去补充'}</button></div>
+    <div class="line">你喜欢这些作品的缘由：<b>${esc(reasonLine)}</b> <button class="link" data-edit="2">修改</button></div>
     <div class="line">你提到的人：${esc(peopleLine)} <button class="link" data-edit="2">修改</button></div>
     <div class="line">想看的国家 / 地区：<b>${esc(S.opts.countries.filter(c=>S.countries.includes(c.value)).map(c=>c.name).join('、')||'未选择，可跳过')}</b> <button class="link" data-edit="4">修改</button></div>
     <div class="line">猜片判断：${judged} 部，其中 <b>${unknown}</b> 部「还没看过」，这部分不会当成「一般」。 <button class="link" data-edit="5">修改</button></div>
   </div>
-  <div class="card"><div class="err hidden" id="save-err"></div><button class="btn primary" id="save-taste">保存我的观影口味小档案</button><button class="btn" id="retest" style="margin-left:8px">重新测试</button><button class="btn hidden" id="go-home">返回品味首页</button></div>`;
+  // v1.46：底部只留一个主操作「完成并返回首页」——保存成功即回首页，不再有
+  // 「已保存 / 返回品味首页 / 完成」多按钮啰嗦重复、点了没反应的误会。
+  <div class="card"><div class="err hidden" id="save-err"></div><button class="btn primary" id="save-taste">完成并返回首页</button><button class="btn" id="retest" style="margin-left:8px">重新测试</button></div>`;
   // v1.33：从确认页点「修改」进入某步，标记来源；改完点下一步直接回确认页，不再走完整流程。
   el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{S.editFromSummary=true;go(Number(b.dataset.edit));});
   $('#save-taste').onclick=async()=>{
     const btn=$('#save-taste'),err=$('#save-err');btn.disabled=true;btn.textContent='正在保存…';err.classList.add('hidden');
     try{
       await post('/v1/taste/profile',{...p,token:S.token});
-      clearDraft();$('#go-home').classList.remove('hidden');btn.textContent='已保存';
-    }catch(e){err.textContent=e.message;err.classList.remove('hidden');btn.disabled=false;btn.textContent='保存我的观影口味小档案';}
+      clearDraft();
+      location.href='index.html'; // v1.46：完成即回首页
+    }catch(e){err.textContent=e.message;err.classList.remove('hidden');btn.disabled=false;btn.textContent='完成并返回首页';}
   };
   $('#retest').onclick=()=>{clearDraft();location.href='taste-test.html?edit=new'+(S.token?'&t=1':'');};
-  $('#go-home').onclick=()=>{location.href='index.html';};
 }
 
 $('#next').onclick=()=>{
@@ -462,7 +533,7 @@ $('#next').onclick=()=>{
   // v1.30：第2步底部「下一步/下一项」——未到最后一种时只切到下一类（电影→剧→演员→导演），
   // 最后一种才真正进入第3步。移除卡片内重复的「下一项」按钮后，此处为唯一推进入口。
   if(S.step===2&&S.spokenStage<SPEAK_GROUPS.length-1){
-    S.spokenStage++;saveDraft();render();
+    S.reasonFor=null;S.spokenStage++;saveDraft();render();
     return;
   }
   if(S.step===2)S.spokenStage=SPEAK_GROUPS.length;
@@ -470,7 +541,7 @@ $('#next').onclick=()=>{
 };
 // v1.33：第2步内「上一步」退回上一个影人类别（导演→演员→电视剧→电影），而不是跳回性别年龄。
 $('#prev').onclick=()=>{
-  if(S.step===2&&S.spokenStage>0){S.spokenStage--;saveDraft();render();return;}
+  if(S.step===2&&S.spokenStage>0){S.reasonFor=null;S.spokenStage--;saveDraft();render();return;}
   go(S.step-1);
 };
 $('#leave').onclick=()=>{saveDraft();location.href='index.html';};
@@ -500,6 +571,16 @@ async function init(){
     if(d.profile&&Q.get('edit')!=='new'){
       const p=d.profile;
       S.demo=p.demographics||S.demo;S.spoken=p.spoken_likes||S.spoken;if(!S.spoken.series)S.spoken.series=[];
+      // v1.45：后端把电影/剧集存成纯 id 数字数组；回填时规范成 {id,...} 对象，
+      // 既能正确显示、保存，也方便把 like_reasons 挂回对应作品（兼容旧档案无 reasons）。
+      ['movies','series'].forEach(k=>{S.spoken[k]=(S.spoken[k]||[]).map(x=>
+        (x&&typeof x==='object')?x:{id:x,reasons:[]});});
+      (p.like_reasons||[]).forEach(lr=>{
+        const arr=lr&&lr.kind==='tv'?S.spoken.series:(lr&&lr.kind==='movie'?S.spoken.movies:null);
+        if(!arr||!Array.isArray(lr.reasons))return;
+        const it=arr.find(x=>String(x.id)===String(lr.id));
+        if(it)it.reasons=lr.reasons.slice();
+      });
       S.genreSel=(p.preferred_directions?.genres||[]).map(x=>String(x.genre_id));
       S.genres=Object.fromEntries((p.preferred_directions?.genres||[]).map(x=>[String(x.genre_id),x.strength]));
       S.countries=p.preferred_directions?.countries||[];
