@@ -205,6 +205,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .test-fb-btn:hover{background:rgba(198,161,92,.18)}
 .mobile .test-fb-btn{padding:0;width:34px;height:34px;justify-content:center;font-size:17px}
 .mobile .test-fb-btn #fb-label{display:none}
+/* v1.51 顶栏下载 APP 预留入口：横版/TV 常驻，竖版顶栏太挤收起（入口移到「我的」页）。 */
+.top-dl-btn .dl-ico{font-size:14px}
+.mobile .top-dl-btn{display:none}
 .avatar-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--accent2);font-weight:900;outline:none;display:grid;place-items:center;flex:none}
 .lang-btn{height:36px;border-radius:999px;border:1px solid var(--line);background:#161A20;color:var(--text);padding:0 12px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:92px;justify-content:center}
 .lang-wrap,.suggest-wrap{position:relative}
@@ -1158,6 +1161,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
     </div>
     <div class="top-actions">
       <button class="test-fb-btn focusable" id="test-fb-btn" type="button"><span class="fb-ico">✎</span> <span id="fb-label">意见反馈</span></button>
+      <button class="test-fb-btn top-dl-btn focusable" id="top-dl-btn" type="button"><span class="dl-ico">⬇</span> <span id="dl-label" data-i18n="App 下载">App 下载</span></button>
       <button class="tv-search-btn focusable" id="tv-search-btn" aria-label="搜索" title="搜索">⌕</button>
       <div class="lang-wrap">
         <button class="lang-btn focusable" id="lang-btn" aria-haspopup="true" aria-label="界面语言"><span class="lang-glyph" aria-hidden="true">◎</span><span id="lang-label">中文</span><span aria-hidden="true">⌄</span></button>
@@ -4103,6 +4107,8 @@ function setLang(code, persist=true, deferRender=false){
   // v1.31：测试中反馈按钮文案随语言更新。
   const fbLbl=$('#fb-label'); if(fbLbl)fbLbl.textContent=t('意见反馈');
   const fbBtn=$('#test-fb-btn'); if(fbBtn){fbBtn.title=t('意见反馈');fbBtn.setAttribute('aria-label',t('意见反馈'));}
+  // v1.51：顶栏下载 APP 预留按钮文案随语言更新（data-i18n 已覆盖文字，补 title/aria）。
+  const dlBtn=$('#top-dl-btn'); if(dlBtn){const d=t('App 下载');dlBtn.title=d;dlBtn.setAttribute('aria-label',d);}
   // v1.32：横版左下角齿轮 title/aria 随语言更新，避免静态 HTML 里出现 ${t()} 字面量。
   const gear=$('#side-account-gear'); if(gear){const g=t('账号管理');gear.title=g;gear.setAttribute('aria-label',g);}
   const tvSrh=$('#tv-search-btn'); if(tvSrh){const g=t('搜索');tvSrh.title=g;tvSrh.setAttribute('aria-label',g);}
@@ -5990,6 +5996,7 @@ function renderMeMobile(root){
       <button class="me-item focusable" id="me-privacy"><span class="me-ico">▤</span><span class="me-label">${esc(t('隐私与数据'))}</span><span class="me-val">›</span></button>
       <button class="me-item focusable" id="me-feedback"><span class="me-ico">✎</span><span class="me-label">${esc(t('意见反馈'))}</span><span class="me-val">${esc(t('测试中'))} ›</span></button>
       <button class="me-item focusable" id="me-guide"><span class="me-ico">?</span><span class="me-label">${esc(t('使用帮助'))}</span><span class="me-val">›</span></button>
+      <button class="me-item focusable" id="me-download"><span class="me-ico">⬇</span><span class="me-label">${esc(t('App 下载'))}</span><span class="me-val">${esc(t('即将开放'))} ›</span></button>
       <button class="me-item focusable" id="me-about"><span class="me-ico">ℹ</span><span class="me-label">${esc(t('关于品味'))}</span><span class="me-val">v1.0 ›</span></button>
     </div>
     <div id="me-account"></div>`;
@@ -6016,6 +6023,7 @@ function renderMeMobile(root){
   };
   $('#me-feedback',root).onclick=()=>openFeedback();
   $('#me-guide',root).onclick=()=>openHelpDoc('guide');
+  $('#me-download',root).onclick=()=>openAppDownload();
   $('#me-about',root).onclick=()=>toast(t('品味 TRUE GRID · 只为找对下一部')+' · v1.0');
 }
 /* 语言切换从顶栏下沉到「我的」后，用底部弹出层承载（保持五语可切换）。 */
@@ -7892,6 +7900,13 @@ function bindTopActions(){
     fbBtn.title=t('意见反馈'); fbBtn.setAttribute('aria-label',t('意见反馈'));
     const lbl=$('#fb-label'); if(lbl)lbl.textContent=t('意见反馈');
     fbBtn.onclick=()=>openFeedback();
+  }
+  // v1.51 顶栏下载 APP 预留入口（横版/TV）：点击复用 openAppDownload 的预留弹窗。
+  const dlTopBtn=$('#top-dl-btn');
+  if(dlTopBtn){
+    const d=t('App 下载'); dlTopBtn.title=d; dlTopBtn.setAttribute('aria-label',d);
+    const dlLbl=$('#dl-label'); if(dlLbl)dlLbl.textContent=d;
+    dlTopBtn.onclick=()=>openAppDownload();
   }
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
