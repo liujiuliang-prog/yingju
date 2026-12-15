@@ -1,0 +1,6 @@
+// 品味 · 安卓单 APK WebView 外壳 —— 顶层构建脚本
+// 子模块配置见 app/build.gradle。AGP 与 Gradle 版本由 gradle-wrapper.properties 锁定，
+// 出包走 GitHub Actions（CI 装 Android SDK），本地无需 SDK。
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

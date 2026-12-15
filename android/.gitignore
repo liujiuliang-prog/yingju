@@ -1,0 +1,22 @@
+# Gradle / Android 本地构建产物（不入库）
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# 签名密钥（严禁提交）
+*.jks
+*.keystore
+signing/
+
+# 系统
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
