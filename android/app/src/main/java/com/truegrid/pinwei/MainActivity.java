@@ -165,8 +165,7 @@ public class MainActivity extends Activity {
                 || keyCode == KeyEvent.KEYCODE_ENTER
                 || keyCode == KeyEvent.KEYCODE_DPAD_CENTER
                 || keyCode == KeyEvent.KEYCODE_MENU
-                || keyCode == KeyEvent.KEYCODE_ESCAPE
-                || keyCode == KeyEvent.KEYCODE_CONTEXT_MENU;
+                || keyCode == KeyEvent.KEYCODE_ESCAPE;
     }
 
     private void onBackPressedFromRemote() {
