@@ -1,0 +1,73 @@
+name: 影视荐 · 补标审阅产物硬校验（SOP 自动卡死）
+
+# 把 Issue #3 十部验收沉淀的核对清单接入 CI：
+# 任何 review 产物或校验脚本变更，自动跑硬校验，失败即 block。
+# 纯静态校验：不 checkout 生产库写入、不部署、不碰 KV、不接触任何 key。
+
+on:
+  workflow_dispatch:  # 支持手动触发补跑历史产物
+  push:
+    branches: [main]
+    paths:
+      - 'yingju-m1/data/review/**'
+      - 'yingju-m1/pipeline/validate_review_tags.py'
+      - 'yingju-m1/pipeline/ai_tagging.py'
+      - '.github/workflows/validate-review-tags.yml'
+  pull_request:
+    paths:
+      - 'yingju-m1/data/review/**'
+      - 'yingju-m1/pipeline/validate_review_tags.py'
+      - 'yingju-m1/pipeline/ai_tagging.py'
+      - '.github/workflows/validate-review-tags.yml'
+
+concurrency:
+  group: validate-review-tags
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 校验所有 review 产物
+        shell: bash
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          cd yingju-m1/pipeline
+
+          csvs=(../data/review/*_final.csv)
+          if [ ${#csvs[@]} -eq 0 ]; then
+            echo "::warning::review 目录无 *_final.csv，跳过校验"
+            exit 0
+          fi
+
+          fail=0
+          for csv in "${csvs[@]}"; do
+            echo "===== 校验: $csv ====="
+            args=(--csv "$csv" --source ai_tagging.py)
+            # 配对 raw.jsonl：去 .csv 后拼 _raw.jsonl（如 glm_gap10_final.csv -> glm_gap10_final_raw.jsonl）
+            base="${csv%.csv}"
+            raw="${base}_raw.jsonl"
+            if [ -f "$raw" ]; then
+              args+=(--raw "$raw")
+            fi
+            # 期望行数：能从文件名 *_n<N>.csv 解析则带上（如 glm_b02_n200_final.csv）
+            if [[ "$csv" =~ _n([0-9]+)_final\.csv$ ]]; then
+              args+=(--expect "${BASH_REMATCH[1]}")
+            fi
+            python3 validate_review_tags.py "${args[@]}" || fail=1
+          done
+
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::补标审阅产物硬校验未通过，自动卡死（详见上方 FAIL 项）"
+            exit 1
+          fi
+          echo "所有 review 产物硬校验通过。"
