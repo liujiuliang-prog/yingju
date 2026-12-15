@@ -891,19 +891,44 @@ async def set_watched(env, uid, mid, flag):
 
 
 async def user_marks_full(env, uid):
-    """账号标记全集：喜好三态来自 mark，已观看来自 user_watched。"""
+    """账号标记全集：喜好三态来自 mark，已观看来自 user_watched。
+
+    v1.64 性能优化：随响应一次性带上每条标记的轻量 card（电影），
+    前端无需再对每个标记串行请求 /v1/movies/{id}（N+1，30 部要 15~60 秒）。
+    复用 light_ctx 已加载的 film 快照 by_id + brief()，不额外读 KV。
+    剧集标记为负 id，不在 film 快照，card 留空由前端逐个兜底（通常极少）。
+    """
     ms = await marks_of(env, uid)
     ws = await watched_of(env, uid)
+    # 一次性加载 film 快照构造 card；失败不影响主流程（card 留空走前端兜底）。
+    by_id = {}
+    dn = None
+    try:
+        light, meta, _idx, _tags, by_id = await light_ctx(
+            env, "zh", need_index=False, need_tags=False)
+        dn = domain_names(meta)
+    except Exception as _ce:
+        print("marks/full card ctx failed:", _ce)
     items = []
+    def _with_card(item, mid):
+        src = by_id.get(int(mid)) if (isinstance(mid, int) and mid > 0) else None
+        if src is not None:
+            try:
+                item["card"] = brief(src, dn, "zh")
+            except Exception:
+                pass
+        return item
     for mid, v in ms.items():
         st = v.get("state")
-        items.append({"movie_id": mid, "state": st,
-                      "watched": bool(mid in ws or st == "watched"),
-                      "scene": v.get("scene")})
+        item = {"movie_id": mid, "state": st,
+                "watched": bool(mid in ws or st == "watched"),
+                "scene": v.get("scene")}
+        items.append(_with_card(item, mid))
     for mid in ws:
         if mid not in ms:
-            items.append({"movie_id": mid, "state": None,
-                          "watched": True, "scene": "detail"})
+            item = {"movie_id": mid, "state": None,
+                    "watched": True, "scene": "detail"}
+            items.append(_with_card(item, mid))
     return J({"items": items, "total": len(items)})
 
 

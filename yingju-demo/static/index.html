@@ -4736,7 +4736,16 @@ async function loadRemoteMarks(){
     const mid=Number(r.movie_id)||0; if(!mid)continue;
     let type=mid<0?'series':'movie';
     let key=type+':'+Math.abs(mid);
+    // v1.64：后端 marks/full 已随响应带回电影 card，直接用，不再逐个串行请求详情（N+1 是登录慢的根因）。
+    // 仅当后端没给 card（剧集负 id / 边界）时才走 /v1/movies/{id} 兜底。
     let card=(state.marks[key]&&state.marks[key].card)||null;
+    if(!card&&r.card){
+      card=normCard(r.card);
+      card._id=String(Math.abs(mid));
+      card._key=markKey(card);
+      key=card._key;
+      state.cardCache[key]=card;
+    }
     if(!card){
       try{
         const det=await api('/v1/movies/'+mid);
