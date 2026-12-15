@@ -13,6 +13,7 @@ yingju-m1/data/posters/
 yingju-m1/config.env
 **/config.env
 **/tmdb.env
+**/.dev.vars
 *.pem
 *.key
 

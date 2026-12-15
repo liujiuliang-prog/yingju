@@ -459,23 +459,54 @@ AI_ALIAS_MAX = 2000          # 单条消息最大字符数
 AI_MAX_MESSAGES = 20         # 最多消息条数
 AI_MAX_TOKENS = 512          # 输出上限，控制 Neurons 消耗
 
+# v1.61：智谱 GLM（OpenAI 兼容接口，key 走 Secret，不进仓库）。
+# key 注入方式：`wrangler secret put ZHIPU_API_KEY`；本地开发放 .dev.vars（已忽略）。
+# 免费模型仅 glm-4-flash / glm-4.5-flash，其余需付费资源包，故只白名单这两个。
+ZHIPU_MODELS = {
+    "glmflash": "glm-4-flash",     # 免费·快·非推理（问答/补标默认）
+    "glm45":    "glm-4.5-flash",   # 免费·推理型·更强但慢，max_tokens 需给足
+}
+ZHIPU_BASE = "https://open.bigmodel.cn/api/paas/v4"
+ZHIPU_MAX_TOKENS = 2048
+
+
+async def _zhipu_chat(env, clean, alias, requested_max):
+    """智谱渠道：从 Secret 读 key，fetch OpenAI 兼容接口，透传 choices。"""
+    zkey = ""
+    try:
+        zkey = (getattr(env, "ZHIPU_API_KEY", "") or "").strip()
+    except Exception:
+        pass
+    if not zkey:
+        return J({"error": "智谱 key 未配置",
+                  "hint": "部署后执行 wrangler secret put ZHIPU_API_KEY；或改用 Workers AI 默认模型"}, 503)
+    zmodel = ZHIPU_MODELS[alias]
+    mt = max(1, min(int(requested_max or 1024), ZHIPU_MAX_TOKENS))
+    try:
+        resp = await fetch(ZHIPU_BASE + "/chat/completions", {
+            "method": "POST",
+            "headers": {"Authorization": "Bearer " + zkey, "Content-Type": "application/json"},
+            "body": json.dumps({"model": zmodel, "messages": clean, "max_tokens": mt}),
+        })
+        data = to_py(await resp.json())
+        if not isinstance(data, dict):
+            return J({"error": "智谱返回格式异常", "raw": str(data)[:200]}, 502)
+        if data.get("error"):
+            return J({"error": "智谱调用失败", "detail": str(data["error"])[:300]}, 502)
+        return J({"model": zmodel, "provider": "zhipu",
+                  "choices": data.get("choices"), "usage": data.get("usage")})
+    except Exception as e:
+        return J({"error": "智谱调用失败", "detail": str(e)[:300],
+                  "hint": "确认 Secret 已配置、免费额度可用、max_tokens 足够（推理模型需更大）"}, 502)
+
 
 async def ai_chat(env, payload, key_ok):
-    """受保护的 AI chat：OpenAI 兼容 messages 入参，走 env.AI.run()。"""
+    """受保护的 AI chat：OpenAI 兼容 messages 入参。默认走 env.AI.run()；
+    model=glmflash/glm45 时改走智谱（Secret 注入 key）。"""
     if not key_ok:
         return J({"error": "forbidden"}, 403)
-    ai = getattr(env, "AI", None)
-    if ai is None:
-        return J({"error": "AI binding 未配置（wrangler.toml 需 [ai] binding=\"AI\"）",
-                  "hint": "部署后生效；本地/隔离环境无 Workers AI"}, 503)
     p = payload if isinstance(payload, dict) else {}
     alias = str(p.get("model") or "default")
-    model = AI_MODELS.get(alias)
-    if not model:
-        # 允许直接传白名单内的真实 model id
-        model = alias if alias in AI_MODELS.values() else None
-    if not model:
-        return J({"error": "unsupported model", "allowed": list(AI_MODELS)}, 400)
     msgs = p.get("messages")
     if not isinstance(msgs, list) or not msgs:
         return J({"error": "messages required (array of {role, content})"}, 400)
@@ -497,6 +528,37 @@ async def ai_chat(env, payload, key_ok):
         max_tokens = int(max_tokens) if max_tokens else AI_MAX_TOKENS
     except Exception:
         max_tokens = AI_MAX_TOKENS
+
+    # v1.61 智谱优先：只要 Cloudflare 侧注入了 ZHIPU_API_KEY（Secret，不落盘），
+    # 常规请求一律走智谱免费 token，不消耗 Workers AI 每天 1 万 Neurons（我们自身紧张额度）。
+    # Workers AI 仅作兜底：未配置智谱 key 时行为与旧版完全一致。
+    zkey = ""
+    try:
+        zkey = (getattr(env, "ZHIPU_API_KEY", "") or "").strip()
+    except Exception:
+        pass
+    if zkey or alias in ZHIPU_MODELS:
+        if alias in ZHIPU_MODELS:
+            z_alias = alias
+        else:
+            # smart/glm 语义是"要更聪明"→ glm-4.5-flash；default 及其余 → 快省的 glm-4-flash
+            z_alias = "glm45" if alias in ("smart", "glm") else "glmflash"
+        # 智谱走免费 token，不受 Workers AI 的 512 上限；未显式指定时给足推理模型的输出空间
+        z_max = max_tokens if p.get("max_tokens") else 1024
+        return await _zhipu_chat(env, clean, z_alias, z_max)
+
+    # Workers AI 渠道（兜底：未配置智谱 key）。
+    ai = getattr(env, "AI", None)
+    if ai is None:
+        return J({"error": "AI binding 未配置（wrangler.toml 需 [ai] binding=\"AI\"）",
+                  "hint": "部署后生效；本地/隔离环境无 Workers AI"}, 503)
+    model = AI_MODELS.get(alias)
+    if not model:
+        # 允许直接传白名单内的真实 model id
+        model = alias if alias in AI_MODELS.values() else None
+    if not model:
+        return J({"error": "unsupported model",
+                  "allowed": list(AI_MODELS) + list(ZHIPU_MODELS)}, 400)
     max_tokens = max(1, min(max_tokens, AI_MAX_TOKENS))
     inp = {"messages": clean, "max_tokens": max_tokens}
     try:
@@ -6318,7 +6380,13 @@ class Default(WorkerEntrypoint):
             return OPTIONS()
 
         if path == "/health":
-            return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE), "ai": bool(getattr(env, "AI", None))})
+            _zp = False
+            try:
+                _zp = bool((getattr(env, "ZHIPU_API_KEY", "") or "").strip())
+            except Exception:
+                pass
+            return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE),
+                      "ai": bool(getattr(env, "AI", None)), "zhipu": _zp})
         # v1.60 Workers AI chat：受 OPS_KEY 保护，避免公开薅额度。OpenAI 兼容 messages 入参。
         if method == "POST" and path == "/v1/ai/chat":
             _key = g("key") or request.headers.get("X-Ops-Key", "")
