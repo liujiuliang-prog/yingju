@@ -82,7 +82,7 @@ def sanitize(tags):
 
 def load_conf():
     cfg = {"LLM_BASE_URL": "https://open.bigmodel.cn/api/paas/v4",
-           "LLM_MODEL": "glm-4-flash"}
+           "LLM_MODEL": "glm-4.5-flash"}
     path = os.environ.get("YINGJU_LLM_CONF") or os.path.join(HERE, "config.env")
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:

@@ -28,9 +28,9 @@ on:
         default: '200'
         type: string
       model:
-        description: 'GLM 模型'
+        description: 'GLM 模型（glm-4-flash 能力不足会把子类答成大类，务必用 glm-4.5-flash）'
         required: false
-        default: 'glm-4-flash'
+        default: 'glm-4.5-flash'
         type: string
 
 concurrency:
