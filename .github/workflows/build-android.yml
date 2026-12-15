@@ -23,13 +23,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 设置 Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 安装构建工具与平台
+      - name: 定位 Android SDK 并安装平台
+        # ubuntu-latest 已预装 Android SDK；不用 setup-android@v3（它会更新已废弃的 tools 包而失败）。
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -z "$SDKMGR" ]; then
+            echo "未找到 sdkmanager"; ls -la "$ANDROID_HOME"; exit 1
+          fi
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
+          echo "SDK=$ANDROID_HOME platform34/build-tools34.0.0 就绪"
 
       - name: 写入正式签名密钥（可选）
         env:
