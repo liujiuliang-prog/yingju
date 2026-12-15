@@ -118,6 +118,14 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:300px minm
 #discover-side:not(.folded) .sp-head>span::after{content:' ⌄';color:var(--dim2)}
 /* 分组标签：小字 + 大字距 + 偏灰，弱化到"标签"层级（IMDB/TMDB 的 section label 做法） */
 .sp-head{display:flex;align-items:center;gap:8px;margin:0 8px 10px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.14em}
+/* v1.56 BUG-015：横版侧栏字号整体上调；二级菜单标题≥选项字重/字号，恢复层级（不改布局尺寸） */
+.tv .nav-item{font-size:16px}
+.tv .sp-head{font-size:15px;font-weight:800;letter-spacing:.08em}
+.tv .sp-head .sp-toggle{font-size:13px}
+.tv .side-seg button{font-size:15px}
+.tv .sg-label{font-size:13px}
+.tv .side-user .un{font-size:14px}
+.tv .side-foot{font-size:12px}
 .sp-head .sp-toggle{margin-left:auto;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;padding:4px 2px;outline:none}
 /* v0.6.0 §2.1：热播/榜单大类在横版左栏纵向单列排布（不是两列网格）。 */
 .side-seg{display:grid;grid-template-columns:1fr;gap:2px}
@@ -798,28 +806,28 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .detail-titlewrap{flex:1;min-width:0;padding-top:0}
 .detail-info{min-width:0}
 .detail-info h2{font-size:30px;margin:0 0 8px;line-height:1.22;overflow-wrap:anywhere}
-.detail-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--dim);font-size:14px;margin-bottom:8px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--dim);font-size:15px;margin-bottom:10px}
 .detail-meta .sep{color:#465263}
-.detail-meta .score{color:var(--accent2);font-weight:900;font-size:16px}
-.detail-meta .src{color:var(--dim2);font-size:12px}
+.detail-meta .score{color:var(--accent2);font-weight:900;font-size:18px}
+.detail-meta .src{color:var(--dim2);font-size:13px}
 .detail-synopsis{line-height:1.75;color:#D3D9E1;font-size:14px;max-width:820px}
 .detail-crew{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-size:13px;color:#D3D9E1;line-height:1.6}
 .detail-crew .line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .detail-crew .k{color:var(--dim);display:inline-block;min-width:56px;flex:0 0 56px;padding-top:6px}
 .detail-crew .v{color:#EDEFF2;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
 .detail-crew .v.pills{display:flex;flex-wrap:wrap;gap:7px;padding-top:2px}
-/* v0.8.4 演职员：每人一行（头像+姓名链接+心形），横竖同一 DOM */
-.crew-rows{display:flex;flex-direction:column;gap:2px}
-.crew-row{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 8px;border-radius:9px}
+/* v1.56 BUG-016 演职员：横排照片卡（照片+下方人名+♥角标），横竖同一 DOM，一行放不下换行 */
+.crew-rows{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px}
+.crew-row{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px;min-height:0;padding:6px 2px;position:relative;border-radius:11px}
 .crew-row:hover{background:var(--navon)}
-.crew-av{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--panel2);flex:none;color:var(--dim2);display:grid;place-items:center;font-size:12px;font-weight:900;overflow:hidden}
+.crew-av{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--panel2);flex:none;color:var(--dim2);display:grid;place-items:center;font-size:22px;font-weight:900;overflow:hidden}
 .crew-av img{width:100%;height:100%;object-fit:cover}
 .crew-av span{line-height:1}
 .crew-name.plain{color:var(--dim);pointer-events:none;text-decoration:none} /* v0.9.0：无人物资料＝不加链接、低调显示 */
 .crew-name.plain:hover{color:var(--dim);text-decoration:none}
-.crew-name{border:0;background:transparent;color:#EDEFF2;font-size:13px;font-weight:700;text-align:left;padding:0;cursor:pointer;flex:0 1 auto;min-width:0;max-width:calc(100% - 40px);outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crew-name{border:0;background:transparent;color:#EDEFF2;font-size:12px;font-weight:700;text-align:center;padding:0;cursor:pointer;flex:0 1 auto;min-width:0;max-width:88px;outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crew-name:hover,.crew-name:focus{color:var(--accent2);text-decoration:underline}
-.crew-heart{border:0;background:transparent;color:#5a6272;font-size:18px;line-height:1;padding:2px 2px 2px 5px;margin-left:1px;cursor:pointer;flex:none;outline:none}
+.crew-heart{position:absolute;right:6px;top:6px;border:0;background:rgba(8,11,16,.72);backdrop-filter:blur(2px);color:#5a6272;font-size:13px;line-height:1;padding:0;margin:0;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;cursor:pointer;flex:none;outline:none}
 .crew-tip{font-size:11px;color:var(--dim2);line-height:1.5;padding:0 8px 7px}
 .crew-tip b{color:var(--accent2);font-weight:800}
 .crew-heart.on{color:#e8506a}
@@ -847,8 +855,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .video-links a:hover{border-color:var(--accent);color:var(--accent2)}
 .detail-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .detail-tags span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--dim);font-size:12px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+/* v1.56 BUG-016：横版评价按钮一行、正版渠道独占一行（复用竖版 grid 思路） */
+.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0;max-width:760px}
 .action-btn{border:1px solid var(--line);background:#161F2A;border-radius:10px;padding:11px 16px;font-weight:900;color:var(--dim)}
+.actions .watch-options{grid-column:1 / -1;margin-top:2px}
 .action-btn.on{background:rgba(198,161,92,.2);border-color:var(--accent);color:var(--accent2)}
 .action-btn[data-act="dislike"].on{background:rgba(228,91,91,.18);border-color:var(--red);color:#FF9999}
 .action-btn[data-act="so-so"].on{background:rgba(91,155,255,.16);border-color:var(--blue);color:#9DC2FF}
@@ -868,7 +878,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .detail-poster{width:84px;flex-basis:84px}
 .mobile .detail-titlewrap{padding-top:0}
 .mobile .detail-info h2{font-size:20px}
-.mobile .detail-meta{font-size:12px;gap:6px 10px}
+.mobile .detail-meta{font-size:13px;gap:6px 10px}
 .mobile .detail-crew .k{flex-basis:60px;min-width:60px;padding-top:6px}
 /* v1.0 竖版详情（设计书 §3.2）：沉浸大图 ＋ 评价/观看前置 ＋ 主演横滑。
    只调整排序与排布，不改 DOM 结构，桌面端与 TV 端完全不受影响。 */
@@ -876,7 +886,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .detail-body{margin-top:-50px}
 .mobile .detail-info{display:flex;flex-direction:column}
 .mobile .detail-headline{order:1}
-.mobile .actions{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.mobile .detail-tags{order:2}
+.mobile .actions{order:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
 .mobile .actions .action-btn{min-height:44px;font-size:14px;padding:0 4px;border-radius:11px}
 .mobile .actions [data-act="watched"]{grid-column:1 / span 2}
 .mobile .actions .watch-options{grid-column:1 / -1;margin:0}
@@ -889,8 +900,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .actions .watch-options .action-btn.watch:first-of-type{background:var(--accent);color:#161206;border-color:var(--accent);font-weight:800}
 .mobile .actions .watch-options .action-btn.watch .plat{opacity:.75;font-size:10px;margin-left:5px}
 .mobile .actions .copy-search{display:none}
-.mobile .detail-synopsis{order:3}
-.mobile .detail-tags{order:4}
+/* v1.56 BUG-016：简介顺延(order4)，题材已提前到 order2，与横版 DOM 顺序一致 */
+.mobile .detail-synopsis{order:4}
 .mobile .reason{order:5}
 .mobile .detail-crew{order:6}
 .mobile .detail-videos{order:7}
@@ -960,6 +971,11 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .modal-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px;color:var(--dim);font-weight:700}
 .modal-field input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:15px;font-weight:600;outline:none}
 .modal-field input:focus{border-color:var(--accent)}
+/* v1.56 BUG-018：密码框「显示密码」眼睛按钮 */
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{width:100%;padding-right:46px}
+.pw-eye{position:absolute;right:6px;border:0;background:transparent;color:var(--dim2);font-size:16px;line-height:1;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;outline:none;border-radius:8px}
+.pw-eye:hover{color:var(--accent2);background:var(--navon)}
 .modal-field .field-tip{font-size:11px;font-weight:400;line-height:1.5;color:var(--dim);opacity:.85;margin-top:-2px}
 .modal.download-modal{width:min(680px,94vw)}
 /* v1.18 登录/注册左右并列：宽屏两栏，窄屏堆叠。 */
@@ -1162,7 +1178,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
       <div class="nav-group" data-group="search">
         <button class="nav-item focusable" data-nav="search" data-nav-root="search" aria-expanded="false"><span class="nav-ico">⌕</span><span data-i18n="搜索">搜索</span><span class="nav-caret">›</span></button>
         <div class="nav-sub hidden" id="search-side">
-          <div class="side-search"><input id="q-side" type="search" autocomplete="off" data-i18n="您可以搜索一切…" aria-label="搜索" placeholder="搜片名、演员或导演"><button class="focusable" id="q-side-go" data-i18n="搜索">搜索</button></div>
+          <div class="side-search"><input id="q-side" type="search" autocomplete="off" data-i18n="您可以搜索一切…" aria-label="搜索" placeholder="请使用片名和人名进行搜索"><button class="focusable" id="q-side-go" data-i18n="搜索">搜索</button></div>
           <div class="side-btns" id="search-scope"></div>
           <div class="suggest hidden" id="sug-side"></div>
         </div>
@@ -1369,7 +1385,7 @@ const I18N = {
     '配对已超时，请重新获取': '配对已超时，请重新获取',
     '配对码已过期，请重新获取': '电视上的号码过期了，请重新获取',
     '已收到手机输入': '已收到手机输入',
-    '您可以搜索一切…': '你可以搜任何想看的…',
+    '您可以搜索一切…': '请使用片名和人名进行搜索',
     '猜你口味': '猜你口味',
     '电视剧推荐': '电视剧推荐',
     '再次测试偏好': '再次测试偏好',
@@ -1749,7 +1765,7 @@ const I18N = {
     '配对已超时，请重新获取': '配對已逾時，請重新取得',
     '配对码已过期，请重新获取': '配對碼已過期，請重新取得',
     '已收到手机输入': '已收到手機輸入',
-    '您可以搜索一切…': '你可以搜任何想看的…',
+    '您可以搜索一切…': '請使用片名和人名進行搜尋',
     '猜你口味': '猜你口味',
     '电视剧推荐': '電視劇推薦',
     '再次测试偏好': '再次測試偏好',
@@ -2134,7 +2150,7 @@ const I18N = {
     '配对已超时，请重新获取': 'Pairing timed out — please retry',
     '配对码已过期，请重新获取': 'Pairing code expired — please retry',
     '已收到手机输入': 'Received phone input',
-    '您可以搜索一切…': 'Search anything you want to watch…',
+    '您可以搜索一切…': 'Search by movie or people name',
     '猜你口味': 'For your taste',
     '电视剧推荐': 'TV series for you',
     '再次测试偏好': 'Retake taste test',
@@ -2519,7 +2535,7 @@ const I18N = {
     '配对已超时，请重新获取': 'ペアリングがタイムアウトしました。再取得してください',
     '配对码已过期，请重新获取': 'コードが期限切れです。再取得してください',
     '已收到手机输入': 'スマホ入力を受信しました',
-    '您可以搜索一切…': '観たい作品を自由に検索…',
+    '您可以搜索一切…': '作品名或人名で検索してください',
     '猜你口味': 'あなたへのおすすめ',
     '电视剧推荐': 'おすすめドラマ',
     '再次测试偏好': '好みを再診断',
@@ -2905,7 +2921,7 @@ const I18N = {
     '配对已超时，请重新获取': '페어링 시간 초과. 다시 시도하세요',
     '配对码已过期，请重新获取': '페어링 코드 만료. 다시 시도하세요',
     '已收到手机输入': '휴대폰 입력을 받았어요',
-    '您可以搜索一切…': '보고 싶은 작품을 자유롭게 검색…',
+    '您可以搜索一切…': '영화 제목이나 인물 이름으로 검색하세요',
     '猜你口味': '취향 추천',
     '电视剧推荐': '추천 드라마',
     '再次测试偏好': '취향 다시 검사',
@@ -7550,19 +7566,19 @@ function detailHTML(c,m={}){
             <div class="detail-meta">${metaHTML}</div>
           </div>
         </div>
+        <div class="detail-tags">${genres}</div>
         <div class="actions">
           ${MARK_ACTIONS.map(a=>`<button class="action-btn focusable ${a.id==='watched'?(m.watched?'on':''):(m.rating===a.id?'on':'')}" data-act="${a.id}">${esc(t(a.label==='已观看'?'已观看':a.label))}</button>`).join('')}
-          <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
           <button class="action-btn copy-search focusable" data-copy-search="1" title="${esc(t('复制搜索词'))}">⧉ ${t('复制搜索词')}</button>
+          <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
         </div>
         <div class="detail-synopsis">${esc(synopsis)}</div>
-        <div class="detail-tags">${genres}</div>
         ${(window.YJ_SHOW_REASON!==false&&c.reason)?`<div class="reason">${t('为什么推荐')}：${esc(c.reason)}</div>`:''}
         <div class="detail-crew" id="detail-crew">
-          ${state.seedTalents?`<div class="crew-tip">${t('喜欢就点心')}</div>`:''}
           <div class="line"><span class="k">${t('发行时间')}</span><span class="v" id="crew-release">${esc(c.release_date||(c.year?String(c.year):t('未标注')))}</span></div>
           <div class="line"><span class="k">${t('导演')}</span><span class="v"><div class="crew-rows" id="crew-directors">${crewRows(c.directors,'director',6)}</div></span></div>
           <div class="line"><span class="k">${t('主演')}</span><span class="v"><div class="crew-rows" id="crew-cast">${crewRows(c.cast,'actor',8)}</div></span></div>
+          ${state.seedTalents?`<div class="crew-tip">${t('喜欢就点心')}</div>`:''}
         </div>
         <div class="detail-videos" id="detail-videos">
           <h3>${t('片花 / 影评')}</h3>
@@ -8025,7 +8041,26 @@ function menuDirection(key){
 }
 
 /* ---------- 顶部弹窗 ---------- */
-function openModal(html){ $('#modal-box').innerHTML=html; $('#modal-overlay').classList.add('on'); }
+function openModal(html){ const box=$('#modal-box'); box.innerHTML=html; enhancePwToggle(box); $('#modal-overlay').classList.add('on'); }
+/* v1.56 BUG-018：给弹窗内每个密码框包一层 .pw-wrap 并加「显示/隐藏密码」眼睛按钮。
+   用事件委托，只在 document 上绑一次；重复渲染不会重复绑定。 */
+function enhancePwToggle(root){
+  if(!root)return;
+  root.querySelectorAll('input[type=password]').forEach(inp=>{
+    if(inp.parentElement&&inp.parentElement.classList.contains('pw-wrap'))return; // 已处理
+    const wrap=document.createElement('span'); wrap.className='pw-wrap';
+    inp.parentNode.insertBefore(wrap,inp); wrap.appendChild(inp);
+    const btn=document.createElement('button'); btn.type='button'; btn.className='pw-eye focusable';
+    btn.setAttribute('aria-label',atc('显示密码')); btn.textContent='◉'; btn.title=atc('显示密码');
+    wrap.appendChild(btn);
+  });
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest&&e.target.closest('.pw-eye'); if(!btn)return;
+  const inp=btn.parentElement&&btn.parentElement.querySelector('input'); if(!inp)return;
+  const show=inp.type==='password'; inp.type=show?'text':'password';
+  btn.textContent=show?'◌':'◉'; btn.setAttribute('aria-label',atc(show?'隐藏密码':'显示密码'));
+});
 /* v1.31 意见反馈：顶栏「测试中·欢迎反馈」与账户页共用。游客用 anon_id，会员另带 user_id。 */
 function openFeedback(){
   const box=$('#modal-box'); if(!box)return;
