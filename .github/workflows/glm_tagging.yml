@@ -1,0 +1,105 @@
+name: 影视荐 · GLM 补标（受控，key 走 Secret）
+
+# ============================================================
+# 受控打标入口：散人/协作者手动触发，key 从 secrets.ZHIPU_API_KEY 注入，
+# 全程不接触明文 key，不写生产库 mirror.db 的 tag 表，不触发 daily-build。
+# 产物只落 yingju-m1/data/review/，由 liu 独立审阅后决定是否入库。
+#
+# 红线（不可越过）：
+#   1) key 只从 secret 读取，禁止 echo/打印/写进任何文件；
+#   2) 只产出审阅 CSV + raw jsonl，绝不 INSERT/UPDATE/DELETE 生产 tag 表；
+#   3) 不触发 daily-build / 不碰线上 KV；
+#   4) 入库决策权在 liu，本 workflow 不入库。
+# ============================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式'
+        required: true
+        default: 'sample'
+        type: choice
+        options:
+          - sample   # 200 部样本审阅
+      limit:
+        description: '样本数量（sample 模式用）'
+        required: false
+        default: '200'
+        type: string
+      model:
+        description: 'GLM 模型'
+        required: false
+        default: 'glm-4-flash'
+        type: string
+
+concurrency:
+  group: glm-tagging
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 恢复电影库（Actions Cache 优先，仓库引导包兜底）
+        uses: actions/cache/restore@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-glm
+          restore-keys: |
+            mirror-db-
+
+      - name: 解压电影库
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if [ -f yingju-m1/data/mirror.db.gz ]; then
+            echo "已从 Actions Cache 恢复电影库"
+          else
+            echo "缓存未命中，使用仓库初始引导包"
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db
+
+      - name: 运行 GLM 打标（只读产出审阅表，不写生产库）
+        env:
+          LLM_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          LLM_MODEL: ${{ inputs.model }}
+        run: |
+          cd yingju-m1/pipeline
+          python3 -u glm_sample_review.py \
+            --limit ${{ inputs.limit }} \
+            --out ../data/review/glm_sample_${{ inputs.limit }}.csv \
+            --raw ../data/review/glm_sample_${{ inputs.limit }}_raw.jsonl
+
+      - name: 提交审阅产物（仅 data/review/）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yingju-m1/data/review/
+          if ! git diff --cached --quiet; then
+            git commit -m "data: GLM 补标审阅产物（受控 workflow，key 走 secret）"
+            git push
+          else
+            echo "无新产物可提交"
+          fi
+
+      - name: 汇总
+        run: |
+          echo "### GLM 补标产物已生成" >> $GITHUB_STEP_SUMMARY
+          echo "- 产物在 yingju-m1/data/review/，请 liu 独立审阅后再决定是否入库" >> $GITHUB_STEP_SUMMARY
+          echo "- 本次未写生产库、未触发 daily-build、未碰线上 KV" >> $GITHUB_STEP_SUMMARY
