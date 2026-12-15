@@ -3893,13 +3893,15 @@ async def ensure_user_reco_lib_table(env):
         pass
 
 
-def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None):
+def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None, watched=None):
     """推荐库输入签名：任一画像/口味/标记/偏好/语言/反馈学习信号变化即触发重建。"""
     payload = {
         "uid": uid, "kind": kind, "lang": LANG_KEY.get(lang or "zh", "zh"),
         "profile": profile or {}, "taste": taste or {},
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
-        "prefs": prefs or {}, "learned": _learned_digest(learned), "v": "ulib6",
+        "prefs": prefs or {}, "learned": _learned_digest(learned),
+        # v1.59：已观看纳入签名——标记「已观看」后库即时重建，一票否决不入库生效。
+        "watched": sorted(int(w) for w in (watched or set())), "v": "ulib7",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -3997,6 +3999,69 @@ async def _lib_ctx_tv(env, uid, lang):
     return ctx, meta, profile, taste, marks, feedback, like_ids, lambda m, d2, l: work_brief(m, l)
 
 
+# ---- v1.59 一票否决不入库（负向信号：已标记/已观看 + 不感兴趣产地）--------------------
+# 口径（PM 12-15 拍板）：负向信号在建库阶段一票否决、不入库；但「在推荐池枯竭之前」——
+# 否决后若剩余候选不足以撑起正常配比，则分层放宽，优先保住「有内容可推」，不让池枯竭。
+# 分层（宽松→严格）：marks 硬否决（喜欢/不喜欢/一般，始终保留）→ watched → 负向产地。
+def _veto_reco_items(items, marks, watched, learned, floor=24):
+    """返回 (过滤后 items, veto 统计)。分层否决 + 枯竭保护。
+    - marks：显式标记的影片（want_watch/not_watch/neutral），最高优先，永不放宽。
+    - watched：已观看（BUG-020），次优先，池不足时放宽。
+    - learned.region 负分（BUG-021）：不感兴趣产地，最弱，池不足时最先放宽。
+    所有 id 统一取 abs 比较（剧集 tmdb_id 为正、card.id 为负）。
+    """
+    try:
+        hard_ids = {abs(int(k)) for k in (marks or {}) if str(k).lstrip('-').isdigit()}
+    except Exception:
+        hard_ids = set()
+    try:
+        watched_ids = {abs(int(w)) for w in (watched or set()) if str(w).lstrip('-').isdigit()}
+    except Exception:
+        watched_ids = set()
+    neg_regions = set()
+    try:
+        for r, sc in ((learned or {}).get("region") or {}).items():
+            if float(sc) <= -LEARN_MIN:
+                neg_regions.add(str(r).lower())
+    except Exception:
+        pass
+
+    def wid(c):
+        return abs(int(c.get("tmdb_id") or 0) or int(c.get("id") or 0))
+
+    def region_hit(c):
+        if not neg_regions:
+            return False
+        rs = {str(c.get("region") or "").lower()}
+        rs |= {str(x).lower() for x in (c.get("countries") or [])}
+        rs.discard("")
+        return bool(rs & neg_regions)
+
+    n_mark = sum(1 for c in items if wid(c) in hard_ids)
+    n_watch = sum(1 for c in items if wid(c) in watched_ids and wid(c) not in hard_ids)
+    n_region = sum(1 for c in items if region_hit(c) and wid(c) not in hard_ids
+                   and wid(c) not in watched_ids)
+
+    # 严格档：三层全否决
+    strict = [c for c in items if wid(c) not in hard_ids and wid(c) not in watched_ids
+              and not region_hit(c)]
+    stat = {"marks": n_mark, "watched": n_watch, "region": n_region, "relaxed": ""}
+    # 池充足、或池本来就小（<=floor，否定也会枯竭）：都按严格档否决，尊重负向信号。
+    # 只有「池够大、但否决太狠导致不足」时才进入下方分层放宽，保住「有内容可推」。
+    if len(strict) >= floor or len(items) <= floor or not items:
+        return strict, {**stat, "relaxed": "none"}
+    # 放宽1：放弃负向产地否决（弱信号），保留 marks + watched
+    mid = [c for c in items if wid(c) not in hard_ids and wid(c) not in watched_ids]
+    if len(mid) >= floor:
+        return mid, {**stat, "relaxed": "region"}
+    # 放宽2：再放弃 watched（仅保留 marks 硬否决），守住枯竭底线
+    soft = [c for c in items if wid(c) not in hard_ids]
+    if len(soft) >= floor:
+        return soft, {**stat, "relaxed": "region+watched"}
+    # 极端：连 marks 都否决到不足 floor，保底返回 marks 之外全部（几乎不会发生）
+    return soft if soft else items, {**stat, "relaxed": "all"}
+
+
 async def _save_user_reco_lib(env, uid, kind, sig, items):
     await ensure_user_reco_lib_table(env)
     await d1_run(env,
@@ -4027,6 +4092,8 @@ async def build_user_reco_lib(env, uid, kind, lang):
     try:
         prefs = await user_prefs(env, uid)
         learned = await learned_taste_of(env, uid)  # v1.25 反馈学习层（点赞转正/增减调整）
+        # v1.59：无条件读取已观看（一票否决不入库），不再只在 hide_watched 开启时读
+        watched_all = await watched_of(env, uid)
         if kind == "tv":
             ctx, meta, profile, taste, marks, feedback, like_ids, brief_fn = await _lib_ctx_tv(env, uid, lang)
             ex = set(like_ids) | {abs(int(k)) for k in marks}
@@ -4119,13 +4186,20 @@ async def build_user_reco_lib(env, uid, kind, lang):
             c = dict(src)
             c["lane"] = lane
             c["pri"] = LANE_PRIORITY.index(lane) if lane in LANE_PRIORITY else 99
+            # v1.59：所有卡片补产地字段（剧集 work_brief 无 region；电影 brief 可能缺），
+            # 供一票否决按「不感兴趣产地」命中。
+            m0 = by_id.get(abs(int(mid))) or {}
+            if not c.get("region"):
+                c["region"] = m0.get("region") or (str((c.get("countries") or [None])[0]).lower()
+                                                   if (c.get("countries") or [None])[0] else None)
+            if not c.get("countries"):
+                c["countries"] = m0.get("countries") or []
             if kind == "tv":  # 剧集卡片补筛选字段（work_brief 无 region/lang_tags）
-                m = by_id.get(abs(int(mid))) or {}
-                c["region"] = m.get("region")
-                c["countries"] = m.get("countries") or c.get("countries") or []
-                c["lang_tags"] = m.get("lang_tags") or derive_lang_tags(m)
+                c["lang_tags"] = m0.get("lang_tags") or derive_lang_tags(m0)
             items.append(c)
-        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned)
+        # v1.59：一票否决不入库（ marks / 已观看 / 不感兴趣产地），带枯竭保护分层放宽。
+        items, veto_stat = _veto_reco_items(items, marks, watched_all, learned)
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned, watched_all)
         await _save_user_reco_lib(env, uid, kind, sig, items)
         return sig, items
     except Exception:
@@ -4206,7 +4280,8 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         taste = await taste_of(env, uid)
         marks = await marks_of(env, uid)
         learned = await learned_taste_of(env, uid)  # v1.25：反馈变化纳入签名，点赞后立即重建
-        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned)
+        watched_now = await watched_of(env, uid)  # v1.59：已观看纳入签名，触发否决重建
+        sig = _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned, watched_now)
         row = await d1_all(env,
             "SELECT sig,items,built_at FROM user_reco_lib WHERE user_id=? AND kind=?", (uid, kind))
         if row and row[0].get("sig") == sig and not _lib_stale(row[0].get("built_at")):

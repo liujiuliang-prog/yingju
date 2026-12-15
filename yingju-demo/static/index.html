@@ -364,6 +364,12 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-pane-head .ac-sub{margin:0}
 /* 说明性文案：纯文字，绝不带按钮外观（与 .ac-btn 明显区分） */
 .ac-note{color:var(--dim);font-size:12px;line-height:1.55;font-weight:400}
+/* v1.59：账号数据加载中提示——淡色细条，加载完成自动移除，不打扰、可忽略 */
+.ac-sync-tip{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;font-weight:400;
+  padding:8px 12px;margin-bottom:14px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.ac-sync-tip::before{content:'';width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);
+  border-radius:50%;animation:acsync .8s linear infinite;flex:none}
+@keyframes acsync{to{transform:rotate(360deg)}}
 .ac-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}
 .ac-account-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ac-account-actions .ac-btn{flex:1 1 auto}
@@ -3548,7 +3554,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '发送中…':'发送中…','登录中…':'登录中…','内测模式：临时密码已自动填入':'内测模式：临时密码已自动填入',
       '若邮箱已注册，临时密码已发送':'若邮箱已注册，临时密码已发送','临时密码已发送到邮箱':'临时密码已发送到邮箱',
       '已登录，建议尽快修改密码':'已登录，建议尽快修改密码','发送失败，请稍后再试':'发送失败，请稍后再试',
-      '加载中…':'加载中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你还没有提交过反馈。点「意见反馈」告诉我们你的想法。',
+      '加载中…':'加载中…','个人信息加载中…':'个人信息加载中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你还没有提交过反馈。点「意见反馈」告诉我们你的想法。',
       '暂时无法加载，请稍后再试':'暂时无法加载，请稍后再试','登录失败':'登录失败','男生':'男生','女生':'女生'},
     hant:{'忘记密码？':'忘記密碼？','用于找回密码':'用於找回密碼','找回密码':'找回密碼',
       '发送临时密码':'發送臨時密碼','用临时密码登录':'用臨時密碼登入','返回登录':'返回登入',
@@ -3558,7 +3564,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '发送中…':'發送中…','登录中…':'登入中…','内测模式：临时密码已自动填入':'內測模式：臨時密碼已自動填入',
       '若邮箱已注册，临时密码已发送':'若郵箱已註冊，臨時密碼已發送','临时密码已发送到邮箱':'臨時密碼已發送到郵箱',
       '已登录，建议尽快修改密码':'已登入，建議趕緊修改密碼','发送失败，请稍后再试':'發送失敗，請稍後再試',
-      '加载中…':'載入中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你還沒有提交過回饋。點「意見回饋」告訴我們你的想法。',
+      '加载中…':'載入中…','个人信息加载中…':'個人資訊載入中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'你還沒有提交過回饋。點「意見回饋」告訴我們你的想法。',
       '暂时无法加载，请稍后再试':'暫時無法載入，請稍後再試','登录失败':'登入失敗','男生':'男生','女生':'女生'},
     en:{'忘记密码？':'Forgot password?','用于找回密码':'For password recovery','找回密码':'Recover password',
       '发送临时密码':'Send temporary code','用临时密码登录':'Sign in with code','返回登录':'Back to sign in',
@@ -3568,7 +3574,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '发送中…':'Sending…','登录中…':'Signing in…','内测模式：临时密码已自动填入':'Beta: code filled in for you',
       '若邮箱已注册，临时密码已发送':'If registered, a code has been sent','临时密码已发送到邮箱':'Temporary code sent to your email',
       '已登录，建议尽快修改密码':'Signed in — please change your password soon','发送失败，请稍后再试':'Could not send, try again',
-      '加载中…':'Loading…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'No feedback yet. Tap “Send feedback” to share your thoughts.',
+      '加载中…':'Loading…','个人信息加载中…':'Loading your profile…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'No feedback yet. Tap “Send feedback” to share your thoughts.',
       '暂时无法加载，请稍后再试':'Could not load, try again','登录失败':'Sign in failed','男生':'Male','女生':'Female'},
     ja:{'忘记密码？':'パスワードをお忘れですか？','用于找回密码':'パスワード再設定用','找回密码':'パスワードを探す',
       '发送临时密码':'一時パスワードを送信','用临时密码登录':'一時パスワードでログイン','返回登录':'ログインに戻る',
@@ -3578,7 +3584,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '发送中…':'送信中…','登录中…':'ログイン中…','内测模式：临时密码已自动填入':'ベータ版：コードを自動入力しました',
       '若邮箱已注册，临时密码已发送':'登録済みならコードを送信しました','临时密码已发送到邮箱':'一時パスワードをメールに送信しました',
       '已登录，建议尽快修改密码':'ログインしました。早めにパスワードを変更してください','发送失败，请稍后再试':'送信できませんでした。もう一度お試しください',
-      '加载中…':'読み込み中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'まだフィードバックがありません。「フィードバック」からご意見をお聞かせください。',
+      '加载中…':'読み込み中…','个人信息加载中…':'個人情報を読み込み中…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'まだフィードバックがありません。「フィードバック」からご意見をお聞かせください。',
       '暂时无法加载，请稍后再试':'読み込めません。もう一度お試しください','登录失败':'ログイン失敗','男生':'男性','女生':'女性'},
     ko:{'忘记密码？':'비밀번호를 잊으셨나요?','用于找回密码':'비밀번호 찾기용','找回密码':'비밀번호 찾기',
       '发送临时密码':'임시 비밀번호 보내기','用临时密码登录':'임시 비밀번호로 로그인','返回登录':'로그인으로 돌아가기',
@@ -3588,7 +3594,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '发送中…':'보내는 중…','登录中…':'로그인 중…','内测模式：临时密码已自动填入':'베타: 코드가 자동 입력되었습니다',
       '若邮箱已注册，临时密码已发送':'가입된 이메일이면 코드를 보냈습니다','临时密码已发送到邮箱':'임시 비밀번호를 이메일로 보냈습니다',
       '已登录，建议尽快修改密码':'로그인되었습니다. 비밀번호를 빨리 변경하세요','发送失败，请稍后再试':'전송 실패, 다시 시도해 주세요',
-      '加载中…':'불러오는 중…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'아직 의견이 없습니다. “의견 보내기”로 생각을 알려주세요.',
+      '加载中…':'불러오는 중…','个人信息加载中…':'개인 정보를 불러오는 중…','你还没有提交过反馈。点「意见反馈」告诉我们你的想法。':'아직 의견이 없습니다. “의견 보내기”로 생각을 알려주세요.',
       '暂时无法加载，请稍后再试':'불러올 수 없습니다. 다시 시도해 주세요','登录失败':'로그인 실패','男生':'남성','女生':'여성'}
   };
   Object.keys(V).forEach(k=>{
@@ -4720,9 +4726,10 @@ async function syncMarkRemote(card,mark){
 }
 async function loadRemoteMarks(){
   if(!isAuthed())return;
+  state.syncing=true;  // v1.59：账号数据加载中——账号页据此显示「加载中」提示，避免静默被误判为不同步
   let d=null;
   try{ d=await api('/v1/user/marks/full'); }
-  catch(e){ toast(at('云端标记加载失败')); return; }
+  catch(e){ state.syncing=false; toast(at('云端标记加载失败')); return; }
   const items=Array.isArray(d)?d:(d.items||[]);
   const next={};
   for(const r of items.slice(0,160)){
@@ -4748,6 +4755,9 @@ async function loadRemoteMarks(){
     next[key]={card,rating,watched,updated_at:Date.now()};
   }
   state.marks=next; saveMarks();
+  state.syncing=false;
+  // 加载完成后若正停留在账号面板，移除「加载中」提示（不打断用户输入，仅清提示）
+  const tip=q('#ac-sync-tip'); if(tip){tip.remove();}
 }
 async function mergeGuestMarks(guest){
   for(const m of Object.values(guest||{})){
@@ -6494,10 +6504,12 @@ async function renderAccountTab(){
   if(!live())return;
   if(tab==='info'||tab==='prefs'||tab==='avatar'){
     const nick=p.nickname||state.auth.user.username||'', av=p.avatar||'0';
+    // v1.59：云端标记加载中时给一行淡提示（加载完成由 loadRemoteMarks 自动移除）
+    const syncTip=state.syncing?`<div class="ac-sync-tip" id="ac-sync-tip">${esc(atc('个人信息加载中…'))}</div>`:'';
 
     // ---- 账号信息：只读资料 + 昵称编辑；修改密码/切换/退出已在分级菜单里，不再重复平铺 ----
     if(tab==='info'){
-      body.innerHTML=`<div class="ac-card">
+      body.innerHTML=`<div class="ac-card">${syncTip}
         <div class="ac-pane-head"><h3>${esc(atc('账号信息'))}</h3><div class="ac-sub">${esc(atc('用于识别你的账号，昵称会显示在所有设备上。'))}</div></div>
         <div class="ac-row"><span class="ac-key">${esc(atc('账号 ID'))}</span><span class="ac-val">${esc(state.auth.user.username||'—')}</span></div>
         <div class="ac-row"><span class="ac-key">${esc(atc('昵称'))}</span><input class="ac-field focusable" id="ac-nick" value="${esc(nick)}" placeholder="${esc(atc('填写昵称'))}" maxlength="40"></div>
@@ -6516,7 +6528,7 @@ async function renderAccountTab(){
 
     // ---- 头像设置：单独的头像选择面板 ----
     if(tab==='avatar'){
-      body.innerHTML=`<div class="ac-card">
+      body.innerHTML=`<div class="ac-card">${syncTip}
         <div class="ac-pane-head"><h3>${esc(atc('头像设置'))}</h3><div class="ac-sub">${esc(atc('挑一个喜欢的头像，会同步到所有设备。'))}</div></div>
         <div class="ac-avatar-group"><div class="ac-avatar-title">${esc(atc('男生'))}</div>
           <div class="ac-avatars">${[0,1,2,3,4,5].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
@@ -6541,7 +6553,7 @@ async function renderAccountTab(){
     if(!live())return;
     state.prefs={rec_mode:pref.rec_mode==='strict'?'strict':'loose',hide_watched:!!pref.hide_watched};
     savePrefsLocal(state.prefs);
-    body.innerHTML=`<div class="ac-card">
+    body.innerHTML=`<div class="ac-card">${syncTip}
       <div class="ac-pane-head"><h3>${esc(atc('偏好设置'))}</h3><div class="ac-sub">${esc(atc('决定推荐的范围与尺度，随时可改。'))}</div></div>
       <div class="ac-row"><span class="ac-key">${esc(atc('口味档案'))}</span>
         <span class="ac-val">${esc(atc(tp.profile?'已完成':'未完成'))}</span>
@@ -8023,12 +8035,25 @@ async function loadDetailVideos(c,d){
   if(!detailIsCurrent(c))return;
   const render=(el,list,emptyKey)=>{
     if(!el)return;
+    // v1.59 BUG-017：片花缩略图(ytimg)个别加载失败/国内不可达致封面空白。
+    // 用 Image 预加载探测：thumb 失败→退影片海报 c.poster→再失败退纯色占位。影评/片花共用此逻辑。
     el.innerHTML=list.slice(0,4).map((v,i)=>{
       const thumb=v.thumb||'', bili=!!(v.bvid||v.kind==='bilibili');
       const source=bili?'Bilibili':'YouTube';
       const cap=v.title||v.type||t('片花 / 影评');
-      return `<div class="vcard focusable ${bili?'bili':''}" data-vi="${i}" ${thumb?`style="background-image:url('${esc(thumb)}')"`:''} title="${esc(cap)}"><span class="vsrc">${source}</span><div class="vplay">▶</div><div class="vcap">${esc(cap)}</div></div>`;
+      const cover=thumb||c.poster||'';
+      return `<div class="vcard focusable ${bili?'bili':''}" data-vi="${i}" data-thumb="${esc(thumb)}" data-fallback="${esc(c.poster||'')}" ${cover?`style="background-image:url('${esc(cover)}')"`:''} title="${esc(cap)}"><span class="vsrc">${source}</span><div class="vplay">▶</div><div class="vcap">${esc(cap)}</div></div>`;
     }).join('')||`<div style="color:var(--dim);font-size:12px;grid-column:1/-1">${t(emptyKey)}</div>`;
+    // 缩略图不可达时回退：先海报，海报也失败则清掉背景留纯色占位（不再空白）。
+    $$('.vcard',el).forEach(card=>{
+      const src=card.dataset.thumb, fb=card.dataset.fallback;
+      if(src){
+        const probe=new Image();
+        probe.onerror=()=>{card.style.backgroundImage=fb?`url('${fb}')`:'none';};
+        probe.src=src;
+        if(fb){const probe2=new Image();probe2.onerror=()=>{card.style.backgroundImage='none';};probe2.src=fb;}
+      }
+    });
     $$('.vcard',el).forEach(card=>{
       card.onclick=()=>{
         const v=list[+card.dataset.vi]; if(!v||card.classList.contains('playing'))return;
