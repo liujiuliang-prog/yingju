@@ -748,49 +748,40 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .sheet-actions button.danger .si{color:#e88b7f}
 .sheet-close{margin-top:10px;width:100%}
 .sheet-sponsor{font-size:12px;line-height:1.6;color:var(--dim2);text-align:center;margin:12px 0 0}
-/* ---------- v1.53 打赏展示版（底部抽屉，暗黑金色主题） ---------- */
-.donate-top{text-align:center;padding:2px 4px 12px}
-.donate-top .dt-ico{font-size:30px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 2px 10px rgba(198,161,92,.35))}
-.donate-top h3{font-size:17px;margin:0 0 6px;color:var(--accent2);font-weight:900}
-.donate-top .dt-sub{font-size:12.5px;line-height:1.65;color:var(--dim);margin:0 auto;max-width:440px}
-.donate-top .dt-note{font-size:11px;line-height:1.6;color:var(--dim2);margin:8px auto 0;max-width:440px}
-.donate-amt-label{font-size:12px;color:var(--dim);font-weight:800;margin:14px 2px 8px}
-.donate-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.donate-amts button{border:1px solid var(--line);background:#1E1E1E;color:var(--text);border-radius:11px;padding:12px 4px;font-size:15px;font-weight:800;outline:none;cursor:pointer;transition:border-color .15s,background .15s}
-.donate-amts button:hover{border-color:rgba(198,161,92,.5)}
-.donate-amts button.on{border-color:var(--accent);background:rgba(198,161,92,.12);color:var(--accent2);box-shadow:inset 0 0 0 1px rgba(198,161,92,.35)}
-.donate-amts button small{display:block;font-size:10px;font-weight:600;color:var(--dim2);margin-top:3px}
-.donate-amts button.on small{color:var(--accent2);opacity:.8}
-.donate-custom{display:flex;align-items:center;gap:8px;margin:10px 2px 0}
-.donate-custom span{font-size:12px;color:var(--dim);flex:none}
-.donate-custom input{flex:1;min-width:0;border:1px solid var(--line);background:#1E1E1E;color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
-.donate-custom input:focus{border-color:var(--accent)}
-.donate-seg{display:flex;gap:6px;margin:14px 0 0;padding:4px;background:var(--panel2);border-radius:11px}
-.donate-seg button{flex:1;border:0;background:transparent;color:var(--dim);border-radius:8px;padding:9px 6px;font-size:13px;font-weight:800;cursor:pointer;outline:none}
-.donate-seg button.on{background:rgba(198,161,92,.16);color:var(--accent2)}
-.donate-pay{margin-top:12px}
-.donate-qr-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.donate-qr{flex:1 1 160px;max-width:210px;background:#fff;border-radius:12px;padding:12px;text-align:center}
-.donate-qr .ph{width:100%;aspect-ratio:1/1;background:repeating-linear-gradient(45deg,#f2f2f2,#f2f2f2 8px,#e9e9e9 8px,#e9e9e9 16px);border-radius:8px;display:grid;place-items:center;color:#9a9a9a;font-size:22px;position:relative}
-.donate-qr .ph span{position:absolute;font-size:10px;color:#8a8a8a;letter-spacing:.08em}
-.donate-qr b{display:block;color:#333;font-size:12px;margin-top:8px}
-.donate-qr-tip{font-size:11px;line-height:1.6;color:var(--dim2);text-align:center;margin:10px 2px 0}
-.donate-links{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.donate-links button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:13px 14px;font-size:14px;font-weight:800;text-align:left;cursor:pointer;outline:none}
-.donate-links button:hover{border-color:rgba(198,161,92,.5);background:rgba(198,161,92,.07)}
-.donate-links button .dli{font-size:18px;width:24px;text-align:center}
-.donate-links button .dl-sub{display:block;font-size:11px;font-weight:500;color:var(--dim2);margin-top:2px}
-.donate-links button .dl-arrow{margin-left:auto;color:var(--accent2);font-size:16px}
-.donate-hint{font-size:11px;line-height:1.6;color:var(--dim2);margin:10px 2px 0}
-.donate-ack{margin-top:14px}
-.donate-ack button{width:100%}
-.donate-foot{font-size:11px;line-height:1.6;color:var(--dim2);text-align:center;margin:12px 0 0}
-.donate-thanks{text-align:center;padding:18px 6px 8px}
-.donate-thanks .dk{font-size:44px;line-height:1;animation:dk-pop .5s cubic-bezier(.2,1.4,.4,1)}
-.donate-thanks h3{font-size:18px;color:var(--accent2);margin:14px 0 8px}
-.donate-thanks .dq{font-size:12.5px;font-style:italic;color:var(--dim);line-height:1.7;max-width:420px;margin:0 auto}
+/* ---------- v1.54 打赏弹窗：与帮助菜单同类项一致的标准居中弹窗，紧凑 ---------- */
+.modal.donate-modal{width:min(440px,94vw);padding:18px 18px 16px}
+.dm-head{display:flex;gap:10px;align-items:center}
+.dm-head .dm-ico{font-size:26px;line-height:1;flex:none}
+.dm-head h3{margin:0;font-size:18px;color:var(--accent2);font-weight:900}
+.dm-sub{font-size:12.5px;line-height:1.6;color:var(--dim);margin:9px 0 0}
+.dm-tag{display:inline-block;font-size:10px;color:var(--dim2);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin-top:9px}
+.dm-seg{display:flex;gap:6px;margin:13px 0 0;padding:3px;background:var(--panel2);border-radius:9px}
+.dm-seg button{flex:1;border:0;background:transparent;color:var(--dim);border-radius:7px;padding:8px 4px;font-size:12px;font-weight:800;cursor:pointer;outline:none}
+.dm-seg button.on{background:rgba(198,161,92,.16);color:var(--accent2)}
+.dm-label{font-size:11px;color:var(--dim2);margin:13px 0 7px;font-weight:700}
+.dm-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dm-amts button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 2px 8px;font-size:14px;font-weight:800;outline:none;cursor:pointer;transition:border-color .15s,background .15s}
+.dm-amts button:hover{border-color:rgba(198,161,92,.5)}
+.dm-amts button.on{border-color:var(--accent);background:rgba(198,161,92,.12);color:var(--accent2)}
+.dm-amts button small{display:block;font-size:9px;font-weight:600;color:var(--dim2);margin-top:2px}
+.dm-amts button.on small{color:var(--accent2);opacity:.85}
+.dm-custom{display:flex;align-items:center;gap:8px;margin-top:8px}
+.dm-custom span{font-size:11px;color:var(--dim2);flex:none}
+.dm-custom input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;outline:none}
+.dm-custom input:focus{border-color:var(--accent)}
+.dm-pay{display:flex;gap:7px;margin-top:12px}
+.dm-pay button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 6px;font-size:12px;font-weight:800;cursor:pointer;outline:none}
+.dm-pay button:hover{border-color:rgba(198,161,92,.5)}
+.dm-pay button .pi{font-size:15px}
+.dm-pay button .ps{display:block;font-size:9px;font-weight:500;color:var(--dim2);margin-top:1px}
+.dm-hint{font-size:10.5px;line-height:1.5;color:var(--dim2);margin:8px 0 0;text-align:center}
+.dm-go{margin-top:14px}
+.dm-note{font-size:10.5px;line-height:1.5;color:var(--dim2);text-align:center;margin:10px 0 0}
+.dm-thanks{text-align:center;padding:16px 4px 4px}
+.dm-thanks .dk{font-size:40px;line-height:1;animation:dk-pop .5s cubic-bezier(.2,1.4,.4,1)}
+.dm-thanks h3{margin:12px 0 8px;font-size:18px;color:var(--accent2)}
+.dm-thanks .dq{font-size:12px;font-style:italic;color:var(--dim);line-height:1.6}
 @keyframes dk-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.donate-demo-tag{display:inline-block;font-size:10px;color:var(--dim2);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin-top:10px}
 .detail{width:min(1120px,96vw);max-height:92dvh;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#111820;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.7)}
 .detail-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
 .detail-hero{height:150px;background:linear-gradient(180deg,rgba(17,24,32,.28),rgba(17,24,32,.96)),var(--hero,#222);background-size:cover;background-position:center;position:relative}
@@ -4505,47 +4496,46 @@ const DONATE_CFG={
 };
 /* 打赏词条（独立于主 I18N，避免污染；未命中回退中文）。 */
 const DONATE_TEXT={
-  zh:{support:'支持我们',title:'支持品味继续运行',sub:'品味是一份克制的观影口味档案，没有广告，也没有付费墙。你的打赏将用于服务器与带宽成本。',note:'纯自愿打赏，不提供任何内容解锁或会员权益。',
-    amtLabel:'选择金额',custom:'自定义金额',customPh:'输入任意金额',wechat:'微信赞赏码',alipay:'支付宝收款码',qrPlaceholder:'二维码占位',qrTip:'打赏展示版 · 收款码待配置，正式上线后在此展示赞赏码 / 收款码',
-    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'请我们喝杯咖啡',bmcSub:'一杯咖啡的支持',paypalSub:'无需注册，直接支持',payHint:'支付由平台完成，我们不会看到你的支付信息。',
-    domestic:'国内',overseas:'海外/国际',confirm:'我已打赏 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
-    thanks:'感谢你的支持 ❤️',thanksSub:'我们会继续把推荐做得更准。这个打赏不解锁任何内容，只是让我们更有动力。',demoTag:'界面展示 · 未接入支付',
-    quotes:['愿你总能遇见好电影。','May the Force be with you.','愿原力与你同在。','好的电影，值得被认真对待。','Here’s looking at you, kid.'],
-    amtTip:'一杯咖啡',amtMeal:'一顿简餐',amtServer:'一个月服务器',amtBig:'大力支持',close:'关闭',ackNote:'打赏记录仅用于运营统计，不对外公开。'},
-  hant:{support:'支持我們',title:'支持品味繼續運行',sub:'品味是一份克制的觀影口味檔案，沒有廣告，也沒有付費牆。你的打賞將用於伺服器與頻寬成本。',note:'純自願打賞，不提供任何內容解鎖或會員權益。',
-    amtLabel:'選擇金額',custom:'自訂金額',customPh:'輸入任意金額',wechat:'微信讚賞碼',alipay:'支付寶收款碼',qrPlaceholder:'二維碼佔位',qrTip:'打賞展示版 · 收款碼待配置，正式上線後在此展示讚賞碼 / 收款碼',
-    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'請我們喝杯咖啡',bmcSub:'一杯咖啡的支持',paypalSub:'無需註冊，直接支持',payHint:'支付由平台完成，我們不會看到你的支付資訊。',
-    domestic:'國內',overseas:'海外/國際',confirm:'我已打賞 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
-    thanks:'感謝你的支持 ❤️',thanksSub:'我們會繼續把推薦做得更準。這個打賞不解鎖任何內容，只是讓我們更有動力。',demoTag:'介面展示 · 未接入支付',
+  zh:{support:'支持我们',title:'请我们喝杯咖啡',sub:'品味无广告、无付费墙。若它帮到了你，一杯咖啡就是最好的鼓励。',note:'纯自愿，不解锁任何内容或会员权益。',
+    amtLabel:'选一个金额',custom:'自定义',customPh:'其它金额',wechat:'微信赞赏码',alipay:'支付宝收款码',qrPlaceholder:'二维码占位',qrTip:'展示版：收款码待配置，上线后在此显示赞赏码 / 收款码',
+    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'小额支持',bmcSub:'请杯咖啡',paypalSub:'无需注册',payHint:'支付由平台完成，我们不会看到你的支付信息。',
+    domestic:'国内',overseas:'海外',confirm:'我已打赏 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
+    thanks:'谢谢你的支持 ❤️',thanksSub:'打赏不解锁任何内容，只是一份鼓励。我们会继续把推荐做得更准。',demoTag:'界面展示 · 未接入支付',
+    quotes:['愿你总能遇见好电影。','May the Force be with you.','好的电影，值得被认真对待。','Here’s looking at you, kid.'],
+    amtTip:'一杯咖啡',amtMeal:'一顿简餐',amtServer:'一月服务器',amtBig:'大力支持',close:'关闭',ackNote:'纯自愿，不提供任何内容解锁或会员权益。'},
+  hant:{support:'支持我們',title:'請我們喝杯咖啡',sub:'品味無廣告、無付費牆。若它幫到了你，一杯咖啡就是最好的鼓勵。',note:'純自願，不解鎖任何內容或會員權益。',
+    amtLabel:'選一個金額',custom:'自訂',customPh:'其它金額',wechat:'微信讚賞碼',alipay:'支付寶收款碼',qrPlaceholder:'二維碼佔位',qrTip:'展示版：收款碼待配置，上線後在此顯示讚賞碼 / 收款碼',
+    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'小額支持',bmcSub:'請杯咖啡',paypalSub:'無需註冊',payHint:'支付由平台完成，我們不會看到你的支付資訊。',
+    domestic:'國內',overseas:'海外',confirm:'我已打賞 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
+    thanks:'感謝你的支持 ❤️',thanksSub:'打賞不解鎖任何內容，只是一份鼓勵。我們會繼續把推薦做得更準。',demoTag:'介面展示 · 未接入支付',
     quotes:['願你總能遇見好電影。','May the Force be with you.','好的電影，值得被認真對待。','Here’s looking at you, kid.'],
-    amtTip:'一杯咖啡',amtMeal:'一頓簡餐',amtServer:'一個月伺服器',amtBig:'大力支持',close:'關閉',ackNote:'打賞記錄僅用於營運統計，不對外公開。'},
-  en:{support:'Support us',title:'Support True Grid',sub:'True Grid is a restrained movie discovery tool with no ads and no paywall. Your donation covers server and bandwidth costs.',note:'Voluntary donation only. No content unlock or membership perks.',
-    amtLabel:'Choose an amount',custom:'Custom amount',customPh:'Enter any amount',wechat:'WeChat tip jar',alipay:'Alipay QR',qrPlaceholder:'QR placeholder',qrTip:'Demo only · payment QR not configured. Real tip jar / Alipay QR will appear here at launch.',
-    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'Buy us a coffee',bmcSub:'One coffee of support',paypalSub:'No sign-up needed',payHint:'Payments are processed by the platform. We never see your payment details.',
+    amtTip:'一杯咖啡',amtMeal:'一頓簡餐',amtServer:'一月伺服器',amtBig:'大力支持',close:'關閉',ackNote:'純自願，不提供任何內容解鎖或會員權益。'},
+  en:{support:'Support us',title:'Buy us a coffee',sub:'True Grid has no ads and no paywall. If it helped you, a coffee is the best thanks.',note:'Voluntary only. No content unlock or membership perks.',
+    amtLabel:'Choose an amount',custom:'Custom',customPh:'Other amount',wechat:'WeChat tip jar',alipay:'Alipay QR',qrPlaceholder:'QR placeholder',qrTip:'Demo only: payment QR not configured. Real QR codes will appear here at launch.',
+    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'A small tip',bmcSub:'Buy a coffee',paypalSub:'No sign-up needed',payHint:'Payments are handled by the platform. We never see your payment details.',
     domestic:'China',overseas:'International',confirmEn:'I’ve donated ${n} (demo)',confirm:'I’ve donated ¥{n} (demo)',
-    thanks:'Thank you for your support ❤️',thanksSub:'We’ll keep making the recommendations better. This donation unlocks nothing — it just keeps us going.',demoTag:'UI preview · payments not connected',
+    thanks:'Thank you ❤️',thanksSub:'This donation unlocks nothing — it’s just encouragement. We’ll keep making recommendations better.',demoTag:'UI preview · payments not connected',
     quotes:['May the Force be with you.','Here’s looking at you, kid.','May you always find a good film.','A good film deserves to be taken seriously.'],
-    amtTip:'One coffee',amtMeal:'A simple meal',amtServer:'One month of server',amtBig:'Generous support',close:'Close',ackNote:'Donation records are for internal stats only and never public.'},
-  ja:{support:'応援する',title:'True Grid を応援する',sub:'True Grid は広告もペイウォールもない、抑制の効いた映画発見ツールです。あなたの支援はサーバーと帯域の費用に充てられます。',note:'任意の支援です。コンテンツの解除や会員特典はありません。',
-    amtLabel:'金額を選択',custom:'任意の金額',customPh:'金額を入力',wechat:'WeChat 投げ銭',alipay:'Alipay QR',qrPlaceholder:'QR プレースホルダー',qrTip:'デモ表示 · QR 未設定です。正式公開時にここに投げ銭 / 收款碼が表示されます。',
-    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'コーヒーをおごる',bmcSub:'一杯の応援',paypalSub:'登録不要で応援',payHint:'決済はプラットフォームが処理します。支払情報は当方に渡りません。',
-    domestic:'中国',overseas:'海外・国際',confirmEn:'${n} ドルを支援しました（デモ）',confirm:'¥{n} を支援しました（デモ）',
-    thanks:'ご支援ありがとうございます ❤️',thanksSub:'これからもおすすめをより正確にします。この支援は何も解除しません。ただの応援です。',demoTag:'画面プレビュー · 決済未接続',
+    amtTip:'One coffee',amtMeal:'A simple meal',amtServer:'One month server',amtBig:'Generous',close:'Close',ackNote:'Voluntary only. No content unlock or membership perks.'},
+  ja:{support:'応援する',title:'コーヒーをおごる',sub:'True Grid は広告もペイウォールもありません。役に立ったら、一杯のコーヒーが最高の応援です。',note:'任意の応援です。コンテンツの解除や会員特典はありません。',
+    amtLabel:'金額を選ぶ',custom:'任意',customPh:'其它の金額',wechat:'WeChat 投げ銭',alipay:'Alipay QR',qrPlaceholder:'QR プレースホルダー',qrTip:'デモ表示：QR 未設定です。公開時にここに QR が表示されます。',
+    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'少しの応援',bmcSub:'コーヒーをおごる',paypalSub:'登録不要',payHint:'決済はプラットフォームが処理し、支払情報は当方に渡りません。',
+    domestic:'中国',overseas:'海外',confirmEn:'${n} ドルを応援しました（デモ）',confirm:'¥{n} を応援しました（デモ）',
+    thanks:'ご支援ありがとうございます ❤️',thanksSub:'この応援は何も解除しません。ただの応援です。これからもおすすめをより正確にします。',demoTag:'画面プレビュー · 決済未接続',
     quotes:['May the Force be with you.','良い映画にいつも出会えますように。','Here’s looking at you, kid.'],
-    amtTip:'一杯のコーヒー',amtMeal:'一杯の食事',amtServer:'一か月のサーバー',amtBig:'大きい応援',close:'閉じる',ackNote:'支援記録は内部統計のみに使われ、公開されません。'},
-  ko:{support:'후원하기',title:'True Grid 후원하기',sub:'True Grid는 광고도 유료 장벽도 없는 절제된 영화 발견 도구입니다. 후원은 서버와 대역폭 비용에 쓰입니다.',note:'자발적 후원이며, 콘텐츠 해금이나 멤버십 혜택은 없습니다.',
-    amtLabel:'금액 선택',custom:'직접 입력',customPh:'금액을 입력하세요',wechat:'WeChat 후원',alipay:'Alipay QR',qrPlaceholder:'QR 자리표시자',qrTip:'데모 표시 · QR 미설정입니다. 정식 공개 시 여기에 후원 / 수금 QR이 표시됩니다.',
-    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'커피 한 잔 후원',bmcSub:'한 잔의 응원',paypalSub:'가입 없이 후원',payHint:'결제는 플랫폼에서 처리됩니다. 결제 정보는 본인에게 보이지 않습니다.',
-    domestic:'중국',overseas:'해외·국제',confirmEn:'${n} 달러를 후원했습니다 (데모)',confirm:'¥{n}을 후원했습니다 (데모)',
-    thanks:'후원해 주셔서 감사합니다 ❤️',thanksSub:'앞으로도 추천을 더 정확하게 만들겠습니다. 이 후원은 아무것도 해금하지 않습니다. 그저 응원일 뿐입니다.',demoTag:'화면 미리보기 · 결제 미연결',
+    amtTip:'一杯のコーヒー',amtMeal:'一杯の食事',amtServer:'一か月のサーバー',amtBig:'大きい応援',close:'閉じる',ackNote:'任意の応援です。コンテンツ解除や会員特典はありません。'},
+  ko:{support:'후원하기',title:'커피 한 잔 후원',sub:'True Grid에는 광고도 유료 장벽도 없습니다. 도움이 되었다면 커피 한 잔이 최고의 응원입니다.',note:'자발적 후원이며, 콘텐츠 해금이나 멤버십 혜택은 없습니다.',
+    amtLabel:'금액 선택',custom:'직접 입력',customPh:'다른 금액',wechat:'WeChat 후원',alipay:'Alipay QR',qrPlaceholder:'QR 자리표시자',qrTip:'데모 표시: QR 미설정입니다. 공개 시 여기에 QR이 표시됩니다.',
+    kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'작은 후원',bmcSub:'커피 한 잔',paypalSub:'가입 없이 가능',payHint:'결제는 플랫폼에서 처리되며 결제 정보는 본인에게 보이지 않습니다.',
+    domestic:'중국',overseas:'해외',confirmEn:'${n} 달러를 후원했습니다 (데모)',confirm:'¥{n}을 후원했습니다 (데모)',
+    thanks:'후원해 주셔서 감사합니다 ❤️',thanksSub:'이 후원은 아무것도 해금하지 않습니다. 그저 응원일 뿐입니다. 추천을 더 정확하게 만들겠습니다.',demoTag:'화면 미리보기 · 결제 미연결',
     quotes:['May the Force be with you.','좋은 영화를 늘 만날 수 있기를.','Here’s looking at you, kid.'],
-    amtTip:'커피 한 잔',amtMeal:'한 끼 식사',amtServer:'한 달 서버',amtBig:'큰 후원',close:'닫기',ackNote:'후원 기록은 내부 통계용이며 공개되지 않습니다.'}
+    amtTip:'커피 한 잔',amtMeal:'한 끼 식사',amtServer:'한 달 서버',amtBig:'큰 후원',close:'닫기',ackNote:'자발적 후원이며 콘텐츠 해금이나 멤버십 혜택은 없습니다.'}
 };
 function don(k){ const t=DONATE_TEXT[state.lang.code]||DONATE_TEXT.zh; return t[k]!==undefined?t[k]:DONATE_TEXT.zh[k]; }
 function isOverseasLang(){ return !(['zh','hant'].indexOf(state.lang.code)>=0); }
-/* 打开打赏抽屉：复用用户底部抽屉容器，横竖版/五语一致；默认按语言选支付区，可手动切换。 */
+/* 打开打赏弹窗：标准居中弹窗（与帮助菜单同类项一致），紧凑布局；默认按语言选支付区，可手动切换。 */
 function openDonate(region){
-  const ov=$('#user-sheet-overlay'), box=$('#user-sheet'); if(!ov||!box)return;
   const overseas=isOverseasLang();
   let cur=region||(overseas?'link':'qr');   // qr=国内 / link=海外
   let amount=null, customVal='', step='amount';
@@ -4559,17 +4549,16 @@ function openDonate(region){
   ];
   const presetOverseas=[{v:3},{v:5},{v:10},{v:20}];
   function esc_(s){return esc(String(s));}
-  box._donate=true;
+  const box=$('#modal-box');
   function render(){
-    box.classList.add('donate-sheet');
+    $('#modal-box').classList.add('donate-modal');
     if(step==='thanks'){
-      box.innerHTML=`<div class="donate-thanks">
+      openModal(`<div class="dm-thanks">
         <div class="dk">❤️</div><h3>${esc_(don('thanks'))}</h3>
         <p class="dq">“${esc_(quote)}”</p>
-        <p class="donate-foot">${esc_(don('thanksSub'))}</p>
-        ${isDemo?`<span class="donate-demo-tag">${esc_(don('demoTag'))}</span>`:''}
+        <p class="dm-note">${esc_(don('thanksSub'))}</p>
       </div>
-      <button class="btn primary focusable" data-don="close" style="width:100%">${esc_(don('close'))}</button>`;
+      <button class="btn primary" data-don="close">${esc_(don('close'))}</button>`);
       bind(); return;
     }
     const presets=cur==='qr'?preset:presetOverseas;
@@ -4578,39 +4567,36 @@ function openDonate(region){
       const on=amount===p.v?' on':'';
       return `<button class="focusable${on}" data-don="amt" data-v="${p.v}">${curSym}${p.v}${p.label?`<small>${esc_(p.label)}</small>`:''}</button>`;
     }).join('');
+    // 成熟做法（Ko-fi/BMC）：支付入口做成一行紧凑小按钮，不再放大块二维码。
     const payHTML=cur==='qr'
-      ? `<div class="donate-qr-row">
-           <div class="donate-qr"><div class="ph">▦<span>${esc_(don('qrPlaceholder'))}</span></div><b>${esc_(don('wechat'))}</b></div>
-           <div class="donate-qr"><div class="ph">▦<span>${esc_(don('qrPlaceholder'))}</span></div><b>${esc_(don('alipay'))}</b></div>
+      ? `<div class="dm-pay">
+           <button class="focusable" data-don="ext" data-key="wechat_qr"><span class="pi">💬</span><span>${esc_(don('wechat'))}</span></button>
+           <button class="focusable" data-don="ext" data-key="alipay_qr"><span class="pi">🅰️</span><span>${esc_(don('alipay'))}</span></button>
          </div>
-         <p class="donate-qr-tip">${esc_(don('qrTip'))}</p>`
-      : `<div class="donate-links">
-           <button class="focusable" data-don="ext" data-key="kofi"><span class="dli">☕</span><span>${esc_(don('kofi'))}<span class="dl-sub">${esc_(don('kofiSub'))}</span></span><span class="dl-arrow">↗</span></button>
-           <button class="focusable" data-don="ext" data-key="bmc"><span class="dli">🧋</span><span>${esc_(don('bmc'))}<span class="dl-sub">${esc_(don('bmcSub'))}</span></span><span class="dl-arrow">↗</span></button>
-           <button class="focusable" data-don="ext" data-key="paypal"><span class="dli">💳</span><span>${esc_(don('paypal'))}<span class="dl-sub">${esc_(don('paypalSub'))}</span></span><span class="dl-arrow">↗</span></button>
+         <p class="dm-hint">${esc_(don('qrTip'))}</p>`
+      : `<div class="dm-pay">
+           <button class="focusable" data-don="ext" data-key="kofi"><span class="pi">☕</span><span>${esc_(don('kofi'))}<span class="ps">${esc_(don('kofiSub'))}</span></span></button>
+           <button class="focusable" data-don="ext" data-key="buy_me_a_coffee"><span class="pi">🧋</span><span>${esc_(don('bmc'))}<span class="ps">${esc_(don('bmcSub'))}</span></span></button>
+           <button class="focusable" data-don="ext" data-key="paypal"><span class="pi">💳</span><span>${esc_(don('paypal'))}<span class="ps">${esc_(don('paypalSub'))}</span></span></button>
          </div>
-         <p class="donate-hint">${esc_(don('payHint'))}</p>`;
+         <p class="dm-hint">${esc_(don('payHint'))}</p>`;
     const hasAmt=!!(customVal||amount);
     const confirmTxt=hasAmt
       ? (cur==='qr'?don('confirm'):don('confirmEn')).replace('{n}',esc_(customVal||amount))
       : (PICK[state.lang.code]||PICK.zh);
-    box.innerHTML=`<div class="donate-top">
-        <div class="dt-ico">☕</div>
-        <h3>${esc_(don('title'))}</h3>
-        <p class="dt-sub">${esc_(don('sub'))}</p>
-        <p class="dt-note">${esc_(don('note'))}</p>
-        ${isDemo?`<span class="donate-demo-tag">${esc_(don('demoTag'))}</span>`:''}
-      </div>
-      <div class="donate-seg">
+    openModal(`<div class="dm-head"><span class="dm-ico">☕</span><h3>${esc_(don('title'))}</h3></div>
+      <p class="dm-sub">${esc_(don('sub'))}</p>
+      ${isDemo?`<span class="dm-tag">${esc_(don('demoTag'))}</span>`:''}
+      <div class="dm-seg">
         <button class="focusable${cur==='qr'?' on':''}" data-don="region" data-v="qr">${esc_(don('domestic'))}</button>
         <button class="focusable${cur==='link'?' on':''}" data-don="region" data-v="link">${esc_(don('overseas'))}</button>
       </div>
-      <div class="donate-amt-label">${esc_(don('amtLabel'))}</div>
-      <div class="donate-amts">${amtHTML}</div>
-      <div class="donate-custom"><span>${esc_(don('custom'))}</span><input id="don-custom" inputmode="decimal" maxlength="10" placeholder="${esc_(don('customPh'))}" value="${esc_(customVal)}"></div>
-      <div class="donate-pay">${payHTML}</div>
-      <div class="donate-ack"><button class="btn primary focusable" data-don="done">${esc_(confirmTxt)}</button></div>
-      <p class="donate-foot">${esc_(don('ackNote'))}</p>`;
+      <div class="dm-label">${esc_(don('amtLabel'))}</div>
+      <div class="dm-amts">${amtHTML}</div>
+      <div class="dm-custom"><span>${esc_(don('custom'))}</span><input id="don-custom" inputmode="decimal" maxlength="10" placeholder="${esc_(don('customPh'))}" value="${esc_(customVal)}"></div>
+      ${payHTML}
+      <div class="dm-go"><button class="btn primary" data-don="done">${esc_(confirmTxt)}</button></div>
+      <p class="dm-note">${esc_(don('ackNote'))}</p>`);
     bind();
   }
   function bind(){
@@ -4627,7 +4613,7 @@ function openDonate(region){
           return;
         }
         if(act==='done'){if(!(customVal||amount)){toast(PICK[state.lang.code]||PICK.zh);return;}step='thanks';render();return;}
-        if(act==='close'){closeUserSheet();return;}
+        if(act==='close'){closeOverlays();return;}
       };
     });
     const ci=$('#don-custom');
@@ -4640,7 +4626,7 @@ function openDonate(region){
         : (PICK[state.lang.code]||PICK.zh);
     };
   }
-  render(); ov.classList.add('on');
+  render();
   if(state.input==='dpad')$('[data-don="amt"]',box)?.focus({preventScroll:true});
 }
 function backendWorkId(c){
@@ -8136,6 +8122,7 @@ function closeOverlays(){
   $('#modal-overlay').classList.remove('on');
   $('#modal-box').classList.remove('download-modal');
   $('#modal-box').classList.remove('auth-modal'); // v1.18 清掉登录/注册并列弹窗宽度
+  $('#modal-box').classList.remove('donate-modal'); // v1.54 清掉打赏弹窗宽度
   $$('.lang-menu').forEach(m=>m.classList.add('hidden'));
   closeUserSheet();
   $$('.suggest').forEach(s=>s.classList.add('hidden'));
