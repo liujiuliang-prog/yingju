@@ -348,9 +348,23 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .ac-stat span{font-size:12px;color:var(--dim)}
 .ac-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .ac-tag{border:1px solid var(--accent);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;color:var(--accent2);background:rgba(198,161,92,.1)}
-.ac-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:9px 16px;font-size:13px;font-weight:800;outline:none}
-.ac-btn:hover,.ac-btn:focus{border-color:var(--accent)}
+/* v1.58 统一按钮语言：文案纯文字、按钮必可辨。三级按钮——主操作实心金 / 次操作描边 / 危险红；选中态淡金描边。 */
+.ac-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:9px 16px;font-size:13px;font-weight:800;outline:none;transition:background .14s,border-color .14s,color .14s}
+.ac-btn:hover,.ac-btn:focus{border-color:var(--accent);color:var(--accent2)}
 .ac-btn.primary{background:var(--accent);border-color:var(--accent);color:#161206}
+.ac-btn.primary:hover,.ac-btn.primary:focus{background:var(--accent2);border-color:var(--accent2);color:#161206}
+.ac-btn.danger{color:#e07a6c;border-color:#5a2b2b;background:rgba(224,122,108,.06)}
+.ac-btn.danger:hover,.ac-btn.danger:focus{background:rgba(224,122,108,.16);border-color:#e07a6c;color:#ff9d90}
+.ac-btn.on{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
+.ac-btn:disabled{opacity:.55;cursor:default}
+/* 分段选择：两个选项并排成组，选中态明显区别于未选 */
+.ac-pref-opts{display:flex;gap:8px;flex-wrap:wrap}
+.ac-pane-head{margin-bottom:16px}
+.ac-pane-head h3{margin:0 0 4px;font-size:17px}
+.ac-pane-head .ac-sub{margin:0}
+/* 说明性文案：纯文字，绝不带按钮外观（与 .ac-btn 明显区分） */
+.ac-note{color:var(--dim);font-size:12px;line-height:1.55;font-weight:400}
+.ac-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}
 .ac-account-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ac-account-actions .ac-btn{flex:1 1 auto}
 .ac-switch{width:46px;height:26px;border-radius:999px;border:1px solid var(--line);background:#161A20;position:relative;outline:none;flex:none}
@@ -1619,6 +1633,7 @@ const I18N = {
     '新上线': '新上线',
     '我的': '我的',
     '点击登录': '点击登录',
+    '未登录': '未登录',
     '登录以同步你的标记': '登录以同步你的标记',
     '快速切换账号': '快速切换账号',
     '清空本机数据': '清空本机数据',
@@ -1999,6 +2014,7 @@ const I18N = {
     '新上线': '新上架',
     '我的': '我的',
     '点击登录': '點擊登入',
+    '未登录': '未登入',
     '登录以同步你的标记': '登入以同步你的標記',
     '快速切换账号': '快速切換帳號',
     '清空本机数据': '清空本機資料',
@@ -2384,6 +2400,7 @@ const I18N = {
     '新上线': 'New releases',
     '我的': 'Me',
     '点击登录': 'Sign in',
+    '未登录': 'Not signed in',
     '登录以同步你的标记': 'Sign in to sync your marks',
     '快速切换账号': 'Switch account',
     '清空本机数据': 'Clear local data',
@@ -2769,6 +2786,7 @@ const I18N = {
     '新上线': '新着',
     '我的': 'マイページ',
     '点击登录': 'クリックしてログイン',
+    '未登录': '未ログイン',
     '登录以同步你的标记': 'ログインすると評価を同期できます',
     '快速切换账号': 'アカウントを切り替え',
     '清空本机数据': 'ローカルデータを消去',
@@ -3155,6 +3173,7 @@ const I18N = {
     '新上线': '신규 작품',
     '我的': '나',
     '点击登录': '로그인하려면 클릭',
+    '未登录': '로그인 안 됨',
     '登录以同步你的标记': '로그인하면 표시를 동기화할 수 있어요',
     '快速切换账号': '계정 전환',
     '清空本机数据': '로컬 데이터 지우기',
@@ -4447,7 +4466,7 @@ function avatarHTML(size){
   return esc(userInitial());
 }
 function updateAuthUI(){
-  const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
+  const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('未登录');
   const side=$('#side-user'), avatar=$('#mobile-avatar');
   if(side){
     const ua=side.querySelector('.ua'); if(ua){ua.innerHTML=authed?avatarHTML(22):esc(userInitial());ua.classList.add('ua-avatar');}
@@ -4468,7 +4487,7 @@ function openUserSheet(){
 }
 function renderUserSheet(){
   const box=$('#user-sheet'); if(!box||box._donate)return; // v1.53：打赏抽屉占用容器时不被鉴权刷新覆盖
-  const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
+  const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('未登录');
   box.innerHTML=`<div class="sheet-head">
       <span class="ua ua-avatar">${authed?avatarHTML(42):esc(userInitial())}</span>
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
@@ -6101,9 +6120,12 @@ function accountMenuNodes(){
     {id:'login',label:'登录',act:()=>openAuthModal('login')},
     {id:'register',label:'注册',act:()=>openAuthModal('register')}
   ];
+  // v1.58 分级菜单：视图项一次只显示一个面板（信息 / 偏好 / 头像），动作项直接执行。
+  const cur=state.acView||'info';
   return [
-    {id:'info',label:'账号信息',act:goView('info',null)},
-    {id:'avatar',label:'头像设置',act:goView('avatar','ac-avatar-anchor')},
+    {id:'info',label:'账号信息',active:cur==='info',act:goView('info',null)},
+    {id:'prefs',label:'偏好设置',active:cur==='prefs',act:goView('prefs',null)},
+    {id:'avatar',label:'头像设置',active:cur==='avatar',act:goView('avatar',null)},
     {id:'pw',label:'修改密码',act:()=>openChangePassword()},
     {id:'switch',label:'切换账号',act:()=>switchAccount()},
     {id:'logout',label:'退出',act:()=>logoutAccount()}
@@ -6364,7 +6386,8 @@ function bindTasteEntry(root){
 /* v1.52 竖版「我的」：头像/昵称概览 ＋ 账号菜单树（与横版同级风格）＋ 资料面板；帮助另成一入口。 */
 function renderMeMobile(root){
   const authed=isAuthed();
-  const name=authed?(state.auth.user.nickname||state.auth.user.username||''):t('点击登录');
+  // v1.58：未登录昵称位显示中性的「未登录」，避免误当作按钮；真正操作是下方「登录 / 注册」。
+  const name=authed?(state.auth.user.nickname||state.auth.user.username||''):t('未登录');
   const sub=authed?t('标记与口味档案跨设备同步'):t('登录后标记不丢失');
   const av=authed?avatarHTML(50):'◎';
   root.innerHTML=`
@@ -6445,8 +6468,8 @@ function fmtJoin(created){
 async function renderAccountTab(){
   const seq=++state.acSeq;
   const body=$('#ac-body'); if(!body)return;
-  // v1.52：账号页只保留「账号信息」面板（含头像/资料/偏好/反馈）；privacy/devices/support 分支保留兼容但不再从菜单进入。
-  const tab='profile';
+  // v1.58 分级菜单：按 state.acView 一次只渲染一个面板（info/prefs/avatar），不再把所有功能平铺。
+  const tab=state.acView||'info';
   const live=()=>seq===state.acSeq && document.body.contains(body);
   const q=s=>body.querySelector(s);
   const qa=s=>Array.from(body.querySelectorAll(s));
@@ -6469,7 +6492,47 @@ async function renderAccountTab(){
   if(state.auth&&state.auth.user){state.auth.user.avatar=p.avatar!=null?p.avatar:state.auth.user.avatar;state.auth.user.nickname=p.nickname||state.auth.user.nickname;updateAuthUI();}
   try{s=await api('/v1/user/stats?token='+encodeURIComponent(state.auth.token))||{};}catch(e){}
   if(!live())return;
-  if(tab==='profile'){
+  if(tab==='info'||tab==='prefs'||tab==='avatar'){
+    const nick=p.nickname||state.auth.user.username||'', av=p.avatar||'0';
+
+    // ---- 账号信息：只读资料 + 昵称编辑；修改密码/切换/退出已在分级菜单里，不再重复平铺 ----
+    if(tab==='info'){
+      body.innerHTML=`<div class="ac-card">
+        <div class="ac-pane-head"><h3>${esc(atc('账号信息'))}</h3><div class="ac-sub">${esc(atc('用于识别你的账号，昵称会显示在所有设备上。'))}</div></div>
+        <div class="ac-row"><span class="ac-key">${esc(atc('账号 ID'))}</span><span class="ac-val">${esc(state.auth.user.username||'—')}</span></div>
+        <div class="ac-row"><span class="ac-key">${esc(atc('昵称'))}</span><input class="ac-field focusable" id="ac-nick" value="${esc(nick)}" placeholder="${esc(atc('填写昵称'))}" maxlength="40"></div>
+        <div class="ac-row"><span class="ac-key">${esc(atc('注册邮箱'))}</span><span class="ac-val">${esc(p.email||'—')}</span><span class="ac-note">${esc(atc('只读 · 用于找回密码'))}</span></div>
+        <div class="ac-row"><span class="ac-key">${esc(atc('加入时间'))}</span><span class="ac-val">${esc(fmtJoin(p.created_at))}</span></div>
+        <div class="ac-actions"><button class="ac-btn primary focusable" id="ac-save">${esc(atc('保存昵称'))}</button></div>
+      </div>`;
+      q('#ac-save').onclick=async()=>{
+        const btn=q('#ac-save');btn.disabled=true;btn.textContent=atc('保存中…');
+        try{await post('/v1/user/profile/update',{token:state.auth.token,nickname:q('#ac-nick').value.trim()});toast(atc('已保存'));}
+        catch(e){toast(atc('操作失败'));}
+        btn.disabled=false;btn.textContent=atc('保存昵称');
+      };
+      return;
+    }
+
+    // ---- 头像设置：单独的头像选择面板 ----
+    if(tab==='avatar'){
+      body.innerHTML=`<div class="ac-card">
+        <div class="ac-pane-head"><h3>${esc(atc('头像设置'))}</h3><div class="ac-sub">${esc(atc('挑一个喜欢的头像，会同步到所有设备。'))}</div></div>
+        <div class="ac-avatar-group"><div class="ac-avatar-title">${esc(atc('男生'))}</div>
+          <div class="ac-avatars">${[0,1,2,3,4,5].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
+        <div class="ac-avatar-group"><div class="ac-avatar-title">${esc(atc('女生'))}</div>
+          <div class="ac-avatars">${[6,7,8,9,10,11].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
+      </div>`;
+      qa('.ac-av').forEach(b=>b.onclick=()=>{
+        qa('.ac-av').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+        if(state.auth&&state.auth.user)state.auth.user.avatar=Number(b.dataset.av);
+        updateAuthUI();
+        post('/v1/user/profile/update',{token:state.auth.token,avatar:b.dataset.av}).then(()=>toast(atc('已保存'))).catch(()=>{});
+      });
+      return;
+    }
+
+    // ---- 偏好设置：口味档案 + 推荐强度 + 已观看影片 ----
     let tp={profile:null};
     try{tp=await api('/v1/taste/profile?token='+encodeURIComponent(state.auth.token))||{};}catch(e){}
     if(!live())return;
@@ -6478,9 +6541,9 @@ async function renderAccountTab(){
     if(!live())return;
     state.prefs={rec_mode:pref.rec_mode==='strict'?'strict':'loose',hide_watched:!!pref.hide_watched};
     savePrefsLocal(state.prefs);
-    const nick=p.nickname||state.auth.user.username||'', av=p.avatar||'0';
     body.innerHTML=`<div class="ac-card">
-      <div class="ac-row"><span class="ac-key">${esc(atc('观影口味小档案'))}</span>
+      <div class="ac-pane-head"><h3>${esc(atc('偏好设置'))}</h3><div class="ac-sub">${esc(atc('决定推荐的范围与尺度，随时可改。'))}</div></div>
+      <div class="ac-row"><span class="ac-key">${esc(atc('口味档案'))}</span>
         <span class="ac-val">${esc(atc(tp.profile?'已完成':'未完成'))}</span>
         <button class="ac-btn focusable" id="ac-taste">${esc(atc('查看 / 修改'))}</button></div>
       <div class="ac-row ac-pref-row"><span class="ac-key">${esc(atc('推荐强度'))}</span>
@@ -6488,27 +6551,15 @@ async function renderAccountTab(){
           <button class="ac-btn focusable ac-rec-mode ${state.prefs.rec_mode==='loose'?'on':''}" data-rec-mode="loose" aria-pressed="${state.prefs.rec_mode==='loose'}">${esc(atc('宽松推荐'))}</button>
           <button class="ac-btn focusable ac-rec-mode ${state.prefs.rec_mode==='strict'?'on':''}" data-rec-mode="strict" aria-pressed="${state.prefs.rec_mode==='strict'}">${esc(atc('严格推荐'))}</button>
         </div>
-        <span class="ac-sub" style="margin:0">${esc(atc('宽松：不喜欢的之外都可能推荐；严格：只推荐喜欢的题材或影人。'))}</span></div>
+        <span class="ac-note">${esc(atc('宽松：不喜欢的之外都可能推荐；严格：只推荐喜欢的题材或影人。'))}</span></div>
       <div class="ac-row ac-pref-row"><span class="ac-key">${esc(atc('已观看影片'))}</span>
         <div class="ac-pref-opts">
           <button class="ac-btn focusable ac-watched-show ${!state.prefs.hide_watched?'on':''}" data-hide-watched="0" aria-pressed="${!state.prefs.hide_watched}">${esc(atc('显示'))}</button>
           <button class="ac-btn focusable ac-watched-show ${state.prefs.hide_watched?'on':''}" data-hide-watched="1" aria-pressed="${!!state.prefs.hide_watched}">${esc(atc('不显示'))}</button>
-        </div>
-        <button class="ac-btn focusable" id="ac-pref-save">${esc(atc('保存偏好'))}</button></div>
-      <div class="ac-row ac-avatar-pick" id="ac-avatar-anchor"><span class="ac-key">${esc(atc('头像'))}</span>
-        <div style="flex:1;min-width:0">
-          <div class="ac-avatar-group"><div class="ac-sub ac-avatar-title">${esc(atc('男生'))}</div>
-            <div class="ac-avatars">${[0,1,2,3,4,5].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
-          <div class="ac-avatar-group"><div class="ac-sub ac-avatar-title">${esc(atc('女生'))}</div>
-            <div class="ac-avatars">${[6,7,8,9,10,11].map(n=>`<button class="ac-av focusable ${Number(av)===n?'on':''}" data-av="${n}" aria-label="${esc(atc('头像'))} ${n+1}">${avatarSVG(n,50)}</button>`).join('')}</div></div>
         </div></div>
-      <div class="ac-row"><span class="ac-key">${esc(atc('昵称'))}</span><input class="ac-field focusable" id="ac-nick" value="${esc(nick)}" placeholder="${esc(atc('填写昵称'))}" maxlength="40"></div>
-      <div class="ac-row"><span class="ac-key">${esc(atc('注册邮箱'))}</span><span class="ac-val">${esc(p.email||'—')}</span><span class="ac-sub" style="margin:0">${esc(atc('只读，用于账单与安全通知'))}</span></div>
-      <div class="ac-row"><span class="ac-key">${esc(atc('加入时间'))}</span><span class="ac-val">${esc(fmtJoin(p.created_at))}</span></div>
-      <div class="ac-row"><span class="ac-key"></span><button class="ac-btn focusable" id="ac-save">${esc(atc('保存'))}</button><button class="ac-btn focusable" id="ac-pw">${esc(atc('修改密码'))}</button></div>
-      <div class="ac-row"><span class="ac-key"></span><button class="ac-btn focusable danger" id="ac-logout">${esc(at('退出登录'))}</button></div>
+      <div class="ac-actions"><button class="ac-btn primary focusable" id="ac-pref-save">${esc(atc('保存偏好'))}</button></div>
     </div>`;
-    // v0.8.7：偏好按钮只改本地草稿，按「保存偏好」才写库，避免误触。
+    // 偏好按钮只改本地草稿，按「保存偏好」才写库，避免误触。
     let draftPref={...state.prefs};
     const syncPrefBtns=()=>{
       qa('.ac-rec-mode').forEach(b=>{const on=b.dataset.recMode===draftPref.rec_mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
@@ -6516,28 +6567,13 @@ async function renderAccountTab(){
     };
     qa('.ac-rec-mode').forEach(b=>b.onclick=()=>{draftPref.rec_mode=b.dataset.recMode;syncPrefBtns();});
     qa('.ac-watched-show').forEach(b=>b.onclick=()=>{draftPref.hide_watched=b.dataset.hideWatched==='1';syncPrefBtns();});
-    const ps=q('#ac-pref-save'); if(ps)ps.onclick=async()=>{
+    q('#ac-pref-save').onclick=async()=>{
       state.prefs={...draftPref}; savePrefsLocal(state.prefs);
       try{await post('/v1/user/prefs/update',{token:state.auth.token,rec_mode:state.prefs.rec_mode,hide_watched:state.prefs.hide_watched?1:0});
         toast(atc('偏好已保存'));}catch(e){toast(atc('保存失败，请稍后重试'));}
       renderBoard(state.boardTab);
     };
-    qa('.ac-av').forEach(b=>b.onclick=()=>{
-      qa('.ac-av').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-      if(state.auth&&state.auth.user)state.auth.user.avatar=Number(b.dataset.av);
-      updateAuthUI();
-      post('/v1/user/profile/update',{token:state.auth.token,avatar:b.dataset.av}).then(()=>toast(atc('已保存'))).catch(()=>{});
-    });
-    q('#ac-save').onclick=async()=>{
-      const btn=q('#ac-save');btn.disabled=true;btn.textContent=atc('保存中…');
-      try{await post('/v1/user/profile/update',{token:state.auth.token,nickname:q('#ac-nick').value.trim()});toast(atc('已保存'));}
-      catch(e){toast(atc('操作失败'));}
-      btn.disabled=false;btn.textContent=atc('保存');
-    };
-    q('#ac-pw').onclick=openChangePassword;
     q('#ac-taste').onclick=()=>{location.href='taste-test.html?from=account';};
-    // v1.18：账户管理页提供明确的「退出登录」入口
-    q('#ac-logout').onclick=()=>logoutAccount();
     return;
   }
   if(tab==='privacy'){
