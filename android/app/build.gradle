@@ -2,9 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
-// 可选：正式签名。CI 若注入 SIGNING_KEYSTORE / SIGNING_PASSWORD / SIGNING_ALIAS 则用之；
-// 否则用 debug 签名出一个可安装的测试包（真机回归阶段足够，正式上架再补正式 keystore）。
+// 签名：从环境变量 SIGNING_KEYSTORE 读取。CI 负责准备 keystore——
+// 配了正式密钥就用正式包；否则生成一个临时 keystore 出可安装的测试包。
 def releaseKeystore = System.getenv('SIGNING_KEYSTORE')
+def storePass = System.getenv('SIGNING_PASSWORD') ?: 'android'
+def keyAlias = System.getenv('SIGNING_ALIAS') ?: 'androiddebugkey'
+def keyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: storePass
 
 android {
     // AGP 8 起 namespace 独立于 manifest 的 package，二者保持一致。
@@ -21,18 +24,10 @@ android {
 
     signingConfigs {
         release {
-            if (releaseKeystore) {
-                storeFile file(releaseKeystore)
-                storePassword System.getenv('SIGNING_PASSWORD')
-                keyAlias System.getenv('SIGNING_ALIAS')
-                keyPassword System.getenv('SIGNING_KEY_PASSWORD') ?: System.getenv('SIGNING_PASSWORD')
-            } else {
-                // 退回 debug 签名，保证无密钥时也能出可安装的测试包
-                storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
-            }
+            storeFile file(releaseKeystore)
+            storePassword storePass
+            keyAlias keyAlias
+            keyPassword keyPass
         }
     }
 

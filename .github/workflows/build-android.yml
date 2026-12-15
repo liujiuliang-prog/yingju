@@ -36,25 +36,34 @@ jobs:
           "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
           echo "SDK=$ANDROID_HOME platform34/build-tools34.0.0 就绪"
 
-      - name: 写入正式签名密钥（可选）
+      - name: 准备签名密钥（正式优先，否则生成临时测试密钥）
         env:
           SIGNING_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
         run: |
+          mkdir -p android/signing
           if [ -n "$SIGNING_B64" ]; then
-            mkdir -p android/signing
             echo "$SIGNING_B64" | base64 -d > android/signing/release.jks
             echo "SIGNING_KEYSTORE=$PWD/android/signing/release.jks" >> $GITHUB_ENV
+            echo "SIGNING_PASSWORD=${{ secrets.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
+            echo "SIGNING_ALIAS=${{ secrets.ANDROID_SIGNING_ALIAS }}" >> $GITHUB_ENV
+            echo "SIGNING_KEY_PASSWORD=${{ secrets.ANDROID_SIGNING_KEY_PASSWORD || secrets.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
             echo "已注入正式签名密钥"
           else
-            echo "未提供正式密钥，app/build.gradle 将退回 debug 签名出测试包"
+            # 无正式密钥：生成临时 keystore，出一个可安装的测试包（真机回归足够）。
+            keytool -genkeypair -v -keystore android/signing/test.jks \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Pinwei Test, OU=Pinwei, O=Pinwei, L=CN, ST=CN, C=CN" >/dev/null 2>&1
+            echo "SIGNING_KEYSTORE=$PWD/android/signing/test.jks" >> $GITHUB_ENV
+            echo "SIGNING_PASSWORD=android" >> $GITHUB_ENV
+            echo "SIGNING_ALIAS=androiddebugkey" >> $GITHUB_ENV
+            echo "SIGNING_KEY_PASSWORD=android" >> $GITHUB_ENV
+            echo "已生成临时测试密钥"
           fi
 
       - name: 构建 Release APK
         working-directory: android
-        env:
-          SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
-          SIGNING_ALIAS: ${{ secrets.ANDROID_SIGNING_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+        # 签名参数已由上一步写入 GITHUB_ENV，此处不再用 secrets 覆盖（否则空值会冲掉临时密钥配置）。
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
