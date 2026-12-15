@@ -38,7 +38,10 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
     private static final String TAG = "PinweiAPK";
-    private static final String BASE_URL = "https://yingju-web.pages.dev/";
+    // 外壳契约（冻结，勿随 Web 改动）：BASE_URL 指向生产域。
+    // Web 的 UI/功能/bug 修复通过 Pages 部署即时生效，无需改此常量或重打包 APK。
+    // 仅当域名/路径真正迁移时才改这里并重出包。详见 APP外壳契约_v1.md。
+    private static final String BASE_URL = "https://truegrid.cc.cd/";
 
     private WebView web;
     private PinweiChromeClient chrome;
