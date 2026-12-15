@@ -82,7 +82,7 @@ def sanitize(tags):
 
 def load_conf():
     cfg = {"LLM_BASE_URL": "https://open.bigmodel.cn/api/paas/v4",
-           "LLM_MODEL": "glm-4.5-flash"}
+           "LLM_MODEL": "glm-4-flash-250414"}
     path = os.environ.get("YINGJU_LLM_CONF") or os.path.join(HERE, "config.env")
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -200,6 +200,8 @@ def main():
                 rawf.write(json.dumps({"batch": i, "attempt": attempt,
                                        "ids": [m["id"] for m in batch],
                                        "raw": rawtext}, ensure_ascii=False) + "\n")
+                rawf.flush()  # 实时落盘，避免缓冲导致进度丢失
+                os.fsync(rawf.fileno())
                 break
             except Exception as e:
                 if attempt == 2:
