@@ -18,6 +18,11 @@ database_id = "efe14b51-96f5-44c8-8fe7-457702ec9e42"
 binding = "KV"
 id = "fb1a47682abb475cba766bab183d9447"
 
+# Workers AI：env.AI 直接在 Worker 内调用免费额度模型（无需额外 API token）。
+# 免费层每天 10,000 Neurons，仅实际调用才计量；binding 本身不产生费用。
+[ai]
+binding = "AI"
+
 # 数据更新由 GitHub Actions 北京时间 00:00 驱动（增量 + 快照 + KV 上传），
 # Worker 不跑定时重建，避免重复与 CPU 限制。
 

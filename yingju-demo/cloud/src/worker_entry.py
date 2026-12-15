@@ -438,6 +438,91 @@ def OPTIONS():
     return Response("", status=204, headers=CORS)
 
 
+# ------------------------------------------------------------------ Workers AI（免费额度）
+# v1.60：用 [ai] binding 在 Worker 内直接调用 Cloudflare 免费额度模型。
+# 默认模型优先选免费层内的；白名单防止被用来跑付费大模型的滥用。
+# 免费层每天 10,000 Neurons，所有模型共享。括号为 Neurons/百万 tokens（输入/输出），
+# 数值越小越省、白嫖越持久。免费层不含需付费计划的前沿模型（kimi/glm-5/deepseek-v4 等）。
+AI_MODELS = {
+    # 别名      -> 真实 model id                                    (输入/输出 neurons per M)
+    "default": "@cf/ibm-granite/granite-4.0-h-micro",              # 1542 / 10158  ← 最省，默认
+    "micro":   "@cf/ibm-granite/granite-4.0-h-micro",              # 1542 / 10158
+    "llama1b": "@cf/meta/llama-3.2-1b-instruct",                   # 2457 / 18252
+    "llama8b": "@cf/meta/llama-3.1-8b-instruct-fp8-fast",          # 4119 / 34868
+    "qwen":    "@cf/qwen/qwen3-30b-a3b-fp8",                       # 4625 / 30475
+    "glm":     "@cf/zai-org/glm-4.7-flash",                        # 5500 / 36400  中文强·零留存
+    "gemma":   "@cf/google/gemma-4-26b-a4b-it",                    # 9091 / 27273
+    "gpt-oss": "@cf/openai/gpt-oss-20b",                           # 18182 / 27273
+    "smart":   "@cf/zai-org/glm-4.7-flash",                        # 便宜且好用（推荐理由/问答）
+}
+AI_ALIAS_MAX = 2000          # 单条消息最大字符数
+AI_MAX_MESSAGES = 20         # 最多消息条数
+AI_MAX_TOKENS = 512          # 输出上限，控制 Neurons 消耗
+
+
+async def ai_chat(env, payload, key_ok):
+    """受保护的 AI chat：OpenAI 兼容 messages 入参，走 env.AI.run()。"""
+    if not key_ok:
+        return J({"error": "forbidden"}, 403)
+    ai = getattr(env, "AI", None)
+    if ai is None:
+        return J({"error": "AI binding 未配置（wrangler.toml 需 [ai] binding=\"AI\"）",
+                  "hint": "部署后生效；本地/隔离环境无 Workers AI"}, 503)
+    p = payload if isinstance(payload, dict) else {}
+    alias = str(p.get("model") or "default")
+    model = AI_MODELS.get(alias)
+    if not model:
+        # 允许直接传白名单内的真实 model id
+        model = alias if alias in AI_MODELS.values() else None
+    if not model:
+        return J({"error": "unsupported model", "allowed": list(AI_MODELS)}, 400)
+    msgs = p.get("messages")
+    if not isinstance(msgs, list) or not msgs:
+        return J({"error": "messages required (array of {role, content})"}, 400)
+    clean = []
+    for m in msgs:
+        if not isinstance(m, dict):
+            continue
+        role = str(m.get("role") or "user")
+        if role not in ("system", "user", "assistant"):
+            role = "user"
+        content = str(m.get("content") or "")[:AI_ALIAS_MAX]
+        if content:
+            clean.append({"role": role, "content": content})
+    if not clean:
+        return J({"error": "empty messages"}, 400)
+    clean = clean[:AI_MAX_MESSAGES]
+    max_tokens = p.get("max_tokens")
+    try:
+        max_tokens = int(max_tokens) if max_tokens else AI_MAX_TOKENS
+    except Exception:
+        max_tokens = AI_MAX_TOKENS
+    max_tokens = max(1, min(max_tokens, AI_MAX_TOKENS))
+    inp = {"messages": clean, "max_tokens": max_tokens}
+    try:
+        # Python dict → JS Object（Pyodide FFI），env.AI.run 是 JS 方法
+        try:
+            from pyodide.ffi import to_js as _to_js
+            from js import Object as _Object
+            js_inp = _to_js(inp, dict_converter=_Object.fromEntries)
+        except Exception:
+            js_inp = inp  # 某些运行环境可直接接受
+        out = await ai.run(model, js_inp)
+        out = to_py(out) if hasattr(out, "to_py") else out
+        # 统一成 OpenAI 兼容结构
+        if isinstance(out, dict) and out.get("choices"):
+            return J({"model": model, "choices": out["choices"],
+                      "usage": out.get("usage")})
+        # 少数模型直接返回 {response: "..."}
+        if isinstance(out, dict) and out.get("response"):
+            return J({"model": model,
+                      "choices": [{"index": 0, "message": {"role": "assistant", "content": out["response"]}}]})
+        return J({"model": model, "raw": out})
+    except Exception as e:
+        return J({"error": "AI 调用失败", "detail": str(e)[:300],
+                  "hint": "确认已部署到 Cloudflare 且 AI binding 生效；免费额度当日是否用尽"}, 502)
+
+
 # ------------------------------------------------------------------ 业务
 def valid_password(pw):
     """v1.47：6-12 位，仅英文字母与数字（大小写均可）；大小写不敏感由 pw_verify 保证。"""
@@ -6233,7 +6318,16 @@ class Default(WorkerEntrypoint):
             return OPTIONS()
 
         if path == "/health":
-            return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE)})
+            return J({"ok": True, "backend": "native-kv-d1", "cached": len(CACHE), "ai": bool(getattr(env, "AI", None))})
+        # v1.60 Workers AI chat：受 OPS_KEY 保护，避免公开薅额度。OpenAI 兼容 messages 入参。
+        if method == "POST" and path == "/v1/ai/chat":
+            _key = g("key") or request.headers.get("X-Ops-Key", "")
+            _ok = await _ops_authorized(env, _key)
+            try:
+                _body = to_py(await request.json())
+            except Exception:
+                _body = {}
+            return await ai_chat(env, _body, _ok)
         # 运维端点（v1.29）：批量预建注册用户推荐库；密钥取 [vars] OPS_KEY，不下发前端。
         if path == "/v1/ops/feedback":
             _key = g("key") or request.headers.get("X-Ops-Key", "")
