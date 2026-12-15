@@ -56,6 +56,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # rebase 需要完整历史，避免浅克隆导致 pull --rebase 失败
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -111,6 +113,9 @@ jobs:
           git add yingju-m1/data/review/
           if ! git diff --cached --quiet; then
             git commit -m "data: GLM 补标审阅产物（受控 workflow，key 走 secret）"
+            # 并发组虽串行，但各 run 在彼此之前 checkout；push 前先 rebase 远端最新，
+            # 否则前一批先推、后一批非 fast-forward 被拒（b02 曾因此失败）。
+            git pull --rebase origin main || { echo "rebase 失败，产物保留在本地"; exit 1; }
             git push
           else
             echo "无新产物可提交"
