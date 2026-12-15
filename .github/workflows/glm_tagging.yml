@@ -16,21 +16,32 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: '运行模式'
+        description: '运行模式（sample=样本审阅；full=全量分批，需配合 offset）'
         required: true
-        default: 'sample'
+        default: 'full'
         type: choice
         options:
+          - full     # 全量分批产出，靠 offset 推进（共约 41 批）
           - sample   # 200 部样本审阅
       limit:
-        description: '样本数量（sample 模式用）'
+        description: '每批数量'
         required: false
         default: '200'
         type: string
-      model:
-        description: 'GLM 模型（glm-4-flash 能力不足会把子类答成大类，务必用 glm-4.5-flash）'
+      offset:
+        description: '全量分批游标：从第几部缺口开始（0/200/400...）。full 模式必填'
         required: false
-        default: 'glm-4.5-flash'
+        default: '0'
+        type: string
+      batch:
+        description: '批次标签（如 b01、b02），用于产物命名与追溯；留空则用 offset'
+        required: false
+        default: ''
+        type: string
+      model:
+        description: 'GLM 模型（用 glm-4-flash-250414：4-flash 会把子类答成大类，4.5-flash 过慢易超时）'
+        required: false
+        default: 'glm-4-flash-250414'
         type: string
 
 concurrency:
@@ -40,7 +51,7 @@ concurrency:
 jobs:
   tag:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -79,12 +90,19 @@ jobs:
         env:
           LLM_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           LLM_MODEL: ${{ inputs.model }}
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
         run: |
+          set -e
           cd yingju-m1/pipeline
+          # 批次标签：显式 batch 优先，否则用 offset
+          TAG="${BATCH:-o${OFFSET}}"
           python3 -u glm_sample_review.py \
-            --limit ${{ inputs.limit }} \
-            --out ../data/review/glm_sample_${{ inputs.limit }}.csv \
-            --raw ../data/review/glm_sample_${{ inputs.limit }}_raw.jsonl
+            --limit "$LIMIT_N" \
+            --offset "$OFFSET" \
+            --out "../data/review/glm_${TAG}_n${LIMIT_N}.csv" \
+            --raw "../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
 
       - name: 提交审阅产物（仅 data/review/）
         run: |

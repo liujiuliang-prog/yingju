@@ -100,15 +100,21 @@ def load_conf():
     return cfg
 
 
-def find_gaps(conn, limit):
-    """只读：找题材子类或体验层任一缺失的影片（有简介优先）。"""
+def find_gaps(conn, limit, offset=0):
+    """只读：找题材子类或体验层任一缺失的影片（有简介优先）。
+
+    offset 游标用于全量分批：脚本只读、不写 tag 表，缺口集合固定，
+    必须靠 LIMIT+OFFSET 推进，否则每次都取同一批前 N 部、无法覆盖全量。
+    排序加 tmdb_id 作为唯一 tiebreaker，保证分页稳定不重复/不漏。
+    """
     rows = []
     sql = ("SELECT m.tmdb_id, m.overview, m.title_cn AS title FROM movie m "
            "WHERE (NOT EXISTS (SELECT 1 FROM tag t WHERE t.movie_id=m.tmdb_id AND t.dimension='题材子类') "
            "OR NOT EXISTS (SELECT 1 FROM tag t WHERE t.movie_id=m.tmdb_id "
            "AND t.dimension IN ('节奏','基调','情绪反应','场面','叙事','深度','尺度'))) "
-           "ORDER BY (m.overview IS NOT NULL AND m.overview<>'') DESC LIMIT ?")
-    for tid, ov, title in conn.execute(sql, (limit,)):
+           "ORDER BY (m.overview IS NOT NULL AND m.overview<>'') DESC, m.tmdb_id "
+           "LIMIT ? OFFSET ?")
+    for tid, ov, title in conn.execute(sql, (limit, offset)):
         rows.append({"id": tid, "title": title or "", "overview": (ov or "")[:400]})
     return rows
 
@@ -170,6 +176,7 @@ def call_glm(cfg, sys_prompt, movies):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=200)
+    ap.add_argument("--offset", type=int, default=0, help="全量分批游标：从第几部缺口开始取")
     ap.add_argument("--model", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--raw", default=None)
@@ -179,14 +186,16 @@ def main():
     cfg = load_conf()
     if args.model:
         cfg["LLM_MODEL"] = args.model
-    out_path = args.out or os.path.join(DATA, "review", f"glm_sample_{args.limit}.csv")
+    # 文件名带 offset 段，避免全量分批时相互覆盖
+    seg = f"_o{args.offset}" if args.offset else ""
+    out_path = args.out or os.path.join(DATA, "review", f"glm_sample_o{args.offset}_n{args.limit}.csv")
     raw_path = args.raw or out_path.replace(".csv", "_raw.jsonl")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
     db_path = os.path.join(DATA, "mirror.db")
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    movies = find_gaps(conn, args.limit)
-    print(f"待验证缺口（只读）：{len(movies)} 部；模型：{cfg['LLM_MODEL']}", flush=True)
+    movies = find_gaps(conn, args.limit, args.offset)
+    print(f"待验证缺口（只读）：offset={args.offset} 取 {len(movies)} 部；模型：{cfg['LLM_MODEL']}", flush=True)
     sp = prompt()
     results, errors, repaired = [], 0, 0
     B = 10  # 降批量，减少截断
