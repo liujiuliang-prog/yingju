@@ -55,6 +55,7 @@ jobs:
     permissions:
       contents: write
       actions: write   # 自动接力：允许调用 workflow_dispatch API 触发下一批
+      issues: write    # 批次完成/熔断告警：允许向 Issue #3 发评论即时通报
     steps:
       - uses: actions/checkout@v4
         with:
@@ -157,6 +158,20 @@ jobs:
           echo "- 产物在 yingju-m1/data/review/，请 liu 独立审阅后再决定是否入库" >> $GITHUB_STEP_SUMMARY
           echo "- 本次未写生产库、未触发 daily-build、未碰线上 KV" >> $GITHUB_STEP_SUMMARY
 
+      # 批次完成即时通报：跑完即在 Issue #3 回帖，leader 不必等散人轮询即可看到进度。
+      # 仅 success 时执行；失败由下方「熔断即时告警」步骤接管，两者互斥不刷屏。
+      - name: 批次完成回帖 Issue3
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
+          MODEL: ${{ inputs.model }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 yingju-m1/pipeline/batch_notify.py --post --status success
+
       # ============================================================
       # v1.67 自动接力：本批 success 后自动 dispatch 下一批，消除批间空等。
       # 触发源头原先是散人 driver 每小时手动 dispatch 一次（批间隔 41~61 分钟，
@@ -212,3 +227,19 @@ jobs:
           else
             echo "::warning::接力 dispatch 返回 $http（不回滚本批已提交产物）"; cat /tmp/relay_resp.json
           fi
+
+      # 失败即时告警：前面任一步失败（含硬校验熔断、push 失败、打标失败）即触发，
+      # 当场发 Issue #3 @leader，不等事后定时巡检。automatic relay 因前步失败不会执行，
+      # 故本步与完成回帖互斥，不会同时发。脚本会自行从 run 中定位失败步骤名。
+      - name: 失败即时告警 Issue3
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
+          MODEL: ${{ inputs.model }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 yingju-m1/pipeline/batch_notify.py --post --status failure
