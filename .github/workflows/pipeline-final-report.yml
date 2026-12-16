@@ -1,0 +1,42 @@
+name: 影视荐 · 流水线终局自动上报（熔断结论）
+
+# ============================================================
+# 无人值守的流水线熔断结论：定时巡检所有批次产物，逐批硬校验。
+# 不依赖任何会话守护（会话切换会丢后台任务），由 GitHub Actions 托管。
+#   - 终局（b01~b39 全落地且 100% 通过）→ 发 Issue 终局结论
+#   - 拦截（任一批硬校验失败）→ 发 Issue 熔断拦截结论
+#   - 进度（未跑完）→ 静默跳过，不刷屏
+# 幂等：同类结论用 marker 去重，只发一次。
+# 只读产物、不改文件、不碰生产库/KV、不部署。
+# ============================================================
+on:
+  schedule:
+    - cron: '13,43 * * * *'   # 每 30 分钟（第 13、43 分）
+  workflow_dispatch:          # 支持手动立即巡检
+
+concurrency:
+  group: pipeline-final-report
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write               # 发 Issue 熔断结论评论
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 终局巡检与自动上报
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd yingju-m1/pipeline
+          python3 auto_final_report.py
