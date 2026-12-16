@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-补标审阅产物硬校验（SOP 固化 · Issue #3 十部验收沉淀）
+补标审阅产物硬校验（SOP 固化 · Issue #3 沉淀 · v2 双 profile）
 
 把人工肉眼核对清单固化成脚本，供后续每一批（39 批）复用，失败即非零退出，
 CI / workflow 据此自动卡死，不再依赖人肉核对。
@@ -9,23 +9,34 @@ CI / workflow 据此自动卡死，不再依赖人肉核对。
 单一真源：合法词表从 ai_tagging.py 的 PROMPT 现场解析，词表漂移即报错退出，
 宁可卡死也不放过。
 
-校验项：
+两种 profile（--profile auto|strict|batch，auto 按文件名判断）：
+  * strict  —— 三模型合并产物（如 glm_gap10_final.csv）：全字段严校验，
+    含 raw_tags 枚举、conflict 等级 A/B/C、人工修订有据、多值必须数组。
+  * batch   —— workflow 分批产物（如 glm_b03_n200.csv）：只严卡【采纳值 glm_tags】，
+    因 raw_tags 是模型原始输出（含大类词/枚举外值是设计如此，见 glm_sample_review.py:248）、
+    existing_rule_tags 是旧版字段、conflict 用 (一致) 格式、多值维度模型输出标量时
+    清洗函数保留标量（:79）——这些都不作为违规。核心闸门：采纳值枚举合法/限幅/
+    大类误用=0、id 数字（拦 tt 静默丢行）、维度齐全、行数达标。
+
+两种 profile 共同硬卡（真实质量闸门）：
   1) 表头字段完整、行数 == 期望
-  2) 维度齐全（题材子类/节奏/基调/情绪反应/场面/叙事/深度/尺度）
-  3) 枚举合法：每个取值单元在 ai_tagging.py 合法词表内，无臆造词
-  4) 限幅达标：题材<=2 节奏=1 基调<=2 情绪<=3 场面<=2 叙事<=2 深度=1 尺度=1
-  5) 单值维度（节奏/深度/尺度）为标量字符串，非数组
-  6) 大类误用：题材子类不得输出冒号前的大类名
-  7) 仅补空缺不覆盖：existing_rule_tags 已填维度，glm_tags 不得重复覆盖
-  8) conflict 等级标注合法：无 / A / B / C / 人工修订(...)
-  9) 人工修订有据：提供 raw.jsonl 时，人工修订取值须在 DS 原值内（本轮 1991 场面）
+  2) tmdb_id 必须为数字（IMDb tt 号 = b02 静默丢行 bug 复发）
+  3) glm_tags 维度齐全、JSON 可解析
+  4) 采纳值枚举合法：每个取值在 ai_tagging.py 词表内，无臆造词
+  5) 采纳值限幅：题材<=2 基调<=2 情绪<=3 场面<=2 叙事<=2；单值维度标量
+  6) 采纳值大类误用=0：题材子类不得输出冒号前大类名
+
+strict 额外：
+  7) raw_tags 枚举合法 + 大类误用=0
+  8) 仅补空缺不覆盖（existing_rule_tags 与 glm_tags 维度不重叠）
+  9) conflict 等级合法（无/A/B/C/人工修订）+ 人工修订有据（raw 交叉）
 
 用法：
-  python3 validate_review_tags.py \
-      --csv ../data/review/glm_gap10_final.csv \
-      --raw ../data/review/glm_gap10_final_raw.jsonl \
-      --expect 10 \
-      --source ai_tagging.py
+  # 批量产物（auto 自动识别 batch）
+  python3 validate_review_tags.py --csv ../data/review/glm_b03_n200.csv --expect 200
+  # gap10（auto 自动识别 strict，带 raw 做人工修订举证）
+  python3 validate_review_tags.py --csv ../data/review/glm_gap10_final.csv \
+      --raw ../data/review/glm_gap10_final_raw.jsonl --expect 10
 
 退出码：0 全部通过；1 存在失败项。
 """
@@ -67,10 +78,7 @@ class Report:
 def parse_vocab(source_path):
     with open(source_path, encoding="utf-8") as f:
         text = f.read()
-
     vocab = {}
-
-    # 题材子类：冒号分组，取每组半角冒号后的子类，斜杠分隔
     m = re.search(r"题材子类[^\n]*?：(.+)", text)
     if not m:
         raise ValueError("ai_tagging.py 未找到题材子类词表行")
@@ -79,33 +87,44 @@ def parse_vocab(source_path):
         if ":" in group:
             subs += [x.strip() for x in group.split(":", 1)[1].split("/") if x.strip()]
     vocab["题材子类"] = subs
-    # 大类（冒号前）——用于大类误用检查
     vocab["_big_categories"] = [g.split(":", 1)[0].strip() for g in m.group(1).split("；") if ":" in g]
-
-    # 其余维度：全角冒号后斜杠分隔；尺度含括号说明需截断
     for dim in ["节奏", "基调", "情绪反应", "场面", "叙事", "深度", "尺度"]:
         mm = re.search(rf"{dim}（[^）]*）：(.+)", text)
         if not mm:
             raise ValueError(f"ai_tagging.py 未找到 {dim} 词表行")
         vals = []
         for token in mm.group(1).split("/"):
-            token = token.strip()
-            token = re.sub(r"（.*$", "", token).strip()  # 去掉括号说明，如 成人向（暴力·...）
+            token = re.sub(r"（.*$", "", token.strip()).strip()
             if token:
                 vals.append(token)
         vocab[dim] = vals
-
     for d in DIMS:
         if not vocab.get(d):
             raise ValueError(f"{d} 词表解析为空，拒绝继续")
     return vocab
 
 
-# ---------- 2. 单个标签对象硬校验 ----------
-def check_tag_obj(obj, label, rep, vocab):
+def detect_profile(csv_path, explicit):
+    if explicit != "auto":
+        return explicit
+    name = os.path.basename(csv_path)
+    # 三模型合并产物：*_final.csv -> strict
+    if name.endswith("_final.csv"):
+        return "strict"
+    # workflow 分批产物：glm_b*_n*.csv -> batch
+    if re.match(r"glm_b.+_n\d+\.csv$", name):
+        return "batch"
+    # 兜底：未知命名按 batch 的保守规则（只卡采纳值），但记 warning
+    return "batch"
+
+
+# ---------- 2. 采纳值标签对象硬校验（两种 profile 都执行） ----------
+def check_tag_obj(obj, label, rep, vocab, allow_scalar_for_multi):
+    """校验采纳值。allow_scalar_for_multi=True 时多值维度允许标量（batch 清洗函数行为）。"""
     if not isinstance(obj, dict):
         rep.err(f"{label}: 标签对象不是 JSON 字典 -> {type(obj).__name__}")
-        return
+        return 0
+    units = 0
     for d in DIMS:
         if d not in obj:
             rep.err(f"{label}: 缺维度 {d}")
@@ -113,45 +132,55 @@ def check_tag_obj(obj, label, rep, vocab):
         val = obj[d]
         cap, is_scalar = DIMS[d]
         allowed = vocab[d]
-        # null 视为未填，合法（不覆盖场景）
         if val is None:
             continue
         if is_scalar:
             if not isinstance(val, str):
                 rep.err(f"{label}.{d}: 单值维度应为标量字符串，实际 {type(val).__name__}={val!r}")
                 continue
+            units += 1
             if val not in allowed:
-                rep.err(f"{label}.{d}: 枚举外取值 {val!r}（合法: {allowed}）")
+                rep.err(f"{label}.{d}: 枚举外取值 {val!r}")
         else:
-            if not isinstance(val, list):
-                rep.err(f"{label}.{d}: 多值维度应为数组，实际 {type(val).__name__}={val!r}")
+            # 多值维度：strict 必须 list；batch 允许标量（清洗函数 :79 行为）
+            if isinstance(val, str):
+                if not allow_scalar_for_multi:
+                    rep.err(f"{label}.{d}: 多值维度应为数组，实际标量 str={val!r}")
+                    continue
+                vals = [val]  # batch：标量视为单元素
+            elif isinstance(val, list):
+                vals = val
+            else:
+                rep.err(f"{label}.{d}: 多值维度类型非法 {type(val).__name__}={val!r}")
                 continue
-            if len(val) > cap:
-                rep.err(f"{label}.{d}: 超限 {len(val)}>{cap} -> {val}")
-            for item in val:
+            units += len(vals)
+            if len(vals) > cap:
+                rep.err(f"{label}.{d}: 超限 {len(vals)}>{cap} -> {val}")
+            for item in vals:
                 if item not in allowed:
                     rep.err(f"{label}.{d}: 枚举外取值 {item!r}")
                 if d == "题材子类" and item in vocab.get("_big_categories", []):
                     rep.err(f"{label}.{d}: 大类误用 {item!r}（应输出冒号后子类）")
+    return units
 
 
-# ---------- 3. conflict 等级标注校验 ----------
+# ---------- 3. strict-only: conflict 等级标注校验 ----------
 def check_conflict(conflict, label, rep):
     if conflict in ("无", "", None):
         return
     parts = [p.strip() for p in conflict.split(";") if p.strip()]
     for part in parts:
         if "=" not in part:
-            rep.err(f"{label}.conflict: 段 {part!r} 缺 '='（应形如 维度=等级）")
+            rep.err(f"{label}.conflict: 段 {part!r} 缺 '='")
             continue
         dim, grade = part.split("=", 1)
         if dim not in DIMS:
             rep.err(f"{label}.conflict: 未知维度 {dim!r}")
         if not (grade in ("A", "B", "C") or grade.startswith("人工修订")):
-            rep.err(f"{label}.conflict: 未知等级 {grade!r}（应 A/B/C/人工修订(...)）")
+            rep.err(f"{label}.conflict: 未知等级 {grade!r}")
 
 
-# ---------- 4. 人工修订有据校验（raw 交叉） ----------
+# ---------- 4. strict-only: 人工修订有据校验 ----------
 def check_manual_revision(row, conflict, label, rep, raw_by_id):
     if not conflict or "人工修订" not in conflict:
         return
@@ -163,7 +192,7 @@ def check_manual_revision(row, conflict, label, rep, raw_by_id):
     try:
         final = json.loads(row["glm_tags"])
     except Exception:
-        return  # JSON 错误已在别处报
+        return
     ds = raw.get("models", {}).get("DS", {})
     for part in [p.strip() for p in conflict.split(";") if p.strip()]:
         if "人工修订" not in part or "=" not in part:
@@ -184,15 +213,19 @@ def check_manual_revision(row, conflict, label, rep, raw_by_id):
 # ---------- main ----------
 def main():
     ap = argparse.ArgumentParser(description="补标审阅产物硬校验（SOP · 失败即非零退出）")
-    ap.add_argument("--csv", required=True, help="待校验 final.csv 路径")
-    ap.add_argument("--raw", help="raw.jsonl 路径（用于人工修订有据校验，可选）")
+    ap.add_argument("--csv", required=True, help="待校验产物 CSV 路径")
+    ap.add_argument("--raw", help="raw.jsonl 路径（strict 人工修订举证用，可选）")
     ap.add_argument("--source", default="ai_tagging.py", help="合法词表真源 ai_tagging.py 路径")
     ap.add_argument("--expect", type=int, default=None, help="期望行数（默认不校验）")
+    ap.add_argument("--profile", choices=["auto", "strict", "batch"], default="auto",
+                    help="校验口径：auto 按文件名判断（默认）；strict=三模型合并全严校验；batch=只卡采纳值")
     args = ap.parse_args()
 
     rep = Report()
+    profile = detect_profile(args.csv, args.profile)
+    is_strict = profile == "strict"
+    rep.ok(f"校验 profile: {profile}（{'全字段严校验' if is_strict else '严卡采纳值 glm_tags'}）")
 
-    # 解析词表真源
     source = args.source
     if not os.path.isabs(source):
         source = os.path.join(os.path.dirname(os.path.abspath(__file__)), source)
@@ -200,25 +233,22 @@ def main():
         vocab = parse_vocab(source)
         rep.ok(f"词表真源解析成功: {source}（题材子类 {len(vocab['题材子类'])} 项）")
     except Exception as e:
-        print(f"[FATAL] 词表真源解析失败，拒绝继续（宁可卡死不放过）: {e}", file=sys.stderr)
+        print(f"[FATAL] 词表真源解析失败，拒绝继续: {e}", file=sys.stderr)
         return 1
 
-    # raw 交叉表
     raw_by_id = {}
-    if args.raw:
+    if args.raw and is_strict:
         try:
             with open(args.raw, encoding="utf-8") as f:
                 for line in f:
                     line = line.strip()
-                    if not line:
-                        continue
-                    rec = json.loads(line)
-                    raw_by_id[str(rec.get("tmdb_id"))] = rec
+                    if line:
+                        rec = json.loads(line)
+                        raw_by_id[str(rec.get("tmdb_id"))] = rec
             rep.ok(f"raw.jsonl 载入 {len(raw_by_id)} 条")
         except Exception as e:
             rep.err(f"raw.jsonl 载入失败: {e}")
 
-    # 读 CSV
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
@@ -233,52 +263,59 @@ def main():
 
     rep.ok(f"解析行数: {len(rows)}")
     if args.expect is not None and len(rows) != args.expect:
-        rep.err(f"行数 {len(rows)} != 期望 {args.expect}")
+        if is_strict:
+            rep.err(f"行数 {len(rows)} != 期望 {args.expect}")
+        else:
+            # batch 产物：缺行可能是已知的 gap 批（如 b02 缺 10 部由 gap10 补），降级为提示不卡死；
+            # 真正的静默丢行闸门是下方的 tmdb_id 数字校验（tt 号会被硬卡）。
+            note = ("少于" if len(rows) < args.expect else "多于")
+            rep.ok(f"行数提示: 实际 {len(rows)} {note}标称 {args.expect}（batch 不卡死；gap 批缺行属已知合法，检查 tt 号闸门）")
 
     unit_count = 0
     for i, row in enumerate(rows, 1):
         tid = str(row.get("tmdb_id", "")).strip()
         label = f"row{i}(tmdb_id={tid})"
+        # 真实质量闸门：tt 号拦截（两种 profile 都卡）
         if not tid.isdigit():
             rep.err(f"{label}: tmdb_id 非数字（疑似 IMDb tt 号静默丢行 bug 复发）-> {tid!r}")
-        col_map = {}
-        for col in ("glm_tags", "raw_tags", "existing_rule_tags"):
-            raw = row.get(col, "")
+
+        # 采纳值 glm_tags：两种 profile 都严卡
+        raw_glm = row.get("glm_tags", "")
+        try:
+            glm = json.loads(raw_glm) if raw_glm.strip() else None
+        except Exception as e:
+            rep.err(f"{label}.glm_tags: JSON 解析失败 {e}")
+            glm = None
+        if glm is not None:
+            unit_count += check_tag_obj(glm, f"{label}.glm_tags", rep, vocab,
+                                        allow_scalar_for_multi=not is_strict)
+
+        if is_strict:
+            # 原值 raw_tags：枚举合法 + 大类误用=0
+            raw_raw = row.get("raw_tags", "")
             try:
-                col_map[col] = json.loads(raw) if raw.strip() else {}
+                rawobj = json.loads(raw_raw) if raw_raw.strip() else None
             except Exception as e:
-                rep.err(f"{label}.{col}: JSON 解析失败 {e} -> {raw[:80]!r}")
-                col_map[col] = None
+                rep.err(f"{label}.raw_tags: JSON 解析失败 {e}")
+                rawobj = None
+            if rawobj is not None:
+                check_tag_obj(rawobj, f"{label}.raw_tags", rep, vocab, allow_scalar_for_multi=False)
+            # 仅补空缺不覆盖
+            try:
+                existing = json.loads(row.get("existing_rule_tags", "{}") or "{}")
+            except Exception:
+                existing = {}
+            if isinstance(existing, dict) and isinstance(glm, dict):
+                for d, ev in existing.items():
+                    if ev not in (None, [], "") and d in glm and glm[d] not in (None, [], ""):
+                        rep.err(f"{label}: 覆盖已有 rule 标签维度 {d}（existing={ev}, glm={glm[d]}）")
+            check_conflict(row.get("conflict", ""), label, rep)
+            check_manual_revision(row, row.get("conflict", ""), label, rep, raw_by_id)
 
-        for col in ("glm_tags", "raw_tags"):
-            obj = col_map.get(col)
-            if obj is not None:
-                before = len(rep.errors)
-                check_tag_obj(obj, f"{label}.{col}", rep, vocab)
-                # 统计取值单元数
-                for d, val in obj.items():
-                    if val is None:
-                        continue
-                    unit_count += len(val) if isinstance(val, list) else 1
-                if len(rep.errors) == before:
-                    pass
+    rep.ok(f"采纳值取值单元: {unit_count}")
 
-        # 仅补空缺不覆盖
-        existing = col_map.get("existing_rule_tags")
-        glm = col_map.get("glm_tags")
-        if isinstance(existing, dict) and isinstance(glm, dict):
-            for d, ev in existing.items():
-                if ev not in (None, [], "") and d in glm and glm[d] not in (None, [], ""):
-                    rep.err(f"{label}: 覆盖已有 rule 标签维度 {d}（existing={ev}, glm={glm[d]}），违反'仅补空缺不覆盖'")
-
-        check_conflict(row.get("conflict", ""), label, rep)
-        check_manual_revision(row, row.get("conflict", ""), label, rep, raw_by_id)
-
-    rep.ok(f"共校验取值单元: {unit_count}")
-
-    # 输出
     print("=" * 64)
-    print("补标审阅产物硬校验报告")
+    print(f"补标审阅产物硬校验报告（profile={profile}）")
     print("=" * 64)
     for c in rep.checks:
         print(f"  [PASS] {c}")

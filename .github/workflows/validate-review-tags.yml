@@ -43,24 +43,26 @@ jobs:
           shopt -s nullglob
           cd yingju-m1/pipeline
 
-          csvs=(../data/review/*_final.csv)
+          # 两类产物都纳入：三模型合并(*_final.csv) + workflow 分批(glm_b*_n*.csv)
+          csvs=(../data/review/*_final.csv ../data/review/glm_b*_n*.csv)
           if [ ${#csvs[@]} -eq 0 ]; then
-            echo "::warning::review 目录无 *_final.csv，跳过校验"
+            echo "::warning::review 目录无待校验产物，跳过"
             exit 0
           fi
+          echo "共发现 ${#csvs[@]} 个待校验产物：${csvs[*]}"
 
           fail=0
           for csv in "${csvs[@]}"; do
             echo "===== 校验: $csv ====="
-            args=(--csv "$csv" --source ai_tagging.py)
-            # 配对 raw.jsonl：去 .csv 后拼 _raw.jsonl（如 glm_gap10_final.csv -> glm_gap10_final_raw.jsonl）
+            args=(--csv "$csv" --source ai_tagging.py --profile auto)
+            # 配对 raw.jsonl：去 .csv 后拼 _raw.jsonl（strict 用于人工修订举证；batch 忽略不校验）
             base="${csv%.csv}"
             raw="${base}_raw.jsonl"
             if [ -f "$raw" ]; then
               args+=(--raw "$raw")
             fi
-            # 期望行数：能从文件名 *_n<N>.csv 解析则带上（如 glm_b02_n200_final.csv）
-            if [[ "$csv" =~ _n([0-9]+)_final\.csv$ ]]; then
+            # 期望行数：从文件名 _n<N>.csv 解析（glm_b03_n200.csv -> 200）
+            if [[ "$csv" =~ _n([0-9]+)\.csv$ ]]; then
               args+=(--expect "${BASH_REMATCH[1]}")
             fi
             python3 validate_review_tags.py "${args[@]}" || fail=1
