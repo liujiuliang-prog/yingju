@@ -106,6 +106,35 @@ jobs:
             --out "../data/review/glm_${TAG}_n${LIMIT_N}.csv" \
             --raw "../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
 
+      # ============================================================
+      # SOP 自动卡死：校验必须内嵌在提交之前。
+      # 原因：bot 用 GITHUB_TOKEN 提交的 push 不会触发其他 workflow，
+      # 独立的 validate-review-tags.yml 对批次产物是静默失效的。
+      # 故把硬校验放到产出 workflow 自身，校验不过 -> job 失败 -> 不提交。
+      # profile=auto 按文件名选：批次 glm_b*_n*.csv 走 batch（严卡采纳值
+      # glm_tags，容忍 raw 原值/旧字段/标量）；缺行降级为提示不卡死，
+      # 但 IMDb tt 号闸门、枚举/限幅/大类误用仍硬卡。
+      # ============================================================
+      - name: 硬校验审阅产物（失败即卡死，不提交）
+        env:
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
+        run: |
+          set -e
+          cd yingju-m1/pipeline
+          TAG="${BATCH:-o${OFFSET}}"
+          CSV="../data/review/glm_${TAG}_n${LIMIT_N}.csv"
+          RAW="../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
+          if [ ! -f "$CSV" ]; then
+            echo "::error::产物不存在：$CSV，拒绝提交"
+            exit 1
+          fi
+          args=(--csv "$CSV" --source ai_tagging.py --profile auto)
+          if [ -f "$RAW" ]; then args+=(--raw "$RAW"); fi
+          echo "===== 内嵌硬校验: $CSV ====="
+          python3 validate_review_tags.py "${args[@]}"
+
       - name: 提交审阅产物（仅 data/review/）
         run: |
           git config user.name "github-actions[bot]"
