@@ -54,6 +54,7 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: write
+      actions: write   # 自动接力：允许调用 workflow_dispatch API 触发下一批
     steps:
       - uses: actions/checkout@v4
         with:
@@ -155,3 +156,57 @@ jobs:
           echo "### GLM 补标产物已生成" >> $GITHUB_STEP_SUMMARY
           echo "- 产物在 yingju-m1/data/review/，请 liu 独立审阅后再决定是否入库" >> $GITHUB_STEP_SUMMARY
           echo "- 本次未写生产库、未触发 daily-build、未碰线上 KV" >> $GITHUB_STEP_SUMMARY
+
+      # ============================================================
+      # v1.67 自动接力：本批 success 后自动 dispatch 下一批，消除批间空等。
+      # 触发源头原先是散人 driver 每小时手动 dispatch 一次（批间隔 41~61 分钟，
+      # 约 80% 时间空转）。改为 workflow 内自驱动，批间隔压到分钟级。
+      # 依据 GitHub 官方文档：GITHUB_TOKEN 触发的事件中，workflow_dispatch /
+      # repository_dispatch 是例外，允许创建新的 workflow run（不会因防递归被拦）。
+      # 三重防护：
+      #   1) 只接力 full 模式、显式 batch=bNN 的批次（sample / 手工游标批不接力）；
+      #   2) dispatch 前查有无 queued/in_progress 的补标 run，有则跳过（兼容散人
+      #      driver 并存期，避免同一批被重复触发）；
+      #   3) 到 b39 即停手，终局由 pipeline-final-report.yml 每 30 分钟巡检上报。
+      # 失败熔断：本步位于校验+提交之后，前面任一步失败 job 即 fail，不会接力。
+      # ============================================================
+      - name: 自动接力下一批（消除批间空等）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BATCH: ${{ inputs.batch }}
+          MODE_IN: ${{ inputs.mode }}
+          LIMIT_N: ${{ inputs.limit }}
+          MODEL_IN: ${{ inputs.model }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -e
+          if [ "$MODE_IN" != "full" ]; then echo "非 full 模式，不接力"; exit 0; fi
+          if ! echo "$BATCH" | grep -Eq '^b[0-9]+$'; then
+            echo "batch 标签不是 bNN（当前：$BATCH），不接力"; exit 0
+          fi
+          cur=$((10#${BATCH#b}))
+          if [ "$cur" -ge 39 ]; then
+            echo "✅ 已是末批 b39，全 39 批完成；终局结论交 pipeline-final-report 巡检上报，不再接力"
+            echo "### 自动接力：全批次完成 ✅" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
+          # 防重：若已有排队/运行中的补标 run（含散人 driver 触发的），本批不重复接力
+          api="https://api.github.com/repos/$REPO/actions/workflows/glm_tagging.yml/runs"
+          running=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$api?status=in_progress&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(sum(1 for r in d.get('workflow_runs',[]) if str(r['id'])!='$RUN_ID'))")
+          queued=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$api?status=queued&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d.get('workflow_runs',[])))")
+          if [ "${running:-0}" -gt 0 ] || [ "${queued:-0}" -gt 0 ]; then
+            echo "已有补标 run 在运行/排队（in_progress=$running, queued=$queued），跳过本批接力以避免重复"
+            exit 0
+          fi
+          next=$((cur+1))
+          next_tag=$(printf 'b%02d' "$next")
+          next_offset=$(( (next-1) * LIMIT_N ))
+          payload=$(python3 -c "import json;print(json.dumps({'ref':'main','inputs':{'mode':'full','limit':'$LIMIT_N','offset':str($next_offset),'batch':'$next_tag','model':'$MODEL_IN'}}))")
+          http=$(curl -sS -o /tmp/relay_resp.json -w '%{http_code}' -X POST             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json"             "$api/dispatches" -d "$payload")
+          if [ "$http" = "204" ]; then
+            echo "✅ 已自动接力触发 $next_tag（offset=$next_offset, limit=$LIMIT_N）"
+            echo "### 自动接力：已触发 $next_tag" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "::warning::接力 dispatch 返回 $http（不回滚本批已提交产物）"; cat /tmp/relay_resp.json
+          fi
