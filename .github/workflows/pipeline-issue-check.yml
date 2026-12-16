@@ -1,0 +1,36 @@
+name: Issue /check 延迟复核
+
+# 方案 A：事件触发 + 内置 sleep 10 分钟。
+# 散人提交成果物后在 Issue #3 留一条以 /check 开头的评论 → 本工作流立即被
+# issue_comment 事件唤起 → sleep 600 → 读取 Issue #3 完整内容并回一条复核结果。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  delayed-check:
+    # 三重过滤：仅 Issue #3 / 仅散人账号 / 正文以 /check 开头，避免误触发或刷屏
+    if: >-
+      github.event.issue.number == 3 &&
+      github.event.comment.user.login == 'liujiuliang-prog' &&
+      startsWith(github.event.comment.body, '/check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 等待 10 分钟
+        run: sleep 600
+
+      - name: 读取 Issue #3 并输出复核结果
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHECK_TRIGGER_ID: ${{ github.event.comment.id }}
+          CHECK_TRIGGER_USER: ${{ github.event.comment.user.login }}
+          ISSUE_NUMBER: 3
+        run: python3 yingju-m1/pipeline/issue_check.py --post
