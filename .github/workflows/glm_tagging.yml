@@ -192,9 +192,10 @@ jobs:
             exit 0
           fi
           # 防重：若已有排队/运行中的补标 run（含散人 driver 触发的），本批不重复接力
-          api="https://api.github.com/repos/$REPO/actions/workflows/glm_tagging.yml/runs"
-          running=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$api?status=in_progress&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(sum(1 for r in d.get('workflow_runs',[]) if str(r['id'])!='$RUN_ID'))")
-          queued=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$api?status=queued&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d.get('workflow_runs',[])))")
+          wf="https://api.github.com/repos/$REPO/actions/workflows/glm_tagging.yml"
+          runs_api="$wf/runs"
+          running=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$runs_api?status=in_progress&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(sum(1 for r in d.get('workflow_runs',[]) if str(r['id'])!='$RUN_ID'))")
+          queued=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$runs_api?status=queued&per_page=100"             | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d.get('workflow_runs',[])))")
           if [ "${running:-0}" -gt 0 ] || [ "${queued:-0}" -gt 0 ]; then
             echo "已有补标 run 在运行/排队（in_progress=$running, queued=$queued），跳过本批接力以避免重复"
             exit 0
@@ -203,7 +204,8 @@ jobs:
           next_tag=$(printf 'b%02d' "$next")
           next_offset=$(( (next-1) * LIMIT_N ))
           payload=$(python3 -c "import json;print(json.dumps({'ref':'main','inputs':{'mode':'full','limit':'$LIMIT_N','offset':str($next_offset),'batch':'$next_tag','model':'$MODEL_IN'}}))")
-          http=$(curl -sS -o /tmp/relay_resp.json -w '%{http_code}' -X POST             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json"             "$api/dispatches" -d "$payload")
+          # dispatch 端点是 /workflows/glm_tagging.yml/dispatches，不是 /runs/dispatches
+          http=$(curl -sS -o /tmp/relay_resp.json -w '%{http_code}' -X POST             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json"             "$wf/dispatches" -d "$payload")
           if [ "$http" = "204" ]; then
             echo "✅ 已自动接力触发 $next_tag（offset=$next_offset, limit=$LIMIT_N）"
             echo "### 自动接力：已触发 $next_tag" >> $GITHUB_STEP_SUMMARY
