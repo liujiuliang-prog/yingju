@@ -22,9 +22,9 @@ SUBCAT = {
     "喜剧": {
         "黑色幽默": ["dark comedy", "black comedy", "black humour", "dark humor"],
         "荒诞讽刺": ["satire", "satirical", "absurdist", "absurd", "mockumentary"],
-        "闹剧恶搞": ["slapstick", "parody", "spoof", "farce", "gross-out comedy"],
+        # 无厘头（周星驰/mo lei tau）、金凯瑞式癫狂、荒诞闹剧统一归入「闹剧恶搞」，不再单列"无厘头（港式）"
+        "闹剧恶搞": ["slapstick", "parody", "spoof", "farce", "gross-out comedy", "mo lei tau", "nonsensical", "hong kong comedy"],
         "浪漫爱情喜剧": ["romantic comedy", "rom com", "romcom"],
-        "无厘头（港式）": ["mo lei tau", "nonsensical", "hong kong comedy"],
     },
     "犯罪": {
         "黑帮枭雄": ["gangster", "triad", "mafia", "yakuza", "mob", "crime boss", "crime syndicate"],
