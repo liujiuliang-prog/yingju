@@ -96,6 +96,21 @@ jobs:
           python3 hy4_propagate.py
           python3 build_coldstart_imdb_douban.py
 
+      # GLM 补标净新增入库：以 yingju-m1/data/review/glm_*.csv 为唯一真相源，
+      # 每天先清空 source='ai' 再全量重建（幂等），绝不覆盖 rule/hy4，551653 不入库。
+      # 必须在"重建云端快照"之前执行，build_snapshot 读 tag 表时才会带上 ai 标签。
+      - name: GLM 补标标签入库（source='ai'，幂等重建）
+        run: |
+          cd yingju-m1/pipeline
+          python3 import_glm_tags.py --apply
+          python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import sqlite3
+          c = sqlite3.connect('../data/mirror.db')
+          n = c.execute("SELECT count(*) FROM tag WHERE source='ai'").fetchone()[0]
+          m = c.execute("SELECT count(DISTINCT movie_id) FROM tag WHERE source='ai'").fetchone()[0]
+          print(f'- GLM ai 标签：{n} 行 / {m} 部（幂等重建，未覆盖 rule/hy4）')
+          PY
+
       - name: 影片多语言增量拉取（en/ja/ko）
         env:
           I18N_WORKERS: '48'

@@ -442,6 +442,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 /* v1.33：推荐位评价后单卡移出队列的淡出动画（递补新卡从网格末尾追加）。 */
 .card.reflow-out{opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
 .card .poster{position:relative;aspect-ratio:2/3;border-radius:0;overflow:hidden;background:linear-gradient(145deg,#1d2633,#101720)}
+/* 大陆合规占位卡片：法规提示文案居中显示，弱化视觉但不刺眼 */
+.card-blocked .poster.blocked-poster{display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(145deg,#1d2633,#101720)}
+.card-blocked .blocked-notice{font-size:12px;line-height:1.7;color:var(--dim);text-align:center;word-break:break-all}
+.card-blocked .card-info .title{-webkit-line-clamp:2;font-weight:400;color:var(--dim)}
 .card .card-info{padding:10px 11px 11px}
 .card .poster img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
 .card:hover .poster img,.card.focused .poster img{transform:scale(1.04)}
@@ -4826,6 +4830,14 @@ function recTagText(c, recTag){
 }
 function cardHTML(c, opts={}){
   const key=c._key||markKey(c), rank=opts.rank;
+  // 大陆合规占位卡片：不展示海报/评分，直接在卡片上显示法规提示文案，点击也不进详情。
+  if(c.blocked){
+    const notice=esc(c.notice||'抱歉，根据国家政策法规，我们无法为您显示此影片内容');
+    return `<article class="card card-blocked focusable" tabindex="0" role="button" data-card-key="${esc(key)}" data-blocked="1" aria-label="${notice}">
+      <div class="poster blocked-poster"><div class="blocked-notice">${notice}</div></div>
+      <div class="card-info"><div class="title">${notice}</div></div>
+    </article>`;
+  }
   const img=c.poster?`<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">`:'';
   const title=esc(c.title), sc=scoreText(c), q=highQuality(c), badge=badgeText(c);
   const recTag=opts.recTag||c.tag||'', recReason=recReasonText(c);
@@ -4851,6 +4863,7 @@ function bindCards(root,source=''){
     if(!c)return;
     el.addEventListener('click',()=>{
       if(state.suppressClick){state.suppressClick=false;return;}
+      if(c.blocked){ toast(c.notice||'抱歉，根据国家政策法规，我们无法为您显示此影片内容'); return; }
       openDetail(c,source);
       if(source==='search'){
         const mid=backendWorkId(c);
@@ -7608,6 +7621,8 @@ function openPerson(pid,name){
   pushNav({kind:'person',pid,name:name||''});
 }
 function openDetail(card,source=''){
+  // 大陆合规占位卡片：任何入口点击都只弹文案，不进详情（含搜索建议框路径）。
+  if(card&&card.blocked){ toast(card.notice||'抱歉，根据国家政策法规，我们无法为您显示此影片内容'); return; }
   // v1.33：从推荐进详情返回不再自动换整批——用户在详情里点喜欢/不喜欢只是表态，
   // 不该把整批推倒重来。改为：标记后单独把那张卡移出队列并递补（见 reflowCuratedAfterMark）。
   pushNav({kind:'detail',card:normCard(card),source});

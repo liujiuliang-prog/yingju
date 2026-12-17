@@ -49,6 +49,31 @@ TMDB_POSTER_HD = "https://image.tmdb.org/t/p/w500"    # 详情页专用：竖版
 TMDB_BACKDROP = "https://image.tmdb.org/t/p/w1280"    # 详情页顶部 hero：横版剧照大图（TV 全宽需要）
 CACHE = {}
 _TASTE_READY = False
+
+# ---- 中国大陆合规隐藏名单（精准单片，不做内容启发式，不过敏）----
+# 仅当请求 IP 归属中国大陆（CF-IPCountry=CN）时生效：
+#   · 推荐 / 首页 / 榜单 / 筛选：完全不出现（在 by_id 构建处剔除）；
+#   · 搜索命中 / 直接拼 id 详情：返回统一合规文案占位卡片，而非真实内容。
+# 海外请求完全不受影响，快照仍保留全量数据。增删名单只需改这一个集合。
+import contextvars as _cv
+CN_HIDDEN_IDS = frozenset({551653})          # 551653 巴拿马文件：政治敏感，大陆不显示
+CN_BLOCK_NOTICE = "抱歉，根据国家政策法规，我们无法为您显示此影片内容"
+_is_cn = _cv.ContextVar("is_cn", default=False)
+
+
+def _cn_hidden(tid):
+    """当前请求是否大陆且该片在隐藏名单内。"""
+    try:
+        return bool(_is_cn.get()) and int(tid) in CN_HIDDEN_IDS
+    except Exception:
+        return False
+
+
+def blocked_card(tid):
+    """大陆合规占位卡片：前端按 blocked 标记显示文案，APP 复用同一 API 得到同样结果。"""
+    return {"id": int(tid), "tmdb_id": int(tid), "title": CN_BLOCK_NOTICE,
+            "blocked": True, "notice": CN_BLOCK_NOTICE, "poster": None,
+            "year": None, "vote_avg": None, "vote_count": None, "genres": []}
 STATE_W = {"want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
 FAV_MOVIE_W = 3.0   # 自选最爱影片：高于普通表态
 FAV_DIRECTOR_W = 3.6  # 自选最爱导演
@@ -268,7 +293,10 @@ async def taste_ctx(env):
     people = await kv_json(env, "taste_people")
     by_id = {}
     for m in light["items"]:
-        by_id[int(m["tmdb_id"])] = m
+        _tid = int(m["tmdb_id"])
+        if _cn_hidden(_tid):
+            continue
+        by_id[_tid] = m
     return light, people, by_id
 
 
@@ -285,7 +313,8 @@ async def light_ctx(env, lang="zh", need_index=True, need_tags=True):
     meta = await kv_json(env, "meta")
     index = await kv_json(env, "index") if need_index else None
     tags = await kv_json(env, "tags") if need_tags else None
-    return light, meta, index, tags, {m["tmdb_id"]: m for m in light["items"]}
+    by_id = {m["tmdb_id"]: m for m in light["items"] if not _cn_hidden(m["tmdb_id"])}
+    return light, meta, index, tags, by_id
 
 
 def localized(m, imap, want_overview=False):
@@ -5044,7 +5073,8 @@ async def filter_query(env, f, lang="zh", count_only=False):
             dmode = (f.get("dim_modes") or {}).get(dim, "or")
             sets.append(set.intersection(*vs) if dmode == "and" else set().union(*vs))
     ids = set.intersection(*sets) if sets else None
-    rows = [by_id[i] for i in ids if i in by_id] if ids is not None else light["items"]
+    # 大陆合规：无筛选用 by_id.values()（已在 light_ctx 按 CN 隐藏名单过滤），不用原始 light["items"]
+    rows = [by_id[i] for i in ids if i in by_id] if ids is not None else list(by_id.values())
     # 显示 / 不显示「已看 · 不喜欢 · 一般」：按当前用户自己的标记排除，游客或无 mark 时不过滤。
     hide = [s for s in (f.get("hide_states") or []) if s in ("watched", "not_watch", "neutral")]
     if hide and f.get("uid"):
@@ -5560,6 +5590,8 @@ async def tmdb_key(env):
 
 def tmdb_brief(x, by_id, dn):
     tid = int(x.get("id") or 0)
+    if _cn_hidden(tid):
+        return blocked_card(tid)
     if tid in by_id:
         out = brief(by_id[tid], dn)
     else:
@@ -5584,9 +5616,14 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
     aids = await alias_ids(env, q)
     exact_ids = list(dict.fromkeys(list(exact_ids) + [i for i in aids if i in by_id]))
     prefix_ids = index["name_p2"].get(qq[:2], []) if len(qq) >= 2 else []
+    # 大陆合规：命中隐藏名单的 id 不取真实内容，产出文案占位卡片（搜索可见、内容不可见）
+    blocked_hits = [blocked_card(i) for i in exact_ids if _cn_hidden(i)]
     exact = [by_id[i] for i in exact_ids if i in by_id]
     title = []
     for i in set(prefix_ids) - set(exact_ids):
+        if _cn_hidden(i):
+            blocked_hits.append(blocked_card(i))
+            continue
         m = by_id.get(i)
         if m and (qq in m.get("_n_cn", "") or qq in m.get("_n_orig", "")):
             title.append(m)
@@ -5625,6 +5662,12 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
     rank = lambda rs: sorted(rs, key=lambda m: (-m.get("_score", 0),
                                                  -(m.get("vote_count") or 0)))[:limit]
     exact_out = [brief(m, dn, lang) for m in rank(exact)]
+    # 大陆合规占位：合并进精确命中结果（去重），排在真实命中之后
+    _seen_exact = {int(m["id"]) for m in exact_out}
+    for b in blocked_hits:
+        if int(b["id"]) not in _seen_exact:
+            exact_out.append(b)
+            _seen_exact.add(int(b["id"]))
     title_out = [brief(m, dn, lang) for m in rank(title)]
 
     # 全网实时片名搜索：TMDB（豆瓣无公开搜索 API，豆瓣片库由本地快照提供）
@@ -6332,6 +6375,9 @@ async def watch_options_for(env, work_id, movie=None):
 
 
 async def detail(env, mid, uid, lang="zh"):
+    # 大陆合规：命中隐藏名单返回统一文案占位（与列表搜索口径一致），不暴露真实内容
+    if _cn_hidden(mid):
+        return J({**blocked_card(mid), "content_model": {"work_type": "movie"}})
     # 只读一个按 id 分桶的小表（~1MB），避免解析整本 19MB catalog 触发 CPU 超限
     code = LANG_KEY.get(lang or "zh", "zh")
     key = "dbucket_" + code + "_" + str(mid % 24)
@@ -6401,6 +6447,20 @@ class Default(WorkerEntrypoint):
         q = parse_qs(u.query)
         g = lambda k, d="": (q.get(k) or [d])[0]
         method = request.method.upper()
+        # 大陆合规隐藏：每个请求入口判定一次 IP 归属，写入请求级 ContextVar（隔离并发，不污染缓存）。
+        _cc = ""
+        try:
+            _cf = getattr(request, "cf", None)
+            if _cf is not None:
+                try:
+                    _cc = str(_cf.get("country") or "")
+                except Exception:
+                    _cc = str(getattr(_cf, "country", "") or "")
+        except Exception:
+            _cc = ""
+        if not _cc:
+            _cc = str(request.headers.get("CF-IPCountry", "") or "")
+        _is_cn.set(_cc.strip().upper() == "CN")
         if method == "OPTIONS":
             return OPTIONS()
 
