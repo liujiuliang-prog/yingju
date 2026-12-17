@@ -119,6 +119,36 @@ def find_gaps(conn, limit, offset=0):
     return rows
 
 
+def load_ids_from_file(path):
+    """定向模式：从缺失清单 CSV 读取 tmdb_id 有序列表（缺口集合已变，不能再用 find_gaps+offset）。"""
+    ids = []
+    with open(path, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            v = (row.get("tmdb_id") or "").strip()
+            if not v:
+                continue
+            try:
+                ids.append(int(float(v)))
+            except Exception:
+                pass
+    return ids
+
+
+def find_by_ids(conn, ids):
+    """定向：按给定 tmdb_id 列表从只读库取详情，保持清单顺序。"""
+    rows = []
+    for tid in ids:
+        cur = conn.execute(
+            "SELECT m.tmdb_id, m.overview, m.title_cn AS title FROM movie m WHERE m.tmdb_id=?",
+            (tid,))
+        r = cur.fetchone()
+        if r:
+            rows.append({"id": r[0], "title": r[2] or "", "overview": (r[1] or "")[:400]})
+        else:
+            rows.append({"id": tid, "title": "", "overview": ""})
+    return rows
+
+
 def existing_tags(conn, tid):
     out = {}
     for dim, code, src in conn.execute(
@@ -177,6 +207,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=200)
     ap.add_argument("--offset", type=int, default=0, help="全量分批游标：从第几部缺口开始取")
+    ap.add_argument("--ids-file", default=None, help="定向模式：按缺失清单 CSV 的 tmdb_id 定向跑（缺口集合已变时必用，禁用 find_gaps+offset）")
     ap.add_argument("--model", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--raw", default=None)
@@ -194,8 +225,14 @@ def main():
 
     db_path = os.path.join(DATA, "mirror.db")
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    movies = find_gaps(conn, args.limit, args.offset)
-    print(f"待验证缺口（只读）：offset={args.offset} 取 {len(movies)} 部；模型：{cfg['LLM_MODEL']}", flush=True)
+    if args.ids_file:
+        all_ids = load_ids_from_file(args.ids_file)
+        target = all_ids[args.offset:args.offset + args.limit]
+        movies = find_by_ids(conn, target)
+        print(f"定向缺口（只读）：清单 {len(all_ids)} 部，offset={args.offset} 取 {len(target)} 部；模型：{cfg['LLM_MODEL']}", flush=True)
+    else:
+        movies = find_gaps(conn, args.limit, args.offset)
+        print(f"待验证缺口（只读）：offset={args.offset} 取 {len(movies)} 部；模型：{cfg['LLM_MODEL']}", flush=True)
     sp = prompt()
     results, errors, repaired = [], 0, 0
     B = 10  # 降批量，减少截断

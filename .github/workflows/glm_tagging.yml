@@ -16,12 +16,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: '运行模式（sample=样本审阅；full=全量分批，需配合 offset）'
+        description: '运行模式（sample=样本审阅；full=全量分批；gap=按缺失清单定向补跑）'
         required: true
         default: 'full'
         type: choice
         options:
           - full     # 全量分批产出，靠 offset 推进（共约 41 批）
+          - gap      # 按缺失 tmdb_id 清单定向补跑（缺口集合已变，禁用 find_gaps+offset）
           - sample   # 200 部样本审阅
       limit:
         description: '每批数量'
@@ -42,6 +43,11 @@ on:
         description: 'GLM 模型（用 glm-4-flash-250414：4-flash 会把子类答成大类，4.5-flash 过慢易超时）'
         required: false
         default: 'glm-4-flash-250414'
+        type: string
+      ids_file:
+        description: 'gap 模式专用：缺失清单 CSV（相对仓库根，默认 yingju-m1/data/review/glm_gap_missing_ids.csv）'
+        required: false
+        default: 'yingju-m1/data/review/glm_gap_missing_ids.csv'
         type: string
 
 concurrency:
@@ -97,14 +103,27 @@ jobs:
           BATCH: ${{ inputs.batch }}
           OFFSET: ${{ inputs.offset }}
           LIMIT_N: ${{ inputs.limit }}
+          MODE_IN: ${{ inputs.mode }}
+          IDS_FILE: ${{ inputs.ids_file }}
         run: |
           set -e
           cd yingju-m1/pipeline
           # 批次标签：显式 batch 优先，否则用 offset
           TAG="${BATCH:-o${OFFSET}}"
+          # gap 模式：按缺失 tmdb_id 清单定向跑（缺口集合已变，禁用 find_gaps+offset）
+          GAP_ARG=""
+          if [ "$MODE_IN" = "gap" ]; then
+            # ids_file 相对仓库根（yingju-m1/data/review/x.csv）；cwd=yingju-m1/pipeline，故取 ../data/review/文件名
+            IDS_PATH="../data/review/$(basename "$IDS_FILE")"
+            if [ ! -f "$IDS_PATH" ]; then
+              echo "::error::缺失清单不存在：$IDS_PATH（请先提交清单到 data/review/）"; exit 1
+            fi
+            GAP_ARG="--ids-file $IDS_PATH"
+          fi
           python3 -u glm_sample_review.py \
             --limit "$LIMIT_N" \
             --offset "$OFFSET" \
+            $GAP_ARG \
             --out "../data/review/glm_${TAG}_n${LIMIT_N}.csv" \
             --raw "../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
 
