@@ -132,13 +132,18 @@ public class MainActivity extends Activity {
         if (host == null) return false;
         String h = host.toLowerCase(Locale.US);
         // 本站与 API 继续在 WebView 内打开；其它链接交系统浏览器。
-        if (h.endsWith("pages.dev") || h.endsWith("truegrid.cc.cd")) return false;
+        if (isHostOrSub(h, "pages.dev") || isHostOrSub(h, "truegrid.cc.cd")) return false;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "no external handler for " + url);
         }
         return true;
+    }
+
+    // 精确域名或其子域，避免 eviltruegrid.cc.cd 之类被 endsWith 误判为站内。
+    private static boolean isHostOrSub(String host, String domain) {
+        return host.equals(domain) || host.endsWith("." + domain);
     }
 
     @Override
