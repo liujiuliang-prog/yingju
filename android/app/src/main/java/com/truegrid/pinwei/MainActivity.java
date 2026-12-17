@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private PinweiChromeClient chrome;
     private FrameLayout root;
     private View customView;
+    private android.webkit.WebChromeClient.CustomViewCallback customViewCallback;
     private int originalOrientation;
     private boolean isTv;
     private long lastBackAt = 0L;
@@ -240,6 +241,7 @@ public class MainActivity extends Activity {
                 return;
             }
             customView = view;
+            customViewCallback = callback;
             web.setVisibility(View.GONE);
             root.addView(view, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -255,6 +257,10 @@ public class MainActivity extends Activity {
             if (customView == null) return;
             root.removeView(customView);
             customView = null;
+            if (customViewCallback != null) {
+                try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {}
+                customViewCallback = null;
+            }
             web.setVisibility(View.VISIBLE);
             setRequestedOrientation(originalOrientation);
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
