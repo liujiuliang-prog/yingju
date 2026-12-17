@@ -16,13 +16,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: '运行模式（sample=样本审阅；full=全量分批；gap=按缺失清单定向补跑）'
+        description: '运行模式（sample=样本审阅；full=全量分批；gap=按缺失清单定向补跑；gap-retry=内容审核失败片单片脱敏重试）'
         required: true
         default: 'full'
         type: choice
         options:
           - full     # 全量分批产出，靠 offset 推进（共约 41 批）
           - gap      # 按缺失 tmdb_id 清单定向补跑（缺口集合已变，禁用 find_gaps+offset）
+          - gap-retry # contentFilter 失败片：单片请求+简介脱敏兜底（glm_gap_retry.py）
           - sample   # 200 部样本审阅
       limit:
         description: '每批数量'
@@ -120,12 +121,25 @@ jobs:
             fi
             GAP_ARG="--ids-file $IDS_PATH"
           fi
-          python3 -u glm_sample_review.py \
-            --limit "$LIMIT_N" \
-            --offset "$OFFSET" \
-            $GAP_ARG \
-            --out "../data/review/glm_${TAG}_n${LIMIT_N}.csv" \
-            --raw "../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
+          OUT_CSV="../data/review/glm_${TAG}_n${LIMIT_N}.csv"
+          OUT_RAW="../data/review/glm_${TAG}_n${LIMIT_N}_raw.jsonl"
+          if [ "$MODE_IN" = "gap-retry" ]; then
+            # 内容审核失败片：单片请求 + 简介三级脱敏兜底，产物沿用标准命名以便共用硬校验
+            IDS_PATH="../data/review/$(basename "$IDS_FILE")"
+            if [ ! -f "$IDS_PATH" ]; then
+              echo "::error::重试清单不存在：$IDS_PATH"; exit 1
+            fi
+            python3 -u glm_gap_retry.py \
+              --ids-file "$IDS_PATH" \
+              --out "$OUT_CSV" --raw "$OUT_RAW"
+          else
+            python3 -u glm_sample_review.py \
+              --limit "$LIMIT_N" \
+              --offset "$OFFSET" \
+              $GAP_ARG \
+              --out "$OUT_CSV" \
+              --raw "$OUT_RAW"
+          fi
 
       # ============================================================
       # SOP 自动卡死：校验必须内嵌在提交之前。
