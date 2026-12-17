@@ -259,7 +259,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 
 /* v0.9.2：竖版恢复底部一级导航；顶栏常驻搜索（v1.52 已移除 ☰ 快捷工具） */
 .bottom-tabs{display:none}
-.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
+.mobile .bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:0;background:rgba(14,17,22,.97);backdrop-filter:blur(12px);z-index:40;box-sizing:border-box}
 .mobile .main{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .mobile .bottom-tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;min-width:0;padding:0;outline:none;white-space:nowrap}
 .mobile .bottom-tabs button.on{color:var(--accent)}
@@ -1298,8 +1298,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
   </header>
 
   <nav class="bottom-tabs" id="bottom-tabs">
-    <button class="focusable" data-nav="hot"><span class="bi">◈</span><span data-i18n="热播">热播</span></button>
-    <button class="focusable" data-nav="chart"><span class="bi">▤</span><span data-i18n="榜单">榜单</span></button>
+    <button class="focusable" data-nav="trend"><span class="bi">◈</span><span data-i18n="趋势">趋势</span></button>
     <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
     <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
@@ -8134,6 +8133,7 @@ function refreshAfterMark(){
   else if(state.page==='library')renderLibrary();
   else if(state.page==='home')renderHome();
   else if(state.page==='board')renderBoard();
+  else if(state.page==='settings')renderSettings(); // v1.59：登录/退出后在「我的」页即时重渲染，避免停留在未登录态
 }
 
 /* ---------- 快捷菜单 ---------- */
