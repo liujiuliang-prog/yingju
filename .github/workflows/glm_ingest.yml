@@ -1,0 +1,94 @@
+name: 影视荐 · GLM 补标独立入库（跳过 TMDB 增量，快速生效）
+
+# 背景：daily-build 的 step9「TMDB /movie/changes 增量更新」偶发卡死/失败，
+# 阻断后续入库。本 workflow 复用镜像库缓存，只做「恢复库 → GLM 入库 → 重建快照 → 上传 KV」，
+# 不碰 TMDB/豆瓣/多语言，让 review CSV 里的 ai 标签快速生效到线上。
+# 幂等：import 以 review CSV 为唯一真相源先清空 ai 层再全量重建，可反复执行。
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: glm-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests opencc-python-reimplemented
+
+      - name: 恢复电影库（GitHub Cache 优先，仓库引导包兜底）
+        uses: actions/cache/restore@v4
+        id: cache-db
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-${{ github.run_id }}
+          restore-keys: mirror-db-
+
+      - name: 恢复多语言数据缓存
+        uses: actions/cache/restore@v4
+        with:
+          path: yingju-m1/data/i18n_raw.json
+          key: i18n-data-${{ github.run_id }}
+          restore-keys: i18n-data-
+
+      - name: 解压电影库
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if [ -f yingju-m1/data/mirror.db.gz ]; then
+            echo "已从 Actions Cache 恢复电影库"
+          else
+            echo "缓存未命中，使用仓库初始引导包"
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db
+
+      - name: GLM 补标标签入库（source='ai'，幂等重建）
+        run: |
+          cd yingju-m1/pipeline
+          python3 import_glm_tags.py --apply
+          python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import sqlite3
+          c = sqlite3.connect('../data/mirror.db')
+          n = c.execute("SELECT count(*) FROM tag WHERE source='ai'").fetchone()[0]
+          m = c.execute("SELECT count(DISTINCT movie_id) FROM tag WHERE source='ai'").fetchone()[0]
+          print(f'- GLM ai 标签：{n} 行 / {m} 部（幂等重建，未覆盖 rule/hy4）')
+          PY
+
+      - name: 重建云端快照（带 ai 标签）
+        env:
+          SNAPSHOT_MIN_VOTE: '0'
+        run: |
+          cd yingju-demo/cloud
+          python3 build_snapshot.py
+          python3 ../../yingju-m1/pipeline/build_i18n_tags.py
+          echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
+
+      - name: 上传快照到 Cloudflare KV（仅本次重建的 key，其余保留旧值）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # 只上传本次 build_snapshot/build_i18n_tags 实际产出的快照，
+          # 未重建的 hot/charts/recseq/works_tv 等保留 KV 旧值，避免误覆盖。
+          KEYS=$(cd yingju-demo/cloud/snapshot && ls *.json 2>/dev/null | sed 's/\.json$//' | paste -sd, -)
+          echo "本次上传的 KV keys: $KEYS"
+          python3 deploy/kv_upload.py --only "$KEYS"
+
+      - name: 保存电影库缓存（含 ai 标签）
+        uses: actions/cache/save@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-${{ github.run_id }}-ingested
