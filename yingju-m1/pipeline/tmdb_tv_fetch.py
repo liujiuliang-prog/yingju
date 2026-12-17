@@ -248,8 +248,12 @@ def main():
             if not detail or not detail.get("id"):
                 _stat["not_found"] += 1
                 continue
-            oc = [c.get("iso_3166_1") for c in (detail.get("origin_country") or [])]
-            pcs = [c.get("iso_3166_1") for c in (detail.get("production_countries") or [])]
+            # TMDB /tv/{id}: origin_country 是字符串数组 ["US","GB"]；
+            # production_countries 是对象数组 [{"iso_3166_1":"US"}]。两者结构不同。
+            oc = [str(c).upper() for c in (detail.get("origin_country") or []) if isinstance(c, str)]
+            pcs = [str(c.get("iso_3166_1")).upper()
+                   for c in (detail.get("production_countries") or [])
+                   if isinstance(c, dict) and c.get("iso_3166_1")]
             countries = [c for c in (oc + pcs) if c]
             # ISO 码校验：记录非标准码
             for c in countries:
@@ -291,7 +295,7 @@ def main():
         except Exception as e:
             _stat["failed"] += 1
             audit.append({"source": "tmdb", "tmdb_id": tid, "status": "parse_error",
-                          "note": "异常：%s" % type(e).__name__})
+                          "note": "异常：%s: %s" % (type(e).__name__, str(e)[:80])})
         if len(observations) % 100 == 0 and observations:
             print("进度 %d/%d：%s" % (len(observations), len(changed), dict(_stat)), flush=True)
 
