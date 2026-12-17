@@ -1,0 +1,81 @@
+name: 影视荐 · TMDB 剧集只读取数（产 artifact，散人核验）
+
+# ============================================================
+# 沙箱出站网络被 DNS 污染，api.themoviedb.org 不可达；PM 拍板改由
+# CI 侧只读取数、产 artifact 交散人核验（Issue #4）。
+#
+# 红线（不可越过）：
+#   1) key 只从 secrets.TMDB_API_KEY 注入 env，脚本内不打印、不落盘；
+#   2) 仅 GET，不写生产库 mirror.db / series.db、不碰线上 KV、
+#      不触发 daily-build、不部署；
+#   3) 产物只上传 workflow artifact，落在隔离目录 data/incremental/；
+#   4) artifact 内 token 指纹非明文（sha256 前 12 位）。
+# ============================================================
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'changes 回溯天数（1-14）'
+        required: false
+        default: '1'
+      max_items:
+        description: '本次详情处理上限'
+        required: false
+        default: '3000'
+      with_person:
+        description: '是否探 person 增量（体积更大）'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: tmdb-tv-readonly
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 计算产物日期目录
+        id: d
+        run: echo "tag=$(date -u +%Y%m%d)" >> $GITHUB_OUTPUT
+
+      - name: TMDB 剧集只读取数
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          mkdir -p yingju-m1/data/incremental/${{ steps.d.outputs.tag }}
+          PERSON=""
+          if [ "${{ github.event.inputs.with_person }}" = "true" ]; then PERSON="--with-person"; fi
+          cd yingju-m1/pipeline
+          python3 tmdb_tv_fetch.py \
+            --days "${{ github.event.inputs.days }}" \
+            --max "${{ github.event.inputs.max_items }}" \
+            --out "../data/incremental/${{ steps.d.outputs.tag }}" \
+            $PERSON
+
+      - name: 上传 artifact（隔离区产物）
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmdb-tv-readonly-${{ steps.d.outputs.tag }}
+          path: yingju-m1/data/incremental/${{ steps.d.outputs.tag }}/
+          retention-days: 90
+
+      - name: 构建摘要（不暴露 key）
+        run: |
+          echo "✅ TMDB 剧集只读取数完成" >> $GITHUB_STEP_SUMMARY
+          echo "- 产物目录：yingju-m1/data/incremental/${{ steps.d.outputs.tag }}/" >> $GITHUB_STEP_SUMMARY
+          echo "- 红线：仅 GET / 未写生产库 / 未碰 KV / 未部署 / key 未明文" >> $GITHUB_STEP_SUMMARY
+          if [ -f yingju-m1/data/incremental/${{ steps.d.outputs.tag }}/manifest.json ]; then
+            python3 -c "import json;m=json.load(open('yingju-m1/data/incremental/${{ steps.d.outputs.tag }}/manifest.json'));print('- token 指纹:',m.get('token_fp_sha256_12'));print('- counts:',m.get('counts'));print('- 候选:',m.get('candidates'))" >> $GITHUB_STEP_SUMMARY
+          fi
