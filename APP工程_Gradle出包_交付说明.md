@@ -48,7 +48,7 @@
 4. **P3 埋点 `input` 字段**（选做）：设计书提到给 `user_event.payload` 加 `input:touch|dpad|pointer`，属后续埋点增强，本轮未动。
 
 ## 版本口径
-- applicationId `com.truegrid.pinwei`，versionCode 2 / versionName 1.0.1
+- applicationId `com.truegrid.pinwei`，versionCode 3 / versionName 1.0.2
 - minSdk 21 / targetSdk 34 / compileSdk 34 / Java 17
 - 手机与 TV 单 APK 共用，靠 `isTvDevice()` 注入 `?mode=tv|mobile`
 - BASE_URL 冻结指向生产域 `https://truegrid.cc.cd/`；Web 侧修复走 Pages 部署即时生效，无需重打包
@@ -67,3 +67,18 @@
 **包治理**（新包并存，旧包留作回退）：
 - `releases/品味_v1.0.1_生产域.apk` ← 本次新包（建议真机装这个走 C3 回归）
 - `releases/品味_v1.0.0_生产域.apk` ← 旧包（回退用）
+
+
+## v1.0.2 更新记录（2026-12-17）
+> commit `66c451c` · CI run `50043748540` 全绿 · 产物 `releases/品味_v1.0.2_生产域.apk`（14447B）
+
+**改动**（仅原生外壳，Web 未动）：
+- 外链分流域名判定由 `endsWith("truegrid.cc.cd")` 改为「精确匹配或子域」——原写法会把 `eviltruegrid.cc.cd` 之类仿冒域名误判为站内、在 WebView 内打开。新增 `isHostOrSub()` 助手，仅完全相等或 `.domain` 后缀才视为站内。
+- versionCode 2→3 / versionName 1.0.1→1.0.2。
+
+**核验**：新包 dex 含 `onCustomViewHidden` / `isHostOrSub` / `PinweiAndroid` 符号，两处修复均已编译进包。
+
+**包治理**（并存，最新优先）：
+- `releases/品味_v1.0.2_生产域.apk` ← 本次（全屏回调 + 外链域名两修，建议装）
+- `releases/品味_v1.0.1_生产域.apk` ← 上一版
+- `releases/品味_v1.0.0_生产域.apk` ← 初版回退
