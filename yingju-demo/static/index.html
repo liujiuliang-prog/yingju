@@ -1620,6 +1620,7 @@ const I18N = {
     '近年逐年 · 1960 前更早': '近年逐年 · 1960 前更早',
     '国家/地区': '国家/地区',
     '欧洲': '欧洲',
+    '英国': '英国', '泰国': '泰国', '西班牙': '西班牙', '意大利': '意大利',
     '美加': '美加',
     '中国': '中国',
     '中国香港': '中国香港',
@@ -2001,6 +2002,7 @@ const I18N = {
     '近年逐年 · 1960 前更早': '近年逐年 · 1960 前更早',
     '国家/地区': '國家/地區',
     '欧洲': '歐洲',
+    '英国': '英國', '泰国': '泰國', '西班牙': '西班牙', '意大利': '意大利',
     '美加': '美加',
     '中国': '中國',
     '中国香港': '中國香港',
@@ -2391,6 +2393,7 @@ const I18N = {
     '近年逐年 · 1960 前更早': 'Yearly recently · decades before 1960',
     '国家/地区': 'Country / region',
     '欧洲': 'Europe',
+    '英国': 'UK', '泰国': 'Thailand', '西班牙': 'Spain', '意大利': 'Italy',
     '中国': 'China',
     '中国香港': 'Hong Kong, China',
     '中国台湾': 'Taiwan, China',
@@ -2777,6 +2780,7 @@ const I18N = {
     '近年逐年 · 1960 前更早': '近年は年単位 · 1960以前は10年単位',
     '国家/地区': '国・地域',
     '欧洲': 'ヨーロッパ',
+    '英国': 'イギリス', '泰国': 'タイ', '西班牙': 'スペイン', '意大利': 'イタリア',
     '中国': '中国',
     '中国香港': '香港（中国）',
     '中国台湾': '台湾（中国）',
@@ -3164,6 +3168,7 @@ const I18N = {
     '近年逐年 · 1960 前更早': '최근은 연도별 · 1960 이전은 10년 단위',
     '国家/地区': '국가/지역',
     '欧洲': '유럽',
+    '英国': '영국', '泰国': '태국', '西班牙': '스페인', '意大利': '이탈리아',
     '中国': '중국',
     '中国香港': '홍콩(중국)',
     '中国台湾': '대만(중국)',
@@ -4156,6 +4161,25 @@ const REGION_EXPAND = {
   us:['us'], eu:['eu'], jp:['jp'], kr:['kr'],
   other:['latam','sea','in','other']   // 其余（拉美/东南亚/印度/其它）归入「其它」
 };
+// 剧集频道专属国家清单（与电影分开，电影仍用上方 REGION_MATRIX 六组）。
+// 重点国家单列：英/泰/西/印/意（🔒 liu 确认不回退）；未列入的全归「其它」。
+// 欧洲不拆英（🔒 锁定）：「欧洲」项仍展开为原 eu 全集（含 GB/ES/IT），
+// 单列项展开为各自国家码；后端 _REGION_GROUPS 已加独立桶 gb/es/th/it，OR 时去重。
+const TV_REGION_MATRIX = [
+  ['华语区','huayu'],['美加','us'],['日本','jp'],['韩国','kr'],
+  ['英国','gb'],['泰国','th'],['西班牙','es'],['印度','in'],['意大利','it'],
+  ['欧洲','eu'],['其它','other']
+];
+const TV_REGION_EXPAND = {
+  huayu:['cn','hk','tw'],
+  us:['us'], jp:['jp'], kr:['kr'],
+  gb:['gb'], th:['th'], es:['es'], in:['in'], it:['it'],
+  eu:['eu'],                          // 欧洲全集含英/西/意——勾欧洲不漏剧（规格锁定）
+  other:['latam','sea','other']       // in 已从「其它」单列出去
+};
+// 按频道取地区矩阵与展开器：剧集/综艺用重点国家清单，电影用原六组。
+function regionMatrixFor(type){ return (type==='series'||type==='variety')?TV_REGION_MATRIX:REGION_MATRIX; }
+function regionExpandFor(type){ return (type==='series'||type==='variety')?TV_REGION_EXPAND:REGION_EXPAND; }
 // v0.6.1 语言 10 项，三行分组排版（华语及东亚 / 欧美主流 / 其它）。华语合并简中/繁中/粤语。
 const LANG_MATRIX = [
   // v1.33：语言项「华语」改「中文」——这是语言，不是地区（地区筛选仍用「华语地区」）。
@@ -4170,12 +4194,12 @@ const LANG_EXPAND = {
 };
 const LANG_MATRIX_CODES = LANG_MATRIX.flatMap(g=>g.items.map(x=>x[1]));
 // 前端 key → 后端码展开；未知值透传，兼容旧草稿/URL 里的旧码。
-function expandRegionKeys(keys){ const out=[]; (keys||[]).forEach(k=>(REGION_EXPAND[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
+function expandRegionKeys(keys,type){ const ex=regionExpandFor(type), out=[]; (keys||[]).forEach(k=>(ex[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
 function expandLangKeys(keys){ const out=[]; (keys||[]).forEach(k=>(LANG_EXPAND[k]||[k]).forEach(c=>{if(!out.includes(c))out.push(c);})); return out; }
 // 推荐/热播/榜单的地区筛选与发现页共用 REGION_MATRIX + expandRegionKeys：
 // 选项值用前端 key（huayu/us/eu/jp/kr/other，all=全部），下推后端前统一展开为 11 桶码串。
 const RECO_REGION_OPTS=[['all','全部地区'],...REGION_MATRIX.map(([label,key])=>[key,label])];
-function recoRegionParam(key){ return (!key||key==='all')?'all':expandRegionKeys([key]).join(','); }
+function recoRegionParam(key,type){ return (!key||key==='all')?'all':expandRegionKeys([key],type).join(','); }
 // 推荐/热播的语言筛选与发现页共用 LANG_MATRIX + expandLangKeys：选项值用前端 key，下推前展开为 14 桶码。
 const RECO_LANG_OPTS=[['all','全部语言'],...LANG_MATRIX.flatMap(g=>g.items.map(([label,key])=>[key,label]))];
 function recoLangParam(key){ return (!key||key==='all')?'all':expandLangKeys([key]).join(','); }
@@ -5219,7 +5243,7 @@ function curatedQuery(kind){
   const ex=(state.curatedSeen?.[seenKey]||state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0)).filter(x=>x>0);
   let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
     +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
-    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion,kind==='tv'?'series':'movie'))
     +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
   if(ex.length)qs+='&exclude='+encodeURIComponent(ex.join(','));
   return {qs, path:kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated'};
@@ -5295,7 +5319,7 @@ function warmOtherCuratedChannel(){
         // 另一频道按「切换后会用到的签名」预热：batch=0，其余筛选沿用当前值（切频道不清筛选）
         let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
           +'&batch_seed=0'
-          +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+          +'&region='+encodeURIComponent(recoRegionParam(state.recRegion,other==='tv'?'series':'movie'))
           +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
         const path=other==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
         const d=await api(path+'?'+qs);
@@ -5380,7 +5404,7 @@ function reflowCuratedAfterMark(card){
   const ex=Object.keys(seen).filter(x=>+x>0).slice(-200).join(',');
   let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
     +'&batch_seed='+encodeURIComponent((state.curatedBatch||0)+1)
-    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+    +'&region='+encodeURIComponent(recoRegionParam(state.recRegion,kind==='tv'?'series':'movie'))
     +'&langTags='+encodeURIComponent(recoLangParam(state.recLang));
   if(ex)qs+='&exclude='+encodeURIComponent(ex);
   const path=kind==='tv'?'/v1/recommend/tv/curated':'/v1/recommend/curated';
@@ -5467,7 +5491,7 @@ async function fetchRecPage(reset){
         // 电视剧：独立通道，按题材/地区偏好召回，地区筛选+排序下推后端，offset 分页。
         if(reset)state.recTvOffset=0;
         let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
-          +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion))
+          +'&limit=10&region='+encodeURIComponent(recoRegionParam(state.recRegion,'series'))
           +'&langTags='+encodeURIComponent(recoLangParam(state.recLang))
           +'&sort='+encodeURIComponent(state.recSort||'curated')
           +'&offset='+state.recTvOffset;
@@ -6222,7 +6246,7 @@ function recoFilterBarHTML(){
     <div class="reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
     <div class="reco-filters">
       <span class="rf-label">${t('地区筛选')}</span>
-      <select id="reco-region" aria-label="${t('地区筛选')}">${sel(RECO_REGIONS,state.recRegion)}</select>
+      <select id="reco-region" aria-label="${t('地区筛选')}">${sel([['all',t('全部地区')],...regionMatrixFor(state.recKind==='tv'?'series':'movie').map(([label,key])=>[key,t(label)])],state.recRegion)}</select>
       <span class="rf-label">${t('语言')}</span>
       <select id="reco-lang" aria-label="${t('语言')}">${sel(RECO_LANG_OPTS,state.recLang||'all')}</select>
       <span class="rf-label">${t('排序')}</span>
@@ -6731,7 +6755,7 @@ function filterGroups(){
   return [
     // v1.5：类型去掉「全部」——必须选电影/电视剧/综艺之一，避免全类型混合结果过多且无意义。
     {key:'type',title:t('类型'),multi:false,opts:[['movie',t('电影')],['series',t('电视剧')],['variety',t('综艺')]]},
-    {key:'regions',title:t('国家/地区'),multi:true,opts:REGION_MATRIX.map(([label,code])=>[code,t(label)])},
+    {key:'regions',title:t('国家/地区'),multi:true,opts:regionMatrixFor(state.filters.type).map(([label,code])=>[code,t(label)])},
     {key:'langTags',title:t('语言'),multi:true,matrix:true,opts:LANG_MATRIX.flatMap(g=>g.items.map(([label,code])=>[code,t(label)]))},
     {key:'genres',title:t('题材'),multi:true,opts:genreOpts},
     {key:'sort',title:t('排序'),multi:false,opts:[['hot',t('热度')],['rating',t('评分')],['year',t('新旧')]]}
@@ -7023,8 +7047,9 @@ function buildFilterBody(offset=0, src){
   b.yearBands=f.yearBands||[];
   // 年代离散双滑块：所选档位逐档下推 yearBands（OR）；全选为空＝不限。yearRange 仅兼容旧 TV 端。
   b.yearRange=(f.yearRange&&f.yearRange.length===2)?f.yearRange:[];
-  // 国家/地区 6 组：前端 key 展开为后端 11 桶码（华语→cn/hk/tw 等），多选取合集（OR）。
-  b.regions=expandRegionKeys(f.regions);
+  // 国家/地区：电影 6 组 / 剧集频道 11 项（含英泰西印意单列），按 f.type 选展开器。
+  // 前端 key 展开为后端桶码（华语→cn/hk/tw、英→gb、欧洲→eu 全集等），多选取合集（OR）。
+  b.regions=expandRegionKeys(f.regions,f.type);
   // 语言 10 项：前端 key 展开为后端 14 桶码（华语→hans/hant/yue 等），多选取合集（OR）。
   // 地区与语言维度间 AND，各维度内 OR；query/count 共用 buildFilterBody，不放宽。
   b.langTags=expandLangKeys(f.langTags);

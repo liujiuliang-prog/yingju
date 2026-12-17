@@ -4677,7 +4677,8 @@ async def rec_feedback(env, b):
     return J({"ok": True, "signal": signal, "work_id": mid})
 
 
-# 11 组用户可见地区（筛选页）：欧洲/美加/中国/中国台湾/中国香港/日本/韩国/拉美/东南亚/印度/其它。
+# 地区桶：原 11 组（欧洲/美加/中国/中国台湾/中国香港/日本/韩国/拉美/东南亚/印度/其它）
+# + 剧集频道 4 个重点国家单列桶（英国 gb/西班牙 es/泰国 th/意大利 it，见下方 _REGION_GROUPS）。
 # 剧集/综艺快照用 countries 国家代码；电影快照用 region 字符串（含 latam/sea/in）。
 # 拉美含墨西哥，MX 不并入美加；北美仅改界面名为「美加」，后端代码仍为 us。
 _REGION_GROUPS = {
@@ -4692,6 +4693,14 @@ _REGION_GROUPS = {
               "CU", "DO", "HT", "GT", "HN", "SV", "NI", "CR", "PA", "PR", "BZ"},
     "sea": {"sea", "TH", "VN", "ID", "MY", "SG", "PH", "MM", "KH", "LA", "BN", "TL"},
     "in": {"in", "IN"},
+    # 剧集频道重点国家单列（英/西/泰/意）：additive，仅新增独立桶，原 11 桶一字未改。
+    # 这些国家码原本已分别落在 eu/sea 桶内；新增独立桶后，前端可直接单列筛选，
+    # 同时 eu 桶仍含 GB/ES/IT（欧洲不拆英，规格锁定），sea 桶仍含 TH —— 包含关系不变。
+    # 电影卡片无 countries 细项、走 region 粗桶，不下推这些码，行为完全不受影响。
+    "gb": {"GB"},
+    "es": {"ES"},
+    "th": {"TH"},
+    "it": {"IT"},
 }
 _KNOWN_REGION_CODES = set().union(*_REGION_GROUPS.values())
 
