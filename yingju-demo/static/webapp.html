@@ -3748,30 +3748,38 @@ function openUserSheet(){
   $('#user-sheet-overlay').classList.add('on');
   if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
 }
-/* v1.68：账户与帮助合成一个简洁菜单（对齐 DeepSeek：下载应用 / 系统设置 / 帮助与反馈 / 退出登录）。
-   原两个分离面板 renderUserSheet + renderGearSheet 合并为一个；口味档案/清空数据/赞助/语言
-   分别在设置页与侧栏语言坞承载，不在此重复，保持四项简洁。 */
+/* v1.69：账户菜单按登录态区分（PM 口径）。
+   游客：登录 / 注册 / 下载应用 / 帮助与反馈；已登录：账号管理 / 偏好测试 / 下载应用 / 帮助与反馈 / 登出(末行)。
+   弹出形态保持底部面板（二级菜单按实际情况设），不再强求复刻 DeepSeek 锚定浮层。 */
 function renderUserSheet(){
   const box=$('#user-sheet'); if(!box)return;
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
+  const row=(us,ico,label,extra='')=>`<button data-us="${us}" class="focusable${extra==='danger'?' danger':''}"><span class="si">${ico}</span>${esc(label)}</button>`;
   box.innerHTML=`<div class="sheet-head">
       <span class="ua">${esc(userInitial())}</span>
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
     </div>
     <div class="sheet-actions">
-      <button data-us="download" class="focusable"><span class="si">▣</span>${esc(t('下载应用'))}</button>
-      <button data-us="settings" class="focusable"><span class="si">⚙</span>${esc(t('系统设置'))}</button>
-      <button data-us="help" class="focusable"><span class="si">?</span>${esc(t('帮助与反馈'))}</button>
-      ${authed?`<button data-us="logout" class="focusable"><span class="si">⇥</span>${esc(at('退出登录'))}</button>`
-              :`<button data-us="login" class="focusable"><span class="si">↗</span>${esc(t('登录 / 注册'))}</button>`}
+      ${authed?`
+        ${row('settings','⚙',atc('账号管理'))}
+        ${row('taste','✦',t('偏好测试'))}
+        ${row('download','▣',t('下载应用'))}
+        ${row('help','?',t('帮助与反馈'))}
+        ${row('logout','⇥',at('登出'),'danger')}`
+      :`
+        ${row('login','↗',at('登录'))}
+        ${row('register','✎',at('注册'))}
+        ${row('download','▣',t('下载应用'))}
+        ${row('help','?',t('帮助与反馈'))}`}
     </div>
     <button class="btn primary sheet-close focusable" data-us="close">${esc(t('知道了'))}</button>`;
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
-    if(act==='login')return openAuthModal();
+    if(act==='login'||act==='register')return openAuthModal();
+    if(act==='settings')return goto('settings');
+    if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
-    if(act==='settings')return authed?goto('settings'):openAuthModal();
     if(act==='help')return openHelpDoc('guide');
     if(act==='logout')return logoutAccount();
   });
