@@ -73,6 +73,13 @@ img{display:block;max-width:100%}
 .side-user .un{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-user .uc{font-size:11px;color:var(--muted)}
 .side-foot{color:var(--dim2);font-size:11px;line-height:1.6;padding:4px 10px 0}
+/* v1.67 横版侧栏底部常驻账号栏：账号 + ⚙️ 并排沉底，与 APP(index.html) 样板一致。
+   账号不再塞进「账户与帮助」菜单；帮助收进 ⚙️ 的「设置与帮助」面板。 */
+.side-account-bar{display:none;align-items:center;gap:6px;margin-top:auto;padding:12px 2px 2px;border-top:1px solid rgba(255,255,255,.07)}
+.app.tv .side-account-bar{display:flex;padding:10px 2px 4px;justify-content:flex-start}
+.side-account-bar .side-user{flex:1;min-width:0}
+.side-account-gear{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#181C22;color:var(--dim);border-radius:10px;font-size:18px;font-weight:800;outline:none;display:grid;place-items:center}
+.side-account-gear:hover,.side-account-gear:focus{color:var(--accent);border-color:var(--accent)}
 
 .topbar{grid-column:2;min-width:0;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(14,17,22,.94);backdrop-filter:blur(12px);position:relative;z-index:20}
 .tv .top-actions{display:none}
@@ -543,6 +550,7 @@ img{display:block;max-width:100%}
 .sheet-actions button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:transparent;color:var(--text);border-radius:10px;padding:12px 14px;font-size:15px;font-weight:800;text-align:left;outline:none}
 .sheet-actions button:hover,.sheet-actions button:focus{background:var(--panel2);border-color:var(--line)}
 .sheet-actions button .si{width:22px;text-align:center;color:var(--accent2)}
+.sheet-actions button .gs-val{margin-left:auto;color:var(--dim2);font-size:13px;font-weight:600}
 .sheet-actions button.danger{color:#e88b7f}
 .sheet-actions button.danger .si{color:#e88b7f}
 .sheet-close{margin-top:10px;width:100%}
@@ -776,8 +784,6 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .tree-body .side-group{margin-top:8px}
 .tree-body .side-group:first-child{margin-top:2px}
 .tree-body .side-btns{grid-template-columns:1fr 1fr}
-/* v0.8.4：账号卡片置于账户菜单最底部，用上分隔线与菜单项区分 */
-#account-side .side-user{margin:10px 2px 0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:12px}
 #account-tree .tree-act::after{content:none}
 .side-search{display:flex;gap:6px;padding:2px 6px 6px}
 .side-search input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:#111822;padding:0 10px;outline:none;font-size:13px}
@@ -885,18 +891,13 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
         <button class="lang-btn focusable" id="side-lang-btn" aria-haspopup="true"><span aria-hidden="true">◎</span><span class="side-lang-label">中文</span><span>⌄</span></button>
         <div class="lang-menu hidden" id="side-lang-menu"></div>
       </div>
-      <div class="nav-group" data-group="account">
-        <button class="nav-item focusable" data-nav="account" data-nav-root="account" aria-expanded="false"><span class="nav-ico">◉</span><span data-i18n="账户与帮助">账户与帮助</span><span class="nav-caret">›</span></button>
-        <div class="nav-sub hidden" id="account-side">
-          <div id="account-tree"></div>
-          <div class="sponsor-line"><b data-i18n="赞助品味">赞助品味</b> · <span data-i18n="支持者账号与二维码即将开放">支持者账号与二维码即将开放</span></div>
-          <div class="side-foot" data-input-hint>方向键移动焦点 · OK 确认 · ≡ 快捷菜单</div>
-          <!-- v0.8.4：已登录账号卡片移到最下面（参考 Gemini 左下角账号位置） -->
-          <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">点击登录</span><span class="uc"></span></button>
-        </div>
-      </div>
       <div class="flyout hidden" id="flyout-home"></div>
       <div class="flyout hidden" id="flyout-discover"></div>
+    </div>
+    <!-- v1.67 横版底部常驻账号栏：账号 + ⚙️ 并排对齐；账号与帮助都不再占用一级菜单 -->
+    <div class="side-account-bar">
+      <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">点击登录</span><span class="uc"></span></button>
+      <button class="side-account-gear focusable" id="side-account-gear" aria-label="设置与帮助" title="设置与帮助">⚙</button>
     </div>
   </aside>
 
@@ -1375,6 +1376,8 @@ const I18N = {
     '账户与帮助': '账户与帮助',
     '应用介绍': '应用介绍',
     '使用帮助': '使用帮助',
+    '设置与帮助': '设置与帮助',
+    '帮助、语言与账号设置': '帮助、语言与账号设置',
     '界面语言': '界面语言',
     '地区筛选': '地区筛选',
     '电影榜单': '电影榜单',
@@ -1727,6 +1730,8 @@ const I18N = {
     '账户与帮助': '帳戶與說明',
     '应用介绍': '應用介紹',
     '使用帮助': '使用說明',
+    '设置与帮助': '設定與説明',
+    '帮助、语言与账号设置': '説明、語言與帳號設定',
     '界面语言': '介面語言',
     '地区筛选': '地區篩選',
     '电影榜单': '電影榜單',
@@ -2079,6 +2084,8 @@ const I18N = {
     '账户与帮助': 'Account & Help',
     '应用介绍': 'About the App',
     '使用帮助': 'User Guide',
+    '设置与帮助': 'Settings & Help',
+    '帮助、语言与账号设置': 'Help, language & account settings',
     '界面语言': 'Interface Language',
     '地区筛选': 'Region',
     '电影榜单': 'Movie Charts',
@@ -2432,6 +2439,8 @@ const I18N = {
     '账户与帮助': 'アカウントとヘルプ',
     '应用介绍': 'アプリ紹介',
     '使用帮助': '使い方',
+    '设置与帮助': '設定とヘルプ',
+    '帮助、语言与账号设置': 'ヘルプ・言語・アカウント設定',
     '界面语言': '表示言語',
     '地区筛选': '地域絞り込み',
     '电影榜单': '映画ランキング',
@@ -2784,6 +2793,8 @@ const I18N = {
     '账户与帮助': '계정 및 도움말',
     '应用介绍': '앱 소개',
     '使用帮助': '사용 가이드',
+    '设置与帮助': '설정 및 도움말',
+    '帮助、语言与账号设置': '도움말, 언어 및 계정 설정',
     '界面语言': '인터페이스 언어',
     '地区筛选': '지역 필터',
     '电影榜单': '영화 랭킹',
@@ -3761,6 +3772,39 @@ function renderUserSheet(){
     if(act==='logout')return logoutAccount();
     if(act==='support')return openHelpDoc();
     if(act==='clear')return confirmClearLocalData();
+  });
+}
+/* v1.67 ⚙️「设置与帮助」面板：把原「账户与帮助」菜单里的使用帮助/应用介绍/界面语言等
+   帮助类入口收进齿轮，账号面板(◎)只管登录/资料/数据。两者共用 sheet 容器、以 data-gs 区分。 */
+function openGearSheet(){
+  renderGearSheet();
+  $('#user-sheet-overlay').classList.add('on');
+  if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
+}
+function renderGearSheet(){
+  const box=$('#user-sheet'); if(!box)return;
+  const authed=isAuthed();
+  box.innerHTML=`<div class="sheet-head">
+      <div><b>${esc(t('设置与帮助'))}</b><div class="uc">${esc(t('帮助、语言与账号设置'))}</div></div>
+    </div>
+    <div class="sheet-actions">
+      <button data-gs="help" class="focusable"><span class="si">?</span>${esc(t('使用帮助'))}</button>
+      <button data-gs="about" class="focusable"><span class="si">i</span>${esc(t('应用介绍'))}</button>
+      <button data-gs="lang" class="focusable"><span class="si">◎</span>${esc(t('界面语言'))}<span class="gs-val">${esc(state.lang.label)} ›</span></button>
+      ${authed?`<button data-gs="settings" class="focusable"><span class="si">⚙</span>${esc(atc('账号管理'))}</button>`:''}
+      <button data-gs="download" class="focusable"><span class="si">↓</span>${esc(t('App 下载'))}</button>
+      <button data-gs="support" class="focusable"><span class="si">✦</span>${esc(t('赞助品味'))}</button>
+    </div>
+    <button class="btn primary sheet-close focusable" data-gs="close">${esc(t('知道了'))}</button>`;
+  $$('[data-gs]',box).forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const act=b.dataset.gs; closeUserSheet();
+    if(act==='help')return openHelpDoc('guide');
+    if(act==='about')return openHelpDoc('about');
+    if(act==='lang')return openLangSheet();
+    if(act==='settings')return goto('settings');
+    if(act==='download')return openAppDownload();
+    if(act==='support')return openHelpDoc();
   });
 }
 function confirmClearLocalData(){
@@ -6686,6 +6730,8 @@ function bindTopActions(){
   });
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
+  // v1.67 横版 ⚙️：打开「设置与帮助」面板（帮助收口在此，账号面板只管登录/资料/数据）
+  const gear=$('#side-account-gear'); if(gear)gear.onclick=e=>{e.stopPropagation();openGearSheet();};
   $('#mobile-avatar').onclick=e=>{e.stopPropagation();openUserSheet();};
   document.addEventListener('click',e=>{if(e.target.id==='support-ok')closeOverlays();});
   ['person-overlay','detail-overlay','menu-overlay','modal-overlay','user-sheet-overlay'].forEach(id=>{
