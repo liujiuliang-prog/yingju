@@ -395,6 +395,30 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .ac-card{padding:16px}
 .mobile .ac-key{min-width:74px}
 .mobile .ac-field{min-width:140px}
+/* v1.65 竖版「我的」卡片分组（对齐 WorkBuddy 风格）：独立圆角卡 + 行左图标/右值或箭头 */
+.mobile .me-page-title{text-align:center;font-size:18px;font-weight:800;color:#fff;letter-spacing:.5px;padding:6px 0 16px}
+.mobile .me-card{background:rgba(28,34,43,.78);border:1px solid rgba(255,255,255,.045);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.mobile .me-card.me-user-card{padding:0}
+.mobile .me-urow{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:16px;border:0;background:transparent;color:var(--text);text-align:left;outline:none}
+.mobile .me-urow .me-avatar{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--accent);background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(198,161,92,.28);overflow:hidden}
+.mobile .me-urow .me-avatar svg{display:block;border-radius:50%;width:100%;height:100%}
+.mobile .me-urow .me-uname{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mobile .me-urow .me-uname b{font-size:17px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobile .me-urow .me-uname span{font-size:12px;color:var(--dim)}
+.mobile .me-urow .me-chev,.mobile .me-row .me-chev{color:#666e7a;font-size:19px;flex:none;font-weight:400}
+.mobile .me-userfoot{display:flex;align-items:center;gap:10px;padding:0 16px 16px;margin-top:-6px}
+.mobile .me-userfoot .me-tier{font-size:14px;font-weight:700;color:#fff}
+.mobile .me-userfoot .me-tier-sub{font-size:12px;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobile .me-pill{border:0;background:#f2f3f5;color:#14181f;font-size:13px;font-weight:800;padding:8px 16px;border-radius:999px;flex:none;outline:none}
+.mobile .me-divider{height:1px;background:rgba(255,255,255,.07);margin:0 16px}
+.mobile .me-row{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:0 16px;border:0;background:transparent;color:var(--text);font-size:15px;font-weight:600;text-align:left;outline:none}
+.mobile .me-row .me-rico{width:22px;flex:none;text-align:center;font-size:16px;color:var(--accent2)}
+.mobile .me-row .me-rlabel{flex:1;min-width:0}
+.mobile .me-row .me-rval{color:var(--dim);font-size:13px;font-weight:600;white-space:nowrap}
+.mobile .me-row + .me-row .me-rsep,.mobile .me-row-sep{display:block}
+.mobile .me-row{border-bottom:1px solid rgba(255,255,255,.06)}
+.mobile .me-card .me-row:last-child{border-bottom:0}
+.mobile .me-version-row{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:0 16px;font-size:15px;font-weight:600}
 /* v1.57 横版参考 Stremio：6 列整齐排布（24 部＝6 列×4 行），海报相对收小更清晰。竖版 .mobile .grid 仍为 3 列不变。 */
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 /* 推荐 24 部固定 6 列，双 class 提高特异性，压过 761–1100px 断点的通用 .grid，避免被冲成别的列数。 */
@@ -4077,6 +4101,11 @@ const ACC = {
   Object.keys(_ACC_P).forEach(function(k){ ACC[k]=Object.assign({},ACC[k]||{},_ACC_P[k]); });
   Object.keys(_I18_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_I18_P[k]); });
 })();
+/* v1.65 「我的」卡片分组新增文案补入 I18N（含账号信息/头像设置等菜单树 t() 老孤儿，统一五语） */
+(function(){
+  var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "我提交的反馈", "帮助与关于": "帮助与关于", "支持我们": "支持我们"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "我提交的回饋", "帮助与关于": "說明與關於", "支持我们": "支持我們"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "My feedback", "帮助与关于": "Help & about", "支持我们": "Support us"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "投稿したフィードバック", "帮助与关于": "ヘルプと概要", "支持我们": "応援する"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "내 피드백", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기"}};
+  Object.keys(_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_P[k]); });
+})();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
 function loadAuthUser(){
   try{ return JSON.parse(localStorage.getItem('yj_auth_user')||'null'); }catch(e){ return null; }
@@ -6477,31 +6506,70 @@ function bindTasteEntry(root){
 /* v1.52 竖版「我的」：头像/昵称概览 ＋ 账号菜单树（与横版同级风格）＋ 资料面板；帮助另成一入口。 */
 function renderMeMobile(root){
   const authed=isAuthed();
-  // v1.58：未登录昵称位显示中性的「未登录」，避免误当作按钮；真正操作是下方「登录 / 注册」。
+  // v1.65：对齐 WorkBuddy「我的」卡片分组风格。功能入口全部保留，仅重排呈现。
   const name=authed?(state.auth.user.nickname||state.auth.user.username||''):t('未登录');
   const sub=authed?t('标记与口味档案跨设备同步'):t('登录后标记不丢失');
   const av=authed?avatarHTML(50):'◎';
-  root.innerHTML=`
-    <div class="me-head me-head-static">
-      <span class="me-av me-av-avatar">${av}</span>
-      <span class="me-id"><b>${esc(name)}</b><span>${esc(sub)}</span></span>
-    </div>
-    <div class="ac-navtree me-tree" id="ac-navtree"></div>
-    <div id="me-account"></div>
-    <button class="me-item focusable" id="me-support-entry"><span class="me-ico">☕</span><span class="me-label">${esc(don('support'))}</span><span class="me-val">›</span></button>
-    <button class="me-item focusable" id="me-helpentry"><span class="me-ico">?</span><span class="me-label">${esc(t('帮助与关于'))}</span><span class="me-val">›</span></button>`;
-  // 账号菜单树（登录/注册 或 账号信息/头像/密码/切换/退出），与横版 accountMenuNodes 同源。
-  const nav=$('#ac-navtree',root), reg=state.menuReg.acnav={};
-  nav.innerHTML=menuTreeHTML(accountMenuNodes(),'',reg);
-  bindMenuTree(nav,reg);
+  const marked=Object.keys(state.marks||{}).length;
+  // 行构造：图标 + 标签 + 可选值 + 箭头
+  const row=(id,ico,label,val)=>`<button class="me-row focusable" ${id?`id="${id}"`:''}><span class="me-rico">${ico}</span><span class="me-rlabel">${esc(label)}</span>${val!=null?`<span class="me-rval">${esc(val)}</span>`:''}<span class="me-chev">›</span></button>`;
+  // 当前语言显示名
+  const langNow=(LANGS.find(l=>l.code===state.lang.code)||{}).label||'';
+  let cards='';
+  // --- 卡片1：用户卡（点击→账号信息/登录）---
+  cards+=`<div class="me-card me-user-card">
+    <button class="me-urow focusable" id="me-user-entry"><span class="me-avatar">${av}</span><span class="me-uname"><b>${esc(name)}</b></span><span class="me-chev">›</span></button>
+    <div class="me-divider"></div>
+    <div class="me-userfoot">${authed?`<span class="me-tier">${esc(t('免费版'))}</span><span class="me-tier-sub">${esc(t('标记与口味档案跨设备同步'))}</span>`:`<span class="me-tier-sub" style="flex:1">${esc(t('登录后标记不丢失'))}</span>`}<button class="me-pill focusable" id="me-upgrade">${esc(authed?t('账号管理'):t('登录'))}</button></div>
+  </div>`;
+  // --- 卡片2：我的标记数（对应积分卡）---
+  cards+=`<div class="me-card">${row('me-marks-entry','◈',t('我的库'),String(marked))}</div>`;
+  // --- 卡片3：账号与设置组（已登录显示完整；未登录仅界面语言）---
+  if(authed){
+    cards+=`<div class="me-card">
+      ${row('me-ac-info','◉',t('账号信息'))}
+      ${row('me-ac-prefs','☰',t('偏好设置'))}
+      ${row('me-ac-avatar','☻',t('头像设置'))}
+      ${row('me-ac-pw','⚿',t('修改密码'))}
+      ${row('me-lang-entry','⌨',t('界面语言'),langNow)}
+    </div>`;
+  }else{
+    cards+=`<div class="me-card">${row('me-login-entry','⇥',t('登录'))}${row('me-register-entry','✎',t('注册'))}${row('me-lang-entry','⌨',t('界面语言'),langNow)}</div>`;
+  }
+  // --- 卡片4：帮助与支持组 ---
+  cards+=`<div class="me-card">
+    ${row('me-helpentry','?',t('帮助与关于'))}
+    ${row('me-myfeedback','✎',t('我提交的反馈'))}
+    ${row('me-support-entry','☕',don('support'))}
+  </div>`;
+  // --- 卡片5：版本（对应关于/当前版本）---
+  cards+=`<div class="me-card">${row('me-about-entry','ⓘ',t('关于我们'))}<div class="me-version-row"><span class="me-rico">⌬</span><span class="me-rlabel">${esc(t('当前版本'))}</span><span class="me-rval">1.0.3 · ${esc(t('已是最新版本'))}</span></div></div>`;
+  root.innerHTML=`<div class="me-page-title">${esc(t('我的'))}</div>${cards}<div id="me-account"></div>`;
+
+  // ---- 绑定全部入口 ----
+  const bind=(id,fn)=>{const el=$('#'+id,root);if(el)el.onclick=fn;};
+  // 已在 settings 页时用 renderSettings() 重绘（与 accountMenuNodes.goView 一致）；goto 会导致页面切走。
+  const goAc=view=>{state.acView=view;if(state.page==='settings')renderSettings();else goto('settings');};
+  bind('me-user-entry',()=>authed?goAc('info'):openAuthModal('login'));
+  bind('me-upgrade',()=>authed?goAc('info'):openAuthModal('login'));
+  bind('me-marks-entry',()=>goto('library'));
+  bind('me-ac-info',()=>goAc('info'));
+  bind('me-ac-prefs',()=>goAc('prefs'));
+  bind('me-ac-avatar',()=>goAc('avatar'));
+  bind('me-ac-pw',()=>openChangePassword());
+  bind('me-lang-entry',()=>openLangSheet());
+  bind('me-login-entry',()=>openAuthModal('login'));
+  bind('me-register-entry',()=>openAuthModal('register'));
+  bind('me-helpentry',()=>openHelpSheet());
+  bind('me-myfeedback',()=>openMyFeedback());
+  bind('me-support-entry',()=>openDonate());
+  bind('me-about-entry',()=>openHelpDoc('about'));
+  // 账号资料面板：仅已登录渲染，点账号信息组时通过 goto('settings') 下方 #me-account 承载
   const acct=$('#me-account',root);
   if(authed){
-    acct.innerHTML='<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:160px"></div></div></div>';
+    acct.innerHTML='<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:120px"></div></div></div>';
     renderAccountTab();
   }
-  // 帮助入口：用底部抽屉承载信息类树（网站介绍/使用指南/App下载/界面语言/反馈/赞助/关于）。
-  $('#me-helpentry',root).onclick=()=>openHelpSheet();
-  $('#me-support-entry',root).onclick=()=>openDonate();
 }
 /* v1.52 竖版帮助抽屉：复用用户抽屉容器渲染 helpMenuNodes 风格的树。 */
 function openHelpSheet(){
