@@ -1,1 +1,343 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiLlvbHop4bojZAgwrcgVE1EQiDnlLXlvbEg5Y+q6K+75Y+W5pWw77yIQ0kv5pyN5Yqh5Zmo5L6n5LqnIGFydGlmYWN077yM5pWj5Lq65ouJ5Y+W5qC46aqM77yJCgrkvp3mja7vvJpsaXUg5L6n44CKVE1EQiDlj6ror7vlop7ph4/muIXljZXigJTmlbDmja7kvpvlupTphY3nva7kuI7np7vkuqTor7TmmI7jgIvnrKwgNCDoioLmuIXljZXkuqflh7rlj6PlvoTjgIIK57qi57q/77yI5LiN5Y+v6LaK6L+H77yJ77yaCiAgMSkg5LuFIEdFVO+8m2tleSDlj6rku44gZW52IFRNREJfQVBJX0tFWSDor7vvvIznu53kuI0gcHJpbnQgLyDlhpnmlofku7YgLyDov5sgYXJ0aWZhY3TvvJsKICAgICBhcnRpZmFjdCDlj6rmlL4gdG9rZW4g5oyH57q577yIc2hhMjU2IOWJjSAxMiDkvY3vvIzpnZ7mmI7mlofvvInjgIIKICAyKSDlj6rlhpnpmpTnprvnm67lvZUgZGF0YS9pbmNyZW1lbnRhbC88ZGF0ZT4vbW92aWVfdG1kYmZldGNoL++8m+S4jeWGmeeUn+S6p+W6k+OAgQogICAgIOS4jeeisCBLVuOAgeS4jeinpuWPkSBkYWlseS1idWlsZOOAgeS4jemDqOe9suOAggogIDMpIOWFreWfn+WkluWJlOmZpO+8m+ixhueToy9GaWxtYXJrcy9DR1Yg5pegIFRNREIg5pWw5o2u77yM5pi+5byPIuaXoOiusOW9lSLvvIzkuI3nvJbpgKDjgIIKICA0KSDpmZDmtYEg4omkIDQwIFFQU++8iOm7mOiupCA577yJ77yMNDI5IOivuyBSZXRyeS1BZnRlciDpgIDpgb/lubborrAgYmxvY2tlZOOAggoK56qX5Y+j5Y+j5b6E77yIdjIg5pSv5o+06K+05piO77yJ77ya6LW354K5IDIwMjYtMTItMDMg5L+d5a6I6LW354K5ICsg5oyJ56iz5a6aIElEKHRtZGJfaWQpIOWOu+mHje+8mwpjaGFuZ2VkX2F0IOWPluiHqiAvbW92aWUve2lkfS9jaGFuZ2VzIOeahCB0aW1lIOWtl+auteWBmuecn+Wunueql+WPo+i/h+a7pO+8mwovbW92aWUvY2hhbmdlcyDnmoQgc3RhcnRfZGF0ZS9lbmRfZGF0ZSDlj4LmlbDlrp7mtYvkuI3lj6/pnaDvvIzku4XkvZzlj6zlm57jgIHkuI3kvZzliKTlrprjgIIK5Lqk5LuY6aKE562b77yIVE1EQiDljZXmupDlv4XopoHmnaHku7bvvInvvJrlha3ln5/lhoUgQU5EIHZvdGVfYXZlcmFnZT49Ni41IEFORCB2b3RlX2NvdW50PjDjgIIK5aSa5rqQ5pyA57uI5Yik5a6a55Sx5pWj5Lq65L6n5omn6KGM44CCCgrnlKjms5XvvJoKICBUTURCX0FQSV9LRVk9PGtleT4gcHl0aG9uMyB0bWRiX21vdmllX2ZldGNoLnB5IFwKICAgIC0tc3RhcnQgMjAyNi0xMi0wMyAtLW1heCA2MDAwIC0tb3V0IC4uL2RhdGEvaW5jcmVtZW50YWwvPGRhdGU+L21vdmllX3RtZGJmZXRjaAoiIiIKaW1wb3J0IGFyZ3BhcnNlCmltcG9ydCBjb2xsZWN0aW9ucwppbXBvcnQgY3N2CmltcG9ydCBkYXRldGltZSBhcyBkdAppbXBvcnQgaGFzaGxpYgppbXBvcnQganNvbgppbXBvcnQgb3MKaW1wb3J0IHN5cwppbXBvcnQgdGltZQoKaW1wb3J0IHJlcXVlc3RzCgpBUElfQkFTRSA9ICJodHRwczovL2FwaS50aGVtb3ZpZWRiLm9yZy8zIgpUTURCX1RIUkVTSE9MRCA9IDYuNQpNSU5fVk9URSA9IDEKIyDnlLXlvbHlha3ln5/vvIh2MiDlj6PlvoTvvInvvJrljJfnvo4v5qyn5rSyL+aXpeacrC/lpKfpmYYv6Z+p5Zu9L+a4r+WPsApGT0NVU19DT1VOVFJJRVMgPSB7IlVTIiwgIkNBIiwgIkdCIiwgIkZSIiwgIkRFIiwgIklUIiwgIkVTIiwgIkpQIiwgIkNOIiwgIktSIiwgIkhLIiwgIlRXIn0KUkVHSU9OX0xBQkVMID0gewogICAgIlVTIjogIuWMl+e+jiIsICJDQSI6ICLljJfnvo4iLAogICAgIkdCIjogIuasp+a0siIsICJGUiI6ICLmrKfmtLIiLCAiREUiOiAi5qyn5rSyIiwgIklUIjogIuasp+a0siIsICJFUyI6ICLmrKfmtLIiLAogICAgIkpQIjogIuaXpeacrCIsICJDTiI6ICLlpKfpmYYiLCAiS1IiOiAi6Z+p5Zu9IiwgIkhLIjogIua4r+WPsCIsICJUVyI6ICLmuK/lj7AiLAp9CkFQUEVORCA9ICJjcmVkaXRzLGFsdGVybmF0aXZlX3RpdGxlcyxyZWxlYXNlX2RhdGVzIgoKU0VTU0lPTiA9IHJlcXVlc3RzLlNlc3Npb24oKQpfbGFzdCA9IFswLjBdCl9yYXRlID0gWzkuMF0KX2Jsb2NrZWRfdW50aWwgPSBbMC4wXQpfc3RhdCA9IGNvbGxlY3Rpb25zLkNvdW50ZXIoKQpLRVkgPSAiIgoKCmRlZiBrZXlfZnAoa2V5KToKICAgIHJldHVybiBoYXNobGliLnNoYTI1Nigoa2V5IG9yICIiKS5lbmNvZGUoKSkuaGV4ZGlnZXN0KClbOjEyXQoKCmRlZiBhcGlfZ2V0KHBhdGgsIHBhcmFtcywgcmV0cmllcz00KToKICAgICIiIuW4pumZkOmAnyArIDQyOSDpgIDpgb/nmoQgVE1EQiBHRVTjgILmsLjkuI3miZPljbAga2V5IC8gcGFyYW1z44CCIiIiCiAgICBwID0gZGljdChwYXJhbXMpCiAgICBwWyJhcGlfa2V5Il0gPSBLRVkKICAgIHAuc2V0ZGVmYXVsdCgibGFuZ3VhZ2UiLCAiemgtQ04iKQogICAgZm9yIGF0dGVtcHQgaW4gcmFuZ2UocmV0cmllcyk6CiAgICAgICAgd2FpdCA9IDEuMCAvIF9yYXRlWzBdIC0gKHRpbWUudGltZSgpIC0gX2xhc3RbMF0pCiAgICAgICAgaWYgd2FpdCA+IDA6CiAgICAgICAgICAgIHRpbWUuc2xlZXAod2FpdCkKICAgICAgICBiZCA9IF9ibG9ja2VkX3VudGlsWzBdIC0gdGltZS50aW1lKCkKICAgICAgICBpZiBiZCA+IDA6CiAgICAgICAgICAgIHRpbWUuc2xlZXAobWluKGJkLCAzMCkpCiAgICAgICAgdHJ5OgogICAgICAgICAgICByID0gU0VTU0lPTi5nZXQoQVBJX0JBU0UgKyBwYXRoLCBwYXJhbXM9cCwgdGltZW91dD0zMCkKICAgICAgICAgICAgX2xhc3RbMF0gPSB0aW1lLnRpbWUoKQogICAgICAgICAgICBpZiByLnN0YXR1c19jb2RlID09IDIwMDoKICAgICAgICAgICAgICAgIHJldHVybiByLmpzb24oKSwgTm9uZQogICAgICAgICAgICBpZiByLnN0YXR1c19jb2RlID09IDQyOToKICAgICAgICAgICAgICAgIHJhID0gci5oZWFkZXJzLmdldCgiUmV0cnktQWZ0ZXIiKQogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIHNlYyA9IGludChyYSkgaWYgcmEgZWxzZSAzICogKGF0dGVtcHQgKyAxKQogICAgICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICAgICAgc2VjID0gMyAqIChhdHRlbXB0ICsgMSkKICAgICAgICAgICAgICAgIHNlYyA9IG1pbihzZWMsIDYwKQogICAgICAgICAgICAgICAgX2Jsb2NrZWRfdW50aWxbMF0gPSB0aW1lLnRpbWUoKSArIHNlYwogICAgICAgICAgICAgICAgX3N0YXRbImJsb2NrZWRfNDI5Il0gKz0gMQogICAgICAgICAgICAgICAgdGltZS5zbGVlcChzZWMpCiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICBpZiByLnN0YXR1c19jb2RlID09IDQwNDoKICAgICAgICAgICAgICAgIHJldHVybiBOb25lLCAibm90X2ZvdW5kIgogICAgICAgICAgICBfc3RhdFsiaHR0cF8lZCIgJSByLnN0YXR1c19jb2RlXSArPSAxCiAgICAgICAgICAgIHRpbWUuc2xlZXAoMS41ICogKGF0dGVtcHQgKyAxKSkKICAgICAgICBleGNlcHQgcmVxdWVzdHMuUmVxdWVzdEV4Y2VwdGlvbjoKICAgICAgICAgICAgX3N0YXRbInJlcXVlc3RfZXhjZXB0aW9uIl0gKz0gMQogICAgICAgICAgICB0aW1lLnNsZWVwKDIgKiAoYXR0ZW1wdCArIDEpKQogICAgcmV0dXJuIE5vbmUsICJibG9ja2VkIgoKCmRlZiBpc29fY291bnRyaWVzKGRldGFpbCk6CiAgICAiIiLnlJ/kuqflm70gSVNPIOegge+8jOWFvOWuuSBwcm9kdWN0aW9uX2NvdW50cmllcyDkuI4gb3JpZ2luX2NvdW50cnnjgIIiIiIKICAgIG91dCA9IFtdCiAgICBmb3IgYyBpbiBkZXRhaWwuZ2V0KCJwcm9kdWN0aW9uX2NvdW50cmllcyIpIG9yIFtdOgogICAgICAgIGNvZGUgPSAoYy5nZXQoImlzb18zMTY2XzEiKSBvciAiIikudXBwZXIoKQogICAgICAgIGlmIGxlbihjb2RlKSA9PSAyOgogICAgICAgICAgICBvdXQuYXBwZW5kKGNvZGUpCiAgICBmb3IgY29kZSBpbiBkZXRhaWwuZ2V0KCJvcmlnaW5fY291bnRyeSIpIG9yIFtdOgogICAgICAgIGNvZGUgPSAoY29kZSBvciAiIikudXBwZXIoKQogICAgICAgIGlmIGxlbihjb2RlKSA9PSAyOgogICAgICAgICAgICBvdXQuYXBwZW5kKGNvZGUpCiAgICByZXR1cm4gc29ydGVkKHNldChvdXQpKQoKCmRlZiByZWdpb25fb2YoY291bnRyaWVzKToKICAgIGZvciBjIGluIGNvdW50cmllczoKICAgICAgICBpZiBjIGluIFJFR0lPTl9MQUJFTDoKICAgICAgICAgICAgcmV0dXJuIFJFR0lPTl9MQUJFTFtjXSwgYwogICAgcmV0dXJuICIiLCAiIgoKCmRlZiB0aXRsZV9jbihkZXRhaWwsIGFsdCk6CiAgICAiIiLkuK3mloflkI3vvJp6aC1DTiB0aXRsZSDkvJjlhYjvvIzlkKbliJkgYWx0ZXJuYXRpdmVfdGl0bGVzIOmHjOeahCB6aCDmnaHnm67jgIIiIiIKICAgIHQgPSAoZGV0YWlsLmdldCgidGl0bGUiKSBvciAiIikuc3RyaXAoKQogICAgbGFuZyA9IChkZXRhaWwuZ2V0KCJvcmlnaW5hbF9sYW5ndWFnZSIpIG9yICIiKQogICAgaWYgbGFuZyBpbiAoInpoIiwgImNuIik6CiAgICAgICAgcmV0dXJuIHQKICAgIGZvciBhIGluIChhbHQgb3Ige30pLmdldCgidGl0bGVzIikgb3IgW106CiAgICAgICAgaWYgKGEuZ2V0KCJpc29fMzE2Nl8xIikgaW4gKCJDTiIsICJISyIsICJUVyIpKSBhbmQgYS5nZXQoInRpdGxlIik6CiAgICAgICAgICAgIHJldHVybiBhWyJ0aXRsZSJdCiAgICByZXR1cm4gdAoKCmRlZiBjaGFuZ2VfbWV0YSh0aWQpOgogICAgIiIi5LuOIC9tb3ZpZS97aWR9L2NoYW5nZXMg5Y+W55yf5a6eIGNoYW5nZWRfYXQg5LiOIGNoYW5nZV90eXBlIOe6v+e0ouOAgiIiIgogICAgZGF0YSwgZXJyID0gYXBpX2dldCgiL21vdmllLyVkL2NoYW5nZXMiICUgdGlkKQogICAgaWYgZXJyIG9yIG5vdCBkYXRhOgogICAgICAgIHJldHVybiAiIiwgImNoYW5nZWQiLCBlcnIgb3IgImNoYW5nZXNfcGFyc2VfZXJyb3IiCiAgICB0aW1lcyA9IFtdCiAgICBrZXlzID0gc2V0KCkKICAgIGZvciBjaCBpbiBkYXRhLmdldCgiY2hhbmdlcyIpIG9yIFtdOgogICAgICAgIGZvciBpdGVtIGluIGNoLmdldCgiaXRlbXMiKSBvciBbXToKICAgICAgICAgICAgaWYgaXRlbS5nZXQoInRpbWUiKToKICAgICAgICAgICAgICAgIHRpbWVzLmFwcGVuZChpdGVtWyJ0aW1lIl0pCiAgICAgICAgICAgIGsgPSBpdGVtLmdldCgia2V5Iikgb3IgIiIKICAgICAgICAgICAgaWYgazoKICAgICAgICAgICAgICAgIGtleXMuYWRkKGspCiAgICBjaGFuZ2VkX2F0ID0gbWF4KHRpbWVzKSBpZiB0aW1lcyBlbHNlICIiCiAgICAjIGFkZGVkIOe6v+e0ou+8muWPmOabtOmhueWQq+WfuuehgOWtl+autSjlkI3np7Av5Y+R6KGML+WOn+WQjSnkuJTml6Dmm7TmlrDml7bpl7Qg4oaSIOWkmuS4uuaWsOW7uuadoeebrgogICAgYmFzZV9rZXlzID0geyJuYW1lIiwgInRpdGxlIiwgIm9yaWdpbmFsX3RpdGxlIiwgInJlbGVhc2VfZGF0ZSJ9CiAgICBjaGFuZ2VfdHlwZSA9ICJhZGRlZCIgaWYgKGtleXMgYW5kIGtleXMgPD0gYmFzZV9rZXlzKSBlbHNlICJjaGFuZ2VkIgogICAgcmV0dXJuIGNoYW5nZWRfYXQsIGNoYW5nZV90eXBlLCBOb25lCgoKZGVmIHdyaXRlX2NzdihwYXRoLCByb3dzLCBmaWVsZHMpOgogICAgd2l0aCBvcGVuKHBhdGgsICJ3IiwgbmV3bGluZT0iIiwgZW5jb2Rpbmc9InV0Zi04LXNpZyIpIGFzIGY6CiAgICAgICAgdyA9IGNzdi5EaWN0V3JpdGVyKGYsIGZpZWxkbmFtZXM9ZmllbGRzLCBleHRyYXNhY3Rpb249Imlnbm9yZSIpCiAgICAgICAgdy53cml0ZWhlYWRlcigpCiAgICAgICAgdy53cml0ZXJvd3Mocm93cykKCgpkZWYgbWFpbigpOgogICAgZ2xvYmFsIEtFWSwgYXJncwogICAgYXAgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigpCiAgICBhcC5hZGRfYXJndW1lbnQoIi0tc3RhcnQiLCBkZWZhdWx0PSIyMDI2LTEyLTAzIiwgaGVscD0i5L+d5a6I6LW354K5IFlZWVktTU0tREQiKQogICAgYXAuYWRkX2FyZ3VtZW50KCItLWVuZCIsIGRlZmF1bHQ9IiIsIGhlbHA9Iue7iOeCuSBZWVlZLU1NLURE77yM6buY6K6k5LuK5aSpIFVUQyIpCiAgICBhcC5hZGRfYXJndW1lbnQoIi0tbWF4IiwgdHlwZT1pbnQsIGRlZmF1bHQ9NjAwMCwgaGVscD0i6K+m5oOF5aSE55CG5LiK6ZmQ77yI5L+d5oqk77yJIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLS1yYXRlIiwgdHlwZT1mbG9hdCwgZGVmYXVsdD05LjAsIGhlbHA9IlFQUyDkuIrpmZDvvIjiiaQ0MO+8iSIpCiAgICBhcC5hZGRfYXJndW1lbnQoIi0tb3V0IiwgcmVxdWlyZWQ9VHJ1ZSwgaGVscD0i6ZqU56a76L6T5Ye655uu5b2VIikKICAgIGFyZ3MgPSBhcC5wYXJzZV9hcmdzKCkKCiAgICBrZXkgPSBvcy5lbnZpcm9uLmdldCgiVE1EQl9BUElfS0VZIikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcHJpbnQoIkZBVEFMOiDnvLrlsJEgZW52IFRNREJfQVBJX0tFWe+8iENJIOeUsSBzZWNyZXRzIOazqOWFpe+8iSIsIGZsdXNoPVRydWUpCiAgICAgICAgc3lzLmV4aXQoMikKICAgIEtFWSA9IGtleQogICAgX3JhdGVbMF0gPSBtaW4oYXJncy5yYXRlLCA0MC4wKQoKICAgIGVuZCA9IGFyZ3MuZW5kIG9yIGR0LmRhdGV0aW1lLnV0Y25vdygpLnN0cmZ0aW1lKCIlWS0lbS0lZCIpCiAgICBzdGFydCA9IGFyZ3Muc3RhcnQKICAgIG91dGRpciA9IG9zLnBhdGguYWJzcGF0aChhcmdzLm91dCkKICAgIG9zLm1ha2VkaXJzKG91dGRpciwgZXhpc3Rfb2s9VHJ1ZSkKICAgIG5vdyA9IGR0LmRhdGV0aW1lLnV0Y25vdygpCiAgICB3aW5kb3cgPSB7InN0YXJ0Ijogc3RhcnQsICJlbmQiOiBlbmQsICJub3RlIjogInN0YXJ0IOS9nOS/neWuiOWPrOWbnu+8m+ecn+Wunueql+WPo+S7pSBjaGFuZ2VkX2F0IOi/h+a7pCJ9CgogICAgYXVkaXQgPSBbXQogICAgY2FuZGlkYXRlcyA9IFtdCiAgICBvYnNlcnZhdGlvbnMgPSBbXSAgICMg5q+P5p2h5q+P5rqQCgogICAgIyAtLS0tIDEpIC9tb3ZpZS9jaGFuZ2VzIOWIhuauteWPrOWbnu+8iOKJpDE0IOWkqeS4gOaute+8iS0tLS0KICAgIGNoYW5nZWRfaWRzID0gW10KICAgIGN1ciA9IGR0LmRhdGV0aW1lLnN0cnB0aW1lKHN0YXJ0LCAiJVktJW0tJWQiKS5kYXRlKCkKICAgIGVuZF9kID0gZHQuZGF0ZXRpbWUuc3RycHRpbWUoZW5kLCAiJVktJW0tJWQiKS5kYXRlKCkKICAgIHdoaWxlIGN1ciA8PSBlbmRfZDoKICAgICAgICBzZWdfZW5kID0gbWluKGN1ciArIGR0LnRpbWVkZWx0YShkYXlzPTEzKSwgZW5kX2QpCiAgICAgICAgcGFnZSA9IDEKICAgICAgICB3aGlsZSBUcnVlOgogICAgICAgICAgICBkYXRhLCBlcnIgPSBhcGlfZ2V0KCIvbW92aWUvY2hhbmdlcyIsIHsKICAgICAgICAgICAgICAgICJzdGFydF9kYXRlIjogY3VyLnN0cmZ0aW1lKCIlWS0lbS0lZCIpLAogICAgICAgICAgICAgICAgImVuZF9kYXRlIjogc2VnX2VuZC5zdHJmdGltZSgiJVktJW0tJWQiKSwgInBhZ2UiOiBwYWdlfSkKICAgICAgICAgICAgaWYgZXJyIG9yIG5vdCBkYXRhIG9yICJyZXN1bHRzIiBub3QgaW4gZGF0YToKICAgICAgICAgICAgICAgIF9zdGF0WyJjaGFuZ2VzX2Vycm9yIl0gKz0gMQogICAgICAgICAgICAgICAgYXVkaXQuYXBwZW5kKHsic291cmNlIjogInRtZGIiLCAia2luZCI6ICJjaGFuZ2VzX2ZldGNoIiwgInN0YXR1cyI6ICJwYXJzZV9lcnJvciIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICJub3RlIjogIm1vdmllL2NoYW5nZXMgJXPihpIlcyBwJWQiICUgKGN1ciwgc2VnX2VuZCwgcGFnZSl9KQogICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICAgICAgY2hhbmdlZF9pZHMuZXh0ZW5kKGludCh4WyJpZCJdKSBmb3IgeCBpbiBkYXRhWyJyZXN1bHRzIl0gaWYgeC5nZXQoImlkIikpCiAgICAgICAgICAgIGlmIHBhZ2UgPj0gbWluKGRhdGEuZ2V0KCJ0b3RhbF9wYWdlcyIsIDEpLCAyNTApOgogICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICAgICAgcGFnZSArPSAxCiAgICAgICAgY3VyID0gc2VnX2VuZCArIGR0LnRpbWVkZWx0YShkYXlzPTEpCiAgICBjaGFuZ2VkX2lkcyA9IHNvcnRlZChzZXQoY2hhbmdlZF9pZHMpKVs6IGFyZ3MubWF4XQogICAgX3N0YXRbImNoYW5nZWRfaWRzIl0gPSBsZW4oY2hhbmdlZF9pZHMpCiAgICBwcmludCgi5Y+Y5pu055S15b2xIElE77yaJWTvvIjkv53lrojlj6zlm54gJXPihpIlc++8iSIgJSAobGVuKGNoYW5nZWRfaWRzKSwgc3RhcnQsIGVuZCksIGZsdXNoPVRydWUpCgogICAgIyAtLS0tIDIpIOmAkCBJRCDlj5bor6bmg4UgKyBjaGFuZ2UgdGltZSAtLS0tCiAgICBmb3IgdGlkIGluIGNoYW5nZWRfaWRzOgogICAgICAgIHRyeToKICAgICAgICAgICAgZGV0YWlsLCBlcnIgPSBhcGlfZ2V0KCIvbW92aWUvJWQiICUgdGlkLCB7ImFwcGVuZF90b19yZXNwb25zZSI6IEFQUEVORH0pCiAgICAgICAgICAgIGlmIGVyciBvciBub3QgZGV0YWlsOgogICAgICAgICAgICAgICAgX3N0YXRbImRldGFpbF9lcnJvciJdICs9IDEKICAgICAgICAgICAgICAgIGF1ZGl0LmFwcGVuZCh7InNvdXJjZSI6ICJ0bWRiIiwgInRtZGJfaWQiOiB0aWQsICJzdGF0dXMiOiBlcnIgb3IgImRldGFpbF9lbXB0eSJ9KQogICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgY2hhbmdlZF9hdCwgY2hhbmdlX3R5cGUsIGNlcnIgPSBjaGFuZ2VfbWV0YSh0aWQpCiAgICAgICAgICAgIGlmIGNlcnI6CiAgICAgICAgICAgICAgICBhdWRpdC5hcHBlbmQoeyJzb3VyY2UiOiAidG1kYiIsICJ0bWRiX2lkIjogdGlkLCAic3RhdHVzIjogY2VyciwgImtpbmQiOiAiY2hhbmdlX21ldGEifSkKCiAgICAgICAgICAgIGNvdW50cmllcyA9IGlzb19jb3VudHJpZXMoZGV0YWlsKQogICAgICAgICAgICByZWdpb24sIGZvY3VzX2NvZGUgPSByZWdpb25fb2YoY291bnRyaWVzKQogICAgICAgICAgICB2YSA9IGRldGFpbC5nZXQoInZvdGVfYXZlcmFnZSIpCiAgICAgICAgICAgIHZjID0gZGV0YWlsLmdldCgidm90ZV9jb3VudCIpCgogICAgICAgICAgICAjIFRNREIg5rqQ6KeC5a+f77yI5Y6f5aeL5YiGL+mHj+e6si/pl6jmp5sv56Wo5pWwL1VSTC/ml7bpl7TvvIkKICAgICAgICAgICAgb2JzID0gewogICAgICAgICAgICAgICAgInNvdXJjZSI6ICJ0bWRiIiwgInNvdXJjZV9tb3ZpZV9pZCI6IHN0cih0aWQpLCAidG1kYl9pZCI6IHRpZCwKICAgICAgICAgICAgICAgICJyYXdfc2NvcmUiOiB2YSwgInJhd19zY2FsZSI6IDEwLAogICAgICAgICAgICAgICAgIm5vcm1hbGl6ZWRfc2NvcmUiOiByb3VuZChmbG9hdCh2YSksIDIpIGlmIHZhIGlzIG5vdCBOb25lIGVsc2UgTm9uZSwKICAgICAgICAgICAgICAgICJ0aHJlc2hvbGQiOiBUTURCX1RIUkVTSE9MRCwKICAgICAgICAgICAgICAgICJ2b3RlX2NvdW50IjogdmMsCiAgICAgICAgICAgICAgICAic3RhdHVzIjogKCLml6DorrDlvZUiIGlmIHZhIGlzIE5vbmUgZWxzZQogICAgICAgICAgICAgICAgICAgICAgICAgICAoIui+vuaghyIgaWYgKHZhID49IFRNREJfVEhSRVNIT0xEIGFuZCAodmMgb3IgMCkgPj0gTUlOX1ZPVEUpIGVsc2UgIuS4jei+vuaghyIpKSwKICAgICAgICAgICAgICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vd3d3LnRoZW1vdmllZGIub3JnL21vdmllLyVkIiAlIHRpZCwKICAgICAgICAgICAgICAgICJvYnNlcnZlZF9hdCI6IG5vdy5zdHJmdGltZSgiJVktJW0tJWRUJUg6JU06JVNaIiksCiAgICAgICAgICAgICAgICAiZXZpZGVuY2Vfbm90ZSI6ICJvcmlnaW49JXM7IHByb2R1Y3Rpb249JXM7IGNoYW5nZWRfYXQ9JXMiICUgKAogICAgICAgICAgICAgICAgICAgICIsIi5qb2luKGRldGFpbC5nZXQoIm9yaWdpbl9jb3VudHJ5Iikgb3IgW10pLCAiLCIuam9pbihjb3VudHJpZXMpLCBjaGFuZ2VkX2F0KSwKICAgICAgICAgICAgfQogICAgICAgICAgICBvYnNlcnZhdGlvbnMuYXBwZW5kKG9icykKCiAgICAgICAgICAgICMg5LiJ5rqQ77yaVE1EQiDml6DmnYPmj5Dkvpsg4oaSIOaYvuW8j+aXoOiusOW9le+8iOS4jee8lumAoO+8iQogICAgICAgICAgICBmb3Igc3JjIGluICgiZG91YmFuIiwgImZpbG1hcmtzIiwgImNndiIpOgogICAgICAgICAgICAgICAgb2JzZXJ2YXRpb25zLmFwcGVuZCh7CiAgICAgICAgICAgICAgICAgICAgInNvdXJjZSI6IHNyYywgInNvdXJjZV9tb3ZpZV9pZCI6IHN0cih0aWQpLCAidG1kYl9pZCI6IHRpZCwKICAgICAgICAgICAgICAgICAgICAicmF3X3Njb3JlIjogTm9uZSwgInJhd19zY2FsZSI6IHsiZG91YmFuIjogMTAsICJmaWxtYXJrcyI6IDUsICJjZ3YiOiAxMDB9W3NyY10sCiAgICAgICAgICAgICAgICAgICAgIm5vcm1hbGl6ZWRfc2NvcmUiOiBOb25lLCAidGhyZXNob2xkIjogNi4wLCAidm90ZV9jb3VudCI6IE5vbmUsCiAgICAgICAgICAgICAgICAgICAgInN0YXR1cyI6ICLml6DorrDlvZUiLCAic291cmNlX3VybCI6ICIiLCAib2JzZXJ2ZWRfYXQiOiBub3cuc3RyZnRpbWUoIiVZLSVtLSVkVCVIOiVNOiVTWiIpLAogICAgICAgICAgICAgICAgICAgICJldmlkZW5jZV9ub3RlIjogIlRNREIg5o6l5Y+j5peg5p2D5o+Q5L6b6K+l5rqQ6K+E5YiG77yM5pWj5Lq65L6n5Y+m6KGM6KGl5rqQ5oiW5oyJ5peg6K6w5b2V5LiN5Y+C5LiO5Yik5a6aIiwKICAgICAgICAgICAgICAgIH0pCgogICAgICAgICAgICAjIOS6pOS7mOmihOetm++8muWFreWfn+WGhSBBTkQgVE1EQiDovr7moIcKICAgICAgICAgICAgaW5fcmVnaW9uID0gYm9vbChyZWdpb24pCiAgICAgICAgICAgIHRtZGJfb2sgPSAodmEgaXMgbm90IE5vbmUgYW5kIHZhID49IFRNREJfVEhSRVNIT0xEIGFuZCAodmMgb3IgMCkgPj0gTUlOX1ZPVEUpCiAgICAgICAgICAgIGlmIGluX3JlZ2lvbiBhbmQgdG1kYl9vazoKICAgICAgICAgICAgICAgIGNyZWRpdHMgPSBkZXRhaWwuZ2V0KCJjcmVkaXRzIikgb3Ige30KICAgICAgICAgICAgICAgIGRpcmVjdG9yID0gW2NbIm5hbWUiXSBmb3IgYyBpbiBjcmVkaXRzLmdldCgiY3JldyIsIFtdKSBpZiBjLmdldCgiam9iIikgPT0gIkRpcmVjdG9yIl1bOjNdCiAgICAgICAgICAgICAgICBjYXN0ID0gW2NbIm5hbWUiXSBmb3IgYyBpbiBjcmVkaXRzLmdldCgiY2FzdCIsIFtdKVs6OF1dCiAgICAgICAgICAgICAgICBhbHQgPSBkZXRhaWwuZ2V0KCJhbHRlcm5hdGl2ZV90aXRsZXMiKSBvciB7fQogICAgICAgICAgICAgICAgY2FuZGlkYXRlcy5hcHBlbmQoewogICAgICAgICAgICAgICAgICAgICJ0bWRiX2lkIjogdGlkLAogICAgICAgICAgICAgICAgICAgICJ0aXRsZV9jbiI6IHRpdGxlX2NuKGRldGFpbCwgYWx0KSwKICAgICAgICAgICAgICAgICAgICAidGl0bGVfb3JpZyI6IGRldGFpbC5nZXQoIm9yaWdpbmFsX3RpdGxlIikgb3IgIiIsCiAgICAgICAgICAgICAgICAgICAgInJlbGVhc2VfZGF0ZSI6IGRldGFpbC5nZXQoInJlbGVhc2VfZGF0ZSIpIG9yICIiLAogICAgICAgICAgICAgICAgICAgICJjaGFuZ2VfdHlwZSI6IGNoYW5nZV90eXBlLAogICAgICAgICAgICAgICAgICAgICJjaGFuZ2VkX2F0IjogY2hhbmdlZF9hdCwKICAgICAgICAgICAgICAgICAgICAiY291bnRyaWVzIjogInwiLmpvaW4oY291bnRyaWVzKSwKICAgICAgICAgICAgICAgICAgICAicmVnaW9uIjogcmVnaW9uLAogICAgICAgICAgICAgICAgICAgICJmb2N1c19jb3VudHJ5IjogZm9jdXNfY29kZSwKICAgICAgICAgICAgICAgICAgICAidm90ZV9hdmVyYWdlIjogdmEsCiAgICAgICAgICAgICAgICAgICAgInZvdGVfY291bnQiOiB2YywKICAgICAgICAgICAgICAgICAgICAibm9ybWFsaXplZF9zY29yZSI6IHJvdW5kKGZsb2F0KHZhKSwgMikgaWYgdmEgaXMgbm90IE5vbmUgZWxzZSBOb25lLAogICAgICAgICAgICAgICAgICAgICJnZW5yZXMiOiAifCIuam9pbihnLmdldCgibmFtZSIsICIiKSBmb3IgZyBpbiBkZXRhaWwuZ2V0KCJnZW5yZXMiKSBvciBbXSksCiAgICAgICAgICAgICAgICAgICAgImRpcmVjdG9yIjogInwiLmpvaW4oZGlyZWN0b3IpLAogICAgICAgICAgICAgICAgICAgICJjYXN0IjogInwiLmpvaW4oY2FzdCksCiAgICAgICAgICAgICAgICAgICAgInJ1bnRpbWUiOiBkZXRhaWwuZ2V0KCJydW50aW1lIiksCiAgICAgICAgICAgICAgICAgICAgIm92ZXJ2aWV3IjogKGRldGFpbC5nZXQoIm92ZXJ2aWV3Iikgb3IgIiIpLnN0cmlwKClbOjUwMF0sCiAgICAgICAgICAgICAgICAgICAgInBvc3Rlcl9wYXRoIjogZGV0YWlsLmdldCgicG9zdGVyX3BhdGgiKSBvciAiIiwKICAgICAgICAgICAgICAgICAgICAic291cmNlX3VybCI6ICJodHRwczovL3d3dy50aGVtb3ZpZWRiLm9yZy9tb3ZpZS8lZCIgJSB0aWQsCiAgICAgICAgICAgICAgICAgICAgIm9ic2VydmVkX2F0Ijogbm93LnN0cmZ0aW1lKCIlWS0lbS0lZFQlSDolTTolU1oiKSwKICAgICAgICAgICAgICAgICAgICAiZG91YmFuIjogIuaXoOiusOW9lSIsICJmaWxtYXJrcyI6ICLml6DorrDlvZUiLCAiY2d2IjogIuaXoOiusOW9lSIsCiAgICAgICAgICAgICAgICB9KQogICAgICAgICAgICAgICAgX3N0YXRbImRlbGl2ZXJlZCJdICs9IDEKICAgICAgICAgICAgICAgIGlmIGNoYW5nZV90eXBlID09ICJhZGRlZCI6CiAgICAgICAgICAgICAgICAgICAgX3N0YXRbImFkZGVkIl0gKz0gMQogICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICBfc3RhdFsiY2hhbmdlZCJdICs9IDEKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIGlmIG5vdCBpbl9yZWdpb246CiAgICAgICAgICAgICAgICAgICAgX3N0YXRbImV4Y2x1ZGVkX3JlZ2lvbiJdICs9IDEKICAgICAgICAgICAgICAgIGVsaWYgbm90IHRtZGJfb2s6CiAgICAgICAgICAgICAgICAgICAgX3N0YXRbImV4Y2x1ZGVkX3Njb3JlIl0gKz0gMQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgICAgICAgICAgX3N0YXRbImZhaWxlZCJdICs9IDEKICAgICAgICAgICAgYXVkaXQuYXBwZW5kKHsic291cmNlIjogInRtZGIiLCAidG1kYl9pZCI6IHRpZCwgInN0YXR1cyI6ICJwYXJzZV9lcnJvciIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgIm5vdGUiOiAiJXM6ICVzIiAlICh0eXBlKGUpLl9fbmFtZV9fLCBzdHIoZSlbOjgwXSl9KQogICAgICAgIGlmIGxlbihvYnNlcnZhdGlvbnMpICUgNDAwID09IDAgYW5kIG9ic2VydmF0aW9uczoKICAgICAgICAgICAgcHJpbnQoIui/m+W6piAlZC8lZO+8miVzIiAlIChsZW4ob2JzZXJ2YXRpb25zKSAvLyA0LCBsZW4oY2hhbmdlZF9pZHMpLCBkaWN0KF9zdGF0KSksIGZsdXNoPVRydWUpCgogICAgIyAtLS0tIDMpIOiQvSBhcnRpZmFjdCAtLS0tCiAgICBtYW5pZmVzdCA9IHsKICAgICAgICAidGFzayI6ICJ0bWRiX21vdmllX3JlYWRvbmx5IiwgIndpbmRvdyI6IHdpbmRvdywKICAgICAgICAiYXBpX3ZlcnNpb24iOiAidjMiLCAiZW5kcG9pbnRzIjogWyIvbW92aWUvY2hhbmdlcyIsICIvbW92aWUve2lkfSIsICIvbW92aWUve2lkfS9jaGFuZ2VzIl0sCiAgICAgICAgImFwcGVuZF90b19yZXNwb25zZSI6IEFQUEVORCwgInBhcnNlcl92ZXJzaW9uIjogIm1vdmllX2ZldGNoX3YwLjEiLAogICAgICAgICJyYXRlX3Fwc19jYXAiOiBfcmF0ZVswXSwgInRva2VuX2ZwX3NoYTI1Nl8xMiI6IGtleV9mcChrZXkpLAogICAgICAgICJ0aHJlc2hvbGRfdG1kYiI6IFRNREJfVEhSRVNIT0xELCAibWluX3ZvdGUiOiBNSU5fVk9URSwKICAgICAgICAic2l4X3JlZ2lvbnMiOiBzb3J0ZWQoc2V0KFJFR0lPTl9MQUJFTC52YWx1ZXMoKSkpLAogICAgICAgICJjb3VudHMiOiBkaWN0KF9zdGF0KSwgImRlbGl2ZXJlZF9yb3dzIjogbGVuKGNhbmRpZGF0ZXMpLAogICAgICAgICJvYnNlcnZhdGlvbnMiOiBsZW4ob2JzZXJ2YXRpb25zKSwgImF1ZGl0X3Jvd3MiOiBsZW4oYXVkaXQpLAogICAgICAgICJnZW5lcmF0ZWRfYXQiOiBub3cuaXNvZm9ybWF0KCkgKyAiWiIsCiAgICAgICAgInJlZGxpbmVzIjogIkdFVC1vbmx5OyBubyBwcm9kdWN0aW9uIGRiL0tWL2RlcGxveTsga2V5IHZpYSBlbnYgb25seTsgdG9rZW4gbm90IGluIGFydGlmYWN0OyB0aHJlZS1zb3VyY2VzPeaXoOiusOW9lSIsCiAgICB9CiAgICB3aXRoIG9wZW4ob3MucGF0aC5qb2luKG91dGRpciwgIm1hbmlmZXN0Lmpzb24iKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGpzb24uZHVtcChtYW5pZmVzdCwgZiwgZW5zdXJlX2FzY2lpPUZhbHNlLCBpbmRlbnQ9MikKCiAgICBjYW5kX2ZpZWxkcyA9IFsidG1kYl9pZCIsICJ0aXRsZV9jbiIsICJ0aXRsZV9vcmlnIiwgInJlbGVhc2VfZGF0ZSIsICJjaGFuZ2VfdHlwZSIsICJjaGFuZ2VkX2F0IiwKICAgICAgICAgICAgICAgICAgICJjb3VudHJpZXMiLCAicmVnaW9uIiwgImZvY3VzX2NvdW50cnkiLCAidm90ZV9hdmVyYWdlIiwgInZvdGVfY291bnQiLCAibm9ybWFsaXplZF9zY29yZSIsCiAgICAgICAgICAgICAgICAgICAiZ2VucmVzIiwgImRpcmVjdG9yIiwgImNhc3QiLCAicnVudGltZSIsICJvdmVydmlldyIsICJwb3N0ZXJfcGF0aCIsICJzb3VyY2VfdXJsIiwKICAgICAgICAgICAgICAgICAgICJvYnNlcnZlZF9hdCIsICJkb3ViYW4iLCAiZmlsbWFya3MiLCAiY2d2Il0KICAgIHdyaXRlX2Nzdihvcy5wYXRoLmpvaW4ob3V0ZGlyLCAiY2FuZGlkYXRlcy5jc3YiKSwgY2FuZGlkYXRlcywgY2FuZF9maWVsZHMpCiAgICB3aXRoIG9wZW4ob3MucGF0aC5qb2luKG91dGRpciwgImNhbmRpZGF0ZXMuanNvbmwiKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGZvciBjIGluIGNhbmRpZGF0ZXM6CiAgICAgICAgICAgIGYud3JpdGUoanNvbi5kdW1wcyhjLCBlbnN1cmVfYXNjaWk9RmFsc2UpICsgIlxuIikKCiAgICBvYnNfZmllbGRzID0gWyJzb3VyY2UiLCAic291cmNlX21vdmllX2lkIiwgInRtZGJfaWQiLCAicmF3X3Njb3JlIiwgInJhd19zY2FsZSIsICJub3JtYWxpemVkX3Njb3JlIiwKICAgICAgICAgICAgICAgICAgInRocmVzaG9sZCIsICJ2b3RlX2NvdW50IiwgInN0YXR1cyIsICJzb3VyY2VfdXJsIiwgIm9ic2VydmVkX2F0IiwgImV2aWRlbmNlX25vdGUiXQogICAgd3JpdGVfY3N2KG9zLnBhdGguam9pbihvdXRkaXIsICJzb3VyY2Vfb2JzZXJ2YXRpb24uY3N2IiksIG9ic2VydmF0aW9ucywgb2JzX2ZpZWxkcykKICAgIHdpdGggb3Blbihvcy5wYXRoLmpvaW4ob3V0ZGlyLCAic291cmNlX29ic2VydmF0aW9uLmpzb25sIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICBmb3IgbyBpbiBvYnNlcnZhdGlvbnM6CiAgICAgICAgICAgIGYud3JpdGUoanNvbi5kdW1wcyhvLCBlbnN1cmVfYXNjaWk9RmFsc2UpICsgIlxuIikKCiAgICB3cml0ZV9jc3Yob3MucGF0aC5qb2luKG91dGRpciwgInNvdXJjZV9hdWRpdC5jc3YiKSwgYXVkaXQsCiAgICAgICAgICAgICAgWyJzb3VyY2UiLCAidG1kYl9pZCIsICJraW5kIiwgInN0YXR1cyIsICJub3RlIl0pCgogICAgcHJpbnQoIuWujOaIkO+8miVzIiAlIGRpY3QoX3N0YXQpLCBmbHVzaD1UcnVlKQogICAgcHJpbnQoImFydGlmYWN0IOKGkiAlcyIgJSBvdXRkaXIsIGZsdXNoPVRydWUpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIG1haW4oKQo=
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""影视荐 · TMDB 电影 只读取数（CI/服务器侧产 artifact，散人拉取核验）
+
+依据：liu 侧《TMDB 只读增量清单—数据供应配置与移交说明》第 4 节清单产出口径。
+红线（不可越过）：
+  1) 仅 GET；key 只从 env TMDB_API_KEY 读，绝不 print / 写文件 / 进 artifact；
+     artifact 只放 token 指纹（sha256 前 12 位，非明文）。
+  2) 只写隔离目录 data/incremental/<date>/movie_tmdbfetch/；不写生产库、
+     不碰 KV、不触发 daily-build、不部署。
+  3) 六域外剔除；豆瓣/Filmarks/CGV 无 TMDB 数据，显式"无记录"，不编造。
+  4) 限流 ≤ 40 QPS（默认 9），429 读 Retry-After 退避并记 blocked。
+
+窗口口径（v2 支援说明）：起点 2026-12-03 保守起点 + 按稳定 ID(tmdb_id) 去重；
+changed_at 取自 /movie/{id}/changes 的 time 字段做真实窗口过滤；
+/movie/changes 的 start_date/end_date 参数实测不可靠，仅作召回、不作判定。
+交付预筛（TMDB 单源必要条件）：六域内 AND vote_average>=6.5 AND vote_count>0。
+多源最终判定由散人侧执行。
+
+用法：
+  TMDB_API_KEY=<key> python3 tmdb_movie_fetch.py \
+    --start 2026-12-03 --max 6000 --out ../data/incremental/<date>/movie_tmdbfetch
+"""
+import argparse
+import collections
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+import sys
+import time
+
+import requests
+
+API_BASE = "https://api.themoviedb.org/3"
+TMDB_THRESHOLD = 6.5
+MIN_VOTE = 1
+# 电影六域（v2 口径）：北美/欧洲/日本/大陆/韩国/港台
+FOCUS_COUNTRIES = {"US", "CA", "GB", "FR", "DE", "IT", "ES", "JP", "CN", "KR", "HK", "TW"}
+REGION_LABEL = {
+    "US": "北美", "CA": "北美",
+    "GB": "欧洲", "FR": "欧洲", "DE": "欧洲", "IT": "欧洲", "ES": "欧洲",
+    "JP": "日本", "CN": "大陆", "KR": "韩国", "HK": "港台", "TW": "港台",
+}
+APPEND = "credits,alternative_titles,release_dates"
+
+SESSION = requests.Session()
+_last = [0.0]
+_rate = [9.0]
+_blocked_until = [0.0]
+_stat = collections.Counter()
+KEY = ""
+
+
+def key_fp(key):
+    return hashlib.sha256((key or "").encode()).hexdigest()[:12]
+
+
+def api_get(path, params, retries=4):
+    """带限速 + 429 退避的 TMDB GET。永不打印 key / params。"""
+    p = dict(params)
+    p["api_key"] = KEY
+    p.setdefault("language", "zh-CN")
+    for attempt in range(retries):
+        wait = 1.0 / _rate[0] - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        bd = _blocked_until[0] - time.time()
+        if bd > 0:
+            time.sleep(min(bd, 30))
+        try:
+            r = SESSION.get(API_BASE + path, params=p, timeout=30)
+            _last[0] = time.time()
+            if r.status_code == 200:
+                return r.json(), None
+            if r.status_code == 429:
+                ra = r.headers.get("Retry-After")
+                try:
+                    sec = int(ra) if ra else 3 * (attempt + 1)
+                except ValueError:
+                    sec = 3 * (attempt + 1)
+                sec = min(sec, 60)
+                _blocked_until[0] = time.time() + sec
+                _stat["blocked_429"] += 1
+                time.sleep(sec)
+                continue
+            if r.status_code == 404:
+                return None, "not_found"
+            _stat["http_%d" % r.status_code] += 1
+            time.sleep(1.5 * (attempt + 1))
+        except requests.RequestException:
+            _stat["request_exception"] += 1
+            time.sleep(2 * (attempt + 1))
+    return None, "blocked"
+
+
+def iso_countries(detail):
+    """生产国 ISO 码，兼容 production_countries 与 origin_country。"""
+    out = []
+    for c in detail.get("production_countries") or []:
+        code = (c.get("iso_3166_1") or "").upper()
+        if len(code) == 2:
+            out.append(code)
+    for code in detail.get("origin_country") or []:
+        code = (code or "").upper()
+        if len(code) == 2:
+            out.append(code)
+    return sorted(set(out))
+
+
+def region_of(countries):
+    for c in countries:
+        if c in REGION_LABEL:
+            return REGION_LABEL[c], c
+    return "", ""
+
+
+def title_cn(detail, alt):
+    """中文名：zh-CN title 优先，否则 alternative_titles 里的 zh 条目。"""
+    t = (detail.get("title") or "").strip()
+    lang = (detail.get("original_language") or "")
+    if lang in ("zh", "cn"):
+        return t
+    for a in (alt or {}).get("titles") or []:
+        if (a.get("iso_3166_1") in ("CN", "HK", "TW")) and a.get("title"):
+            return a["title"]
+    return t
+
+
+def change_meta(tid):
+    """从 /movie/{id}/changes 取真实 changed_at 与 change_type 线索。"""
+    data, err = api_get("/movie/%d/changes" % tid)
+    if err or not data:
+        return "", "changed", err or "changes_parse_error"
+    times = []
+    keys = set()
+    for ch in data.get("changes") or []:
+        for item in ch.get("items") or []:
+            if item.get("time"):
+                times.append(item["time"])
+            k = item.get("key") or ""
+            if k:
+                keys.add(k)
+    changed_at = max(times) if times else ""
+    # added 线索：变更项含基础字段(名称/发行/原名)且无更新时间 → 多为新建条目
+    base_keys = {"name", "title", "original_title", "release_date"}
+    change_type = "added" if (keys and keys <= base_keys) else "changed"
+    return changed_at, change_type, None
+
+
+def write_csv(path, rows, fields):
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def main():
+    global KEY, args
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default="2026-12-03", help="保守起点 YYYY-MM-DD")
+    ap.add_argument("--end", default="", help="终点 YYYY-MM-DD，默认今天 UTC")
+    ap.add_argument("--max", type=int, default=6000, help="详情处理上限（保护）")
+    ap.add_argument("--rate", type=float, default=9.0, help="QPS 上限（≤40）")
+    ap.add_argument("--out", required=True, help="隔离输出目录")
+    args = ap.parse_args()
+
+    key = os.environ.get("TMDB_API_KEY")
+    if not key:
+        print("FATAL: 缺少 env TMDB_API_KEY（CI 由 secrets 注入）", flush=True)
+        sys.exit(2)
+    KEY = key
+    _rate[0] = min(args.rate, 40.0)
+
+    end = args.end or dt.datetime.utcnow().strftime("%Y-%m-%d")
+    start = args.start
+    outdir = os.path.abspath(args.out)
+    os.makedirs(outdir, exist_ok=True)
+    now = dt.datetime.utcnow()
+    window = {"start": start, "end": end, "note": "start 作保守召回；真实窗口以 changed_at 过滤"}
+
+    audit = []
+    candidates = []
+    observations = []   # 每条每源
+
+    # ---- 1) /movie/changes 分段召回（≤14 天一段）----
+    changed_ids = []
+    cur = dt.datetime.strptime(start, "%Y-%m-%d").date()
+    end_d = dt.datetime.strptime(end, "%Y-%m-%d").date()
+    while cur <= end_d:
+        seg_end = min(cur + dt.timedelta(days=13), end_d)
+        page = 1
+        while True:
+            data, err = api_get("/movie/changes", {
+                "start_date": cur.strftime("%Y-%m-%d"),
+                "end_date": seg_end.strftime("%Y-%m-%d"), "page": page})
+            if err or not data or "results" not in data:
+                _stat["changes_error"] += 1
+                audit.append({"source": "tmdb", "kind": "changes_fetch", "status": "parse_error",
+                              "note": "movie/changes %s→%s p%d" % (cur, seg_end, page)})
+                break
+            changed_ids.extend(int(x["id"]) for x in data["results"] if x.get("id"))
+            if page >= min(data.get("total_pages", 1), 250):
+                break
+            page += 1
+        cur = seg_end + dt.timedelta(days=1)
+    changed_ids = sorted(set(changed_ids))[: args.max]
+    _stat["changed_ids"] = len(changed_ids)
+    print("变更电影 ID：%d（保守召回 %s→%s）" % (len(changed_ids), start, end), flush=True)
+
+    # ---- 2) 逐 ID 取详情 + change time ----
+    for tid in changed_ids:
+        try:
+            detail, err = api_get("/movie/%d" % tid, {"append_to_response": APPEND})
+            if err or not detail:
+                _stat["detail_error"] += 1
+                audit.append({"source": "tmdb", "tmdb_id": tid, "status": err or "detail_empty"})
+                continue
+            changed_at, change_type, cerr = change_meta(tid)
+            if cerr:
+                audit.append({"source": "tmdb", "tmdb_id": tid, "status": cerr, "kind": "change_meta"})
+
+            countries = iso_countries(detail)
+            region, focus_code = region_of(countries)
+            va = detail.get("vote_average")
+            vc = detail.get("vote_count")
+
+            # TMDB 源观察（原始分/量纲/门槛/票数/URL/时间）
+            obs = {
+                "source": "tmdb", "source_movie_id": str(tid), "tmdb_id": tid,
+                "raw_score": va, "raw_scale": 10,
+                "normalized_score": round(float(va), 2) if va is not None else None,
+                "threshold": TMDB_THRESHOLD,
+                "vote_count": vc,
+                "status": ("无记录" if va is None else
+                           ("达标" if (va >= TMDB_THRESHOLD and (vc or 0) >= MIN_VOTE) else "不达标")),
+                "source_url": "https://www.themoviedb.org/movie/%d" % tid,
+                "observed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "evidence_note": "origin=%s; production=%s; changed_at=%s" % (
+                    ",".join(detail.get("origin_country") or []), ",".join(countries), changed_at),
+            }
+            observations.append(obs)
+
+            # 三源：TMDB 无权提供 → 显式无记录（不编造）
+            for src in ("douban", "filmarks", "cgv"):
+                observations.append({
+                    "source": src, "source_movie_id": str(tid), "tmdb_id": tid,
+                    "raw_score": None, "raw_scale": {"douban": 10, "filmarks": 5, "cgv": 100}[src],
+                    "normalized_score": None, "threshold": 6.0, "vote_count": None,
+                    "status": "无记录", "source_url": "", "observed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "evidence_note": "TMDB 接口无权提供该源评分，散人侧另行补源或按无记录不参与判定",
+                })
+
+            # 交付预筛：六域内 AND TMDB 达标
+            in_region = bool(region)
+            tmdb_ok = (va is not None and va >= TMDB_THRESHOLD and (vc or 0) >= MIN_VOTE)
+            if in_region and tmdb_ok:
+                credits = detail.get("credits") or {}
+                director = [c["name"] for c in credits.get("crew", []) if c.get("job") == "Director"][:3]
+                cast = [c["name"] for c in credits.get("cast", [])[:8]]
+                alt = detail.get("alternative_titles") or {}
+                candidates.append({
+                    "tmdb_id": tid,
+                    "title_cn": title_cn(detail, alt),
+                    "title_orig": detail.get("original_title") or "",
+                    "release_date": detail.get("release_date") or "",
+                    "change_type": change_type,
+                    "changed_at": changed_at,
+                    "countries": "|".join(countries),
+                    "region": region,
+                    "focus_country": focus_code,
+                    "vote_average": va,
+                    "vote_count": vc,
+                    "normalized_score": round(float(va), 2) if va is not None else None,
+                    "genres": "|".join(g.get("name", "") for g in detail.get("genres") or []),
+                    "director": "|".join(director),
+                    "cast": "|".join(cast),
+                    "runtime": detail.get("runtime"),
+                    "overview": (detail.get("overview") or "").strip()[:500],
+                    "poster_path": detail.get("poster_path") or "",
+                    "source_url": "https://www.themoviedb.org/movie/%d" % tid,
+                    "observed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "douban": "无记录", "filmarks": "无记录", "cgv": "无记录",
+                })
+                _stat["delivered"] += 1
+                if change_type == "added":
+                    _stat["added"] += 1
+                else:
+                    _stat["changed"] += 1
+            else:
+                if not in_region:
+                    _stat["excluded_region"] += 1
+                elif not tmdb_ok:
+                    _stat["excluded_score"] += 1
+        except Exception as e:
+            _stat["failed"] += 1
+            audit.append({"source": "tmdb", "tmdb_id": tid, "status": "parse_error",
+                          "note": "%s: %s" % (type(e).__name__, str(e)[:80])})
+        if len(observations) % 400 == 0 and observations:
+            print("进度 %d/%d：%s" % (len(observations) // 4, len(changed_ids), dict(_stat)), flush=True)
+
+    # ---- 3) 落 artifact ----
+    manifest = {
+        "task": "tmdb_movie_readonly", "window": window,
+        "api_version": "v3", "endpoints": ["/movie/changes", "/movie/{id}", "/movie/{id}/changes"],
+        "append_to_response": APPEND, "parser_version": "movie_fetch_v0.1",
+        "rate_qps_cap": _rate[0], "token_fp_sha256_12": key_fp(key),
+        "threshold_tmdb": TMDB_THRESHOLD, "min_vote": MIN_VOTE,
+        "six_regions": sorted(set(REGION_LABEL.values())),
+        "counts": dict(_stat), "delivered_rows": len(candidates),
+        "observations": len(observations), "audit_rows": len(audit),
+        "generated_at": now.isoformat() + "Z",
+        "redlines": "GET-only; no production db/KV/deploy; key via env only; token not in artifact; three-sources=无记录",
+    }
+    with open(os.path.join(outdir, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    cand_fields = ["tmdb_id", "title_cn", "title_orig", "release_date", "change_type", "changed_at",
+                   "countries", "region", "focus_country", "vote_average", "vote_count", "normalized_score",
+                   "genres", "director", "cast", "runtime", "overview", "poster_path", "source_url",
+                   "observed_at", "douban", "filmarks", "cgv"]
+    write_csv(os.path.join(outdir, "candidates.csv"), candidates, cand_fields)
+    with open(os.path.join(outdir, "candidates.jsonl"), "w", encoding="utf-8") as f:
+        for c in candidates:
+            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+
+    obs_fields = ["source", "source_movie_id", "tmdb_id", "raw_score", "raw_scale", "normalized_score",
+                  "threshold", "vote_count", "status", "source_url", "observed_at", "evidence_note"]
+    write_csv(os.path.join(outdir, "source_observation.csv"), observations, obs_fields)
+    with open(os.path.join(outdir, "source_observation.jsonl"), "w", encoding="utf-8") as f:
+        for o in observations:
+            f.write(json.dumps(o, ensure_ascii=False) + "\n")
+
+    write_csv(os.path.join(outdir, "source_audit.csv"), audit,
+              ["source", "tmdb_id", "kind", "status", "note"])
+
+    print("完成：%s" % dict(_stat), flush=True)
+    print("artifact → %s" % outdir, flush=True)
+
+
+if __name__ == "__main__":
+    main()
