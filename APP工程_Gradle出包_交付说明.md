@@ -82,3 +82,31 @@
 - `releases/品味_v1.0.2_生产域.apk` ← 本次（全屏回调 + 外链域名两修，建议装）
 - `releases/品味_v1.0.1_生产域.apk` ← 上一版
 - `releases/品味_v1.0.0_生产域.apk` ← 初版回退
+
+---
+
+## v1.0.3 更新记录（2026-12-18）
+> commit `56fec29`（rebase 后）· CI 三条全绿：build-android `50256163401` / deploy-pages `50256163299` / deploy-worker `50256163385` · 产物 `releases/品味_v1.0.3_生产域_CustomTabs.apk`（14729B）
+
+**本轮起因**：真机反馈「跳 YouTube/外链后，返回键能不能回本应用」+「片花影评都是 YouTube，设计书应是中国 IP 走 B站」。PM 在窗口拍板两条口径（见下「口径固化」）。
+
+### 原生改动（MainActivity.java，需重出包）
+- **外链改 Custom Tabs**：`handleExternalUrl` 不再用裸 `ACTION_VIEW`，改调 `openInCustomTab()`——用 framework 手写 Custom Tabs 协议（同时带 `androidx.browser.customtabs.extra.SESSION` 与 `android.support.customtabs.extra.SESSION` 新旧两套 key，toolbar 色 `#1A1D24`），**保持零第三方依赖、`useAndroidX=false` 不变**。
+  - 效果：支持 Custom Tabs 的浏览器把外链作为本应用 task 的一部分呈现，**系统返回键/工具栏关闭键直接回品味**，不再停在浏览器首页或 YouTube 频道页——这是相对 `ACTION_VIEW` 的确定性改进。
+  - 兼容：不支持该协议的浏览器忽略 extra、退回普通 VIEW；无任何 handler 时再套一层 try/catch 兜底（仅记日志，不崩）。
+  - 局限：Custom Tabs 是「同一 task 内嵌标签」而非真·应用内 WebView；返回键回到本应用的确定性由浏览器是否实现该协议决定（主流浏览器均支持）。极端老浏览器退化为旧行为。
+- versionCode 3→4 / versionName 1.0.2→1.0.3。
+
+### Web + 后端改动（Pages/Worker 即时生效，不需重装 APK）
+- 视频源平台口径改为**按作品产地**（前端 `isMainlandCNWork()` / `videoSearchLinks()` + embed 请求加 `cn` 参数；后端 `video_embed()` 加 `is_cn`、缓存键升 `embed_v6`、provider 默认值按产地）。详见设计书 §4.5 与回归清单第三轮修复表。
+
+**核验**：新包 dex 含 `openInCustomTab` / 新旧两套 `customtabs.extra.SESSION` 符号（确认编译进包）；versionCode 4 / versionName 1.0.3；三条 CI 均 success 且 head_sha=`56fec29`。
+
+**口径固化（PM 2026-12-18 拍板，写入设计书）**：
+1. **外链返回键** → Custom Tabs 方案，返回键确定性回本应用（片花/影评播放本就是应用内浮层，不受影响）。
+2. **视频源平台** → 按作品产地判定：**仅中国大陆（CN）优先 B站，中国香港/中国台湾/海外一律 YouTube**；与界面语言脱钩（旧版按 `state.lang.code` 已废）。
+
+**包治理**（并存，最新优先）：
+- `releases/品味_v1.0.3_生产域_CustomTabs.apk` ← 本次（建议装，验外链返回键）
+- `releases/品味_v1.0.2_生产域.apk` ← 上一版（外链域名两修）
+- `releases/品味_v1.0.1_生产域.apk` / `v1.0.0_生产域.apk` ← 更早回退
