@@ -1,0 +1,83 @@
+name: 影视荐 · B方案只读变更清单导出（供散人产出增量库）
+
+# 严格只读：仅调 TMDB changes 导出清单，不写 mirror.db、不更新 sync_meta、
+# 不碰 KV/Worker、不部署、不触发 daily-build。产物落 data/incremental/change_list/（非 review）。
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: '窗口起 YYYY-MM-DD'
+        required: true
+        default: '2026-12-03'
+      end_date:
+        description: '窗口止 YYYY-MM-DD'
+        required: true
+        default: '2026-12-18'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: export-change-list
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: 解压只读基线库（判 added/changed）
+        run: |
+          mkdir -p /tmp/baseline
+          if [ -f bootstrap/mirror.db.gz ]; then
+            gunzip -c bootstrap/mirror.db.gz > /tmp/baseline/mirror.db
+            echo "基线库解压完成：$(stat -c %s /tmp/baseline/mirror.db) bytes"
+          else
+            echo "无基线库，change_type 全部标 added"
+          fi
+
+      - name: 导出只读变更清单
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          YINGJU_CONFIG: /dev/null
+        run: |
+          cd yingju-m1/pipeline
+          python3 export_change_list.py \
+            --start "${{ inputs.start_date }}" \
+            --end "${{ inputs.end_date }}" \
+            --out-dir "../data/incremental/change_list/${{ inputs.start_date }}_${{ inputs.end_date }}" \
+            --baseline-db /tmp/baseline/mirror.db
+
+      - name: 汇总到 Step Summary
+        run: |
+          D="yingju-m1/data/incremental/change_list/${{ inputs.start_date }}_${{ inputs.end_date }}"
+          echo "### B方案只读变更清单" >> $GITHUB_STEP_SUMMARY
+          python3 - "$D/metadata.json" >> $GITHUB_STEP_SUMMARY <<'PY'
+          import json,sys
+          m=json.load(open(sys.argv[1],encoding='utf-8'))
+          print(f"- 窗口：{m['window_start']} → {m['window_end']}（分 {len(m['segments'])} 段）")
+          print(f"- 电影：{m['total_movies']} 条；影人：{m['total_people']} 条")
+          print(f"- 生成时刻：{m['generated_at_utc']}")
+          print(f"- 来源：{m['source']}")
+          print(f"- token 指纹(sha256前12): {m.get('token_fp_sha256_12')}")
+          print("- 红线：只读导出，未写生产库/KV/Worker，未部署；产物仅 artifact")
+          PY
+
+      # 产物只上传 artifact，不 commit、不 push —— 对齐 tmdb_tv_readonly 既有红线：
+      # 任何 push 都可能触发下游 workflow；清单交散人核验即可，不进 main。
+      - name: 上传清单为 artifact（隔离区产物，散人核验）
+        uses: actions/upload-artifact@v4
+        with:
+          name: change-list-${{ inputs.start_date }}_${{ inputs.end_date }}
+          path: yingju-m1/data/incremental/change_list/${{ inputs.start_date }}_${{ inputs.end_date }}/
+          retention-days: 90
