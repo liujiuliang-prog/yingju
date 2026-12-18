@@ -98,13 +98,13 @@
 - versionCode 3→4 / versionName 1.0.2→1.0.3。
 
 ### Web + 后端改动（Pages/Worker 即时生效，不需重装 APK）
-- 视频源平台口径改为**按作品产地**（前端 `isMainlandCNWork()` / `videoSearchLinks()` + embed 请求加 `cn` 参数；后端 `video_embed()` 加 `is_cn`、缓存键升 `embed_v6`、provider 默认值按产地）。详见设计书 §4.5 与回归清单第三轮修复表。
+- 视频源平台口径（v1.63 更正）：初衷全走 YouTube、大陆网络访问不了，故按**用户网络地区**判定——大陆用户优先 B站、海外走 YouTube（含国产剧）；前端 `isMainlandUser()`=`getUserRegion()=='CN'` / `videoSearchLinks()` + embed 加 `cn`，后端 `video_embed(is_cn)`（大陆=B站优先+YouTube兜底）。早期 v1.62 误按作品产地，已更正。详见设计书 §4.5。
 
 **核验**：新包 dex 含 `openInCustomTab` / 新旧两套 `customtabs.extra.SESSION` 符号（确认编译进包）；versionCode 4 / versionName 1.0.3；三条 CI 均 success 且 head_sha=`56fec29`。
 
 **口径固化（PM 2026-12-18 拍板，写入设计书）**：
 1. **外链返回键** → Custom Tabs 方案，返回键确定性回本应用（片花/影评播放本就是应用内浮层，不受影响）。
-2. **视频源平台** → 按作品产地判定：**仅中国大陆（CN）优先 B站，中国香港/中国台湾/海外一律 YouTube**；与界面语言脱钩（旧版按 `state.lang.code` 已废）。
+2. **视频源平台**（v1.63 更正）→ 按**用户网络地区**判定：**大陆用户（/v1/geo=CN）优先 B站，海外用户一律 YouTube（含国产剧）**；与作品产地、界面语言均无关。大陆采「B站命中优先 + YouTube 兜底」（B站快照仅 2394 部）。
 
 **包治理**（并存，最新优先）：
 - `releases/品味_v1.0.3_生产域_CustomTabs.apk` ← 本次（建议装，验外链返回键）

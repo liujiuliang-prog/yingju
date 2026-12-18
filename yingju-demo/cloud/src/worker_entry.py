@@ -6119,11 +6119,14 @@ async def video_embed(env, mid, lang, title, orig, kind="movie", is_cn=None):
     """片花与影评双轨：片花走 TMDB 官方，影评走 B 站快照 + YouTube 搜索。
 
     影评是用户明确要的内容，不能因为 TMDB 片花命中就被跳过；两路各自降级。
-    v6：平台按「作品产地」判定（PM 2026-12-18 拍板：仅中国大陆 CN 优先 B站）。
-        is_cn 由前端根据 countries 判定后传入；未传时回退旧逻辑（zh→B站）以兼容旧缓存调用。
+    v6：平台按「用户网络地区」判定（PM 2026-12-18 澄清初衷：初衷全走 YouTube，
+        但中国大陆网络访问不了 YouTube，所以对大陆用户单独处理、B站源优先）。
+        is_cn 由前端 getUserRegion()==='CN' 判定后传入（v1.63）；未传时回退旧逻辑（zh→B站）兼容旧调用。
+        注意：B站快照仅 2394 部（预告 285），故大陆用户是「B站命中优先 + YouTube 兜底」，
+        不是「只给 B站」——否则绝大多数作品（海外片/冷门片）会完全没有可嵌入视频。
     """
     code = LANG_KEY.get(lang or "zh", "zh")
-    # 产地优先：显式 is_cn 由前端按 countries 传入；缺省回退旧的按界面语言判定。
+    # 用户网络地区：显式 is_cn 由前端 getUserRegion() 传入；缺省回退旧的按界面语言判定。
     prefer_bili = (code == "zh") if is_cn is None else bool(is_cn)
     ck = "embed_v6_" + ("cn" if prefer_bili else "os") + "_" + str(kind) + "_" + str(mid)
     try:
@@ -6135,7 +6138,7 @@ async def video_embed(env, mid, lang, title, orig, kind="movie", is_cn=None):
     trailers = await _tmdb_videos(env, mid, lang, limit=4, kind=kind)
     reviews = []
     seen = set(str(x.get("videoid") or "") for x in trailers)
-    # 中国大陆作品（prefer_bili）：B 站快照里 2109 条影评 / 285 条预告，按 kind 分流而不是只取一条
+    # 中国大陆用户（prefer_bili）：B 站快照里 2109 条影评 / 285 条预告，按 kind 分流而不是只取一条
     if prefer_bili:
         try:
             bmap = await kv_json(env, "bili_video_v2")
