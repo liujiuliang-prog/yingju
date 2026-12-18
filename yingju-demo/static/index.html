@@ -419,6 +419,15 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .me-row{border-bottom:1px solid rgba(255,255,255,.06)}
 .mobile .me-card .me-row:last-child{border-bottom:0}
 .mobile .me-version-row{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:0 16px;font-size:15px;font-weight:600}
+/* v1.66 未登录个性化内容门槛引导（推荐/库）：无偏好历史→不拉空画像推荐，给公共入口+登录引导 */
+.auth-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 28px;gap:12px;min-height:52vh}
+.auth-gate .ag-ico{font-size:52px;line-height:1;color:var(--accent);opacity:.85;margin-bottom:6px;
+  width:96px;height:96px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,#2d3746,#151b24 70%);box-shadow:inset 0 0 0 1px rgba(198,161,92,.28)}
+.auth-gate .ag-title{font-size:17px;font-weight:800;color:#fff}
+.auth-gate .ag-sub{font-size:13px;color:var(--dim);line-height:1.6;max-width:320px}
+.auth-gate .ag-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.auth-gate .ag-btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);font-size:14px;font-weight:700;padding:11px 20px;border-radius:12px;outline:none}
+.auth-gate .ag-btn.primary{background:var(--accent);color:#14181f;border-color:transparent}
 /* v1.57 横版参考 Stremio：6 列整齐排布（24 部＝6 列×4 行），海报相对收小更清晰。竖版 .mobile .grid 仍为 3 列不变。 */
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 /* 推荐 24 部固定 6 列，双 class 提高特异性，压过 761–1100px 断点的通用 .grid，避免被冲成别的列数。 */
@@ -4103,7 +4112,7 @@ const ACC = {
 })();
 /* v1.65 「我的」卡片分组新增文案补入 I18N（含账号信息/头像设置等菜单树 t() 老孤儿，统一五语） */
 (function(){
-  var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "我提交的反馈", "帮助与关于": "帮助与关于", "支持我们": "支持我们"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "我提交的回饋", "帮助与关于": "說明與關於", "支持我们": "支持我們"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "My feedback", "帮助与关于": "Help & about", "支持我们": "Support us"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "投稿したフィードバック", "帮助与关于": "ヘルプと概要", "支持我们": "応援する"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "내 피드백", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기"}};
+  var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "我提交的反馈", "帮助与关于": "帮助与关于", "支持我们": "支持我们", "登录后获取专属推荐": "登录后获取专属推荐", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "没有偏好记录，登录后将根据你的标记与口味为你推荐", "登录后查看你的标记": "登录后查看你的标记", "你的标记与口味档案登录后跨设备同步": "你的标记与口味档案登录后跨设备同步"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "我提交的回饋", "帮助与关于": "說明與關於", "支持我们": "支持我們", "登录后获取专属推荐": "登入後取得專屬推薦", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "沒有偏好記錄，登入後將根據你的標記與口味為你推薦", "登录后查看你的标记": "登入後查看你的標記", "你的标记与口味档案登录后跨设备同步": "你的標記與口味檔案登入後跨裝置同步"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "My feedback", "帮助与关于": "Help & about", "支持我们": "Support us", "登录后获取专属推荐": "Sign in for picks made for you", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "No taste history yet. Sign in and we will recommend based on your marks and taste.", "登录后查看你的标记": "Sign in to see your marks", "你的标记与口味档案登录后跨设备同步": "Your marks and taste profile sync across devices after sign-in"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "投稿したフィードバック", "帮助与关于": "ヘルプと概要", "支持我们": "応援する", "登录后获取专属推荐": "ログインでおすすめを取得", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "好みの記録がありません。ログインすると評価と趣味をもとにおすすめします。", "登录后查看你的标记": "ログインして評価を見る", "你的标记与口味档案登录后跨设备同步": "ログインすると評価と趣味プロフィールがデバイス間で同期されます"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "내 피드백", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기", "登录后获取专属推荐": "로그인하면 맞춤 추천을 받을 수 있어요", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "취향 기록이 없습니다. 로그인하면 기록과 취향을 바탕으로 추천해 드려요.", "登录后查看你的标记": "로그인하면 기록을 볼 수 있어요", "你的标记与口味档案登录后跨设备同步": "로그인하면 기록과 취향 프로필이 기기 간에 동기화됩니다"}};
   Object.keys(_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_P[k]); });
 })();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
@@ -5407,6 +5416,27 @@ function warmCuratedForAuthed(){
   const idle=window.requestIdleCallback||(cb=>setTimeout(cb,400));
   idle(()=>{ try{ fetchCurated(kind).catch(()=>{}); }catch(e){} });
 }
+/* v1.66 个性化内容登录门槛：无偏好历史→"猜你喜欢"名不副实（后端游客 profile/taste 全空，
+   实际只按质量/热度公共排序）。故游客不拉空画像推荐，给公共入口 + 登录引导；登录后走真实画像。 */
+function authGateHTML(kind){
+  const isRec=kind==='rec';
+  const ico=isRec?'✦':'▣';
+  const title=isRec?t('登录后获取专属推荐'):t('登录后查看你的标记');
+  const sub=isRec?t('没有偏好记录，登录后将根据你的标记与口味为你推荐'):t('你的标记与口味档案登录后跨设备同步');
+  return `<div class="auth-gate">
+    <div class="ag-ico">${ico}</div>
+    <div class="ag-title">${esc(title)}</div>
+    <div class="ag-sub">${esc(sub)}</div>
+    <div class="ag-actions">
+      <button class="ag-btn primary focusable" id="ag-login">${esc(t('登录'))}</button>
+      <button class="ag-btn focusable" id="ag-discover">${esc(t('去发现'))}</button>
+    </div>
+  </div>`;
+}
+function bindAuthGate(root){
+  const l=$('#ag-login',root); if(l)l.onclick=()=>openAuthModal('login');
+  const d=$('#ag-discover',root); if(d)d.onclick=()=>goto('discover');
+}
 function curatedHeadHTML(){
   // 换一批主按钮放在标题栏内：手机点按、TV 方向键可达 OK 即可，双端一致。
   const counts=state.curatedMeta?.bucket_counts||{};
@@ -6342,6 +6372,13 @@ function bindRecoTools(scope){
 async function renderHome(){
   const root=$('#page-home');
   root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div><div class="skeleton"></div>`;
+  // v1.66：游客无偏好历史，后端 profile/taste 全空，"我猜你喜欢"退化为公共排序、名不副实。
+  // 不拉空画像推荐，改显示公共入口 + 登录引导；公共浏览（趋势/发现/搜索/详情）不受影响。
+  if(!isAuthed()){
+    root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>`+authGateHTML('rec');
+    bindAuthGate(root);
+    return;
+  }
   if(state.mode==='tv'){
     const tb=boardTab(), ck=activeChartKey(), sub='recommend'; // v1.4 主页纯推荐，热播/榜单已移至趋势
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
@@ -7473,6 +7510,12 @@ function setLibTab(k){
 }
 function renderLibrarySide(tabs,counts){
   const seg=$('#library-view'); if(!seg)return;
+  // v1.66：游客无个人数据，侧栏库 tab 无意义，改成登录引导。
+  if(!isAuthed()){
+    seg.innerHTML=`<button class="focusable" id="lib-side-login" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font-weight:700">${esc(t('登录后查看你的标记'))}</button>`;
+    const b=$('#lib-side-login',seg); if(b)b.onclick=()=>openAuthModal('login');
+    return;
+  }
   tabs=tabs||[['all',t('全部')],['watched',t('已观看')],['like',t('喜欢')],['dislike',t('不喜欢')],['person',t('喜欢的演员')]];
   seg.innerHTML=tabs.map(([k,l])=>`<button class="focusable ${state.libTab===k||(!state.libTab&&k==='all')?'on':''}" data-libtab="${k}">${l} ${counts?counts[k]:''}</button>`).join('');
   $$('[data-libtab]',seg).forEach(b=>b.onclick=()=>setLibTab(b.dataset.libtab));
@@ -7510,6 +7553,12 @@ function bindLikedPersonRows(g){
 }
 function renderLibrary(){
   const root=$('#page-library');
+  // v1.66：游客无标记历史，库（全部/已看/喜欢/不喜欢/喜欢的演员）是个人数据，登录后才有。
+  if(!isAuthed()){
+    root.innerHTML=`<div class="page-head"><h1>${t('库')}</h1></div>`+authGateHTML('lib');
+    bindAuthGate(root);
+    return;
+  }
   const entries=Object.entries(state.marks).filter(([,m])=>m&&m.card);
   // 设计书 §2.3 + v1.5：竖版「全部 / 已看 / 喜欢 / 不喜欢 / 喜欢的演员」，
   // 「曾经推荐」属于推荐历史，桌面端保留，竖版不挤进底部分段条。
