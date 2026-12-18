@@ -1299,14 +1299,8 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
         <button class="lang-btn focusable" id="side-lang-btn" aria-haspopup="true"><span aria-hidden="true">◎</span><span class="side-lang-label">中文</span><span>⌄</span></button>
         <div class="lang-menu hidden" id="side-lang-menu"></div>
       </div>
-      <div class="nav-group" data-group="account">
-        <button class="nav-item focusable" data-nav="account" data-nav-root="account" aria-expanded="false"><span class="nav-ico">?</span><span data-i18n="帮助">帮助</span><span class="nav-caret">›</span></button>
-        <div class="nav-sub hidden" id="account-side">
-          <div id="account-tree"></div>
-          <div class="side-foot" data-input-hint>用方向键选片 · 按 OK 打开 · ≡ 更多</div>
-        </div>
-      </div>
-      <!-- v1.6 常驻账户栏：横版左下角账户名（未登录＝请登录）＋ 并排 ⚙️ 进账户管理 -->
+      <!-- v1.68：原「帮助」一级菜单已取消，帮助收进左下角账号/⚙️统一菜单（账户+帮助合一）。 -->
+      <!-- v1.6 常驻账户栏：横版左下角账户名（未登录＝请登录）＋ 并排 ⚙️ 打开统一菜单 -->
       <div class="side-account-bar">
         <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">请登录</span><span class="uc"></span></button>
         <button class="side-account-gear focusable" id="side-account-gear" aria-label="账号管理" title="账号管理">⚙</button>
@@ -1693,6 +1687,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。',
     '用户中心': '用户中心',
     '下载应用': '下载应用',
+    '系统设置': '系统设置',
     '手机 / 电视': '手机 / 电视',
     '电脑': '电脑',
     'Android 版': 'Android 版',
@@ -2075,6 +2070,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '將清除本機標記與偏好草稿並登出；介面語言與遊客識別會保留。',
     '用户中心': '使用者中心',
     '下载应用': '下載應用程式',
+    '系统设置': '系統設定',
     '手机 / 电视': '手機 / 電視',
     '电脑': '電腦',
     'Android 版': 'Android 版',
@@ -2462,6 +2458,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': 'This clears local marks and drafts and signs you out. Language and visitor ID are kept.',
     '用户中心': 'Your space',
     '下载应用': 'Download apps',
+    '系统设置': 'System settings',
     '手机 / 电视': 'Phone / TV',
     '电脑': 'Computer',
     'Android 版': 'Android',
@@ -2849,6 +2846,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': 'ローカルの評価と好みの下書きを消去し、ログアウトします。言語とゲストIDは保持されます。',
     '用户中心': 'マイページ',
     '下载应用': 'アプリをダウンロード',
+    '系统设置': 'システム設定',
     '手机 / 电视': 'スマートフォン / テレビ',
     '电脑': 'パソコン',
     'Android 版': 'Android 版',
@@ -3237,6 +3235,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '로컬 표시와 취향 초안을 지우고 로그아웃합니다. 언어와 방문자 ID는 유지됩니다.',
     '用户中心': '마이페이지',
     '下载应用': '앱 다운로드',
+    '系统设置': '시스템 설정',
     '手机 / 电视': '휴대폰 / TV',
     '电脑': '컴퓨터',
     'Android 版': 'Android 버전',
@@ -4359,7 +4358,7 @@ function setLang(code, persist=true, deferRender=false){
   // v1.51：顶栏下载 APP 预留按钮文案随语言更新（data-i18n 已覆盖文字，补 title/aria）。
   const dlBtn=$('#top-dl-btn'); if(dlBtn){const d=t('App 下载');dlBtn.title=d;dlBtn.setAttribute('aria-label',d);}
   // v1.32：横版左下角齿轮 title/aria 随语言更新，避免静态 HTML 里出现 ${t()} 字面量。
-  const gear=$('#side-account-gear'); if(gear){const g=t('账号管理');gear.title=g;gear.setAttribute('aria-label',g);}
+  const gear=$('#side-account-gear'); if(gear){const g=t('系统设置');gear.title=g;gear.setAttribute('aria-label',g);}
   const tvSrh=$('#tv-search-btn'); if(tvSrh){const g=t('搜索');tvSrh.title=g;tvSrh.setAttribute('aria-label',g);}
   // v1.20 首屏提速：deferRender 时跳过重复渲染，紧接着的 goto('home') 会统一渲染一次。
   if(!deferRender)renderAll();
@@ -4580,6 +4579,8 @@ function openUserSheet(){
   $('#user-sheet-overlay').classList.add('on');
   if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
 }
+/* v1.68：账户与帮助合成一个简洁菜单（对齐 DeepSeek：下载应用 / 系统设置 / 帮助与反馈 / 退出登录）。
+   口味档案/清空数据/赞助/语言分别在设置页与侧栏语言坞承载，不在此重复，保持四项简洁。 */
 function renderUserSheet(){
   const box=$('#user-sheet'); if(!box||box._donate)return; // v1.53：打赏抽屉占用容器时不被鉴权刷新覆盖
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('未登录');
@@ -4588,27 +4589,21 @@ function renderUserSheet(){
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
     </div>
     <div class="sheet-actions">
-      ${authed?`<button data-us="login" class="focusable"><span class="si">↻</span>${esc(t('快速切换账号'))}</button>`
+      <button data-us="download" class="focusable"><span class="si">▣</span>${esc(t('下载应用'))}</button>
+      <button data-us="settings" class="focusable"><span class="si">⚙</span>${esc(t('系统设置'))}</button>
+      <button data-us="help" class="focusable"><span class="si">?</span>${esc(t('帮助与反馈'))}</button>
+      ${authed?`<button data-us="logout" class="focusable"><span class="si">⇥</span>${esc(at('退出登录'))}</button>`
               :`<button data-us="login" class="focusable"><span class="si">↗</span>${esc(t('登录 / 注册'))}</button>`}
-      <button data-us="taste" class="focusable"><span class="si">✦</span>${esc(atc('观影口味小档案'))}</button>
-      <button data-us="download" class="focusable"><span class="si">↓</span>${esc(t('App 下载'))}</button>
-      ${authed?`<button data-us="settings" class="focusable"><span class="si">⚙</span>${esc(atc('账号管理'))}</button>
-      <button data-us="logout" class="focusable"><span class="si">⇥</span>${esc(at('退出登录'))}</button>`:''}
-      <button data-us="support" class="focusable"><span class="si">✦</span>${esc(don('support'))}</button>
-      <button data-us="clear" class="focusable danger"><span class="si">⌫</span>${esc(t('清空本机数据'))}</button>
     </div>
-    <p class="sheet-sponsor">${esc(don('note'))}</p>
     <button class="btn primary sheet-close focusable" data-us="close">${esc(t('知道了'))}</button>`;
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
     if(act==='login')return openAuthModal(); // v1.18：网页端统一走账号密码登录；扫码登录仅 APP 使用
-    if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
-    if(act==='settings')return goto('settings');
+    if(act==='settings')return authed?goto('settings'):openAuthModal();
+    if(act==='help')return openHelpDoc('guide');
     if(act==='logout')return logoutAccount();
-    if(act==='support')return openDonate();
-    if(act==='clear')return confirmClearLocalData();
   });
 }
 function confirmClearLocalData(){
@@ -5126,8 +5121,8 @@ function navBindings(){
   // 左侧栏即操作台：主页/发现都直接把筛选展开在导航下方，不再向右弹出二级菜单。
   $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
     const p=b.dataset.nav;
-    if(p==='account'){ if(state.mode!=='mobile')toggleAccordion('account'); else openUserSheet(); return; }
-    const isAccordion=['home','trend','discover','search','library','account'].includes(p);
+    if(p==='account'){ openUserSheet(); return; }
+    const isAccordion=['home','trend','discover','search','library'].includes(p);
     // 横版手风琴：再点当前栏目＝整组开合；竖版没有左栏，交给顶栏吸顶条逻辑。
     if(state.mode!=='mobile' && isAccordion && state.page===p){ toggleAccordion(p); return; }
     if(isAccordion){
@@ -8675,9 +8670,9 @@ function bindTopActions(){
   }
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
-  // v1.6 ⚙️ 进账户管理：已登录进设置页，未登录先登录。
+  // v1.68 ⚙️ 与账号入口统一打开含帮助的简洁菜单（帮助收进 ⚙️）。
   const acctGear=$('#side-account-gear');
-  if(acctGear)acctGear.onclick=e=>{e.stopPropagation();if(!isAuthed()){openAuthModal();return;}goto('settings');};
+  if(acctGear)acctGear.onclick=e=>{e.stopPropagation();openUserSheet();};
   $('#mobile-avatar').onclick=e=>{e.stopPropagation();openUserSheet();};
   document.addEventListener('click',e=>{if(e.target.id==='support-ok')closeOverlays();});
   // v1.18：主页推荐区「开始测试」按钮（事件委托，任何渲染时机都生效），随时可测。

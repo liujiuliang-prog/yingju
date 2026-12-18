@@ -1255,6 +1255,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。',
     '用户中心': '用户中心',
     '下载应用': '下载应用',
+    '系统设置': '系统设置',
     '手机 / 电视': '手机 / 电视',
     '电脑': '电脑',
     'Android 版': 'Android 版',
@@ -1609,6 +1610,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '將清除本機標記與偏好草稿並登出；介面語言與遊客識別會保留。',
     '用户中心': '使用者中心',
     '下载应用': '下載應用程式',
+    '系统设置': '系統設定',
     '手机 / 电视': '手機 / 電視',
     '电脑': '電腦',
     'Android 版': 'Android 版',
@@ -1963,6 +1965,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': 'This clears local marks and drafts and signs you out. Language and visitor ID are kept.',
     '用户中心': 'Your space',
     '下载应用': 'Download apps',
+    '系统设置': 'System settings',
     '手机 / 电视': 'Phone / TV',
     '电脑': 'Computer',
     'Android 版': 'Android',
@@ -2317,6 +2320,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': 'ローカルの評価と好みの下書きを消去し、ログアウトします。言語とゲストIDは保持されます。',
     '用户中心': 'マイページ',
     '下载应用': 'アプリをダウンロード',
+    '系统设置': 'システム設定',
     '手机 / 电视': 'スマートフォン / テレビ',
     '电脑': 'パソコン',
     'Android 版': 'Android 版',
@@ -2672,6 +2676,7 @@ const I18N = {
     '将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。': '로컬 표시와 취향 초안을 지우고 로그아웃합니다. 언어와 방문자 ID는 유지됩니다.',
     '用户中心': '마이페이지',
     '下载应用': '앱 다운로드',
+    '系统设置': '시스템 설정',
     '手机 / 电视': '휴대폰 / TV',
     '电脑': '컴퓨터',
     'Android 版': 'Android 버전',
@@ -3743,6 +3748,9 @@ function openUserSheet(){
   $('#user-sheet-overlay').classList.add('on');
   if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
 }
+/* v1.68：账户与帮助合成一个简洁菜单（对齐 DeepSeek：下载应用 / 系统设置 / 帮助与反馈 / 退出登录）。
+   原两个分离面板 renderUserSheet + renderGearSheet 合并为一个；口味档案/清空数据/赞助/语言
+   分别在设置页与侧栏语言坞承载，不在此重复，保持四项简洁。 */
 function renderUserSheet(){
   const box=$('#user-sheet'); if(!box)return;
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('点击登录');
@@ -3751,62 +3759,24 @@ function renderUserSheet(){
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
     </div>
     <div class="sheet-actions">
-      ${authed?`<button data-us="login" class="focusable"><span class="si">↻</span>${esc(t('快速切换账号'))}</button>`
+      <button data-us="download" class="focusable"><span class="si">▣</span>${esc(t('下载应用'))}</button>
+      <button data-us="settings" class="focusable"><span class="si">⚙</span>${esc(t('系统设置'))}</button>
+      <button data-us="help" class="focusable"><span class="si">?</span>${esc(t('帮助与反馈'))}</button>
+      ${authed?`<button data-us="logout" class="focusable"><span class="si">⇥</span>${esc(at('退出登录'))}</button>`
               :`<button data-us="login" class="focusable"><span class="si">↗</span>${esc(t('登录 / 注册'))}</button>`}
-      <button data-us="taste" class="focusable"><span class="si">✦</span>${esc(atc('观影口味小档案'))}</button>
-      <button data-us="download" class="focusable"><span class="si">↓</span>${esc(t('App 下载'))}</button>
-      ${authed?`<button data-us="settings" class="focusable"><span class="si">⚙</span>${esc(atc('账号管理'))}</button>
-      <button data-us="logout" class="focusable"><span class="si">⇥</span>${esc(at('退出登录'))}</button>`:''}
-      <button data-us="support" class="focusable"><span class="si">✦</span>${esc(t('赞助品味'))}</button>
-      <button data-us="clear" class="focusable danger"><span class="si">⌫</span>${esc(t('清空本机数据'))}</button>
     </div>
-    <p class="sheet-sponsor">${esc(t('支持者账号与二维码即将开放；核心功能始终免费。'))}</p>
     <button class="btn primary sheet-close focusable" data-us="close">${esc(t('知道了'))}</button>`;
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
     if(act==='login')return openAuthModal();
-    if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
-    if(act==='settings')return goto('settings');
-    if(act==='logout')return logoutAccount();
-    if(act==='support')return openHelpDoc();
-    if(act==='clear')return confirmClearLocalData();
-  });
-}
-/* v1.67 ⚙️「设置与帮助」面板：把原「账户与帮助」菜单里的使用帮助/应用介绍/界面语言等
-   帮助类入口收进齿轮，账号面板(◎)只管登录/资料/数据。两者共用 sheet 容器、以 data-gs 区分。 */
-function openGearSheet(){
-  renderGearSheet();
-  $('#user-sheet-overlay').classList.add('on');
-  if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
-}
-function renderGearSheet(){
-  const box=$('#user-sheet'); if(!box)return;
-  const authed=isAuthed();
-  box.innerHTML=`<div class="sheet-head">
-      <div><b>${esc(t('设置与帮助'))}</b><div class="uc">${esc(t('帮助、语言与账号设置'))}</div></div>
-    </div>
-    <div class="sheet-actions">
-      <button data-gs="help" class="focusable"><span class="si">?</span>${esc(t('使用帮助'))}</button>
-      <button data-gs="about" class="focusable"><span class="si">i</span>${esc(t('应用介绍'))}</button>
-      <button data-gs="lang" class="focusable"><span class="si">◎</span>${esc(t('界面语言'))}<span class="gs-val">${esc(state.lang.label)} ›</span></button>
-      ${authed?`<button data-gs="settings" class="focusable"><span class="si">⚙</span>${esc(atc('账号管理'))}</button>`:''}
-      <button data-gs="download" class="focusable"><span class="si">↓</span>${esc(t('App 下载'))}</button>
-      <button data-gs="support" class="focusable"><span class="si">✦</span>${esc(t('赞助品味'))}</button>
-    </div>
-    <button class="btn primary sheet-close focusable" data-gs="close">${esc(t('知道了'))}</button>`;
-  $$('[data-gs]',box).forEach(b=>b.onclick=e=>{
-    e.stopPropagation();
-    const act=b.dataset.gs; closeUserSheet();
+    if(act==='settings')return authed?goto('settings'):openAuthModal();
     if(act==='help')return openHelpDoc('guide');
-    if(act==='about')return openHelpDoc('about');
-    if(act==='lang')return openLangSheet();
-    if(act==='settings')return goto('settings');
-    if(act==='download')return openAppDownload();
-    if(act==='support')return openHelpDoc();
+    if(act==='logout')return logoutAccount();
   });
 }
+/* v1.68：⚙️ 与账号入口统一打开同一个简洁菜单（账户+帮助合一），不再有第二个面板。 */
 function confirmClearLocalData(){
   openModal(`<h3>${esc(t('清空本机数据'))}</h3>
     <p>${esc(t('将清除本机标记与偏好草稿并退出登录；界面语言和游客标识会保留。'))}</p>
@@ -4069,12 +4039,12 @@ function navBindings(){
   // 左侧栏即操作台：主页/发现都直接把筛选展开在导航下方，不再向右弹出二级菜单。
   $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
     const p=b.dataset.nav;
-    if(p==='account'){ if(state.mode!=='mobile')toggleAccordion('account'); else openUserSheet(); return; }
-    const isAccordion=['home','trend','discover','search','library','account'].includes(p);
+    if(p==='account'){ openUserSheet(); return; }
+    const isAccordion=['home','trend','discover','search','library'].includes(p);
     // 横版手风琴：再点当前栏目＝整组开合；竖版没有左栏，交给顶栏吸顶条逻辑。
     if(state.mode!=='mobile' && isAccordion && state.page===p){ toggleAccordion(p); return; }
     if(isAccordion){
-      ['home','trend','discover','search','library','account'].forEach(r=>state.navAcc[r]=(r===p)); // 切栏目只展开当前
+      ['home','trend','discover','search','library'].forEach(r=>state.navAcc[r]=(r===p)); // 切栏目只展开当前
       state.discoverFilterOpen=state.navAcc.discover;
     }
     if(p==='home')goto('home',{navRoot:'home'});
@@ -6731,7 +6701,7 @@ function bindTopActions(){
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
   // v1.67 横版 ⚙️：打开「设置与帮助」面板（帮助收口在此，账号面板只管登录/资料/数据）
-  const gear=$('#side-account-gear'); if(gear)gear.onclick=e=>{e.stopPropagation();openGearSheet();};
+  const gear=$('#side-account-gear'); if(gear)gear.onclick=e=>{e.stopPropagation();openUserSheet();};
   $('#mobile-avatar').onclick=e=>{e.stopPropagation();openUserSheet();};
   document.addEventListener('click',e=>{if(e.target.id==='support-ok')closeOverlays();});
   ['person-overlay','detail-overlay','menu-overlay','modal-overlay','user-sheet-overlay'].forEach(id=>{
