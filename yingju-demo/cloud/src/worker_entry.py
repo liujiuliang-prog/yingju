@@ -6115,13 +6115,17 @@ async def _tmdb_videos(env, mid, lang, limit=6, kind="movie"):
     return out
 
 
-async def video_embed(env, mid, lang, title, orig, kind="movie"):
+async def video_embed(env, mid, lang, title, orig, kind="movie", is_cn=None):
     """片花与影评双轨：片花走 TMDB 官方，影评走 B 站快照 + YouTube 搜索。
 
     影评是用户明确要的内容，不能因为 TMDB 片花命中就被跳过；两路各自降级。
+    v6：平台按「作品产地」判定（PM 2026-12-18 拍板：仅中国大陆 CN 优先 B站）。
+        is_cn 由前端根据 countries 判定后传入；未传时回退旧逻辑（zh→B站）以兼容旧缓存调用。
     """
     code = LANG_KEY.get(lang or "zh", "zh")
-    ck = "embed_v5_" + code + "_" + str(kind) + "_" + str(mid)
+    # 产地优先：显式 is_cn 由前端按 countries 传入；缺省回退旧的按界面语言判定。
+    prefer_bili = (code == "zh") if is_cn is None else bool(is_cn)
+    ck = "embed_v6_" + ("cn" if prefer_bili else "os") + "_" + str(kind) + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -6131,8 +6135,8 @@ async def video_embed(env, mid, lang, title, orig, kind="movie"):
     trailers = await _tmdb_videos(env, mid, lang, limit=4, kind=kind)
     reviews = []
     seen = set(str(x.get("videoid") or "") for x in trailers)
-    # 中文作品：B 站快照里 2109 条影评 / 285 条预告，按 kind 分流而不是只取一条
-    if code == "zh":
+    # 中国大陆作品（prefer_bili）：B 站快照里 2109 条影评 / 285 条预告，按 kind 分流而不是只取一条
+    if prefer_bili:
         try:
             bmap = await kv_json(env, "bili_video_v2")
             found = bmap.get(str(mid))
@@ -6162,7 +6166,7 @@ async def video_embed(env, mid, lang, title, orig, kind="movie"):
         pass
     videos = trailers + reviews
     first = videos[0] if videos else None
-    provider = (first.get("kind") if first else ("youtube" if code != "zh" else "bilibili"))
+    provider = (first.get("kind") if first else ("youtube" if not prefer_bili else "bilibili"))
     out = {"id": mid, "lang": lang or "zh", "provider": provider,
            "videos": videos, "trailers": trailers, "reviews": reviews,
            "video": first, "embed": first["embed"] if first else None,
@@ -6853,11 +6857,13 @@ class Default(WorkerEntrypoint):
             except ValueError:
                 return J({"error": "bad movie id"}, 400)
             typ = g("type", "movie")
+            cn_arg = g("cn", "")  # 产地是否中国大陆：'1'/'0'；空则回退旧的按 lang 判定
+            is_cn = (cn_arg == "1") if cn_arg != "" else None
             if mid < 0 or typ in WORK_TYPES:
                 return await video_embed(env, abs(mid), g("lang", "zh"),
                                          g("title", ""), g("orig", ""),
-                                         kind=typ if typ in WORK_TYPES else "series")
-            return await video_embed(env, mid, g("lang", "zh"), g("title", ""), g("orig", ""))
+                                         kind=typ if typ in WORK_TYPES else "series", is_cn=is_cn)
+            return await video_embed(env, mid, g("lang", "zh"), g("title", ""), g("orig", ""), is_cn=is_cn)
         if path.startswith("/v1/movies/"):
             try:
                 mid = int(path.split("/")[-1])

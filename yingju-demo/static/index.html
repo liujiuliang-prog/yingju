@@ -8106,13 +8106,29 @@ function fillCrew(c){
   setCrewRows('#crew-cast',c.cast,'actor',8);
   bindCrewRows();
 }
+/* v1.62 视频源平台口径（PM 拍板 2026-12-18）：按「作品产地」而非界面语言选平台。
+   仅产地含中国大陆(CN/中国/China)才优先 B站；港/台/海外一律 YouTube。
+   旧版按 state.lang.code 判定已废——中文界面看美剧会误给 B站，英文界面看国产剧会误给 YouTube。 */
+function isMainlandCNWork(c){
+  const regs=(c&&(c.countries||c.regions||c.country_names))||[];
+  return regs.some(x=>{
+    const s=String(x||'').toUpperCase();
+    return s==='CN'||s==='CHN'||x==='中国'||x==='中国大陆'||x==='China';
+  });
+}
 function videoSearchLinks(c){
   const q=encodeURIComponent,title=c.original_title||c.title||'',cn=c.title||title;
   const links=[];
-  if(state.lang.code==='zh'||state.lang.code==='hant')links.push({label:t('哔哩哔哩片花影评'),href:'https://search.bilibili.com/all?keyword='+q(cn+' 预告 影评')});
-  else if(state.lang.code==='en')links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(title+' trailer review')});
-  else if(state.lang.code==='ja')links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(title+' 予告 レビュー')});
-  else links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(title+' 예고편 리뷰')});
+  if(isMainlandCNWork(c)){
+    links.push({label:t('哔哩哔哩片花影评'),href:'https://search.bilibili.com/all?keyword='+q(cn+' 预告 影评')});
+  }else{
+    // 平台由产地决定；关键词语种沿用界面语言（仅影响搜索词，不决定平台）
+    let kw=title+' trailer review';
+    if(state.lang.code==='ja')kw=title+' 予告 レビュー';
+    else if(state.lang.code==='ko')kw=title+' 예고편 리뷰';
+    else if(state.lang.code==='hant')kw=title+' 預告 影評';
+    links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(kw)});
+  }
   links.push({label:t('豆瓣影片页'),href:'https://search.douban.com/movie/subject_search?search_text='+q(cn)});
   return links;
 }
@@ -8125,7 +8141,7 @@ async function loadDetailVideos(c,d){
   const mid=backendWorkId(c);
   if(mid){
     try{
-      const qs='?movie_id='+Math.abs(mid)+'&type='+encodeURIComponent(c._type)+'&lang='+encodeURIComponent(state.lang.code)+'&title='+encodeURIComponent(d.title||c.title)+'&orig='+encodeURIComponent(d.original_title||c.original_title||'');
+      const qs='?movie_id='+Math.abs(mid)+'&type='+encodeURIComponent(c._type)+'&lang='+encodeURIComponent(state.lang.code)+'&title='+encodeURIComponent(d.title||c.title)+'&orig='+encodeURIComponent(d.original_title||c.original_title||'')+'&cn='+(isMainlandCNWork(d)?'1':'0');
       const r=await api('/v1/videos/embed'+qs);
       if(!detailIsCurrent(c))return;
       const all=(r&&r.videos)||[];

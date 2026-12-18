@@ -123,6 +123,13 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
+    // Custom Tabs 协议常量：framework 手写，保持工程零第三方依赖、useAndroidX=false。
+    // 新旧两套 key 都带上，兼容只认 support.* 的老浏览器与认 androidx.* 的新浏览器。
+    private static final String EXTRA_SESSION_NEW = "androidx.browser.customtabs.extra.SESSION";
+    private static final String EXTRA_SESSION_OLD = "android.support.customtabs.extra.SESSION";
+    private static final String EXTRA_TOOLBAR_NEW = "androidx.browser.customtabs.extra.TOOLBAR_COLOR";
+    private static final String EXTRA_TOOLBAR_OLD = "android.support.customtabs.extra.TOOLBAR_COLOR";
+
     private boolean handleExternalUrl(String url) {
         if (url == null || url.startsWith("about:") || url.startsWith("data:") || url.startsWith("javascript:")) {
             return false;
@@ -131,14 +138,35 @@ public class MainActivity extends Activity {
         String host = uri.getHost();
         if (host == null) return false;
         String h = host.toLowerCase(Locale.US);
-        // 本站与 API 继续在 WebView 内打开；其它链接交系统浏览器。
+        // 本站与 API 继续在 WebView 内打开；其它链接走 Custom Tabs。
         if (isHostOrSub(h, "pages.dev") || isHostOrSub(h, "truegrid.cc.cd")) return false;
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (ActivityNotFoundException e) {
-            Log.w(TAG, "no external handler for " + url);
-        }
+        openInCustomTab(uri);
         return true;
+    }
+
+    /**
+     * 外链用 Custom Tabs 打开（v1.0.3）：带 SESSION extra，支持该协议的浏览器会把页面
+     * 作为本应用 task 的一部分呈现，系统返回键/工具栏关闭键都直接回到本应用，
+     * 不会停在浏览器首页或 YouTube 频道页——这是相对 ACTION_VIEW 的关键改进。
+     * 不支持 Custom Tabs 的浏览器会忽略 extra、退回普通 VIEW，行为与旧版一致（不崩）。
+     */
+    private void openInCustomTab(Uri uri) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        Bundle session = new Bundle();
+        intent.putExtra(EXTRA_SESSION_NEW, session);
+        intent.putExtra(EXTRA_SESSION_OLD, session);
+        intent.putExtra(EXTRA_TOOLBAR_NEW, 0xFF1A1D24); // 与品味深色主题一致
+        intent.putExtra(EXTRA_TOOLBAR_OLD, 0xFF1A1D24);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            // 极端情况：设备无任何处理器。退回普通 VIEW 再试一次，仍失败则仅记录。
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException ignored) {
+                Log.w(TAG, "no external handler for " + uri);
+            }
+        }
     }
 
     // 精确域名或其子域，避免 eviltruegrid.cc.cd 之类被 endsWith 误判为站内。
