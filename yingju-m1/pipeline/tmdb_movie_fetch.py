@@ -57,9 +57,9 @@ def key_fp(key):
     return hashlib.sha256((key or "").encode()).hexdigest()[:12]
 
 
-def api_get(path, params, retries=4):
+def api_get(path, params=None, retries=4):
     """带限速 + 429 退避的 TMDB GET。永不打印 key / params。"""
-    p = dict(params)
+    p = dict(params or {})
     p["api_key"] = KEY
     p.setdefault("language", "zh-CN")
     for attempt in range(retries):
