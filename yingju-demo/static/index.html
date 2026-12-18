@@ -4069,6 +4069,14 @@ const ACC = {
   };
   Object.keys(P).forEach(k=>{ ACC[k]=Object.assign({},ACC[k]||{},P[k]); });
 })();
+/* v1.64 账号页面板文案补全：19 个孤儿 key 从未进入五语词典，非中文界面账号页中英混杂。
+   统一补齐 ACC（atc）与 I18N（t），使账号页文案随界面语言一致。 */
+(function(){
+  var _ACC_P={"zh": {"登录以同步你的标记与口味档案": "登录以同步你的标记与口味档案", "忘记密码？用注册邮箱接收临时登录码": "忘记密码？用注册邮箱接收临时登录码", "账号信息": "账号信息", "账号 ID": "账号 ID", "头像设置": "头像设置", "保存昵称": "保存昵称", "只读 · 用于找回密码": "只读 · 用于找回密码", "用于识别你的账号，昵称会显示在所有设备上。": "用于识别你的账号，昵称会显示在所有设备上。", "挑一个喜欢的头像，会同步到所有设备。": "挑一个喜欢的头像，会同步到所有设备。", "决定推荐的范围与尺度，随时可改。": "决定推荐的范围与尺度，随时可改。", "口味档案": "口味档案", "显示密码": "显示密码", "正在加载影片介绍…": "正在加载影片介绍…", "保存失败，请稍后重试": "保存失败，请稍后重试"}, "hant": {"登录以同步你的标记与口味档案": "登入以同步你的標記與口味檔案", "忘记密码？用注册邮箱接收临时登录码": "忘記密碼？用註冊郵箱接收臨時登入碼", "账号信息": "帳號資訊", "账号 ID": "帳號 ID", "头像设置": "頭像設定", "保存昵称": "儲存暱稱", "只读 · 用于找回密码": "唯讀 · 用於找回密碼", "用于识别你的账号，昵称会显示在所有设备上。": "用於識別你的帳號，暱稱會顯示在所有裝置上。", "挑一个喜欢的头像，会同步到所有设备。": "挑一個喜歡的頭像，會同步到所有裝置。", "决定推荐的范围与尺度，随时可改。": "決定推薦的範圍與尺度，隨時可改。", "口味档案": "口味檔案", "显示密码": "顯示密碼", "正在加载影片介绍…": "正在載入影片介紹…", "保存失败，请稍后重试": "儲存失敗，請稍後重試"}, "en": {"登录以同步你的标记与口味档案": "Sign in to sync your marks and taste profile", "忘记密码？用注册邮箱接收临时登录码": "Forgot password? Get a temporary code by email", "账号信息": "Account info", "账号 ID": "Account ID", "头像设置": "Avatar", "保存昵称": "Save nickname", "只读 · 用于找回密码": "Read-only · for password recovery", "用于识别你的账号，昵称会显示在所有设备上。": "Identifies your account; your nickname shows on all devices.", "挑一个喜欢的头像，会同步到所有设备。": "Pick an avatar; it syncs to all devices.", "决定推荐的范围与尺度，随时可改。": "Set the scope and scale of recommendations; change anytime.", "口味档案": "Taste profile", "显示密码": "Show password", "正在加载影片介绍…": "Loading details…", "保存失败，请稍后重试": "Save failed, please retry later"}, "ja": {"登录以同步你的标记与口味档案": "ログインして評価と趣味プロフィールを同期", "忘记密码？用注册邮箱接收临时登录码": "パスワードをお忘れ？登録メールで一時コードを受け取る", "账号信息": "アカウント情報", "账号 ID": "アカウント ID", "头像设置": "アバター設定", "保存昵称": "ニックネームを保存", "只读 · 用于找回密码": "読み取り専用 · パスワード再設定用", "用于识别你的账号，昵称会显示在所有设备上。": "アカウントの識別に使用され、ニックネームはすべてのデバイスに表示されます。", "挑一个喜欢的头像，会同步到所有设备。": "好きなアバターを選ぶと、すべてのデバイスに同期されます。", "决定推荐的范围与尺度，随时可改。": "おすすめの範囲と度合いを設定、いつでも変更できます。", "口味档案": "趣味プロフィール", "显示密码": "パスワードを表示", "正在加载影片介绍…": "作品情報を読み込み中…", "保存失败，请稍后重试": "保存に失敗しました。しばらくしてから再試行してください"}, "ko": {"登录以同步你的标记与口味档案": "로그인해 기록과 취향 프로필을 동기화", "忘记密码？用注册邮箱接收临时登录码": "비밀번호 찾기? 등록 이메일로 임시 코드 수신", "账号信息": "계정 정보", "账号 ID": "계정 ID", "头像设置": "프로필 사진", "保存昵称": "닉네임 저장", "只读 · 用于找回密码": "읽기 전용 · 비밀번호 찾기용", "用于识别你的账号，昵称会显示在所有设备上。": "계정 식별에 사용되며 닉네임은 모든 기기에 표시됩니다.", "挑一个喜欢的头像，会同步到所有设备。": "프로필 사진을 선택하면 모든 기기에 동기화됩니다.", "决定推荐的范围与尺度，随时可改。": "추천 범위와 정도를 설정하세요. 언제든 변경 가능합니다.", "口味档案": "취향 프로필", "显示密码": "비밀번호 표시", "正在加载影片介绍…": "작품 정보를 불러오는 중…", "保存失败，请稍后重试": "저장하지 못했습니다. 나중에 다시 시도해 주세요"}};
+  var _I18_P={"zh": {"登录后可评价影人": "登录后可评价影人", "影人": "影人", "种子等级": "种子等级", "暂未找到这位影人的资料": "暂未找到这位影人的资料", "这位影人在本站种子库中，暂时没有更多公开资料。": "这位影人在本站种子库中，暂时没有更多公开资料。"}, "hant": {"登录后可评价影人": "登入後可評價影人", "影人": "影人", "种子等级": "種子等級", "暂未找到这位影人的资料": "暫未找到這位影人的資料", "这位影人在本站种子库中，暂时没有更多公开资料。": "這位影人在本站種子庫中，暫時沒有更多公開資料。"}, "en": {"登录后可评价影人": "Sign in to rate people", "影人": "People", "种子等级": "Seed tier", "暂未找到这位影人的资料": "No details found for this person", "这位影人在本站种子库中，暂时没有更多公开资料。": "This person is in our seed library; no further public details yet."}, "ja": {"登录后可评价影人": "ログインすると人物を評価できます", "影人": "人物", "种子等级": "シード等級", "暂未找到这位影人的资料": "この人物の情報が見つかりません", "这位影人在本站种子库中，暂时没有更多公开资料。": "この人物はシードライブラリにありますが、公開情報はまだありません。"}, "ko": {"登录后可评价影人": "로그인하면 인물을 평가할 수 있어요", "影人": "인물", "种子等级": "시드 등급", "暂未找到这位影人的资料": "이 인물의 정보를 찾을 수 없습니다", "这位影人在本站种子库中，暂时没有更多公开资料。": "이 인물은 시드 라이브러리에 있지만 공개 정보가 더 없습니다."}};
+  Object.keys(_ACC_P).forEach(function(k){ ACC[k]=Object.assign({},ACC[k]||{},_ACC_P[k]); });
+  Object.keys(_I18_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_I18_P[k]); });
+})();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
 function loadAuthUser(){
   try{ return JSON.parse(localStorage.getItem('yj_auth_user')||'null'); }catch(e){ return null; }
@@ -6523,9 +6531,9 @@ function renderSettings(){
         <button class="btn primary focusable" id="ac-login">${esc(at('登录'))}</button>
         <button class="btn focusable" id="ac-register">${esc(at('注册'))}</button>
       </div>
-      <div class="ac-card"><h3>${esc(atc('找回密码'))}</h3>
+      <div class="ac-card"><h3>${esc(at('找回密码'))}</h3>
         <div class="ac-sub">${esc(atc('忘记密码？用注册邮箱接收临时登录码'))}</div>
-        <button class="ac-btn focusable" id="ac-forgot">${esc(atc('找回密码'))}</button></div>`;
+        <button class="ac-btn focusable" id="ac-forgot">${esc(at('找回密码'))}</button></div>`;
     $('#ac-login').onclick=()=>openAuthModal('login');
     $('#ac-register').onclick=()=>openAuthModal('register');
     $('#ac-forgot').onclick=()=>openPasswordReset();
@@ -8312,7 +8320,7 @@ function openFeedback(){
 /* v1.52 找回密码：两步——① 输入邮箱请求临时码；② 输入邮箱+临时码登录。
    未配置发信通道时后端返回 dev_code，内测可直接带入，正式配 key 后该码仅发到邮箱。 */
 function openPasswordReset(){
-  openModal(`<h3>${esc(atc('找回密码'))}</h3>
+  openModal(`<h3>${esc(at('找回密码'))}</h3>
     <p class="auth-note">${esc(atc('输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。'))}</p>
     <label class="modal-field"><span>${esc(atc('注册邮箱'))}</span><input id="pr-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
     <div class="modal-error" id="pr-err"></div>
