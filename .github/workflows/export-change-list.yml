@@ -17,8 +17,9 @@ on:
 permissions:
   contents: read
 
+# 每次运行独立分组：避免多次手动触发时互相取消（曾导致导出反复被 cancel）
 concurrency:
-  group: export-change-list
+  group: export-change-list-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
