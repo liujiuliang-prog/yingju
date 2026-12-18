@@ -1,0 +1,44 @@
+name: 影视荐 · GLM 单片试打标（一次性，key 走 Secret）
+
+# 受控一次性打标：只对指定增量影片打 8 维软标签。
+# - key 只从 secrets.ZHIPU_API_KEY 注入，禁止 echo/打印明文；
+# - 只读 ai_tagging.py 的 PROMPT，不碰 mirror.db / 生产 tag 表；
+# - 结果写 STEP_SUMMARY 并上传 artifact；不入库、不触发 daily-build、不部署。
+
+on:
+  workflow_dispatch:
+    inputs:
+      movies_json:
+        description: '影片清单 JSON（含 id/title/genres/overview）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装依赖
+        run: pip install requests
+      - name: 运行 GLM 单片打标（只读产出，不写库）
+        env:
+          LLM_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          LLM_BASE_URL: https://open.bigmodel.cn/api/paas/v4
+          LLM_MODEL: glm-4-flash-250414
+          MOVIES_JSON: ${{ inputs.movies_json }}
+        run: |
+          set -e
+          python3 -u yingju-m1/pipeline/glm_oneoff.py
+      - name: 上传结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: glm-oneoff-result
+          path: glm_oneoff_result.json
