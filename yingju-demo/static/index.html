@@ -4579,30 +4579,36 @@ function openUserSheet(){
   $('#user-sheet-overlay').classList.add('on');
   if(state.input==='dpad')$('#user-sheet button')?.focus({preventScroll:true});
 }
-/* v1.69：账户菜单按登录态区分（PM 口径）。
-   游客：登录 / 注册 / 下载应用 / 帮助与反馈；已登录：账号管理 / 偏好测试 / 下载应用 / 帮助与反馈 / 登出(末行)。
+/* v1.70：账户菜单 = 共通项 + 状态专属项，显示前先判登录态再拼装（PM 口径）。
+   共通：下载应用 / 帮助与反馈（与登录态无关）
+   未登录专属：登录 / 注册；已登录专属：账号管理 / 偏好测试，末行 登出
    弹出形态保持底部面板（二级菜单按实际情况设），不再强求复刻 DeepSeek 锚定浮层。 */
 function renderUserSheet(){
   const box=$('#user-sheet'); if(!box||box._donate)return; // v1.53：打赏抽屉占用容器时不被鉴权刷新覆盖
+  // 关键：每次渲染都实时读登录态，再决定拼哪套；不缓存、不复用旧 DOM。
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('未登录');
   const row=(us,ico,label,extra='')=>`<button data-us="${us}" class="focusable${extra==='danger'?' danger':''}"><span class="si">${ico}</span>${esc(label)}</button>`;
+  // 共通菜单（与登录态无关）
+  const COMMON=[
+    row('download','▣',t('下载应用')),
+    row('help','?',t('帮助与反馈'))
+  ].join('');
+  // 状态专属菜单：先确认状态，再选登录态 / 未登录态
+  const stateMenu=authed?[
+    row('settings','⚙',atc('账号管理')),
+    row('taste','✦',t('偏好测试')),
+    COMMON,
+    row('logout','⇥',at('登出'),'danger')   // 已登录：末行登出
+  ].join(''):[
+    row('login','↗',at('登录')),
+    row('register','✎',at('注册')),
+    COMMON
+  ].join('');
   box.innerHTML=`<div class="sheet-head">
       <span class="ua ua-avatar">${authed?avatarHTML(42):esc(userInitial())}</span>
       <div><b>${esc(name)}</b><div class="uc">${esc(authed?at('已登录'):t('登录以同步你的标记'))}</div></div>
     </div>
-    <div class="sheet-actions">
-      ${authed?`
-        ${row('settings','⚙',atc('账号管理'))}
-        ${row('taste','✦',t('偏好测试'))}
-        ${row('download','▣',t('下载应用'))}
-        ${row('help','?',t('帮助与反馈'))}
-        ${row('logout','⇥',at('登出'),'danger')}`
-      :`
-        ${row('login','↗',at('登录'))}
-        ${row('register','✎',at('注册'))}
-        ${row('download','▣',t('下载应用'))}
-        ${row('help','?',t('帮助与反馈'))}`}
-    </div>
+    <div class="sheet-actions">${stateMenu}</div>
     <button class="btn primary sheet-close focusable" data-us="close">${esc(t('知道了'))}</button>`;
   $$('[data-us]',box).forEach(b=>b.onclick=e=>{
     e.stopPropagation();
