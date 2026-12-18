@@ -874,6 +874,13 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .vcard .vsrc{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;letter-spacing:.2px}
 .vcard .vcap{position:relative;width:100%;padding:6px 8px;font-size:11px;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));max-height:48px;overflow:hidden}
 .vcard iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* v1.61：片花/影评点击后全屏播放——小格子内嵌 iframe 过小看不清，且反复点会误触 iframe 内链跳频道。 */
+#video-player-overlay{position:fixed;inset:0;background:#000;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column}
+#video-player-overlay.on{display:flex}
+#video-player-overlay .vp-frame{width:100%;max-width:1200px;aspect-ratio:16/9;background:#000}
+#video-player-overlay .vp-frame iframe{width:100%;height:100%;border:0;display:block}
+#video-player-overlay .vp-close{position:absolute;top:12px;right:16px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+#video-player-overlay .vp-cap{position:absolute;bottom:14px;left:16px;right:70px;color:#ddd;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
 .video-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .video-links a{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--dim);text-decoration:none}
 .video-links a:hover{border-color:var(--accent);color:var(--accent2)}
@@ -1329,6 +1336,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 <div class="overlay" id="person-overlay"><div class="detail person" id="person-box"><div class="detail-scroll" id="person-scroll"></div><button class="detail-close focusable" id="person-close" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="返回">返回</span></button></div></div>
 <div class="overlay" id="menu-overlay"><div class="menu-card" id="menu-box"></div></div>
 <div class="overlay" id="modal-overlay"><div class="modal" id="modal-box"></div></div>
+<div id="video-player-overlay" role="dialog" aria-label="视频播放"><button class="vp-close focusable" id="vp-close" aria-label="关闭">✕</button><div class="vp-frame" id="vp-frame"></div><div class="vp-cap" id="vp-cap"></div></div>
 <div class="overlay sheet-overlay" id="user-sheet-overlay"><div class="sheet" id="user-sheet"></div></div>
 <div class="overlay sheet-overlay" id="mobile-menu-overlay"><div class="sheet mobile-menu-sheet"><div class="mm-head"><span class="mm-title" data-i18n="栏目">栏目</span><span class="mm-level" id="mm-level"></span><button class="mm-close focusable" id="mm-close" data-i18n="收起">收起</button></div><div class="mm-crumb" id="mm-crumb"></div><div class="mm-body" id="mobile-menu-tree"></div></div></div>
 <div id="toast"></div>
@@ -4449,7 +4457,15 @@ function dedupeMarkedKeepFallback(items){
 /* ---------- 登录原型：账号态与云端标记 ---------- */
 const RATING_TO_STATE={like:'want_watch',dislike:'not_watch','so-so':'neutral'};
 const STATE_TO_RATING={want_watch:'like',not_watch:'dislike',neutral:'so-so'};
-function isAuthed(){ return !!(state.auth.token && state.auth.user); }
+function isAuthed(){
+  // v1.61：token 在、user 缺失（localStorage 半写/损坏）时，用 token 构造最小占位，
+  // 避免"我的"页误判未登录——库/推荐本就只认 token，两处判定应一致。
+  if(state.auth.token && !state.auth.user){
+    state.auth.user={username:''};
+    try{localStorage.setItem('yj_auth_user',JSON.stringify(state.auth.user));}catch(e){}
+  }
+  return !!(state.auth.token && state.auth.user);
+}
 
 /* ---------- L2 行为埋点：游客先记 anon_id，登录后归并到账号 ---------- */
 function anonId(){
@@ -4804,11 +4820,23 @@ async function restoreSession(){
   const token=state.auth.token; if(!token)return;
   try{
     const u=await api('/v1/auth/session?token='+encodeURIComponent(token));
+    // v1.61：session 必须带可用 user 才算恢复成功。后端异常返回的裸对象若没有 username，
+    // 会导致 isAuthed()=false（"我的"显示未登录、但库/推荐因只认 token 仍有内容）。
+    if(!u||!u.username)throw Object.assign(new Error('bad-session'),{_sessionInvalid:true});
     saveAuth(token,u,false);
     await loadRemoteMarks();
   }catch(e){
-    clearAuth();
-    toast(at('会话已过期，请重新登录'));
+    // v1.61：仅"会话确实无效/过期"才清本地登录态；网络抖动、5xx、超时等一律保留本地会话，
+    // 避免一次偶发失败就把已登录用户踢成未登录。判定依据：错误文案含"会话无效/过期"或显式标记。
+    const msg=String((e&&e.message)||'');
+    const invalid=e&&e._sessionInvalid || /会话无效|会话已过期|token.*(invalid|expired)|unauthorized/i.test(msg);
+    if(invalid){
+      clearAuth();
+      toast(at('会话已过期，请重新登录'));
+    }else{
+      // 保留 token + user；本次仅跳过云端同步，下次进入可重试。
+      try{console.warn('restoreSession deferred:',msg);}catch(_){}
+    }
   }
 }
 function badgeText(c){
@@ -7490,6 +7518,33 @@ function saveTopScroll(){
   const sc=t.kind==='detail'?$('#detail-scroll'):$('#person-scroll');
   if(sc)t.scroll=sc.scrollTop;
 }
+/* v1.61：片花/影评全屏播放。用独立浮层而非把 iframe 塞进 2 列小格子：
+   ① 铺满屏幕看得清；② 关闭时移除 iframe 彻底停播；③ 不被误触跳 YouTube 频道。 */
+function openVideoPlayer(src,cap){
+  const ov=$('#video-player-overlay'); if(!ov)return;
+  state.videoPlayerOpen=true;
+  $('#vp-cap').textContent=cap||'';
+  $('#vp-frame').innerHTML=`<iframe src="${esc(src)}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>`;
+  ov.classList.add('on');
+  try{$('#vp-close').focus({preventScroll:true});}catch(e){}
+}
+function closeVideoPlayer(){
+  const ov=$('#video-player-overlay'); if(!ov)return;
+  ov.classList.remove('on');
+  $('#vp-frame').innerHTML='';   // 移除 iframe = 停止播放
+  $('#vp-cap').textContent='';
+  state.videoPlayerOpen=false;
+}
+/* 全屏播放器事件绑定（幂等） */
+function bindVideoPlayer(){
+  if(state._vpBound)return;
+  state.videoPlayerOpen=false;
+  const bc=$('#vp-close'); if(bc)bc.onclick=closeVideoPlayer;
+  const ov=$('#video-player-overlay');
+  if(ov)ov.addEventListener('click',e=>{ if(e.target===ov)closeVideoPlayer(); });
+  state.videoPlayerOpen=false;
+  state._vpBound=true;
+}
 function detailHasPlayingVideo(){return !!($('#detail-scroll iframe')||$('#person-scroll iframe'));}
 function forceCloseAllNav(){
   flushCrewLikes(); // 心形表态写入偏好档案
@@ -8104,11 +8159,9 @@ async function loadDetailVideos(c,d){
     });
     $$('.vcard',el).forEach(card=>{
       card.onclick=()=>{
-        const v=list[+card.dataset.vi]; if(!v||card.classList.contains('playing'))return;
-        if(v.embed){
-          card.classList.add('playing');
-          card.innerHTML=`<iframe src="${esc(v.embed)}" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>`;
-        }else if(v.url){window.open(v.url,'_blank','noopener,noreferrer');}
+        const v=list[+card.dataset.vi]; if(!v)return;
+        if(v.embed){openVideoPlayer(v.embed,v.title||v.type||t('片花 / 影评'));}
+        else if(v.url){window.open(v.url,'_blank','noopener,noreferrer');}
       };
     });
   };
@@ -8301,6 +8354,7 @@ async function openMyFeedback(){
   }catch(e){const b=$('#mf-list');if(b)b.textContent=atc('暂时无法加载，请稍后再试');}
 }
 function closeOverlays(){
+  if($('#video-player-overlay')?.classList.contains('on')){closeVideoPlayer();return;}
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return;}
   if($('#user-sheet-overlay').classList.contains('on')){closeUserSheet();return;}
   if(!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')){closeFlyouts();return;}
@@ -8321,6 +8375,7 @@ function closeOverlays(){
 }
 /* 安卓外壳返回键入口：有浮层先关浮层，无浮层交外壳走系统返回/双击退出。 */
 window.__pinweiBack=function(){
+  if($('#video-player-overlay')?.classList.contains('on')){closeVideoPlayer();return true;}
   const ids=['person-overlay','detail-overlay','menu-overlay','modal-overlay','board-filter-overlay'];
   if($('#mobile-menu-overlay')?.classList.contains('on')){closeMobileMenu();return true;}
   if(state.filterOpen||$('#user-sheet-overlay').classList.contains('on')||!$('#flyout-home').classList.contains('hidden')||!$('#flyout-discover').classList.contains('hidden')||ids.some(id=>$('#'+id).classList.contains('on'))){closeOverlays();return true;}
@@ -8791,6 +8846,7 @@ async function init(){
   document.documentElement.lang=(state.lang.code==='hant'?'zh-Hant':state.lang.code);
   $$('#lang-label,.side-lang-label').forEach(el=>{el.textContent=state.lang.label;});
   navBindings();bindSearch();bindTopActions();bindInputModes();
+  bindVideoPlayer(); // v1.61：片花/影评全屏播放器事件绑定
   updateAuthUI();
   setLang(state.lang.code, fromStore, true); // v1.20：首屏跳过 renderAll，避免与 goto 重复渲染一次
   // v1.28 打开流畅度：实测登录用户推荐库首次 5~10s（建库/读库）、热播仅 ~1.2s。
