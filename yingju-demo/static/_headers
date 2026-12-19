@@ -5,6 +5,11 @@
 /phone-input.html
   Cache-Control: no-cache, must-revalidate
 
+# 隐私政策页（无扩展名实体文件，Cloudflare 无法自动推断类型，显式指定）
+/privacy
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: no-cache, must-revalidate
+
 /
   Cache-Control: no-cache, must-revalidate
 
