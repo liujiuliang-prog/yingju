@@ -71,7 +71,7 @@ jobs:
           print('- 电影总数：%d 部' % c.execute('select count(*) from movie').fetchone()[0])
           r=c.execute('select * from sync_log order by id desc limit 1').fetchone()
           if r:
-              print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[4:10])
+              print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[5:11])
           PY
 
       - name: 扩充豆瓣华语片库（增量对齐 + 打标）
