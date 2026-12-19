@@ -10,7 +10,8 @@
 // v1.2 广告变现预留：默认全关、广告位 ID 留空。开关关闭时不请求、不渲染、不显示，零副作用。
 // 国际版优先：仅当 UA 含 PinweiIntl 标识(由 intl flavor 原生注入)时广告框架才激活；cn 版永不激活(将来阉割)。
 window.YJ_ADS = {
-  enabled: false, intlOnly: true, provider: '', slotFeed: '', slotDetail: '', feedEvery: 6
+  enabled: false, intlOnly: true, provider: '', slotFeed: '', slotDetail: '', slotSplash: '', feedEvery: 6,
+  adClick: 'external' // external=广告落地页独立浏览器 / passthrough=交原生默认
 };
 // v1.2 增值内容展现：推荐页/筛选页显示原创机制说明，让"个性化推荐 + 多维交叉筛选"价值可见，防低价值误判。默认开。
 window.YJ_SHOW_GUIDE = true;
@@ -6475,8 +6476,27 @@ var YJAds = (function(){
   function boot(){
     if(!on()) return;
     // TODO(v1.2 接入时)：按 cfg().provider 动态加载联盟 SDK，并填充 [data-ad-slot] 容器。
+    bindAdClicks();
   }
-  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot};
+  // v1.3 广告点击委托：落地页走独立浏览器；仅框架激活时绑定，关闭时零副作用。
+  function bindAdClicks(){
+    if(!on() || cfg().adClick==='passthrough') return;
+    if(bindAdClicks._done) return;
+    bindAdClicks._done = true;
+    document.addEventListener('click', function(e){
+      var slot = e.target.closest && e.target.closest('.ad-slot');
+      if(!slot) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if(!a) return;
+      var url = a.getAttribute('href');
+      if(!url || !/^https?:\/\//i.test(url)) return;
+      e.preventDefault(); e.stopPropagation();
+      var bridge = window.PinweiBridge;
+      if(bridge && typeof bridge.openAd==='function') bridge.openAd(url);
+      else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} }
+    }, true);
+  }
+  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 function bindDetailActions(c){
   $('#detail-close').onclick=closeDetail;

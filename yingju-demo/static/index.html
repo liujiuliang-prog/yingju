@@ -26,7 +26,11 @@ window.YJ_ADS = {
   provider: '',            // 联盟：'adsense'|'csj'|'gdt'|'baidu'，留空=未接
   slotFeed: '',            // 推荐流原生广告位 ID
   slotDetail: '',          // 详情页广告位 ID
-  feedEvery: 6             // 推荐流每 N 张卡插一个原生位(占位)
+  slotSplash: '',          // 开屏广告位 ID（由原生 intl/AdSplash 读取，前端留档）
+  feedEvery: 6,            // 推荐流每 N 张卡插一个原生位(占位)
+  // v1.3 广告点击策略：'external'=独立浏览器打开落地页（默认，联盟转化追踪要求停留）；
+  // 'passthrough'=交给原生默认外链逻辑(Custom Tabs 同 task)。仅广告框架激活时生效。
+  adClick: 'external'
 };
 (function(){
   var ua=navigator.userAgent||'', d=document.documentElement;
@@ -8220,8 +8224,29 @@ var YJAds = (function(){
     if(!on()) return;                              // 关闭时什么都不做
     // TODO(v1.2 接入时)：按 cfg().provider 动态加载联盟 SDK，并填充 [data-ad-slot] 容器。
     // 国际版候选 AdSense；国内版候选穿山甲/优量汇/百度(需备案)。
+    bindAdClicks();                                // 激活后统一绑定广告点击委托
   }
-  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot};
+  // v1.3 广告点击委托：广告落地页走独立浏览器（不被 Custom Tabs 一键拉回），
+  // 满足联盟转化追踪要求。仅框架激活时绑定；关闭时 DOM 无广告位、不绑定、零副作用。
+  function bindAdClicks(){
+    if(!on() || cfg().adClick==='passthrough') return;
+    if(bindAdClicks._done) return;
+    bindAdClicks._done = true;
+    document.addEventListener('click', function(e){
+      var slot = e.target.closest && e.target.closest('.ad-slot');
+      if(!slot) return;                            // 非广告位点击：不干预
+      var a = e.target.closest && e.target.closest('a[href]');
+      if(!a) return;
+      var url = a.getAttribute('href');
+      if(!url || !/^https?:\/\//i.test(url)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var bridge = window.PinweiBridge;
+      if(bridge && typeof bridge.openAd==='function') bridge.openAd(url); // APP：独立浏览器
+      else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} } // 浏览器降级
+    }, true);
+  }
+  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 function bindDetailActions(c){
   $('#detail-close').onclick=closeDetail;

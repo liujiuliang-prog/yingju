@@ -189,6 +189,28 @@ public class MainActivity extends Activity {
             Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
         }
 
+        /**
+         * v1.3 广告落地页专用：网页侧广告位点击时调用 PinweiBridge.openAd(url)。
+         * 与正常外链不同——广告落地页走独立浏览器（ACTION_VIEW + NEW_TASK，不带 Custom Tabs 的
+         * SESSION extra），用户停留在浏览器完成转化，不被 Custom Tabs 的"同 task 一键返回"拉回 APP。
+         * 这是联盟转化追踪的要求（APP-022 点名的外链冲突点）。仅 YJAds 激活时才可能调用；
+         * 关闭时网页无广告位、不触发本方法。只接受 http(s)，杜绝 javascript: 等危险 scheme。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean openAd(final String url) {
+            if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return false;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Log.w(TAG, "no browser handler for ad: " + url);
+                }
+            });
+            return true;
+        }
+
         private boolean startIfResolvable(Intent intent) {
             if (!hasHandler(intent)) return false;
             try {
