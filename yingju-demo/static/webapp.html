@@ -323,6 +323,9 @@ img{display:block;max-width:100%}
 .card .poster img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
 .card:hover .poster img,.card.focused .poster img{transform:scale(1.04)}
 .card .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:12px;padding:10px;text-align:center}
+/* 无海报兜底片名（作品级索引KV首期无poster时展示，字母/汉字首字大字 + 片名） */
+.card.no-poster .fallback{font-size:18px;font-weight:700;color:var(--dim);line-height:1.4;letter-spacing:.5px}
+.card.no-poster .fallback::before{content:attr(data-initial);display:block;font-size:52px;line-height:1;margin-bottom:10px;opacity:.28;font-weight:800}
 .card .tag{position:absolute;padding:4px 7px;border-radius:7px;font-size:11px;font-weight:900;line-height:1;background:rgba(8,11,16,.82);color:#fff;backdrop-filter:blur(4px)}
 .card .tag.left{left:6px;top:6px;color:var(--accent2)}
 .card .tag.right{right:6px;top:6px;background:rgba(232,176,75,.92);color:#1a1204}
@@ -4113,8 +4116,9 @@ function cardHTML(c, opts={}){
   const title=esc(c.title), sc=scoreText(c), q=highQuality(c), badge=badgeText(c);
   const recTag=opts.recTag||c.tag||'', recReason=recReasonText(c);
   const appear=opts.appearance!==undefined?opts.appearance:c.appearance;
-  return `<article class="card focusable ${recTag==='大冒险'?'rec-adventure':''}" tabindex="0" role="button" data-card-key="${esc(key)}" data-watched="${!!(state.marks[key]&&state.marks[key].watched)}" aria-label="${title}">
-    <div class="poster">${img}<div class="fallback">${title}</div>
+  const noPoster=!c.poster, initial=esc((c.title||'?').trim().charAt(0).toUpperCase());
+  return `<article class="card focusable ${recTag==='大冒险'?'rec-adventure':''} ${noPoster?'no-poster':''}" tabindex="0" role="button" data-card-key="${esc(key)}" data-watched="${!!(state.marks[key]&&state.marks[key].watched)}" aria-label="${title}">
+    <div class="poster">${img}<div class="fallback"${noPoster?` data-initial="${initial}"`:''}>${title}</div>
       ${rank?`<span class="tag left">NO.${rank}</span>`:''}
       ${appearanceBadge(appear)}
       ${q?`<span class="tag right">${esc(q)}</span>`:''}
