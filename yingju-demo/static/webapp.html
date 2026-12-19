@@ -13,6 +13,8 @@ window.YJ_ADS = {
   enabled: false, intlOnly: true, provider: '', slotFeed: '', slotDetail: '', slotSplash: '', feedEvery: 6,
   adClick: 'external' // external=广告落地页独立浏览器 / passthrough=交原生默认
 };
+// v1.4 IAP 去广告预留（国际版专属，Google Play Billing）：默认全关、商品 ID 留空、不引依赖。
+window.YJIAP = { enabled: false, productId: '', intlOnly: true, adsOffOnPurchase: true };
 // v1.2 增值内容展现：推荐页/筛选页显示原创机制说明，让"个性化推荐 + 多维交叉筛选"价值可见，防低价值误判。默认开。
 window.YJ_SHOW_GUIDE = true;
 </script>
@@ -6497,6 +6499,24 @@ var YJAds = (function(){
     }, true);
   }
   return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
+})();
+// v1.4 IAP 去广告预留：购买成功后关广告框架。默认全关、零副作用、无 Billing 依赖。
+var YJIAP = (function(){
+  var KEY='yj_iap_pro';
+  function cfg(){ return window.YJIAP||{}; }
+  function enabled(){ var c=cfg(); return c.enabled===true && (!c.intlOnly || YJAds.isIntlAPP()); }
+  function purchased(){ try{ return localStorage.getItem(KEY)==='1'; }catch(_){ return false; } }
+  function onPurchase(ok){
+    if(!enabled() || String(ok)!=='true') return false;
+    try{ localStorage.setItem(KEY,'1'); }catch(_){}
+    if(cfg().adsOffOnPurchase!==false){ window.YJ_ADS=window.YJ_ADS||{}; window.YJ_ADS.enabled=false; }
+    return true;
+  }
+  function boot(){
+    if(!enabled() || !purchased()) return;
+    if(cfg().adsOffOnPurchase!==false){ window.YJ_ADS=window.YJ_ADS||{}; window.YJ_ADS.enabled=false; }
+  }
+  return {enabled:enabled, purchased:purchased, onPurchase:onPurchase, boot:boot};
 })();
 function bindDetailActions(c){
   $('#detail-close').onclick=closeDetail;

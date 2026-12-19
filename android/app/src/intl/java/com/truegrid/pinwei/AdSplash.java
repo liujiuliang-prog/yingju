@@ -17,4 +17,16 @@ final class AdSplash {
     static void init(Activity activity) {
         // TODO(v1.2 接入时)：AdMob 开屏初始化 + 加载 + 展示，配合 Activity 生命周期。
     }
+
+    /**
+     * v1.4 IAP 去广告预留（Google Play Billing，国际版专属）。
+     * 接入时：在 MainActivity 拿到购买成功回调后，调用本方法；本方法再通过 WebView 的
+     * evaluateJavascript("YJIAP.onPurchase('true')", null) 通知前端关闭广告框架。
+     * 前端 YJIAP.onPurchase 已就绪（默认全关、仅 intl 生效、无 Billing 依赖）。
+     * 这里预留空实现，账号/商品 ID 到位后再填充，保持零副作用。
+     */
+    static void onIapPurchased(android.webkit.WebView web) {
+        if (web == null) return;
+        // TODO(v1.4 接入时)：web.evaluateJavascript("YJIAP.onPurchase('true')", null);
+    }
 }

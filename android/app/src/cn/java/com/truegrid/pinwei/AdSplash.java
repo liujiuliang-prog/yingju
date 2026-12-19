@@ -14,4 +14,9 @@ final class AdSplash {
     static void init(Activity activity) {
         // 预留：备案完成后在此接入穿山甲/优量汇/百度开屏 SDK。
     }
+
+    /** 国内版阉割 IAP 去广告：恒 no-op（不接 Google Play Billing）。 */
+    static void onIapPurchased(android.webkit.WebView web) {
+        // cn 包永不启用 IAP，kept 为对称接口占位，编译期无 Billing 痕迹。
+    }
 }
