@@ -59,6 +59,8 @@ https://truegrid.cc.cd/
 | 独立隐私政策页 | ✅ `/privacy.html`，含第三方广告/Cookie 披露 |
 | 隐私政策入口 | ✅ 首页帮助菜单 + webapp 账号菜单 |
 | 关于我们 / 使用指南 | ✅ 站内已有五语内容 |
+| 首页对爬虫可见 | ✅ 默认落在"有限精选"公共内容，非登录墙；爬虫能看到实质内容 |
+| SEO 基础信号 | ✅ 真 `robots.txt` + `sitemap.xml` + 首页 description/og/canonical |
 | 广告框架 | ⏸ 默认全关（`YJ_ADS.enabled=false`），拿到代码后我开 |
 | 搜索引擎抓取 | ✅ Cloudflare Pages 静态页、无反爬 |
 
