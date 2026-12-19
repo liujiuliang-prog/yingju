@@ -5130,6 +5130,8 @@ function accountMenuNodes(){
     {id:'taste',label:'偏好测试',act:()=>{if(!isAuthed()){openAuthModal();return;}location.href='taste-test.html?from=account';}},
     {id:'app',label:'应用介绍',act:()=>openHelpDoc('about')},
     {id:'help',label:'使用帮助',act:()=>openHelpDoc('guide')},
+    // 隐私政策：独立静态页（合规公开页面）；当前窗口跳转，APP WebView 内同样可用。
+    {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy.html'; }catch(_){ window.open('/privacy.html','_blank'); } }},
     {id:'logout',label:'登出',act:()=>logoutAccount(),hidden:!isAuthed()},
     {id:'account',label:'账号管理',act:()=>goto('settings')},
     {id:'download',label:'App 下载',act:()=>openAppDownload()},
