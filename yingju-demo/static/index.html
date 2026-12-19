@@ -578,9 +578,6 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .acc-pill:hover{background:#232831;color:var(--text)}
 .acc-pill.on{background:var(--accent);color:#161206;font-weight:700}
 
-.acc-pill.disabled{opacity:.42;cursor:not-allowed}
-.acc-pill.disabled:hover{background:#1B1F26;color:#ADB5C0}
-.pill-na{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;background:rgba(173,181,192,.18);font-size:10px;font-weight:600;opacity:.92}
 .acc-row{display:flex;flex-wrap:wrap;gap:0}
 .acc-lg-name{font-size:11px;color:var(--dim2);font-weight:700;margin:2px 0 6px;letter-spacing:.04em}
 .acc-hint{font-size:11px;color:var(--dim2);line-height:1.6;margin:2px 4px 8px}
@@ -1671,7 +1668,6 @@ const I18N = {
     '加载更多': '加载更多',
     '加载中…': '加载中…',
     '暂无数据': '暂无内容',
-    '暂无': '暂无',
     '登录': '登录',
     '注册': '注册',
     '账号': '账号',
@@ -2074,7 +2070,6 @@ const I18N = {
     '加载更多': '加載更多',
     '加载中…': '加載中…',
     '暂无数据': '暫無內容',
-    '暂无': '暫無',
     '登录': '登錄',
     '注册': '註冊',
     '账号': '賬號',
@@ -2482,7 +2477,6 @@ const I18N = {
     '加载更多': 'Load more',
     '加载中…': 'Loading…',
     '暂无数据': 'Nothing here yet',
-    '暂无': 'N/A',
     '登录': 'Sign in',
     '注册': 'Sign up',
     '账号': 'Account',
@@ -3018,7 +3012,6 @@ const I18N = {
     '西部': 'ウエスタン',
     '库页菜单标题': 'マイライブラリ',
     '暂无数据': 'データがありません',
-    '暂无': 'なし',
     '片花': '予告編',
     '影评': 'レビュー',
     '暂无片花视频': '予告編はまだありません。下のリンクからどうぞ',
@@ -3299,7 +3292,6 @@ const I18N = {
     '加载更多': '더 보기',
     '加载中…': '불러오는 중…',
     '暂无数据': '아직 내용이 없어요',
-    '暂无': '없음',
     '登录': '로그인',
     '注册': '회원가입',
     '账号': '계정',
@@ -4420,8 +4412,6 @@ const TMDB_MOVIE_GENRES=[
   {id:10752,name:'战争',tag:'战争'},
   {id:37,name:'西部',tag:'西部'},
 ];
-// 数据侧无独立标签、库中 0 条的 TMDB 题材：置灰不可选（不是烂片，是入库并入剧情/合并标签）。
-const EMPTY_GENRES=new Set(['电视电影','西部']);
 function movieGenreTag(name){
   const g=TMDB_MOVIE_GENRES.find(x=>x.name===name||String(x.id)===String(name));
   return g?g.tag:name;
@@ -7217,7 +7207,7 @@ function renderFilterPanel(){
   // 不再只露出题材、让人误以为发现页只有电影。
   if(!state.accInit){Object.keys(state.accOpen).forEach(k=>state.accOpen[k]=(k==='type'));state.accInit=true;}
   const genreNames=(d.genres||[]).map(x=>t(typeof x==='object'?(x.name||x.id):x));
-  const pill=(k,v,label,on,disabled)=>`<button class="acc-pill focusable ${on?'on':''} ${disabled?'disabled':''}" data-fk="${k}" data-fv="${esc(JSON.stringify(v))}" aria-pressed="${on?'true':'false'}" ${disabled?'aria-disabled="true" title="'+esc(t('暂无数据'))+'"':''}>${esc(label)}${disabled?'<span class="pill-na">'+esc(t('暂无'))+'</span>':''}</button>`;
+  const pill=(k,v,label,on)=>`<button class="acc-pill focusable ${on?'on':''}" data-fk="${k}" data-fv="${esc(JSON.stringify(v))}" aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
   const acc=(key,title,inner,info)=>{
     // v1.6：分级手风琴——点标题才展开选项，题材默认展开（卖点，排第一）。
     const open=state.accOpen[key]===true;
@@ -7230,7 +7220,7 @@ function renderFilterPanel(){
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('返回')}">← ${t('返回')}</button></div>`:'')+
     `<div class="fd-body">
       ${acc('type',t('类型'),`<div class="acc-row">${gOf('type').opts.map(([v,label])=>pill('type',v,label,filterEquals(d.type,v))).join('')}</div>`)}
-      ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,t(label),(d.genres||[]).some(x=>filterEquals(x,v)),EMPTY_GENRES.has((v&&v.name)||label))).join('')}</div>`)}
+      ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,t(label),(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
       ${acc('langTags',t(gOf('langTags').title),`<div class="fd-langmatrix">${LANG_MATRIX.map(g=>`<div class="fd-lg"><span class="fd-lg-name">${t(g.group)}</span><div class="acc-row">${g.items.map(([label,code])=>pill('langTags',code,t(label),(d.langTags||[]).some(x=>filterEquals(x,code)))).join('')}</div></div>`).join('')}</div>`,true)}
       ${acc('year',t('年代'),`<div class="fd-range"><div class="yr-slider" id="yr-slider"><div class="yr-track"></div><div class="yr-fill" id="yr-fill"></div><input type="range" id="year-lo" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[0]}" aria-label="${t('起始年代')}"><input type="range" id="year-hi" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[1]}" aria-label="${t('结束年代')}"></div><div class="yr-ticks"><span class="key" id="tick-lo"></span><span class="key" id="tick-hi"></span></div><div class="fd-range-val" id="year-range-label">${esc(yearRangeText(ysel))}</div></div>`)}
@@ -7249,7 +7239,6 @@ function renderFilterPanel(){
   });
   // 胶囊点击＝取反：横版即时刷新右侧；竖版改 draft + 底部「查看结果」提交。
   $$('[data-fk]',panel).forEach(b=>b.onclick=()=>{
-    if(b.classList.contains('disabled'))return; // 空题材(西部/电视电影)不可选
     const k=b.dataset.fk, v=JSON.parse(b.dataset.fv), g=gOf(k), dd=liveFilterTarget();
     if(k==='sort'){
       dd.sort=v; state.filters.sort=v;
