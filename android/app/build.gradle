@@ -50,6 +50,9 @@ android {
             dimension 'edition'
             applicationId 'com.truegrid.pinwei.intl'
             versionNameSuffix '-intl'
+            // v1.9：AdMob SDK(play-services-ads 25.5.0) 要求 minSdk>=24。仅 intl 提高，
+            // cn 保持 21 继续兼容老 TV 盒子——flavor 级 minSdk 覆盖，互不影响。
+            minSdk 24
             // intl 版注入 PinweiIntl——网页端 YJAds 据此判定"国际版"激活广告框架。
             resValue 'string', 'edition_tag', ' PinweiIntl'
 
