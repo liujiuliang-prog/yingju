@@ -8,9 +8,12 @@
 <script src="config.js"></script>
 <script>
 // v1.2 广告变现预留：默认全关、广告位 ID 留空。开关关闭时不请求、不渲染、不显示，零副作用。
-// 国际版优先：仅当 UA 含 PinweiIntl 标识(由 intl flavor 原生注入)时广告框架才激活；cn 版永不激活(将来阉割)。
+// v1.6 合规修正（谷歌政策）：AdSense 仅限公开网页，禁止用于 APP（含 WebView）。本 APP 的 UA 含
+//   PinweiAndroid 标记，网页侧广告框架在 APP WebView 内恒不激活，AdSense 脚本永不进入 WebView；
+//   APP 内广告一律由原生 AdMob SDK 提供（见 AdSplash）。webProvider 仅服务公开网页直接访问。
 window.YJ_ADS = {
-  enabled: false, intlOnly: true, provider: '', slotFeed: '', slotDetail: '', slotSplash: '', feedEvery: 6,
+  enabled: false, intlOnly: true, webProvider: '', appProvider: 'admob',
+  slotFeed: '', slotDetail: '', slotSplash: '', feedEvery: 6,
   adClick: 'external' // external=广告落地页独立浏览器 / passthrough=交原生默认
 };
 // v1.4 IAP 去广告预留（国际版专属，Google Play Billing）：默认全关、商品 ID 留空、不引依赖。
@@ -6456,15 +6459,18 @@ async function shareSearchToPlayer(c){
   await copySearchKeyword(c);
 }
 // ===== v1.2 广告变现预留框架（默认全关、零副作用）=====
-// 开关关闭 / 未接联盟 / 非国际版时，以下函数全部 no-op，不碰 DOM、不发请求。
+// v1.6 合规修正：仅服务公开网页；APP WebView(UA 含 PinweiAndroid)内 on() 恒 false，
+//   AdSense 等网页联盟脚本绝不进入 WebView；APP 内广告走原生 AdMob SDK(AdSplash)。
 var YJAds = (function(){
   function cfg(){ return window.YJ_ADS||{}; }
   function isIntlAPP(){ return /PinweiIntl/i.test(navigator.userAgent||''); }
+  // 是否在 APP 内嵌 WebView：UA 含 PinweiAndroid（cn/intl 均由原生注入）。
+  function isAppWebView(){ return /PinweiAndroid/i.test(navigator.userAgent||''); }
   function on(){
     var c=cfg();
     if(c.enabled!==true) return false;
-    if(c.intlOnly!==false && !isIntlAPP()) return false;
-    if(!c.provider) return false;
+    if(isAppWebView()) return false;              // 合规红线：APP WebView 内禁网页联盟(AdSense)脚本
+    if(!c.webProvider) return false;
     return true;
   }
   function feedSlot(){
@@ -6477,7 +6483,7 @@ var YJAds = (function(){
   }
   function boot(){
     if(!on()) return;
-    // TODO(v1.2 接入时)：按 cfg().provider 动态加载联盟 SDK，并填充 [data-ad-slot] 容器。
+    // TODO(v1.6 接入时，仅公开网页)：按 cfg().webProvider 加载联盟脚本；APP WebView 内严禁 AdSense。
     bindAdClicks();
   }
   // v1.3 广告点击委托：落地页走独立浏览器；仅框架激活时绑定，关闭时零副作用。
@@ -6498,7 +6504,7 @@ var YJAds = (function(){
       else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} }
     }, true);
   }
-  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
+  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 // v1.4 IAP 去广告预留：购买成功后关广告框架。默认全关、零副作用、无 Billing 依赖。
 var YJIAP = (function(){

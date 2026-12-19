@@ -6,16 +6,19 @@ import android.app.Activity;
  * 国际版（intl flavor）开屏广告预留实现。
  *
  * v1.2 广告变现决策：先做国际版。当前为预留空实现——默认不初始化、不请求、不展示，
- * 零副作用。联盟账号（AdMob 等）与广告位 ID 到位后，仅在 src/intl/ 内填充：
- *   1) build.gradle intl flavor 增加对应广告 SDK 依赖；
+ * 零副作用。合规红线（v1.6）：APP 内广告仅可走 AdMob SDK；谷歌政策禁止在 APP 及内嵌 WebView
+ * 内使用 AdSense（违规会判无效流量，并可能导致 AdSense 与关联 AdMob 账号永久封禁）。
+ * AdMob 账号与广告位 ID 到位后，仅在 src/intl/ 内填充：
+ *   1) build.gradle intl flavor 增加 AdMob SDK 依赖；
  *   2) 在此 init() 内按 AppID/广告位 ID 初始化并在合适的时机展示开屏；
- *   3) 与前端 YJAds（网页原生位）独立，二者可分别开关。
+ *   3) 与前端 YJAds（仅公开网页原生位）独立，二者可分别开关；APP 内不得加载 AdSense。
  * cn 包不含本文件，反编译无广告 SDK 痕迹。
  */
 final class AdSplash {
-    /** 国际版开屏广告预留入口；当前 no-op，接入联盟后再启用。 */
+    /** 国际版开屏广告预留入口；当前 no-op，接入 AdMob 后再启用。 */
     static void init(Activity activity) {
-        // TODO(v1.2 接入时)：AdMob 开屏初始化 + 加载 + 展示，配合 Activity 生命周期。
+        // TODO(v1.6 接入时)：仅接 AdMob SDK——开屏初始化 + 加载 + 展示，配合 Activity 生命周期。
+        // 严禁在此加载 AdSense 或任何网页联盟脚本（APP/WebView 内政策禁止 + 账号连坐封禁）。
     }
 
     /**

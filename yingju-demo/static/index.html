@@ -18,14 +18,18 @@ window.YJ_SHOW_GUIDE = true;
 // v1.53 打赏展示版总开关：demo=仅展示界面(支付全为占位/外链待配置)；正式接入收款后改为 live 并填真实收款信息。
 window.YJ_DONATE_MODE = 'demo';
 // v1.2 广告变现预留：默认全关、广告位 ID 留空。开关关闭时不请求、不渲染、不显示，零副作用。
-// 国际版优先：仅当 UA 含 PinweiIntl 标识(由 intl flavor 原生注入)时广告框架才激活；cn 版永不激活(将来阉割)。
-// 联盟账号与广告位 ID 到位后：填 provider/slotId + 设 enabled:true 即上线，无需改结构。
+// v1.6 合规修正（谷歌政策）：AdSense 仅限公开可访问的网页，禁止用于移动应用（原生 APP 及内嵌 WebView）。
+//   本 APP 是 WebView 容器，网页经 UA 标记 PinweiAndroid 识别——APP 内网页侧广告框架恒不激活，
+//   AdSense 脚本永不进入 WebView；APP 内广告一律由原生 AdMob SDK 提供（见 AdSplash），避免账号连坐封禁。
+//   webProvider 仅服务"公开网页直接访问"（deploy-pages 部署站点），与 APP 无关。
+// 联盟账号与广告位 ID 到位后：填 webProvider/slot + 设 enabled:true 即上线（仅公开网页），无需改结构。
 window.YJ_ADS = {
   enabled: false,          // 总开关：false=完全不请求不显示
-  intlOnly: true,          // true=仅国际版(UA 含 PinweiIntl)启用；国内版阉割
-  provider: '',            // 联盟：'adsense'|'csj'|'gdt'|'baidu'，留空=未接
-  slotFeed: '',            // 推荐流原生广告位 ID
-  slotDetail: '',          // 详情页广告位 ID
+  intlOnly: true,          // 兼容旧字段（公开网页侧保留）；APP 内由 isAppWebView 强制关闭广告框架
+  webProvider: '',         // 公开网页联盟：'adsense'|'csj'|'gdt'|'baidu'，留空=未接。APP WebView 内恒不加载
+  appProvider: 'admob',    // APP 内广告平台：仅 AdMob（网页侧不读，由原生 AdSplash 使用）
+  slotFeed: '',            // 推荐流原生广告位 ID（公开网页）
+  slotDetail: '',          // 详情页广告位 ID（公开网页）
   slotSplash: '',          // 开屏广告位 ID（由原生 intl/AdSplash 读取，前端留档）
   feedEvery: 6,            // 推荐流每 N 张卡插一个原生位(占位)
   // v1.3 广告点击策略：'external'=独立浏览器打开落地页（默认，联盟转化追踪要求停留）；
@@ -8227,15 +8231,20 @@ async function shareSearchToPlayer(c){
 }
 // ===== v1.2 广告变现预留框架（默认全关、零副作用）=====
 // 设计原则：开关关闭 / 未接联盟 / 非国际版时，以下函数全部 no-op，不碰 DOM、不发请求。
-// 国际版优先：靠原生注入的 UA 标识 PinweiIntl 判定版本；cn 版不含该标识，永不激活。
+// v1.6 合规修正：网页侧广告框架(YJAds)仅服务"公开网页直接访问"。
+//   识别到 APP WebView(UA 含 PinweiAndroid，cn/intl 均由原生注入)时 on() 恒 false——
+//   AdSense 等网页联盟脚本绝不进入 WebView(谷歌政策禁止，且会连坐封禁 AdMob 账号)。
+//   APP 内广告统一由原生 AdMob SDK 负责(AdSplash)。isIntlAPP() 保留仅供 IAP 判定。
 var YJAds = (function(){
   function cfg(){ return window.YJ_ADS||{}; }
   function isIntlAPP(){ return /PinweiIntl/i.test(navigator.userAgent||''); }
+  // 是否在 APP 内嵌 WebView：UA 含 PinweiAndroid（cn/intl 均由原生注入）。
+  function isAppWebView(){ return /PinweiAndroid/i.test(navigator.userAgent||''); }
   function on(){
     var c=cfg();
     if(c.enabled!==true) return false;            // 总开关关闭
-    if(c.intlOnly!==false && !isIntlAPP()) return false; // 仅国际版
-    if(!c.provider) return false;                 // 未接联盟
+    if(isAppWebView()) return false;              // 合规红线：APP WebView 内禁网页联盟(AdSense)脚本
+    if(!c.webProvider) return false;              // 公开网页未接联盟
     return true;
   }
   // 推荐流原生广告位：返回占位 HTML；关闭时返回空串（不渲染）。
@@ -8248,11 +8257,12 @@ var YJAds = (function(){
     if(!on()||!cfg().slotDetail) return '';
     return '<div class="ad-slot ad-detail" data-ad-slot="'+esc(cfg().slotDetail)+'" aria-hidden="true"></div>';
   }
-  // 联盟脚本加载钩子：账号/ID 到位后在此按 provider 注入对应 SDK；预留空实现。
+  // 联盟脚本加载钩子：账号/ID 到位后在此按 webProvider 注入公开网页联盟 SDK；预留空实现。
   function boot(){
-    if(!on()) return;                              // 关闭时什么都不做
-    // TODO(v1.2 接入时)：按 cfg().provider 动态加载联盟 SDK，并填充 [data-ad-slot] 容器。
-    // 国际版候选 AdSense；国内版候选穿山甲/优量汇/百度(需备案)。
+    if(!on()) return;                              // 关闭时 / APP WebView 内：什么都不做
+    // TODO(v1.6 接入时，仅公开网页)：按 cfg().webProvider 动态加载联盟脚本，填充 [data-ad-slot]。
+    // 公开网页可接 AdSense/百度 H5；严禁在 APP WebView 内加载 AdSense(政策禁止+连坐封禁)，
+    // APP 内广告走原生 AdMob SDK(AdSplash)，与本框架无关。
     bindAdClicks();                                // 激活后统一绑定广告点击委托
   }
   // v1.3 广告点击委托：广告落地页走独立浏览器（不被 Custom Tabs 一键拉回），
@@ -8271,11 +8281,11 @@ var YJAds = (function(){
       e.preventDefault();
       e.stopPropagation();
       var bridge = window.PinweiBridge;
-      if(bridge && typeof bridge.openAd==='function') bridge.openAd(url); // APP：独立浏览器
-      else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} } // 浏览器降级
+      if(bridge && typeof bridge.openAd==='function') bridge.openAd(url); // 兼容：APP 内(本框架不激活，理论不触发)
+      else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} } // 公开网页：独立标签页
     }, true);
   }
-  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
+  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 // ===== v1.4 IAP 去广告预留框架（默认全关、零副作用、不引 Billing 依赖）=====
 // 购买校验在原生 intl flavor 完成（Google Play Billing），成功后由原生调 PinweiBridge.onIapPurchased('true')，
