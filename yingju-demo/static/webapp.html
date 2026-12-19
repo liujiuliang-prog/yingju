@@ -18,6 +18,8 @@ window.YJ_ADS = {
 };
 // v1.4 IAP 去广告预留（国际版专属，Google Play Billing）：默认全关、商品 ID 留空、不引依赖。
 window.YJIAP = { enabled: false, productId: '', intlOnly: true, adsOffOnPurchase: true };
+// v1.7 支持者降频实验（仅公开网页，默认关、可回退、零副作用）：见 index.html 同名字段说明。
+window.YJ_SUPPORTER = { enabled: false, feedEvery: 18, hideDetail: false, key: 'yj_supporter' };
 // v1.2 增值内容展现：推荐页/筛选页显示原创机制说明，让"个性化推荐 + 多维交叉筛选"价值可见，防低价值误判。默认开。
 window.YJ_SHOW_GUIDE = true;
 </script>
@@ -4561,7 +4563,8 @@ async function initRecInfinite(grid){
 function drawRecGrid(grid){
   if(!grid||!grid.isConnected)return;
   // v1.2 广告预留：每 feedEvery 张卡插一个原生广告位；开关关闭时 feedSlot() 返回空串，输出不变。
-  const every=Math.max(1,Number((window.YJ_ADS||{}).feedEvery)||6);
+  // v1.7：支持者实验开启时为更稀的间隔；默认关时等价于普通 feedEvery，输出不变。
+  const every=YJAds.effectiveFeedEvery();
   const cards=state.recInfinite.map((c,i)=>cardHTML(c)+((i+1)%every===0?YJAds.feedSlot():'')).join('');
   const tail=state.recHasMore?recSentinelHTML(false):recExploreHTML();
   grid.innerHTML=cards+tail;
@@ -6463,6 +6466,7 @@ async function shareSearchToPlayer(c){
 //   AdSense 等网页联盟脚本绝不进入 WebView；APP 内广告走原生 AdMob SDK(AdSplash)。
 var YJAds = (function(){
   function cfg(){ return window.YJ_ADS||{}; }
+  function supCfg(){ return window.YJ_SUPPORTER||{}; }
   function isIntlAPP(){ return /PinweiIntl/i.test(navigator.userAgent||''); }
   // 是否在 APP 内嵌 WebView：UA 含 PinweiAndroid（cn/intl 均由原生注入）。
   function isAppWebView(){ return /PinweiAndroid/i.test(navigator.userAgent||''); }
@@ -6473,12 +6477,28 @@ var YJAds = (function(){
     if(!c.webProvider) return false;
     return true;
   }
+  // v1.7 支持者降频（仅公开网页；默认关、APP 内恒无效）：标记由 index.html 打赏确认写入，同域共享。
+  function isSupporter(){
+    if(supCfg().enabled!==true || isAppWebView()) return false;
+    try{ return localStorage.getItem(supCfg().key||'yj_supporter')==='1'; }catch(_){ return false; }
+  }
+  function markSupporter(){
+    if(supCfg().enabled!==true || isAppWebView()) return false;
+    try{ localStorage.setItem(supCfg().key||'yj_supporter','1'); }catch(_){}
+    return true;
+  }
+  function effectiveFeedEvery(){
+    var base=Math.max(1,Number(cfg().feedEvery)||6);
+    if(isSupporter()){ var n=Number(supCfg().feedEvery)||0; if(n>base) return n; }
+    return base;
+  }
   function feedSlot(){
     if(!on()||!cfg().slotFeed) return '';
     return '<div class="ad-slot ad-feed" data-ad-slot="'+esc(cfg().slotFeed)+'" aria-hidden="true"></div>';
   }
   function detailSlot(){
     if(!on()||!cfg().slotDetail) return '';
+    if(supCfg().hideDetail===true && isSupporter()) return ''; // 支持者隐藏详情广告位
     return '<div class="ad-slot ad-detail" data-ad-slot="'+esc(cfg().slotDetail)+'" aria-hidden="true"></div>';
   }
   function boot(){
@@ -6504,7 +6524,7 @@ var YJAds = (function(){
       else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} }
     }, true);
   }
-  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
+  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, isSupporter:isSupporter, markSupporter:markSupporter, effectiveFeedEvery:effectiveFeedEvery, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 // v1.4 IAP 去广告预留：购买成功后关广告框架。默认全关、零副作用、无 Billing 依赖。
 var YJIAP = (function(){

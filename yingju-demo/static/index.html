@@ -46,6 +46,17 @@ window.YJIAP = {
   intlOnly: true,          // 仅国际版生效
   adsOffOnPurchase: true   // 购买成功后关闭广告框架（YJAds.enabled=false）
 };
+// v1.7 支持者降频实验（仅公开网页，默认关、可回退、零副作用）：
+// 定位为"感谢回馈"而非"付费去广告"对价——不承诺去广告，只降频。标记仅本机匿名布尔
+// (localStorage yj_supporter，无账号/不绑身份)，由用户主动"我已打赏"确认后写入，我方不校验真伪。
+// 启用前置：必须先改写打赏文案里的"无广告/不解锁任何内容"表述，否则与广告上线事实冲突(虚假宣传)。
+// APP 内天然不生效：YJAds.on() 在 WebView 内恒 false，广告框架不渲染，降频无从谈起。
+window.YJ_SUPPORTER = {
+  enabled: false,          // 实验总开关：false=完全不降频(默认)
+  feedEvery: 18,           // 支持者推荐流插位间隔(普通 6 的 3 倍=频率降为 1/3)；仅在 enabled 且是支持者时生效
+  hideDetail: false,       // 支持者是否隐藏详情页广告位(默认不隐藏，保守)
+  key: 'yj_supporter'      // 本机匿名标记键
+};
 (function(){
   var ua=navigator.userAgent||'', d=document.documentElement;
   // v1.20：与 detectDevice() 同规则——先认 ?mode=，再用 TV 白名单，最后才是手机 UA。
@@ -4862,7 +4873,7 @@ const DONATE_TEXT={
     amtLabel:'选一个金额',custom:'自定义',customPh:'其它金额',wechat:'微信赞赏码',alipay:'支付宝收款码',qrPlaceholder:'二维码占位',qrTip:'展示版：收款码待配置，上线后在此显示赞赏码 / 收款码',
     kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'小额支持',bmcSub:'请杯咖啡',paypalSub:'无需注册',payHint:'支付由平台完成，我们不会看到你的支付信息。',
     domestic:'国内',overseas:'海外',confirm:'我已打赏 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
-    thanks:'谢谢你的支持 ❤️',thanksSub:'打赏不解锁任何内容，只是一份鼓励。我们会继续把推荐做得更准。',demoTag:'界面展示 · 未接入支付',
+    thanks:'谢谢你的支持 ❤️',thanksSub:'打赏不解锁任何内容，只是一份鼓励。我们会继续把推荐做得更准。',supporterThanks:'谢谢你的支持。作为感谢，推荐流里的广告展示已为你减少——广告仍在，只是打扰更少。',demoTag:'界面展示 · 未接入支付',
     quotes:['愿你总能遇见好电影。','May the Force be with you.','好的电影，值得被认真对待。','Here’s looking at you, kid.'],
     amtTip:'一杯咖啡',amtMeal:'一顿简餐',amtServer:'一月服务器',amtBig:'大力支持',close:'关闭',ackNote:'纯自愿，不提供任何内容解锁或会员权益。',
     minor:'未成年人请勿打赏',limitTip:'自愿小额支持，单笔不超过 ¥{n}',overLimit:'单笔金额不能超过 ¥{n}，感谢你的心意'},
@@ -4870,7 +4881,7 @@ const DONATE_TEXT={
     amtLabel:'選一個金額',custom:'自訂',customPh:'其它金額',wechat:'微信讚賞碼',alipay:'支付寶收款碼',qrPlaceholder:'二維碼佔位',qrTip:'展示版：收款碼待配置，上線後在此顯示讚賞碼 / 收款碼',
     kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'小額支持',bmcSub:'請杯咖啡',paypalSub:'無需註冊',payHint:'支付由平台完成，我們不會看到你的支付資訊。',
     domestic:'國內',overseas:'海外',confirm:'我已打賞 ¥{n}（演示）',confirmEn:'I’ve donated ${n} (demo)',
-    thanks:'感謝你的支持 ❤️',thanksSub:'打賞不解鎖任何內容，只是一份鼓勵。我們會繼續把推薦做得更準。',demoTag:'介面展示 · 未接入支付',
+    thanks:'感謝你的支持 ❤️',thanksSub:'打賞不解鎖任何內容，只是一份鼓勵。我們會繼續把推薦做得更準。',supporterThanks:'感謝你的支持。作為感謝，推薦流裡的廣告展示已為你減少——廣告仍在，只是打擾更少。',demoTag:'介面展示 · 未接入支付',
     quotes:['願你總能遇見好電影。','May the Force be with you.','好的電影，值得被認真對待。','Here’s looking at you, kid.'],
     amtTip:'一杯咖啡',amtMeal:'一頓簡餐',amtServer:'一月伺服器',amtBig:'大力支持',close:'關閉',ackNote:'純自願，不提供任何內容解鎖或會員權益。',
     minor:'未成年人請勿打賞',limitTip:'自願小額支持，單筆不超過 ¥{n}',overLimit:'單筆金額不能超過 ¥{n}，感謝你的心意'},
@@ -4878,7 +4889,7 @@ const DONATE_TEXT={
     amtLabel:'Choose an amount',custom:'Custom',customPh:'Other amount',wechat:'WeChat tip jar',alipay:'Alipay QR',qrPlaceholder:'QR placeholder',qrTip:'Demo only: payment QR not configured. Real QR codes will appear here at launch.',
     kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'A small tip',bmcSub:'Buy a coffee',paypalSub:'No sign-up needed',payHint:'Payments are handled by the platform. We never see your payment details.',
     domestic:'China',overseas:'International',confirmEn:'I’ve donated ${n} (demo)',confirm:'I’ve donated ¥{n} (demo)',
-    thanks:'Thank you ❤️',thanksSub:'This donation unlocks nothing — it’s just encouragement. We’ll keep making recommendations better.',demoTag:'UI preview · payments not connected',
+    thanks:'Thank you ❤️',thanksSub:'This donation unlocks nothing — it’s just encouragement. We’ll keep making recommendations better.',supporterThanks:'Thank you for your support. As a thank-you, we’ve reduced ad frequency in your feed — ads still appear, just less often.',demoTag:'UI preview · payments not connected',
     quotes:['May the Force be with you.','Here’s looking at you, kid.','May you always find a good film.','A good film deserves to be taken seriously.'],
     amtTip:'One coffee',amtMeal:'A simple meal',amtServer:'One month server',amtBig:'Generous',close:'Close',ackNote:'Voluntary only. No content unlock or membership perks.',
     minor:'Minors should not donate',limitTip:'Voluntary small tip — up to ${n} per gift',overLimit:'One gift cannot exceed ${n}. Thanks for the thought!'},
@@ -4886,7 +4897,7 @@ const DONATE_TEXT={
     amtLabel:'金額を選ぶ',custom:'任意',customPh:'其它の金額',wechat:'WeChat 投げ銭',alipay:'Alipay QR',qrPlaceholder:'QR プレースホルダー',qrTip:'デモ表示：QR 未設定です。公開時にここに QR が表示されます。',
     kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'少しの応援',bmcSub:'コーヒーをおごる',paypalSub:'登録不要',payHint:'決済はプラットフォームが処理し、支払情報は当方に渡りません。',
     domestic:'中国',overseas:'海外',confirmEn:'${n} ドルを応援しました（デモ）',confirm:'¥{n} を応援しました（デモ）',
-    thanks:'ご支援ありがとうございます ❤️',thanksSub:'この応援は何も解除しません。ただの応援です。これからもおすすめをより正確にします。',demoTag:'画面プレビュー · 決済未接続',
+    thanks:'ご支援ありがとうございます ❤️',thanksSub:'この応援は何も解除しません。ただの応援です。これからもおすすめをより正確にします。',supporterThanks:'ご支援ありがとうございます。感謝として、おすすめの広告表示を減らしました。広告は残りますが、表示回数は少なくなりました。',demoTag:'画面プレビュー · 決済未接続',
     quotes:['May the Force be with you.','良い映画にいつも出会えますように。','Here’s looking at you, kid.'],
     amtTip:'一杯のコーヒー',amtMeal:'一杯の食事',amtServer:'一か月のサーバー',amtBig:'大きい応援',close:'閉じる',ackNote:'任意の応援です。コンテンツ解除や会員特典はありません。',
     minor:'未成年の方はご応援にならないでください',limitTip:'任意の少額応援です。1回 ${n} まで',overLimit:'1回の金額は ${n} を超えられません。ありがとうございます。'},
@@ -4894,7 +4905,7 @@ const DONATE_TEXT={
     amtLabel:'금액 선택',custom:'직접 입력',customPh:'다른 금액',wechat:'WeChat 후원',alipay:'Alipay QR',qrPlaceholder:'QR 자리표시자',qrTip:'데모 표시: QR 미설정입니다. 공개 시 여기에 QR이 표시됩니다.',
     kofi:'Ko-fi',bmc:'Buy Me a Coffee',paypal:'PayPal',kofiSub:'작은 후원',bmcSub:'커피 한 잔',paypalSub:'가입 없이 가능',payHint:'결제는 플랫폼에서 처리되며 결제 정보는 본인에게 보이지 않습니다.',
     domestic:'중국',overseas:'해외',confirmEn:'${n} 달러를 후원했습니다 (데모)',confirm:'¥{n}을 후원했습니다 (데모)',
-    thanks:'후원해 주셔서 감사합니다 ❤️',thanksSub:'이 후원은 아무것도 해금하지 않습니다. 그저 응원일 뿐입니다. 추천을 더 정확하게 만들겠습니다.',demoTag:'화면 미리보기 · 결제 미연결',
+    thanks:'후원해 주셔서 감사합니다 ❤️',thanksSub:'이 후원은 아무것도 해금하지 않습니다. 그저 응원일 뿐입니다. 추천을 더 정확하게 만들겠습니다.',supporterThanks:'후원해 주셔서 감사합니다. 감사의 표시로 추천 피드의 광고 노출을 줄였습니다. 광고는 그대로이지만 표시 횟수는 적어졌습니다.',demoTag:'화면 미리보기 · 결제 미연결',
     quotes:['May the Force be with you.','좋은 영화를 늘 만날 수 있기를.','Here’s looking at you, kid.'],
     amtTip:'커피 한 잔',amtMeal:'한 끼 식사',amtServer:'한 달 서버',amtBig:'큰 후원',close:'닫기',ackNote:'자발적 후원이며 콘텐츠 해금이나 멤버십 혜택은 없습니다.',
     minor:'미성년자는 후원하지 마세요',limitTip:'자발적 소액 후원이며 1회 ${n} 이하',overLimit:'1회 금액은 ${n}을 넘을 수 없습니다. 감사합니다.'}
@@ -4920,10 +4931,13 @@ function openDonate(region){
   function render(){
     $('#modal-box').classList.add('donate-modal');
     if(step==='thanks'){
+      // v1.7：实验启用且为支持者时用中性"降频"文案；默认关闭时完全走原 thanksSub(零副作用)。
+      const isSupporterNow=(typeof YJAds!=='undefined'&&YJAds.isSupporter&&YJAds.isSupporter());
+      const subKey=isSupporterNow?'supporterThanks':'thanksSub';
       openModal(`<div class="dm-thanks">
         <div class="dk">❤️</div><h3>${esc_(don('thanks'))}</h3>
         <p class="dq">“${esc_(quote)}”</p>
-        <p class="dm-note">${esc_(don('thanksSub'))}</p>
+        <p class="dm-note">${esc_(don(subKey))}</p>
       </div>
       <button class="btn primary" data-don="close">${esc_(don('close'))}</button>`);
       bind(); return;
@@ -4985,6 +4999,7 @@ function openDonate(region){
           const val=Number(customVal||amount)||0;
           if(!val){toast(PICK[state.lang.code]||PICK.zh);return;}
           if(val>DONATE_CFG.maxSingle){toast(don('overLimit').replace('{n}',DONATE_CFG.maxSingle));return;} // v1.55 单笔上限
+          if(typeof YJAds!=='undefined'&&YJAds.markSupporter)YJAds.markSupporter(); // v1.7 仅实验启用+公开网页写本机匿名标记
           step='thanks';render();return;
         }
         if(act==='close'){closeOverlays();return;}
@@ -5854,7 +5869,8 @@ async function initRecInfinite(grid){
 function drawRecGrid(grid){
   if(!grid||!grid.isConnected)return;
   // v1.2 广告预留：每 feedEvery 张卡插一个原生广告位；开关关闭时 feedSlot() 返回空串，输出不变。
-  const every=Math.max(1,Number((window.YJ_ADS||{}).feedEvery)||6);
+  // v1.7：支持者实验开启时为更稀的间隔；默认关时 effectiveFeedEvery() 等价于普通 feedEvery，输出不变。
+  const every=YJAds.effectiveFeedEvery();
   const cards=state.recInfinite.map((c,i)=>cardHTML(c)+((i+1)%every===0?YJAds.feedSlot():'')).join('');
   const tail=state.recHasMore?recSentinelHTML(false):recExploreHTML();
   grid.innerHTML=cards+tail;
@@ -8237,6 +8253,7 @@ async function shareSearchToPlayer(c){
 //   APP 内广告统一由原生 AdMob SDK 负责(AdSplash)。isIntlAPP() 保留仅供 IAP 判定。
 var YJAds = (function(){
   function cfg(){ return window.YJ_ADS||{}; }
+  function supCfg(){ return window.YJ_SUPPORTER||{}; }
   function isIntlAPP(){ return /PinweiIntl/i.test(navigator.userAgent||''); }
   // 是否在 APP 内嵌 WebView：UA 含 PinweiAndroid（cn/intl 均由原生注入）。
   function isAppWebView(){ return /PinweiAndroid/i.test(navigator.userAgent||''); }
@@ -8247,14 +8264,34 @@ var YJAds = (function(){
     if(!c.webProvider) return false;              // 公开网页未接联盟
     return true;
   }
+  // ===== v1.7 支持者降频（仅公开网页；默认关、APP 内恒无效）=====
+  function isSupporter(){
+    if(supCfg().enabled!==true || isAppWebView()) return false; // 实验关闭 / APP 内：恒非支持者
+    try{ return localStorage.getItem(supCfg().key||'yj_supporter')==='1'; }catch(_){ return false; }
+  }
+  function markSupporter(){
+    if(supCfg().enabled!==true || isAppWebView()) return false; // 实验关闭 / APP 内：不写标记
+    try{ localStorage.setItem(supCfg().key||'yj_supporter','1'); }catch(_){}
+    return true;
+  }
+  // 推荐流插位间隔：支持者是实验配置的间隔(更大=更稀)，否则用普通 feedEvery。
+  function effectiveFeedEvery(){
+    var base=Math.max(1,Number(cfg().feedEvery)||6);
+    if(isSupporter()){
+      var n=Number(supCfg().feedEvery)||0;
+      if(n>base) return n;
+    }
+    return base;
+  }
   // 推荐流原生广告位：返回占位 HTML；关闭时返回空串（不渲染）。
   function feedSlot(){
     if(!on()||!cfg().slotFeed) return '';
     return '<div class="ad-slot ad-feed" data-ad-slot="'+esc(cfg().slotFeed)+'" aria-hidden="true"></div>';
   }
-  // 详情页广告位：返回占位 HTML；关闭时返回空串。
+  // 详情页广告位：返回占位 HTML；关闭时返回空串；v1.7 支持者且配置隐藏时也返回空串。
   function detailSlot(){
     if(!on()||!cfg().slotDetail) return '';
+    if(supCfg().hideDetail===true && isSupporter()) return ''; // 支持者隐藏详情广告位
     return '<div class="ad-slot ad-detail" data-ad-slot="'+esc(cfg().slotDetail)+'" aria-hidden="true"></div>';
   }
   // 联盟脚本加载钩子：账号/ID 到位后在此按 webProvider 注入公开网页联盟 SDK；预留空实现。
@@ -8285,7 +8322,7 @@ var YJAds = (function(){
       else { try{ window.open(url,'_blank','noopener,noreferrer'); }catch(_){} } // 公开网页：独立标签页
     }, true);
   }
-  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
+  return {on:on, isIntlAPP:isIntlAPP, isAppWebView:isAppWebView, isSupporter:isSupporter, markSupporter:markSupporter, effectiveFeedEvery:effectiveFeedEvery, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot, bindAdClicks:bindAdClicks};
 })();
 // ===== v1.4 IAP 去广告预留框架（默认全关、零副作用、不引 Billing 依赖）=====
 // 购买校验在原生 intl flavor 完成（Google Play Billing），成功后由原生调 PinweiBridge.onIapPurchased('true')，
