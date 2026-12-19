@@ -29,11 +29,14 @@ for c in LATAM: DOMAIN_MAP.setdefault(c, 7)
 for c in SOUTHEAST_ASIA: DOMAIN_MAP.setdefault(c, 8)
 for c in INDIA: DOMAIN_MAP.setdefault(c, 9)
 
-# ---- TMDB genre id → 16 题材 ----
+# ---- TMDB genre id → 题材 ----
+# 2026-12-19：修复丢弃式合并 bug——西部(37)原被并入"剧情"导致西部片标签丢失
+# （黄金三镖客/姜戈/与狼共舞等源数据带 Western/西部，入库后只剩剧情）。
+# 西部独立成标签。悬疑惊悚/音乐歌舞保留规格书的有意合并，不动。
 GENRE_MAP = {28:"动作", 12:"冒险", 16:"动画", 35:"喜剧", 80:"犯罪", 99:"纪录片", 18:"剧情",
              10751:"家庭", 14:"奇幻", 36:"历史", 27:"恐怖", 10402:"音乐歌舞",
              9648:"悬疑惊悚", 53:"悬疑惊悚", 10749:"爱情", 878:"科幻", 10752:"战争",
-             10770:"剧情", 37:"剧情"}
+             10770:"剧情", 37:"西部"}
 
 def decade(year):
     if not year: return None

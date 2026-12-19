@@ -1,0 +1,93 @@
+name: 影视荐 · 一次性回填西部片题材标签（v1.77）
+
+# 2026-12-19：修复入库 bug——GENRE_MAP 曾把 TMDB 西部(37) 并入"剧情"，
+# 导致西部片标签丢失（黄金三镖客/姜戈/与狼共舞等只剩剧情）。
+# 本工作流：
+#   1) 恢复最新电影库缓存
+#   2) 用 TMDB /discover/movie?with_genres=37 拉西部片全集，与库内交集，补"西部"标签（幂等）
+#   3) 重生成快照 + 上传 KV（题材接口从 _gs 动态聚合，回填后自动出现"西部"）
+#   4) 保存回填后的电影库缓存（下次 daily-build 继承，持久不回退）
+# 之前已改 build_mirror.py 的 GENRE_MAP 37→西部，保证后续增量新增片自动带标签。
+# key 只从 secrets 注入，不打印、不落盘。
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只统计不写入（验证用）'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: backfill-genre-western
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests opencc-python-reimplemented
+
+      - name: 恢复电影库缓存
+        uses: actions/cache/restore@v4
+        id: cache-db
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-backfill-${{ github.run_id }}
+          restore-keys: mirror-db-
+
+      - name: 解压电影库
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if [ -f yingju-m1/data/mirror.db.gz ]; then
+            echo "已从 Actions Cache 恢复电影库"
+          else
+            echo "缓存未命中，使用仓库初始引导包"
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db
+
+      - name: 回填西部片题材标签
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          DRY=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then DRY="--dry-run"; fi
+          python3 yingju-m1/pipeline/backfill_western_genre.py $DRY
+
+      - name: 重建云端快照
+        env:
+          SNAPSHOT_MIN_VOTE: '0'
+        run: |
+          cd yingju-demo/cloud
+          python3 build_snapshot.py
+          python3 ../../yingju-m1/pipeline/build_i18n_tags.py
+          echo "- 快照重建完成" >> $GITHUB_STEP_SUMMARY
+
+      - name: 上传快照到 Cloudflare KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 deploy/kv_upload.py
+
+      - name: 压缩电影库
+        run: |
+          gzip -9 -c yingju-m1/data/mirror.db > yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db.gz
+
+      - name: 保存电影库缓存（下次每日构建继承）
+        uses: actions/cache/save@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-backfill-${{ github.run_id }}
