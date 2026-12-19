@@ -59,6 +59,9 @@ public class MainActivity extends Activity {
     // v1.9 广告生命周期：标记是否经历过 onPause，用于区分"冷启动"与"切回前台"。
     // 开屏只在切回前台时展示（冷启动不弹，符合官方"加载屏期间不打断"最佳实践）。
     private boolean wasPaused = false;
+    // v1.10 扫码：请求码 + 是否支持相机（TV 无相机时隐藏扫码入口）。
+    private static final int REQ_SCAN = 42;
+    private boolean hasCamera = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +73,9 @@ public class MainActivity extends Activity {
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_USER;
         setRequestedOrientation(originalOrientation);
+        // v1.10：检测相机硬件，供网页端决定是否显示「扫一扫」入口。
+        hasCamera = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+                || android.hardware.Camera.getNumberOfCameras() > 0;
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -137,6 +143,7 @@ public class MainActivity extends Activity {
 
         // v1.0.5：JS 桥接——供简介页「分享到播放器」把搜索关键字交给系统里的
         // TVBox 系播放器（FongMi/影视仓等支持 ACTION_SEARCH 带词直达搜索页）。
+        // v1.10：同一桥接对象新增 scanQR()/hasCamera()——扫电视配对二维码。
         web.addJavascriptInterface(new PinweiBridge(), "PinweiBridge");
 
         chrome = new PinweiChromeClient();
@@ -212,6 +219,31 @@ public class MainActivity extends Activity {
                 }
             });
             return true;
+        }
+
+        /**
+         * v1.10 扫码入口：网页端「扫一扫」点击时调用，启动内置扫码 Activity。
+         * 返回 boolean 供网页判断是否有相机能力——无相机（TV）返回 false，网页据此隐藏入口。
+         * 所有调用在 UI 线程执行。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean scanQR() {
+            if (isTv || !hasCamera) return false;
+            runOnUiThread(() -> {
+                try {
+                    Intent scan = new Intent(MainActivity.this, ScanActivity.class);
+                    startActivityForResult(scan, REQ_SCAN);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, R.string.scan_unavailable, Toast.LENGTH_SHORT).show();
+                }
+            });
+            return true;
+        }
+
+        /** 网页端据此决定是否在手机端显示「扫一扫」入口。 */
+        @android.webkit.JavascriptInterface
+        public boolean hasCamera() {
+            return !isTv && hasCamera;
         }
 
         private boolean startIfResolvable(Intent intent) {
@@ -374,6 +406,30 @@ public class MainActivity extends Activity {
         if (wasPaused) {
             wasPaused = false;
             AdSplash.onResume(this);
+        }
+    }
+
+    /**
+     * v1.10：接收扫码结果。ScanActivity 只回传本站配对链接（truegrid.cc.cd/phone-input.html?code=），
+     * 这里再次校验 host，确认站内后在 WebView 内打开，走手机登录/远程输入流程。
+     */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SCAN || resultCode != RESULT_OK || data == null || web == null) return;
+        String url = data.getStringExtra(ScanActivity.EXTRA_URL);
+        if (url == null) return;
+        try {
+            Uri u = Uri.parse(url);
+            String host = u.getHost();
+            if (host == null) return;
+            String h = host.toLowerCase(Locale.US);
+            // 双层白名单：站内在 WebView 打开；绝不把扫码结果交给外部浏览器。
+            if (isHostOrSub(h, "truegrid.cc.cd") || isHostOrSub(h, "pages.dev")) {
+                web.loadUrl(url);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "bad scan result: " + e.getMessage());
         }
     }
 

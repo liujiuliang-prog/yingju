@@ -201,6 +201,10 @@ html.tv .app:not(.tv):not(.mobile){display:grid;grid-template-columns:156px minm
 .side-account-bar .side-user{flex:1;min-width:0}
 .side-account-gear{width:38px;height:38px;flex:none;border:1px solid var(--line);background:#181C22;color:var(--dim);border-radius:10px;font-size:18px;font-weight:800;outline:none;display:grid;place-items:center}
 .side-account-gear:hover{color:var(--accent);border-color:var(--accent)}
+/* v1.10 扫码连接手机：电视/桌面账号栏按钮，手机端整条栏隐藏故不会显示 */
+.side-scan{height:38px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line);background:#181C22;color:var(--accent2);border-radius:10px;font-size:13px;font-weight:700;outline:none;cursor:pointer}
+.side-scan>span:first-child{font-size:18px;line-height:1}
+.side-scan:hover,.side-scan:focus{border-color:var(--accent);color:var(--accent)}
 .mobile .side-account-bar{display:none}
 
 .topbar{grid-column:2;min-width:0;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(14,17,22,.94);backdrop-filter:blur(12px);position:relative;z-index:20}
@@ -1366,6 +1370,8 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
       <!-- v1.6 常驻账户栏：横版左下角账户名（未登录＝请登录）＋ 并排 ⚙️ 打开统一菜单 -->
       <div class="side-account-bar">
         <button class="side-user focusable" id="side-user" aria-haspopup="true"><span class="ua">◎</span><span class="un">请登录</span><span class="uc"></span></button>
+        <!-- v1.10 扫码连接手机：电视端发起，显示二维码+配对码，手机扫码后登录/远程输入 -->
+        <button class="side-scan focusable" id="side-scan" aria-label="扫码连接手机" title="扫码连接手机" data-i18n-title="扫码连接手机"><span aria-hidden="true">▦</span><span class="ss-t" data-i18n="扫码连接手机">扫码连接手机</span></button>
         <button class="side-account-gear focusable" id="side-account-gear" aria-label="账号管理" title="账号管理">⚙</button>
       </div>
       <div class="flyout hidden" id="flyout-home"></div>
@@ -4282,6 +4288,44 @@ const ACC = {
   var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "我提交的反馈", "帮助与关于": "帮助与关于", "支持我们": "支持我们", "登录后获取专属推荐": "登录后获取专属推荐", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "没有偏好记录，登录后将根据你的标记与口味为你推荐", "登录后查看你的标记": "登录后查看你的标记", "你的标记与口味档案登录后跨设备同步": "你的标记与口味档案登录后跨设备同步"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "我提交的回饋", "帮助与关于": "說明與關於", "支持我们": "支持我們", "登录后获取专属推荐": "登入後取得專屬推薦", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "沒有偏好記錄，登入後將根據你的標記與口味為你推薦", "登录后查看你的标记": "登入後查看你的標記", "你的标记与口味档案登录后跨设备同步": "你的標記與口味檔案登入後跨裝置同步"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "My feedback", "帮助与关于": "Help & about", "支持我们": "Support us", "登录后获取专属推荐": "Sign in for picks made for you", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "No taste history yet. Sign in and we will recommend based on your marks and taste.", "登录后查看你的标记": "Sign in to see your marks", "你的标记与口味档案登录后跨设备同步": "Your marks and taste profile sync across devices after sign-in"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "投稿したフィードバック", "帮助与关于": "ヘルプと概要", "支持我们": "応援する", "登录后获取专属推荐": "ログインでおすすめを取得", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "好みの記録がありません。ログインすると評価と趣味をもとにおすすめします。", "登录后查看你的标记": "ログインして評価を見る", "你的标记与口味档案登录后跨设备同步": "ログインすると評価と趣味プロフィールがデバイス間で同期されます"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "내 피드백", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기", "登录后获取专属推荐": "로그인하면 맞춤 추천을 받을 수 있어요", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "취향 기록이 없습니다. 로그인하면 기록과 취향을 바탕으로 추천해 드려요.", "登录后查看你的标记": "로그인하면 기록을 볼 수 있어요", "你的标记与口味档案登录后跨设备同步": "로그인하면 기록과 취향 프로필이 기기 간에 동기화됩니다"}};
   Object.keys(_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_P[k]); });
 })();
+/* v1.10 扫码连接手机：五语文案补丁（沿用孤儿 key 合并模式）。
+   消歧口径：电视端叫「扫码连接手机」、手机端叫「扫一扫」；说明统一强调
+   "扫电视屏幕上的二维码 → 手机登录或输入文字 → 电视实时同步"，避免与付款码/加好友扫码混淆。 */
+(function(){
+  var _S={
+    zh:{ '扫码连接手机':'扫码连接手机', '扫一扫':'扫一扫',
+      '用手机扫码，登录或输入文字':'用手机扫码，登录或输入文字',
+      '扫电视二维码':'扫电视二维码',
+      '请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。':'请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。',
+      '请在手机APP里点「扫一扫」':'请在手机APP里点「扫一扫」',
+      '当前设备不支持扫码':'当前设备不支持扫码' },
+    hant:{ '扫码连接手机':'掃碼連接手機', '扫一扫':'掃一掃',
+      '用手机扫码，登录或输入文字':'用手機掃碼，登入或輸入文字',
+      '扫电视二维码':'掃電視二維碼',
+      '请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。':'請用手機掃描電視螢幕上的二維碼。掃碼後可在手機上登入帳號，或直接輸入文字，電視會即時同步。',
+      '请在手机APP里点「扫一扫」':'請在手機APP裡點「掃一掃」',
+      '当前设备不支持扫码':'當前裝置不支援掃碼' },
+    en:{ '扫码连接手机':'Scan to connect phone', '扫一扫':'Scan',
+      '用手机扫码，登录或输入文字':'Scan with your phone to sign in or type',
+      '扫电视二维码':'Scan the TV QR code',
+      '请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。':'Scan the QR code shown on your TV screen with your phone. After scanning, sign in or type on your phone and the TV follows in real time.',
+      '请在手机APP里点「扫一扫」':'Tap "Scan" in the mobile app',
+      '当前设备不支持扫码':'Scanning is not available on this device' },
+    ja:{ '扫码连接手机':'スマホを接続（QR）', '扫一扫':'スキャン',
+      '用手机扫码，登录或输入文字':'スマホでスキャンしてログインまたは入力',
+      '扫电视二维码':'テレビのQRをスキャン',
+      '请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。':'テレビ画面のQRコードをスマホでスキャンしてください。スキャン後はスマホでログインまたは文字入力ができ、テレビにリアルタイムで反映されます。',
+      '请在手机APP里点「扫一扫」':'スマホアプリの「スキャン」をタップしてください',
+      '当前设备不支持扫码':'この端末ではスキャンを利用できません' },
+    ko:{ '扫码连接手机':'휴대폰 연결 (QR)', '扫一扫':'스캔',
+      '用手机扫码，登录或输入文字':'휴대폰으로 스캔해 로그인하거나 입력',
+      '扫电视二维码':'TV QR 코드 스캔',
+      '请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。':'TV 화면의 QR 코드를 휴대폰으로 스캔하세요. 스캔 후 휴대폰에서 로그인하거나 글자를 입력하면 TV에 실시간으로 반영됩니다.',
+      '请在手机APP里点「扫一扫」':'휴대폰 앱에서 「스캔」을 누르세요',
+      '当前设备不支持扫码':'이 기기에서는 스캔을 사용할 수 없습니다' }
+  };
+  Object.keys(_S).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_S[k]); ACC[k]=Object.assign({},ACC[k]||{},_S[k]); });
+})();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
 function loadAuthUser(){
   try{ return JSON.parse(localStorage.getItem('yj_auth_user')||'null'); }catch(e){ return null; }
@@ -4785,11 +4829,15 @@ function renderUserSheet(){
   // 关键：每次渲染都实时读登录态，再决定拼哪套；不缓存、不复用旧 DOM。
   const authed=isAuthed(), name=authed?(state.auth.user.username||''):t('未登录');
   const row=(us,ico,label,extra='')=>`<button data-us="${us}" class="focusable${extra==='danger'?' danger':''}"><span class="si">${ico}</span>${esc(label)}</button>`;
+  // v1.10 扫一扫：仅手机 APP 且有相机时显示（网页端无扫码能力，不显示）。
+  const canScan=!!(window.PinweiBridge&&typeof PinweiBridge.hasCamera==='function'&&PinweiBridge.hasCamera());
+  const scanRow=canScan?row('scan','▦',t('用手机扫码，登录或输入文字')):'';
   // 共通菜单（与登录态无关）
   const COMMON=[
+    scanRow,
     row('download','▣',t('下载应用')),
     row('help','?',t('帮助与反馈'))
-  ].join('');
+  ].filter(Boolean).join('');
   // 状态专属菜单：先确认状态，再选登录态 / 未登录态
   const stateMenu=authed?[
     row('settings','⚙',atc('账号管理')),
@@ -4811,6 +4859,16 @@ function renderUserSheet(){
     e.stopPropagation();
     const act=b.dataset.us; closeUserSheet();
     if(act==='login'||act==='register')return openAuthModal(); // v1.18：网页端统一走账号密码登录；扫码登录仅 APP 使用
+    // v1.10 扫一扫：调原生扫码，扫电视屏幕二维码后打开配对页登录/输入。
+    if(act==='scan'){
+      if(window.PinweiBridge&&typeof PinweiBridge.scanQR==='function'){
+        const ok=PinweiBridge.scanQR();
+        if(ok===false)toast(t('当前设备不支持扫码'));
+      }else{
+        toast(t('请在手机APP里点「扫一扫」'));
+      }
+      return;
+    }
     if(act==='settings')return goto('settings');
     if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
@@ -7586,7 +7644,8 @@ async function applyRemoteLogin(msg){
   updateAuthUI();
   return true;
 }
-// kind: 'input'（远程搜索页）/ 'login'（账号栏扫码登录）——同一套会话，两类消息都能收
+// v1.10 二合一会话：电视显示二维码+配对码，手机扫码后既可登录同步账号、也可远程输入文字。
+// kind: 'input'（账号栏「扫码连接手机」入口，二合一）/ 'login'（保留兼容，等同 input 但要登录）。
 async function openPairSession(kind){
   kind=kind||'input';
   stopPairPoll();
@@ -7597,11 +7656,10 @@ async function openPairSession(kind){
   pairSessionCode=code;
   const url=phoneInputURL(code);
   const isLogin=kind==='login';
+  // 文案统一消歧：标题「扫电视二维码」；说明明确"扫电视屏幕码→手机登录或输入→电视实时同步"。
   openModal(`<div class="pair-modal">
-    <h3>${esc(atc(isLogin?'扫码登录':'手机扫码输入'))}</h3>
-    <p class="pm-sub">${esc(atc(isLogin
-      ?'用手机扫描二维码，在手机上登录或授权，电视即同步你的账号；之后手机搜索，电视会实时跟随。'
-      :'用手机扫描下方二维码，手机登录后会同步账号；之后在手机里搜索，电视实时跟着搜。'))}</p>
+    <h3>${esc(atc('扫电视二维码'))}</h3>
+    <p class="pm-sub">${esc(atc('请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。'))}</p>
     <div class="pair-qr" id="pair-qr"></div>
     <div class="pair-code">${esc(code)}</div>
     <div class="pair-state" id="pair-state">${esc(atc('等待手机扫码…（10 分钟内有效）'))}</div>
@@ -9080,6 +9138,9 @@ function bindTopActions(){
   }
   // 用户入口：横版侧边栏用户模块 + 竖版顶栏头像，统一呼出底部抽屉式用户面板。
   $('#side-user').onclick=e=>{e.stopPropagation();openUserSheet();};
+  // v1.10 电视端「扫码连接手机」：显示二维码+配对码，手机扫码后登录/远程输入（二合一）。
+  const scanBtn=$('#side-scan');
+  if(scanBtn)scanBtn.onclick=e=>{e.stopPropagation();openPairSession('input');};
   // v1.68 ⚙️ 与账号入口统一打开含帮助的简洁菜单（帮助收进 ⚙️）。
   const acctGear=$('#side-account-gear');
   if(acctGear)acctGear.onclick=e=>{e.stopPropagation();openUserSheet();};

@@ -98,4 +98,9 @@ dependencies {
     // useAndroidX=true 已开（见 gradle.properties）。总开关 ADMOB_ENABLED 默认 false，
     // 关闭时代码不初始化 MobileAds、不请求、不展示，零副作用。
     intlImplementation 'com.google.android.gms:play-services-ads:25.5.0'
+
+    // v1.10 内置扫码（扫电视配对二维码）：纯 Java 的 zxing core，不依赖 AndroidX/AppCompat，
+    // cn/intl 两版通用、minSdk 21 兼容（不引入 zxing-android-embedded 的 minSdk24/support 冲突）。
+    // 相机预览与解码由自写 ScanActivity 用 framework Camera API 完成，工程仍零第三方 UI 依赖。
+    implementation 'com.google.zxing:core:3.5.3'
 }
