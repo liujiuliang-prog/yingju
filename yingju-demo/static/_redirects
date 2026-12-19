@@ -1,5 +1,8 @@
 # 让 /webapp.html 直接以 200 返回新版首页内容（覆盖 Pages 默认的 .html→无扩展名 308 跳转）
 /webapp.html  /index.html  200
+# 隐私政策页：/privacy 无扩展名路径 200 映射到真实文件（覆盖 SPA 兜底 + 避免 .html 的 308 跳转）
+# AdSense 审核需要公开可访问的隐私政策页，此路径必须返回真实内容而非首页。
+/privacy  /privacy.html  200
 # 旧版独立手机/TV 页无账号与偏好测试功能，统一重定向到新版（保留模式）
 /mobile.html  /index.html?mode=mobile  302
 /tvbox.html   /index.html?mode=tv  302

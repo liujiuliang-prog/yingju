@@ -5131,7 +5131,7 @@ function accountMenuNodes(){
     {id:'app',label:'应用介绍',act:()=>openHelpDoc('about')},
     {id:'help',label:'使用帮助',act:()=>openHelpDoc('guide')},
     // 隐私政策：独立静态页（合规公开页面）；当前窗口跳转，APP WebView 内同样可用。
-    {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy.html'; }catch(_){ window.open('/privacy.html','_blank'); } }},
+    {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy'; }catch(_){ window.open('/privacy','_blank'); } }},
     {id:'logout',label:'登出',act:()=>logoutAccount(),hidden:!isAuthed()},
     {id:'account',label:'账号管理',act:()=>goto('settings')},
     {id:'download',label:'App 下载',act:()=>openAppDownload()},

@@ -6478,7 +6478,7 @@ function helpMenuNodes(){
     {id:'support',label:don('support'),act:()=>openDonate()},
     {id:'aboutus',label:'关于我们',act:()=>openHelpDoc('about')},
     // 隐私政策：独立静态页（AdSense 审核要求的公开可访问页面）；当前窗口跳转，APP WebView 内同样可用。
-    {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy.html'; }catch(_){ window.open('/privacy.html','_blank'); } }}
+    {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy'; }catch(_){ window.open('/privacy','_blank'); } }}
   ];
 }
 /* B. 账号菜单（横版 ⚙️ / 竖版「我的」）：账号信息/头像设置/修改密码/切换账号/退出。
