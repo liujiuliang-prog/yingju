@@ -12,6 +12,8 @@
 window.YJ_ADS = {
   enabled: false, intlOnly: true, provider: '', slotFeed: '', slotDetail: '', feedEvery: 6
 };
+// v1.2 增值内容展现：推荐页/筛选页显示原创机制说明，让"个性化推荐 + 多维交叉筛选"价值可见，防低价值误判。默认开。
+window.YJ_SHOW_GUIDE = true;
 </script>
 <style>
 :root{
@@ -288,6 +290,9 @@ img{display:block;max-width:100%}
 .curated-legend .lg.person{background:#e8b04b}
 .curated-legend .lg.sub{background:#9b7de8}
 .curated-legend .lg.adv{background:#e8634b}
+/* v1.2 增值内容展现：推荐机制说明条——把"个性化推荐"原创价值显性化，防低价值误判 */
+.curated-guide{margin:-6px 0 14px;padding:8px 12px;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;background:rgba(198,161,92,.05);font-size:12px;line-height:1.7;color:var(--muted)}
+.mobile .curated-guide{font-size:11px;margin:0 0 12px}
 /* 卡片角标按 bucket 着色 */
 .card .tag.bucket-hard{background:rgba(76,155,232,.92);color:#04121f}
 .card .tag.bucket-person{background:rgba(232,176,75,.94);color:#1a1204}
@@ -385,6 +390,10 @@ img{display:block;max-width:100%}
 .acc-row{display:flex;flex-wrap:wrap;gap:0}
 .acc-lg-name{font-size:11px;color:var(--dim2);font-weight:700;margin:2px 0 6px;letter-spacing:.04em}
 .acc-hint{font-size:11px;color:var(--dim2);line-height:1.6;margin:2px 4px 8px}
+/* v1.2 筛选指南条——把"多维交叉筛选"原创价值显性化 */
+.fd-guide{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(198,161,92,.06)}
+.fd-guide b{font-size:12px;color:var(--accent2)}
+.fd-guide span{font-size:11px;color:var(--muted);line-height:1.6}
 .acc-info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid var(--dim2);border-radius:50%;font-size:10px;color:var(--dim2);cursor:help;margin-left:4px}
 /* 横版：面板常驻左栏控制台，去掉抽屉外壳与固定高度；计数移到内容区右上角 */
 .tv #filter-panel{display:block;height:auto;overflow:visible}
@@ -1046,6 +1055,9 @@ async function resolveInitialLang(){
 
 const I18N = {
   zh: {
+    '推荐指南-正文': '根据您的偏好、观影历史，我们给您推荐。换一批可探索更多，喜欢的影片越多，推荐越懂你。',
+    '筛选指南': '如何使用筛选',
+    '筛选指南-正文': '先选类型，再逐项点开地区、语言、题材、年代与排序。题材可多选（需同时满足），其余满足其一即可。选好后查看结果。',
     '热播': '热播',
     '上下滑动，发现更多': '上下滑动，发现更多',
     '更多': '更多',
@@ -1422,6 +1434,9 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。',
   },
   hant: {
+    '推荐指南-正文': '根據您的偏好與觀影歷史推薦。換一批可探索更多，喜歡的影片越多，推薦越懂你。',
+    '筛选指南': '如何使用篩選',
+    '筛选指南-正文': '先選類型，再逐項點開地區、語言、題材、年代與排序。題材可多選（需同時滿足），其餘滿足其一即可。',
     '热播': '熱播',
     '上下滑动，发现更多': '上下滑動，發現更多',
     '更多': '更多',
@@ -1798,6 +1813,9 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': '當前前端 v0.7.8：分級手風琴選單、右側純影片區、搜尋範圍切換、正版觀看渠道準備中。播放功能本版本暫不開放。',
   },
   en: {
+    '推荐指南-正文': 'Picks based on your preferences and watch history. Refresh to explore more; the more you like, the better it gets.',
+    '筛选指南': 'How to filter',
+    '筛选指南-正文': 'Pick a type, then open region, language, genre, decade and sort. Genres are combinable (all must match); others match any one.',
     '热播': 'Trending',
     '上下滑动，发现更多': 'Scroll down to discover more',
     '更多': 'More',
@@ -2174,6 +2192,9 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'Frontend v0.7.8: hierarchical accordion menu, titles-only content area, search scopes, official watch links coming. Playback is not available in this build.',
   },
   ja: {
+    '推荐指南-正文': '好みと視聴履歴に基づくおすすめです。切り替えでさらに探索でき、好きな作品が多いほど精度が上がります。',
+    '筛选指南': '絞り込みの使い方',
+    '筛选指南-正文': 'まず種類を選び、地域、言語、ジャンル、年代、並び順を指定。ジャンルは複数選択（すべて一致）、他はいずれか一致。',
     '热播': 'トレンド',
     '上下滑动，发现更多': '下にスクロールしてさらに探す',
     '更多': 'もっと見る',
@@ -2551,6 +2572,9 @@ const I18N = {
     '当前前端 v0.7.8：分级手风琴菜单、右侧纯影片区、搜索范围切换、正版观看渠道准备中。播放功能本版本暂不开放。': 'フロントエンド v0.7.8：階層アコーディオン、作品のみの表示、検索範囲切替、正規視聴チャネル準備中。再生機能は未公開です。',
   },
   ko: {
+    '推荐指南-正文': '취향과 시청 기록을 바탕으로 추천합니다. 새로고침으로 더 둘러보고, 좋아하는 작품이 많을수록 더 잘 맞습니다.',
+    '筛选指南': '필터 사용법',
+    '筛选指南-正文': '유형을 고른 뒤 지역, 언어, 장르, 연대, 정렬을 지정하세요. 장르는 여러 선택(모두 일치), 나머지는 하나만 일치.',
     '热播': '트렌드',
     '上下滑动，发现更多': '아래로 스크롤해 더 찾기',
     '更多': '더보기',
@@ -4418,7 +4442,8 @@ function curatedHeadHTML(){
     <span><i class="lg person"></i>${t('影人作品')} 5</span>
     <span><i class="lg sub"></i>${t('平替出演')} 2</span>
     <span><i class="lg adv"></i>${t('大冒险')} 3</span>
-  </div>`;
+  </div>
+  ${(window.YJ_SHOW_GUIDE!==false)?`<p class="curated-guide">${esc(t('推荐指南-正文'))}</p>`:''}`;
 }
 function bindCuratedRefresh(grid, kind){
   const btn=$('#curated-refresh'); if(!btn)return;
@@ -5704,6 +5729,7 @@ function renderFilterPanel(){
   panel.innerHTML=
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('返回')}">← ${t('返回')}</button></div>`:'')+
     `<div class="fd-body">
+      ${(window.YJ_SHOW_GUIDE!==false)?`<div class="fd-guide"><b>${esc(t('筛选指南'))}</b><span>${esc(t('筛选指南-正文'))}</span></div>`:''}
       ${acc('type',t('类型'),`<div class="acc-row">${gOf('type').opts.map(([v,label])=>pill('type',v,label,filterEquals(d.type,v))).join('')}</div>`)}
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
       ${acc('langTags',t(gOf('langTags').title),`<div class="fd-langmatrix">${LANG_MATRIX.map(g=>`<div class="fd-lg"><span class="fd-lg-name">${t(g.group)}</span><div class="acc-row">${g.items.map(([label,code])=>pill('langTags',code,t(label),(d.langTags||[]).some(x=>filterEquals(x,code)))).join('')}</div></div>`).join('')}</div>`,true)}

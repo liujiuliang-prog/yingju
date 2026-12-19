@@ -12,6 +12,9 @@ window.YJ_API_BASE = "https://api.truegrid.cc.cd";
 // 推荐理由显示总开关：内测版 true —— 首页卡片(.rec-reason)与详情页("为什么合你口味")均显示。
 // 正式版上线时把 true 改为 false 即全站隐藏推荐理由；仅控制展示，不影响推荐逻辑/埋点/数据。
 window.YJ_SHOW_REASON = true;
+// v1.2 增值内容展现开关：推荐页/筛选页显示原创机制说明（推荐指南-正文 / 筛选指南-正文），
+// 让"个性化推荐 + 多维交叉筛选"的核心价值在页面上可见，避免被误判为低价值聚合。默认开。
+window.YJ_SHOW_GUIDE = true;
 // v1.53 打赏展示版总开关：demo=仅展示界面(支付全为占位/外链待配置)；正式接入收款后改为 live 并填真实收款信息。
 window.YJ_DONATE_MODE = 'demo';
 // v1.2 广告变现预留：默认全关、广告位 ID 留空。开关关闭时不请求、不渲染、不显示，零副作用。
@@ -465,6 +468,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .curated-legend .lg.person{background:#c6a15c}
 .curated-legend .lg.sub{background:#937FC0}
 .curated-legend .lg.adv{background:#C97461}
+/* v1.2 增值内容展现：推荐机制说明条——把"个性化推荐"原创价值显性化，防低价值误判 */
+.curated-guide{margin:-6px 0 14px;padding:8px 12px;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;background:rgba(198,161,92,.05);font-size:12px;line-height:1.7;color:var(--muted)}
+.mobile .curated-guide{font-size:11px;margin:0 0 12px}
 /* 卡片角标按 bucket 着色 */
 .card .tag.bucket-hard{background:rgba(92,147,196,.92);color:#04121f}
 .card .tag.bucket-person{background:rgba(198,161,92,.94);color:#161206}
@@ -5613,7 +5619,8 @@ function curatedHeadHTML(){
     <span><i class="lg person"></i>${t('影人作品')} ${n('person',6)}</span>
     <span><i class="lg sub"></i>${t('平替出演')} ${n('substitute',3)}</span>
     <span><i class="lg adv"></i>${t('大冒险')} ${n('adventure',3)}</span>
-  </div>`;
+  </div>
+  ${(window.YJ_SHOW_GUIDE!==false)?`<p class="curated-guide">${esc(t('推荐指南-正文'))}</p>`:''}`;
 }
 function bindCuratedRefresh(grid, kind){
   const btns=[$('#curated-refresh'),...(grid.parentElement?Array.from(grid.parentElement.querySelectorAll('[data-curated-refresh]')):[])].filter(Boolean);
@@ -7246,6 +7253,7 @@ function renderFilterPanel(){
   panel.innerHTML=
     (mobile?`<div class="fd-head"><h2>${t('筛选')}</h2><button class="clear focusable" id="clear-filters">${t('清空全部')}</button><button class="fd-close focusable" id="fd-close" aria-label="${t('返回')}">← ${t('返回')}</button></div>`:'')+
     `<div class="fd-body">
+      ${(window.YJ_SHOW_GUIDE!==false)?`<div class="fd-guide"><b>${esc(t('筛选指南'))}</b><span>${esc(t('筛选指南-正文'))}</span></div>`:''}
       ${acc('type',t('类型'),`<div class="acc-row">${gOf('type').opts.map(([v,label])=>pill('type',v,label,filterEquals(d.type,v))).join('')}</div>`)}
       ${acc('genres',t('题材'),`<div class="acc-hint">${esc(t('题材-多选提示'))}</div><div class="fd-and ${genreNames.length?'':'none'}" id="fd-and">${genreNames.length?t('当前组合')+'：'+esc(genreNames.join(' + '))+'，'+t('必须同时满足'):t('题材为交集：选中多个必须同时满足')}</div><div class="acc-row">${gOf('genres').opts.map(([v,label])=>pill('genres',v,t(label),(d.genres||[]).some(x=>filterEquals(x,v)))).join('')}</div>`)}
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
