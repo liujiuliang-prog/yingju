@@ -7092,6 +7092,7 @@ function openChangePassword(){
   $('#pw-go').onclick=async()=>{
     const nv=$('#pw-new').value;
     if(nv.length<6){$('#pw-err').textContent=atc('至少 6 位');return;}
+    if(nv.length>12 || !/^[A-Za-z0-9]+$/.test(nv)){$('#pw-err').textContent=at('密码提示');return;}
     if(nv!==$('#pw-new2').value){$('#pw-err').textContent=atc('两次输入不一致');return;}
     try{
       await post('/v1/auth/change-password',{token:state.auth.token,old_password:$('#pw-old').value,new_password:nv});
@@ -8798,34 +8799,34 @@ function openFeedback(){
 const RESET_TEXT={
   zh:{title:'重置密码',note:'输入注册邮箱，我们会发送一个 6 位验证码，用于重置密码。',email:'注册邮箱',
     codeLabel:'验证码',newPw:'新密码',newPw2:'确认新密码',send:'发送验证码',submit:'设置新密码并登录',back:'返回登录',
-    badEmail:'请输入有效的邮箱地址',badCode:'请输入 6 位验证码',pwShort:'新密码至少 6 位',pwMismatch:'两次输入的密码不一致',
+    badEmail:'请输入有效的邮箱地址',badCode:'请输入 6 位验证码',pwShort:'新密码至少 6 位',pwFormat:'新密码须为 6-12 位字母或数字',pwMismatch:'两次输入的密码不一致',
     sending:'发送中…',submitting:'重置中…',devFilled:'内测模式：验证码已自动填入',
     sent:'验证码已发送到邮箱',sentSoft:'若邮箱已注册，验证码已发送',sendFail:'发送失败，请稍后再试',
-    done:'密码已重置，已为你登录',fail:'重置失败',pwPlaceholder:'至少 6 位',codePlaceholder:'6 位数字'},
+    done:'密码已重置，已为你登录',fail:'重置失败',pwPlaceholder:'6-12 位字母数字',codePlaceholder:'6 位数字'},
   hant:{title:'重設密碼',note:'輸入註冊郵箱，我們會發送一個 6 位驗證碼，用於重設密碼。',email:'註冊郵箱',
     codeLabel:'驗證碼',newPw:'新密碼',newPw2:'確認新密碼',send:'發送驗證碼',submit:'設定新密碼並登入',back:'返回登入',
-    badEmail:'請輸入有效的郵箱地址',badCode:'請輸入 6 位驗證碼',pwShort:'新密碼至少 6 位',pwMismatch:'兩次輸入的密碼不一致',
+    badEmail:'請輸入有效的郵箱地址',badCode:'請輸入 6 位驗證碼',pwShort:'新密碼至少 6 位',pwFormat:'新密碼須為 6-12 位字母或數字',pwMismatch:'兩次輸入的密碼不一致',
     sending:'發送中…',submitting:'重設中…',devFilled:'內測模式：驗證碼已自動填入',
     sent:'驗證碼已發送到郵箱',sentSoft:'若郵箱已註冊，驗證碼已發送',sendFail:'發送失敗，請稍後再試',
-    done:'密碼已重設，已為你登入',fail:'重設失敗',pwPlaceholder:'至少 6 位',codePlaceholder:'6 位數字'},
+    done:'密碼已重設，已為你登入',fail:'重設失敗',pwPlaceholder:'6-12 位字母數字',codePlaceholder:'6 位數字'},
   en:{title:'Reset password',note:'Enter your registered email; we will send a 6-digit code to reset your password.',email:'Registered email',
     codeLabel:'Verification code',newPw:'New password',newPw2:'Confirm new password',send:'Send code',submit:'Set password & sign in',back:'Back to sign in',
-    badEmail:'Enter a valid email',badCode:'Enter the 6-digit code',pwShort:'Password must be at least 6 characters',pwMismatch:'Passwords do not match',
+    badEmail:'Enter a valid email',badCode:'Enter the 6-digit code',pwShort:'Password must be at least 6 characters',pwFormat:'Password must be 6-12 letters or digits',pwMismatch:'Passwords do not match',
     sending:'Sending…',submitting:'Resetting…',devFilled:'Beta: code filled in for you',
     sent:'Code sent to your email',sentSoft:'If registered, a code has been sent',sendFail:'Could not send, try again',
-    done:'Password reset — you are signed in',fail:'Reset failed',pwPlaceholder:'At least 6 characters',codePlaceholder:'6 digits'},
+    done:'Password reset — you are signed in',fail:'Reset failed',pwPlaceholder:'6-12 letters or digits',codePlaceholder:'6 digits'},
   ja:{title:'パスワードを再設定',note:'登録メールを入力してください。パスワード再設定用の6桁コードをお送りします。',email:'登録メール',
     codeLabel:'認証コード',newPw:'新しいパスワード',newPw2:'新しいパスワード（確認）',send:'コードを送信',submit:'パスワードを設定してログイン',back:'ログインに戻る',
-    badEmail:'有効なメールを入力してください',badCode:'6桁のコードを入力してください',pwShort:'パスワードは6文字以上',pwMismatch:'パスワードが一致しません',
+    badEmail:'有効なメールを入力してください',badCode:'6桁のコードを入力してください',pwShort:'パスワードは6文字以上',pwFormat:'パスワードは6〜12文字の英数字にしてください',pwMismatch:'パスワードが一致しません',
     sending:'送信中…',submitting:'再設定中…',devFilled:'ベータ版：コードを自動入力しました',
     sent:'コードをメールに送信しました',sentSoft:'登録済みならコードを送信しました',sendFail:'送信できませんでした。もう一度お試しください',
-    done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',pwPlaceholder:'6文字以上',codePlaceholder:'6桁の数字'},
+    done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',pwPlaceholder:'6〜12文字の英数字',codePlaceholder:'6桁の数字'},
   ko:{title:'비밀번호 재설정',note:'가입 이메일을 입력하세요. 재설정용 6자리 코드를 보내드립니다.',email:'가입 이메일',
     codeLabel:'인증 코드',newPw:'새 비밀번호',newPw2:'새 비밀번호 확인',send:'코드 보내기',submit:'비밀번호 설정하고 로그인',back:'로그인으로 돌아가기',
-    badEmail:'유효한 이메일을 입력하세요',badCode:'6자리 코드를 입력하세요',pwShort:'비밀번호는 6자 이상',pwMismatch:'비밀번호가 일치하지 않습니다',
+    badEmail:'유효한 이메일을 입력하세요',badCode:'6자리 코드를 입력하세요',pwShort:'비밀번호는 6자 이상',pwFormat:'비밀번호는 영문·숫자 6~12자여야 합니다',pwMismatch:'비밀번호가 일치하지 않습니다',
     sending:'보내는 중…',submitting:'재설정 중…',devFilled:'베타: 코드가 자동 입력되었습니다',
     sent:'코드를 이메일로 보냈습니다',sentSoft:'가입된 이메일이면 코드를 보냈습니다',sendFail:'전송 실패, 다시 시도해 주세요',
-    done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',pwPlaceholder:'6자 이상',codePlaceholder:'6자리 숫자'}
+    done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',pwPlaceholder:'영문·숫자 6~12자',codePlaceholder:'6자리 숫자'}
 };
 function resetText(s){ return (RESET_TEXT[state.lang.code]||RESET_TEXT.zh)[s] || RESET_TEXT.zh[s] || s; }
 /* v1.70 重置密码：三步——① 邮箱请求验证码；② 验证码+新密码+确认；③ 后端校验码改密码并自动登录。
@@ -8862,6 +8863,7 @@ function openPasswordReset(){
     const np=($('#pr-newpw').value||'').trim(), np2=($('#pr-newpw2').value||'').trim();
     if(code.length!==6){err.textContent=resetText('badCode');return;}
     if(np.length<6){err.textContent=resetText('pwShort');return;}
+    if(np.length>12 || !/^[A-Za-z0-9]+$/.test(np)){err.textContent=resetText('pwFormat');return;}
     if(np!==np2){err.textContent=resetText('pwMismatch');return;}
     submitBtn.disabled=true;submitBtn.textContent=resetText('submitting');
     try{
