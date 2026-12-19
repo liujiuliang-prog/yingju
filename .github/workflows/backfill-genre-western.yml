@@ -76,10 +76,16 @@ jobs:
           echo "- 快照重建完成" >> $GITHUB_STEP_SUMMARY
 
       - name: 上传快照到 Cloudflare KV
+        # 只上传西部回填实际影响的 key（movie.genres → _gs → 题材接口/筛选）。
+        # fresh checkout 缺 tag_strength/hot/recseq 等其他流水线产物，完整 kv_upload 会中断，
+        # 故用 --only 精确上传，避免误伤且无需补齐所有快照。
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: python3 deploy/kv_upload.py
+        run: |
+          python3 deploy/kv_upload.py --only \
+            catalog,light,index,tags,catalog_en,light_en,catalog_ja,light_ja,\
+            catalog_ko,light_ko,catalog_hant,light_hant,seed_talents
 
       - name: 压缩电影库
         run: |
