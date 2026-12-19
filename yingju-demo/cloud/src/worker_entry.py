@@ -2162,38 +2162,48 @@ async def change_password(env, b):
 _PWRESET_TTL = 600  # 临时码有效期 10 分钟
 
 
-def _mail_enabled(env):
+async def _mail_enabled(env):
     """是否配置了发信通道。邮件 API key 放 KV（隐私态），未配置则降级为内测直显。"""
     try:
-        return bool(env.KV.get("mail_api_key", "text"))
+        return bool(await env.KV.get("mail_api_key", "text"))
     except Exception:
         return False
 
 
 async def _send_temp_password(env, email, code):
-    """预留的发信钩子：配置了 Resend key 就真发；否则返回 False 由调用方降级。
-       Cloudflare Worker 用 fetch 调 Resend HTTP API，无需第三方 Python 依赖。"""
+    """发信钩子：配置了 Resend key 就真发；否则返回 False 由调用方降级内测直显。
+       Cloudflare Worker 用 fetch 调 Resend HTTP API，无需第三方 Python 依赖。
+       v1.0 重置密码：文案由"临时登录密码"改为"重置密码验证码"。"""
     key = ""
     try:
-        key = env.KV.get("mail_api_key", "text") or ""
+        key = await env.KV.get("mail_api_key", "text") or ""
     except Exception:
         pass
     if not key:
         return False
     try:
-        frm = env.KV.get("mail_from", "text") or "品味 <no-reply@truegrid.cc.cd>"
-        await fetch("https://api.resend.com/emails", {
+        frm = await env.KV.get("mail_from", "text") or "品味 <no-reply@truegrid.cc.cd>"
+        resp = await fetch("https://api.resend.com/emails", {
             "method": "POST",
             "headers": {"Authorization": "Bearer " + key, "Content-Type": "application/json"},
             "body": json.dumps({
                 "from": frm,
                 "to": [email],
-                "subject": "品味 · 临时登录密码",
-                "html": "<p>你的临时登录密码是：</p><h2 style='letter-spacing:4px'>" + code +
-                        "</h2><p>10 分钟内有效，用后即失效。若非本人操作请忽略。</p>",
+                "subject": "品味 · 重置密码验证码",
+                "html": "<p>你正在重置品味账号密码，验证码是：</p>"
+                        "<h2 style='letter-spacing:4px'>" + code + "</h2>"
+                        "<p>10 分钟内有效，用后即失效。若非本人操作请忽略。</p>",
             }),
         })
-        return True
+        # key 无效 / 域名未验证 / 额度用尽时 Resend 返回非 2xx，必须判为失败，
+        # 让调用方回传 dev_code 降级，避免联调时 delivered=true 却不发信而卡死。
+        try:
+            ok = getattr(resp, "ok", None)
+            if ok is not None:
+                return bool(ok)
+            return 200 <= int(getattr(resp, "status", 0)) < 300
+        except Exception:
+            return False
     except Exception:
         return False
 
@@ -2275,6 +2285,65 @@ async def password_reset_login(env, b, ua=""):
         await env.KV.delete(ck)
     except Exception:
         pass
+    token = await new_session(env, uid, await _device_label(ua))
+    merged = await _merge_anon_events(env, uid, b.get("anon_id"))
+    return J({**auth_payload(rows[0]), "token": token, "merged_events": merged, "via_reset": True})
+
+
+async def password_reset_set_password(env, b, ua=""):
+    """用邮箱 + 6位验证码 + 新密码，重置密码并自动登录。
+       校验逻辑复用 pwdreset: KV（与 password_reset_login 同款：试错上限/TTL/用后即删），
+       校验通过后更新 password_hash 再发会话。前端 openPasswordReset 第3步调用。"""
+    email = str(b.get("email") or "").strip().lower()[:120]
+    code = str(b.get("code") or "").strip()
+    new_pw = str(b.get("new_password") or "")
+    if "@" not in email or len(code) != 6:
+        return J({"error": "邮箱或验证码不正确"}, 400)
+    # 新密码校验：与注册/改密码口径一致（6-12 位字母数字）
+    if not valid_password(new_pw):
+        return J({"error": "新密码需 6-12 位，仅限英文字母和数字（大小写均可）"}, 400)
+
+    ck = "pwdreset:" + email
+    raw = None
+    try:
+        raw = await env.KV.get(ck, "text")
+    except Exception:
+        pass
+    if not raw:
+        return J({"error": "验证码已过期，请重新获取"}, 410)
+    try:
+        rec = json.loads(raw)
+    except Exception:
+        return J({"error": "验证码无效，请重新获取"}, 410)
+    if int(rec.get("tries") or 0) >= 5:
+        try:
+            await env.KV.delete(ck)
+        except Exception:
+            pass
+        return J({"error": "尝试次数过多，请重新获取"}, 429)
+    if not pw_verify(code, rec.get("hash") or ""):
+        rec["tries"] = int(rec.get("tries") or 0) + 1
+        try:
+            await env.KV.put(ck, json.dumps(rec), expirationTtl=_PWRESET_TTL)
+        except Exception:
+            pass
+        return J({"error": "验证码不正确"}, 403)
+
+    uid = rec.get("uid")
+    rows = await d1_all(env,
+        "SELECT id,auto_id,username,password_hash,email,phone,calibrated FROM app_user WHERE id=?", (uid,))
+    if not rows:
+        return J({"error": "账号不存在"}, 404)
+    # 校验全部通过：用后即删验证码（防重放）
+    try:
+        await env.KV.delete(ck)
+    except Exception:
+        pass
+    # 核心：把 password_hash 更新为新密码（pw_encode 小写归一化，与注册/改密码口径一致）
+    await d1_run(env, "UPDATE app_user SET password_hash=? WHERE id=?", (pw_encode(new_pw), uid))
+    # 改密后其它设备会话策略：默认保留（与现有 change_password 口径一致）。
+    # 待 liu 回执若要求"改密即全设备下线"，取消下一行注释即可。
+    # await d1_run(env, "DELETE FROM session WHERE user_id=?", (uid,))
     token = await new_session(env, uid, await _device_label(ua))
     merged = await _merge_anon_events(env, uid, b.get("anon_id"))
     return J({**auth_payload(rows[0]), "token": token, "merged_events": merged, "via_reset": True})
@@ -6552,6 +6621,8 @@ class Default(WorkerEntrypoint):
             return await password_reset_request(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/reset-login":
             return await password_reset_login(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        if method == "POST" and path == "/v1/auth/reset-password":
+            return await password_reset_set_password(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/tv-code":
             return await tv_code(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/auth/tv-code/login":
