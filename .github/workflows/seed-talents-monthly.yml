@@ -1,0 +1,70 @@
+name: 影视荐 · 演员导演种子库月度同步（KV + Worker）
+
+# 种子库是人工名单（无 TMDB 自动增量源），本任务不重建、不回退名单，
+# 只把仓库里当前的 seed_talents.json 同步到 KV，并部署 Worker（含契约平替表
+# contract_subs.py）。散人补人提交后也可手动触发立即生效。
+
+on:
+  schedule:
+    # UTC 1日 00:00 = 北京时间每月 1 日 08:00，避开 00:00 的电影库日更
+    - cron: '0 0 1 * *'
+  workflow_dispatch:  # 手动触发：散人补人后立即使生效
+
+concurrency:
+  group: yingju-seed-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      # 前置校验：防止空数据/旧数据/回退版本被上传
+      - name: 校验种子库快照
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          p = 'yingju-demo/cloud/snapshot/seed_talents.json'
+          d = json.load(open(p, encoding='utf-8'))
+          t = d.get('talents', {})
+          total = d.get('meta', {}).get('total', 0)
+          print(f"种子库版本：{d.get('meta', {}).get('version')} / 总数：{total}")
+          if total < 1000 or len(t) < 1000:
+              sys.exit(f"种子库人数异常（total={total}, talents={len(t)}），拒绝上传")
+          if '约翰·韦恩' not in t:
+              sys.exit("种子库缺少约翰·韦恩锚点（疑似回退到旧版），拒绝上传")
+          print("校验通过：人数正常、韦恩锚点在库")
+          PY
+
+      - name: 上传种子库到 Cloudflare KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 deploy/kv_upload.py --only "seed_talents"
+
+      # 契约平替表 contract_subs.py 是 Worker 代码内 import（非 KV），
+      # 必须重新部署 Worker 才能让新补演员产生平替推荐效果。
+      - name: 部署 API Worker（含契约平替表）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm install -g wrangler
+          cd yingju-demo/cloud
+          wrangler deploy
+
+      - name: 汇总
+        run: |
+          echo "### 种子库月度同步完成" >> $GITHUB_STEP_SUMMARY
+          echo "- 已上传 seed_talents 到 KV" >> $GITHUB_STEP_SUMMARY
+          echo "- 已部署 Worker（含 contract_subs.py 平替表）" >> $GITHUB_STEP_SUMMARY
