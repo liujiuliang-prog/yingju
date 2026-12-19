@@ -56,6 +56,9 @@ public class MainActivity extends Activity {
     private boolean isTv;
     private long lastBackAt = 0L;
     private boolean destroyed = false;
+    // v1.9 广告生命周期：标记是否经历过 onPause，用于区分"冷启动"与"切回前台"。
+    // 开屏只在切回前台时展示（冷启动不弹，符合官方"加载屏期间不打断"最佳实践）。
+    private boolean wasPaused = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,8 +79,8 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
-        // v1.2 广告预留：开屏广告初始化钩子（intl 版预留接入点 / cn 版空实现）。
-        // 当前两版均为 no-op，零副作用；联盟账号到位后仅 src/intl/ 内填充即可。
+        // v1.9 广告：开屏/插页初始化钩子（intl 接 AdMob / cn 空实现）。
+        // 总开关 ADMOB_ENABLED=false 时两版均 no-op，零副作用；账号/ID 到位后仅改 intl 开关即上线。
         AdSplash.init(this);
 
         configureWebView();
@@ -341,12 +344,13 @@ public class MainActivity extends Activity {
 
     private void exitApp() {
         if (isTv) {
-            finish();
+            // v1.9 广告：退出前尝试插页（总开关关/未就绪/购买态时直接 finish，零延迟）。
+            AdSplash.showInterstitial(this, this::finish);
             return;
         }
         long now = System.currentTimeMillis();
         if (now - lastBackAt < 2000) {
-            finish();
+            AdSplash.showInterstitial(this, this::finish);
             return;
         }
         lastBackAt = now;
@@ -357,12 +361,20 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (web != null) web.onPause();
+        // v1.9 广告：记录"曾切到后台"，供切回前台时判断可否展示开屏。
+        wasPaused = true;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        // v1.9 广告：仅"切回前台"尝试开屏；冷启动首次 onResume 时 wasPaused=false，不弹。
+        // 开屏是否真正展示由 AdMobManager 判定（总开关/购买态/广告就绪/有效期）。
+        if (wasPaused) {
+            wasPaused = false;
+            AdSplash.onResume(this);
+        }
     }
 
     @Override

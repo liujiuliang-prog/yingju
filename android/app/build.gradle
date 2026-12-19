@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// v1.9 AdMob（国际版）：演示 ID 占位，测试阶段可安全点击、不计无效流量。
+// 上线前改这 3 个值 + 下方 ADMOB_ENABLED=true 即可，BuildConfig 与 Manifest 同源。
+def ADMOB_APP_ID = 'ca-app-pub-3940256099942544~3347511713'
+def ADMOB_APPOPEN_UNIT = 'ca-app-pub-3940256099942544/9257395921'
+def ADMOB_INTERSTITIAL_UNIT = 'ca-app-pub-3940256099942544/1033173712'
+
 // 签名：从环境变量 SIGNING_KEYSTORE 读取。CI 负责准备 keystore——
 // 配了正式密钥就用正式包；否则生成一个临时 keystore 出可安装的测试包。
 def cfgKeystore = System.getenv('SIGNING_KEYSTORE')
@@ -40,6 +46,17 @@ android {
             versionNameSuffix '-intl'
             // intl 版注入 PinweiIntl——网页端 YJAds 据此判定"国际版"激活广告框架。
             resValue 'string', 'edition_tag', ' PinweiIntl'
+
+            // v1.9 AdMob 接入（国际版专属）：总开关默认关 + 官方演示 ID 占位。
+            // 总开关 false = 不初始化、不请求、不展示，零副作用。账号/ID 到位后：
+            //   1) 顶部三个 ID 换成真实值；2) ADMOB_ENABLED 改 true；3) 重出包上架。
+            // 演示 ID 可安全点击、不计无效流量；上线前必须替换（详见 docs/AdMob接入准备清单.md）。
+            buildConfigField 'boolean', 'ADMOB_ENABLED', 'false'
+            buildConfigField 'String', 'ADMOB_APP_ID', "\"${ADMOB_APP_ID}\""
+            buildConfigField 'String', 'ADMOB_APPOPEN_UNIT', "\"${ADMOB_APPOPEN_UNIT}\""
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_UNIT', "\"${ADMOB_INTERSTITIAL_UNIT}\""
+            // Manifest 的 APPLICATION_ID meta-data 与上方同源，一处改、两处生效。
+            manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
         }
     }
 
@@ -68,5 +85,8 @@ android {
 }
 
 dependencies {
-    // 无第三方依赖：MainActivity 仅用系统 WebView / framework API。
+    // v1.9 AdMob：仅 intl flavor 引入 AdMob SDK；cn 包不含任何广告 SDK 痕迹。
+    // useAndroidX=true 已开（见 gradle.properties）。总开关 ADMOB_ENABLED 默认 false，
+    // 关闭时代码不初始化 MobileAds、不请求、不展示，零副作用。
+    intlImplementation 'com.google.android.gms:play-services-ads:25.5.0'
 }

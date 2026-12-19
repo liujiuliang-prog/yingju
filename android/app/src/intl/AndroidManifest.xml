@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 国际版专属 manifest：仅 intl flavor 合并。
-     声明 Stremio 官方 deep link 的包可见性（Android 11+ 需 <queries> 才能
-     queryIntentActivities 命中 stremio://）。国内版 cn 包不含此文件，
-     反编译无 stremio 痕迹。 -->
+     - Stremio 官方 deep link 的包可见性（Android 11+ 需 <queries> 才能
+       queryIntentActivities 命中 stremio://）。国内版 cn 包不含此文件，
+       反编译无 stremio 痕迹。
+     - v1.9 AdMob：AD_ID 权限 + APPLICATION_ID meta-data（值来自 build.gradle
+       manifestPlaceholders，与 BuildConfig 同源）。cn 包不含任何 AdMob 配置。 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AdMob 广告 ID 权限（targetSdk 34 起需显式声明；Play 政策要求披露）。 -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="stremio" />
         </intent>
     </queries>
+
+    <application>
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+    </application>
 </manifest>
