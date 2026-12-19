@@ -14,6 +14,17 @@ window.YJ_API_BASE = "https://api.truegrid.cc.cd";
 window.YJ_SHOW_REASON = true;
 // v1.53 打赏展示版总开关：demo=仅展示界面(支付全为占位/外链待配置)；正式接入收款后改为 live 并填真实收款信息。
 window.YJ_DONATE_MODE = 'demo';
+// v1.2 广告变现预留：默认全关、广告位 ID 留空。开关关闭时不请求、不渲染、不显示，零副作用。
+// 国际版优先：仅当 UA 含 PinweiIntl 标识(由 intl flavor 原生注入)时广告框架才激活；cn 版永不激活(将来阉割)。
+// 联盟账号与广告位 ID 到位后：填 provider/slotId + 设 enabled:true 即上线，无需改结构。
+window.YJ_ADS = {
+  enabled: false,          // 总开关：false=完全不请求不显示
+  intlOnly: true,          // true=仅国际版(UA 含 PinweiIntl)启用；国内版阉割
+  provider: '',            // 联盟：'adsense'|'csj'|'gdt'|'baidu'，留空=未接
+  slotFeed: '',            // 推荐流原生广告位 ID
+  slotDetail: '',          // 详情页广告位 ID
+  feedEvery: 6             // 推荐流每 N 张卡插一个原生位(占位)
+};
 (function(){
   var ua=navigator.userAgent||'', d=document.documentElement;
   // v1.20：与 detectDevice() 同规则——先认 ?mode=，再用 TV 白名单，最后才是手机 UA。
@@ -918,6 +929,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .video-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .video-links a{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--dim);text-decoration:none}
 .video-links a:hover{border-color:var(--accent);color:var(--accent2)}
+/* v1.2 广告预留：开关关闭时 YJAds 返回空串，DOM 中无 .ad-slot 元素、零副作用；
+   仅激活(开关+ID+国际版)时才渲染占位框等待联盟 SDK 填充。推荐流位随 .grid 列宽自适应。 */
+.ad-slot.ad-feed{grid-column:1/-1;min-height:90px;margin:6px 0;border:1px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+.ad-slot.ad-detail{min-height:120px;margin:16px 0;border:1px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
 .detail-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .detail-tags span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--dim);font-size:12px}
 /* v1.56 BUG-016：横版评价按钮一行、正版渠道独占一行（复用竖版 grid 思路） */
@@ -5794,7 +5809,9 @@ async function initRecInfinite(grid){
 }
 function drawRecGrid(grid){
   if(!grid||!grid.isConnected)return;
-  const cards=state.recInfinite.map(c=>cardHTML(c)).join('');
+  // v1.2 广告预留：每 feedEvery 张卡插一个原生广告位；开关关闭时 feedSlot() 返回空串，输出不变。
+  const every=Math.max(1,Number((window.YJ_ADS||{}).feedEvery)||6);
+  const cards=state.recInfinite.map((c,i)=>cardHTML(c)+((i+1)%every===0?YJAds.feedSlot():'')).join('');
   const tail=state.recHasMore?recSentinelHTML(false):recExploreHTML();
   grid.innerHTML=cards+tail;
   bindCards(grid,'taste');
@@ -7865,7 +7882,8 @@ function renderDetailLayer(layer){
   // 优先用已增强的缓存卡片（返回上一层时不再闪烁等待详情接口）；normCard 兜底保证字段完整。
   const c=normCard(state.cardCache[layer.card._key]||layer.card), m=markState(c)||{};
   const scroll=$('#detail-scroll');
-  scroll.innerHTML=detailHTML(c,m);
+  // v1.2 广告预留：详情广告位追加在内容末尾；开关关闭时 detailSlot() 返回空串，输出不变。
+  scroll.innerHTML=detailHTML(c,m)+YJAds.detailSlot();
   scroll.scrollTop=layer.scroll||0;
   state.detailKey=c._key;
   bindDetailActions(c);
@@ -8166,6 +8184,37 @@ async function shareSearchToPlayer(c){
   // 非 APP 环境或桥接失败：退回复制，保证功能不落空。
   await copySearchKeyword(c);
 }
+// ===== v1.2 广告变现预留框架（默认全关、零副作用）=====
+// 设计原则：开关关闭 / 未接联盟 / 非国际版时，以下函数全部 no-op，不碰 DOM、不发请求。
+// 国际版优先：靠原生注入的 UA 标识 PinweiIntl 判定版本；cn 版不含该标识，永不激活。
+var YJAds = (function(){
+  function cfg(){ return window.YJ_ADS||{}; }
+  function isIntlAPP(){ return /PinweiIntl/i.test(navigator.userAgent||''); }
+  function on(){
+    var c=cfg();
+    if(c.enabled!==true) return false;            // 总开关关闭
+    if(c.intlOnly!==false && !isIntlAPP()) return false; // 仅国际版
+    if(!c.provider) return false;                 // 未接联盟
+    return true;
+  }
+  // 推荐流原生广告位：返回占位 HTML；关闭时返回空串（不渲染）。
+  function feedSlot(){
+    if(!on()||!cfg().slotFeed) return '';
+    return '<div class="ad-slot ad-feed" data-ad-slot="'+esc(cfg().slotFeed)+'" aria-hidden="true"></div>';
+  }
+  // 详情页广告位：返回占位 HTML；关闭时返回空串。
+  function detailSlot(){
+    if(!on()||!cfg().slotDetail) return '';
+    return '<div class="ad-slot ad-detail" data-ad-slot="'+esc(cfg().slotDetail)+'" aria-hidden="true"></div>';
+  }
+  // 联盟脚本加载钩子：账号/ID 到位后在此按 provider 注入对应 SDK；预留空实现。
+  function boot(){
+    if(!on()) return;                              // 关闭时什么都不做
+    // TODO(v1.2 接入时)：按 cfg().provider 动态加载联盟 SDK，并填充 [data-ad-slot] 容器。
+    // 国际版候选 AdSense；国内版候选穿山甲/优量汇/百度(需备案)。
+  }
+  return {on:on, isIntlAPP:isIntlAPP, feedSlot:feedSlot, detailSlot:detailSlot, boot:boot};
+})();
 function bindDetailActions(c){
   $('#detail-close').onclick=closeDetail;
   // v1.4：复制可搜索关键词（片名 + 原文名 + 年份 + 字幕语言），供用户在播放器/浏览器搜索播放

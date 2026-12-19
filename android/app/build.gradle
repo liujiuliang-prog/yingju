@@ -31,11 +31,15 @@ android {
         cn {
             dimension 'edition'
             applicationId 'com.truegrid.pinwei'
+            // v1.2 广告预留：版本标识注入 UA。cn 版留空——网页广告框架永不激活(将来阉割)。
+            resValue 'string', 'edition_tag', ''
         }
         intl {
             dimension 'edition'
             applicationId 'com.truegrid.pinwei.intl'
             versionNameSuffix '-intl'
+            // intl 版注入 PinweiIntl——网页端 YJAds 据此判定"国际版"激活广告框架。
+            resValue 'string', 'edition_tag', ' PinweiIntl'
         }
     }
 

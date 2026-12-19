@@ -76,6 +76,10 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
+        // v1.2 广告预留：开屏广告初始化钩子（intl 版预留接入点 / cn 版空实现）。
+        // 当前两版均为 no-op，零副作用；联盟账号到位后仅 src/intl/ 内填充即可。
+        AdSplash.init(this);
+
         configureWebView();
         web.loadUrl(BASE_URL + "?mode=" + (isTv ? "tv" : "mobile"));
     }
@@ -108,7 +112,10 @@ public class MainActivity extends Activity {
         if (ua == null || ua.isEmpty()) {
             ua = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
         }
-        s.setUserAgentString(ua + " PinweiAndroid/1.0 (" + (isTv ? "TV" : "Phone") + ")");
+        // v1.2：拼接 flavor 版本标识（intl=PinweiIntl / cn=空）。网页端 YJAds 据此判定是否
+        // 激活广告框架——国际版可激活、国内版永不激活(将来阉割)。开关默认仍全关，属预留。
+        s.setUserAgentString(ua + " PinweiAndroid/1.0 (" + (isTv ? "TV" : "Phone") + ")"
+                + getString(R.string.edition_tag));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         }
