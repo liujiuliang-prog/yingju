@@ -8794,46 +8794,85 @@ function openFeedback(){
     }catch(e){ btn.disabled=false; btn.textContent=t('提交反馈'); toast(t('反馈发布失败，请稍后再试')); }
   };
 }
-/* v1.52 找回密码：两步——① 输入邮箱请求临时码；② 输入邮箱+临时码登录。
-   未配置发信通道时后端返回 dev_code，内测可直接带入，正式配 key 后该码仅发到邮箱。 */
+/* v1.70 重置密码五语文案（独立字典，不碰旧大表；atc 未收录的新词全走这里） */
+const RESET_TEXT={
+  zh:{title:'重置密码',note:'输入注册邮箱，我们会发送一个 6 位验证码，用于重置密码。',email:'注册邮箱',
+    codeLabel:'验证码',newPw:'新密码',newPw2:'确认新密码',send:'发送验证码',submit:'设置新密码并登录',back:'返回登录',
+    badEmail:'请输入有效的邮箱地址',badCode:'请输入 6 位验证码',pwShort:'新密码至少 6 位',pwMismatch:'两次输入的密码不一致',
+    sending:'发送中…',submitting:'重置中…',devFilled:'内测模式：验证码已自动填入',
+    sent:'验证码已发送到邮箱',sentSoft:'若邮箱已注册，验证码已发送',sendFail:'发送失败，请稍后再试',
+    done:'密码已重置，已为你登录',fail:'重置失败',pwPlaceholder:'至少 6 位',codePlaceholder:'6 位数字'},
+  hant:{title:'重設密碼',note:'輸入註冊郵箱，我們會發送一個 6 位驗證碼，用於重設密碼。',email:'註冊郵箱',
+    codeLabel:'驗證碼',newPw:'新密碼',newPw2:'確認新密碼',send:'發送驗證碼',submit:'設定新密碼並登入',back:'返回登入',
+    badEmail:'請輸入有效的郵箱地址',badCode:'請輸入 6 位驗證碼',pwShort:'新密碼至少 6 位',pwMismatch:'兩次輸入的密碼不一致',
+    sending:'發送中…',submitting:'重設中…',devFilled:'內測模式：驗證碼已自動填入',
+    sent:'驗證碼已發送到郵箱',sentSoft:'若郵箱已註冊，驗證碼已發送',sendFail:'發送失敗，請稍後再試',
+    done:'密碼已重設，已為你登入',fail:'重設失敗',pwPlaceholder:'至少 6 位',codePlaceholder:'6 位數字'},
+  en:{title:'Reset password',note:'Enter your registered email; we will send a 6-digit code to reset your password.',email:'Registered email',
+    codeLabel:'Verification code',newPw:'New password',newPw2:'Confirm new password',send:'Send code',submit:'Set password & sign in',back:'Back to sign in',
+    badEmail:'Enter a valid email',badCode:'Enter the 6-digit code',pwShort:'Password must be at least 6 characters',pwMismatch:'Passwords do not match',
+    sending:'Sending…',submitting:'Resetting…',devFilled:'Beta: code filled in for you',
+    sent:'Code sent to your email',sentSoft:'If registered, a code has been sent',sendFail:'Could not send, try again',
+    done:'Password reset — you are signed in',fail:'Reset failed',pwPlaceholder:'At least 6 characters',codePlaceholder:'6 digits'},
+  ja:{title:'パスワードを再設定',note:'登録メールを入力してください。パスワード再設定用の6桁コードをお送りします。',email:'登録メール',
+    codeLabel:'認証コード',newPw:'新しいパスワード',newPw2:'新しいパスワード（確認）',send:'コードを送信',submit:'パスワードを設定してログイン',back:'ログインに戻る',
+    badEmail:'有効なメールを入力してください',badCode:'6桁のコードを入力してください',pwShort:'パスワードは6文字以上',pwMismatch:'パスワードが一致しません',
+    sending:'送信中…',submitting:'再設定中…',devFilled:'ベータ版：コードを自動入力しました',
+    sent:'コードをメールに送信しました',sentSoft:'登録済みならコードを送信しました',sendFail:'送信できませんでした。もう一度お試しください',
+    done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',pwPlaceholder:'6文字以上',codePlaceholder:'6桁の数字'},
+  ko:{title:'비밀번호 재설정',note:'가입 이메일을 입력하세요. 재설정용 6자리 코드를 보내드립니다.',email:'가입 이메일',
+    codeLabel:'인증 코드',newPw:'새 비밀번호',newPw2:'새 비밀번호 확인',send:'코드 보내기',submit:'비밀번호 설정하고 로그인',back:'로그인으로 돌아가기',
+    badEmail:'유효한 이메일을 입력하세요',badCode:'6자리 코드를 입력하세요',pwShort:'비밀번호는 6자 이상',pwMismatch:'비밀번호가 일치하지 않습니다',
+    sending:'보내는 중…',submitting:'재설정 중…',devFilled:'베타: 코드가 자동 입력되었습니다',
+    sent:'코드를 이메일로 보냈습니다',sentSoft:'가입된 이메일이면 코드를 보냈습니다',sendFail:'전송 실패, 다시 시도해 주세요',
+    done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',pwPlaceholder:'6자 이상',codePlaceholder:'6자리 숫자'}
+};
+function resetText(s){ return (RESET_TEXT[state.lang.code]||RESET_TEXT.zh)[s] || RESET_TEXT.zh[s] || s; }
+/* v1.70 重置密码：三步——① 邮箱请求验证码；② 验证码+新密码+确认；③ 后端校验码改密码并自动登录。
+   未配置发信通道时后端回传 dev_code，内测自动填入；正式配 key 后仅发到邮箱。 */
 function openPasswordReset(){
-  openModal(`<h3>${esc(at('找回密码'))}</h3>
-    <p class="auth-note">${esc(atc('输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。'))}</p>
-    <label class="modal-field"><span>${esc(atc('注册邮箱'))}</span><input id="pr-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
-    <div class="modal-error" id="pr-err"></div>
+  openModal(`<h3>${esc(resetText('title'))}</h3>
+    <p class="auth-note">${esc(resetText('note'))}</p>
+    <label class="modal-field"><span>${esc(resetText('email'))}</span><input id="pr-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
     <div id="pr-step2" class="hidden">
-      <label class="modal-field"><span>${esc(atc('临时登录密码'))}</span><input id="pr-code" inputmode="numeric" maxlength="6" placeholder="6 位数字"></label>
+      <label class="modal-field"><span>${esc(resetText('codeLabel'))}</span><input id="pr-code" inputmode="numeric" maxlength="6" placeholder="${esc(resetText('codePlaceholder'))}"></label>
+      <label class="modal-field"><span>${esc(resetText('newPw'))}</span><input id="pr-newpw" type="password" autocomplete="new-password" placeholder="${esc(resetText('pwPlaceholder'))}"></label>
+      <label class="modal-field"><span>${esc(resetText('newPw2'))}</span><input id="pr-newpw2" type="password" autocomplete="new-password" placeholder="${esc(resetText('pwPlaceholder'))}"></label>
     </div>
-    <button class="btn primary" id="pr-send">${esc(atc('发送临时密码'))}</button>
-    <button class="btn focusable hidden" id="pr-login">${esc(atc('用临时密码登录'))}</button>
-    <button class="link-btn" id="pr-back" type="button" style="width:100%;text-align:center">${esc(atc('返回登录'))}</button>`);
-  const err=$('#pr-err'), send=$('#pr-send'), loginBtn=$('#pr-login'), step2=$('#pr-step2');
+    <div class="modal-error" id="pr-err"></div>
+    <button class="btn primary" id="pr-send">${esc(resetText('send'))}</button>
+    <button class="btn primary hidden" id="pr-submit">${esc(resetText('submit'))}</button>
+    <button class="link-btn" id="pr-back" type="button" style="width:100%;text-align:center">${esc(resetText('back'))}</button>`);
+  const err=$('#pr-err'), send=$('#pr-send'), submitBtn=$('#pr-submit'), step2=$('#pr-step2');
   const emailVal=()=>($('#pr-email').value||'').trim();
   send.onclick=async()=>{
     err.textContent='';
-    if(emailVal().indexOf('@')<0){err.textContent=atc('请输入有效的邮箱地址');return;}
-    send.disabled=true;send.textContent=atc('发送中…');
+    if(emailVal().indexOf('@')<0){err.textContent=resetText('badEmail');return;}
+    send.disabled=true;send.textContent=resetText('sending');
     try{
       const d=await post('/v1/auth/reset-request',{email:emailVal(),anon_id:anonId()});
-      step2.classList.remove('hidden');send.classList.add('hidden');loginBtn.classList.remove('hidden');
-      if(d&&d.dev_code){$('#pr-code').value=d.dev_code;toast(atc('内测模式：临时密码已自动填入'));}
-      else toast(d&&d.delivered?atc('临时密码已发送到邮箱'):atc('若邮箱已注册，临时密码已发送'));
-    }catch(e){err.textContent=(e&&e.message)||atc('发送失败，请稍后再试');send.disabled=false;send.textContent=atc('发送临时密码');}
+      step2.classList.remove('hidden');send.classList.add('hidden');submitBtn.classList.remove('hidden');
+      if(d&&d.dev_code){$('#pr-code').value=d.dev_code;toast(resetText('devFilled'));}
+      else toast(d&&d.delivered?resetText('sent'):resetText('sentSoft'));
+    }catch(e){err.textContent=(e&&e.message)||resetText('sendFail');send.disabled=false;send.textContent=resetText('send');}
   };
-  loginBtn.onclick=async()=>{
+  submitBtn.onclick=async()=>{
     err.textContent='';
     const code=($('#pr-code').value||'').trim();
-    if(code.length!==6){err.textContent=atc('请输入 6 位临时密码');return;}
-    loginBtn.disabled=true;loginBtn.textContent=atc('登录中…');
+    const np=($('#pr-newpw').value||'').trim(), np2=($('#pr-newpw2').value||'').trim();
+    if(code.length!==6){err.textContent=resetText('badCode');return;}
+    if(np.length<6){err.textContent=resetText('pwShort');return;}
+    if(np!==np2){err.textContent=resetText('pwMismatch');return;}
+    submitBtn.disabled=true;submitBtn.textContent=resetText('submitting');
     try{
-      const res=await post('/v1/auth/reset-login',{email:emailVal(),code,anon_id:anonId()});
-      if(!res||!res.token)throw new Error((res&&res.error)||atc('登录失败'));
+      const res=await post('/v1/auth/reset-password',{email:emailVal(),code,new_password:np,anon_id:anonId()});
+      if(!res||!res.token)throw new Error((res&&res.error)||resetText('fail'));
       const guest={...state.marks};
       try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest));}catch(_){}
       saveAuth(res.token,res,true);closeOverlays();
       await mergeGuestMarks(guest);await mergeGuestSearch();await loadRemoteMarks();refreshAfterMark();
-      toast(atc('已登录，建议尽快修改密码'));
-    }catch(e){err.textContent=(e&&e.message)||atc('登录失败');loginBtn.disabled=false;loginBtn.textContent=atc('用临时密码登录');}
+      toast(resetText('done'));
+    }catch(e){err.textContent=(e&&e.message)||resetText('fail');submitBtn.disabled=false;submitBtn.textContent=resetText('submit');}
   };
   $('#pr-back').onclick=()=>openAuthModal('login');
 }
