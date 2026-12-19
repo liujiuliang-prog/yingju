@@ -96,7 +96,10 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // v1.0.4：Web 侧高频迭代（登录态/账号菜单等即时修复），真机 WebView 用默认缓存
+        // 会命中旧页面导致"修复已上线但真机仍是老行为"。强制不走缓存，每次启动取线上最新。
+        // 本应用是轻量 SPA（单页 <600KB），无缓存的性能代价可忽略。
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         String ua = s.getUserAgentString();
         if (ua == null || ua.isEmpty()) {
             ua = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
