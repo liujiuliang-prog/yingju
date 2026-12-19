@@ -20,6 +20,12 @@ android {
     namespace 'com.truegrid.pinwei'
     compileSdk 34
 
+    // AGP 8 默认禁用 BuildConfig 生成；v1.9 起 intl flavor 用 buildConfigField 注入
+    // AdMob 开关与 ID，必须显式开启（否则报 "custom BuildConfig fields but feature disabled"）。
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
