@@ -1,0 +1,6 @@
+# 品味 · 懂你的影视指南
+User-agent: *
+Allow: /
+
+# 隐私政策页等公开页面均可抓取
+Sitemap: https://truegrid.cc.cd/sitemap.xml
