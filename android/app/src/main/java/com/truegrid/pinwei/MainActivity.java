@@ -2,11 +2,13 @@ package com.truegrid.pinwei;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -25,6 +27,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -121,9 +125,81 @@ public class MainActivity extends Activity {
             }
         });
 
+        // v1.0.5：JS 桥接——供简介页「分享到播放器」把搜索关键字交给系统里的
+        // TVBox 系播放器（FongMi/影视仓等支持 ACTION_SEARCH 带词直达搜索页）。
+        web.addJavascriptInterface(new PinweiBridge(), "PinweiBridge");
+
         chrome = new PinweiChromeClient();
         web.setWebChromeClient(chrome);
         web.requestFocus();
+    }
+
+    /**
+     * v1.0.5 分享到播放器桥接。
+     * 网页侧调用 PinweiBridge.shareSearch(keyword)：
+     * 1) 优先发 ACTION_SEARCH（SearchManager.QUERY=keyword）——FongMi/影视仓等
+     *    TVBox 系播放器声明了该 intent-filter，收到后带词直达搜索页；
+     * 2) 无应用响应时降级为 ACTION_SEND 文本分享（微信/备忘录/浏览器等可接收）；
+     * 3) 仍无处理器返回 false，网页侧据此提示手动复制。
+     * 返回 boolean 给网页，便于 UI 反馈。所有调用都在 UI 线程执行。
+     */
+    public class PinweiBridge {
+        @android.webkit.JavascriptInterface
+        public boolean shareSearch(final String keyword) {
+            if (keyword == null || keyword.trim().isEmpty()) return false;
+            final String kw = keyword.trim();
+            runOnUiThread(() -> doShareSearch(kw));
+            return true;
+        }
+
+        private void doShareSearch(String kw) {
+            // 1) 带词直达搜索页：标准 ACTION_SEARCH，FongMi/影视仓等会响应。
+            Intent search = new Intent(Intent.ACTION_SEARCH);
+            search.putExtra(SearchManager.QUERY, kw);
+            if (startIfResolvable(search)) return;
+
+            // 2) 降级：系统文本分享面板，用户可选任意能收文本的应用。
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, kw);
+            send.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+            if (hasHandler(send)) {
+                send.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(Intent.createChooser(send, getString(R.string.share_to_player)));
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                    // 落到下面的兜底提示。
+                }
+            }
+
+            // 3) 极端情况无任何处理器：提示用户手动复制（网页侧已有复制按钮兜底）。
+            Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+        }
+
+        private boolean startIfResolvable(Intent intent) {
+            if (!hasHandler(intent)) return false;
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                return false;
+            }
+        }
+
+        // 是否存在除本应用之外的处理器（Android 11+ 包可见性由 Manifest <queries> 保证）。
+        private boolean hasHandler(Intent intent) {
+            PackageManager pm = getPackageManager();
+            List<ResolveInfo> targets = pm.queryIntentActivities(intent, 0);
+            if (targets == null || targets.isEmpty()) return false;
+            for (ResolveInfo info : targets) {
+                if (info != null && info.activityInfo != null
+                        && getPackageName().equals(info.activityInfo.packageName)) continue;
+                return true;
+            }
+            return false;
+        }
     }
 
     // Custom Tabs 协议常量：framework 手写，保持工程零第三方依赖、useAndroidX=false。
