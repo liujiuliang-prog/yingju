@@ -18,8 +18,25 @@ android {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 6
-        versionName '1.0.5'
+        versionCode 7
+        versionName '1.0.6'
+    }
+
+    // v1.0.6：国内版 / 国际版分包。
+    // - cn：沿用原包名，老用户增量升级覆盖；编译期不含任何第三方播放器直达代码。
+    // - intl：独立包名，可与国内版共存；含 Stremio 官方 deep link 直达。
+    // 灰色应用适配仅存在于 intl 专属 sourceSet（src/intl/java），cn 包反编译无痕迹。
+    flavorDimensions 'edition'
+    productFlavors {
+        cn {
+            dimension 'edition'
+            applicationId 'com.truegrid.pinwei'
+        }
+        intl {
+            dimension 'edition'
+            applicationId 'com.truegrid.pinwei.intl'
+            versionNameSuffix '-intl'
+        }
     }
 
     signingConfigs {

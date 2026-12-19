@@ -1,7 +1,8 @@
-name: 影视荐 · 构建安卓单 APK（手机/TV 共用）
+name: 影视荐 · 构建安卓双版本 APK（国内版 cn / 国际版 intl）
 
 # 沙箱无 Android SDK、Google Maven 不可达，APK 出包走 GitHub Actions。
 # 仅 android/ 目录改动或手动触发时构建，避免每次网页提交都触发。
+# v1.0.6 起两个 flavor 分别出包：cn 通用分享；intl 含 Stremio 官方 deep link 直达。
 on:
   workflow_dispatch:
   push:
@@ -61,32 +62,43 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: 构建 Release APK
+      - name: 构建国内版 / 国际版 Release APK
         working-directory: android
         # 签名参数已由上一步写入 GITHUB_ENV，此处不再用 secrets 覆盖（否则空值会冲掉临时密钥配置）。
+        # v1.0.6 起双 flavor：cn（通用分享）/ intl（含 Stremio 官方 deep link 直达）。
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleCnRelease assembleIntlRelease --no-daemon --stacktrace
 
       - name: 定位 APK
         id: apk
         run: |
-          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
-          test -n "$APK" || { echo "未找到 APK"; exit 1; }
-          echo "path=$APK" >> $GITHUB_OUTPUT
-          echo "name=$(basename "$APK")" >> $GITHUB_OUTPUT
-          echo "size=$(du -h "$APK" | cut -f1)" >> $GITHUB_OUTPUT
+          CN=$(find android/app/build/outputs/apk/cn/release -name '*.apk' | head -1)
+          INTL=$(find android/app/build/outputs/apk/intl/release -name '*.apk' | head -1)
+          test -n "$CN" || { echo "未找到国内版 APK"; exit 1; }
+          test -n "$INTL" || { echo "未找到国际版 APK"; exit 1; }
+          echo "cn=$CN" >> $GITHUB_OUTPUT
+          echo "intl=$INTL" >> $GITHUB_OUTPUT
+          echo "cn_name=$(basename "$CN")" >> $GITHUB_OUTPUT
+          echo "intl_name=$(basename "$INTL")" >> $GITHUB_OUTPUT
 
-      - name: 上传 APK
+      - name: 上传国内版 APK
         uses: actions/upload-artifact@v4
         with:
-          name: pinwei-apk
-          path: ${{ steps.apk.outputs.path }}
+          name: pinwei-apk-cn
+          path: ${{ steps.apk.outputs.cn }}
+          retention-days: 90
+
+      - name: 上传国际版 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinwei-apk-intl
+          path: ${{ steps.apk.outputs.intl }}
           retention-days: 90
 
       - name: 构建摘要
         run: |
-          echo "✅ APK 构建成功" >> $GITHUB_STEP_SUMMARY
-          echo "- 文件：${{ steps.apk.outputs.name }}" >> $GITHUB_STEP_SUMMARY
-          echo "- 大小：${{ steps.apk.outputs.size }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ 双版本 APK 构建成功" >> $GITHUB_STEP_SUMMARY
+          echo "- 国内版（com.truegrid.pinwei）：${{ steps.apk.outputs.cn_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 国际版（com.truegrid.pinwei.intl）：${{ steps.apk.outputs.intl_name }}" >> $GITHUB_STEP_SUMMARY
           echo "- 签名：${{ secrets.ANDROID_SIGNING_B64 != '' && '正式 keystore' || 'debug 签名（测试包）' }}" >> $GITHUB_STEP_SUMMARY

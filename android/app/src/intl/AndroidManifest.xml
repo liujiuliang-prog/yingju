@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 国际版专属 manifest：仅 intl flavor 合并。
+     声明 Stremio 官方 deep link 的包可见性（Android 11+ 需 <queries> 才能
+     queryIntentActivities 命中 stremio://）。国内版 cn 包不含此文件，
+     反编译无 stremio 痕迹。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="stremio" />
+        </intent>
+    </queries>
+</manifest>

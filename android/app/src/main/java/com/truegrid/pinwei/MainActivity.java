@@ -153,6 +153,11 @@ public class MainActivity extends Activity {
         }
 
         private void doShareSearch(String kw) {
+            // 0) 国际版专属：合法开源播放器的官方 deep link 带词直达（intl sourceSet 实现）。
+            //    cn 包此调用恒返回 false，且编译期不含相关代码（见 src/cn/.../ShareDirect.java）。
+            //    未安装或未响应则回退下面逐级降级。
+            if (ShareDirect.tryDirect(this, kw)) return;
+
             // 1) 带词直达搜索页：标准 ACTION_SEARCH，FongMi/影视仓等会响应。
             Intent search = new Intent(Intent.ACTION_SEARCH);
             search.putExtra(SearchManager.QUERY, kw);
