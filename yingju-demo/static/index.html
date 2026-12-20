@@ -8903,52 +8903,92 @@ const RESET_TEXT={
     keepPwTitle:'비밀번호를 안전하게 보관하세요',keepPwTip:'비밀번호 찾기를 제공하지 않습니다. 잊어버리면 계정을 복구할 수 없으니 꼭 기억하세요'}
 };
 function resetText(s){ return (RESET_TEXT[state.lang.code]||RESET_TEXT.zh)[s] || RESET_TEXT.zh[s] || s; }
-/* v1.70 重置密码：三步——① 邮箱请求验证码；② 验证码+新密码+确认；③ 后端校验码改密码并自动登录。
-   未配置发信通道时后端回传 dev_code，内测自动填入；正式配 key 后仅发到邮箱。 */
+/* v1.72 密保问题找回：五语文案 + 预设问题选项（key 与后端 _SECURITY_QUESTIONS 一致）。 */
+const SEC_QUESTIONS=[
+  {k:'pet',   zh:'你第一只宠物叫什么名字？',hant:'你第一隻寵物叫什麼名字？',en:'Name of your first pet',ja:'最初のペットの名前',ko:'첫 반려동물의 이름'},
+  {k:'city',  zh:'你出生在哪个城市？',hant:'你出生在哪個城市？',en:'City where you were born',ja:'生まれた都市',ko:'태어난 도시'},
+  {k:'school',zh:'你就读的第一所小学叫什么？',hant:'你就讀的第一所小學叫什麼？',en:'Your first elementary school',ja:'最初の小学校の名前',ko:'첫 초등학교 이름'},
+  {k:'food',  zh:'你最喜欢的一道菜是什么？',hant:'你最喜歡的一道菜是什麼？',en:'Your favorite dish',ja:'好きな料理',ko:'가장 좋아하는 요리'},
+  {k:'dream', zh:'你小时候的梦想是什么？',hant:'你小時候的夢想是什麼？',en:'Your childhood dream',ja:'子どもの頃の夢',ko:'어린 시절 꿈'}
+];
+const SEC_TEXT={
+  zh:{title:'找回密码',note:'输入用户名，回答你注册时设置的密保问题，验证一致后即可重设密码',user:'用户名',userPh:'请输入注册用户名',qLabel:'密保问题',qPick:'请选择密保问题',ans:'密保答案',ansPh:'填写注册时设置的答案',find:'下一步',checking:'验证中…',wrong:'密保答案不正确',badUser:'请输入用户名',step2:'验明身份',code:'验证码',codePh:'6 位数字',newPw:'新密码',newPw2:'确认新密码',pwPh:'6-12 位字母数字',submit:'重设密码并登录',submitting:'提交中…',badCode:'请输入 6 位验证码',back:'返回登录',done:'密码已重置，已为你登录',fail:'重置失败',secField:'密保问题（选填）',secAns:'密保答案',secAnsTip:'设置后可用于找回密码，请牢记答案',secPick:'选一个问题（选填）',secQ:'问题',secA:'答案'},
+  hant:{title:'找回密碼',note:'輸入用戶名，回答你註冊時設置的密保問題，驗證一致後即可重設密碼',user:'用戶名',userPh:'請輸入註冊用戶名',qLabel:'密保問題',qPick:'請選擇密保問題',ans:'密保答案',ansPh:'填寫註冊時設置的答案',find:'下一步',checking:'驗證中…',wrong:'密保答案不正確',badUser:'請輸入用戶名',step2:'驗明身份',code:'驗證碼',codePh:'6 位數字',newPw:'新密碼',newPw2:'確認新密碼',pwPh:'6-12 位字母數字',submit:'重設密碼並登入',submitting:'提交中…',badCode:'請輸入 6 位驗證碼',back:'返回登入',done:'密碼已重設，已為你登入',fail:'重設失敗',secField:'密保問題（選填）',secAns:'密保答案',secAnsTip:'設置後可用於找回密碼，請牢記答案',secPick:'選一個問題（選填）',secQ:'問題',secA:'答案'},
+  en:{title:'Reset password',note:'Enter your username and answer the security question you set at sign-up to reset your password',user:'Username',userPh:'Your registered username',qLabel:'Security question',qPick:'Choose a question',ans:'Your answer',ansPh:'The answer you set at sign-up',find:'Next',checking:'Checking…',wrong:'Incorrect answer',badUser:'Enter your username',step2:'Identity verified',code:'Code',codePh:'6 digits',newPw:'New password',newPw2:'Confirm new password',pwPh:'6-12 letters or digits',submit:'Reset & sign in',submitting:'Submitting…',badCode:'Enter the 6-digit code',back:'Back to login',done:'Password reset — you are signed in',fail:'Reset failed',secField:'Security question (optional)',secAns:'Your answer',secAnsTip:'Set this to recover your password later; remember the answer',secPick:'Pick a question (optional)',secQ:'Question',secA:'Answer'},
+  ja:{title:'パスワード再設定',note:'ユーザー名を入力し、登録時に設定した秘密の質問に答えてください',user:'ユーザー名',userPh:'登録したユーザー名',qLabel:'秘密の質問',qPick:'質問を選択',ans:'答え',ansPh:'登録時に設定した答え',find:'次へ',checking:'確認中…',wrong:'答えが正しくありません',badUser:'ユーザー名を入力してください',step2:'本人確認',code:'認証コード',codePh:'6桁の数字',newPw:'新しいパスワード',newPw2:'新しいパスワード（確認）',pwPh:'6〜12文字の英数字',submit:'再設定してログイン',submitting:'送信中…',badCode:'6桁のコードを入力',back:'ログインに戻る',done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',secField:'秘密の質問（任意）',secAns:'答え',secAnsTip:'設定すると再設定に使えます。答えを覚えておいてください',secPick:'質問を選択（任意）',secQ:'質問',secA:'答え'},
+  ko:{title:'비밀번호 찾기',note:'사용자 이름을 입력하고 가입 시 설정한 보안 질문에 답하세요',user:'사용자 이름',userPh:'가입한 사용자 이름',qLabel:'보안 질문',qPick:'질문 선택',ans:'답변',ansPh:'가입 시 설정한 답변',find:'다음',checking:'확인 중…',wrong:'답변이 올바르지 않습니다',badUser:'사용자 이름을 입력하세요',step2:'본인 확인',code:'인증 코드',codePh:'6자리 숫자',newPw:'새 비밀번호',newPw2:'새 비밀번호 확인',pwPh:'영문·숫자 6~12자',submit:'재설정하고 로그인',submitting:'제출 중…',badCode:'6자리 코드를 입력하세요',back:'로그인으로 돌아가기',done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',secField:'보안 질문 (선택)',secAns:'답변',secAnsTip:'설정하면 비밀번호 찾기에 쓸 수 있습니다. 답변을 기억하세요',secPick:'질문 선택 (선택)',secQ:'질문',secA:'답변'}
+};
+function sec(){ return SEC_TEXT[state.lang.code]||SEC_TEXT.zh; }
+function secQText(item){ return (item&&(item[state.lang.code]||item.zh))||''; }
+/* v1.72 密保找回三步：① 用户名→取密保问题 ② 答对→发码(dev_code回显) ③ 码+新密码→改密登录。 */
 function openPasswordReset(){
-  openModal(`<h3>${esc(resetText('title'))}</h3>
-    <p class="auth-note">${esc(resetText('note'))}</p>
-    <label class="modal-field"><span>${esc(resetText('email'))}</span><input id="pr-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+  const S=sec();
+  openModal(`<h3>${esc(S.title)}</h3>
+    <p class="auth-note">${esc(S.note)}</p>
+    <label class="modal-field"><span>${esc(S.user)}</span><input id="pr-user" autocomplete="username" placeholder="${esc(S.userPh)}"></label>
+    <div id="pr-qbox" class="hidden">
+      <div class="auth-note" id="pr-question" style="font-weight:600;color:var(--fg)"></div>
+      <label class="modal-field"><span>${esc(S.ans)}</span><input id="pr-answer" placeholder="${esc(S.ansPh)}"></label>
+      <button class="btn primary" id="pr-find" style="width:100%">${esc(S.find)}</button>
+    </div>
     <div id="pr-step2" class="hidden">
-      <label class="modal-field"><span>${esc(resetText('codeLabel'))}</span><input id="pr-code" inputmode="numeric" maxlength="6" placeholder="${esc(resetText('codePlaceholder'))}"></label>
-      <label class="modal-field"><span>${esc(resetText('newPw'))}</span><input id="pr-newpw" type="password" autocomplete="new-password" placeholder="${esc(resetText('pwPlaceholder'))}"></label>
-      <label class="modal-field"><span>${esc(resetText('newPw2'))}</span><input id="pr-newpw2" type="password" autocomplete="new-password" placeholder="${esc(resetText('pwPlaceholder'))}"></label>
+      <div class="auth-note" style="color:#6ac">${esc(S.step2)}</div>
+      <label class="modal-field"><span>${esc(S.code)}</span><input id="pr-code" inputmode="numeric" maxlength="6" placeholder="${esc(S.codePh)}"></label>
+      <label class="modal-field"><span>${esc(S.newPw)}</span><input id="pr-newpw" type="password" autocomplete="new-password" placeholder="${esc(S.pwPh)}"></label>
+      <label class="modal-field"><span>${esc(S.newPw2)}</span><input id="pr-newpw2" type="password" autocomplete="new-password" placeholder="${esc(S.pwPh)}"></label>
+      <button class="btn primary" id="pr-submit" style="width:100%">${esc(S.submit)}</button>
     </div>
     <div class="modal-error" id="pr-err"></div>
-    <button class="btn primary" id="pr-send">${esc(resetText('send'))}</button>
-    <button class="btn primary hidden" id="pr-submit">${esc(resetText('submit'))}</button>
-    <button class="link-btn" id="pr-back" type="button" style="width:100%;text-align:center">${esc(resetText('back'))}</button>`);
-  const err=$('#pr-err'), send=$('#pr-send'), submitBtn=$('#pr-submit'), step2=$('#pr-step2');
-  const emailVal=()=>($('#pr-email').value||'').trim();
-  send.onclick=async()=>{
-    err.textContent='';
-    if(emailVal().indexOf('@')<0){err.textContent=resetText('badEmail');return;}
-    send.disabled=true;send.textContent=resetText('sending');
+    <button class="btn primary" id="pr-next">${esc(S.find)}</button>
+    <button class="link-btn" id="pr-back" type="button" style="width:100%;text-align:center">${esc(S.back)}</button>`);
+  const err=$('#pr-err'), next=$('#pr-next'), find=$('#pr-find'), submitBtn=$('#pr-submit');
+  const qbox=$('#pr-qbox'), step2=$('#pr-step2');
+  const userVal=()=>($('#pr-user').value||'').trim();
+  const clearErr=()=>{err.textContent='';};
+  const busy=(btn,on,label)=>{btn.disabled=on;btn.textContent=on?label:label;};
+  // 第一步：用户名 -> 取密保问题
+  next.onclick=async()=>{
+    clearErr();
+    if(!userVal()){err.textContent=S.badUser;return;}
+    busy(next,true,S.checking);
     try{
-      const d=await post('/v1/auth/reset-request',{email:emailVal(),anon_id:anonId()});
-      step2.classList.remove('hidden');send.classList.add('hidden');submitBtn.classList.remove('hidden');
-      if(d&&d.dev_code){$('#pr-code').value=d.dev_code;toast(resetText('devFilled'));}
-      else toast(d&&d.delivered?resetText('sent'):resetText('sentSoft'));
-    }catch(e){err.textContent=(e&&e.message)||resetText('sendFail');send.disabled=false;send.textContent=resetText('send');}
+      const d=await post('/v1/auth/security-question',{username:userVal(),lang:state.lang.code,anon_id:anonId()});
+      if(!d||!d.question)throw new Error((d&&d.error)||S.fail);
+      $('#pr-question').textContent=d.question;
+      qbox.classList.remove('hidden');next.classList.add('hidden');
+    }catch(e){err.textContent=(e&&e.message)||S.fail;busy(next,false,S.find);}
   };
+  // 第二步：答密保 -> 发码（dev_code 回显）
+  find.onclick=async()=>{
+    clearErr();
+    const ans=($('#pr-answer').value||'').trim();
+    if(!ans){err.textContent=S.wrong;return;}
+    busy(find,true,S.checking);
+    try{
+      const d=await post('/v1/auth/security-verify',{username:userVal(),answer:ans,anon_id:anonId()});
+      if(!d||!d.ok)throw new Error((d&&d.error)||S.wrong);
+      step2.classList.remove('hidden');find.classList.add('hidden');
+      if(d.dev_code){$('#pr-code').value=d.dev_code;}
+    }catch(e){err.textContent=(e&&e.message)||S.wrong;busy(find,false,S.find);}
+  };
+  // 第三步：码 + 新密码 -> 改密登录
   submitBtn.onclick=async()=>{
-    err.textContent='';
+    clearErr();
     const code=($('#pr-code').value||'').trim();
     const np=($('#pr-newpw').value||'').trim(), np2=($('#pr-newpw2').value||'').trim();
-    if(code.length!==6){err.textContent=resetText('badCode');return;}
-    if(np.length<6){err.textContent=resetText('pwShort');return;}
-    if(np.length>12 || !/^[A-Za-z0-9]+$/.test(np)){err.textContent=resetText('pwFormat');return;}
-    if(np!==np2){err.textContent=resetText('pwMismatch');return;}
-    submitBtn.disabled=true;submitBtn.textContent=resetText('submitting');
+    if(code.length!==6){err.textContent=S.badCode;return;}
+    if(!/^[A-Za-z0-9]{6,12}$/.test(np)){err.textContent=S.pwPh;return;}
+    if(np!==np2){err.textContent=S.fail;return;}
+    busy(submitBtn,true,S.submitting);
     try{
-      const res=await post('/v1/auth/reset-password',{email:emailVal(),code,new_password:np,anon_id:anonId()});
-      if(!res||!res.token)throw new Error((res&&res.error)||resetText('fail'));
+      const res=await post('/v1/auth/reset-password',{by:'security',username:userVal(),code,new_password:np,anon_id:anonId()});
+      if(!res||!res.token)throw new Error((res&&res.error)||S.fail);
       const guest={...state.marks};
       try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest));}catch(_){}
       saveAuth(res.token,res,true);closeOverlays();
       await mergeGuestMarks(guest);await mergeGuestSearch();await loadRemoteMarks();refreshAfterMark();
-      toast(resetText('done'));
-    }catch(e){err.textContent=(e&&e.message)||resetText('fail');submitBtn.disabled=false;submitBtn.textContent=resetText('submit');}
+      toast(S.done);
+    }catch(e){err.textContent=(e&&e.message)||S.fail;busy(submitBtn,false,S.submit);}
   };
   $('#pr-back').onclick=()=>openAuthModal('login');
 }
@@ -9026,6 +9066,8 @@ function openAuthModal(mode){
           <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required><span class="field-tip">${at('密码提示')}</span></label>
           <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
           ${window.YJ_RECOVERY?`<label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"><span class="field-tip">${atc('用于找回密码')}</span></label>`:''}
+          <label class="modal-field"><span>${esc(sec().secField)}</span><select id="reg-sec-q"><option value="">${esc(sec().secPick)}</option>${SEC_QUESTIONS.map(q=>`<option value="${q.k}">${esc(secQText(q))}</option>`).join('')}</select><span class="field-tip">${esc(sec().secAnsTip)}</span></label>
+          <label class="modal-field"><span>${esc(sec().secAns)}</span><input id="reg-sec-a" autocomplete="off" placeholder="${esc(sec().ansPh)}"></label>
           <div class="modal-error" id="register-error"></div>
           <button class="btn primary" type="submit">${at('注册')}</button>
         </form>
@@ -9037,14 +9079,15 @@ function openAuthModal(mode){
   $('#auth-taste-link').onclick=()=>{closeOverlays();location.href='taste-test.html?from=account';};
   const forgot=$('#auth-forgot'); if(forgot)forgot.onclick=()=>openPasswordReset();
 
-  const doAuth=async(mode,username,password,password2,email,err,btn)=>{
+  const doAuth=async(mode,username,password,password2,email,err,btn,secQ,secA)=>{
     err.textContent='';
     if(!username||!password){err.textContent=at('请输入用户名和密码');return;}
     if(mode==='register'&&password!==password2){err.textContent=at('两次输入的密码不一致');return;}
     btn.disabled=true; btn.textContent=at('处理中…');
     try{
       const path=mode==='login'?'/v1/auth/login':'/v1/auth/register';
-      const body=mode==='login'?{username,password,anon_id:anonId()}:{username,password,password2,email,anon_id:anonId()};
+      const body=mode==='login'?{username,password,anon_id:anonId()}
+        :{username,password,password2,email,security_q:secQ||'',security_answer:secA||'',anon_id:anonId()};
       const res=await post(path,body);
       if(!res||!res.token)throw new Error((res&&res.error)||at('操作失败'));
       const guest={...state.marks};
@@ -9084,7 +9127,7 @@ function openAuthModal(mode){
   };
   const rf=$('#register-form'); if(rf)rf.onsubmit=e=>{
     e.preventDefault();
-    doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,($('#reg-email')?.value||'').trim(),$('#register-error'),e.target.querySelector('[type=submit]'));
+    doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,($('#reg-email')?.value||'').trim(),$('#register-error'),e.target.querySelector('[type=submit]'),($('#reg-sec-q')?.value||'').trim(),($('#reg-sec-a')?.value||'').trim());
   };
   ($('#login-user')||$('#reg-user'))?.focus();
 }

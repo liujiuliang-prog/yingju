@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS app_user (
   password_hash TEXT,
   email TEXT,
   phone TEXT,
+  security_q TEXT,
+  security_a TEXT,
   calibrated INTEGER DEFAULT 0,
   created_at TEXT DEFAULT (datetime('now'))
 );

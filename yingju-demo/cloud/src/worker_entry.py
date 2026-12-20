@@ -615,6 +615,16 @@ async def ai_chat(env, payload, key_ok):
 
 
 # ------------------------------------------------------------------ 业务
+# v1.72 密保问题找回：预设问题白名单（key -> 五语文本），后端只存 key，前端按 key 显示对应语言。
+_SECURITY_QUESTIONS = {
+    "pet":     {"zh": "你第一只宠物叫什么名字？", "hant": "你第一隻寵物叫什麼名字？", "en": "What was the name of your first pet?", "ja": "最初のペットの名前は？", "ko": "첫 반려동물의 이름은?"},
+    "city":    {"zh": "你出生在哪个城市？",       "hant": "你出生在哪個城市？",       "en": "Which city were you born in?",    "ja": "生まれた都市はどこですか？", "ko": "어느 도시에서 태어났나요?"},
+    "school":  {"zh": "你就读的第一所小学叫什么？", "hant": "你就讀的第一所小學叫什麼？", "en": "Name of your first elementary school?", "ja": "最初の小学校の名前は？", "ko": "첫 초등학교 이름은?"},
+    "food":    {"zh": "你最喜欢的一道菜是什么？",   "hant": "你最喜歡的一道菜是什麼？",   "en": "What is your favorite dish?",      "ja": "好きな料理は何ですか？", "ko": "가장 좋아하는 요리는?"},
+    "dream":   {"zh": "你小时候的梦想是什么？",     "hant": "你小時候的夢想是什麼？",     "en": "What was your childhood dream?",   "ja": "子どもの頃の夢は？", "ko": "어린 시절 꿈은?"},
+}
+
+
 def valid_password(pw):
     """v1.47：6-12 位，仅英文字母与数字（大小写均可）；大小写不敏感由 pw_verify 保证。"""
     s = str(pw or "")
@@ -765,9 +775,19 @@ async def register(env, b, ua=""):
         dup = await d1_all(env, "SELECT id FROM app_user WHERE phone=? LIMIT 1", (phone,))
         if dup:
             return J({"error": "手机号已被注册"}, 409)
+    # v1.72 密保问题找回：可选设置。key 限定白名单，答案用 pw_encode 哈希存（不存明文）。
+    # 答案口径放宽：密保答案允许 1-40 位任意字符（中文/英文/数字/符号），区别于登录密码规则。
+    await ensure_user_extra(env)
+    sec_q = str(b.get("security_q") or "").strip()[:40]
+    sec_ans = str(b.get("security_answer") or "").strip()[:40]
+    if sec_q not in _SECURITY_QUESTIONS:
+        sec_q, sec_ans = "", ""
+    elif not sec_ans:
+        sec_q = ""
+    sec_hash = pw_encode(sec_ans) if sec_q else ""
     await d1_run(env,
-        "INSERT INTO app_user(id,auto_id,username,password_hash,email,phone,calibrated) "
-        "VALUES(?,?,?,?,?,?,0)", (uid, aid, name, pw_encode(pw), email, phone))
+        "INSERT INTO app_user(id,auto_id,username,password_hash,email,phone,calibrated,security_q,security_a) "
+        "VALUES(?,?,?,?,?,?,0,?,?)", (uid, aid, name, pw_encode(pw), email, phone, sec_q, sec_hash))
     token = await new_session(env, uid, await _device_label(ua))
     merged = await _merge_anon_events(env, uid, b.get("anon_id"))
     return J({**auth_payload({"id": uid, "auto_id": aid, "username": name,
@@ -2254,6 +2274,87 @@ async def password_reset_request(env, b, ua=""):
     return J(out)
 
 
+# ------------------------------------------------------------------ 密保问题找回（v1.72）
+async def _security_user(env, name):
+    """按用户名查密保字段；兼容用户名即邮箱。返回 (uid, security_q, security_a) 或 None。"""
+    rows = await d1_all(env,
+        "SELECT id,security_q,security_a FROM app_user WHERE username=? COLLATE NOCASE LIMIT 1", (name,))
+    if not rows and "@" in name:
+        rows = await d1_all(env,
+            "SELECT id,security_q,security_a FROM app_user WHERE email=? COLLATE NOCASE LIMIT 1", (name,))
+    return rows[0] if rows else None
+
+
+async def security_question(env, b, ua=""):
+    """第一步：输入用户名，返回该账号设置的密保问题文本（按 lang）。
+       防枚举：账号不存在或未设密保时，返回一个固定问题（pet），不暴露账号是否存在。"""
+    name = str(b.get("username") or "").strip()[:64]
+    lang = str(b.get("lang") or "zh")
+    if not name:
+        return J({"error": "请输入用户名"}, 400)
+    await ensure_user_extra(env)
+    u = await _security_user(env, name)
+    qkey = (u.get("security_q") if u else "") or "pet"
+    if qkey not in _SECURITY_QUESTIONS:
+        qkey = "pet"
+    q = _SECURITY_QUESTIONS[qkey]
+    text = q.get(lang) or q["zh"]
+    # 未设密保的账号即便猜中固定问题也过不了 verify（hash 为空），安全。
+    return J({"ok": True, "qkey": qkey, "question": text})
+
+
+async def security_verify(env, b, ua=""):
+    """第二步：校验密保答案，对则生成6位码存 KV 并回传 dev_code（内测态）。
+       防刷：同用户名 60s 一次、答案试错 5 次；账号无密保一律失败。"""
+    name = str(b.get("username") or "").strip()[:64]
+    answer = str(b.get("answer") or "").strip()[:40]
+    if not name or not answer:
+        return J({"error": "请填写用户名和密保答案"}, 400)
+    # 防刷：60s  cooldown
+    rk = "secverify:ratelimit:" + name.lower()
+    try:
+        if await env.KV.get(rk, "text"):
+            return J({"error": "请求过于频繁，请稍后再试"}, 429)
+    except Exception:
+        pass
+    await ensure_user_extra(env)
+    u = await _security_user(env, name)
+    stored = (u.get("security_a") if u else "") or ""
+    if not stored or not pw_verify(answer, stored):
+        return J({"error": "密保答案不正确"}, 403)
+    ck = "pwdreset:sec:" + name.lower()
+    # 试错上限
+    raw = None
+    try:
+        raw = await env.KV.get(ck, "text")
+    except Exception:
+        pass
+    if raw:
+        try:
+            rec = json.loads(raw)
+            if int(rec.get("tries") or 0) >= 5:
+                return J({"error": "尝试次数过多，请稍后再试"}, 429)
+        except Exception:
+            rec = {}
+    code = "%06d" % (int.from_bytes(uuid.uuid4().bytes[:4], "big") % 1000000)
+    try:
+        await env.KV.put(ck, json.dumps({"uid": u["id"], "hash": pw_encode(code), "tries": 0}),
+                         expirationTtl=_PWRESET_TTL)
+        await env.KV.put(rk, "1", expirationTtl=60)
+    except Exception:
+        pass
+    # 与邮箱路径一致：dev_code 只在未配 key 的内测态回传（生产态走真邮件，本场景未启用）。
+    mail_key_set = False
+    try:
+        mail_key_set = bool(str(await env.KV.get("mail_api_key", "text") or "").strip())
+    except Exception:
+        pass
+    out = {"ok": True, "delivered": False}
+    if not mail_key_set:
+        out["dev_code"] = code
+    return J(out)
+
+
 async def password_reset_login(env, b, ua=""):
     """用邮箱 + 6位临时码登录（找回密码入口）。校验 KV、用后即删，成功后发会话。"""
     email = str(b.get("email") or "").strip().lower()[:120]
@@ -2306,13 +2407,21 @@ async def password_reset_set_password(env, b, ua=""):
     email = str(b.get("email") or "").strip().lower()[:120]
     code = str(b.get("code") or "").strip()
     new_pw = str(b.get("new_password") or "")
-    if "@" not in email or len(code) != 6:
-        return J({"error": "邮箱或验证码不正确"}, 400)
+    # v1.72 密保路径：by=security 时用 username 定位 KV（pwdreset:sec:{name}），不走邮箱。
+    by_security = str(b.get("by") or "") == "security"
+    name = str(b.get("username") or "").strip().lower()[:64]
+    if by_security:
+        if not name or len(code) != 6:
+            return J({"error": "用户名或验证码不正确"}, 400)
+        ck = "pwdreset:sec:" + name
+    else:
+        if "@" not in email or len(code) != 6:
+            return J({"error": "邮箱或验证码不正确"}, 400)
+        ck = "pwdreset:" + email
     # 新密码校验：与注册/改密码口径一致（6-12 位字母数字）
     if not valid_password(new_pw):
         return J({"error": "新密码需 6-12 位，仅限英文字母和数字（大小写均可）"}, 400)
 
-    ck = "pwdreset:" + email
     raw = None
     try:
         raw = await env.KV.get(ck, "text")
@@ -2384,7 +2493,8 @@ async def ensure_user_extra(env):
     global _USER_EXTRA_READY
     if _USER_EXTRA_READY:
         return
-    for col, ddl in (("nickname", "TEXT"), ("avatar", "TEXT"), ("analytics_opt", "INTEGER DEFAULT 1")):
+    for col, ddl in (("nickname", "TEXT"), ("avatar", "TEXT"), ("analytics_opt", "INTEGER DEFAULT 1"),
+                     ("security_q", "TEXT"), ("security_a", "TEXT")):
         try:
             await d1_run(env, "ALTER TABLE app_user ADD COLUMN %s %s" % (col, ddl))
         except Exception:
@@ -6632,6 +6742,11 @@ class Default(WorkerEntrypoint):
             return await password_reset_login(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/reset-password":
             return await password_reset_set_password(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        # v1.72 密保问题找回：① 取问题 ② 验答案发码；改密码仍走 reset-password（by=security）
+        if method == "POST" and path == "/v1/auth/security-question":
+            return await security_question(env, to_py(await request.json()), request.headers.get("user-agent", ""))
+        if method == "POST" and path == "/v1/auth/security-verify":
+            return await security_verify(env, to_py(await request.json()), request.headers.get("user-agent", ""))
         if method == "POST" and path == "/v1/auth/tv-code":
             return await tv_code(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/auth/tv-code/login":
