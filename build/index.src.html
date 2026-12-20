@@ -75,8 +75,12 @@ window.YJ_SUPPORTER = {
   // 旧版只判 Android=手机，导致安卓 TV 首帧竖版、body 又改横版，横竖闪跳/不一致。
   var q=new URLSearchParams(location.search).get('mode');
   var isTV;
+  // v1.0.10：国产盒子的 UA 常含 "Mobile" 却无 "TV" 字样，光靠 UA 会误判成手机→竖版错乱。
+  // 物理屏宽是最可靠的大屏信号：电视/盒子 >=1024，手机横屏一般 <1000。故加宽度强判定。
+  var bigScreen=(screen&&screen.width>=1024)||(window.outerWidth&&window.outerWidth>=1024);
   if(q==='tv'||q==='mobile')isTV=(q==='tv');
   else if(/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua))isTV=true;
+  else if(bigScreen)isTV=true;                       // 大屏盒子/电视：UA 含 Mobile 也判 TV
   else isTV=!/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
   d.classList.add(isTV?'tv':'mobile');
   d.classList.add(innerWidth>=innerHeight?'landscape':'portrait');
@@ -4709,6 +4713,9 @@ function detectDevice(){
   // 安卓 TV UA 同样含 Android，先用 TV 白名单判定，避免被误判为手机。
   const ua=navigator.userAgent||'';
   if(/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua))return 'tv';
+  // v1.0.10：国产盒子 UA 含 Mobile 却无 TV 字样 → 用物理屏宽兜底（电视/盒子>=1024，手机横屏<1000）。
+  const bigScreen=(screen&&screen.width>=1024)||(window.outerWidth&&window.outerWidth>=1024);
+  if(bigScreen)return 'tv';
   const mobileUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
   return mobileUA ? 'mobile' : 'tv';
 }

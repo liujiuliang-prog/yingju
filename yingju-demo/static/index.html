@@ -809,7 +809,8 @@ window.YJ_SUPPORTER = {
     d = document.documentElement;
   var q = new URLSearchParams(location.search).get('mode');
   var isTV;
-  if (q === 'tv' || q === 'mobile') isTV = q === 'tv';else if (/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua)) isTV = true;else isTV = !/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
+  var bigScreen = screen && screen.width >= 1024 || window.outerWidth && window.outerWidth >= 1024;
+  if (q === 'tv' || q === 'mobile') isTV = q === 'tv';else if (/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua)) isTV = true;else if (bigScreen) isTV = true;else isTV = !/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
   d.classList.add(isTV ? 'tv' : 'mobile');
   d.classList.add(innerWidth >= innerHeight ? 'landscape' : 'portrait');
 })();
@@ -5235,6 +5236,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (q === 'tv' || q === 'mobile') return q;
     var ua = navigator.userAgent || '';
     if (/TV|CrKey|GoogleTV|Android TV|HbbTV|Tizen|Web0S|BRAVIA|SharpTV/i.test(ua)) return 'tv';
+    var bigScreen = screen && screen.width >= 1024 || window.outerWidth && window.outerWidth >= 1024;
+    if (bigScreen) return 'tv';
     var mobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
     return mobileUA ? 'mobile' : 'tv';
   }
