@@ -6307,14 +6307,15 @@ async def video_embed(env, mid, lang, title, orig, kind="movie", is_cn=None):
     """片花与影评双轨：片花走 TMDB 官方，影评走 B 站快照 + YouTube 搜索。
 
     影评是用户明确要的内容，不能因为 TMDB 片花命中就被跳过；两路各自降级。
-    v6：平台按「用户网络地区」判定（PM 2026-12-18 澄清初衷：初衷全走 YouTube，
-        但中国大陆网络访问不了 YouTube，所以对大陆用户单独处理、B站源优先）。
-        is_cn 由前端 getUserRegion()==='CN' 判定后传入（v1.63）；未传时回退旧逻辑（zh→B站）兼容旧调用。
+    v7：平台按「用户网络地区」判定（PM 2026-12-21 定稿：国际版内容库仍可在国内用，
+        墙内 IP（CF-IPCountry==CN）挂 B站源优先 + YouTube 兜底；墙外走 YouTube）。
+        路由层以服务端 CF-IPCountry 判定 is_cn（权威，前端不可伪造）；cn=1/0 仅显式覆盖供测试。
+        函数保留 is_cn=None 回退（按界面语言 zh→B站）只为兼容旧的内部调用方，HTTP 路由不再走此分支。
         注意：B站快照仅 2394 部（预告 285），故大陆用户是「B站命中优先 + YouTube 兜底」，
         不是「只给 B站」——否则绝大多数作品（海外片/冷门片）会完全没有可嵌入视频。
     """
     code = LANG_KEY.get(lang or "zh", "zh")
-    # 用户网络地区：显式 is_cn 由前端 getUserRegion() 传入；缺省回退旧的按界面语言判定。
+    # 用户网络地区：HTTP 路由传 bool（服务端 IP 判定）；仅旧内部调用方 is_cn=None 时回退按界面语言。
     prefer_bili = (code == "zh") if is_cn is None else bool(is_cn)
     ck = "embed_v6_" + ("cn" if prefer_bili else "os") + "_" + str(kind) + "_" + str(mid)
     try:
@@ -7055,8 +7056,11 @@ class Default(WorkerEntrypoint):
             except ValueError:
                 return J({"error": "bad movie id"}, 400)
             typ = g("type", "movie")
-            cn_arg = g("cn", "")  # 产地是否中国大陆：'1'/'0'；空则回退旧的按 lang 判定
-            is_cn = (cn_arg == "1") if cn_arg != "" else None
+            # 片花源按「用户网络地区」自动判定（PM 2026-12-21 定稿）：
+            #   默认以服务端 CF-IPCountry==CN 为准（墙内→B站优先+YT兜底；墙外→YouTube）。
+            #   cn=1/0 仅作显式覆盖，供测试/特殊场景；不传则读服务端 IP 判定。
+            cn_arg = g("cn", "")
+            is_cn = (cn_arg == "1") if cn_arg in ("1", "0") else bool(_is_cn.get())
             if mid < 0 or typ in WORK_TYPES:
                 return await video_embed(env, abs(mid), g("lang", "zh"),
                                          g("title", ""), g("orig", ""),
