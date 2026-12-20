@@ -2239,8 +2239,17 @@ async def password_reset_request(env, b, ua=""):
     except Exception:
         pass
     out = {"ok": True, "delivered": delivered}
-    # 未配置发信通道时，内测环境把临时码回传，便于走通流程；正式配 key 后该字段恒 None。
-    if not delivered and code:
+    # v1.11 安全加固（APP-046）：dev_code 只在【未配置 Resend key 的纯内测态】回传。
+    # 判据必须是"是否配了 key"而不是"delivered 是否为 false"——否则生产环境
+    # 一旦配了 key 但 Resend 故障/限流/域名未验证（delivered=false），就会把明文码
+    # 回传给请求者，任何人填受害者邮箱即可重置其账号（绕过邮箱所有权证明）。
+    # 生产态（已配 key）无论发信成败都绝不回传 dev_code，彻底堵死该漏洞。
+    mail_key_set = False
+    try:
+        mail_key_set = bool(str(await env.KV.get("mail_api_key", "text") or "").strip())
+    except Exception:
+        pass
+    if not mail_key_set and code:
         out["dev_code"] = code
     return J(out)
 
