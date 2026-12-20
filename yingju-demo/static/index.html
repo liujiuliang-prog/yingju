@@ -6676,7 +6676,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var notice = esc(c.notice || '抱歉，根据国家政策法规，我们无法为您显示此影片内容');
       return "<article class=\"card card-blocked focusable\" tabindex=\"0\" role=\"button\" data-card-key=\"".concat(esc(key), "\" data-blocked=\"1\" aria-label=\"").concat(notice, "\">\n      <div class=\"poster blocked-poster\"><div class=\"blocked-notice\">").concat(notice, "</div></div>\n      <div class=\"card-info\"><div class=\"title\">").concat(notice, "</div></div>\n    </article>");
     }
-    var img = c.poster ? "<img src=\"".concat(esc(c.poster), "\" alt=\"\" loading=\"lazy\" decoding=\"async\">") : '';
+    var img = c.poster ? "<img src=\"".concat(esc(c.poster), "\" alt=\"\" decoding=\"async\" onerror=\"this.style.display='none';if(this.parentNode)this.parentNode.classList.add('no-poster')\">") : '';
     var title = esc(c.title),
       sc = scoreText(c),
       q = highQuality(c),
@@ -12180,7 +12180,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var inSeed = !!(state.seedTalents && state.seedTalents[nm]);
         var canOpen = !!(obj && obj.id && obj.photo) || !!(state.personIndex && state.personIndex[nm]) || inSeed;
         var liked = !!state.personLikes[canonName(nm)];
-        var avatar = photo ? "<span class=\"crew-av\"><img src=\"".concat(esc(photo), "\" alt=\"\" loading=\"lazy\"></span>") : '';
+        var avatar = photo ? "<span class=\"crew-av\"><img src=\"".concat(esc(photo), "\" alt=\"\"></span>") : '';
         var nameBtn = canOpen ? "<button class=\"crew-name focusable\" data-crew-open=\"".concat(esc(nm), "\" title=\"").concat(esc(nm), "\">").concat(esc(nm), "</button>") : "<span class=\"crew-name plain\" title=\"".concat(esc(nm), "\">").concat(esc(nm), "</span>");
         return "<div class=\"crew-row\" data-crew-name=\"".concat(esc(nm), "\" data-crew-role=\"").concat(role, "\">\n        ").concat(avatar).concat(nameBtn, "\n        ").concat(inSeed ? "<button class=\"crew-heart focusable ".concat(liked ? 'on' : '', "\" data-crew-like=\"").concat(esc(nm), "\" data-role=\"").concat(role, "\" aria-pressed=\"").concat(liked, "\" title=\"").concat(t('喜欢就点心'), "\">").concat(liked ? '♥' : '♡', "</button>") : '', "\n      </div>");
       }).join('');
@@ -13034,7 +13034,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var inSeed = !!(state.seedTalents && state.seedTalents[nm]);
         var canOpen = !!(obj && obj.id && obj.photo) || !!(state.personIndex && state.personIndex[nm]) || inSeed;
         var liked = !!state.personLikes[canonName(nm)];
-        var avatar = photo ? "<span class=\"crew-av\"><img src=\"".concat(esc(photo), "\" alt=\"\" loading=\"lazy\"></span>") : '';
+        var avatar = photo ? "<span class=\"crew-av\"><img src=\"".concat(esc(photo), "\" alt=\"\"></span>") : '';
         var nameBtn = canOpen ? "<button class=\"crew-name focusable\" data-crew-open=\"".concat(esc(nm), "\" title=\"").concat(esc(nm), "\">").concat(esc(nm), "</button>") : "<span class=\"crew-name plain\" title=\"".concat(esc(nm), "\">").concat(esc(nm), "</span>");
         return "<div class=\"crew-row\" data-crew-name=\"".concat(esc(nm), "\" data-crew-role=\"").concat(role, "\">\n        ").concat(avatar).concat(nameBtn, "\n        ").concat(inSeed ? "<button class=\"crew-heart focusable ".concat(liked ? 'on' : '', "\" data-crew-like=\"").concat(esc(nm), "\" data-role=\"").concat(role, "\" aria-pressed=\"").concat(liked, "\" title=\"").concat(t('喜欢就点心'), "\">").concat(liked ? '♥' : '♡', "</button>") : '', "\n      </div>");
       }).join('') : "<span class=\"pill muted\">".concat(t('未标注'), "</span>");

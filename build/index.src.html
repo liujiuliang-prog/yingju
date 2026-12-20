@@ -5451,7 +5451,10 @@ function cardHTML(c, opts={}){
       <div class="card-info"><div class="title">${notice}</div></div>
     </article>`;
   }
-  const img=c.poster?`<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">`:'';
+  // 注意：不要用 loading="lazy"。国产电视阉割 WebView 上 lazy + innerHTML 动态插入
+  // 会导致视口外图片永不加载（Bromite/新内核正常，老内核全白）。去掉 lazy 立即加载，
+  // 并用 onerror 兜底：图片加载失败时隐藏自身、露出 .fallback 文字，避免白板。
+  const img=c.poster?`<img src="${esc(c.poster)}" alt="" decoding="async" onerror="this.style.display='none';if(this.parentNode)this.parentNode.classList.add('no-poster')">`:'';
   const title=esc(c.title), sc=scoreText(c), q=highQuality(c), badge=badgeText(c);
   const recTag=opts.recTag||c.tag||'', recReason=recReasonText(c);
   const appear=opts.appearance!==undefined?opts.appearance:c.appearance;
@@ -8401,7 +8404,7 @@ function detailHTML(c,m={}){
       // v1.1：种子艺人也可点开介绍（搜索接口能返回其 TMDB 资料），不再只有带头像的才可点
       const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm])||inSeed;
       const liked=!!state.personLikes[canonName(nm)];
-      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
+      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt=""></span>`:'';
       const nameBtn=canOpen
         ? `<button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>`
         : `<span class="crew-name plain" title="${esc(nm)}">${esc(nm)}</span>`;
@@ -8869,7 +8872,7 @@ function fillCrew(c){
       // v1.1：种子艺人也可点开介绍（搜索接口能返回其 TMDB 资料），不再只有带头像的才可点
       const canOpen=!!(obj&&obj.id&&obj.photo)||!!(state.personIndex&&state.personIndex[nm])||inSeed;
       const liked=!!state.personLikes[canonName(nm)];
-      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt="" loading="lazy"></span>`:'';
+      const avatar=photo?`<span class="crew-av"><img src="${esc(photo)}" alt=""></span>`:'';
       const nameBtn=canOpen
         ? `<button class="crew-name focusable" data-crew-open="${esc(nm)}" title="${esc(nm)}">${esc(nm)}</button>`
         : `<span class="crew-name plain" title="${esc(nm)}">${esc(nm)}</span>`;
