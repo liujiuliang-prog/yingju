@@ -1136,6 +1136,13 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .dl-card .btn{flex:1;padding:8px 10px;font-size:13px;text-align:center;text-decoration:none}
 .dl-card .btn.primary{display:flex;align-items:center;justify-content:center;gap:6px}
 .dl-foot{margin:12px 0 0;font-size:12px;color:var(--dim);line-height:1.6;text-align:center}
+.dl-help{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:#12161b;overflow:hidden}
+.dl-help summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:700;color:var(--accent2);list-style:none;user-select:none}
+.dl-help summary::-webkit-details-marker{display:none}
+.dl-help summary::before{content:'▸ ';color:var(--accent)}
+.dl-help[open] summary::before{content:'▾ '}
+.dl-help ul{margin:0;padding:0 16px 12px 30px;font-size:12px;color:var(--dim);line-height:1.8}
+.dl-help li{margin:2px 0}
 .mobile .dl-grid{grid-template-columns:1fr}
 .modal-error{min-height:18px;color:#ff8f8f;font-size:13px;margin-top:4px}
 .reg-suggest{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
@@ -4913,11 +4920,41 @@ async function logoutAccount(){
 /* v1.0.7 APP 下载文案（独立五语字典，避免污染主 I18N）。
    口径：手机 / 电视同一个安装包，装到哪台设备就自动进对应版本。 */
 const DL_TEXT={
-  zh:{tag:'可下载',note:'同一个安装包，装到哪台就自动进入对应版本',btn:'立即下载',phone:'手机版',tv:'电视版',phoneNote:'装到手机，竖屏触摸 + 扫一扫',tvNote:'装到电视/机顶盒，横屏 + 遥控器',win:'电脑版规划中',mac:'电脑版规划中',lin:'电脑版规划中',tip:'安卓 5.0 以上 · 手机与电视是同一个包，装到哪台就自动进入对应版本'},
-  hant:{tag:'可下載',note:'同一個安裝包，裝到哪台就自動進入對應版本',btn:'立即下載',phone:'手機版',tv:'電視版',phoneNote:'裝到手機，直屏觸控＋掃一掃',tvNote:'裝到電視/機上盒，橫屏＋遙控器',win:'電腦版規劃中',mac:'電腦版規劃中',lin:'電腦版規劃中',tip:'Android 5.0 以上 · 手機與電視是同一個包，裝到哪台就自動進入對應版本'},
-  en:{tag:'Available',note:'One installer — it detects the device and opens the right layout',btn:'Download now',phone:'Phone',tv:'TV',phoneNote:'On phone — portrait, touch & scan',tvNote:'On TV / box — landscape + remote',win:'Desktop planned',mac:'Desktop planned',lin:'Desktop planned',tip:'Android 5.0+ · phone and TV share the same installer; it adapts to each device'},
-  ja:{tag:'ダウンロード可',note:'同じインストールファイル。端末を自動判別して最適な表示になります',btn:'今すぐダウンロード',phone:'スマホ版',tv:'テレビ版',phoneNote:'スマホにインストール — 縦画面・タッチ・スキャン',tvNote:'テレビ/ボックスにインストール — 横画面＋リモコン',win:'PC版は準備中',mac:'PC版は準備中',lin:'PC版は準備中',tip:'Android 5.0 以上 · スマホもテレビも同じ安装包で、端末に合わせて自動切替'},
-  ko:{tag:'다운로드 가능',note:'하나의 설치 파일 — 기기를 자동 인식해 알맞은 화면으로 열립니다',btn:'지금 다운로드',phone:'휴대폰 버전',tv:'TV 버전',phoneNote:'휴대폰에 설치 — 세로 · 터치 · 스캔',tvNote:'TV/셋톱박스에 설치 — 가로 + 리모컨',win:'PC 버전 준비 중',mac:'PC 버전 준비 중',lin:'PC 버전 준비 중',tip:'Android 5.0 이상 · 휴대폰과 TV는 같은 설치 파일이며 기기에 맞춰 자동 전환'}
+  zh:{tag:'可下载',note:'同一个安装包，装到哪台就自动进入对应版本',btn:'立即下载',phone:'手机版',tv:'电视版',phoneNote:'装到手机，竖屏触摸 + 扫一扫',tvNote:'装到电视/机顶盒，横屏 + 遥控器',win:'电脑版规划中',mac:'电脑版规划中',lin:'电脑版规划中',tip:'安卓 5.0 以上 · 手机与电视是同一个包，装到哪台就自动进入对应版本',helpTitle:'安装说明 / 常见问题',help:[
+    '一个安装包，手机装进竖屏版、电视装进横屏遥控器版，自动识别设备',
+    '系统要求：Android 5.0 以上；老电视即使是 arm7（32 位）芯片也能用',
+    '首次安装若提示“未知来源/允许安装”，点允许即可（官网直链属正常安装）',
+    '老电视若显示错版/空白，多为系统 WebView 版本过旧，更新 WebView 或反馈给我们',
+    '升级：装过旧测试包的用户，首次升级需先卸载旧包再装；之后即可直接覆盖升级'
+  ]},
+  hant:{tag:'可下載',note:'同一個安裝包，裝到哪台就自動進入對應版本',btn:'立即下載',phone:'手機版',tv:'電視版',phoneNote:'裝到手機，直屏觸控＋掃一掃',tvNote:'裝到電視/機上盒，橫屏＋遙控器',win:'電腦版規劃中',mac:'電腦版規劃中',lin:'電腦版規劃中',tip:'Android 5.0 以上 · 手機與電視是同一個包，裝到哪台就自動進入對應版本',helpTitle:'安裝說明 / 常見問題',help:[
+    '一個安裝包，手機裝進直屏版、電視裝進橫屏遙控器版，自動識別裝置',
+    '系統需求：Android 5.0 以上；老電視即使是 arm7（32 位元）晶片也能用',
+    '首次安裝若提示「未知來源/允許安裝」，點允許即可（官網直鏈屬正常安裝）',
+    '老電視若顯示錯版/空白，多為系統 WebView 版本過舊，更新 WebView 或回饋給我們',
+    '升級：裝過舊測試包的使用者，首次升級需先卸載舊包再裝；之後即可直接覆蓋升級'
+  ]},
+  en:{tag:'Available',note:'One installer — it detects the device and opens the right layout',btn:'Download now',phone:'Phone',tv:'TV',phoneNote:'On phone — portrait, touch & scan',tvNote:'On TV / box — landscape + remote',win:'Desktop planned',mac:'Desktop planned',lin:'Desktop planned',tip:'Android 5.0+ · phone and TV share the same installer; it adapts to each device',helpTitle:'Install notes / FAQ',help:[
+    'One installer — portrait on phone, landscape + remote on TV; it auto-detects the device',
+    'Requires Android 5.0+; older TVs with arm7 (32-bit) chips work too',
+    'If asked to allow "unknown sources", tap Allow — direct downloads are normal',
+    'Blank or broken layout on an old TV? Usually an outdated system WebView — update it or tell us',
+    'Upgrading: if you installed an old test build, uninstall it once before upgrading; later updates install over the top'
+  ]},
+  ja:{tag:'ダウンロード可',note:'同じインストールファイル。端末を自動判別して最適な表示になります',btn:'今すぐダウンロード',phone:'スマホ版',tv:'テレビ版',phoneNote:'スマホにインストール — 縦画面・タッチ・スキャン',tvNote:'テレビ/ボックスにインストール — 横画面＋リモコン',win:'PC版は準備中',mac:'PC版は準備中',lin:'PC版は準備中',tip:'Android 5.0 以上 · スマホもテレビも同じインストールファイルで、端末に合わせて自動切替',helpTitle:'インストール説明 / よくある質問',help:[
+    '1つのインストールファイル。スマホは縦画面、テレビは横画面＋リモコンに自動切替',
+    '動作要件：Android 5.0 以上。古いテレビの arm7（32ビット）チップでも使えます',
+    '初回インストールで「提供元不明/インストール許可」が出たら許可してください（公式サイト直リンクは正常です）',
+    '古いテレビで表示が崩れる/空白になる場合は、システム WebView が古いことが多いです。更新するかご報告ください',
+    'アップグレード：古いテスト版を入れた方は、最初の更新時に一度アンインストールしてから入れてください。以降は上書き更新できます'
+  ]},
+  ko:{tag:'다운로드 가능',note:'하나의 설치 파일 — 기기를 자동 인식해 알맞은 화면으로 열립니다',btn:'지금 다운로드',phone:'휴대폰 버전',tv:'TV 버전',phoneNote:'휴대폰에 설치 — 세로 · 터치 · 스캔',tvNote:'TV/셋톱박스에 설치 — 가로 + 리모컨',win:'PC 버전 준비 중',mac:'PC 버전 준비 중',lin:'PC 버전 준비 중',tip:'Android 5.0 이상 · 휴대폰과 TV는 같은 설치 파일이며 기기에 맞춰 자동 전환',helpTitle:'설치 안내 / 자주 묻는 질문',help:[
+    '하나의 설치 파일 — 휴대폰은 세로, TV는 가로 + 리모컨으로 자동 전환됩니다',
+    '요구 사항: Android 5.0 이상. 구형 TV의 arm7(32비트) 칩에서도 사용할 수 있습니다',
+    '첫 설치 시 "출처를 알 수 없는 앱/설치 허용"이 뜨면 허용하세요 (공식 사이트 직링크는 정상입니다)',
+    '구형 TV에서 화면이 깨지거나 빈 화면이면 시스템 WebView가 오래된 경우가 많습니다. 업데이트하거나 알려주세요',
+    '업그레이드: 구형 테스트 버전을 설치했다면 첫 업데이트 시 한 번 삭제 후 설치하세요. 이후에는 덮어쓰기 업데이트가 가능합니다'
+  ]}
 };
 function dl(){ return DL_TEXT[state.lang.code]||DL_TEXT.zh; }
 // v1.0.7：手机/电视各一个下载链接（同一 APK，仅文件名区分，提醒用户 TV 也能装）。
@@ -4944,6 +4981,7 @@ function openAppDownload(){
         : `<button class="btn" disabled>${esc(tag)}</button>`}</div>
     </div>`).join('')}</div>
     <p class="dl-foot">${esc(D.tip)}</p>
+    <details class="dl-help"><summary>${esc(D.helpTitle)}</summary><ul>${D.help.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
     <button class="btn primary" id="dl-close">${esc(t('知道了'))}</button>`);
   $('#dl-close').onclick=()=>closeOverlays();
 }
