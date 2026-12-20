@@ -583,6 +583,18 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .card .meta .score{color:var(--accent2);font-weight:900}
 /* v1.50 竖版保持原观感：卡片透明、海报圆角、文字裸露，不用横版的一体信息条 */
 .mobile .card{background:transparent;border:0;border-radius:0;box-shadow:none!important}
+/* v1.21 老电视 WebView 兼容（Chrome<88 不支持 aspect-ratio）：用 padding-top 百分比撑出比例，
+   否则海报容器高度为 0 → 海报墙整片空白。用 @supports 隔离，现代浏览器不受影响。 */
+@supports not (aspect-ratio: 2/3){
+  .card .poster{height:0;padding-top:150%}                 /* 2:3 */
+  .card .poster img{position:absolute;left:0;top:0;width:100%;height:100%}
+  .detail-poster{height:0;padding-top:168px}               /* 112px*1.5 */
+  .detail-poster img{position:absolute;left:0;top:0;width:100%;height:100%}
+  .person-avatar{height:0;padding-top:240px}               /* 160px*1.5 */
+  .person-card img{height:0;padding-top:100%}              /* 1:1 */
+  .vcard{height:0;padding-top:56.25%}                      /* 16:9 */
+  #video-player-overlay .vp-frame{height:0;padding-top:56.25%}
+}
 .mobile .card .poster{border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.5)!important}
 .mobile .card .card-info{padding:0}
 .mobile .card .title{margin-top:9px}
