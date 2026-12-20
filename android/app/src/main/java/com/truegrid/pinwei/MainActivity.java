@@ -95,10 +95,33 @@ public class MainActivity extends Activity {
 
     private boolean isTvDevice() {
         PackageManager pm = getPackageManager();
+        // 1) 标准 TV feature（最可靠，Android TV / 认证盒子都有）
         boolean leanback = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
         boolean television = pm.hasSystemFeature("android.hardware.type.television");
-        Log.i(TAG, "device detected: " + (television || leanback ? "tv" : "phone"));
-        return television || leanback;
+        // 2) 国产电视盒子/智能电视常不带上述标准 feature，用设备能力兜底：
+        //    电视盒子普遍"无触摸屏 + 无电话"，而手机/平板都有触摸屏——以此避免误判手机。
+        boolean noTouch = !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
+        boolean noTelephony = !pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY);
+        // 3) 系统属性特征（部分厂商 ro.build.characteristics=tv），锦上添花，读不到就忽略。
+        String chars = sysProp("ro.build.characteristics");
+        boolean propTv = chars != null && chars.toLowerCase(Locale.US).contains("tv");
+        boolean isTv = leanback || television || propTv || (noTouch && noTelephony);
+        Log.i(TAG, "device detected: " + (isTv ? "tv" : "phone")
+                + " (leanback=" + leanback + ",television=" + television
+                + ",noTouch=" + noTouch + ",noTelephony=" + noTelephony + ",propTv=" + propTv + ")");
+        return isTv;
+    }
+
+    /** 安全读取系统属性（SystemProperties 为隐藏 API，反射 + 失败忽略，避免机型差异崩溃）。 */
+    private String sysProp(String key) {
+        try {
+            Class<?> c = Class.forName("android.os.SystemProperties");
+            java.lang.reflect.Method m = c.getMethod("get", String.class);
+            Object v = m.invoke(null, key);
+            return v instanceof String ? (String) v : "";
+        } catch (Exception ignored) {
+            return "";
+        }
     }
 
     private void configureWebView() {

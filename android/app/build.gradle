@@ -30,7 +30,7 @@ android {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 8
+        versionCode 9
         versionName '1.0.7'
     }
 
