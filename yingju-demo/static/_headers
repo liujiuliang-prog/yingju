@@ -19,6 +19,11 @@
   Content-Type: text/html; charset=utf-8
   Cache-Control: no-cache, must-revalidate
 
+# 图片加载对照测试页（定位阉割WebView图片全白问题）
+/imgtest
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: no-cache, must-revalidate
+
 /
   Cache-Control: no-cache, must-revalidate
 
