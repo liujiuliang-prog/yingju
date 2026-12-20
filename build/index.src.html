@@ -1368,42 +1368,52 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 .app.tv .nav-sub .nav-item{font-size:14px}
 </style>
 </head>
-<body>
-<div id="pw-diag" style="display:none;position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:20px/1.5 monospace;padding:16px;max-width:100vw;max-height:100vh;overflow:auto;border:3px solid #0f0">
-<div style="color:#ff0;font-weight:bold;font-size:24px">PINGWEI KERNEL DIAG</div>
+<body><div id="pw-diag" style="display:none;position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:18px/1.45 monospace;padding:14px;max-width:100vw;max-height:100vh;overflow:auto;border:3px solid #0f0">
+<div style="color:#ff0;font-weight:bold;font-size:22px">PINGWEI DIAG</div>
 <div id="pw-diag-body">loading...</div>
 </div>
 <script>
 (function(){
   var q = location.search || '';
-  if (q.indexOf('kernel=x5') < 0) return;  // 只在X5包显示
+  if (q.indexOf('kernel=x5') < 0 && q.indexOf('diag=1') < 0) return;
+  window.__pwErrs = [];
+  var prevErr = window.onerror;
+  window.onerror = function(m,s,l,c,e){
+    try{window.__pwErrs.push(String(m).slice(0,160)+' @L'+l);}catch(x){}
+    render();
+    if(prevErr) return prevErr.apply(this,arguments);
+    return false;
+  };
   function $(id){return document.getElementById(id);}
-  var box = $('pw-diag'); if(!box) return;
+  var box=$('pw-diag'); if(!box) return;
   box.style.display='block';
-  var lines = [];
-  function L(k,v){lines.push(k+': '+v); render();}
-  function render(){ var b=$('pw-diag-body'); if(b) b.innerHTML = lines.join('<br>'); }
-
-  var ua = navigator.userAgent || '';
-  L('UA', ua.slice(0,180));
-  // X5内核特征：MQQBrowser / TBS / x5; 系统内核常见 AppleWebKit+Chrome 无这些
-  var isX5 = /MQQBrowser/i.test(ua) || /TBS\//i.test(ua) || /X5/i.test(ua);
-  L('内核判定', isX5 ? '*** X5 已加载 ***' : '!!! 系统内核(X5未生效) !!!');
-  L('X5全局对象', (window.QbSdk||window.tbs||window.__x5?'有':'无'));
-  L('视口', window.innerWidth+'x'+window.innerHeight+' dpr='+(window.devicePixelRatio||'?'));
-  L('JS活着', 'YES (这段脚本在跑)');
-
-  // 海报图连通性
-  var img = new Image();
-  img.onload = function(){ L('海报TMDB', 'OK 可加载'); };
-  img.onerror = function(){ L('海报TMDB', 'FAIL 加载失败(国内被墙)'); };
-  img.src = 'https://image.tmdb.org/t/p/w342/o25Tk1FYQi2BLk0OEAvx2h69QvB.jpg?x='+Date.now();
-
-  // 捕获后续JS错误
-  window.onerror = function(m,src,line){ L('JS报错', String(m).slice(0,120)+' @'+line); };
-  setTimeout(function(){ L('---','(3秒采样结束,请拍照)'); }, 3000);
+  var L=[];
+  function render(){var b=$('pw-diag-body');if(b)b.innerHTML=L.join('<br>');}
+  function add(k,v){L.push('<b style="color:#ff0">'+k+'</b>: '+v);render();}
+  add('UA',(navigator.userAgent||'').slice(0,110));
+  add('视口',window.innerWidth+'x'+window.innerHeight+' dpr='+(window.devicePixelRatio||'?'));
+  try{
+    var d=document.createElement('div');d.style.cssText='position:absolute;height:100vh;top:-9999px';document.body.appendChild(d);
+    add('100vh实测',d.getBoundingClientRect().height+'px (视口'+window.innerHeight+'px)');
+    document.body.removeChild(d);
+  }catch(e){add('100vh实测','ERR '+e.message);}
+  add('JS能力',typeof Promise+'/'+typeof fetch+'/'+typeof JSON);
+  setTimeout(function(){
+    try{
+      var cards=document.querySelectorAll('.card').length;
+      var ia=document.querySelectorAll('.card img');
+      var loaded=0;
+      for(var i=0;i<ia.length;i++){if(ia[i].complete&&ia[i].naturalWidth>0)loaded++;}
+      add('卡片/图片',cards+'卡 / '+ia.length+'图 / '+loaded+'已加载');
+      var ak=document.querySelector('.side-account-bar');
+      if(ak){var r=ak.getBoundingClientRect();add('账号栏位置','top'+Math.round(r.top)+' bottom'+Math.round(r.bottom)+' (视口'+window.innerHeight+')');}
+    }catch(e){add('探针ERR',e.message);}
+    add('JS报错',window.__pwErrs.length?window.__pwErrs.slice(0,4).join(' || '):'无');
+    add('===','8秒采样结束,请拍照');
+  },8000);
 })();
 </script>
+
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
