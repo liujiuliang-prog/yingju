@@ -506,6 +506,18 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .curated-test:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 .curated-test:focus-visible,.curated-test.focused{outline:3px solid var(--accent);outline-offset:2px}
 .mobile .curated-test{min-height:38px;padding:0 12px;font-size:13px}
+/* v1.8 主页顶部常驻下载条：下载入口一眼可见，不必翻菜单 */
+.home-dl-bar{width:100%;display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 16px;border:1px solid var(--accent);border-radius:12px;background:linear-gradient(100deg,rgba(198,161,92,.14),rgba(198,161,92,.04));color:var(--text);cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
+.home-dl-bar:hover{transform:translateY(-1px);border-color:var(--accent2)}
+.home-dl-bar:focus-visible,.home-dl-bar.focused{outline:3px solid var(--accent2);outline-offset:2px}
+.home-dl-bar .hdb-ico{font-size:22px;color:var(--accent);flex:none}
+.home-dl-bar .hdb-txt{flex:1;min-width:0}
+.home-dl-bar .hdb-txt b{display:block;font-size:14px}
+.home-dl-bar .hdb-txt small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.home-dl-bar .hdb-go{flex:none;color:var(--accent);font-weight:800;font-size:13px}
+.mobile .home-dl-bar{padding:10px 12px;gap:10px;margin-bottom:12px}
+.mobile .home-dl-bar .hdb-txt b{font-size:13px}
+.mobile .home-dl-bar .hdb-txt small{font-size:10px}
 .curated-legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 14px;font-size:12px;color:var(--dim)}
 .curated-legend span{display:inline-flex;align-items:center;gap:6px}
 .curated-legend .lg{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -4850,8 +4862,8 @@ function renderUserSheet(){
   const scanRow=canScan?row('scan','▦',t('用手机扫码，登录或输入文字')):'';
   // 共通菜单（与登录态无关）
   const COMMON=[
+    row('download','▣',t('下载应用')),   // v1.8：下载置顶，点开 ⚙️ 第一眼就看到
     scanRow,
-    row('download','▣',t('下载应用')),
     row('help','?',t('帮助与反馈'))
   ].filter(Boolean).join('');
   // 状态专属菜单：先确认状态，再选登录态 / 未登录态
@@ -4957,6 +4969,15 @@ const DL_TEXT={
   ]}
 };
 function dl(){ return DL_TEXT[state.lang.code]||DL_TEXT.zh; }
+// v1.8 主页常驻下载条：让下载入口一眼可见，不必翻到 ⚙️ 菜单。点击复用 openAppDownload 弹窗。
+// 文案复用现有五语词条 t('App 下载') / t('手机 / 电视')，不新增字典。
+function homeDlBarHTML(){
+  return `<button type="button" class="home-dl-bar focusable" id="home-dl-bar">`+
+    `<span class="hdb-ico">⬇</span>`+
+    `<span class="hdb-txt"><b>${esc(t('App 下载'))} · ${esc(t('手机 / 电视'))}</b>`+
+    `<small>${esc(t('同一账号，跨设备同步你的标记与口味档案'))}</small></span>`+
+    `<span class="hdb-go">${esc(dl().btn)} ›</span></button>`;
+}
 // v1.0.7：手机/电视各一个下载链接（同一 APK，仅文件名区分，提醒用户 TV 也能装）。
 const APP_APK_PHONE='/apk/pinwei-v1.0.7-phone.apk';
 const APP_APK_TV='/apk/pinwei-v1.0.7-tv.apk';
@@ -6734,7 +6755,7 @@ async function renderHome(){
   // v1.66：游客无偏好历史，后端 profile/taste 全空，"我猜你喜欢"退化为公共排序、名不副实。
   // 不拉空画像推荐，改显示公共入口 + 登录引导；公共浏览（趋势/发现/搜索/详情）不受影响。
   if(!isAuthed()){
-    root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>`+authGateHTML('rec');
+    root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>`+homeDlBarHTML()+authGateHTML('rec');
     bindAuthGate(root);
     return;
   }
@@ -6744,7 +6765,7 @@ async function renderHome(){
     if(sub==='recommend'){
       // v1.20 双端一致：横版(TV)也提供电影/电视剧频道切换，与竖版 reco-kind 对齐。
       // 横版遥控器可达：复用 .reco-kind 按钮样式，点击即切（即选即执行）。
-      root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>
+      root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>${homeDlBarHTML()}
         <div class="section">
           <div class="reco-kind tv-reco-kind" id="tv-reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
           <div id="curated-head-slot"></div><div class="grid taste-grid" id="taste-grid"><div class="skeleton"></div></div><div class="curated-foot" id="curated-foot"></div>
@@ -6758,7 +6779,7 @@ async function renderHome(){
       await initCurated(tr, state.recKind);
       return;
     }
-    root.innerHTML=`<div class="page-head"><h1 class="keep">${t(tb.titleKey)}</h1></div>
+    root.innerHTML=`<div class="page-head"><h1 class="keep">${t(tb.titleKey)}</h1></div>${homeDlBarHTML()}
       ${tb.kind==='chart'?`<div class="chart-note" id="board-note">${esc(state.chartMeta[ck]?.note||'')}</div>`:''}
       <div id="board-grid"><div class="skeleton"></div></div>`;
     renderHomeTree();
@@ -6770,7 +6791,7 @@ async function renderHome(){
   } else {
     // 菜单构造：主页推荐 = 种类(电影/电视剧) + 地区 + 排序 + 再次测试偏好；
     // 纵滑无限流与筛选共存，切换条件即清空重拉。
-    root.innerHTML=`${recoFilterBarHTML()}
+    root.innerHTML=`${homeDlBarHTML()}${recoFilterBarHTML()}
       <div id="curated-head-slot"></div>
       <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>
       <div class="curated-foot" id="curated-foot"></div>`;
@@ -9263,6 +9284,8 @@ function bindTopActions(){
   // v1.18：主页推荐区「开始测试」按钮（事件委托，任何渲染时机都生效），随时可测。
   document.addEventListener('click',e=>{
     if(e.target.closest('#curated-test'))location.href='taste-test.html?from=home';
+    // v1.8 主页常驻下载条：点击打开手机版/电视版下载弹窗。
+    if(e.target.closest('#home-dl-bar'))openAppDownload();
   });
   ['person-overlay','detail-overlay','menu-overlay','modal-overlay','user-sheet-overlay'].forEach(id=>{
     $('#'+id).addEventListener('click',e=>{if(e.target.id===id)closeOverlays();});
