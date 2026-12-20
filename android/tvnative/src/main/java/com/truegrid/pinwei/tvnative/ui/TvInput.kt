@@ -1,0 +1,171 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+package com.truegrid.pinwei.tvnative.ui
+
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.delay
+import kotlin.math.abs
+
+/** 主输入模式：遥控器方向键主导 / 鼠标飞鼠主导（页面级单一数据源） */
+enum class TvInputMode { Dpad, Pointer }
+
+/** 海报清晰度分档：T0 本地占位 / T1 列表卡 / T2 获焦高清卡 */
+enum class PosterTier { T0, T1, T2 }
+
+/** 滚动降级档：正常 / 降档 / 快速滑动 */
+enum class ScrollDegradeLevel { NORMAL, REDUCED, FAST_FLING }
+
+/** 只认方向键+OK 为 Dpad 输入；音量键等不切模式，避免误伤（方案补充点2） */
+private val DpadKeyCodes = setOf(
+    AndroidKeyEvent.KEYCODE_DPAD_UP,
+    AndroidKeyEvent.KEYCODE_DPAD_DOWN,
+    AndroidKeyEvent.KEYCODE_DPAD_LEFT,
+    AndroidKeyEvent.KEYCODE_DPAD_RIGHT,
+    AndroidKeyEvent.KEYCODE_DPAD_CENTER,
+    AndroidKeyEvent.KEYCODE_ENTER,
+)
+
+/**
+ * 页面根节点仲裁器：方向键切 Dpad，鼠标移动/滚轮切 Pointer。
+ * 返回 false 不拦截按键，继续分发给焦点树（方案 §二.1 + 我的补充点2/3）。
+ */
+fun Modifier.tvInputModeArbitrator(
+    onDpad: () -> Unit,
+    onPointer: () -> Unit,
+): Modifier = this
+    .onPreviewKeyEvent { keyEvent ->
+        // 读 Compose KeyEvent 的原生底层事件，绕开不同版本扩展属性的桥接差异
+        val native = keyEvent.nativeKeyEvent
+        if (native.action == AndroidKeyEvent.ACTION_DOWN && native.keyCode in DpadKeyCodes) onDpad()
+        false
+    }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                if (event.type == PointerEventType.Move || event.type == PointerEventType.Scroll) {
+                    onPointer()
+                }
+            }
+        }
+    }
+
+/**
+ * 卡片 hover 状态：Enter 立即亮，Exit 延迟 120ms 收起（飞鼠防抖，方案 §二.2）。
+ * 注：Compose 的 Enter/Exit 在部分飞鼠上收不到，Activity 层 onGenericMotionEvent 会兜底切 Pointer 模式。
+ */
+@Composable
+fun rememberTvCardHoverState(exitGraceMs: Long = 120L): Pair<Boolean, Modifier> {
+    var rawHovered by remember { mutableStateOf(false) }
+    var stableHovered by remember { mutableStateOf(false) }
+
+    LaunchedEffect(rawHovered) {
+        if (rawHovered) {
+            stableHovered = true
+        } else {
+            delay(exitGraceMs)
+            stableHovered = false
+        }
+    }
+
+    val hoverModifier = Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                when (awaitPointerEvent().type) {
+                    PointerEventType.Enter -> rawHovered = true
+                    PointerEventType.Exit -> rawHovered = false
+                }
+            }
+        }
+    }
+    return stableHovered to hoverModifier
+}
+
+/**
+ * 200ms 防抖升清：视觉激活 + 非快速滑动持续 200ms 才升 T2；否则 T1；快速滑动未激活降到 T0。
+ * 加入滞后窗口：降级易、恢复难，避免 degradeLevel 抖动导致反复重启（方案补充点6）。
+ */
+@Composable
+fun rememberDebouncedCardActivation(
+    isVisuallyActive: Boolean,
+    degradeLevel: ScrollDegradeLevel,
+    debounceMs: Long = 200L,
+): PosterTier {
+    var upgraded by remember { mutableStateOf(false) }
+    LaunchedEffect(isVisuallyActive, degradeLevel) {
+        val canUpgrade = isVisuallyActive && degradeLevel == ScrollDegradeLevel.NORMAL
+        if (!canUpgrade) {
+            upgraded = false
+            return@LaunchedEffect
+        }
+        delay(debounceMs)
+        upgraded = true
+    }
+    return when {
+        degradeLevel == ScrollDegradeLevel.FAST_FLING && !isVisuallyActive -> PosterTier.T0
+        upgraded && isVisuallyActive -> PosterTier.T2
+        else -> PosterTier.T1
+    }
+}
+
+/**
+ * 行级滚动降级检测：连续高速跨越 item 才进入 FAST_FLING；停止后稳定 260ms 才恢复（滞后窗口）。
+ * 滚轮步进不会锁死降级（速度阈值过滤，方案 §二.4）。
+ */
+@Composable
+fun rememberScrollDegrade(listState: LazyListState): ScrollDegradeLevel {
+    var level by remember { mutableStateOf(ScrollDegradeLevel.NORMAL) }
+    var lastFastTime by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(Unit) {
+        var lastPos = 0
+        var lastT = 0L
+        snapshotFlow { listState.firstVisibleItemIndex * 100_000 + listState.firstVisibleItemScrollOffset }
+            .collect { pos ->
+                val now = System.currentTimeMillis()
+                if (lastT > 0) {
+                    val dt = (now - lastT).coerceAtLeast(1)
+                    val speed = abs(pos - lastPos).toFloat() / dt
+                    if (speed > 2.5f) {
+                        lastFastTime = now
+                        level = ScrollDegradeLevel.FAST_FLING
+                    }
+                }
+                lastPos = pos
+                lastT = now
+            }
+    }
+    // 恢复滞后：定时检查，距上次高速超过 260ms 才回正常档
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(100)
+            if (level == ScrollDegradeLevel.FAST_FLING &&
+                System.currentTimeMillis() - lastFastTime > 260L
+            ) {
+                level = ScrollDegradeLevel.NORMAL
+            }
+        }
+    }
+    return level
+}
+
+/** 按 Tier 把 TMDB w342 换成 w500/w780；T0 返回 null（不发网络请求，本地色块占位） */
+fun posterUrlForTier(base: String?, tier: PosterTier): String? {
+    if (base.isNullOrBlank()) return null
+    if (tier == PosterTier.T0) return null
+    val size = if (tier == PosterTier.T2) "w780" else "w500"
+    return base.replace(Regex("/t/p/w\\d+/"), "/t/p/$size/")
+}

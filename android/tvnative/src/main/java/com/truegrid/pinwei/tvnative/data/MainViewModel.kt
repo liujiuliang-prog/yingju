@@ -2,6 +2,7 @@ package com.truegrid.pinwei.tvnative.data
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.truegrid.pinwei.tvnative.ui.TvInputMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -16,6 +17,15 @@ data class HomeState(
 class MainViewModel : ViewModel() {
     private val _home = MutableStateFlow(HomeState())
     val home: StateFlow<HomeState> = _home
+
+    // 页面级单一输入模式数据源（所有卡片共享同一判定，杜绝双高亮）——对应方案补充点3
+    private val _inputMode = MutableStateFlow(TvInputMode.Dpad)
+    val inputMode: StateFlow<TvInputMode> = _inputMode
+
+    /** 由根节点仲裁器 / Activity 层 hover 兜底调用；去重避免无谓重组 */
+    fun setInputMode(mode: TvInputMode) {
+        if (_inputMode.value != mode) _inputMode.value = mode
+    }
 
     fun loadHome() {
         viewModelScope.launch {

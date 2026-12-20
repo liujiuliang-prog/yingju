@@ -36,22 +36,35 @@ import com.truegrid.pinwei.tvnative.ui.TvSpec
 object PlayerRouter {
     /** 判断是否有 Media3 可直接播放的流地址 */
     fun playableUrl(video: VideoItem): String? = null
-    // 预留：video.url 若指向 .m3u8/.mp4 可在此返回；当前 API 均为 YouTube 网页地址，返回 null。
+    // 预留：video.url 若指向 .m3u8/.mp4 可在此返回；当前 API 片源为 YouTube 网页地址或 B站网页 embed，
+    // 均非直链（HLS/MP4），Media3 无法直接播，统一走外部 deep link / 浏览器。
 
-    /** 拉起外部播放器（YouTube / 浏览器） */
+    /**
+     * 拉起外部播放器。按片源分流（散人 2026-12-21 实测 + TV 专家判断）：
+     * - B站（有 bvid）：优先 bilibili:// deep link 拉起 B站客户端（国产盒子可达且体验最好），
+     *   失败则浏览器打开 www.bilibili.com 网页；
+     * - YouTube/其他：浏览器打开原 url（国产盒子走降级提示）。
+     * 注意：B站/YouTube 返回的 embed 是网页 player.html，不是直链，Media3 不能直接播，勿走 NativePlayer。
+     */
     fun openExternal(context: Context, video: VideoItem) {
-        val url = video.url ?: return
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val candidates = buildList {
+            if (video.isBilibili && !video.bvid.isNullOrBlank()) {
+                add("bilibili://video/${video.bvid}") // B站客户端 deep link
+            }
+            video.url?.let { add(it) }                 // 网页地址兜底
+            video.embed?.let { add(it) }               // 网页 player 最后兜底
         }
-        try {
-            context.startActivity(intent)
-        } catch (e: Exception) {
-            // 无应用可处理：交给浏览器
-            val browser = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        if (candidates.isEmpty()) return
+        for (url in candidates) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(browser)
+            try {
+                context.startActivity(intent)
+                return
+            } catch (e: Exception) {
+                // 该 scheme 无应用处理，尝试下一个候选
+            }
         }
     }
 }
@@ -89,14 +102,15 @@ fun NativePlayer(url: String) {
     )
 }
 
-/** 无外部播放器时的提示页 */
+/** 无外部播放器时的提示页（按片源区分文案，大白话） */
 @Composable
 fun NoPlayerHint(video: VideoItem, onBack: () -> Unit) {
+    val hint = if (video.isBilibili) {
+        "这片花在哔哩哔哩\n本机没装客户端就用浏览器看\n\n${video.title}"
+    } else {
+        "这片花来自 YouTube\n本机看不了，请用浏览器或安装播放器\n\n${video.title}"
+    }
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-        Text(
-            "该片花来自 YouTube，本机无可用播放器\n请用浏览器或安装 YouTube 观看\n\n${video.title}",
-            color = TvSpec.Text,
-            fontSize = 18.sp,
-        )
+        Text(hint, color = TvSpec.Text, fontSize = 18.sp)
     }
 }

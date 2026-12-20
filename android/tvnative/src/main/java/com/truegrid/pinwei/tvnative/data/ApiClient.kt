@@ -53,9 +53,14 @@ object ApiClient {
         try { getJson("/v1/movies/$id") } catch (e: Exception) { null }
     }
 
-    /** 预告片/影评视频列表 */
+    /**
+     * 预告片/影评视频列表。
+     * 参数名必须是 movie_id（散人 2026-12-21 实测：用 id 会被读成 0，返回 4 条降级的全 youtube 数据；
+     * 用 movie_id 才返回正确的 6 条，其中含 bilibili 源）。
+     */
     suspend fun embed(id: Long): EmbedResponse = withContext(Dispatchers.IO) {
-        val d = try { getJson("/v1/videos/embed?id=$id") } catch (e: Exception) { return@withContext EmbedResponse(emptyList()) }
+        val path = "/v1/videos/embed?movie_id=$id&lang=zh"
+        val d = try { getJson(path) } catch (e: Exception) { return@withContext EmbedResponse(emptyList()) }
         EmbedResponse(
             videos = parseVideos(d.optJSONArray("videos")),
             trailers = parseVideos(d.optJSONArray("trailers")),
@@ -101,7 +106,8 @@ object ApiClient {
     }
 
     private fun parseVideo(o: JSONObject) = VideoItem(
-        videoid = o.optString("videoid"),
+        videoid = o.optString("videoid").takeIf { it.isNotBlank() }
+            ?: o.optString("bvid"),
         kind = o.optString("kind", "youtube"),
         title = o.optString("title", "视频"),
         thumb = o.optString("thumb").takeIf { it.isNotBlank() },
@@ -109,5 +115,6 @@ object ApiClient {
         embed = o.optString("embed").takeIf { it.isNotBlank() },
         category = o.optString("category").takeIf { it.isNotBlank() },
         type = o.optString("type").takeIf { it.isNotBlank() },
+        bvid = o.optString("bvid").takeIf { it.isNotBlank() },
     )
 }

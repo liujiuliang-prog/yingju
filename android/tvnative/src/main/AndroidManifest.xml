@@ -7,8 +7,11 @@
     <!-- 声明为电视应用：部分应用商店/启动器据此分类；Google TV 启动器需要 LEANBACK_TEAM -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- 纯遥控器设备无鼠标也要能安装分发（方案 A6 / 设计书 A6） -->
+    <uses-feature android:name="android.hardware.mouse" android:required="false" />
 
     <application
+        android:name=".PinweiTvApp"
         android:allowBackup="true"
         android:icon="@drawable/app_icon"
         android:label="@string/app_name"

@@ -65,14 +65,19 @@ data class GridResponse(
 /** 视频（预告片/影评），来自 /v1/videos/embed */
 data class VideoItem(
     val videoid: String,
-    val kind: String,           // youtube / bilibili
+    val kind: String,           // youtube / 影评(bilibili) 等；以 bvid/embed 域名判别更可靠
     val title: String,
     val thumb: String?,
     val url: String?,           // 网页播放地址（deep link 兜底）
     val embed: String?,
     val category: String?,      // trailer / review
     val type: String?,
-)
+    val bvid: String? = null,   // bilibili 视频 id（散人 2026-12-21 实测：国产盒子可达源）
+) {
+    /** 片源类型：B站（有 bvid 或 embed 为 bilibili 域名）*/
+    val isBilibili: Boolean
+        get() = !bvid.isNullOrBlank() || embed?.contains("bilibili", ignoreCase = true) == true
+}
 
 data class EmbedResponse(
     val videos: List<VideoItem> = emptyList(),

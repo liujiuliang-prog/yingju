@@ -24,7 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -44,11 +44,11 @@ import coil.compose.AsyncImage
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
- * 海报卡片：TV 焦点态是核心（按《新架构注意事项》实现）
- * - 获焦：放大 1.08 + 金色发光边框 + 标题高亮（缩放幅度 1.06~1.10 安全区间）
- * - 边缘防丢失：左右到头时 focusProperties Cancel，保持视觉锚定
- * - 焦点语义：写入 semantics.focused + testTag，便于 D-Pad 测试断言
- * - 稳定 key：调用方用 item.id 作 key（不用下标），保证切行焦点记忆
+ * 海报卡片：TV 焦点态 + 双模交互（设计书 v2.2 / 方案 §二）
+ * - 视觉高亮归属由页面级 inputMode 裁决：Dpad→isFocused，Pointer→isHovered，杜绝双高亮
+ * - 200ms 防抖升清：激活后才从 T1(w500) 升 T2(w780)，快速滑动降 T0(本地色块)
+ * - 缩放走 graphicsLayer，热区与视觉对齐，不被邻卡裁切
+ * - 点击前先 requestFocus 锚定，返回时焦点准确落回
  */
 @Composable
 fun PosterCard(
@@ -56,30 +56,56 @@ fun PosterCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     testTag: String? = null,
+    inputMode: TvInputMode = TvInputMode.Dpad,
+    degradeLevel: ScrollDegradeLevel = ScrollDegradeLevel.NORMAL,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val (hovered, hoverModifier) = rememberTvCardHoverState()
+    val focusRequester = remember { FocusRequester() }
+
+    // 单一激活源：按当前主输入模式决定谁高亮（方案核心）
+    val isVisuallyActive = when (inputMode) {
+        TvInputMode.Dpad -> focused
+        TvInputMode.Pointer -> hovered
+    }
+    val tier = rememberDebouncedCardActivation(isVisuallyActive, degradeLevel)
+
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.08f else 1f,
+        targetValue = if (isVisuallyActive) 1.08f else 1f,
         animationSpec = tween(180),
         label = "cardScale",
     )
     val shape = RoundedCornerShape(10.dp)
+    val imageUrl = posterUrlForTier(item.poster, tier)
 
     Column(
         modifier = modifier
             .width(TvSpec.CardWidth)
-            .scale(scale)
+            .focusRequester(focusRequester)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
+            .then(hoverModifier)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .semantics { focused = focused }
+            // graphicsLayer 统一缩放：热区与视觉边界对齐，不被相邻行/卡片裁切
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .background(TvSpec.Panel)
             .then(
-                if (focused) Modifier.border(BorderStroke(3.dp, TvSpec.Accent), shape)
+                if (isVisuallyActive) Modifier.border(BorderStroke(3.dp, TvSpec.Accent), shape)
                 else Modifier
             )
-            .clickable(enabled = true, onClick = onClick),
+            .clickable(
+                enabled = true,
+                onClick = {
+                    // 点击同步焦点锚点：鼠标点击进详情前先锚定，返回时焦点落回刚点的节目
+                    runCatching { focusRequester.requestFocus() }
+                    onClick()
+                },
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -89,9 +115,10 @@ fun PosterCard(
                 .background(Color(0xFF26303F)),
             contentAlignment = Alignment.Center,
         ) {
-            if (!item.poster.isNullOrBlank()) {
+            // T0 不发网络请求，本地色块占位；T1/T2 才加载对应档位图
+            if (imageUrl != null) {
                 AsyncImage(
-                    model = item.poster,
+                    model = imageUrl,
                     contentDescription = item.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -122,9 +149,10 @@ fun PosterCard(
         }
         Text(
             text = item.title,
-            color = if (focused) TvSpec.AccentLight else TvSpec.Text,
-            fontSize = 16.sp,
-            fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
+            color = if (isVisuallyActive) TvSpec.AccentLight else TvSpec.Text,
+            // 母规范卡片标题 20–24sp；原 16sp 偏小（自查项 S1），统一到 20sp
+            fontSize = 20.sp,
+            fontWeight = if (isVisuallyActive) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -133,7 +161,7 @@ fun PosterCard(
         Text(
             text = item.metaLine,
             color = TvSpec.Dim,
-            fontSize = 12.sp,
+            fontSize = 16.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

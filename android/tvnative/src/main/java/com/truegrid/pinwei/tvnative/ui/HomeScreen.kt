@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +58,7 @@ fun HomeScreen(
     onOpenDetail: (WorkItem) -> Unit,
 ) {
     val state by vm.home.collectAsState()
+    val inputMode by vm.inputMode.collectAsState()
     val wallRequester = remember { FocusRequester() }
     val firstPosterRequester = remember { FocusRequester() }
     val topBarRequester = remember { FocusRequester() }
@@ -71,7 +73,12 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(TvSpec.Bg),
+            .background(TvSpec.Bg)
+            // 根节点仲裁：方向键切 Dpad / 鼠标移动滚轮切 Pointer（单一激活源）
+            .tvInputModeArbitrator(
+                onDpad = { vm.setInputMode(TvInputMode.Dpad) },
+                onPointer = { vm.setInputMode(TvInputMode.Pointer) },
+            ),
     ) {
         when {
             state.loading -> LoadingState()
@@ -79,6 +86,7 @@ fun HomeScreen(
             state.rows.isEmpty() -> EmptyState()
             else -> HomeContent(
                 rows = state.rows,
+                inputMode = inputMode,
                 wallRequester = wallRequester,
                 firstPosterRequester = firstPosterRequester,
                 topBarRequester = topBarRequester,
@@ -91,6 +99,7 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     rows: List<ContentRow>,
+    inputMode: TvInputMode,
     wallRequester: FocusRequester,
     firstPosterRequester: FocusRequester,
     topBarRequester: FocusRequester,
@@ -114,6 +123,7 @@ private fun HomeContent(
                 row = row,
                 isFirstRow = index == 0,
                 isLastRow = index == rows.lastIndex,
+                inputMode = inputMode,
                 topBarRequester = topBarRequester,
                 firstItemRequester = if (index == 0) firstPosterRequester else remember { FocusRequester() },
                 onOpenDetail = onOpenDetail,
@@ -149,10 +159,15 @@ private fun PosterRow(
     row: ContentRow,
     isFirstRow: Boolean,
     isLastRow: Boolean,
+    inputMode: TvInputMode,
     topBarRequester: FocusRequester,
     firstItemRequester: FocusRequester,
     onOpenDetail: (WorkItem) -> Unit,
 ) {
+    // 行级滚动降级检测：高速滑动时该行卡片降 T0、暂停大图解码
+    val listState = rememberLazyListState()
+    val degradeLevel = rememberScrollDegrade(listState)
+
     // 行级焦点记忆 + 上下边缘防丢失
     val rowModifier = Modifier
         .fillMaxWidth()
@@ -177,14 +192,16 @@ private fun PosterRow(
         )
         LazyRow(
             modifier = rowModifier,
+            state = listState,
             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             items(row.items, key = { it.id }) { item ->
-                val isEdge = item == row.items.first() || item == row.items.last()
                 PosterCard(
                     item = item,
                     onClick = { onOpenDetail(item) },
+                    inputMode = inputMode,
+                    degradeLevel = degradeLevel,
                     modifier = Modifier
                         .then(
                             if (item == row.items.first()) Modifier.focusRequester(firstItemRequester)
