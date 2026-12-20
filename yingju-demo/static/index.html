@@ -4913,18 +4913,22 @@ async function logoutAccount(){
 /* v1.0.7 APP 下载文案（独立五语字典，避免污染主 I18N）。
    口径：手机 / 电视同一个安装包，装到哪台设备就自动进对应版本。 */
 const DL_TEXT={
-  zh:{tag:'可下载',note:'一个安装包，手机与电视通用；装到哪台就自动进入对应版本',btn:'立即下载',win:'电脑版规划中',mac:'电脑版规划中',lin:'电脑版规划中',tip:'安卓 5.0 以上 · 手机装后竖屏、电视装后自动横屏并支持遥控器'},
-  hant:{tag:'可下載',note:'一個安裝包，手機與電視通用；裝到哪台就自動進入對應版本',btn:'立即下載',win:'電腦版規劃中',mac:'電腦版規劃中',lin:'電腦版規劃中',tip:'Android 5.0 以上 · 手機裝後直屏、電視裝後自動橫屏並支援遙控器'},
-  en:{tag:'Available',note:'One installer for phone and TV — it detects the device and opens the right layout',btn:'Download now',win:'Desktop planned',mac:'Desktop planned',lin:'Desktop planned',tip:'Android 5.0+ · portrait on phone, auto landscape + remote control on TV'},
-  ja:{tag:'ダウンロード可',note:'1つの安装包でスマホもテレビも対応。端末を自動判別して最適な表示になります',btn:'今すぐダウンロード',win:'PC版は準備中',mac:'PC版は準備中',lin:'PC版は準備中',tip:'Android 5.0 以上 · スマホは縦画面、テレビは自動で横画面＋リモコン対応'},
-  ko:{tag:'다운로드 가능',note:'하나의 설치 파일로 휴대폰과 TV 모두 사용 — 기기를 자동 인식해 알맞은 화면으로 열립니다',btn:'지금 다운로드',win:'PC 버전 준비 중',mac:'PC 버전 준비 중',lin:'PC 버전 준비 중',tip:'Android 5.0 이상 · 휴대폰은 세로, TV는 자동 가로 + 리모컨 지원'}
+  zh:{tag:'可下载',note:'同一个安装包，装到哪台就自动进入对应版本',btn:'立即下载',phone:'手机版',tv:'电视版',phoneNote:'装到手机，竖屏触摸 + 扫一扫',tvNote:'装到电视/机顶盒，横屏 + 遥控器',win:'电脑版规划中',mac:'电脑版规划中',lin:'电脑版规划中',tip:'安卓 5.0 以上 · 手机与电视是同一个包，装到哪台就自动进入对应版本'},
+  hant:{tag:'可下載',note:'同一個安裝包，裝到哪台就自動進入對應版本',btn:'立即下載',phone:'手機版',tv:'電視版',phoneNote:'裝到手機，直屏觸控＋掃一掃',tvNote:'裝到電視/機上盒，橫屏＋遙控器',win:'電腦版規劃中',mac:'電腦版規劃中',lin:'電腦版規劃中',tip:'Android 5.0 以上 · 手機與電視是同一個包，裝到哪台就自動進入對應版本'},
+  en:{tag:'Available',note:'One installer — it detects the device and opens the right layout',btn:'Download now',phone:'Phone',tv:'TV',phoneNote:'On phone — portrait, touch & scan',tvNote:'On TV / box — landscape + remote',win:'Desktop planned',mac:'Desktop planned',lin:'Desktop planned',tip:'Android 5.0+ · phone and TV share the same installer; it adapts to each device'},
+  ja:{tag:'ダウンロード可',note:'同じインストールファイル。端末を自動判別して最適な表示になります',btn:'今すぐダウンロード',phone:'スマホ版',tv:'テレビ版',phoneNote:'スマホにインストール — 縦画面・タッチ・スキャン',tvNote:'テレビ/ボックスにインストール — 横画面＋リモコン',win:'PC版は準備中',mac:'PC版は準備中',lin:'PC版は準備中',tip:'Android 5.0 以上 · スマホもテレビも同じ安装包で、端末に合わせて自動切替'},
+  ko:{tag:'다운로드 가능',note:'하나의 설치 파일 — 기기를 자동 인식해 알맞은 화면으로 열립니다',btn:'지금 다운로드',phone:'휴대폰 버전',tv:'TV 버전',phoneNote:'휴대폰에 설치 — 세로 · 터치 · 스캔',tvNote:'TV/셋톱박스에 설치 — 가로 + 리모컨',win:'PC 버전 준비 중',mac:'PC 버전 준비 중',lin:'PC 버전 준비 중',tip:'Android 5.0 이상 · 휴대폰과 TV는 같은 설치 파일이며 기기에 맞춰 자동 전환'}
 };
 function dl(){ return DL_TEXT[state.lang.code]||DL_TEXT.zh; }
-const APP_APK_URL='/apk/pinwei-v1.0.7.apk';
+// v1.0.7：手机/电视各一个下载链接（同一 APK，仅文件名区分，提醒用户 TV 也能装）。
+const APP_APK_PHONE='/apk/pinwei-v1.0.7-phone.apk';
+const APP_APK_TV='/apk/pinwei-v1.0.7-tv.apk';
 function openAppDownload(){
   const D=dl();
+  // 每项：[显示名, 类别, 标签, 说明, 下载URL]；URL 非空即渲染下载按钮。
   const platforms=[
-    ['Android 版','手机 / 电视',D.tag,D.note,APP_APK_URL],
+    [D.phone,'Android',D.tag,D.phoneNote,APP_APK_PHONE],
+    [D.tv,'Android TV',D.tag,D.tvNote,APP_APK_TV],
     ['Windows 版','电脑','规划中',D.win,''],
     ['macOS 版','电脑','规划中',D.mac,''],
     ['Linux 版','电脑','规划中',D.lin,'']
@@ -4933,8 +4937,8 @@ function openAppDownload(){
   openModal(`<h3>${esc(t('App 下载'))}</h3>
     <p>${esc(t('同一账号，跨设备同步你的标记与口味档案'))}</p>
     <div class="dl-grid">${platforms.map(([name,kind,tag,note,url])=>`<div class="dl-card">
-      <div class="dl-top"><b>${esc(t(name))}</b><span class="dl-tag ${url?'':'soon'}">${esc(tag)}</span></div>
-      <p>${esc(t(kind))}${note?' · '+esc(note):''}</p>
+      <div class="dl-top"><b>${esc(name)}</b><span class="dl-tag ${url?'':'soon'}">${esc(tag)}</span></div>
+      <p>${esc(kind)}${note?' · '+esc(note):''}</p>
       <div class="dl-action">${url
         ? `<a class="btn primary" href="${esc(url)}" download>⬇ ${esc(D.btn)}</a>`
         : `<button class="btn" disabled>${esc(tag)}</button>`}</div>
