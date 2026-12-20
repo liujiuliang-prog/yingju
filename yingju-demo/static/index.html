@@ -622,18 +622,6 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .card .meta .score{color:var(--accent2);font-weight:900}
 /* v1.50 竖版保持原观感：卡片透明、海报圆角、文字裸露，不用横版的一体信息条 */
 .mobile .card{background:transparent;border:0;border-radius:0;box-shadow:none!important}
-/* v1.21 老电视 WebView 兼容（Chrome<88 不支持 aspect-ratio）：用 padding-top 百分比撑出比例，
-   否则海报容器高度为 0 → 海报墙整片空白。用 @supports 隔离，现代浏览器不受影响。 */
-@supports not (aspect-ratio: 2/3){
-  .card .poster{height:0;padding-top:150%}                 /* 2:3 */
-  .card .poster img{position:absolute;left:0;top:0;width:100%;height:100%}
-  .detail-poster{height:0;padding-top:168px}               /* 112px*1.5 */
-  .detail-poster img{position:absolute;left:0;top:0;width:100%;height:100%}
-  .person-avatar{height:0;padding-top:240px}               /* 160px*1.5 */
-  .person-card img{height:0;padding-top:100%}              /* 1:1 */
-  .vcard{height:0;padding-top:56.25%}                      /* 16:9 */
-  #video-player-overlay .vp-frame{height:0;padding-top:56.25%}
-}
 .mobile .card .poster{border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.5)!important}
 .mobile .card .card-info{padding:0}
 .mobile .card .title{margin-top:9px}
@@ -1069,6 +1057,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .action-btn.watch .plat{font-size:11px;font-weight:800;opacity:.75;border:1px solid rgba(198,161,92,.4);border-radius:999px;padding:1px 7px}
 .reason{border-left:3px solid var(--accent);background:rgba(198,161,92,.08);padding:10px 14px;border-radius:0 10px 10px 0;color:var(--accent2);font-size:13px;margin-bottom:14px}
 .mobile .overlay{padding:0;align-items:flex-end}
+/* v1.22: 手机端弹窗贴底时限制高度并可滚动，避免内容超出屏幕顶部被顶掉（下载页等长弹窗） */
+.mobile .modal{max-height:94vh;max-height:94dvh;border-radius:18px 18px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mobile .detail{width:100%;max-height:94dvh;border-radius:18px 18px 0 0}
 .mobile .detail-close{right:16px;top:12px;height:40px;font-size:14px}
 .mobile .detail-hero{height:112px}
@@ -1160,7 +1150,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .menu-card{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .mobile .menu-grid .mi{min-height:64px}
 
-.modal{width:min(460px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.modal{width:min(460px,94vw);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
 .modal h3{margin:0 0 12px;font-size:20px}
 .modal p{color:var(--dim);line-height:1.7;font-size:14px}
 .modal-tabs{display:flex;gap:8px;margin-bottom:14px}

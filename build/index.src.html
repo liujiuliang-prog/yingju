@@ -1018,6 +1018,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .action-btn.watch .plat{font-size:11px;font-weight:800;opacity:.75;border:1px solid rgba(198,161,92,.4);border-radius:999px;padding:1px 7px}
 .reason{border-left:3px solid var(--accent);background:rgba(198,161,92,.08);padding:10px 14px;border-radius:0 10px 10px 0;color:var(--accent2);font-size:13px;margin-bottom:14px}
 .mobile .overlay{padding:0;align-items:flex-end}
+/* v1.22: 手机端弹窗贴底时限制高度并可滚动，避免内容超出屏幕顶部被顶掉（下载页等长弹窗） */
+.mobile .modal{max-height:94vh;max-height:94dvh;border-radius:18px 18px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mobile .detail{width:100%;max-height:94dvh;border-radius:18px 18px 0 0}
 .mobile .detail-close{right:16px;top:12px;height:40px;font-size:14px}
 .mobile .detail-hero{height:112px}
@@ -1109,7 +1111,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .menu-card{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .mobile .menu-grid .mi{min-height:64px}
 
-.modal{width:min(460px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.modal{width:min(460px,94vw);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
 .modal h3{margin:0 0 12px;font-size:20px}
 .modal p{color:var(--dim);line-height:1.7;font-size:14px}
 .modal-tabs{display:flex;gap:8px;margin-bottom:14px}
