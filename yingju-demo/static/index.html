@@ -17,10 +17,10 @@
 // 避免 JS 在 body 末尾执行前先按默认横版渲染一帧（首次进入闪横版）。
 window.YJ_API_BASE = "https://api.truegrid.cc.cd";
 // v1.72 找回密码公开入口总开关（PM 2026-12-20 拍板）：默认 false=关闭所有找回入口，
-// 注册页改为提示用户妥善保管密码（账号无邮箱找回，忘记无法恢复；账号仅存体验数据）。
-// 原因：dev_code 降级是"任何人填邮箱即可重置任意账号"，公开即安全漏洞；且真发信被 Resend 拒（免费域名）。
-// 内测需自测找回流程时把 false 改为 true，三处入口与 dev_code 自动填入即恢复；后端 reset 接口始终保留。
-window.YJ_RECOVERY = false;
+// 找回密码入口总开关：PM 定案"重复注册邮箱→匹配即发重置码"（dev_code 回显，接受弱安全；账号仅存体验数据）。
+// true=恢复账号页/登录弹窗/注册邮箱三处入口 + 后端 dev_code 自动填入；false=全关（用户须自行保管密码）。
+// 后端 reset 接口始终保留；真发信被 Resend 拒（免费域名 .cc.cd），故走 dev_code 回显（未配 mail_api_key 即回传）。
+window.YJ_RECOVERY = true;
 // 推荐理由显示总开关：内测版 true —— 首页卡片(.rec-reason)与详情页("为什么合你口味")均显示。
 // 正式版上线时把 true 改为 false 即全站隐藏推荐理由；仅控制展示，不影响推荐逻辑/埋点/数据。
 window.YJ_SHOW_REASON = true;
@@ -6937,7 +6937,7 @@ function renderSettings(){
         <button class="btn focusable" id="ac-register">${esc(at('注册'))}</button>
       </div>
       ${window.YJ_RECOVERY?`<div class="ac-card"><h3>${esc(at('找回密码'))}</h3>
-        <div class="ac-sub">${esc(atc('忘记密码？用注册邮箱接收临时登录码'))}</div>
+        <div class="ac-sub">${esc(atc('忘记密码？输入注册邮箱，验证一致后即发重置码'))}</div>
         <button class="ac-btn focusable" id="ac-forgot">${esc(at('找回密码'))}</button></div>`:''}`;
     $('#ac-login').onclick=()=>openAuthModal('login');
     $('#ac-register').onclick=()=>openAuthModal('register');
@@ -9025,7 +9025,6 @@ function openAuthModal(mode){
           <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required><span class="field-tip">${at('用户名提示')}</span></label>
           <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required><span class="field-tip">${at('密码提示')}</span></label>
           <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
-          <div class="pw-keep-tip"><strong>${esc(resetText('keepPwTitle'))}</strong> · ${esc(resetText('keepPwTip'))}</div>
           ${window.YJ_RECOVERY?`<label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"><span class="field-tip">${atc('用于找回密码')}</span></label>`:''}
           <div class="modal-error" id="register-error"></div>
           <button class="btn primary" type="submit">${at('注册')}</button>
