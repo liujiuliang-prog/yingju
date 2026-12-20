@@ -217,7 +217,7 @@ public class MainActivityX5 extends Activity {
             // 0) 国际版专属：合法开源播放器的官方 deep link 带词直达（intl sourceSet 实现）。
             //    cn 包此调用恒返回 false，且编译期不含相关代码（见 src/cn/.../ShareDirect.java）。
             //    未安装或未响应则回退下面逐级降级。
-            if (ShareDirect.tryDirect(MainActivity.this, kw)) return;
+            if (ShareDirect.tryDirect(MainActivityX5.this, kw)) return;
 
             // 1) 带词直达搜索页：标准 ACTION_SEARCH，FongMi/影视仓等会响应。
             Intent search = new Intent(Intent.ACTION_SEARCH);
@@ -240,7 +240,7 @@ public class MainActivityX5 extends Activity {
             }
 
             // 3) 极端情况无任何处理器：提示用户手动复制（网页侧已有复制按钮兜底）。
-            Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+            Toast.makeText(MainActivityX5.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
         }
 
         /**
@@ -275,10 +275,10 @@ public class MainActivityX5 extends Activity {
             if (isTv || !hasCamera) return false;
             runOnUiThread(() -> {
                 try {
-                    Intent scan = new Intent(MainActivity.this, ScanActivity.class);
+                    Intent scan = new Intent(MainActivityX5.this, ScanActivity.class);
                     startActivityForResult(scan, REQ_SCAN);
                 } catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, R.string.scan_unavailable, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivityX5.this, R.string.scan_unavailable, Toast.LENGTH_SHORT).show();
                 }
             });
             return true;
