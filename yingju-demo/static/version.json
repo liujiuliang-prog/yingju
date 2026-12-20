@@ -1,0 +1,9 @@
+{
+  "version": "1.0.7",
+  "versionCode": 8,
+  "phoneApk": "/apk/pinwei-v1.0.7-phone.apk",
+  "tvApk": "/apk/pinwei-v1.0.7-tv.apk",
+  "apk": "/apk/pinwei-v1.0.7.apk",
+  "notes": "v1.0.7：手机/电视双端合一；修复老电视 WebView 兼容；正式签名，支持覆盖升级。",
+  "updated": "2026-12-20"
+}

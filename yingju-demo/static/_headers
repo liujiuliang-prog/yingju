@@ -2,6 +2,10 @@
 /index.html
   Cache-Control: no-cache, must-revalidate
 
+/version.json
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: application/json
+
 /phone-input.html
   Cache-Control: no-cache, must-revalidate
 
