@@ -1,8 +1,9 @@
-# 品味 · 原生 TV 应用设计书（定版 v2.7）
+# 品味 · 原生 TV 应用设计书（定版 v2.8）
 
 | 项 | 内容 |
 |---|---|
-| 状态 | **定版 v2.7**（2026-12-21，分享目标平台清单纳入）· 阶段 A 编码已完成，C 组真机验收待办 |
+| 状态 | **定版 v2.8**（2026-12-21，按 API 分档出包架构纳入）· 阶段 A 编码已完成，C 组真机验收待办 |
+| v2.8 修订 | **PM 追加口径（用户直接下达）**：**"放弃单一 APK 吃全量，改按系统版本分档出包 + 共享内核 + 兼容层兜底"** —— 国产电视/盒子大量存量 Android 5.1/7.x/9.0，低端机跑 Compose 有装不上/黑屏风险。方案采纳分档方向，但**核准两处技术前提后修正**：① Compose for TV **官方支持 API 21+**（Android 5.0），真正会"装不上"的是 `tv-material` 库（minSdk 23）——现有工程已刻意避开、用标准 Compose 保 minSdk 21；故低端档不是"Compose 装不上"被迫用 View，而是"1G/2G 内存跑 Compose 卡顿"的性能取舍。② `resources.arsc` 不是"关闭压缩"那么简单——**Android 11+ 强制要求 arsc 不压缩且 4 字节对齐**（否则装不上），这是高版本门槛不是低版本门槛；v1+v2/v3 签名保留是对的。新增 A11 全章（分档策略/共享内核边界/签名与 versionCode/分发/5 坑止血/冒烟矩阵/验收）。 |
 | v2.7 修订 | **PM 追加口径（用户直接下达）**：**"分享不是全部应用，而是按关键字调取能播放的平台"** —— 旧版 WebView 的"分享到播放器"走 `ACTION_SEND` 系统面板、列出**全部**能收文本的应用，与设想不符。新版 TV 改为**平台定向清单**：用户点片名 → 弹出「去哪看」平台面板（Netflix / Prime Video / Apple TV / Disney+ / 爱腾优芒 / Kodi·Stremio·TVBox 等）→ 选中后按**片名关键字**调起该平台。经核对 deep link 现实：**只有 Stremio / B站 / YouTube / TVBox(ACTION_SEARCH) 支持按词直达**；Netflix / Prime / Disney+ / Apple TV 无公开"按片名搜索"deep link，只能开 App/官网首页。方案据此分 A/B/C 三档诚实落地，并把"点名平台"与旧分享设计书 v1.0 的"不点名/不排序/不背书"红线冲突显式交 PM 拍板（详见新增 A10）。 |
 | v2.6 修订 | **PM 追加口径（用户直接下达）**：**"国际版 ≠ 大陆不可用"** —— 第一版虽按国际版内容口径（文化圈标签、不做国内审查版），但**大陆墙内用户仍须正常使用**；片花/影评按**用户 IP 归属**自动选源：**大陆墙内用 B站源、海外用 YouTube**。技术上发现后端已有 `/v1/geo`（实测返回 `{"country":"CN","region":"CN"}`），据此实现 authoritative 判定 + 探测兜底；详情页按归属排序、B站源优先、Toast 引导。**v2.5 的"bilibili 不验收"口径作废——B站分流升为第一版必做**，参数 bug 修复仍保留。 |
 | v2.5 修订 | **PM 拍板第一版口径（散人转达）**：① **第一版 = 国际版**（文化圈标签、不做国内审查版）；② **片花 YouTube 即可**——bilibili 分流保留（正确的数据判别）但**不列为第一版验收项**，deep link 真机验证降为"可选增强"，不阻塞发版；③ **TV 端不塞广告 UI**（已核对：设计书与代码均无广告位），专注海报墙+详情+播放主链路；④ 散人复核 v2.4 检查单 A/B/C 回填**无出入**，A/B 组关闭、C 组待真机 |
@@ -265,6 +266,87 @@
 
 ---
 
+## A11 按 API 分档出包 + 共享内核（v2.8 新增，PM 口径）
+
+> **需求来源**：PM 2026-12-21 下达——"低版本安卓（Android 5.1/7.x/9.0）直接上 Compose for TV 会大面积装不上或黑屏；放弃单一 APK 吃全量，改分档出包（双轨/多轨 APK）+ 兼容层兜底；业务接口/IP 地区/跨应用唤起放共享模块，只把 UI 层按 API 分轨；建真机冒烟矩阵。"
+
+### A11.1 先修正两处技术前提（核准后，避免按错误前提出包）
+
+| PM 前提 | 核准结果 | 对方案的影响 |
+|---|---|---|
+| "Compose for TV 在低版本装不上/黑屏" | **部分不成立**：Compose for TV 官方支持 **API 21+（Android 5.0/5.1）**；真正导致"装不上"的是 `androidx.tv:tv-material`（**minSdk 23**，抛弃 5.x）。现有工程**已刻意不用 tv-material**，用标准 Compose（material3 + 自实现焦点），minSdk 保持 21。 | 低端档用 View/Leanback **不是"Compose 装不上"的被迫选择，而是性能取舍**：1G/2G 内存盒子上 Compose 的重组/动效/内存占用风险高。分档理由改为"性能与稳定性"，不是"兼容性硬门槛"。 |
+| "关闭不兼容的 resources.arsc 压缩策略" | **方向反了**：`resources.arsc` 的硬要求来自 **Android 11+（targetSdk 30+）**——**必须不压缩 + 4 字节对齐**，否则装不上（Google 官方行为变更 RESOURCES_ARSC_COMPRESSED）。这是**高版本门槛**，不是低版本限制；低版本反而宽松。 | 出包时统一用 `zipalign -p -f 4` + `apksigner`，保证 arsc 不压缩对齐即可通吃高低版本。别为"兼容老版本"去压缩 arsc——那会让 Android 11+ 装不上。 |
+
+> 其余 PM 列的坑（签名 v1+v2/v3、TLS 证书链、WebP/AVIF 解码、包可见性双轨、内存控制、剪贴板兜底）**全部成立**，纳入 A11.4。
+
+### A11.2 分档策略（采纳 PM 的 UI 分轨内核共享方向）
+
+| 档 | 系统 / API | UI 方案 | minSdk | targetSdk | 说明 |
+|---|---|---|---|---|---|
+| **lite（低端存量）** | Android 5.0–8.1 / API 21–27 | View / Leanback 兼容壳（XML + RecyclerView，或 Leanback BrowseFragment） | 21 | 同主线（<=34，见 A11.3） | 保"能装/能播/焦点不丢"，不做 Compose 动效；复用同一 ViewModel/Repository |
+| **modern（主流/现代）** | Android 9–14+ / API 28–35+ | Jetpack Compose for TV（现有 tvnative 主线） | 28 | 34 | 完整海报墙、焦点记忆、防抖升清、动效 |
+
+- **分档边界理由**：API 28（Android 9）是性能档位分界而非兼容性硬门槛（Compose 21 就能装）；低端档的价值是**在 1G/2G 内存上跑得稳**，不是"否则装不上"。
+- **分档是 UI 层的事**：网络、地区/IP 匹配、深链唤起、埋点、ViewModel 全部共享（A11.3），避免双轨重复改 Bug。
+
+### A11.3 共享内核边界（工程结构）
+
+```
+:core（纯 Kotlin/JVM 或 Android library，无 UI、无 Compose）
+├─ data/       Models、ApiClient(OkHttp)、Repository
+├─ domain/     ViewModel（用 Flow/StateFlow，viewModelScope）
+├─ geo/        IP 归属判定（/v1/geo + 探测兜底）
+├─ platform/   平台清单配置、deep link 构造、PlayerRouter.openPlatform（A10.4）
+├─ share/      分享内容组装（片名/internal ID）
+└─ track/      埋点
+   ↑ 只依赖 okhttp / coroutines / lifecycle-viewmodel（无 Compose、无 AndroidView）
+
+:app-lite   → 依赖 :core，View/Leanback UI（minSdk 21）
+:app-modern → 依赖 :core，Compose UI（minSdk 28，即现 tvnative 演进）
+```
+
+- **ViewModel 可共享**：用 `lifecycle-viewmodel-ktx`（非 compose 版）放 core；UI 层各自订阅 StateFlow——lite 用 `lifecycleScope` + `repeatOnLifecycle`，modern 用 `collectAsStateWithLifecycle`。**这是共享内核成立的关键**：状态逻辑只写一份。
+- **注意版本**：`:core` 的 compileSdk 跟主线（35）即可，minSdk 取 21；AGP 支持 library 无 UI 资源。平台清单配置（A10.4）若走服务端下发，解析逻辑也放 core。
+
+### A11.4 低版本 5 坑止血点（PM 列出，逐条落地 + 修正）
+
+| 坑 | 处置 | 归属 |
+|---|---|---|
+| 安装失败 / 签名 / 资源 | **v1 + v2 + v3 全签名**（v1 保 5.x–6.x，v2 保 7.0+，v3 保 9+）；`resources.arsc` **不压缩 + 4 字节对齐**（zipalign -p -f 4 + apksigner），禁止为兼容老版本去压缩 arsc。两档用**同一签名证书**（否则无法互相覆盖升级）。 | 出包流水线 |
+| TLS / HTTPS 握手失败 | 老盒子根证书陈旧→服务端保持现代证书链兼容（含中间链完整）；客户端**不盲目关 SSL 校验**。仅在明确排查某接口握手失败时，评估是否内置已知根证书（network_security_config），不全局放开。 | 服务端 + 客户端 |
+| WebP / 新编码解码崩溃 | 图片分档保留 **JPEG / 标准 WebP 降级**（现有 TMDB w342/w500/w780 + T0 本地色块占位已具备）；解码失败直接落色块，不崩 UI。AVIF 等新编码在低档禁用。 | 图片层（现有） |
+| 包可见性 / 唤起差异 | Android 10- 无 `<queries>` 限制，可直接查白名单；Android 11+ 走 `<queries>` 声明 + 动态 `queryIntentActivities`。**两套共用同一 try/catch 降级到"复制片名 + 打开平台App/官网"**（A10.4 显式调起 chain）。 | platform/ 模块 |
+| 内存 / 后台拉起 | 1G 盒子控 Bitmap 尺寸（采样加载）+ 单播放器实例；老 ROM 对 `FLAG_ACTIVITY_NEW_TASK` / 跨包带参支持不完整 → 失败统一走**剪贴板兜底 + 官网**。 | UI + platform |
+
+### A11.5 多轨 APK 的签名 / versionCode / 分发（PM 未展开，工程必须补）
+
+1. **签名**：两档必须**同一 keystore + 同一 alias**，否则 applicationId 相同时无法覆盖升级、用户会装成两个应用。
+2. **versionCode 单调**：若两档共用 applicationId（Google Play 多 APK 机制），需 API 维度分流且 **versionCode 不冲突**（建议 lite 用偶数、modern 用奇数，或按档段分区），否则上架被拒。若用**不同 applicationId**（自建站分发，如 `...tvnative.lite` / `...tvnative`），则互不冲突、可共存，但要各自埋点与升级路径。
+3. **分发策略（PM 要求先定）**：
+   - 自建下载站 / U 盘：页面显式给"老盒子版（Android 5–8）"和"新版（Android 9+）"两个入口，让用户按系统选；或首个通用壳探测 API 后引导下载对应包。
+   - 应用市场：确认是否支持按 minSdk 分渠道包；**若只能发一个包，优先降 UI 复杂度**（lite 的 View 方案）保覆盖率，而不是硬塞 Compose——这条直接呼应 PM 的兜底要求。
+4. **targetSdk 两档一致**：都为 34（受商店/Play 政策约束），minSdk 不同即可；targetSdk 高低与"能否装到老系统"无关，别为老系统降 targetSdk。
+
+### A11.6 真机冒烟矩阵（PM 要求，落地为 C 组验收）
+
+| 设备 | 系统 / 内存 | 重点 |
+|---|---|---|
+| 老盒子 A | Android 7.1 / 1G | lite 包安装、首屏内存、D-Pad 切焦、播放器单实例、arsc 对齐 |
+| 老盒子 B | Android 5.1 / 1G | minSdk 21 底线、TLS 握手、WebP 解码落色块 |
+| 主流电视 | Android 11+ / 2G | modern 包、焦点记忆、防抖升清、包可见性双轨 |
+| 飞鼠盒子 | Android 9 / 2G + 2.4G 飞鼠 | 双模输入仲裁（A3）、hover 兜底、唤起兜底 |
+
+### A11.7 验收项（并入 C2）
+
+- A11-1：lite 包在 Android 5.1 与 7.1 1G 盒子可安装、可进首屏、D-Pad 焦点不丢、无 OOM 黑屏。
+- A11-2：modern 包在 Android 11+ 正常；两档共用 :core，业务逻辑改一处两档生效（抽查 UI 之外的 IP 判定/深链）。
+- A11-3：两档同签名、versionCode 不冲突；arsc 不压缩且 4 字节对齐（apksigner verify + zipalign -c 校验）。
+- A11-4：分发渠道确认（自建站双入口 / 市场是否支持分档）；单包兜底时选 lite 方案。
+- A11-5：5 坑止血点逐条真机验证（TLS / WebP 降级 / 剪贴板兜底 / 单播放器实例 / 包可见性）。
+- A11-6：冒烟矩阵 4 类设备全过，A10 分享入口在两档 UI 均可达到、降级链一致。
+
+---
+
 ## B1 问题诊断
 
 现状：账户管理 6 个入口**全部平铺在同一级** —— 账号信息 / 偏好设置 / 头像设置 / 修改密码 / 切换账号 / 退出。
@@ -383,6 +465,7 @@
 - [ ] B3 分级后退出登录入口可达性（不再藏在二级页底部）。
 - [ ] B6 五语 key 是否已在词条表登记。
 - [ ] **A10 分享平台清单（v2.7 新增）待散人/PM 复核**：① A10.5 红线冲突三项取舍（正版可列 / 灰产仅 intl / 不排序）需 PM 拍板；② B/C 档"按词直达"能力真机验证；③ **平台清单是否改服务端可配置**（工程建议，避免硬编码 scheme 与频繁改包）。未拍板前工程仅实现 A10.5 默认口径。
+- [ ] **A11 分档出包（v2.8 新增）待确认**：① 两处技术前提修正（Compose 官方支持 API21、tv-material 才是 23；arsc 是 Android11+ 强制不压缩+对齐）——请散人认可；② **分发渠道是否支持按 minSdk 分档**（决定单包兜底选 lite 还是多包）；③ 两档 applicationId 共用/独立、versionCode 分区方案；④ 冒烟矩阵 4 类设备真机（C 组待办）。
 
 ## C3 放行门禁（v2.3 重写：区分"编码"与"合入/发版"两级门槛）
 
