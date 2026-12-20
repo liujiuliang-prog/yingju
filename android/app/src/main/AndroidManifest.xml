@@ -9,7 +9,9 @@
     <!-- v1.10 内置扫码：相机权限。required=false 保证无相机的 TV 盒子仍可安装（扫码仅手机端用）。 -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- 单 APK：手机与 TV 共用。TV 不要求触摸屏；手机不要求 leanback。 -->
+    <!-- v1.0.8：手机/电视拆成两个独立包（device flavor），方向在构建期固化，不再运行时判断。
+         两包共享同一份 Manifest：手机包固定竖屏、电视包固定横屏（见 screenOrientation placeholder）。
+         uses-feature 仍全部 required=false，保证任一包都能装到任一类设备，避免安装被限制。 -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <!-- 相机非必备特性：TV 无相机也能装；手机端有相机才显示扫码入口。 -->
@@ -41,7 +43,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="${screenOrientation}"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:windowSoftInputMode="adjustResize">
 

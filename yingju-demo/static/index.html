@@ -6010,83 +6010,84 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
     toast(at('已退出登录'));
     refreshAfterMark();
   }
-  /* v1.0.7 APP 下载文案（独立五语字典，避免污染主 I18N）。
-     口径：手机 / 电视同一个安装包，装到哪台设备就自动进对应版本。 */
+  /* v1.0.8 APP 下载文案（独立五语字典，避免污染主 I18N）。
+     口径：手机 / 电视是两个独立安装包，按设备选装；方向在构建期固化，不再自动识别。
+     旧版 com.truegrid.pinwei 与新版包名不同，无法覆盖，需先卸载旧包。 */
   const DL_TEXT = {
     zh: {
       tag: '可下载',
-      note: '同一个安装包，装到哪台就自动进入对应版本',
+      note: '手机、电视各一个安装包，按设备选装',
       btn: '立即下载',
       phone: '手机版',
       tv: '电视版',
-      phoneNote: '装到手机，竖屏触摸 + 扫一扫',
-      tvNote: '装到电视/机顶盒，横屏 + 遥控器',
+      phoneNote: '装到手机，固定竖屏 + 扫一扫',
+      tvNote: '装到电视/机顶盒，固定横屏 + 遥控器',
       win: '电脑版规划中',
       mac: '电脑版规划中',
       lin: '电脑版规划中',
-      tip: '安卓 5.0 以上 · 手机与电视是同一个包，装到哪台就自动进入对应版本',
+      tip: '安卓 5.0 以上 · 手机装手机版、电视装电视版，装错请换对应包',
       helpTitle: '安装说明 / 常见问题',
-      help: ['一个安装包，手机装进竖屏版、电视装进横屏遥控器版，自动识别设备', '系统要求：Android 5.0 以上；老电视即使是 arm7（32 位）芯片也能用', '首次安装若提示“未知来源/允许安装”，点允许即可（官网直链属正常安装）', '老电视若显示错版/空白，多为系统 WebView 版本过旧，更新 WebView 或反馈给我们', '升级：装过旧测试包的用户，首次升级需先卸载旧包再装；之后即可直接覆盖升级']
+      help: ['手机、电视是两个独立安装包：手机请下载「手机版」（固定竖屏），电视/机顶盒请下载「电视版」（固定横屏 + 遥控器）', '系统要求：Android 5.0 以上；老电视即使是 arm7（32 位）芯片也能用，安装包不区分 CPU', '首次安装若提示“未知来源/允许安装”，点允许即可（官网直链属正常安装）', '装过旧版的用户注意：旧版包名不同、无法覆盖，请先卸载旧版再安装新版（两者可同时存在，会出现两个图标）', '老电视若显示错版/空白，多为系统 WebView 版本过旧，更新 WebView 或反馈给我们']
     },
     hant: {
       tag: '可下載',
-      note: '同一個安裝包，裝到哪台就自動進入對應版本',
+      note: '手機、電視各一個安裝包，按裝置選裝',
       btn: '立即下載',
       phone: '手機版',
       tv: '電視版',
-      phoneNote: '裝到手機，直屏觸控＋掃一掃',
-      tvNote: '裝到電視/機上盒，橫屏＋遙控器',
+      phoneNote: '裝到手機，固定直屏＋掃一掃',
+      tvNote: '裝到電視/機上盒，固定橫屏＋遙控器',
       win: '電腦版規劃中',
       mac: '電腦版規劃中',
       lin: '電腦版規劃中',
-      tip: 'Android 5.0 以上 · 手機與電視是同一個包，裝到哪台就自動進入對應版本',
+      tip: 'Android 5.0 以上 · 手機裝手機版、電視裝電視版，裝錯請換對應包',
       helpTitle: '安裝說明 / 常見問題',
-      help: ['一個安裝包，手機裝進直屏版、電視裝進橫屏遙控器版，自動識別裝置', '系統需求：Android 5.0 以上；老電視即使是 arm7（32 位元）晶片也能用', '首次安裝若提示「未知來源/允許安裝」，點允許即可（官網直鏈屬正常安裝）', '老電視若顯示錯版/空白，多為系統 WebView 版本過舊，更新 WebView 或回饋給我們', '升級：裝過舊測試包的使用者，首次升級需先卸載舊包再裝；之後即可直接覆蓋升級']
+      help: ['手機、電視是兩個獨立安裝包：手機請下載「手機版」（固定直屏），電視/機上盒請下載「電視版」（固定橫屏＋遙控器）', '系統需求：Android 5.0 以上；老電視即使是 arm7（32 位元）晶片也能用，安裝包不分 CPU', '首次安裝若提示「未知來源/允許安裝」，點允許即可（官網直鏈屬正常安裝）', '裝過舊版的使用者注意：舊版包名不同、無法覆蓋，請先卸載舊版再安裝新版（兩者可同時存在，會出現兩個圖示）', '老電視若顯示錯版/空白，多為系統 WebView 版本過舊，更新 WebView 或回饋給我們']
     },
     en: {
       tag: 'Available',
-      note: 'One installer — it detects the device and opens the right layout',
+      note: 'Two separate installers — phone and TV, pick the right one',
       btn: 'Download now',
       phone: 'Phone',
       tv: 'TV',
-      phoneNote: 'On phone — portrait, touch & scan',
-      tvNote: 'On TV / box — landscape + remote',
+      phoneNote: 'For phone — fixed portrait + scan',
+      tvNote: 'For TV / box — fixed landscape + remote',
       win: 'Desktop planned',
       mac: 'Desktop planned',
       lin: 'Desktop planned',
-      tip: 'Android 5.0+ · phone and TV share the same installer; it adapts to each device',
+      tip: 'Android 5.0+ · install Phone on phone, TV on TV/box; pick the right package',
       helpTitle: 'Install notes / FAQ',
-      help: ['One installer — portrait on phone, landscape + remote on TV; it auto-detects the device', 'Requires Android 5.0+; older TVs with arm7 (32-bit) chips work too', 'If asked to allow "unknown sources", tap Allow — direct downloads are normal', 'Blank or broken layout on an old TV? Usually an outdated system WebView — update it or tell us', 'Upgrading: if you installed an old test build, uninstall it once before upgrading; later updates install over the top']
+      help: ['Two separate installers: download "Phone" (fixed portrait) for your phone, "TV" (fixed landscape + remote) for your TV/box', 'Requires Android 5.0+; older TVs with arm7 (32-bit) chips work too — one APK fits all CPUs', 'If asked to allow "unknown sources", tap Allow — direct downloads are normal', 'Upgrading from the old version? Different package name means no overwrite — uninstall the old one first (both can coexist, showing two icons)', 'Blank or broken layout on an old TV? Usually an outdated system WebView — update it or tell us']
     },
     ja: {
       tag: 'ダウンロード可',
-      note: '同じインストールファイル。端末を自動判別して最適な表示になります',
+      note: 'スマホ用とテレビ用の2つのインストールファイル。端末に合わせて選ぶ',
       btn: '今すぐダウンロード',
       phone: 'スマホ版',
       tv: 'テレビ版',
-      phoneNote: 'スマホにインストール — 縦画面・タッチ・スキャン',
-      tvNote: 'テレビ/ボックスにインストール — 横画面＋リモコン',
+      phoneNote: 'スマホにインストール — 縦画面固定・スキャン',
+      tvNote: 'テレビ/ボックスにインストール — 横画面固定＋リモコン',
       win: 'PC版は準備中',
       mac: 'PC版は準備中',
       lin: 'PC版は準備中',
-      tip: 'Android 5.0 以上 · スマホもテレビも同じインストールファイルで、端末に合わせて自動切替',
+      tip: 'Android 5.0 以上 · スマホにはスマホ版、テレビにはテレビ版を。間違えたら該当パッケージに入れ替え',
       helpTitle: 'インストール説明 / よくある質問',
-      help: ['1つのインストールファイル。スマホは縦画面、テレビは横画面＋リモコンに自動切替', '動作要件：Android 5.0 以上。古いテレビの arm7（32ビット）チップでも使えます', '初回インストールで「提供元不明/インストール許可」が出たら許可してください（公式サイト直リンクは正常です）', '古いテレビで表示が崩れる/空白になる場合は、システム WebView が古いことが多いです。更新するかご報告ください', 'アップグレード：古いテスト版を入れた方は、最初の更新時に一度アンインストールしてから入れてください。以降は上書き更新できます']
+      help: ['スマホ用とテレビ用は別々のインストールファイルです。スマホは「スマホ版」（縦画面固定）、テレビ/ボックスは「テレビ版」（横画面固定＋リモコン）をダウンロードしてください', '動作要件：Android 5.0 以上。古いテレビの arm7（32ビット）チップでも使えます。CPU 別のファイルはありません', '初回インストールで「提供元不明/インストール許可」が出たら許可してください（公式サイト直リンクは正常です）', '古いバージョンから更新する方へ：パッケージ名が異なるため上書きできません。まず古い方をアンインストールしてください（両方は共存でき、アイコンが2つ並びます）', '古いテレビで表示が崩れる/空白になる場合は、システム WebView が古いことが多いです。更新するかご報告ください']
     },
     ko: {
       tag: '다운로드 가능',
-      note: '하나의 설치 파일 — 기기를 자동 인식해 알맞은 화면으로 열립니다',
+      note: '휴대폰용과 TV용, 두 개의 설치 파일 — 기기에 맞춰 선택',
       btn: '지금 다운로드',
       phone: '휴대폰 버전',
       tv: 'TV 버전',
-      phoneNote: '휴대폰에 설치 — 세로 · 터치 · 스캔',
-      tvNote: 'TV/셋톱박스에 설치 — 가로 + 리모컨',
+      phoneNote: '휴대폰에 설치 — 세로 고정 · 스캔',
+      tvNote: 'TV/셋톱박스에 설치 — 가로 고정 + 리모컨',
       win: 'PC 버전 준비 중',
       mac: 'PC 버전 준비 중',
       lin: 'PC 버전 준비 중',
-      tip: 'Android 5.0 이상 · 휴대폰과 TV는 같은 설치 파일이며 기기에 맞춰 자동 전환',
+      tip: 'Android 5.0 이상 · 휴대폰에는 휴대폰 버전, TV에는 TV 버전을 설치하세요',
       helpTitle: '설치 안내 / 자주 묻는 질문',
-      help: ['하나의 설치 파일 — 휴대폰은 세로, TV는 가로 + 리모컨으로 자동 전환됩니다', '요구 사항: Android 5.0 이상. 구형 TV의 arm7(32비트) 칩에서도 사용할 수 있습니다', '첫 설치 시 "출처를 알 수 없는 앱/설치 허용"이 뜨면 허용하세요 (공식 사이트 직링크는 정상입니다)', '구형 TV에서 화면이 깨지거나 빈 화면이면 시스템 WebView가 오래된 경우가 많습니다. 업데이트하거나 알려주세요', '업그레이드: 구형 테스트 버전을 설치했다면 첫 업데이트 시 한 번 삭제 후 설치하세요. 이후에는 덮어쓰기 업데이트가 가능합니다']
+      help: ['휴대폰용과 TV용은 별개의 설치 파일입니다. 휴대폰은 "휴대폰 버전"(세로 고정), TV/셋톱박스는 "TV 버전"(가로 고정 + 리모컨)을 다운로드하세요', '요구 사항: Android 5.0 이상. 구형 TV의 arm7(32비트) 칩에서도 사용할 수 있습니다. CPU별 파일은 없습니다', '첫 설치 시 "출처를 알 수 없는 앱/설치 허용"이 뜨면 허용하세요 (공식 사이트 직링크는 정상입니다)', '구버전에서 업데이트 시: 패키지 이름이 달라 덮어쓰기가 안 됩니다. 먼저 구버전을 삭제하세요 (둘은 공존해 아이콘이 2개 생깁니다)', '구형 TV에서 화면이 깨지거나 빈 화면이면 시스템 WebView가 오래된 경우가 많습니다. 업데이트하거나 알려주세요']
     }
   };
   function dl() {
@@ -6096,7 +6097,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
   /* v1.21 APP 内「检查更新」（PM 口径：APP 的 ⚙️ 里更重要的是更新版本，而非下载）。
      APP_VERSION 与本包 versionName 同步；远端 version.json 记录最新版本，点击时请求对比。
      version.json 不存在/请求失败时优雅降级为"无法获取，可到官网查看"。 */
-  const APP_VERSION = '1.0.7';
+  const APP_VERSION = '1.0.8';
   const UPDATE_TEXT = {
     zh: {
       title: '检查更新',
@@ -6201,15 +6202,15 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
       title: '关于品味',
       sub: '懂你的影视指南',
       p1: '品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。它不堆砌功能，只想把「找片」这件事做得安静、准确。',
-      p2: '网站与 App 数据共享，同一账号跨设备同步；手机装进竖屏版、电视装进横屏遥控器版，一个安装包搞定。没有广告打扰，靠捐助和一点点 AdMob 零花钱维持运营。',
-      p3: '品味由小团队业余维护，免费开放下载。你的标记与口味档案只属于你——可在「隐私政策」查看详情。版本 1.0.7 · 当前前端 v0.7.8。'
+      p2: '网站与 App 数据共享，同一账号跨设备同步；手机装竖屏的「手机版」、电视装横屏遥控器的「电视版」。没有广告打扰，靠捐助和一点点 AdMob 零花钱维持运营。',
+      p3: '品味由小团队业余维护，免费开放下载。你的标记与口味档案只属于你——可在「隐私政策」查看详情。版本 1.0.8 · 当前前端 v0.7.8。'
     },
     hant: {
       title: '關於品味',
       sub: '懂你的影視指南',
       p1: '品味是一份克制的觀影口味檔案：記錄你喜歡的電影、劇集與影人，越用越懂你的偏好。它不堆疊功能，只想把「找片」這件事做得安靜、準確。',
-      p2: '網站與 App 資料共享，同一帳號跨裝置同步；手機裝進直屏版、電視裝進橫屏遙控器版，一個安裝包搞定。沒有廣告打擾，靠捐助和一點點 AdMob 零花錢維持營運。',
-      p3: '品味由小團隊業餘維護，免費開放下載。你的標記與口味檔案只屬於你——可在「隱私政策」查看詳情。版本 1.0.7 · 當前前端 v0.7.8。'
+      p2: '網站與 App 資料共享，同一帳號跨裝置同步；手機裝直屏的「手機版」、電視裝橫屏遙控器的「電視版」。沒有廣告打擾，靠捐助和一點點 AdMob 零花錢維持營運。',
+      p3: '品味由小團隊業餘維護，免費開放下載。你的標記與口味檔案只屬於你——可在「隱私政策」查看詳情。版本 1.0.8 · 當前前端 v0.7.8。'
     },
     en: {
       title: 'About Pinwei',
@@ -6243,9 +6244,9 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
     if (isAppEnv()) return '';
     return `<button type="button" class="home-dl-bar focusable" id="home-dl-bar">` + `<span class="hdb-ico">⬇</span>` + `<span class="hdb-txt"><b>${esc(t('App 下载'))} · ${esc(t('手机 / 电视'))}</b>` + `<small>${esc(t('同一账号，跨设备同步你的标记与口味档案'))}</small></span>` + `<span class="hdb-go">${esc(dl().btn)} ›</span></button>`;
   }
-  // v1.0.7：手机/电视各一个下载链接（同一 APK，仅文件名区分，提醒用户 TV 也能装）。
-  const APP_APK_PHONE = '/apk/pinwei-v1.0.7-phone.apk';
-  const APP_APK_TV = '/apk/pinwei-v1.0.7-tv.apk';
+  // v1.0.8：手机/电视两个独立 APK（不同包名、不同方向），按设备选装。
+  const APP_APK_PHONE = '/apk/pinwei-v1.0.8-phone.apk';
+  const APP_APK_TV = '/apk/pinwei-v1.0.8-tv.apk';
   function openAppDownload() {
     const D = dl();
     // 每项：[显示名, 类别, 标签, 说明, 下载URL]；URL 非空即渲染下载按钮。

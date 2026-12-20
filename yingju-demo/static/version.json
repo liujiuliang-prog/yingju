@@ -1,9 +1,9 @@
 {
-  "version": "1.0.7",
-  "versionCode": 9,
-  "phoneApk": "/apk/pinwei-v1.0.7-phone.apk",
-  "tvApk": "/apk/pinwei-v1.0.7-tv.apk",
-  "apk": "/apk/pinwei-v1.0.7.apk",
-  "notes": "v1.0.7（versionCode 9）：加固 TV 设备识别，国产盒子无 LEANBACK 时按无触摸+无电话兜底，避免误判成手机版；手机/电视双端合一、老电视 WebView 兼容、正式签名覆盖升级。",
+  "version": "1.0.8",
+  "versionCode": 10,
+  "phoneApk": "/apk/pinwei-v1.0.8-phone.apk",
+  "tvApk": "/apk/pinwei-v1.0.8-tv.apk",
+  "apk": "/apk/pinwei-v1.0.8-phone.apk",
+  "notes": "v1.0.8（versionCode 10）：手机/电视拆成两个独立包，按设备选装，方向在构建期固化（手机竖屏、电视横屏），彻底移除运行时设备检测，根除国产盒子误判。手机包 com.truegrid.pinwei.phone；电视包 com.truegrid.pinwei.tv。重要：与旧版 com.truegrid.pinwei 包名不同，无法覆盖升级——装新版前请先卸载旧包（两个可共存）。",
   "updated": "2026-12-20"
 }

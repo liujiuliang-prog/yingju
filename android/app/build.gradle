@@ -27,18 +27,26 @@ android {
     }
 
     defaultConfig {
+        // applicationId 由 device flavor 以 applicationIdSuffix 追加：
+        //   phone → com.truegrid.pinwei.phone / com.truegrid.pinwei.intl.phone
+        //   tv    → com.truegrid.pinwei.tv    / com.truegrid.pinwei.intl.tv
+        // 基础仍是 com.truegrid.pinwei（见 flavorDimensions 说明）。
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 9
-        versionName '1.0.7'
+        versionCode 10
+        versionName '1.0.8'
+        // 方向默认竖屏（phone 继承，tv flavor 覆盖为 landscape）。
+        // 放 defaultConfig 保证四个变体都有该 key，避免跨维度 flavor 整体赋值互相覆盖。
+        manifestPlaceholders = [screenOrientation: 'portrait']
     }
 
-    // v1.0.6：国内版 / 国际版分包。
-    // - cn：沿用原包名，老用户增量升级覆盖；编译期不含任何第三方播放器直达代码。
-    // - intl：独立包名，可与国内版共存；含 Stremio 官方 deep link 直达。
-    // 灰色应用适配仅存在于 intl 专属 sourceSet（src/intl/java），cn 包反编译无痕迹。
-    flavorDimensions 'edition'
+    // v1.0.6：国内版 / 国际版分包；v1.0.8：叠加 device 维度，手机/电视拆成两个独立包。
+    // - edition：cn（无第三方播放器直达代码）/ intl（含 Stremio deep link + AdMob）。
+    // - device：phone（固定竖屏、相机扫码）/ tv（固定横屏、出二维码、LEANBACK 启动器）。
+    // 4 个变体：cnPhone / cnTv / intlPhone / intlTv，各自独立包名，可共存。
+    // 方向在构建期由 Manifest placeholder 固化，彻底移除运行时 isTvDevice() 误判。
+    flavorDimensions 'edition', 'device'
     productFlavors {
         cn {
             dimension 'edition'
@@ -65,7 +73,23 @@ android {
             buildConfigField 'String', 'ADMOB_APPOPEN_UNIT', "\"${ADMOB_APPOPEN_UNIT}\""
             buildConfigField 'String', 'ADMOB_INTERSTITIAL_UNIT', "\"${ADMOB_INTERSTITIAL_UNIT}\""
             // Manifest 的 APPLICATION_ID meta-data 与上方同源，一处改、两处生效。
+            // 注意：device flavor 会追加 screenOrientation — 两个维度的 placeholders 由 AGP 合并。
             manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
+        }
+
+        // 手机包：固定竖屏（继承 defaultConfig）；播放片花/影评全屏时由 WebChromeClient
+        // 临时切横屏，退出恢复竖屏。相机权限保留，供「扫一扫」扫码登录。
+        phone {
+            dimension 'device'
+            applicationIdSuffix '.phone'
+            buildConfigField 'String', 'DEVICE_TYPE', '"phone"'
+        }
+        // 电视包：固定横屏；LEANBACK 启动器；相机非必需（出二维码等手机来扫，不需摄像头）。
+        tv {
+            dimension 'device'
+            applicationIdSuffix '.tv'
+            manifestPlaceholders = [screenOrientation: 'landscape']
+            buildConfigField 'String', 'DEVICE_TYPE', '"tv"'
         }
     }
 

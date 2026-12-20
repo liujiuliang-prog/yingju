@@ -32,13 +32,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 品味 · 安卓单 APK WebView 外壳。
+ * 品味 · 安卓 WebView 外壳（v1.0.8 起手机/电视拆成两个独立包）。
  *
  * 设计口径：
- * - 手机与 TV 同一个 APK；设备类型只决定默认方向与 mode 注入，不决定控制方式。
+ * - 设备类型由构建期 device flavor 注入 BuildConfig.DEVICE_TYPE（phone/tv），
+ *   不再运行时猜测——彻底消除国产盒子被误判成手机的问题。
+ * - 手机包固定竖屏、电视包固定横屏（Manifest screenOrientation 也按 flavor 固化）；
+ *   播放片花/影评全屏时由 WebChromeClient 临时切横屏，退出恢复各包默认方向。
+ * - 两包共用同一份 Web 页面，靠 ?mode=tv|mobile 注入决定 UI 布局与扫码/二维码。
  * - DPAD / OK / 菜单键透传给网页；Home / 音量是系统键，不拦截。
  * - 返回键分层：全屏视频先退全屏 → 网页浮层 → 页面历史 → 退出。
- * - 遥控器与蓝牙鼠标可同时在线，网页按最后活跃输入事件源切换。
  */
 public class MainActivity extends Activity {
     private static final String TAG = "PinweiAPK";
@@ -68,10 +71,12 @@ public class MainActivity extends Activity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         super.onCreate(savedInstanceState);
 
-        isTv = isTvDevice();
+        // v1.0.8：设备类型来自构建期 flavor（phone/tv），不再运行时猜测。
+        // 国产盒子常被误判成手机（无 LEANBACK feature），改由用户按设备选装对应包即可根除。
+        isTv = "tv".equals(BuildConfig.DEVICE_TYPE);
         originalOrientation = isTv
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                : ActivityInfo.SCREEN_ORIENTATION_USER;
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;  // 手机固定竖屏
         setRequestedOrientation(originalOrientation);
         // v1.10：检测相机硬件，供网页端决定是否显示「扫一扫」入口。
         hasCamera = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
@@ -91,37 +96,6 @@ public class MainActivity extends Activity {
 
         configureWebView();
         web.loadUrl(BASE_URL + "?mode=" + (isTv ? "tv" : "mobile"));
-    }
-
-    private boolean isTvDevice() {
-        PackageManager pm = getPackageManager();
-        // 1) 标准 TV feature（最可靠，Android TV / 认证盒子都有）
-        boolean leanback = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
-        boolean television = pm.hasSystemFeature("android.hardware.type.television");
-        // 2) 国产电视盒子/智能电视常不带上述标准 feature，用设备能力兜底：
-        //    电视盒子普遍"无触摸屏 + 无电话"，而手机/平板都有触摸屏——以此避免误判手机。
-        boolean noTouch = !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
-        boolean noTelephony = !pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY);
-        // 3) 系统属性特征（部分厂商 ro.build.characteristics=tv），锦上添花，读不到就忽略。
-        String chars = sysProp("ro.build.characteristics");
-        boolean propTv = chars != null && chars.toLowerCase(Locale.US).contains("tv");
-        boolean isTv = leanback || television || propTv || (noTouch && noTelephony);
-        Log.i(TAG, "device detected: " + (isTv ? "tv" : "phone")
-                + " (leanback=" + leanback + ",television=" + television
-                + ",noTouch=" + noTouch + ",noTelephony=" + noTelephony + ",propTv=" + propTv + ")");
-        return isTv;
-    }
-
-    /** 安全读取系统属性（SystemProperties 为隐藏 API，反射 + 失败忽略，避免机型差异崩溃）。 */
-    private String sysProp(String key) {
-        try {
-            Class<?> c = Class.forName("android.os.SystemProperties");
-            java.lang.reflect.Method m = c.getMethod("get", String.class);
-            Object v = m.invoke(null, key);
-            return v instanceof String ? (String) v : "";
-        } catch (Exception ignored) {
-            return "";
-        }
     }
 
     private void configureWebView() {
