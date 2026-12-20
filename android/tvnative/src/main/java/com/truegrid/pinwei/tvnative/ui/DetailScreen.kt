@@ -49,6 +49,7 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
 @Composable
 fun DetailScreen(
     item: WorkItem,
+    isMainland: Boolean,
     onBack: () -> Unit,
     onPlay: (VideoItem) -> Unit,
 ) {
@@ -56,6 +57,16 @@ fun DetailScreen(
 
     LaunchedEffect(item.id) {
         embed = ApiClient.embed(item.id)
+    }
+
+    // 按 IP 归属排序：大陆墙内 B站源排前（可达），海外 YouTube 源排前
+    val videos = remember(embed, isMainland) {
+        val all = embed?.videos.orEmpty()
+        if (isMainland) {
+            all.sortedWith(compareByDescending<VideoItem> { it.isBilibili }.thenBy { it.videoid })
+        } else {
+            all.sortedWith(compareByDescending<VideoItem> { !it.isBilibili }.thenBy { it.videoid })
+        }
     }
 
     Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
@@ -114,9 +125,9 @@ fun DetailScreen(
 
             // 视频区
             item {
-                Text("片花 · 影评", color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                val sourceHint = if (isMainland) "片花 · 影评（B站源优先）" else "片花 · 影评"
+                Text(sourceHint, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
-            val videos = embed?.videos.orEmpty()
             if (videos.isEmpty()) {
                 item {
                     Text("暂无片花", color = TvSpec.Dim, fontSize = 16.sp)
@@ -156,7 +167,9 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(video.title, color = TvSpec.Text, fontSize = 16.sp, maxLines = 2)
-            Text(video.type ?: video.category ?: "视频", color = TvSpec.Dim, fontSize = 13.sp)
+            val source = if (video.isBilibili) "哔哩哔哩" else "YouTube"
+            val sub = listOfNotNull(video.type ?: video.category, source).joinToString(" · ")
+            Text(sub, color = TvSpec.Dim, fontSize = 13.sp)
         }
         Text("▶ 播放", color = TvSpec.Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }

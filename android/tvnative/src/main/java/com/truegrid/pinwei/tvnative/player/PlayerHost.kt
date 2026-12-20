@@ -3,6 +3,7 @@ package com.truegrid.pinwei.tvnative.player
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -46,13 +47,18 @@ object PlayerRouter {
      * - YouTube/其他：浏览器打开原 url（国产盒子走降级提示）。
      * 注意：B站/YouTube 返回的 embed 是网页 player.html，不是直链，Media3 不能直接播，勿走 NativePlayer。
      */
-    fun openExternal(context: Context, video: VideoItem) {
+    fun openExternal(context: Context, video: VideoItem, preferBilibili: Boolean = false) {
         val candidates = buildList {
             if (video.isBilibili && !video.bvid.isNullOrBlank()) {
-                add("bilibili://video/${video.bvid}") // B站客户端 deep link
+                add("bilibili://video/${video.bvid}") // B站客户端 deep link（大陆墙内可达）
             }
             video.url?.let { add(it) }                 // 网页地址兜底
             video.embed?.let { add(it) }               // 网页 player 最后兜底
+        }
+        // preferBilibili（大陆墙内）：详情页已把 B站源排前、首个焦点即命中可达源；
+        // 若用户仍手动选到 YouTube 项，给一次大白话提示，说明本机网络可能看不了。
+        if (preferBilibili && !video.isBilibili) {
+            Toast.makeText(context, "国内网络多看不了 YouTube，建议选带「哔哩哔哩」的片花", Toast.LENGTH_LONG).show()
         }
         if (candidates.isEmpty()) return
         for (url in candidates) {

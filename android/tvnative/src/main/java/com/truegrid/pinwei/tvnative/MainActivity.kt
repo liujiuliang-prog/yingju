@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -95,6 +96,8 @@ private fun PinweiTvApp(
 ) {
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    val geo by inputVm.geo.collectAsState()
+    val isMainland = geo.isMainland
 
     // 同步根路由标记给 Activity（鼠标右键防误退）
     onRootChanged(screen is Screen.Home)
@@ -116,14 +119,15 @@ private fun PinweiTvApp(
 
         is Screen.Detail -> DetailScreen(
             item = s.item,
+            isMainland = isMainland,
             onBack = { screen = Screen.Home },
             onPlay = { video ->
                 val url = PlayerRouter.playableUrl(video)
                 if (url != null) {
                     screen = Screen.Player(video, s.item)
                 } else {
-                    // YouTube 视频：拉起外部播放器
-                    PlayerRouter.openExternal(context, video)
+                    // 按 IP 归属选源：大陆墙内优先 B站 deep link；海外走 YouTube/浏览器
+                    PlayerRouter.openExternal(context, video, preferBilibili = isMainland)
                 }
             },
         )

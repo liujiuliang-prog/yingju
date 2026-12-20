@@ -87,6 +87,27 @@ data class EmbedResponse(
     val url: String? = null,
 )
 
+/**
+ * 用户 IP 归属（后端 /v1/geo，服务端按请求源 IP 判定）。
+ * 用途：国际版内容口径不变，但片花/影评按归属选源——大陆墙内用 B站、海外用 YouTube。
+ * - source=geo：来自后端权威判定；
+ * - source=probe-mainland / probe-overseas：geo 失败时用 YouTube 域名可达性兜底探测。
+ */
+data class GeoInfo(
+    val country: String? = null,
+    val region: String? = null,
+    val source: String = "geo",
+    val mainlandOverride: Boolean? = null,
+) {
+    /** 是否中国大陆墙内：优先用兜底探测结果，其次后端 country/region */
+    val isMainland: Boolean
+        get() = mainlandOverride ?: (
+            country.equals("CN", ignoreCase = true) ||
+                region.equals("CN", ignoreCase = true) ||
+                region.equals("zh-CN", ignoreCase = true)
+            )
+}
+
 /** 首页分区：把一批作品聚合成一行 */
 data class ContentRow(
     val title: String,

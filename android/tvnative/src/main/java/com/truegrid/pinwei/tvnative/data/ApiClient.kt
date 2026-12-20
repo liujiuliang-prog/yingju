@@ -54,6 +54,39 @@ object ApiClient {
     }
 
     /**
+     * 用户 IP 归属（服务端按请求源 IP 判定）。
+     * 后端 /v1/geo 实测返回 {"country":"CN","region":"CN"}。
+     * 失败兜底：探测 YouTube 缩略图域名可达性——不可达判为大陆墙内（用 B站源）。
+     */
+    suspend fun geo(): GeoInfo = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/geo")
+            GeoInfo(
+                country = d.optString("country").takeIf { it.isNotBlank() },
+                region = d.optString("region").takeIf { it.isNotBlank() },
+                source = "geo",
+            )
+        } catch (e: Exception) {
+            val mainland = !isYoutubeReachable()
+            GeoInfo(source = if (mainland) "probe-mainland" else "probe-overseas", mainlandOverride = mainland)
+        }
+    }
+
+    /** 短超时探测 YouTube 缩略图域名（墙内不可达 → true 判为大陆） */
+    private fun isYoutubeReachable(): Boolean {
+        val probe = client.newBuilder()
+            .connectTimeout(2, TimeUnit.SECONDS)
+            .readTimeout(2, TimeUnit.SECONDS)
+            .build()
+        val req = Request.Builder().url("https://i.ytimg.com").head().build()
+        return try {
+            probe.newCall(req).execute().use { true } // 有响应即视为可达（含 502 等，说明链路通）
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
      * 预告片/影评视频列表。
      * 参数名必须是 movie_id（散人 2026-12-21 实测：用 id 会被读成 0，返回 4 条降级的全 youtube 数据；
      * 用 movie_id 才返回正确的 6 条，其中含 bilibili 源）。
