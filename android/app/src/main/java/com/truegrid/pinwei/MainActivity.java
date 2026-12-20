@@ -141,6 +141,30 @@ public class MainActivity extends Activity {
             }
         });
 
+        // v1.0.7：APP 内点「立即下载」拿 APK 时，WebView 自身不处理二进制下载。
+        // 交给系统浏览器（ACTION_VIEW）走标准下载/安装流程，避免点了没反应。
+        // 只放行本站 apk/ 路径，其它下载请求不干预。
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if (url == null) return;
+            try {
+                Uri u = Uri.parse(url);
+                String host = u.getHost();
+                String path = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.US);
+                String h = host == null ? "" : host.toLowerCase(Locale.US);
+                if ((isHostOrSub(h, "truegrid.cc.cd") || isHostOrSub(h, "pages.dev"))
+                        && path.startsWith("/apk/") && path.endsWith(".apk")) {
+                    Intent dl = new Intent(Intent.ACTION_VIEW, u);
+                    dl.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(dl); }
+                    catch (ActivityNotFoundException e) {
+                        Toast.makeText(this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "bad download url: " + e.getMessage());
+            }
+        });
+
         // v1.0.5：JS 桥接——供简介页「分享到播放器」把搜索关键字交给系统里的
         // TVBox 系播放器（FongMi/影视仓等支持 ACTION_SEARCH 带词直达搜索页）。
         // v1.10：同一桥接对象新增 scanQR()/hasCamera()——扫电视配对二维码。
