@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>品味 · 电视诊断</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0B0D10;color:#E8EAED;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px}
+  h1{font-size:26px;color:#C6A15C;margin:0 0 6px}
+  .sub{color:#8A9099;font-size:14px;margin-bottom:20px}
+  .row{display:flex;gap:16px;padding:12px 16px;border:1px solid #232830;border-radius:10px;margin-bottom:10px;background:#12151A}
+  .k{width:180px;flex:none;color:#8A9099}
+  .v{flex:1;word-break:break-all;white-space:pre-wrap}
+  .ok{color:#7BD88F}.bad{color:#FF6B6B}.warn{color:#F0C674}
+  .big{font-size:20px;font-weight:700}
+  .sec{margin:24px 0 10px;font-size:18px;color:#C6A15C;border-bottom:1px solid #232830;padding-bottom:6px}
+  #err{background:#1A1214;border-color:#5A2A2A}
+  img{width:120px;height:170px;object-fit:cover;border-radius:8px;border:1px solid #333}
+  .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>品味 · 电视环境诊断</h1>
+<div class="sub">把这页整屏拍照发回即可 · 数据仅显示在你本机，不上传</div>
+<div id="rows"></div>
+
+<script>
+/* 诊断脚本：纯 ES5，独立运行，尽量抗老内核 */
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+var rows=document.getElementById('rows');
+function add(k,v,cls){
+  var d=document.createElement('div');d.className='row'+(cls?' '+cls:'');
+  d.innerHTML='<div class="k">'+esc(k)+'</div><div class="v '+esc(cls||'')+'">'+v+'</div>';
+  rows.appendChild(d);
+  return d;
+}
+function verdict(txt,ok){add('结论',txt,ok?'ok':'bad');}
+
+// 1. 视口 / 内核基础
+add('userAgent',esc(navigator.userAgent));
+add('屏幕 物理',screen.width+' x '+screen.height+' · dpr='+screen.colorDepth);
+add('视口 CSS',window.innerWidth+' x '+window.innerHeight);
+add('devicePixelRatio',window.devicePixelRatio||'(undefined)');
+add('documentElement.client',document.documentElement.clientWidth+' x '+document.documentElement.clientHeight);
+add('body.scrollHeight',document.body.scrollHeight);
+add('CSS vh 实测',(function(){
+  var d=document.createElement('div');d.style.cssText='position:absolute;height:100vh;top:-9999px';document.body.appendChild(d);
+  var h=d.getBoundingClientRect().height;document.body.removeChild(d);
+  return h+'px  (如果明显大于视口高度=vh虚高，账号栏会被顶出屏幕)';
+})());
+
+// 2. 关键 API 存在性（JS 能否跑起来）
+add('Promise',typeof Promise);
+add('fetch',typeof fetch);
+add('JSON',typeof JSON);
+add('PinweiBridge(APP桥)',typeof window.PinweiBridge);
+
+// 3. 同步 JS 是否活着
+var syncOK=true;
+try{ var _t=(function(){return 1+1;})(); if(_t!==2) syncOK=false; }catch(e){ syncOK=false; }
+add('同步JS执行',syncOK?'正常':'异常',syncOK?'ok':'bad');
+
+// 4. 捕获后续异步错误
+var errs=[];
+window.onerror=function(msg,src,line,col,err){
+  errs.push(String(msg)+' @'+line+':'+col);
+  var e=document.getElementById('err');
+  if(!e){e=document.createElement('div');e.className='row bad';e.id='err';rows.insertBefore(e,rows.firstChild);}
+  e.innerHTML='<div class="k">JS报错</div><div class="v bad">'+esc(errs.join(' | '))+'</div>';
+};
+window.addEventListener('unhandledrejection',function(ev){
+  window.onerror('Promise拒绝: '+((ev.reason&&ev.reason.message)||ev.reason),'',0,0,null);
+});
+
+// 5. API 连通性 + 海报图连通性（异步，结果回填）
+var apiBase='https://api.truegrid.cc.cd';
+var imgHost='https://image.tmdb.org';
+function probe(label,url,isImg,cb){
+  var box=add(label,'检测中…','warn');
+  var v=box.querySelector('.v');
+  if(isImg){
+    var im=new Image();
+    var done=false;
+    im.onload=function(){if(!done){done=true;v.className='v ok';v.textContent='OK 图片可加载';}};
+    im.onerror=function(){if(!done){done=true;v.className='v bad';v.textContent='失败：图片域名不可达(海报会空白)';}};
+    im.src=url;
+    setTimeout(function(){if(!done){done=true;v.className='v bad';v.textContent='超时：图片域名不可达(海报会空白)';}},8000);
+  }else{
+    var t=Date.now();
+    try{
+      fetch(url,{cache:'no-store'}).then(function(r){
+        v.className=r.ok?'v ok':'v bad';
+        v.textContent='HTTP '+r.status+' · '+(Date.now()-t)+'ms';
+        cb&&cb(r.ok);
+      }).catch(function(e){
+        v.className='v bad';v.textContent='失败: '+esc(e&&e.message||e)+' (证书/网络/被拦?)';
+        cb&&cb(false);
+      });
+    }catch(e){v.className='v bad';v.textContent='fetch抛异常: '+esc(e.message);}
+  }
+  return box;
+}
+setTimeout(function(){
+  add('── 网络连通性 ──','','');
+  probe('主站首页',location.href.split('?')[0],false);
+  probe('API /v1/geo',apiBase+'/v1/geo',false);
+  probe('海报图 TMDB',imgHost+'/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg',true);
+
+  // 6. 真正跑一次首页的数据逻辑：直接 fetch curated 并数海报URL
+  var box=add('推荐接口+海报', '检测中…','warn');
+  var v=box.querySelector('.v');
+  fetch(apiBase+'/v1/recommend/curated?lang=zh&region=CN',{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var items=(j&&j.items)||[];
+      var withImg=0, sample='';
+      for(var i=0;i<items.length;i++){
+        var it=items[i];
+        var p=it.poster||it.poster_path||it.img||it.image||'';
+        if(p){withImg++;if(!sample)sample=String(p);}
+      }
+      v.className='v ok';
+      v.textContent='返回 '+items.length+' 条，带海报字段 '+withImg+' 条。样例='+esc(sample.slice(0,80));
+    })
+    .catch(function(e){v.className='v bad';v.textContent='推荐接口失败: '+esc(e&&e.message||e);});
+},300);
+</script>
+</body>
+</html>
