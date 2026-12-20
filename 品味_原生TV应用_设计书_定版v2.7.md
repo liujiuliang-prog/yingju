@@ -167,14 +167,23 @@
 
 > **需求来源**：PM 2026-12-21 实测反馈——"旧版分享应用现在是全部应用，应该是通过关键字调取能播放的平台，包括但不限于 Netflix、Amazon Prime、Apple、Disney+、爱腾优芒，以及 Kodi/Stremio/TVBox 类等，新版务必注意。"
 
-### A10.1 问题诊断：旧版哪里不对
+### A10.1 问题诊断：旧版哪里不对（v2.7 真机截图补全）
 
 | | 旧版（WebView 手机/TV 壳） | 新版 TV（本次要改） |
 |---|---|---|
 | 触发 | 简介页「↗ 分享到播放器」→ `PinweiBridge.shareSearch(kw)` | 详情页「去哪看」按钮（遥控器 OK） |
-| 行为 | `ACTION_SEND` + `createChooser` → 系统 Sharesheet 列出**全部**能收文本的应用（微信/备忘录/浏览器/蓝牙…） | 我方自己的**平台定向面板**，只列"能播放这部片"的平台 |
+| 行为 | `ACTION_SEND` + `createChooser` → 系统 Sharesheet 列出**全部**能接收的应用 | 我方自己的**平台定向面板**，只列"能播放这部片"的平台 |
 | 用户感受 | 一长串无关应用，找不到"播放平台" | 一屏平台图标，按片名直达 |
 | 依据 | 分享设计书 v1.0 §4.3.1「系统拉模式、不读列表」 | 本 A10（产品形态变更，见 A10.5 红线冲突） |
+
+**PM 真机截图证据（小米 MIUI 手机，2026-12-21）**：分享面板标题「选择要使用的应用」、底部「仅此一次 / 始终」，列表实际为——
+
+> 计算器 / 录音机 / 搜索 / 搜索 / 系统更新 / 下载管理程序 / 下载管理 / 小米云服务 / 小米账号 / 信息 / 主题壁纸 / **Kodi** / 搜索 service_card_label
+
+- **比"全部应用"更糟**：13 项里 12 项是系统应用，零个播放平台；唯一像样的 Kodi 还是用户自己装的。这不是"没做对"，是**方向性错误**——问题不在排序，在于**根本不该用系统 intent 解析面板当播放入口**。
+- **技术根因**：旧版 `shareSearch(kw)` 走隐式 `ACTION_SEND`(text/plain) / `ACTION_SEARCH` + `createChooser`。MIUI 的系统应用大量声明了接收文本/搜索的 intent-filter（"搜索"响应 SEARCH、"信息"响应 SEND、计算器/录音机/主题壁纸/系统更新/小米云服务等也命中)，系统把**所有 resolve 命中的全列出** → 用户看到一堆无关项。
+- **结论（写死，不可回退）**：新版**主路径禁用 `createChooser` / 隐式宽匹配**。改为我方自绘「去哪看」平台面板 + **显式调起**（明确 deep link URI 或 `setPackage(包名)`），让系统没有机会列出无关应用。系统 Sharesheet **降级为末行「其他应用」、用户主动点才进入**，不再作为默认分享出口。
+- 这条同时修手机端与 TV 端：手机端截图问题靠"显式白名单"根治；TV 端从一开始就按此实现，不重蹈覆辙。
 
 > 旧版做法本身符合当时"技术中立、不点名"的设计（分享设计书 v1.0），PM 现在要的是**产品形态升级**：从"系统通用分享"变成"面向观影的定向入口"。这是需求变更，不是旧版 bug。
 
@@ -225,7 +234,7 @@
 ### A10.4 技术落地（不写实现代码，只定接口契约）
 
 1. **不硬编码 scheme 到 UI**：平台清单做成配置（可下发），字段至少含 `{id, 名称, 档位, 地区, deepLink模板, 是否带词, 官网URL, 优先级}`。理由：平台增减/规则变化频繁，且便于 cn/intl 源码级隔离（见 A10.5）。
-2. **调起统一走 `PlayerRouter.openPlatform(context, platform, keyword)`**：A 档拼带词 URI；B 档开首页/config 兜底；无处理器 → 官网 → 系统 Sharesheet 兜底 → Toast 提示。复用现有 `openExternal` 的"候选 URI 逐个 try"降级链。
+2. **调起统一走 `PlayerRouter.openPlatform(context, platform, keyword)`，且必须显式调起**：A 档拼带词 URI 后 `setPackage(包名)` 或 `setClassName` 精确调起（TVBox 走 ACTION_SEARCH 亦带目标约束）；B 档开明确官网 URL / config 兜底。**禁止 `createChooser` / 无约束隐式 intent 当自动出口**——这是 A10.1 真机截图问题的直接根因。降级链：显式调起失败 → 该平台官网 URL → Toast 提示；系统 Sharesheet 只在用户主动点末行「其他应用…」时才进入，绝不自动 fallback。复用现有 `openExternal` 的"候选 URI 逐个 try"思路，但候选必须是**指定平台**的 URI，不是通配。
 3. **包可见性**：沿用现有 `<queries>`（ACTION_SEARCH / ACTION_SEND 声明），**不申请 `QUERY_ALL_PACKAGES`**；A 档 TVBox 靠 intent-filter 匹配，不点名包名。
 4. **地区排序**：复用 `geo`（`/v1/geo` + 探测兜底），墙内把 B站/TVBox 前置、墙外把 YouTube/Stremio 前置。
 5. **隐私**：只传片名与内部 `title_id`（埋点用），不传账号/设备标识；不内置 APK、不静默安装。
@@ -248,7 +257,7 @@
 
 - A10-1：详情页有「去哪看」入口，遥控器 OK 可达、Back 不误退。
 - A10-2：A 档平台按片名带词调起（抓包/日志校验 keyword 传入）；墙内首焦点 B站、墙外 YouTube。
-- A10-3：B 档平台无处理器时按"首页 → 官网 → 系统 Sharesheet → Toast"逐级降级，不白屏、不静默失败。
+- A10-3：B 档平台无处理器时按"显式调起 → 该平台官网 → Toast"逐级降级，不白屏、不静默失败；**系统 Sharesheet 只在主动点「其他应用…」时出现，自动路径绝不列出计算器/录音机/搜索等无关应用（A10.1 真机截图回归项）**。
 - A10-4：cn 包反编译无 `stremio://` 及灰产定向 scheme（沿用 v1.0 验收用例 3）——**以 PM 对 A10.5 的拍板为准**。
 - A10-5：不申请 `QUERY_ALL_PACKAGES`；`<queries>` 仅 intent 声明。
 - A10-6：分享内容只含片名/internal ID，无账号/设备标识、无资源地址。
