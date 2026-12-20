@@ -107,15 +107,59 @@
 **结论与建议**：
 - 用户**全新安装**（手机/电视首次装）完全没问题——签名、版本都不冲突，装的就是官网这份包。
 - **老用户覆盖安装**要注意：如果之前装过 v1.0.6 或更早的测试包，因签名不同，直接覆盖会失败，需**先卸载旧包再装新版**（本地数据如标记会丢失，密保账号在云端不受影响）。
-- **根治办法**：配一次正式签名 Secrets（§5），此后所有版本签名固定，覆盖安装顺畅——这也是上架的前提。建议做。
+- **根治办法**：配一次正式签名 Secrets（见 §5.2），此后所有版本签名固定，覆盖安装顺畅——这也是上架的前提。**PM 已定：覆盖升级功能必须有，正式签名要做。**
+
+---
+
+## 5.2 正式签名 Secrets 配置指引（给散人，照做即可）
+
+目标：让 CI 用**固定正式 keystore** 签名，从此覆盖升级顺畅（老用户直接装新版不再失败），也是上架前提。CI 逻辑见 `.github/workflows/build-android.yml`：检测到 `ANDROID_SIGNING_B64` 就用正式密钥，否则临时生成测试密钥。
+
+**第一步：生成正式 keystore（一次性，本地执行，务必永久保存这个文件）**
+
+```bash
+keytool -genkeypair -v -keystore pinwei-release.jks \
+  -alias pinwei -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass '你的密码' -keypass '你的密码' \
+  -dname "CN=TrueGrid Pinwei, OU=Pinwei, O=TrueGrid, L=, ST=, C=CN"
+base64 -w 0 pinwei-release.jks > pinwei-signing.b64
+```
+
+> ⚠️ `pinwei-release.jks` 是升级凭据，**丢了就永远无法给老用户覆盖升级**（只能换包名当成新 App）。请离线备份（密码本 + 网盘各一份）。
+
+**第二步：在仓库 Settings → Secrets and variables → Actions 新建 4 个 Repository secrets**
+
+| Secret 名 | 值 | 说明 |
+|---|---|---|
+| `ANDROID_SIGNING_B64` | `pinwei-signing.b64` 全文 | jks 的 base64 字符串（单行） |
+| `ANDROID_SIGNING_PASSWORD` | 你的 keystore 密码 | storepass |
+| `ANDROID_SIGNING_ALIAS` | `pinwei` | 第一步的 alias |
+| `ANDROID_SIGNING_KEY_PASSWORD` | 你的 key 密码 | 若与 storepass 相同可留空，CI 自动回退到 `ANDROID_SIGNING_PASSWORD` |
+
+**第三步：验证**
+
+手动触发一次 `build-android.yml`（workflow_dispatch），看构建摘要显示「签名：正式 keystore」即成功。之后所有新包签名固定，覆盖升级可用。
+
+**注意**：配正式签名后，新包签名与**此前所有临时测试包**都不同——所以 v1.0.7 及更早的测试包用户，首次升级到正式签名版仍需先卸载旧包一次；从正式签名版往后就都能直接覆盖了。因此**越早配，受影响的存量用户越少**。
+
+---
+
+## 5.3 电视端 WebView 版本注意点（PM 2026-12-20 提）
+
+PM 提醒：电视端可能要**锁定/内置新版 WebView 内核**才能正常显示。现状与建议：
+
+- 当前 APP 用的是**系统 WebView**（`MainActivity.configureWebView()` 只设 JS/DOM/UA/缓存，未指定内核版本）。电视盒子的系统 WebView 碎片化严重：有的厂商 WebView 很旧（缺新 CSS/JS 特性，页面错版），有的较新但与 TV 渲染差异大。
+- **真机验收时重点记录**：TV 型号 + Android 版本 + **系统 WebView 版本**（设置→应用→Android System WebView，或 `adb shell dumpsys package com.google.android.webview | grep versionName`）。若页面错版/空白/字体异常，优先怀疑 WebView 版本。
+- **若确认是 WebView 版本问题**，三条路（按成本排序）：① 引导用户在电视应用商店更新 WebView；② APP 内置 X5 内核并强制走它（改动较大，需引 SDK，可能触发多 flavor 依赖冲突，另议）；③ 网页侧对 TV 做 CSS 降级兼容。
+- 这一项**依赖真机结果**，暂不改代码；作为电视端验收的必查项写在此，异常反馈到 Issue #4 时请附 WebView 版本号。
 
 ---
 
 ## 6. 一句话总结 + 你的待办
 
-**一句话总结**：两个 APP 已合为一个 v1.0.7 安装包，官网给出手机版 / 电视版两个下载链接（同一包、两个文件名，提醒用户 TV 也能装）；国内没有"必须版本 APK"的门槛，真正要注意的是覆盖安装需签名一致 + versionCode 递增。
+**一句话总结**：两个 APP 已合为一个 v1.0.7 安装包，官网给出手机版 / 电视版两个下载链接（同一包、两个文件名，提醒用户 TV 也能装）；覆盖升级功能必须有，因此要配正式签名固定 keystore（§5.2）；电视端真机测须留意系统 WebView 版本（§5.3）。
 
 **你的待办**：
 1. 打开 `truegrid.cc.cd` 点「App 下载」，确认有"手机版 / 电视版"两个入口且都能下载安装；
-2. 把 `pinwei-v1.0.7-phone.apk` 装手机、`pinwei-v1.0.7-tv.apk` 装电视，按 §4 的 B / C 组各跑一遍；
-3. 老用户若装过旧测试包，先卸载再装（签名不同，见 §5.1）；建议让散人配正式签名 Secrets 一劳永逸（见 §5）。
+2. 把 `pinwei-v1.0.7-phone.apk` 装手机、`pinwei-v1.0.7-tv.apk` 装电视，按 §4 的 B / C 组各跑一遍；**电视端额外记录系统 WebView 版本，错版/空白优先怀疑它（§5.3）**；
+3. **让散人按 §5.2 配 4 个正式签名 Secrets**——这是覆盖升级的硬前提，越早配受影响的存量用户越少。配后手动触发一次 CI 验证摘要显示「正式 keystore」。
