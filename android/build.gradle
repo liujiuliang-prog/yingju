@@ -1,6 +1,9 @@
-// 品味 · 安卓单 APK WebView 外壳 —— 顶层构建脚本
-// 子模块配置见 app/build.gradle。AGP 与 Gradle 版本由 gradle-wrapper.properties 锁定，
-// 出包走 GitHub Actions（CI 装 Android SDK），本地无需 SDK。
+// 品味 · 安卓工程顶层构建脚本
+// - app 模块：WebView 外壳（Java，v1.0.x 既有成果，保留）
+// - tvnative 模块：原生 Compose for TV 应用（Kotlin，v2.0 新方向）
+// AGP / Gradle 版本由 gradle-wrapper.properties 锁定；出包走 GitHub Actions。
 plugins {
     id 'com.android.application' version '8.5.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.0.20' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.0.20' apply false
 }

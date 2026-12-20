@@ -1,0 +1,94 @@
+name: 品味 · 构建原生 TV 应用（Compose for TV · v2.0 MVP）
+
+# 原生 Compose for TV 应用独立出包，与 WebView 壳（build-android.yml）并行、互不干扰。
+# 触发：android/tvnative/** 或构建脚本改动，或手动触发。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/tvnative/**'
+      - 'android/build.gradle'
+      - 'android/settings.gradle'
+      - 'android/gradle/wrapper/**'
+      - '.github/workflows/build-tvnative.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 定位 Android SDK 并安装平台
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -z "$SDKMGR" ]; then
+            echo "未找到 sdkmanager"; ls -la "$ANDROID_HOME"; exit 1
+          fi
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
+          echo "SDK=$ANDROID_HOME platform34/build-tools34.0.0 就绪"
+
+      - name: 准备签名密钥
+        env:
+          SIGNING_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          mkdir -p android/signing
+          if [ -n "$SIGNING_B64" ]; then
+            echo "$SIGNING_B64" | base64 -d > android/signing/release.jks
+            echo "SIGNING_KEYSTORE=$PWD/android/signing/release.jks" >> $GITHUB_ENV
+            echo "SIGNING_PASSWORD=${{ secrets.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
+            echo "SIGNING_ALIAS=${{ secrets.ANDROID_SIGNING_ALIAS }}" >> $GITHUB_ENV
+            echo "SIGNING_KEY_PASSWORD=${{ secrets.ANDROID_SIGNING_KEY_PASSWORD || secrets.ANDROID_SIGNING_PASSWORD }}" >> $GITHUB_ENV
+            echo "已注入正式签名密钥"
+          else
+            keytool -genkeypair -v -keystore android/signing/test.jks \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Pinwei TV Test, OU=Pinwei, O=Pinwei, L=CN, ST=CN, C=CN" >/dev/null 2>&1
+            echo "SIGNING_KEYSTORE=$PWD/android/signing/test.jks" >> $GITHUB_ENV
+            echo "SIGNING_PASSWORD=android" >> $GITHUB_ENV
+            echo "SIGNING_ALIAS=androiddebugkey" >> $GITHUB_ENV
+            echo "SIGNING_KEY_PASSWORD=android" >> $GITHUB_ENV
+            echo "已生成临时测试密钥"
+          fi
+
+      - name: 构建原生 TV Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :tvnative:assembleRelease --no-daemon --stacktrace
+
+      - name: 定位并重命名 APK
+        id: apk
+        run: |
+          OUT=android/tvnative/build/outputs/apk/release
+          APK=$(find "$OUT" -name '*.apk' | head -1)
+          test -n "$APK" || { echo "未找到 tvnative APK"; exit 1; }
+          mkdir -p apk-out
+          cp "$APK" apk-out/pinwei-tvnative-v2.0.0.apk
+          echo "path=apk-out/pinwei-tvnative-v2.0.0.apk" >> $GITHUB_OUTPUT
+          echo "size=$(stat -c%s apk-out/pinwei-tvnative-v2.0.0.apk)" >> $GITHUB_OUTPUT
+
+      - name: 上传原生 TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinwei-tvnative-v2
+          path: ${{ steps.apk.outputs.path }}
+          retention-days: 90
+
+      - name: 构建摘要
+        run: |
+          echo "✅ 原生 Compose for TV 应用构建成功" >> $GITHUB_STEP_SUMMARY
+          echo "- 包名：com.truegrid.pinwei.tvnative" >> $GITHUB_STEP_SUMMARY
+          echo "- 文件：pinwei-tvnative-v2.0.0.apk（${{ steps.apk.outputs.size }} 字节）" >> $GITHUB_STEP_SUMMARY
+          echo "- 签名：${{ secrets.ANDROID_SIGNING_B64 != '' && '正式 keystore' || 'debug 签名（测试包）' }}" >> $GITHUB_STEP_SUMMARY
