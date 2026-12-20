@@ -1247,6 +1247,9 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
 .help-doc ul{padding-left:18px;margin:4px 0}
 .help-doc .sponsor-box{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(198,161,92,.08);border:1px solid rgba(198,161,92,.22)}
 .help-doc .sponsor-box b{color:var(--accent2)}
+.about-doc h3{margin:0 0 4px;font-size:18px;color:var(--accent2)}
+.about-doc .about-sub{color:var(--gold2);font-size:13px;margin:0 0 14px;font-weight:700}
+.about-doc p{font-size:13.5px;line-height:1.85;color:var(--dim);margin:0 0 12px}
 @media (max-width:1100px) and (min-width:761px){
   .app.tv{grid-template-columns:128px minmax(0,1fr)}
   .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -4863,6 +4866,7 @@ function renderUserSheet(){
   // 共通菜单（与登录态无关）
   const COMMON=[
     row('download','▣',t('下载应用')),   // v1.8：下载置顶，点开 ⚙️ 第一眼就看到
+    row('about','ⓘ',t('关于我们')),      // v1.9：关于我们入口，指向独立五语弹窗
     scanRow,
     row('help','?',t('帮助与反馈'))
   ].filter(Boolean).join('');
@@ -4900,6 +4904,7 @@ function renderUserSheet(){
     if(act==='settings')return goto('settings');
     if(act==='taste')return location.assign('taste-test.html?from=account');
     if(act==='download')return openAppDownload();
+    if(act==='about')return openAbout();
     if(act==='help')return openHelpDoc('guide');
     if(act==='logout')return logoutAccount();
   });
@@ -4969,6 +4974,15 @@ const DL_TEXT={
   ]}
 };
 function dl(){ return DL_TEXT[state.lang.code]||DL_TEXT.zh; }
+// v1.9「关于我们」独立五语字典：与介绍站 landing.html 的 about 文案保持一致。
+const ABOUT_TEXT={
+  zh:{title:'关于品味',sub:'懂你的影视指南',p1:'品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。它不堆砌功能，只想把「找片」这件事做得安静、准确。',p2:'网站与 App 数据共享，同一账号跨设备同步；手机装进竖屏版、电视装进横屏遥控器版，一个安装包搞定。没有广告打扰，靠捐助和一点点 AdMob 零花钱维持运营。',p3:'品味由小团队业余维护，免费开放下载。你的标记与口味档案只属于你——可在「隐私政策」查看详情。版本 1.0.7 · 当前前端 v0.7.8。'},
+  hant:{title:'關於品味',sub:'懂你的影視指南',p1:'品味是一份克制的觀影口味檔案：記錄你喜歡的電影、劇集與影人，越用越懂你的偏好。它不堆疊功能，只想把「找片」這件事做得安靜、準確。',p2:'網站與 App 資料共享，同一帳號跨裝置同步；手機裝進直屏版、電視裝進橫屏遙控器版，一個安裝包搞定。沒有廣告打擾，靠捐助和一點點 AdMob 零花錢維持營運。',p3:'品味由小團隊業餘維護，免費開放下載。你的標記與口味檔案只屬於你——可在「隱私政策」查看詳情。版本 1.0.7 · 當前前端 v0.7.8。'},
+  en:{title:'About Pinwei',sub:'Your personal guide to film & TV',p1:'Pinwei is a restrained film & TV taste journal: track the movies, shows and people you love, and it learns your preferences as you go. No feature bloat — just a quiet, accurate way to find your next watch.',p2:'Web and app share your data, and one account syncs across devices. One installer adapts to phone (portrait) and TV (landscape + remote). No ad interruptions — kept alive by donations and a little AdMob pocket money.',p3:'Pinwei is a free side project maintained by a small team. Your marks and taste profile belong to you — see the Privacy Policy. Version 1.0.7 · web v0.7.8.'},
+  ja:{title:'品味について',sub:'あなたのための映画・ドラマガイド',p1:'品味は、好きな映画・ドラマ・人物を記録し、好みを学んでいくシンプルなガイドです。機能を盛りだくさんにせず、「次の一本を見つける」ことを静かに正確に。',p2:'Webとアプリでデータを共有し、同じアカウントで端末間同期。スマホは縦画面、テレビは横画面＋リモコン、1つのインストールファイルで対応。広告はなく、寄付と少しのAdMob収入で運営しています。',p3:'品味は少人数のチームが趣味でメンテナンスする無料アプリです。あなたの記録と好みはあなたのもの——詳細はプライバシーポリシーへ。バージョン1.0.7 · Web v0.7.8。'},
+  ko:{title:'品味 소개',sub:'당신을 위한 영화·드라마 가이드',p1:'品味는 좋아하는 영화, 드라마, 인물을 기록하고 취향을 익혀가는 절제된 가이드입니다. 기능을 잔뜩 늘리지 않고 ‘다음 작품 찾기’를 조용하고 정확하게 만듭니다.',p2:'웹과 앱이 데이터를 공유하고 하나의 계정으로 기기 간 동기화됩니다. 휴대폰은 세로, TV는 가로 + 리모컨, 하나의 설치 파일로 대응. 광고 없이 후원과 약간의 AdMob 수입으로 운영합니다.',p3:'品味는 소규모 팀이 취미로 관리하는 무료 앱입니다. 기록과 취향은 당신의 것——자세한 내용은 개인정보 처리방침 참조. 버전 1.0.7 · 웹 v0.7.8.'}
+};
+function atFile(){ return ABOUT_TEXT[state.lang.code]||ABOUT_TEXT.zh; }
 // v1.8 主页常驻下载条：让下载入口一眼可见，不必翻到 ⚙️ 菜单。点击复用 openAppDownload 弹窗。
 // 文案复用现有五语词条 t('App 下载') / t('手机 / 电视')，不新增字典。
 function homeDlBarHTML(){
@@ -6625,14 +6639,14 @@ function helpMenuNodes(){
   const lang={id:'lang',label:'界面语言',children:LANGS.map(l=>({id:'lang_'+l.code,label:l.label,
     active:l.code===state.lang.code,act:()=>setLang(l.code)}))};
   return [
-    {id:'about',label:'网站介绍',act:()=>openHelpDoc('about')},
+    {id:'about',label:'网站介绍',act:()=>openAbout()},
     {id:'guide',label:'使用指南',act:()=>openHelpDoc('guide')},
     {id:'download',label:'App 下载',act:()=>openAppDownload()},
     {id:'feedback',label:'意见反馈',act:()=>openFeedback()},
     {id:'myfeedback',label:'我提交的反馈',act:()=>openMyFeedback()},
     lang,
     {id:'support',label:don('support'),act:()=>openDonate()},
-    {id:'aboutus',label:'关于我们',act:()=>openHelpDoc('about')},
+    {id:'aboutus',label:'关于我们',act:()=>openAbout()},
     // 隐私政策：独立静态页（AdSense 审核要求的公开可访问页面）；当前窗口跳转，APP WebView 内同样可用。
     {id:'privacy',label:'隐私政策',act:()=>{ try{ location.href='/privacy'; }catch(_){ window.open('/privacy','_blank'); } }}
   ];
@@ -6980,7 +6994,7 @@ function renderMeMobile(root){
   bind('me-helpentry',()=>openHelpSheet());
   bind('me-myfeedback',()=>openMyFeedback());
   bind('me-support-entry',()=>openDonate());
-  bind('me-about-entry',()=>openHelpDoc('about'));
+  bind('me-about-entry',()=>openAbout());
   // 账号资料面板：仅已登录渲染，点账号信息组时通过 goto('settings') 下方 #me-account 承载
   const acct=$('#me-account',root);
   if(authed){
@@ -9065,7 +9079,7 @@ function openPasswordReset(){
       if(!res||!res.token)throw new Error((res&&res.error)||S.fail);
       const guest={...state.marks};
       try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest));}catch(_){}
-      saveAuth(res.token,res,true);closeOverlays();
+      saveAuth(res.token,res,true);closeOverlays();refreshAfterMark(); // v1.9：立即刷新登录态
       await mergeGuestMarks(guest);await mergeGuestSearch();await loadRemoteMarks();refreshAfterMark();
       toast(S.done);
     }catch(e){err.textContent=(e&&e.message)||S.fail;busy(submitBtn,false,S.submit);}
@@ -9174,11 +9188,12 @@ function openAuthModal(mode){
       try{localStorage.setItem('yj_marks_guest_v3',JSON.stringify(guest))}catch(_){}
       saveAuth(res.token,res,true);
       closeOverlays();
+      refreshAfterMark();   // v1.9：登录后立即重渲染当前页，账户名/首页不等网络请求，杜绝"仍是请登录"
       if(mode==='login')toast(at('已登录，本机标记已合并到账号'));
       await mergeGuestMarks(guest);
       await mergeGuestSearch();
       await loadRemoteMarks();
-      refreshAfterMark();
+      refreshAfterMark();   // 云端标记到位后再刷一次，确保推荐/库用上账号数据
       // v1.18：注册成功后先弹欢迎/询问框，由用户决定现在测还是先逛逛；登录不打断。
       if(mode==='register')setTimeout(askTasteTestAfterRegister,320);
     }catch(ex){
@@ -9210,6 +9225,18 @@ function openAuthModal(mode){
     doAuth('register',$('#reg-user').value.trim(),$('#reg-pass').value,$('#reg-pass2').value,($('#reg-email')?.value||'').trim(),$('#register-error'),e.target.querySelector('[type=submit]'),($('#reg-sec-q')?.value||'').trim(),($('#reg-sec-a')?.value||'').trim());
   };
   ($('#login-user')||$('#reg-user'))?.focus();
+}
+/* v1.9「关于我们」弹窗：独立五语，与官网介绍站 about 板块一致。 */
+function openAbout(){
+  const A=atFile();
+  openModal(`<div class="about-doc">
+    <h3>${esc(A.title)}</h3>
+    <p class="about-sub">${esc(A.sub)}</p>
+    <p>${esc(A.p1)}</p>
+    <p>${esc(A.p2)}</p>
+    <p>${esc(A.p3)}</p>
+  </div><button class="btn primary" id="about-ok">${esc(t('知道了'))}</button>`);
+  const ok=$('#about-ok'); if(ok)ok.onclick=()=>closeOverlays();
 }
 /* 帮助弹窗：应用介绍 / 使用帮助共用，section 指定滚动定位 */
 function openHelpDoc(section){

@@ -12,6 +12,8 @@
  *  3. 不动域名绑定、不动原 index.html，push 即生效；回退只需删除本文件。
  *  4. /translation/{cn,tw,en,ja,ko} 直接访问/刷新也能返回介绍站（前端语言切换用 replaceState，
  *     正常不会重新请求，但刷新需要服务端兜底）。
+ *  5. ★ 回归防护：APP 内嵌 WebView 同样访问正式域（?mode=mobile|tv，UA 含 PinweiAndroid），
+ *     这类请求必须放行原 Web App——否则 APP 里会错误显示介绍站（首屏下载按钮、无登录功能）。
  */
 
 const PROD_HOSTS = new Set(['truegrid.cc.cd', 'www.truegrid.cc.cd']);
@@ -30,7 +32,13 @@ export async function onRequest(context) {
   // 测试域与其它域：完全放行原 Web App，行为不变
   if (!PROD_HOSTS.has(host)) return next();
 
-  // 正式域：仅页面导航重写到介绍站
+  // ★ 关键：APP 内嵌 WebView 也访问正式域（truegrid.cc.cd/?mode=mobile|tv），
+  //   必须放行原 Web App，否则 APP 里会显示介绍站（首屏下载按钮、无登录功能）。
+  //   判定：UA 含 PinweiAndroid（原生注入）或 URL 带 mode 参数（APP 必带）。
+  const ua = request.headers.get('user-agent') || '';
+  if (/PinweiAndroid/i.test(ua) || url.searchParams.has('mode')) return next();
+
+  // 正式域：仅浏览器页面导航重写到介绍站
   if (!isLandingPage(url.pathname)) return next();
 
   // 通过 Pages 静态资源 binding 取介绍站内容（ASSETS.fetch 不经过本 middleware，无递归）
