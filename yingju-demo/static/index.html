@@ -16,6 +16,11 @@
 // 首帧模式判定：必须在 CSS 之前给 html 打上正确的 mobile/tv + 方向类，
 // 避免 JS 在 body 末尾执行前先按默认横版渲染一帧（首次进入闪横版）。
 window.YJ_API_BASE = "https://api.truegrid.cc.cd";
+// v1.72 找回密码公开入口总开关（PM 2026-12-20 拍板）：默认 false=关闭所有找回入口，
+// 注册页改为提示用户妥善保管密码（账号无邮箱找回，忘记无法恢复；账号仅存体验数据）。
+// 原因：dev_code 降级是"任何人填邮箱即可重置任意账号"，公开即安全漏洞；且真发信被 Resend 拒（免费域名）。
+// 内测需自测找回流程时把 false 改为 true，三处入口与 dev_code 自动填入即恢复；后端 reset 接口始终保留。
+window.YJ_RECOVERY = false;
 // 推荐理由显示总开关：内测版 true —— 首页卡片(.rec-reason)与详情页("为什么合你口味")均显示。
 // 正式版上线时把 true 改为 false 即全站隐藏推荐理由；仅控制展示，不影响推荐逻辑/埋点/数据。
 window.YJ_SHOW_REASON = true;
@@ -1108,6 +1113,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .pw-eye{position:absolute;right:6px;border:0;background:transparent;color:var(--dim2);font-size:16px;line-height:1;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;outline:none;border-radius:8px}
 .pw-eye:hover{color:var(--accent2);background:var(--navon)}
 .modal-field .field-tip{font-size:11px;font-weight:400;line-height:1.5;color:var(--dim);opacity:.85;margin-top:-2px}
+.pw-keep-tip{font-size:12px;line-height:1.55;color:#e8a33d;background:rgba(232,163,61,.09);border:1px solid rgba(232,163,61,.28);border-radius:8px;padding:8px 10px;margin:2px 0 4px}
+.pw-keep-tip strong{font-weight:700}
 .modal.download-modal{width:min(680px,94vw)}
 /* v1.18 登录/注册左右并列：宽屏两栏，窄屏堆叠。 */
 .modal.auth-modal{width:min(820px,94vw)}
@@ -6929,12 +6936,12 @@ function renderSettings(){
         <button class="btn primary focusable" id="ac-login">${esc(at('登录'))}</button>
         <button class="btn focusable" id="ac-register">${esc(at('注册'))}</button>
       </div>
-      <div class="ac-card"><h3>${esc(at('找回密码'))}</h3>
+      ${window.YJ_RECOVERY?`<div class="ac-card"><h3>${esc(at('找回密码'))}</h3>
         <div class="ac-sub">${esc(atc('忘记密码？用注册邮箱接收临时登录码'))}</div>
-        <button class="ac-btn focusable" id="ac-forgot">${esc(at('找回密码'))}</button></div>`;
+        <button class="ac-btn focusable" id="ac-forgot">${esc(at('找回密码'))}</button></div>`:''}`;
     $('#ac-login').onclick=()=>openAuthModal('login');
     $('#ac-register').onclick=()=>openAuthModal('register');
-    $('#ac-forgot').onclick=()=>openPasswordReset();
+    const acForgot=$('#ac-forgot'); if(acForgot)acForgot.onclick=()=>openPasswordReset();
     return;
   }
   // 已登录：树状账号菜单（与其它栏目风格一致）+ 资料面板。
@@ -8864,31 +8871,36 @@ const RESET_TEXT={
     badEmail:'请输入有效的邮箱地址',badCode:'请输入 6 位验证码',pwShort:'新密码至少 6 位',pwFormat:'新密码须为 6-12 位字母或数字',pwMismatch:'两次输入的密码不一致',
     sending:'发送中…',submitting:'重置中…',devFilled:'内测模式：验证码已自动填入',
     sent:'验证码已发送到邮箱',sentSoft:'若邮箱已注册，验证码已发送',sendFail:'发送失败，请稍后再试',
-    done:'密码已重置，已为你登录',fail:'重置失败',pwPlaceholder:'6-12 位字母数字',codePlaceholder:'6 位数字'},
+    done:'密码已重置，已为你登录',fail:'重置失败',pwPlaceholder:'6-12 位字母数字',codePlaceholder:'6 位数字',
+    keepPwTitle:'请妥善保管密码',keepPwTip:'本产品不提供密码找回，忘记后无法恢复账号，请牢记密码'},
   hant:{title:'重設密碼',note:'輸入註冊郵箱，我們會發送一個 6 位驗證碼，用於重設密碼。',email:'註冊郵箱',
     codeLabel:'驗證碼',newPw:'新密碼',newPw2:'確認新密碼',send:'發送驗證碼',submit:'設定新密碼並登入',back:'返回登入',
     badEmail:'請輸入有效的郵箱地址',badCode:'請輸入 6 位驗證碼',pwShort:'新密碼至少 6 位',pwFormat:'新密碼須為 6-12 位字母或數字',pwMismatch:'兩次輸入的密碼不一致',
     sending:'發送中…',submitting:'重設中…',devFilled:'內測模式：驗證碼已自動填入',
     sent:'驗證碼已發送到郵箱',sentSoft:'若郵箱已註冊，驗證碼已發送',sendFail:'發送失敗，請稍後再試',
-    done:'密碼已重設，已為你登入',fail:'重設失敗',pwPlaceholder:'6-12 位字母數字',codePlaceholder:'6 位數字'},
+    done:'密碼已重設，已為你登入',fail:'重設失敗',pwPlaceholder:'6-12 位字母數字',codePlaceholder:'6 位數字',
+    keepPwTitle:'請妥善保管密碼',keepPwTip:'本產品不提供密碼找回，忘記後無法恢復帳號，請牢記密碼'},
   en:{title:'Reset password',note:'Enter your registered email; we will send a 6-digit code to reset your password.',email:'Registered email',
     codeLabel:'Verification code',newPw:'New password',newPw2:'Confirm new password',send:'Send code',submit:'Set password & sign in',back:'Back to sign in',
     badEmail:'Enter a valid email',badCode:'Enter the 6-digit code',pwShort:'Password must be at least 6 characters',pwFormat:'Password must be 6-12 letters or digits',pwMismatch:'Passwords do not match',
     sending:'Sending…',submitting:'Resetting…',devFilled:'Beta: code filled in for you',
     sent:'Code sent to your email',sentSoft:'If registered, a code has been sent',sendFail:'Could not send, try again',
-    done:'Password reset — you are signed in',fail:'Reset failed',pwPlaceholder:'6-12 letters or digits',codePlaceholder:'6 digits'},
+    done:'Password reset — you are signed in',fail:'Reset failed',pwPlaceholder:'6-12 letters or digits',codePlaceholder:'6 digits',
+    keepPwTitle:'Keep your password safe',keepPwTip:'No password recovery is offered — a forgotten password cannot be restored. Please remember it'},
   ja:{title:'パスワードを再設定',note:'登録メールを入力してください。パスワード再設定用の6桁コードをお送りします。',email:'登録メール',
     codeLabel:'認証コード',newPw:'新しいパスワード',newPw2:'新しいパスワード（確認）',send:'コードを送信',submit:'パスワードを設定してログイン',back:'ログインに戻る',
     badEmail:'有効なメールを入力してください',badCode:'6桁のコードを入力してください',pwShort:'パスワードは6文字以上',pwFormat:'パスワードは6〜12文字の英数字にしてください',pwMismatch:'パスワードが一致しません',
     sending:'送信中…',submitting:'再設定中…',devFilled:'ベータ版：コードを自動入力しました',
     sent:'コードをメールに送信しました',sentSoft:'登録済みならコードを送信しました',sendFail:'送信できませんでした。もう一度お試しください',
-    done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',pwPlaceholder:'6〜12文字の英数字',codePlaceholder:'6桁の数字'},
+    done:'パスワードを再設定し、ログインしました',fail:'再設定に失敗しました',pwPlaceholder:'6〜12文字の英数字',codePlaceholder:'6桁の数字',
+    keepPwTitle:'パスワードを大切に保管してください',keepPwTip:'パスワード再設定は提供していません。忘れるとアカウントを復元できませんので、必ず覚えてください'},
   ko:{title:'비밀번호 재설정',note:'가입 이메일을 입력하세요. 재설정용 6자리 코드를 보내드립니다.',email:'가입 이메일',
     codeLabel:'인증 코드',newPw:'새 비밀번호',newPw2:'새 비밀번호 확인',send:'코드 보내기',submit:'비밀번호 설정하고 로그인',back:'로그인으로 돌아가기',
     badEmail:'유효한 이메일을 입력하세요',badCode:'6자리 코드를 입력하세요',pwShort:'비밀번호는 6자 이상',pwFormat:'비밀번호는 영문·숫자 6~12자여야 합니다',pwMismatch:'비밀번호가 일치하지 않습니다',
     sending:'보내는 중…',submitting:'재설정 중…',devFilled:'베타: 코드가 자동 입력되었습니다',
     sent:'코드를 이메일로 보냈습니다',sentSoft:'가입된 이메일이면 코드를 보냈습니다',sendFail:'전송 실패, 다시 시도해 주세요',
-    done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',pwPlaceholder:'영문·숫자 6~12자',codePlaceholder:'6자리 숫자'}
+    done:'비밀번호가 재설정되었고 로그인되었습니다',fail:'재설정 실패',pwPlaceholder:'영문·숫자 6~12자',codePlaceholder:'6자리 숫자',
+    keepPwTitle:'비밀번호를 안전하게 보관하세요',keepPwTip:'비밀번호 찾기를 제공하지 않습니다. 잊어버리면 계정을 복구할 수 없으니 꼭 기억하세요'}
 };
 function resetText(s){ return (RESET_TEXT[state.lang.code]||RESET_TEXT.zh)[s] || RESET_TEXT.zh[s] || s; }
 /* v1.70 重置密码：三步——① 邮箱请求验证码；② 验证码+新密码+确认；③ 后端校验码改密码并自动登录。
@@ -9004,7 +9016,7 @@ function openAuthModal(mode){
           <label class="modal-field"><span>${at('密码')}</span><input id="login-pass" type="password" autocomplete="current-password" required></label>
           <div class="modal-error" id="login-error"></div>
           <button class="btn primary" type="submit">${at('登录')}</button>
-          <button class="link-btn" id="auth-forgot" type="button" style="margin-top:8px;width:100%;text-align:center">${atc('忘记密码？')}</button>
+          ${window.YJ_RECOVERY?`<button class="link-btn" id="auth-forgot" type="button" style="margin-top:8px;width:100%;text-align:center">${atc('忘记密码？')}</button>`:''}
         </form>
       </div>`;
   const regPane=`<div class="auth-pane">
@@ -9013,7 +9025,8 @@ function openAuthModal(mode){
           <label class="modal-field"><span>${at('用户名')}</span><input id="reg-user" autocomplete="username" required><span class="field-tip">${at('用户名提示')}</span></label>
           <label class="modal-field"><span>${at('密码')}</span><input id="reg-pass" type="password" autocomplete="new-password" required><span class="field-tip">${at('密码提示')}</span></label>
           <label class="modal-field"><span>${at('确认密码')}</span><input id="reg-pass2" type="password" autocomplete="new-password" required></label>
-          <label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"><span class="field-tip">${atc('用于找回密码')}</span></label>
+          <div class="pw-keep-tip"><strong>${esc(resetText('keepPwTitle'))}</strong> · ${esc(resetText('keepPwTip'))}</div>
+          ${window.YJ_RECOVERY?`<label class="modal-field"><span>${at('邮箱（选填）')}</span><input id="reg-email" type="email"><span class="field-tip">${atc('用于找回密码')}</span></label>`:''}
           <div class="modal-error" id="register-error"></div>
           <button class="btn primary" type="submit">${at('注册')}</button>
         </form>
