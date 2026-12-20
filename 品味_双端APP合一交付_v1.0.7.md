@@ -16,7 +16,7 @@
 | 维度 | 说明 |
 |---|---|
 | 安装包 | 手机 / 电视共用同一个 APK（`com.truegrid.pinwei`），不存在"电视包""手机包"之分 |
-| 设备识别 | 启动 `isTvDevice()` 读 `FEATURE_LEANBACK` / `type.television`，自动决定方向与 `?mode=tv\|mobile` |
+| 设备识别 | 启动 `isTvDevice()` 读 `FEATURE_LEANBACK` / `type.television`；v1.7.1 加固：国产盒子缺标准 feature 时按"无触摸屏 + 无电话"兜底判为 TV，避免误判成手机版显示竖屏布局。自动决定方向与 `?mode=tv\|mobile` |
 | 控制方式 | 手机触摸 / 电视遥控器，网页按最后活跃输入事件源自动切换；DPAD/OK/菜单透传，Home/音量交系统 |
 | 扫码入口 | 有相机且非 TV 才显示"扫一扫"；TV 无相机自动隐藏，改由手机扫 TV 二维码完成"一码通" |
 | 更新方式 | 页面功能（首页/详情/账号/密保找回等）走 Pages 部署即时生效；只有原生外壳改动才需换新包 |
@@ -164,6 +164,20 @@ PM 提醒：电视端可能要**锁定/内置新版 WebView 内核**才能正常
 - **真机验收时重点记录**：TV 型号 + Android 版本 + **系统 WebView 版本**（设置→应用→Android System WebView，或 `adb shell dumpsys package com.google.android.webview | grep versionName`）。若页面错版/空白/字体异常，优先怀疑 WebView 版本。
 - **若确认是 WebView 版本问题**，三条路（按成本排序）：① 引导用户在电视应用商店更新 WebView；② APP 内置 X5 内核并强制走它（改动较大，需引 SDK，可能触发多 flavor 依赖冲突，另议）；③ 网页侧对 TV 做 CSS 降级兼容。
 - 这一项**依赖真机结果**，暂不改代码；作为电视端验收的必查项写在此，异常反馈到 Issue #4 时请附 WebView 版本号。
+
+### 5.4 手机端是否封装浏览器内核？——判断：不封装（PM 2026-12-20 授权按优缺点定）
+
+PM 问"手机版是否也要封装浏览器，避免系统浏览器不同导致显示出错"。结论：**不封装 X5，用网页侧 ES5 降级保证显示**（v1.21 已做，目标 Chrome 58，手机/TV 都生效）。理由：
+
+| 维度 | 不封装（推荐） | 封装 X5 |
+|---|---|---|
+| 显示正确性 | APP 内是 WebView 不是系统浏览器；手机 `Android System WebView` 是可更新组件，普遍 ≥ Chrome 58；ES5 降级已兜底 `?.`/`??`/`aspect-ratio` | 彻底摆脱系统 WebView 差异，但需引 SDK |
+| 包体积 | 保持 250KB | +25~35MB |
+| 首次启动 | 直接可用 | 需联网下载内核 |
+| arm7 老电视 | 兼容 | X5 可能反而不兼容 |
+| 与既有目标 | 符合"小包通吃" | 冲突 |
+
+> 关键澄清：手机端"系统浏览器不同导致显示出错"这个前提不成立——APP 用的是内嵌 WebView，且已做降级。真正可能导致"两端没区分开"的是 **国产盒子设备识别漏判**：`isTvDevice()` 原本只认 `FEATURE_LEANBACK`/`type.television`，部分国产盒子不带这两个 feature，会被判成手机、显示竖屏布局、看不到 TV 二维码入口。**这才是本轮加固的点**（§1 设备识别行，versionCode 8→9，commit `98cc6cc`）。
 
 ---
 

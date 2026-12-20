@@ -1,9 +1,9 @@
 {
   "version": "1.0.7",
-  "versionCode": 8,
+  "versionCode": 9,
   "phoneApk": "/apk/pinwei-v1.0.7-phone.apk",
   "tvApk": "/apk/pinwei-v1.0.7-tv.apk",
   "apk": "/apk/pinwei-v1.0.7.apk",
-  "notes": "v1.0.7：手机/电视双端合一；修复老电视 WebView 兼容；正式签名，支持覆盖升级。",
+  "notes": "v1.0.7（versionCode 9）：加固 TV 设备识别，国产盒子无 LEANBACK 时按无触摸+无电话兜底，避免误判成手机版；手机/电视双端合一、老电视 WebView 兼容、正式签名覆盖升级。",
   "updated": "2026-12-20"
 }
