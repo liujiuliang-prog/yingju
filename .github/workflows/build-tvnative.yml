@@ -35,8 +35,8 @@ jobs:
             echo "未找到 sdkmanager"; ls -la "$ANDROID_HOME"; exit 1
           fi
           yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
-          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
-          echo "SDK=$ANDROID_HOME platform34/build-tools34.0.0 就绪"
+          "$SDKMGR" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0"
+          echo "SDK=$ANDROID_HOME platform34/35 + build-tools34.0.0 就绪（tvnative 用 compileSdk35）"
 
       - name: 准备签名密钥
         env:

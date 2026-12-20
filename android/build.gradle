@@ -3,7 +3,9 @@
 // - tvnative 模块：原生 Compose for TV 应用（Kotlin，v2.0 新方向）
 // AGP / Gradle 版本由 gradle-wrapper.properties 锁定；出包走 GitHub Actions。
 plugins {
-    id 'com.android.application' version '8.5.2' apply false
+    // AGP 8.6.1：tvnative 依赖的 tv-material 1.1.0 / media3 1.5.1 要求 AGP>=8.6 + compileSdk>=35。
+    // app 模块仍用 compileSdk 34，AGP 8.6.1 完全兼容，不影响既有 WebView 壳出包。
+    id 'com.android.application' version '8.6.1' apply false
     id 'org.jetbrains.kotlin.android' version '2.0.20' apply false
     id 'org.jetbrains.kotlin.plugin.compose' version '2.0.20' apply false
 }

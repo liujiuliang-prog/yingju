@@ -12,7 +12,7 @@ def cfgKeyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: cfgStorePass
 
 android {
     namespace 'com.truegrid.pinwei.tvnative'
-    compileSdk 34
+    compileSdk 35   // tv-material 1.1.0 / media3 1.5.1 要求 >=35（minSdk 仍 21，不影响老盒子安装）
 
     defaultConfig {
         // 独立包名，与 WebView 壳三包共存，用户可对比安装、不覆盖。
@@ -52,6 +52,12 @@ android {
 
     kotlinOptions {
         jvmTarget = '17'
+        // TV 焦点 API（focusRestorer / focusProperties.exit 等）在部分版本仍标 Experimental，
+        // 全局 opt-in 避免逐处 @OptIn，保证跨 Compose 版本编译稳定。
+        freeCompilerArgs += [
+            '-opt-in=androidx.compose.foundation.ExperimentalFoundationApi',
+            '-opt-in=androidx.compose.ui.ExperimentalComposeUiApi',
+        ]
     }
 }
 
@@ -62,8 +68,8 @@ dependencies {
     implementation 'androidx.compose.ui:ui-tooling-preview'
     implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.compose.material3:material3'
-    // TV 专用：tv-material 提供 TV 卡片/焦点态/导向布局（LeadingNavigation、ImmersiveList 等）
-    implementation 'androidx.tv:tv-material:1.1.0'
+    // 注：不用 tv-material（其 minSdk 23 会抛弃 Android 5.x 老盒子）。
+    // TV 焦点态/卡片全部用标准 Compose 自实现（PosterCard），minSdk 保持 21。
     // 活动与 Compose 桥接
     implementation 'androidx.activity:activity-compose:1.9.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.2'

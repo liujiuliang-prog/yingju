@@ -1,6 +1,7 @@
 package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -161,6 +162,5 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
     }
 }
 
-@Composable
 private fun Modifier.clickableTV(onClick: () -> Unit): Modifier =
-    androidx.compose.foundation.clickable(enabled = true, onClick = onClick)
+    this.clickable(enabled = true, onClick = onClick)

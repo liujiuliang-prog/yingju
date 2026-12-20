@@ -75,11 +75,11 @@ data class VideoItem(
 )
 
 data class EmbedResponse(
-    val videos: List<VideoItem>,
-    val trailers: List<VideoItem>?,
-    val reviews: List<VideoItem>?,
-    val video: VideoItem?,
-    val url: String?,
+    val videos: List<VideoItem> = emptyList(),
+    val trailers: List<VideoItem>? = null,
+    val reviews: List<VideoItem>? = null,
+    val video: VideoItem? = null,
+    val url: String? = null,
 )
 
 /** 首页分区：把一批作品聚合成一行 */

@@ -1,11 +1,16 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,28 +19,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.truegrid.pinwei.tvnative.data.ContentRow
-import com.truegrid.pinwei.tvnative.data.HomeState
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
- * 首页：多行横向海报墙
- * - 顶部品牌栏 + 分区标题
- * - 每行 LazyRow 横向滚动，焦点缩放由 PosterCard 处理
- * - 加载态/错误态/空态齐全
+ * 首页：多行横向海报墙 + TV 焦点系统（按《新架构注意事项》）
+ * - 首次进入锚定首张海报，避免"无焦点导致遥控器按键失效"
+ * - 每行 focusRestorer() 记忆上下切行前的位置，切回不回第 1 张
+ * - 边缘防丢失：首行 Up→顶栏，末行 Down→Cancel，左右到头→Cancel
+ * - 顶栏独立 focusGroup，与海报墙用 FocusRequester 显式衔接
  */
 @Composable
 fun HomeScreen(
@@ -43,6 +57,16 @@ fun HomeScreen(
     onOpenDetail: (WorkItem) -> Unit,
 ) {
     val state by vm.home.collectAsState()
+    val wallRequester = remember { FocusRequester() }
+    val firstPosterRequester = remember { FocusRequester() }
+    val topBarRequester = remember { FocusRequester() }
+
+    // 从详情页返回时，若焦点节点被销毁，延迟一帧重新锚定，避免"焦点隐身"
+    LaunchedEffect(state.rows.isNotEmpty()) {
+        if (state.rows.isNotEmpty()) {
+            runCatching { firstPosterRequester.requestFocus() }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -53,47 +77,64 @@ fun HomeScreen(
             state.loading -> LoadingState()
             state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
             state.rows.isEmpty() -> EmptyState()
-            else -> HomeContent(rows = state.rows, onOpenDetail = onOpenDetail)
+            else -> HomeContent(
+                rows = state.rows,
+                wallRequester = wallRequester,
+                firstPosterRequester = firstPosterRequester,
+                topBarRequester = topBarRequester,
+                onOpenDetail = onOpenDetail,
+            )
         }
     }
 }
 
 @Composable
-private fun HomeContent(rows: List<ContentRow>, onOpenDetail: (WorkItem) -> Unit) {
+private fun HomeContent(
+    rows: List<ContentRow>,
+    wallRequester: FocusRequester,
+    firstPosterRequester: FocusRequester,
+    topBarRequester: FocusRequester,
+    onOpenDetail: (WorkItem) -> Unit,
+) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(wallRequester)
+            .focusGroup(),
         contentPadding = PaddingValues(
             horizontal = TvSpec.SafeHorizontal,
             vertical = TvSpec.SafeVertical,
         ),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
-        item { TopBar() }
+        item { TopBar(topBarRequester) }
         items(rows, key = { it.title }) { row ->
-            PosterRow(row = row, onOpenDetail = onOpenDetail)
+            val index = rows.indexOf(row)
+            PosterRow(
+                row = row,
+                isFirstRow = index == 0,
+                isLastRow = index == rows.lastIndex,
+                topBarRequester = topBarRequester,
+                firstItemRequester = if (index == 0) firstPosterRequester else remember { FocusRequester() },
+                onOpenDetail = onOpenDetail,
+            )
         }
         item { SpacerH(40.dp) }
     }
 }
 
 @Composable
-private fun TopBar() {
+private fun TopBar(requester: FocusRequester) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .focusRequester(requester)
+            .focusable(true),
     ) {
-        Box(
-            Modifier
-                .size(20.dp)
-                .background(TvSpec.Accent, androidx.compose.foundation.shape.CircleShape)
-        )
-        Text(
-            "品味",
-            color = TvSpec.Text,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        Box(Modifier.size(20.dp).background(TvSpec.Accent, CircleShape))
+        Text("品味", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
         Text(
             "懂你的影视指南",
             color = TvSpec.Dim,
@@ -104,7 +145,28 @@ private fun TopBar() {
 }
 
 @Composable
-private fun PosterRow(row: ContentRow, onOpenDetail: (WorkItem) -> Unit) {
+private fun PosterRow(
+    row: ContentRow,
+    isFirstRow: Boolean,
+    isLastRow: Boolean,
+    topBarRequester: FocusRequester,
+    firstItemRequester: FocusRequester,
+    onOpenDetail: (WorkItem) -> Unit,
+) {
+    // 行级焦点记忆 + 上下边缘防丢失
+    val rowModifier = Modifier
+        .fillMaxWidth()
+        .focusRestorer { firstItemRequester }
+        .focusProperties {
+            exit = { direction ->
+                when (direction) {
+                    FocusDirection.Up -> if (isFirstRow) topBarRequester else FocusRequester.Default
+                    FocusDirection.Down -> if (isLastRow) FocusRequester.Cancel else FocusRequester.Default
+                    else -> FocusRequester.Default
+                }
+            }
+        }
+
     Column {
         Text(
             text = row.title,
@@ -114,11 +176,27 @@ private fun PosterRow(row: ContentRow, onOpenDetail: (WorkItem) -> Unit) {
             modifier = Modifier.padding(bottom = 4.dp),
         )
         LazyRow(
+            modifier = rowModifier,
             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             items(row.items, key = { it.id }) { item ->
-                PosterCard(item = item, onClick = { onOpenDetail(item) })
+                val isEdge = item == row.items.first() || item == row.items.last()
+                PosterCard(
+                    item = item,
+                    onClick = { onOpenDetail(item) },
+                    modifier = Modifier
+                        .then(
+                            if (item == row.items.first()) Modifier.focusRequester(firstItemRequester)
+                            else Modifier
+                        )
+                        .focusProperties {
+                            // 左右边缘防丢失：到头时取消继续向外游走
+                            if (item == row.items.first()) left = FocusRequester.Cancel
+                            if (item == row.items.last()) right = FocusRequester.Cancel
+                        },
+                    testTag = "poster_${row.title}_${item.id}",
+                )
             }
         }
     }
@@ -143,7 +221,7 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
             SpacerH(8.dp)
             Text(msg, color = TvSpec.Dim, fontSize = 16.sp)
             SpacerH(16.dp)
-            androidx.compose.material3.Button(onClick = retry) { Text("重试") }
+            Button(onClick = retry) { Text("重试") }
         }
     }
 }
@@ -156,6 +234,6 @@ private fun EmptyState() {
 }
 
 @Composable
-private fun SpacerH(h: androidx.compose.ui.unit.Dp) {
-    androidx.compose.foundation.layout.Spacer(Modifier.height(h))
+private fun SpacerH(h: Dp) {
+    Spacer(Modifier.height(h))
 }
