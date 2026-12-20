@@ -49,7 +49,7 @@
 | 部署流水线 | `.github/workflows/deploy-pages.yml`（static/** 改动自动触发） |
 | 交付包 | `releases/pinwei-v1.0.7-cn.apk`（cn 国内版：无 AdMob SDK、包小、适合手机+电视+国内网络） |
 | 官网下载源 | 手机版 `https://truegrid.cc.cd/apk/pinwei-v1.0.7-phone.apk`；电视版 `https://truegrid.cc.cd/apk/pinwei-v1.0.7-tv.apk`（通用链接 `pinwei-v1.0.7.apk` 保留兼容） |
-| 签名 | CI 临时测试密钥（可安装，非上架正式签名；正式签名见 §5） |
+| 签名 | ✅ 正式固定 keystore（2026-12-20 起，指纹 `C4:BC...4D:C9`，覆盖升级生效；见 §5.2） |
 
 > 两个下载链接指向**同一个 APK**（MD5 完全一致），只是文件名不同，目的是提醒用户"这不止能装在手机上，电视也能装"。装到手机自动进竖屏版、装到电视自动进横屏遥控器版。
 
@@ -86,7 +86,7 @@
 
 ## 5. 待确认 / 下一步
 
-1. **正式签名**：当前是 CI 临时测试密钥（真机回归足够）。上架前在仓库 Secrets 配 `ANDROID_SIGNING_B64`（jks base64）、`ANDROID_SIGNING_PASSWORD`、`ANDROID_SIGNING_ALIAS`、`ANDROID_SIGNING_KEY_PASSWORD`，CI 自动改用正式密钥。
+1. ~~**正式签名**：当前是 CI 临时测试密钥。~~ **✅ 已配置（2026-12-20）**：4 个正式签名 Secrets 已就位，CI 自动改用固定 keystore，覆盖升级生效。详见 §5.2（含证书指纹与保管责任）。
 2. **上架渠道**：官网直链下载已可用；上架 Google Play / 国内应用商店属后续分发动作，需正式签名 + 商店素材。
 3. **真机矩阵**：按 §4 清单在手机与电视各跑一遍，异常按「Web 问题→#3、原生问题→#4/本窗口」反馈，附机型 + Android 版本 + 复现步骤。
 
@@ -98,7 +98,7 @@
 
 | 规则 | 说明 | 我们的状态 |
 |---|---|---|
-| 签名一致 | 覆盖安装时，新包签名证书必须与已装旧包**完全一致（字节级）**，否则报"应用未安装 / 签名冲突" | ⚠️ **有问题**：CI 无正式密钥时每次临时生成 keystore，v1.0.6 与 v1.0.7 签名指纹不同（已实测），老用户直接覆盖会失败 |
+| 签名一致 | 覆盖安装时，新包签名证书必须与已装旧包**完全一致（字节级）**，否则报"应用未安装 / 签名冲突" | ✅ **已解决**：2026-12-20 已配固定正式 keystore（指纹 `C4:BC:7E:3E...09:4D:C9`，见 §5.2），此后所有版本签名一致，覆盖升级顺畅 |
 | versionCode 递增 | 系统只认 integer 的 `versionCode`，新包必须 **> 已装版本** 才算升级；`versionName`（如 1.0.7）只是给人看的，不参与判定 | ✅ 已递增 7→8 |
 | minSdk 兼容 | APK 的 `minSdk` 不得高于设备安卓版本 | ✅ minSdk 21（安卓 5.0+），覆盖绝大多数手机/电视盒子 |
 | 未知来源放行 | 国产 ROM（MIUI/EMUI/ColorOS 等）默认拦截"安装未知应用"，需在弹窗里点允许；"纯净模式"可能静默拦截未上架包 | ℹ️ 用户侧一次性开关，官网直链安装时按提示放行即可 |
@@ -107,40 +107,41 @@
 **结论与建议**：
 - 用户**全新安装**（手机/电视首次装）完全没问题——签名、版本都不冲突，装的就是官网这份包。
 - **老用户覆盖安装**要注意：如果之前装过 v1.0.6 或更早的测试包，因签名不同，直接覆盖会失败，需**先卸载旧包再装新版**（本地数据如标记会丢失，密保账号在云端不受影响）。
-- **根治办法**：配一次正式签名 Secrets（见 §5.2），此后所有版本签名固定，覆盖安装顺畅——这也是上架的前提。**PM 已定：覆盖升级功能必须有，正式签名要做。**
+- **根治办法**：✅ **已完成**——2026-12-20 已配固定正式签名 Secrets（见 §5.2），此后所有版本签名固定，覆盖安装顺畅，这也是上架的前提。**PM 定的"覆盖升级功能必须有"已达成。**
 
 ---
 
-## 5.2 正式签名 Secrets 配置指引（给散人，照做即可）
+## 5.2 正式签名（✅ 已配置完成 2026-12-20）
 
-目标：让 CI 用**固定正式 keystore** 签名，从此覆盖升级顺畅（老用户直接装新版不再失败），也是上架前提。CI 逻辑见 `.github/workflows/build-android.yml`：检测到 `ANDROID_SIGNING_B64` 就用正式密钥，否则临时生成测试密钥。
+目标已达成：CI 用**固定正式 keystore** 签名，从此覆盖升级顺畅（老用户直接装新版不再失败），也是上架前提。CI 逻辑见 `.github/workflows/build-android.yml`：检测到 `ANDROID_SIGNING_B64` 就用正式密钥，否则临时生成测试密钥。
 
-**第一步：生成正式 keystore（一次性，本地执行，务必永久保存这个文件）**
+**已配置项（2026-12-20 完成）**
 
-```bash
-keytool -genkeypair -v -keystore pinwei-release.jks \
-  -alias pinwei -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass '你的密码' -keypass '你的密码' \
-  -dname "CN=TrueGrid Pinwei, OU=Pinwei, O=TrueGrid, L=, ST=, C=CN"
-base64 -w 0 pinwei-release.jks > pinwei-signing.b64
-```
-
-> ⚠️ `pinwei-release.jks` 是升级凭据，**丢了就永远无法给老用户覆盖升级**（只能换包名当成新 App）。请离线备份（密码本 + 网盘各一份）。
-
-**第二步：在仓库 Settings → Secrets and variables → Actions 新建 4 个 Repository secrets**
-
-| Secret 名 | 值 | 说明 |
+| Secret 名 | 状态 | 说明 |
 |---|---|---|
-| `ANDROID_SIGNING_B64` | `pinwei-signing.b64` 全文 | jks 的 base64 字符串（单行） |
-| `ANDROID_SIGNING_PASSWORD` | 你的 keystore 密码 | storepass |
-| `ANDROID_SIGNING_ALIAS` | `pinwei` | 第一步的 alias |
-| `ANDROID_SIGNING_KEY_PASSWORD` | 你的 key 密码 | 若与 storepass 相同可留空，CI 自动回退到 `ANDROID_SIGNING_PASSWORD` |
+| `ANDROID_SIGNING_B64` | ✅ 已写入 | jks 的 base64（单行），仓库级 Repository secret |
+| `ANDROID_SIGNING_PASSWORD` | ✅ 已写入 | storepass |
+| `ANDROID_SIGNING_ALIAS` | ✅ 已写入 | `pinwei` |
+| `ANDROID_SIGNING_KEY_PASSWORD` | ✅ 已写入 | 与 storepass 相同 |
 
-**第三步：验证**
+四个 Secret 均通过 GitHub API 用仓库公钥加密写入（HTTP 201），已在 Settings → Secrets and variables → Actions 核验存在（仓库共 8 个 Secret，含 4 个签名项）。
 
-手动触发一次 `build-android.yml`（workflow_dispatch），看构建摘要显示「签名：正式 keystore」即成功。之后所有新包签名固定，覆盖升级可用。
+**keystore 参数与证书指纹（验收比对用）**
 
-**注意**：配正式签名后，新包签名与**此前所有临时测试包**都不同——所以 v1.0.7 及更早的测试包用户，首次升级到正式签名版仍需先卸载旧包一次；从正式签名版往后就都能直接覆盖了。因此**越早配，受影响的存量用户越少**。
+| 项 | 值 |
+|---|---|
+| 别名 alias | `pinwei` |
+| 算法 | RSA 2048 bit，自签名 SHA384withRSA |
+| 有效期 | 10000 天（2026-12-20 → 2054-05-07） |
+| 主体 DN | `CN=TrueGrid Pinwei, OU=Pinwei, O=TrueGrid, L=Shenzhen, ST=Guangdong, C=CN` |
+| **证书 SHA256 指纹** | `C4:BC:7E:3E:F5:30:28:2C:E9:A4:88:52:09:9C:C8:A9:34:86:CF:1E:94:79:D1:7C:3A:3F:F7:34:9B:09:4D:C9` |
+| jks 文件 SHA256 | `e47c6cd85b197a42d48bd35f141c85e85994efe67dbd9f8c61e20e3a08636e4a` |
+
+验收方法：装新版后 `keytool -printcert -jarfile xxx.apk` 或 `apksigner verify --print-certs`，证书 SHA256 应与上表一致，即证明来自正式 keystore。
+
+> ⚠️ **保管责任（重要）**：`pinwei-release.jks` 与密码是**唯一的升级凭据**，丢了就永远无法给老用户覆盖升级（只能换包名当新 App）。本地备份位于 `android/signing/`（已被 `.gitignore` 排除，不会进仓库），含 `pinwei-release.jks` / `pinwei-signing.password` / `pinwei-signing.b64`。**请离线再备份一份**（密码本 + 网盘/私密仓库各一份），并只交给可信的人。Secret 已加密存于 GitHub，但密码本身也请单独留存。
+
+**覆盖升级注意**：配正式签名后，新包签名与**此前所有临时测试包**都不同——所以 v1.0.7 及更早的测试包用户，首次升级到正式签名版仍需先卸载旧包一次；从正式签名版往后就都能直接覆盖了。
 
 ---
 
@@ -168,9 +169,9 @@ PM 提醒：电视端可能要**锁定/内置新版 WebView 内核**才能正常
 
 ## 6. 一句话总结 + 你的待办
 
-**一句话总结**：两个 APP 已合为一个 v1.0.7 安装包，官网给出手机版 / 电视版两个下载链接（同一包、两个文件名，提醒用户 TV 也能装）；覆盖升级功能必须有，因此要配正式签名固定 keystore（§5.2）；电视端真机测须留意系统 WebView 版本（§5.3）。
+**一句话总结**：两个 APP 已合为一个 v1.0.7 安装包，官网给出手机版 / 电视版两个下载链接（同一包、两个文件名，提醒用户 TV 也能装）；覆盖升级硬前提已达成——正式签名固定 keystore 已配置（§5.2，指纹 `C4:BC...4D:C9`），此后签名固定、覆盖升级顺畅；电视端真机测须留意系统 WebView 版本（§5.3）。
 
 **你的待办**：
 1. 打开 `truegrid.cc.cd` 点「App 下载」，确认有"手机版 / 电视版"两个入口且都能下载安装；
 2. 把 `pinwei-v1.0.7-phone.apk` 装手机、`pinwei-v1.0.7-tv.apk` 装电视，按 §4 的 B / C 组各跑一遍；**老电视先确认系统 ≥ Android 5.0（arm7 CPU 本身不挑，见 §5.3.1），再记录系统 WebView 版本，错版/空白优先怀疑它（§5.3.2）**；
-3. **让散人按 §5.2 配 4 个正式签名 Secrets**——这是覆盖升级的硬前提，越早配受影响的存量用户越少。配后手动触发一次 CI 验证摘要显示「正式 keystore」。
+3. ~~**让散人按 §5.2 配 4 个正式签名 Secrets**~~ → **✅ 已完成（2026-12-20）**：4 个 Secrets 已配置、CI 已手动触发验证（run `50621112483`），签名为正式 keystore（指纹 `C4:BC...4D:C9`）。**唯一遗留：请把 `android/signing/` 的 keystore + 密码离线备份一份**（见 §5.2 保管责任）。
