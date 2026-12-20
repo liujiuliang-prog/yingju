@@ -34,11 +34,12 @@ android {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 10
-        versionName '1.0.8'
-        // 方向默认竖屏（phone 继承，tv flavor 覆盖为 landscape）。
-        // 放 defaultConfig 保证四个变体都有该 key，避免跨维度 flavor 整体赋值互相覆盖。
-        manifestPlaceholders = [screenOrientation: 'portrait']
+        versionCode 11
+        versionName '1.0.9'
+        // 方向默认竖屏（phone 继承，tv/tvx5 flavor 覆盖为 landscape）。
+        // 放 defaultConfig 保证所有变体都有这两个 key，避免跨维度 flavor 整体赋值互相覆盖。
+        // launcherActivity：tvx5 变体切到 X5 内核版 Activity，其余变体用系统 WebView 版。
+        manifestPlaceholders = [screenOrientation: 'portrait', launcherActivity: '.MainActivity']
     }
 
     // v1.0.6：国内版 / 国际版分包；v1.0.8：叠加 device 维度，手机/电视拆成两个独立包。
@@ -88,7 +89,21 @@ android {
         tv {
             dimension 'device'
             applicationIdSuffix '.tv'
-            manifestPlaceholders = [screenOrientation: 'landscape']
+            manifestPlaceholders = [screenOrientation: 'landscape', launcherActivity: '.MainActivity']
+            buildConfigField 'String', 'DEVICE_TYPE', '"tv"'
+        }
+        // v1.1.0 X5 内核电视包（专治系统 WebView 被阉割的国产电视）：
+        // - 独立包名 ...tvx5，与系统 WebView 版 tv 包共存，用户按电视情况选装。
+        // - 用 X5 自带内核渲染，绕开阉割的系统 WebView；公网版 SDK 首次联网拉内核。
+        // - launcher 切到 MainActivityX5（src/tvx5 sourceSet），前端仍按 TV 布局（DEVICE_TYPE=tv）。
+        // - minSdk 保持 21（Android 5.0+）：覆盖 Android 5.1 国产电视。X5 官方标称 6.0 起，
+        //   但纯 jar SDK 无 minSdk 硬限；内核能否在 5.x 加载取决于腾讯下发的内核版本，真机验证。
+        //   若 5.1 上 X5 内核加载失败，QbSdk 会自动降级到系统内核（此场景本机本就显示不全，
+        //   不会更差），届时改走 Bromite 自带内核浏览器方案。
+        tvx5 {
+            dimension 'device'
+            applicationIdSuffix '.tvx5'
+            manifestPlaceholders = [screenOrientation: 'landscape', launcherActivity: '.MainActivityX5']
             buildConfigField 'String', 'DEVICE_TYPE', '"tv"'
         }
     }
@@ -127,4 +142,9 @@ dependencies {
     // cn/intl 两版通用、minSdk 21 兼容（不引入 zxing-android-embedded 的 minSdk24/support 冲突）。
     // 相机预览与解码由自写 ScanActivity 用 framework Camera API 完成，工程仍零第三方 UI 依赖。
     implementation 'com.google.zxing:core:3.5.3'
+
+    // v1.1.0 X5 内核：仅 tvx5 变体引入公网版 SDK（<1MB），其余包完全不含 X5。
+    // 公网版负责从腾讯服务器拉取内核并授权；内核首次需联网下载（几十 MB）。
+    // 若日后申请到静态内核，只需把内核文件放进 assets 并调 installLocalTbsCore，逻辑不变。
+    tvx5Implementation 'com.tencent.tbs:tbssdk:44286'
 }

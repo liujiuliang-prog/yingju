@@ -40,8 +40,10 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
 
+        <!-- v1.1.0：launcher 由 flavor placeholder 决定——普通包用 .MainActivity（系统 WebView），
+             tvx5 包用 .MainActivityX5（X5 内核），专治系统 WebView 被阉割的国产电视。 -->
         <activity
-            android:name=".MainActivity"
+            android:name="${launcherActivity}"
             android:exported="true"
             android:screenOrientation="${screenOrientation}"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"

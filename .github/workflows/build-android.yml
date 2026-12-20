@@ -1,12 +1,12 @@
-name: 品味 · 构建安卓四版本 APK（国内/国际 × 手机/电视）
+name: 品味 · 构建安卓 APK（国内/国际 × 手机/电视/X5电视）
 
 # 沙箱无 Android SDK、Google Maven 不可达，APK 出包走 GitHub Actions。
 # 仅 android/ 目录改动或手动触发时构建，避免每次网页提交都触发。
-# v1.0.8 起两个维度（edition × device）共 4 个包：
+# 两个维度（edition × device）：
 #   cnPhone  com.truegrid.pinwei.phone      官网手机版（固定竖屏）
-#   cnTv     com.truegrid.pinwei.tv         官网电视版（固定横屏）
-#   intlPhone com.truegrid.pinwei.intl.phone 国际手机版（+AdMob/Stremio）
-#   intlTv    com.truegrid.pinwei.intl.tv    国际电视版
+#   cnTv     com.truegrid.pinwei.tv         官网电视版（固定横屏，系统 WebView）
+#   cnTvx5   com.truegrid.pinwei.tvx5       官网 X5 电视版（固定横屏，X5 内核，治阉割 WebView）
+#   intlPhone / intlTv / intlTvx5           国际版（+AdMob/Stremio）
 # 手机/电视方向在构建期固化，不再运行时判断，根除国产盒子误判。
 on:
   workflow_dispatch:
@@ -67,13 +67,14 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: 构建四版本 Release APK（国内/国际 × 手机/电视）
+      - name: 构建 Release APK（国内/国际 × 手机/电视/X5电视）
         working-directory: android
         # 签名参数已由上一步写入 GITHUB_ENV，此处不再用 secrets 覆盖（否则空值会冲掉临时密钥配置）。
-        # v1.0.8 四变体：cnPhone / cnTv / intlPhone / intlTv。
+        # 六变体：cnPhone / cnTv / cnTvx5 / intlPhone / intlTv / intlTvx5。
+        # X5 公网版 SDK 从 Maven Central 拉取，内核运行时由腾讯服务器下发，无需额外密钥。
         run: |
           chmod +x gradlew
-          ./gradlew assembleCnPhoneRelease assembleCnTvRelease assembleIntlPhoneRelease assembleIntlTvRelease --no-daemon --stacktrace
+          ./gradlew assembleCnPhoneRelease assembleCnTvRelease assembleCnTvx5Release assembleIntlPhoneRelease assembleIntlTvRelease assembleIntlTvx5Release --no-daemon --stacktrace
 
       - name: 定位 APK 并重命名
         id: apk
@@ -81,22 +82,30 @@ jobs:
           OUT=android/app/build/outputs/apk
           CNP=$(find "$OUT/cnPhone/release" -name '*.apk' | head -1)
           CNT=$(find "$OUT/cnTv/release" -name '*.apk' | head -1)
+          CNX=$(find "$OUT/cnTvx5/release" -name '*.apk' | head -1)
           IP=$(find "$OUT/intlPhone/release" -name '*.apk' | head -1)
           IT=$(find "$OUT/intlTv/release" -name '*.apk' | head -1)
+          IX=$(find "$OUT/intlTvx5/release" -name '*.apk' | head -1)
           test -n "$CNP" || { echo "未找到国内手机版 APK"; exit 1; }
           test -n "$CNT" || { echo "未找到国内电视版 APK"; exit 1; }
+          test -n "$CNX" || { echo "未找到国内 X5 电视版 APK"; exit 1; }
           test -n "$IP" || { echo "未找到国际手机版 APK"; exit 1; }
           test -n "$IT" || { echo "未找到国际电视版 APK"; exit 1; }
-          # 官网下载名与 version.json 保持一致（v1.0.8）。
+          test -n "$IX" || { echo "未找到国际 X5 电视版 APK"; exit 1; }
+          # 官网下载名与 version.json 保持一致（v1.0.9）。
           mkdir -p apk-out
-          cp "$CNP" apk-out/pinwei-v1.0.8-phone.apk
-          cp "$CNT" apk-out/pinwei-v1.0.8-tv.apk
-          cp "$IP" apk-out/pinwei-v1.0.8-intl-phone.apk
-          cp "$IT" apk-out/pinwei-v1.0.8-intl-tv.apk
-          echo "cnphone=apk-out/pinwei-v1.0.8-phone.apk" >> $GITHUB_OUTPUT
-          echo "cntv=apk-out/pinwei-v1.0.8-tv.apk" >> $GITHUB_OUTPUT
-          echo "intlphone=apk-out/pinwei-v1.0.8-intl-phone.apk" >> $GITHUB_OUTPUT
-          echo "intltv=apk-out/pinwei-v1.0.8-intl-tv.apk" >> $GITHUB_OUTPUT
+          cp "$CNP" apk-out/pinwei-v1.0.9-phone.apk
+          cp "$CNT" apk-out/pinwei-v1.0.9-tv.apk
+          cp "$CNX" apk-out/pinwei-v1.0.9-tvx5.apk
+          cp "$IP" apk-out/pinwei-v1.0.9-intl-phone.apk
+          cp "$IT" apk-out/pinwei-v1.0.9-intl-tv.apk
+          cp "$IX" apk-out/pinwei-v1.0.9-intl-tvx5.apk
+          echo "cnphone=apk-out/pinwei-v1.0.9-phone.apk" >> $GITHUB_OUTPUT
+          echo "cntv=apk-out/pinwei-v1.0.9-tv.apk" >> $GITHUB_OUTPUT
+          echo "cntvx5=apk-out/pinwei-v1.0.9-tvx5.apk" >> $GITHUB_OUTPUT
+          echo "intlphone=apk-out/pinwei-v1.0.9-intl-phone.apk" >> $GITHUB_OUTPUT
+          echo "intltv=apk-out/pinwei-v1.0.9-intl-tv.apk" >> $GITHUB_OUTPUT
+          echo "intltvx5=apk-out/pinwei-v1.0.9-intl-tvx5.apk" >> $GITHUB_OUTPUT
 
       - name: 上传国内手机版 APK（官网）
         uses: actions/upload-artifact@v4
@@ -110,6 +119,13 @@ jobs:
         with:
           name: pinwei-apk-cn-tv
           path: ${{ steps.apk.outputs.cntv }}
+          retention-days: 90
+
+      - name: 上传国内 X5 电视版 APK（官网，治阉割 WebView）
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinwei-apk-cn-tvx5
+          path: ${{ steps.apk.outputs.cntvx5 }}
           retention-days: 90
 
       - name: 上传国际手机版 APK
@@ -126,11 +142,18 @@ jobs:
           path: ${{ steps.apk.outputs.intltv }}
           retention-days: 90
 
+      - name: 上传国际 X5 电视版 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinwei-apk-intl-tvx5
+          path: ${{ steps.apk.outputs.intltvx5 }}
+          retention-days: 90
+
       - name: 构建摘要
         run: |
-          echo "✅ 四版本 APK 构建成功" >> $GITHUB_STEP_SUMMARY
-          echo "- 国内手机版（com.truegrid.pinwei.phone，竖屏）：pinwei-v1.0.8-phone.apk" >> $GITHUB_STEP_SUMMARY
-          echo "- 国内电视版（com.truegrid.pinwei.tv，横屏）：pinwei-v1.0.8-tv.apk" >> $GITHUB_STEP_SUMMARY
-          echo "- 国际手机版（com.truegrid.pinwei.intl.phone）：pinwei-v1.0.8-intl-phone.apk" >> $GITHUB_STEP_SUMMARY
-          echo "- 国际电视版（com.truegrid.pinwei.intl.tv）：pinwei-v1.0.8-intl-tv.apk" >> $GITHUB_STEP_SUMMARY
+          echo "✅ 六版本 APK 构建成功" >> $GITHUB_STEP_SUMMARY
+          echo "- 国内手机版（com.truegrid.pinwei.phone，竖屏）：pinwei-v1.0.9-phone.apk" >> $GITHUB_STEP_SUMMARY
+          echo "- 国内电视版（com.truegrid.pinwei.tv，横屏，系统内核）：pinwei-v1.0.9-tv.apk" >> $GITHUB_STEP_SUMMARY
+          echo "- 国内 X5 电视版（com.truegrid.pinwei.tvx5，横屏，X5 内核）：pinwei-v1.0.9-tvx5.apk" >> $GITHUB_STEP_SUMMARY
+          echo "- 国际手机版 / 电视版 / X5电视版：pinwei-v1.0.9-intl-*.apk" >> $GITHUB_STEP_SUMMARY
           echo "- 签名：${{ secrets.ANDROID_SIGNING_B64 != '' && '正式 keystore' || 'debug 签名（测试包）' }}" >> $GITHUB_STEP_SUMMARY

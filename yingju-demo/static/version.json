@@ -1,9 +1,10 @@
 {
-  "version": "1.0.8",
-  "versionCode": 10,
-  "phoneApk": "/apk/pinwei-v1.0.8-phone.apk",
-  "tvApk": "/apk/pinwei-v1.0.8-tv.apk",
-  "apk": "/apk/pinwei-v1.0.8-phone.apk",
-  "notes": "v1.0.8（versionCode 10）：手机/电视拆成两个独立包，按设备选装，方向在构建期固化（手机竖屏、电视横屏），彻底移除运行时设备检测，根除国产盒子误判。手机包 com.truegrid.pinwei.phone；电视包 com.truegrid.pinwei.tv。重要：与旧版 com.truegrid.pinwei 包名不同，无法覆盖升级——装新版前请先卸载旧包（两个可共存）。",
+  "version": "1.0.9",
+  "versionCode": 11,
+  "phoneApk": "/apk/pinwei-v1.0.9-phone.apk",
+  "tvApk": "/apk/pinwei-v1.0.9-tv.apk",
+  "tvx5Apk": "/apk/pinwei-v1.0.9-tvx5.apk",
+  "apk": "/apk/pinwei-v1.0.9-phone.apk",
+  "notes": "v1.0.9（versionCode 11）：新增 X5 内核电视版（com.truegrid.pinwei.tvx5），专为系统 WebView 被阉割的国产电视设计——自带内核渲染，绕开阉割的 WebView。首次打开需联网下载 X5 内核（几十 MB），下载后海报/页面正常显示。普通电视继续用 tv 版（系统内核，体积小巧）。手机包 com.truegrid.pinwei.phone、电视包 com.truegrid.pinwei.tv、X5电视包 com.truegrid.pinwei.tvx5 三者包名不同可共存；与旧版 com.truegrid.pinwei 无法覆盖升级，装新版前请先卸载旧包。",
   "updated": "2026-12-20"
 }

@@ -171,7 +171,7 @@ img{display:block;max-width:100%}
 .hidden{display:none!important}
 
 /* ---------- 双端骨架 ---------- */
-.app{height:100dvh;overflow:hidden}
+.app{height:100vh;height:100dvh;overflow:hidden}
 /* v1.31 修问题6：head 首帧判定已给 <html> 打模式类，但 #app 容器原先硬编码 class="app tv"，
    要等 body 末尾 applyMode() 才切成 mobile；这段启动期 tv grid 布局会把顶栏 .brand-mobile
    错位排到右下角（竖版等待期右下角的藤叶「品味」logo）。去掉硬编码 tv 后，JS 接管前
@@ -670,7 +670,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .sort-live button.on{background:var(--accent);border-color:var(--accent);color:#161206}
 /* 发现筛选：默认只有核心行；更多筛选从右侧滑出为胶囊抽屉，竖版同结构贴底 */
 .filter-overlay{justify-content:flex-end;padding:0;background:rgba(5,8,12,.58);backdrop-filter:blur(12px);z-index:95}
-.filter-drawer{display:none;flex-direction:column;width:min(644px,94vw);height:100dvh;max-height:none;margin:0;border:0;border-left:1px solid rgba(255,255,255,.07);border-radius:0;background:linear-gradient(180deg,rgba(22,27,35,.98),rgba(16,20,27,.98));box-shadow:-30px 0 80px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .24s ease;overflow:hidden}
+.filter-drawer{display:none;flex-direction:column;width:min(644px,94vw);height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-left:1px solid rgba(255,255,255,.07);border-radius:0;background:linear-gradient(180deg,rgba(22,27,35,.98),rgba(16,20,27,.98));box-shadow:-30px 0 80px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .24s ease;overflow:hidden}
 .filter-drawer.on{display:flex;transform:none}
 #filter-panel{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 .filter-drawer .fd-head{padding:24px 26px 16px;border-bottom:1px solid rgba(255,255,255,.06);gap:14px}
@@ -728,7 +728,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .sidebar::-webkit-scrollbar{width:4px}
 .sidebar::-webkit-scrollbar-thumb{background:#2b3542;border-radius:4px}
 .sidebar::-webkit-scrollbar-track{background:transparent}
-.filter-dialog{width:min(1000px,95vw);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 100px rgba(0,0,0,.7);overflow:hidden}
+.filter-dialog{width:min(1000px,95vw);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 100px rgba(0,0,0,.7);overflow:hidden}
 .fd-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
 .fd-head h2{margin:0;font-size:18px;font-weight:800}
 .fd-head .clear{border:none;background:none;color:var(--dim);font-size:13px;font-weight:700;outline:none;padding:8px 6px}
@@ -782,8 +782,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .fd-ok{margin-left:auto;min-width:132px;border-radius:999px!important;background:rgba(198,161,92,.16)!important;color:var(--accent2)!important;border:1px solid rgba(198,161,92,.42)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:11px 24px;font-size:14px;font-weight:800}
 /* v0.9.2 竖版：点状态栏「筛选」→ 85% 底部抽屉；分组平铺，不做折叠树 */
 .mobile .overlay.filter-overlay{align-items:flex-end;padding:0}
-.mobile .filter-dialog{width:100%;max-height:86dvh;border-radius:18px 18px 0 0}
-.mobile .filter-drawer{width:100%;height:85dvh;max-height:85dvh;border-left:0;border-top:1px solid rgba(255,255,255,.08);border-radius:18px 18px 0 0;background:#121720;transform:translateY(103%)}
+.mobile .filter-dialog{width:100%;max-height:86vh;max-height:86dvh;border-radius:18px 18px 0 0}
+.mobile .filter-drawer{width:100%;height:85vh;height:85dvh;max-height:85vh;max-height:85dvh;border-left:0;border-top:1px solid rgba(255,255,255,.08);border-radius:18px 18px 0 0;background:#121720;transform:translateY(103%)}
 .mobile .filter-drawer.on{transform:none}
 .mobile .filter-drawer .fd-head{padding:18px 18px 12px}
 .mobile .filter-drawer .fd-body{padding:4px 18px 16px}
@@ -928,7 +928,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .overlay{position:fixed;inset:0;background:rgba(4,7,11,.76);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
 .overlay.on{display:flex}
 .sheet-overlay{align-items:flex-end;padding:0}
-.sheet{width:min(520px,100%);max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -24px 70px rgba(0,0,0,.6)}
+.sheet{width:min(520px,100%);max-height:86vh;max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -24px 70px rgba(0,0,0,.6)}
 .sheet-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .sheet-head .ua{width:46px;height:46px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:22px;color:var(--accent2);flex:none}
 .sheet-head b{font-size:17px}
@@ -978,7 +978,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .dm-thanks h3{margin:12px 0 8px;font-size:18px;color:var(--accent2)}
 .dm-thanks .dq{font-size:12px;font-style:italic;color:var(--dim);line-height:1.6}
 @keyframes dk-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.detail{width:min(1120px,96vw);max-height:92dvh;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#111820;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.7)}
+.detail{width:min(1120px,96vw);max-height:92vh;max-height:92dvh;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#111820;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.7)}
 .detail-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
 .detail-hero{height:150px;background:linear-gradient(180deg,rgba(17,24,32,.28),rgba(17,24,32,.96)),var(--hero,#222);background-size:cover;background-position:center;position:relative}
 /* 返回按钮固定在浮层上，不随详情正文滚动；返回箭头＋文字，手机/TV 均可按返回键关闭。
@@ -1071,7 +1071,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .overlay{padding:0;align-items:flex-end}
 /* v1.22: 手机端弹窗贴底时限制高度并可滚动，避免内容超出屏幕顶部被顶掉（下载页等长弹窗） */
 .mobile .modal{max-height:94vh;max-height:94dvh;border-radius:18px 18px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.mobile .detail{width:100%;max-height:94dvh;border-radius:18px 18px 0 0}
+.mobile .detail{width:100%;max-height:94vh;max-height:94dvh;border-radius:18px 18px 0 0}
 .mobile .detail-close{right:16px;top:12px;height:40px;font-size:14px}
 .mobile .detail-hero{height:112px}
 .mobile .detail-body{padding:0 16px 20px;margin-top:-36px}
@@ -1264,7 +1264,7 @@ body[data-input="pointer"] .action-btn:focus{outline:none;box-shadow:none}
    多级手风琴树带面包屑＋独立滚动区，内容量大，用抽屉(drawer)比轻量下拉(dropdown)更稳妥。 */
 /* v0.8.8：抽屉紧贴顶部主导航（56px 顶栏 + 52px 主导航行）正下方展开 */
 .mobile #mobile-menu-overlay{align-items:flex-start;padding:108px 0 0;background:rgba(4,7,11,.55)}
-.mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100dvh - 120px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
+.mobile #mobile-menu-overlay .mobile-menu-sheet{max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);border-radius:0 0 18px 18px;border-top:0;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:topSheetIn .22s ease}
 .mobile-menu-sheet{display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 @keyframes topSheetIn{from{transform:translateY(-16px);opacity:.5}to{transform:none;opacity:1}}
 /* v1.52：☰ 快捷工具已移除，浏览工具收编进账号菜单；mobile-menu-overlay 保留兼容但不再由顶栏触发 */
@@ -1397,7 +1397,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 .app.tv .nav-group>.nav-sub{
   position:absolute;left:calc(100% + 10px);top:0;
   width:340px;max-width:calc(100vw - var(--side-w) - 32px);
-  max-height:calc(100dvh - 84px);overflow-y:auto;
+  max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;
   margin:0;padding:14px 16px;
   border:1px solid var(--line);border-radius:12px;
   background:#0F1319;box-shadow:0 20px 60px rgba(0,0,0,.62);
@@ -6097,7 +6097,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
   /* v1.21 APP 内「检查更新」（PM 口径：APP 的 ⚙️ 里更重要的是更新版本，而非下载）。
      APP_VERSION 与本包 versionName 同步；远端 version.json 记录最新版本，点击时请求对比。
      version.json 不存在/请求失败时优雅降级为"无法获取，可到官网查看"。 */
-  const APP_VERSION = '1.0.8';
+  const APP_VERSION = '1.0.9';
   const UPDATE_TEXT = {
     zh: {
       title: '检查更新',
@@ -6180,7 +6180,9 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
           return 0;
         };
         if (latest && cmp(latest, APP_VERSION) > 0) {
-          const url = (isTvDeviceUA() ? j.tvApk : j.phoneApk) || j.apk || APP_APK_PHONE;
+          // v1.0.9：X5 内核版（URL 带 kernel=x5）更新时拉 tvx5 包，普通 TV 拉 tv 包。
+          const isX5 = new URLSearchParams(location.search).get('kernel') === 'x5';
+          const url = isX5 && j.tvx5Apk ? j.tvx5Apk : (isTvDeviceUA() ? j.tvApk : j.phoneApk) || j.apk || APP_APK_PHONE;
           st.innerHTML = `<b>${esc(U.found)}：${esc(latest)}</b><br><span style="color:var(--dim);font-size:12px">${esc(j.notes || '')}</span>` + `<div style="margin-top:14px"><a class="btn primary" href="${esc(url)}" style="text-decoration:none;display:inline-block">${esc(U.dl)}</a></div>`;
         } else {
           st.textContent = U.latest;
@@ -6245,12 +6247,17 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
     return `<button type="button" class="home-dl-bar focusable" id="home-dl-bar">` + `<span class="hdb-ico">⬇</span>` + `<span class="hdb-txt"><b>${esc(t('App 下载'))} · ${esc(t('手机 / 电视'))}</b>` + `<small>${esc(t('同一账号，跨设备同步你的标记与口味档案'))}</small></span>` + `<span class="hdb-go">${esc(dl().btn)} ›</span></button>`;
   }
   // v1.0.8：手机/电视两个独立 APK（不同包名、不同方向），按设备选装。
-  const APP_APK_PHONE = '/apk/pinwei-v1.0.8-phone.apk';
-  const APP_APK_TV = '/apk/pinwei-v1.0.8-tv.apk';
+  const APP_APK_PHONE = '/apk/pinwei-v1.0.9-phone.apk';
+  const APP_APK_TV = '/apk/pinwei-v1.0.9-tv.apk';
+  const APP_APK_TVX5 = '/apk/pinwei-v1.0.9-tvx5.apk';
   function openAppDownload() {
     const D = dl();
+    const zh = () => (navigator.language || '').toLowerCase().indexOf('zh') === 0;
+    // v1.0.9：新增 X5 内核电视版——专治系统 WebView 被阉割的国产电视（自带内核、首次联网下载）。
+    // 说明文案用中英双语简短标注，避免为单一入口扩充五语字典。
+    const x5Note = zh() ? '自带 X5 内核，专治老电视/国产盒子海报空白；首次联网下载内核' : 'Built-in X5 engine — fixes blank posters on old/stripped WebView TVs; downloads core on first run';
     // 每项：[显示名, 类别, 标签, 说明, 下载URL]；URL 非空即渲染下载按钮。
-    const platforms = [[D.phone, 'Android', D.tag, D.phoneNote, APP_APK_PHONE], [D.tv, 'Android TV', D.tag, D.tvNote, APP_APK_TV], ['Windows 版', '电脑', '规划中', D.win, ''], ['macOS 版', '电脑', '规划中', D.mac, ''], ['Linux 版', '电脑', '规划中', D.lin, '']];
+    const platforms = [[D.phone, 'Android', D.tag, D.phoneNote, APP_APK_PHONE], [D.tv, 'Android TV', D.tag, D.tvNote, APP_APK_TV], [zh() ? '电视版（X5 内核）' : 'TV (X5 engine)', 'Android TV', D.tag, x5Note, APP_APK_TVX5], ['Windows 版', '电脑', '规划中', D.win, ''], ['macOS 版', '电脑', '规划中', D.mac, ''], ['Linux 版', '电脑', '规划中', D.lin, '']];
     $('#modal-box').classList.add('download-modal');
     openModal(`<h3>${esc(t('App 下载'))}</h3>
     <p>${esc(t('同一账号，跨设备同步你的标记与口味档案'))}</p>

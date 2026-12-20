@@ -1,0 +1,527 @@
+package com.truegrid.pinwei;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.SearchManager;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import com.tencent.smtt.sdk.CookieManager;
+import com.tencent.smtt.sdk.WebChromeClient;
+import com.tencent.smtt.sdk.WebSettings;
+import com.tencent.smtt.sdk.WebView;
+import com.tencent.smtt.sdk.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 品味 · 安卓 WebView 外壳（v1.0.8 起手机/电视拆成两个独立包）。
+ *
+ * 设计口径：
+ * - 设备类型由构建期 device flavor 注入 BuildConfig.DEVICE_TYPE（phone/tv），
+ *   不再运行时猜测——彻底消除国产盒子被误判成手机的问题。
+ * - 手机包固定竖屏、电视包固定横屏（Manifest screenOrientation 也按 flavor 固化）；
+ *   播放片花/影评全屏时由 WebChromeClient 临时切横屏，退出恢复各包默认方向。
+ * - 两包共用同一份 Web 页面，靠 ?mode=tv|mobile 注入决定 UI 布局与扫码/二维码。
+ * - DPAD / OK / 菜单键透传给网页；Home / 音量是系统键，不拦截。
+ * - 返回键分层：全屏视频先退全屏 → 网页浮层 → 页面历史 → 退出。
+ */
+public class MainActivityX5 extends Activity {
+    private static final String TAG = "PinweiAPK";
+    // 外壳契约（冻结，勿随 Web 改动）：BASE_URL 指向生产域。
+    // Web 的 UI/功能/bug 修复通过 Pages 部署即时生效，无需改此常量或重打包 APK。
+    // 仅当域名/路径真正迁移时才改这里并重出包。详见 APP外壳契约_v1.md。
+    private static final String BASE_URL = "https://truegrid.cc.cd/";
+
+    private WebView web;
+    private PinweiChromeClient chrome;
+    private FrameLayout root;
+    private View customView;
+    private com.tencent.smtt.export.external.interfaces.IX5WebChromeClient.CustomViewCallback customViewCallback;
+    private int originalOrientation;
+    private boolean isTv;
+    private long lastBackAt = 0L;
+    private boolean destroyed = false;
+    // v1.9 广告生命周期：标记是否经历过 onPause，用于区分"冷启动"与"切回前台"。
+    // 开屏只在切回前台时展示（冷启动不弹，符合官方"加载屏期间不打断"最佳实践）。
+    private boolean wasPaused = false;
+    // v1.10 扫码：请求码 + 是否支持相机（TV 无相机时隐藏扫码入口）。
+    private static final int REQ_SCAN = 42;
+    private boolean hasCamera = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        super.onCreate(savedInstanceState);
+
+        // v1.0.8：设备类型来自构建期 flavor（phone/tv），不再运行时猜测。
+        // 国产盒子常被误判成手机（无 LEANBACK feature），改由用户按设备选装对应包即可根除。
+        isTv = "tv".equals(BuildConfig.DEVICE_TYPE);
+        originalOrientation = isTv
+                ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;  // 手机固定竖屏
+        setRequestedOrientation(originalOrientation);
+        // v1.10：检测相机硬件，供网页端决定是否显示「扫一扫」入口。
+        hasCamera = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+                || android.hardware.Camera.getNumberOfCameras() > 0;
+
+        // v1.1.0 X5：尽早初始化内核（公网版首次联网下载，可能耗时数秒）。
+        // onViewInitFinished 在内核可用时回调——若首次用的是系统内核（被阉割→显示不全），
+        // 这里强制 reload 一次让页面走 X5 内核重渲染。ok=false 也 reload（此时 X5 降级到系统内核，
+        // 至少不比原来差），并记录日志便于真机诊断。
+        try {
+            com.tencent.smtt.sdk.QbSdk.initX5Environment(getApplicationContext(),
+                    new com.tencent.smtt.sdk.QbSdk.PreInitCallback() {
+                        @Override public void onCoreInitFinished() {}
+                        @Override public void onViewInitFinished(boolean ok) {
+                            Log.i(TAG, "X5 init finished: " + ok
+                                    + ", inited=" + com.tencent.smtt.sdk.QbSdk.isTbsCoreInited());
+                            runOnUiThread(() -> {
+                                if (!destroyed && web != null) {
+                                    web.reload();
+                                }
+                            });
+                        }
+                    });
+        } catch (Throwable t) {
+            Log.w(TAG, "X5 init failed: " + t.getMessage());
+        }
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        root.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        // v1.9 广告：开屏/插页初始化钩子（intl 接 AdMob / cn 空实现）。
+        // 总开关 ADMOB_ENABLED=false 时两版均 no-op，零副作用；账号/ID 到位后仅改 intl 开关即上线。
+        AdSplash.init(this);
+
+        configureWebView();
+        // v1.0.9：带 kernel=x5 让前端「检查更新」拉 tvx5 包而非普通 tv 包。
+        web.loadUrl(BASE_URL + "?mode=" + (isTv ? "tv" : "mobile") + "&kernel=x5");
+    }
+
+    private void configureWebView() {
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        // v1.0.4：Web 侧高频迭代（登录态/账号菜单等即时修复），真机 WebView 用默认缓存
+        // 会命中旧页面导致"修复已上线但真机仍是老行为"。强制不走缓存，每次启动取线上最新。
+        // 本应用是轻量 SPA（单页 <600KB），无缓存的性能代价可忽略。
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        String ua = s.getUserAgentString();
+        if (ua == null || ua.isEmpty()) {
+            ua = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
+        }
+        // v1.2：拼接 flavor 版本标识（intl=PinweiIntl / cn=空）。网页端 YJAds 据此判定是否
+        // 激活广告框架——国际版可激活、国内版永不激活(将来阉割)。开关默认仍全关，属预留。
+        s.setUserAgentString(ua + " PinweiAndroid/1.0 (" + (isTv ? "TV" : "Phone") + ")"
+                + getString(R.string.edition_tag));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        }
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleExternalUrl(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, com.tencent.smtt.export.external.interfaces.WebResourceRequest request) {
+                return handleExternalUrl(request.getUrl().toString());
+            }
+        });
+
+        // v1.0.7：APP 内点「立即下载」拿 APK 时，WebView 自身不处理二进制下载。
+        // 交给系统浏览器（ACTION_VIEW）走标准下载/安装流程，避免点了没反应。
+        // 只放行本站 apk/ 路径，其它下载请求不干预。
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if (url == null) return;
+            try {
+                Uri u = Uri.parse(url);
+                String host = u.getHost();
+                String path = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.US);
+                String h = host == null ? "" : host.toLowerCase(Locale.US);
+                if ((isHostOrSub(h, "truegrid.cc.cd") || isHostOrSub(h, "pages.dev"))
+                        && path.startsWith("/apk/") && path.endsWith(".apk")) {
+                    Intent dl = new Intent(Intent.ACTION_VIEW, u);
+                    dl.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(dl); }
+                    catch (ActivityNotFoundException e) {
+                        Toast.makeText(this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "bad download url: " + e.getMessage());
+            }
+        });
+
+        // v1.0.5：JS 桥接——供简介页「分享到播放器」把搜索关键字交给系统里的
+        // TVBox 系播放器（FongMi/影视仓等支持 ACTION_SEARCH 带词直达搜索页）。
+        // v1.10：同一桥接对象新增 scanQR()/hasCamera()——扫电视配对二维码。
+        web.addJavascriptInterface(new PinweiBridge(), "PinweiBridge");
+
+        chrome = new PinweiChromeClient();
+        web.setWebChromeClient(chrome);
+        web.requestFocus();
+    }
+
+    /**
+     * v1.0.5 分享到播放器桥接。
+     * 网页侧调用 PinweiBridge.shareSearch(keyword)：
+     * 1) 优先发 ACTION_SEARCH（SearchManager.QUERY=keyword）——FongMi/影视仓等
+     *    TVBox 系播放器声明了该 intent-filter，收到后带词直达搜索页；
+     * 2) 无应用响应时降级为 ACTION_SEND 文本分享（微信/备忘录/浏览器等可接收）；
+     * 3) 仍无处理器返回 false，网页侧据此提示手动复制。
+     * 返回 boolean 给网页，便于 UI 反馈。所有调用都在 UI 线程执行。
+     */
+    public class PinweiBridge {
+        @android.webkit.JavascriptInterface
+        public boolean shareSearch(final String keyword) {
+            if (keyword == null || keyword.trim().isEmpty()) return false;
+            final String kw = keyword.trim();
+            runOnUiThread(() -> doShareSearch(kw));
+            return true;
+        }
+
+        private void doShareSearch(String kw) {
+            // 0) 国际版专属：合法开源播放器的官方 deep link 带词直达（intl sourceSet 实现）。
+            //    cn 包此调用恒返回 false，且编译期不含相关代码（见 src/cn/.../ShareDirect.java）。
+            //    未安装或未响应则回退下面逐级降级。
+            if (ShareDirect.tryDirect(MainActivity.this, kw)) return;
+
+            // 1) 带词直达搜索页：标准 ACTION_SEARCH，FongMi/影视仓等会响应。
+            Intent search = new Intent(Intent.ACTION_SEARCH);
+            search.putExtra(SearchManager.QUERY, kw);
+            if (startIfResolvable(search)) return;
+
+            // 2) 降级：系统文本分享面板，用户可选任意能收文本的应用。
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, kw);
+            send.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+            if (hasHandler(send)) {
+                send.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(Intent.createChooser(send, getString(R.string.share_to_player)));
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                    // 落到下面的兜底提示。
+                }
+            }
+
+            // 3) 极端情况无任何处理器：提示用户手动复制（网页侧已有复制按钮兜底）。
+            Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+        }
+
+        /**
+         * v1.3 广告落地页专用：网页侧广告位点击时调用 PinweiBridge.openAd(url)。
+         * 与正常外链不同——广告落地页走独立浏览器（ACTION_VIEW + NEW_TASK，不带 Custom Tabs 的
+         * SESSION extra），用户停留在浏览器完成转化，不被 Custom Tabs 的"同 task 一键返回"拉回 APP。
+         * 这是联盟转化追踪的要求（APP-022 点名的外链冲突点）。仅 YJAds 激活时才可能调用；
+         * 关闭时网页无广告位、不触发本方法。只接受 http(s)，杜绝 javascript: 等危险 scheme。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean openAd(final String url) {
+            if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return false;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Log.w(TAG, "no browser handler for ad: " + url);
+                }
+            });
+            return true;
+        }
+
+        /**
+         * v1.10 扫码入口：网页端「扫一扫」点击时调用，启动内置扫码 Activity。
+         * 返回 boolean 供网页判断是否有相机能力——无相机（TV）返回 false，网页据此隐藏入口。
+         * 所有调用在 UI 线程执行。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean scanQR() {
+            if (isTv || !hasCamera) return false;
+            runOnUiThread(() -> {
+                try {
+                    Intent scan = new Intent(MainActivity.this, ScanActivity.class);
+                    startActivityForResult(scan, REQ_SCAN);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, R.string.scan_unavailable, Toast.LENGTH_SHORT).show();
+                }
+            });
+            return true;
+        }
+
+        /** 网页端据此决定是否在手机端显示「扫一扫」入口。 */
+        @android.webkit.JavascriptInterface
+        public boolean hasCamera() {
+            return !isTv && hasCamera;
+        }
+
+        private boolean startIfResolvable(Intent intent) {
+            if (!hasHandler(intent)) return false;
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                return false;
+            }
+        }
+
+        // 是否存在除本应用之外的处理器（Android 11+ 包可见性由 Manifest <queries> 保证）。
+        private boolean hasHandler(Intent intent) {
+            PackageManager pm = getPackageManager();
+            List<ResolveInfo> targets = pm.queryIntentActivities(intent, 0);
+            if (targets == null || targets.isEmpty()) return false;
+            for (ResolveInfo info : targets) {
+                if (info != null && info.activityInfo != null
+                        && getPackageName().equals(info.activityInfo.packageName)) continue;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // Custom Tabs 协议常量：framework 手写，保持工程零第三方依赖、useAndroidX=false。
+    // 新旧两套 key 都带上，兼容只认 support.* 的老浏览器与认 androidx.* 的新浏览器。
+    private static final String EXTRA_SESSION_NEW = "androidx.browser.customtabs.extra.SESSION";
+    private static final String EXTRA_SESSION_OLD = "android.support.customtabs.extra.SESSION";
+    private static final String EXTRA_TOOLBAR_NEW = "androidx.browser.customtabs.extra.TOOLBAR_COLOR";
+    private static final String EXTRA_TOOLBAR_OLD = "android.support.customtabs.extra.TOOLBAR_COLOR";
+
+    private boolean handleExternalUrl(String url) {
+        if (url == null || url.startsWith("about:") || url.startsWith("data:") || url.startsWith("javascript:")) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        String host = uri.getHost();
+        if (host == null) return false;
+        String h = host.toLowerCase(Locale.US);
+        // 本站与 API 继续在 WebView 内打开；其它链接走 Custom Tabs。
+        if (isHostOrSub(h, "pages.dev") || isHostOrSub(h, "truegrid.cc.cd")) return false;
+        openInCustomTab(uri);
+        return true;
+    }
+
+    /**
+     * 外链用 Custom Tabs 打开（v1.0.3）：带 SESSION extra，支持该协议的浏览器会把页面
+     * 作为本应用 task 的一部分呈现，系统返回键/工具栏关闭键都直接回到本应用，
+     * 不会停在浏览器首页或 YouTube 频道页——这是相对 ACTION_VIEW 的关键改进。
+     * 不支持 Custom Tabs 的浏览器会忽略 extra、退回普通 VIEW，行为与旧版一致（不崩）。
+     */
+    private void openInCustomTab(Uri uri) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        Bundle session = new Bundle();
+        intent.putExtra(EXTRA_SESSION_NEW, session);
+        intent.putExtra(EXTRA_SESSION_OLD, session);
+        intent.putExtra(EXTRA_TOOLBAR_NEW, 0xFF1A1D24); // 与品味深色主题一致
+        intent.putExtra(EXTRA_TOOLBAR_OLD, 0xFF1A1D24);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            // 极端情况：设备无任何处理器。退回普通 VIEW 再试一次，仍失败则仅记录。
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException ignored) {
+                Log.w(TAG, "no external handler for " + uri);
+            }
+        }
+    }
+
+    // 精确域名或其子域，避免 eviltruegrid.cc.cd 之类被 endsWith 误判为站内。
+    private static boolean isHostOrSub(String host, String domain) {
+        return host.equals(domain) || host.endsWith("." + domain);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                onBackPressedFromRemote();
+            }
+            return true;
+        }
+
+        // TV 遥控器实际要接管的只有这四类：DPAD、OK、返回、菜单。
+        // 其余键（Home / 音量 / 电源）交系统，避免破坏 TV 基本操作。
+        if (isAppKey(keyCode) && event.getAction() == KeyEvent.ACTION_DOWN) {
+            web.requestFocus();
+            return web.dispatchKeyEvent(event);
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean isAppKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                || keyCode == KeyEvent.KEYCODE_ENTER
+                || keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                || keyCode == KeyEvent.KEYCODE_MENU
+                || keyCode == KeyEvent.KEYCODE_ESCAPE;
+    }
+
+    private void onBackPressedFromRemote() {
+        if (customView != null) {
+            chrome.onHideCustomView();
+            return;
+        }
+        if (destroyed) return;
+        web.evaluateJavascript(
+                "(function(){try{return window.__pinweiBack&&window.__pinweiBack()?1:0}catch(e){return 0}})()",
+                value -> {
+                    if (destroyed) return;
+                    if ("1".equals(value)) return; // 网页浮层已关闭
+                    runOnUiThread(() -> {
+                        if (web.canGoBack()) {
+                            web.goBack();
+                        } else {
+                            exitApp();
+                        }
+                    });
+                });
+    }
+
+    private void exitApp() {
+        if (isTv) {
+            // v1.9 广告：退出前尝试插页（总开关关/未就绪/购买态时直接 finish，零延迟）。
+            AdSplash.showInterstitial(this, this::finish);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastBackAt < 2000) {
+            AdSplash.showInterstitial(this, this::finish);
+            return;
+        }
+        lastBackAt = now;
+        Toast.makeText(this, R.string.exit_hint, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) web.onPause();
+        // v1.9 广告：记录"曾切到后台"，供切回前台时判断可否展示开屏。
+        wasPaused = true;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+        // v1.9 广告：仅"切回前台"尝试开屏；冷启动首次 onResume 时 wasPaused=false，不弹。
+        // 开屏是否真正展示由 AdMobManager 判定（总开关/购买态/广告就绪/有效期）。
+        if (wasPaused) {
+            wasPaused = false;
+            AdSplash.onResume(this);
+        }
+    }
+
+    /**
+     * v1.10：接收扫码结果。ScanActivity 只回传本站配对链接（truegrid.cc.cd/phone-input.html?code=），
+     * 这里再次校验 host，确认站内后在 WebView 内打开，走手机登录/远程输入流程。
+     */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SCAN || resultCode != RESULT_OK || data == null || web == null) return;
+        String url = data.getStringExtra(ScanActivity.EXTRA_URL);
+        if (url == null) return;
+        try {
+            Uri u = Uri.parse(url);
+            String host = u.getHost();
+            if (host == null) return;
+            String h = host.toLowerCase(Locale.US);
+            // 双层白名单：站内在 WebView 打开；绝不把扫码结果交给外部浏览器。
+            if (isHostOrSub(h, "truegrid.cc.cd") || isHostOrSub(h, "pages.dev")) {
+                web.loadUrl(url);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "bad scan result: " + e.getMessage());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        destroyed = true;
+        if (customView != null) chrome.onHideCustomView();
+        if (web != null) {
+            web.stopLoading();
+            web.setWebChromeClient(null);
+            web.setWebViewClient(null);
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+
+    private class PinweiChromeClient extends WebChromeClient {
+        @Override
+        public void onShowCustomView(View view, com.tencent.smtt.export.external.interfaces.IX5WebChromeClient.CustomViewCallback callback) {
+            if (customView != null) {
+                callback.onCustomViewHidden();
+                return;
+            }
+            customView = view;
+            customViewCallback = callback;
+            web.setVisibility(View.GONE);
+            root.addView(view, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+
+        @Override
+        public void onHideCustomView() {
+            if (customView == null) return;
+            root.removeView(customView);
+            customView = null;
+            if (customViewCallback != null) {
+                try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {}
+                customViewCallback = null;
+            }
+            web.setVisibility(View.VISIBLE);
+            setRequestedOrientation(originalOrientation);
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    }
+}
