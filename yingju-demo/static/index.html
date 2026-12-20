@@ -9165,21 +9165,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case 0:
             root = $('#page-home');
             root.innerHTML = "<div class=\"page-head\"><h1>".concat(t('推荐'), "</h1></div><div class=\"skeleton\"></div>");
-            if (isAuthed()) {
-              _context32.n = 1;
-              break;
-            }
-            root.innerHTML = "<div class=\"page-head\"><h1>".concat(t('推荐'), "</h1></div>") + homeDlBarHTML() + authGateHTML('rec');
-            bindAuthGate(root);
-            return _context32.a(2);
-          case 1:
             if (!(state.mode === 'tv')) {
-              _context32.n = 6;
+              _context32.n = 5;
               break;
             }
             tb = boardTab(), ck = activeChartKey(), sub = 'recommend';
             if (!(sub === 'recommend')) {
-              _context32.n = 3;
+              _context32.n = 2;
               break;
             }
             root.innerHTML = "<div class=\"page-head\"><h1>".concat(t('推荐'), "</h1></div>").concat(homeDlBarHTML(), "\n        <div class=\"section\">\n          <div class=\"reco-kind tv-reco-kind\" id=\"tv-reco-kind\">").concat(RECO_KINDS.map(function (_ref117) {
@@ -9193,24 +9185,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             headSlot = root.querySelector('#curated-head-slot');
             if (headSlot) headSlot.innerHTML = curatedHeadHTML();
             tr = root.querySelector('#taste-grid');
-            _context32.n = 2;
+            _context32.n = 1;
             return initCurated(tr, state.recKind);
-          case 2:
+          case 1:
             return _context32.a(2);
-          case 3:
+          case 2:
             root.innerHTML = "<div class=\"page-head\"><h1 class=\"keep\">".concat(t(tb.titleKey), "</h1></div>").concat(homeDlBarHTML(), "\n      ").concat(tb.kind === 'chart' ? "<div class=\"chart-note\" id=\"board-note\">".concat(esc(((_state$chartMeta$ck = state.chartMeta[ck]) === null || _state$chartMeta$ck === void 0 ? void 0 : _state$chartMeta$ck.note) || ''), "</div>") : '', "\n      <div id=\"board-grid\"><div class=\"skeleton\"></div></div>");
             renderHomeTree();
             seq = ++state.boardSeq;
-            _context32.n = 4;
+            _context32.n = 3;
             return loadBoard(state.boardTab);
-          case 4:
+          case 3:
             board = _context32.v;
             if (!(seq !== state.boardSeq)) {
-              _context32.n = 5;
+              _context32.n = 4;
               break;
             }
             return _context32.a(2);
-          case 5:
+          case 4:
             bg = root.querySelector('#board-grid');
             if (bg) {
               bg.innerHTML = gridHTML(board.slice(0, 49), {
@@ -9222,18 +9214,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               n = $('#board-note');
               if (n) n.textContent = ((_state$chartMeta$ck2 = state.chartMeta[ck]) === null || _state$chartMeta$ck2 === void 0 ? void 0 : _state$chartMeta$ck2.note) || '';
             }
-            _context32.n = 8;
+            _context32.n = 7;
             break;
-          case 6:
+          case 5:
             root.innerHTML = "".concat(homeDlBarHTML()).concat(recoFilterBarHTML(), "\n      <div id=\"curated-head-slot\"></div>\n      <div class=\"grid\" id=\"mobile-rec-grid\"><div class=\"skeleton\"></div></div>\n      <div class=\"curated-foot\" id=\"curated-foot\"></div>");
             bindRecoTools();
             _headSlot = root.querySelector('#curated-head-slot');
             if (_headSlot) _headSlot.innerHTML = curatedHeadHTML();
-            _context32.n = 7;
+            _context32.n = 6;
             return initCurated($('#mobile-rec-grid'), state.recKind);
-          case 7:
+          case 6:
             return _context32.a(2);
-          case 8:
+          case 7:
             return _context32.a(2);
         }
       }, _callee32);

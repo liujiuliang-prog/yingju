@@ -6905,13 +6905,10 @@ function bindRecoTools(scope){
 async function renderHome(){
   const root=$('#page-home');
   root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div><div class="skeleton"></div>`;
-  // v1.66：游客无偏好历史，后端 profile/taste 全空，"我猜你喜欢"退化为公共排序、名不副实。
-  // 不拉空画像推荐，改显示公共入口 + 登录引导；公共浏览（趋势/发现/搜索/详情）不受影响。
-  if(!isAuthed()){
-    root.innerHTML=`<div class="page-head"><h1>${t('推荐')}</h1></div>`+homeDlBarHTML()+authGateHTML('rec');
-    bindAuthGate(root);
-    return;
-  }
+  // v1.0.11：取消游客登录门槛——国产电视/盒子上扫码登录后 localStorage 常被阉割 WebView 限制，
+  // 导致 isAuthed()=false，首页退化成纯登录引导、一张海报都没有（Bromite 登录态正常，误判为"图片不显示"）。
+  // 首帧已预取 user_id=guest 的公共推荐，initCurated/fetchCurated 原生支持游客，故未登录也直接渲染公共推荐墙。
+  // 登录用户仍走真实画像；库页保留门槛（属个人数据）。
   if(state.mode==='tv'){
     const tb=boardTab(), ck=activeChartKey(), sub='recommend'; // v1.4 主页纯推荐，热播/榜单已移至趋势
     // 右侧只有影片：标题 + 卡片，不含任何筛选/换一批/查看全部动作。
