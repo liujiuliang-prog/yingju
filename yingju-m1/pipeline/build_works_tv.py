@@ -102,22 +102,25 @@ COUNTRIES = list(dict.fromkeys(FEATURED + [c for cs in CONTINENTS.values() for c
 COUNTRY_LANG = {"CN": "zh", "TW": "zh", "JP": "ja", "KR": "ko",
                 "US": "en", "GB": "en", "CA": "en", "AU": "en", "DE": "de",
                 "FR": "fr", "ES": "es", "IT": "it", "TH": "th", "IN": "hi"}
-MIN_VOTE = {"series": 30, "variety": 10, "anime": 30}
+# 2026-12-21 收全校正：欧美深抓原来只有 2 倍、且无无门槛补抓通道，
+# 导致线上 KV 2112 部剧里欧美仅 1263 部（美国 207/英国 157/法国 47…），
+# 远低于 TMDB 实际存量。本轮把欧美深抓拉满并加无门槛通道，务求收全。
+MIN_VOTE = {"series": 15, "variety": 10, "anime": 30}   # 剧集票数门槛 30→15，纳入冷门欧美剧
 WITH_TYPE = {"series": "4", "variety": "3|5", "anime": "4"}
-# 深抓倍数：中港台美日韩重点扩容。
-# 2026-12-06 校正：TMDB 上「日本 + Scripted + 评分≥6 + 票数≥30」实际约 1500 部，
-# 原来 4 倍（16 页 / 320 条）只覆盖约 340 部，导致大量日剧缺失；
-# 提到 20 倍（80 页 / 1600 条）后基本覆盖该口径全集。韩国同类约 465 部，提到 7 倍。
-DEEP = {"CN": 3, "TW": 3, "HK": 3, "JP": 20, "KR": 7, "US": 2, "GB": 2}
+# 深抓倍数：欧美(US/GB/FR/IT/ES/DE) 2→20，与日本同级，覆盖 TMDB 该国全集。
+DEEP = {"CN": 3, "TW": 3, "HK": 3, "JP": 20, "KR": 7,
+        "US": 20, "GB": 20, "FR": 20, "IT": 20, "ES": 20, "DE": 20}
 
 # ---------------- 多源评分（2026-12-06 用户方案）----------------
 # TMDB 对东亚影视评分覆盖/稳定性不足：只把它当主索引，不再用它的评分一票否决。
-# 东亚作品追加「无评分门槛」发现通道，再用本地 series.db（豆瓣系）+ 豆瓣移动端
-# rexxar API 补本土评分；评分并列保留来源，筛选使用 effective score。
+# 2026-12-21：无评分门槛补抓通道从东亚扩展到欧美，收全冷门/新剧。
 EAST_ASIA = ("CN", "TW", "HK", "JP", "KR")
+WEST = ("US", "GB", "FR", "IT", "ES", "DE", "CA", "AU")
 EXTRA_PAGES = {  # 无评分门槛的补抓页数（20/页），按热度优先
-    "series": {"JP": 60, "KR": 40, "CN": 30, "TW": 20, "HK": 20},
-    "variety": {"JP": 20, "KR": 25, "CN": 15, "TW": 8, "HK": 12},
+    "series": {"JP": 60, "KR": 40, "CN": 30, "TW": 20, "HK": 20,
+               "US": 60, "GB": 60, "FR": 40, "IT": 40, "ES": 40, "DE": 40},
+    "variety": {"JP": 20, "KR": 25, "CN": 15, "TW": 8, "HK": 12,
+                "US": 30, "GB": 30},
     "anime": {"JP": 60, "KR": 10, "CN": 5, "TW": 3, "HK": 3},
 }
 DOUBAN_LOOKUP_LIMIT = 60           # 每国/类型最多补查多少部（控制请求量与封禁风险）
