@@ -6546,8 +6546,11 @@ WATCH_PLATFORM_URL = {
     "netflix": "https://www.netflix.com/", "prime_video": "https://www.amazon.com/primevideo",
     "disney_plus": "https://www.disneyplus.com/",
 }
-# v2.4.0：跨应用唤起规则表（国际版，来自 TV 端 DefaultAppRules 内置表）。
-# KV app_routing_rules 可覆盖此默认，用于 TVBox 派生包名热更新 / cn-intl 差异化 / 后台关档。
+# v2.4.0：跨应用唤起规则表（国际版，来自 TV 端 DefaultAppRules 内置表，24 项）。
+# 【方案 A / issue #6】此常量当前不用于下发：客户端"下发成功即整体覆盖"，
+# 旧 24 项表会把 TV v2.4.2 的 26 项（.jun / OK影视 / 影视仓）覆盖回退。
+# 端点仅在 KV 显式配置时才下发，未配置返回 404 让客户端用内置 v2.4.2 表。
+# 保留此常量仅作将来切方案 B / 手工构造 KV 的参考模板，不再作为兜底返回值。
 APP_ROUTING_DEFAULT = {"version": 1, "targets": [{"id": "netflix", "display_name": "Netflix", "packages": ["com.netflix.ninja", "com.netflix.mediaclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["netflix://", "nflx://www.netflix.com/search?q={query}"], "supports_imdb": false, "priority": 10}, {"id": "prime", "display_name": "Prime Video", "packages": ["com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"], "supports_imdb": false, "priority": 9}, {"id": "disney", "display_name": "Disney+", "packages": ["com.disney.disneyplus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.disneyplus.com", "disneyplus://"], "supports_imdb": false, "priority": 8}, {"id": "max", "display_name": "Max", "packages": ["com.wbd.stream", "com.hbo.hbonow"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://play.max.com", "hbomax://deeplink"], "supports_imdb": false, "priority": 7}, {"id": "appletv", "display_name": "Apple TV", "packages": ["com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://tv.apple.com"], "supports_imdb": false, "priority": 6}, {"id": "hulu", "display_name": "Hulu", "packages": ["com.hulu.livingroomplus", "com.hulu.plus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.hulu.com"], "supports_imdb": false, "priority": 5}, {"id": "youtube", "display_name": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["vnd.youtube://results?search_query={query}"], "supports_imdb": false, "priority": 20}, {"id": "crunchyroll", "display_name": "Crunchyroll", "packages": ["com.crunchyroll.crunchyroid"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["crunchyroll://"], "supports_imdb": false, "priority": 3}, {"id": "tubi", "display_name": "Tubi", "packages": ["com.tubitv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "pluto", "display_name": "Pluto TV", "packages": ["tv.pluto.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "bilibili", "display_name": "哔哩哔哩", "packages": ["tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["bilibili://search?keyword={query}", "bilibili://"], "supports_imdb": false, "priority": 19}, {"id": "iqiyi", "display_name": "爱奇艺", "packages": ["com.qiyi.video", "com.qiyi.video.overlay"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["qiyi-iphone://"], "supports_imdb": false, "priority": 4}, {"id": "tencent", "display_name": "腾讯视频", "packages": ["com.tencent.qqlive"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["tenvideo://"], "supports_imdb": false, "priority": 4}, {"id": "youku", "display_name": "优酷", "packages": ["com.youku.phone"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["youku://"], "supports_imdb": false, "priority": 4}, {"id": "mango", "display_name": "芒果TV", "packages": ["com.hunantv.imgo.activity"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["mgtv://"], "supports_imdb": false, "priority": 4}, {"id": "stremio", "display_name": "Stremio", "packages": ["com.stremio.one"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["stremio:///detail/movie/{imdb_id}", "stremio:///detail/series/{imdb_id}", "stremio:///search?search={query}"], "supports_imdb": true, "priority": 20}, {"id": "kodi", "display_name": "Kodi", "packages": ["org.xbmc.kodi"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 10}, {"id": "tvbox", "display_name": "TVBox", "packages": ["com.github.tvbox.osc", "com.github.tvbox.osc.tk", "com.github.tvbox.osc.bh", "com.fongmi.android.tv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 15}, {"id": "plex", "display_name": "Plex", "packages": ["com.plexapp.android"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["plex://search?query={query}"], "supports_imdb": false, "priority": 8}, {"id": "emby", "display_name": "Emby", "packages": ["tv.emby.embyatv", "com.mb.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "jellyfin", "display_name": "Jellyfin", "packages": ["org.jellyfin.androidtv", "org.jellyfin.mobile"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "nova", "display_name": "Nova Player", "packages": ["org.courville.nova"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 5}, {"id": "vlc", "display_name": "VLC", "packages": ["org.videolan.vlc"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}, {"id": "mxplayer", "display_name": "MX Player", "packages": ["com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}]}
 
 _DOMAIN_GROUP = {1: "cn", 2: "cn", 3: "jp", 4: "kr"}
@@ -6584,15 +6587,23 @@ async def watch_options_for(env, work_id, movie=None):
 
 
 async def app_routing_rules(env):
-    """跨应用唤起规则表下发：KV 优先（热更新/差异化），失败回落内置默认。
-    客户端 ApiClient.appRoutingRules() 解析 {version, targets:[...]}，失败也回落其内置表。"""
+    """跨应用唤起规则表下发（方案 A / issue #6 / 2026-12-21）。
+
+    语义：只有在 KV 显式配置了 app_routing_rules 且 targets 非空时才下发服务端表
+    （用于 TVBox 派生包名热更新 / cn-intl 差异化 / 后台关档）；否则一律返回 404，
+    由客户端 ApiClient.appRoutingRules() 失败回落其内置 v2.4.2 表（26 项）。
+
+    关键点：绝不能用内置 APP_ROUTING_DEFAULT（旧 24 项）兜底返回 —— 客户端是
+    "下发成功即整体覆盖"，旧表上线会把 v2.4.2 新增的 .jun / OK影视 / 影视仓 覆盖回退。
+    也不返回空 targets（空表同样会被客户端当成有效下发而覆盖内置表）。"""
     try:
         data = await kv_json(env, "app_routing_rules")
         if isinstance(data, dict) and isinstance(data.get("targets"), list) and data["targets"]:
             return J(data)
     except Exception:
         pass
-    return J(APP_ROUTING_DEFAULT)
+    # 方案 A：KV 未显式配置 → 404，客户端回落内置 v2.4.2 全量表，消除覆盖回退风险
+    return J({"detail": "not found"}, 404)
 
 
 async def detail(env, mid, uid, lang="zh"):
