@@ -105,6 +105,7 @@ COUNTRY_LANG = {"CN": "zh", "TW": "zh", "JP": "ja", "KR": "ko",
 # 2026-12-21 收全校正：欧美深抓原来只有 2 倍、且无无门槛补抓通道，
 # 导致线上 KV 2112 部剧里欧美仅 1263 部（美国 207/英国 157/法国 47…），
 # 远低于 TMDB 实际存量。本轮把欧美深抓拉满并加无门槛通道，务求收全。
+MIN_SCORE = 5.5   # 2026-12-21 收全：评分下限 6.0→5.5
 MIN_VOTE = {"series": 15, "variety": 10, "anime": 30}   # 剧集票数门槛 30→15，纳入冷门欧美剧
 WITH_TYPE = {"series": "4", "variety": "3|5", "anime": "4"}
 # 深抓倍数：欧美(US/GB/FR/IT/ES/DE) 2→20，与日本同级，覆盖 TMDB 该国全集。
@@ -170,7 +171,7 @@ def fetch(session, key, kind, country, page, require_score=True):
         "sort_by": "popularity.desc", "page": page,
     }
     if require_score:
-        p["vote_average.gte"] = 6.0
+        p["vote_average.gte"] = MIN_SCORE
         p["vote_count.gte"] = MIN_VOTE[kind]
     if country:
         p["with_origin_country"] = country
@@ -305,10 +306,10 @@ def db_rating(m, meta, title_index):
     """本地 series.db（豆瓣系）评分：零网络请求，优先按 tmdb_id，再按标题+年份。"""
     hit = meta.get(int(m.get("id") or 0)) or {}
     r = hit.get("rating") or {}
-    if r.get("score", 0) >= 6 and r.get("count", 0) >= MIN_VOTE[m["type"]]:
+    if r.get("score", 0) >= MIN_SCORE and r.get("count", 0) >= MIN_VOTE[m["type"]]:
         return dict(r)
     r = title_index.get(norm_title(m.get("title_cn")) + "|" + str(m.get("year"))) or {}
-    if r.get("score", 0) >= 6 and r.get("count", 0) >= MIN_VOTE[m["type"]]:
+    if r.get("score", 0) >= MIN_SCORE and r.get("count", 0) >= MIN_VOTE[m["type"]]:
         return dict(r)
     return None
 
@@ -350,7 +351,7 @@ def douban_lookup(session, m, cache):
                 continue
             rt = d.get("rating") or {}
             val = float(rt.get("value") or 0)
-            if val >= 6:
+            if val >= MIN_SCORE:
                 out = {"source": "douban", "score": round(val, 1),
                        "count": int(rt.get("count") or 0), "id": str(sid)}
                 break
@@ -377,7 +378,7 @@ def apply_ratings(works, meta, douban_cache, filmarks_cache=None):
         kind = m["type"]
         east = bool(set(m.get("countries") or []) & set(EAST_ASIA))
         ts, tc = float(m.get("vote_avg") or 0), int(m.get("vote_count") or 0)
-        tmdb_valid = ts >= 6 and tc >= MIN_VOTE[kind]
+        tmdb_valid = ts >= MIN_SCORE and tc >= MIN_VOTE[kind]
         ratings = [{"source": "tmdb", "score": round(ts, 1), "count": tc}]
         alt = db_rating(m, meta, title_index) if east else None
         if east and not alt:
@@ -404,7 +405,7 @@ def apply_ratings(works, meta, douban_cache, filmarks_cache=None):
                 if k in table:
                     f = table[k]
                     fs = float(f.get("score") or 0)
-                    if fs >= 6:
+                    if fs >= MIN_SCORE:
                         fm = {"source": "filmarks", "score": fs,
                               "raw_5": f.get("raw"), "count": 0}
                     break
