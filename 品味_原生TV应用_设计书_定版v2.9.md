@@ -1,8 +1,9 @@
-# 品味 · 原生 TV 应用设计书（定版 v2.8）
+# 品味 · 原生 TV 应用设计书（定版 v2.9）
 
 | 项 | 内容 |
 |---|---|
-| 状态 | **定版 v2.8**（2026-12-21，按 API 分档出包架构纳入）· 阶段 A 编码已完成，C 组真机验收待办 |
+| 状态 | **定版 v2.9**（2026-12-21，分享方案按附件 v2.0 重构为单机闭环）· 阶段 A 编码已完成，C 组真机验收待办 |
+| v2.9 修订 | **PM 提供《品味 APP（国际版）· 跨应用唤起与导流设计书 v2.0》附件，要求分享方案据此重构**。核心收敛：从 v2.7 的"点名平台清单 + 按词直达"改为**"单机闭环 + 仅展示本机已装 + 不引导安装 + 双分区 + 三策略路由"**——这恰好化解 v2.7 标红的合规红线（不点名推荐未装应用、不引导安装、不排序背书）。A10 全章重写：① 单机闭环（本机跳本机、无二维码）；② 仅渲染本机已装、未装隐藏、不留下载引导；③ 双分区（正版已装 / 通用播放器已装）；④ 三策略路由 `DEEP_LINK_URI`/`MEDIA_PLAY_SEARCH`/`CLIPBOARD_AND_LAUNCH` + 异常降级；⑤ IMDb ID 直达加分项；⑥ 大白话文案 + 空态克制；⑦ 云端 `app_routing_rules.json` 热更新包名候选与 URI 模板。**核准三处事实并修正**：Netflix 按词直达不成立（仅 `title/{id}?source=30` 按 ID、非公开承诺）；**v2.7 写的"Apple TV 无原生客户端"是错的**——Google TV/海外 Android TV 自 2021 有原生 App（`com.apple.atve.androidtv.appletv`），但国产盒子无 Google Play 装不上；Stremio IMDb 直达思路对但附件格式 `stremio:///detail/movie/{id}` 待验（社区常见 `stremio://movie/tt1375666`）。仍待拍板：cn/intl 隔离、联盟导流参数、Stremio 格式真机验。 |
 | v2.8 修订 | **PM 追加口径（用户直接下达）**：**"放弃单一 APK 吃全量，改按系统版本分档出包 + 共享内核 + 兼容层兜底"** —— 国产电视/盒子大量存量 Android 5.1/7.x/9.0，低端机跑 Compose 有装不上/黑屏风险。方案采纳分档方向，但**核准两处技术前提后修正**：① Compose for TV **官方支持 API 21+**（Android 5.0），真正会"装不上"的是 `tv-material` 库（minSdk 23）——现有工程已刻意避开、用标准 Compose 保 minSdk 21；故低端档不是"Compose 装不上"被迫用 View，而是"1G/2G 内存跑 Compose 卡顿"的性能取舍。② `resources.arsc` 不是"关闭压缩"那么简单——**Android 11+ 强制要求 arsc 不压缩且 4 字节对齐**（否则装不上），这是高版本门槛不是低版本门槛；v1+v2/v3 签名保留是对的。新增 A11 全章（分档策略/共享内核边界/签名与 versionCode/分发/5 坑止血/冒烟矩阵/验收）。 |
 | v2.8 补充 | **PM 追加决策框架（用户直接下达，不升版本号）**：单 APK vs 按 API 分轨的维度对比 + 隐性账单。核准一处事实：**AGP 9.0 确实移除了基于屏幕密度的 split APK 生成**（官方 release notes 确认，改用 App Bundle）——但**这条与"按 API 分轨"无因果关系**：density split 是按屏幕密度切资源、API 分轨是按系统版本出不同 APK，两回事；本项目自建站/U 盘分发本就不用 density split，当前 AGP 8.6.1 也未到 9.0。故记为实现注意项，不据此改变分轨结论。新增 A11.8（决策账本：何时单包/何时分轨、发布流水线与 QA 矩阵隐性成本、渠道说明成本）。 |
 | v2.7 修订 | **PM 追加口径（用户直接下达）**：**"分享不是全部应用，而是按关键字调取能播放的平台"** —— 旧版 WebView 的"分享到播放器"走 `ACTION_SEND` 系统面板、列出**全部**能收文本的应用，与设想不符。新版 TV 改为**平台定向清单**：用户点片名 → 弹出「去哪看」平台面板（Netflix / Prime Video / Apple TV / Disney+ / 爱腾优芒 / Kodi·Stremio·TVBox 等）→ 选中后按**片名关键字**调起该平台。经核对 deep link 现实：**只有 Stremio / B站 / YouTube / TVBox(ACTION_SEARCH) 支持按词直达**；Netflix / Prime / Disney+ / Apple TV 无公开"按片名搜索"deep link，只能开 App/官网首页。方案据此分 A/B/C 三档诚实落地，并把"点名平台"与旧分享设计书 v1.0 的"不点名/不排序/不背书"红线冲突显式交 PM 拍板（详见新增 A10）。 |
@@ -189,81 +190,118 @@
 
 > 旧版做法本身符合当时"技术中立、不点名"的设计（分享设计书 v1.0），PM 现在要的是**产品形态升级**：从"系统通用分享"变成"面向观影的定向入口"。这是需求变更，不是旧版 bug。
 
-### A10.2 平台清单（按 deep link 能力分档，实测核对 2026-12-20）
+### A10.2 目标应用与唤起协议矩阵（v2.9 按附件 v2.0 重构）
 
-**核对结论先行**：用户点名的平台里，**只有少数支持"按片名关键字直达搜索"**；其余主流正版平台只有"打开 App / 官网首页"的 deep link，把片名带过去需降级。方案必须按能力分档，否则承诺无法兑现。
+**方案收敛（相对 v2.7 的三点根本变化）**：
 
-| 档 | 平台 | 按片名带词直达 | 落地方式 | 备注 |
-|---|---|---|---|---|
-| **A 带词直达** | Stremio | ✅ | `stremio:///search?search={片名}` | 官方公开协议，intl 版已实现（`ShareDirect.java`） |
-| **A** | B站（哔哩哔哩） | ✅ | `bilibili://search?keyword={片名}` | 墙内可达；TV 端 scheme 需真机验 |
-| **A** | YouTube | ✅ | `vnd.youtube://results?search_query={片名}` / 网页 `youtube.com/results?search_query=` | 墙外可达；国产盒子无 App 时降浏览器 |
-| **A** | TVBox 系（FongMi / 影视仓 / OK 影视等） | ✅ | `ACTION_SEARCH` + `SearchManager.QUERY={片名}` | 现有实现已支持，系统按 intent-filter 匹配 |
-| **B 开首页（带词降级）** | Netflix | ❌ | `netflix://` 或 `netflix.com/search?q={片名}` | 官方 deep link 仅 `netflix://title/{id}` 且需 `?source=30`、按 ID 非按词；按词只能开网页搜索页，App 是否接 `q=` 待验 |
-| **B** | Amazon Prime Video | ❌ | `https://app.primevideo.com` | 无按词 deep link |
-| **B** | Apple TV（Apple TV+） | ❌ | `https://tv.apple.com` | **Android TV 无原生客户端**（Apple 官方仅 iOS/tvOS/部分智能电视/Google TV 特定机型），TV 端基本只能网页 |
-| **B** | Disney+ | ❌ | `https://www.disneyplus.com` / `disneyplus://` | 无按词 deep link |
-| **B** | 爱奇艺（TV:银河奇异果） | ⚠️ | `qiyi-iphone://` / 官网 | scheme 为手机端，TV 端按词待验 |
-| **B** | 腾讯视频（TV:云视听极光） | ⚠️ | `tenvideo://` / 官网 | 同上 |
-| **B** | 优酷（TV:CIBN酷喵） | ⚠️ | 官网 | 无公开 TV 端按词 scheme |
-| **B** | 芒果TV | ⚠️ | 官网 | 无公开 TV 端按词 scheme |
-| **C 本地/播放容器** | Kodi | ❌ | `kodi://` | 无标准按词 deep link，靠插件；开源合法软件 |
-| **C** | Emby / Jellyfin / Plex | ❌ | `embyatv://` / app 首页 | 个人媒体库，非"按片名搜平台"语义 |
+1. **单机闭环**：本机 App 跳本机 App —— 盒子上跳盒子上已装 App、手机上跳手机上已装 App，**无二维码、无跨设备交互**（附件 v2.0 铁律）。v2.7 的 IP 分流（墙内 B站/墙外 YouTube）保留，但只影响"片源视频"的排序，不改变本机唤起的"仅展示已装"原则。
+2. **仅展示本机已装**：**只有检测到本机已安装才渲染图标；未安装一律隐藏，不弹下载引导、不跳应用商店、不展示推广**（附件 v2.0 核心原则）。这一条直接化解 v2.7 A10.5 的"点名推荐/引导安装"红线——我们不再对未装应用做任何推荐姿态。
+3. **双分区**：A 区"本机已装正版平台"（IP 地区版权匹配 + 联盟导流）、B 区"本机已装通用播放器/媒体中心"（关键词直搜/剪贴板兜底）。
 
-**其它有影响的补充（用户要求"有影响的请补充"）**：Max/HBO Max（`play.max.com` / `hbomax://`）、Paramount+（`paramountplus.com`）、Hulu、Peacock、Discovery+（`discoveryplus://`）、Crunchyroll（`crunchyroll://`，动漫垂类）、Tubi、SkyShowtime、Roku Channel —— 均为 B 档（开首页）；国内补咪咕视频、1905电影网、央视频 —— 同为 B 档。**A 档不扩充**（没有更多可靠的按词 deep link）。
+**零敏感权限**：严禁 `QUERY_ALL_PACKAGES`（读全量应用列表，Google Play 审核红线）；用 `<queries>` 白名单声明 + `MEDIA_PLAY_FROM_SEARCH` 动态探测。Android 10（API 29）及以下不受 `<queries>` 限制，可直接扫描云端下发的扩展包名，覆盖率更高。
 
-> 本表 deep link 为公开社区/官方文档核对（Home Assistant Android TV deep link 汇总、Apple 官方支持页、现有工程实现），**非平台官方对第三方的承诺**；B/C 档按词能力与 TV 端可用性标"待验"，真机验证前不得对 PM 承诺"按片名直达"。
+**分区 A · 国际主流正版平台（包名 + 唤起方式，核准 2026-12-21）**
 
-### A10.3 交互与信息架构（TV 10-foot）
+| 平台 | 包名（TV / Mobile） | 唤起方式 | 核准结论 |
+|---|---|---|---|
+| Netflix | `com.netflix.ninja` / `com.netflix.mediaclient` | `netflix://title/{id}?source=30`；无官方按词 deep link | ⚠️ **v2.7 写"按词 `netflix.com/search?q=`"不成立**：官方仅按 ID 且非公开承诺；只能开 App 或网页搜索页 |
+| Prime Video | `com.amazon.amazonvideo.livingroom` / `com.amazon.avod.thirdpartyclient` | `https://app.primevideo.com/detail?gti={id}`（可附 `tag=`） | 无按词 deep link，按 ID |
+| Disney+ | `com.disney.disneyplus` | `https://www.disneyplus.com/movies/{slug}/{id}` | 无按词 deep link |
+| Max (HBO) | `com.wbd.stream` / `com.hbo.hbonow` | `https://play.max.com/movie/{id}` | 无按词 |
+| **Apple TV+** | `com.apple.atve.androidtv.appletv`(TV) / `com.apple.atve.sony.appletv` | `https://tv.apple.com/movie/{id}` | ✅ **修正 v2.7 的错误**：Google TV/海外 Android TV **自 2021 有原生 App**（Google 官方博客 + Apple 支持页确认）；仅国产盒子无 Google Play 装不上 → 降网页 |
+| Hulu | `com.hulu.livingroomplus` / `com.hulu.plus` | `https://www.hulu.com/watch/{id}` | 无按词 |
+| YouTube | `com.google.android.youtube.tv` / `com.google.android.youtube` | `vnd.youtube://results?search_query={词}` | ✅ 能带词 |
+| Crunchyroll | `com.crunchyroll.crunchyroid` | `crunchyroll://media/{id}` | 动漫垂类，按 ID |
+| Tubi / Pluto TV | `com.tubitv` / `tv.pluto.android` | Deep Link / `MEDIA_PLAY_FROM_SEARCH` | 按能力 |
+
+**分区 B · 通用播放器 / 媒体中心（包名组 + 多级降级）**
+
+| 应用 | 包名 / 变体匹配 | 唤起策略 | 核准结论 |
+|---|---|---|---|
+| **Stremio** | `com.stremio.one` | ① Deep Link 搜索 `stremio:///search?search={词}`；② IMDb ID 直达 `stremio://movie/{imdb_id}` 或 `stremio:///detail/movie/{type}/{imdb_id}` | ✅ 官方原生协议 + Android TV 客户端（Stremio 官方 FAQ 确认）；**IMDb ID 直达思路对、命中率高**，但两种 URI 格式需真机验哪一种生效 |
+| **Kodi** | `org.xbmc.kodi` | ① `MEDIA_PLAY_FROM_SEARCH` 传片名；② 无全局搜索插件/无响应 → 复制片名到剪贴板 + 启动 Kodi 主界面 | 开源合法软件，靠插件/剪贴板兜底 |
+| **TVBox 系（含派生）** | `com.github.tvbox.osc` / `.tk` / `.bh`、`com.fongmi.android.tv`（影视/OK影视派生）+ `MEDIA_PLAY_FROM_SEARCH` 动态发现同类壳 | ① 多数注册 `MEDIA_PLAY_FROM_SEARCH` 或 `ACTION_SEARCH`，`SearchManager.QUERY` 传片名直达内置搜索；② 早期精简版 → 剪贴板兜底 | 包名组匹配 + 云端热更新候选集（见 A10.4） |
+| Plex | `com.plexapp.android` | `MEDIA_PLAY_FROM_SEARCH` / `plex://search?query={词}` | |
+| Emby | `tv.emby.embyatv`(TV) / `com.mb.android`(Mobile) | `MEDIA_PLAY_FROM_SEARCH` | 个人媒体库 |
+| Jellyfin | `org.jellyfin.androidtv` / `org.jellyfin.mobile` | `MEDIA_PLAY_FROM_SEARCH` | 个人媒体库 |
+| Nova Video Player | `org.courville.nova` | `MEDIA_PLAY_FROM_SEARCH` 检索本地/SMB/WebDAV | |
+| VLC / MX Player | `org.videolan.vlc` / `com.mxtech.videoplayer.ad` / `.pro` | 本地文件播放；复制片名 + 安全拉起 | 本地播放器语义 |
+
+> **IMDb ID 加分项**：《品味》元数据含 `imdb_id`（如 `tt1375666`）。对 Stremio 这类支持按 IMDb ID 精准定位的应用，**优先传 `imdb_id` 跳过重名搜索、直达选源页**（附件 v2.0 关键加分项）——但 URI 格式须真机验证后定稿。
+
+> 本表 deep link 为公开社区/官方文档核对（Home Assistant Android TV deep link 汇总、Google/Apple 官方博客、Stremio FAQ、现有工程实现），**非平台官方对第三方的承诺**；所有 TV 端能力在真机验证前不得对 PM 承诺"按片名直达"。
+
+### A10.3 交互与信息架构（TV 10-foot，v2.9 双分区）
+
+**只渲染本机已装命中项**——这是与 v2.7 最大的界面差异：不再是"点名清单"预置展示，而是**探测到什么装什么才显示什么**。
 
 ```
-详情页
-└─ [去哪看] 按钮（遥控器 OK / 鼠标点）
-   └─ 平台面板（覆盖层，非跳转）
-      ├─ 第一屏：A 档平台（带词直达，标"搜片名"）—— 按地区排序
-      │    墙内：B站 / TVBox / Stremio → 海外：YouTube / Stremio
-      ├─ 第二屏：B 档正版平台（Netflix/Prime/Apple TV/Disney+/爱腾优芒…）
-      │    标"打开应用/网站"，选中后开首页并尽量带 q= 词
-      ├─ 末行：[其他应用…] —— 保留系统 Sharesheet 兜底（不删除旧能力）
-      └─ Back 关闭面板回详情（不误退）
+详情页动作区（仅渲染本机已装命中项）
+├─ 分区 A：立即观看（本机已装正版平台）  ← IP 地区版权匹配 ∩ 本机已装
+│   └─ [Netflix]  [Prime Video]  [哔哩哔哩]   ← 只列本机装了的
+├─ 分区 B：在本机其他软件里搜这部片       ← 本机已装通用播放器/媒体中心
+│   └─ [Stremio] [Kodi] [TVBox] [Plex]      ← 只列本机装了的
+└─ 空态：两区均无已装 → 单行温和提示，不留空框/不推下载
 ```
 
-- **首焦点**：落在 A 档第一张（墙内 B站、墙外 YouTube），符合"最可达源优先"的既有口径。
+- **空态克制**（附件 v2.0 铁律）：某区在本机无已装命中 → **整块隐藏**，不弹下载引导、不跳商店；两区均无 → 仅一行「本机暂未检测到可用的视频应用」。
+- **首焦点**：落在分区 A 第一张已装卡（无 A 则落 B 首张），符合"最可达源优先"；无命中则焦点落在温和提示行。
 - **焦点态**：平台卡 focus 放大 1.1 + 金边 + 抬升（沿用 A5 卡片状态机），20sp 标题。
-- **遥控器路径**：详情 OK → 面板首卡 → 左右选平台 / 上下切档 → OK 调起 → Back 回详情。加载态/空态/错误态沿用 A7。
-- **文案**：面板标题「去哪看这部」；A 档卡副标「搜片名」；B 档卡副标「打开应用」；其他「更多应用」。大白话、五语（B6 铁律）。
+- **遥控器路径**：详情 OK → 首个平台卡 → 左右选平台 / 上下切分区 → OK 调起 → Back 回详情（返回键从外部应用切回时**保持焦点锚定**，不重置回首页顶部，沿用 A3）。加载态/错误态沿用 A7。
+- **文案铁律**（附件 v2.0）：内部术语（`Intent`/`Package`/`Scheme`/`Legacy`）仅限设计书与代码，**用户界面一律大白话**，五语（B6）：
 
-### A10.4 技术落地（不写实现代码，只定接口契约）
+| 界面位置 | 中文大白话 | 英文（EN） |
+|---|---|---|
+| 正版平台区标题 | 立即观看 | Watch Now |
+| 播放器区标题 | 在本机已装应用里搜 | Search in Installed Apps |
+| 点击直达反馈 | 正在打开 {应用名} 搜索《{片名}》… | Opening {App} to search "{Title}"… |
+| 剪贴板兜底提示 | 已复制《{片名}》，打开 {应用名} 后直接粘贴就能搜 | "{Title}" copied. Paste it in {App} to search |
+| 无已装应用兜底 | 本机暂未检测到可用的视频应用 | No supported video apps found on this device |
 
-1. **不硬编码 scheme 到 UI**：平台清单做成配置（可下发），字段至少含 `{id, 名称, 档位, 地区, deepLink模板, 是否带词, 官网URL, 优先级}`。理由：平台增减/规则变化频繁，且便于 cn/intl 源码级隔离（见 A10.5）。
-2. **调起统一走 `PlayerRouter.openPlatform(context, platform, keyword)`，且必须显式调起**：A 档拼带词 URI 后 `setPackage(包名)` 或 `setClassName` 精确调起（TVBox 走 ACTION_SEARCH 亦带目标约束）；B 档开明确官网 URL / config 兜底。**禁止 `createChooser` / 无约束隐式 intent 当自动出口**——这是 A10.1 真机截图问题的直接根因。降级链：显式调起失败 → 该平台官网 URL → Toast 提示；系统 Sharesheet 只在用户主动点末行「其他应用…」时才进入，绝不自动 fallback。复用现有 `openExternal` 的"候选 URI 逐个 try"思路，但候选必须是**指定平台**的 URI，不是通配。
-3. **包可见性**：沿用现有 `<queries>`（ACTION_SEARCH / ACTION_SEND 声明），**不申请 `QUERY_ALL_PACKAGES`**；A 档 TVBox 靠 intent-filter 匹配，不点名包名。
-4. **地区排序**：复用 `geo`（`/v1/geo` + 探测兜底），墙内把 B站/TVBox 前置、墙外把 YouTube/Stremio 前置。
-5. **隐私**：只传片名与内部 `title_id`（埋点用），不传账号/设备标识；不内置 APK、不静默安装。
+### A10.4 技术落地（v2.9 三策略路由，不写实现代码只定契约）
 
-### A10.5 合规红线冲突（必须 PM 拍板，不能由工程默认决定）
+1. **探测器 · 仅返回本机已装**：`getInstalledTargets(configs): List<InstalledAppAction>` —— 遍历配置包名组，`getPackageInfo(pkg, 0)` 命中才算已装；再 `queryIntentActivities(MEDIA_PLAY_FROM_SEARCH)` 动态补充声明了标准媒体搜索协议的未知壳包名（TVBox 派生）。**未装一律过滤，绝不引导下载**。
+2. **调起路由 · 三策略**（附件 v2.0 `InternationalAppRouter` 契约）：
+   - `DEEP_LINK_URI`：拼 URI 后 `setPackage(精确包名)` 调起；若模板含 `{imdb_id}` 且数据有值，优先替换 imdb_id 直达（Stremio 跳过重名搜索），否则替换 `{query}` 带词。
+   - `MEDIA_PLAY_SEARCH`：`Intent(MEDIA_PLAY_FROM_SEARCH)` + `setPackage` + `SearchManager.QUERY={片名}`（TVBox/Plex/Emby/Jellyfin 通用）。
+   - `CLIPBOARD_AND_LAUNCH`：复制片名到剪贴板 + `getLaunchIntentForPackage` 启动主界面（Kodi 无插件、早期精简版壳兜底）。
+   - **显式调起硬约束（不可回退）**：必须 `setPackage`/`setClassName` 精确调起，**禁止 `createChooser` / 无约束隐式 intent 当自动出口**——这是 A10.1 真机截图"计算器/录音机/搜索"问题的直接根因。任何深链失败/Activity 未导出 → 无感降级到剪贴板兜底，不白屏、不静默失败。
+3. **包可见性（零敏感权限）**：Manifest `<queries>` 声明白名单（正文 A 区/Plex/Emby/Jellyfin 等包名 + `MEDIA_PLAY_FROM_SEARCH` intent）；**不申请 `QUERY_ALL_PACKAGES`**。Android 10- 不受 queries 限制、扫描更全；Android 11+ 靠白名单 + 动态查询。两套共用同一 try/catch 降级到"复制片名 + 启动应用"。
+4. **云端热更新规则表**：服务端下发 `app_routing_rules.json`（包名候选集 + URI 模板 + 地区 + 策略 + 优先级），客户端缓存后动态匹配。**解决 TVBox 派生包名遗漏 + 避免硬编码 scheme 频繁改包**，且便于 cn/intl 源码级隔离（见 A10.5）。字段至少含 `{id, 名称, 策略, 包名候选[], URI模板, 地区, 已装探测方式, 优先级}`。
+5. **地区排序**：复用 `geo`（`/v1/geo` + 探测兜底）做分区 A 版权匹配 ∩ 本机已装；B 区按"本机已装 + 通用能力"呈现，不按商业合作排序。
+6. **隐私**：只传片名与内部 `title_id`（埋点用），不传账号/设备标识；不内置 APK、不静默安装；剪贴板仅写片名文本。
 
-> 旧《分享功能设计书 v1.0》立过三条硬红线：①**不点名、不排序、不推荐、不背书**任何播放器；②灰色应用（Stremio/Kodi/TVBox）"不预置、不推荐、不点名适配"，只靠系统 Sharesheet 中立呈现；③cn 包编译期不含任何第三方 scheme 字符串。
->
-> **本次 PM 口径"点名一批平台 + 按关键字定向调起"与上述红线直接冲突**，必须由 PM 明确取舍，工程不自行决定：
+### A10.5 合规红线（v2.9：附件方案已大幅化解，残余项待拍板）
 
-| 冲突点 | 旧红线 | 新口径要求 | 风险 | 建议处置（待拍板） |
-|---|---|---|---|---|
-| 点名正版平台 | 不点名/不排序 | 列出 Netflix/Prime/Apple/Disney+/爱腾优芒 | 与"正规平台导流费"口径相生（该口径本就允许列正版平台），风险低 | 可做；按广告法标注、不带个人标识、导流费与去向脱钩（沿用 v1.0 §5） |
-| 点名灰产生态 | 不预置/不推荐/不点名适配，反编译无痕迹 | 明确列入 Kodi/Stremio/TVBox | **自证"明知+点名"**，削弱 v1.0 §4.2"技术中立"抗辩；cn 包若含 scheme 违反验收用例 3 | 灰产类**仅 intl 版**用官方公开协议（Stremio 已如此）；cn 版**不内置** Kodi/Stremio/TVBox 定向项，仅保留系统 Sharesheet 中立可见；是否彻底移除由 PM 定 |
-| 平台清单排序 | 不排序 | 按地区/可达性排序 | 排序=隐性推荐 | 排序仅按"网络可达性"（墙内/墙外），不按商业合作；不标"最佳/推荐" |
+> 旧《分享功能设计书 v1.0》硬红线：①**不点名/不排序/不推荐/不背书**任何播放器；②灰产应用（Stremio/Kodi/TVBox）"不预置/不推荐/不点名适配"，只靠系统 Sharesheet 中立呈现；③cn 包编译期不含第三方 scheme 字符串。
 
-> **工程默认（PM 未拍板前）**：仅实现 A 档中合规无争议项（Stremio 仅 intl、B站/YouTube 为片源平台、TVBox 走通用 ACTION_SEARCH 不点名包名）；B 档正版平台清单可列；**Kodi/Emby/Jellyfin 等灰产/容器类不在 cn 版内置**。PM 拍板后再放开。
+**v2.7 曾把"点名清单 + 定向调起"判定为与红线直接冲突、交 PM 拍板。附件 v2.0 的方案从机制上化解了大部分冲突**——因为它不是"我方主动推荐一批平台"，而是"探测用户本机已装了什么、只呈现已装的"：
 
-### A10.6 验收项（并入 C2）
+| 原冲突点 | v2.7 的风险 | v2.9 附件方案 how 化解 | 残余风险 |
+|---|---|---|---|
+| 点名正版平台 | 主动列出 Netflix/Prime 等=推荐背书 | 只显示**本机已装**的正版 App，是"已有的观看入口"而非推荐；未装不显示、不引导安装 | 联盟导流 `tag=` 参数需与"导流费与去向脱钩"口径对齐（沿用 v1.0 §5） |
+| 点名灰产生态 | 自证"明知+点名"、削弱技术中立抗辩 | 灰产类同样**只在本机已装时**才显示，我方不预置、不推荐、不引导安装；TVBox 走通用 `MEDIA_PLAY_FROM_SEARCH` 动态发现（不点名包名），不构成"点名适配" | `<queries>` 白名单里写了 Kodi/Stremio/TVBox 包名 = 编译期痕迹，cn 包仍需隔离 |
+| 平台清单排序 | 排序=隐性推荐 | 按"本机是否装 + IP 地区版权匹配"过滤，非商业排序；不标"最佳/推荐" | 已化解 |
 
-- A10-1：详情页有「去哪看」入口，遥控器 OK 可达、Back 不误退。
-- A10-2：A 档平台按片名带词调起（抓包/日志校验 keyword 传入）；墙内首焦点 B站、墙外 YouTube。
-- A10-3：B 档平台无处理器时按"显式调起 → 该平台官网 → Toast"逐级降级，不白屏、不静默失败；**系统 Sharesheet 只在主动点「其他应用…」时出现，自动路径绝不列出计算器/录音机/搜索等无关应用（A10.1 真机截图回归项）**。
-- A10-4：cn 包反编译无 `stremio://` 及灰产定向 scheme（沿用 v1.0 验收用例 3）——**以 PM 对 A10.5 的拍板为准**。
-- A10-5：不申请 `QUERY_ALL_PACKAGES`；`<queries>` 仅 intent 声明。
-- A10-6：分享内容只含片名/internal ID，无账号/设备标识、无资源地址。
-- A10-7：五语文案齐全；平台清单可由配置增减（不硬编码 UI）。
+**仍须 PM 拍板的残余项**（工程不自行决定）：
+
+1. **cn/intl 隔离**：附件是"国际版"设计，其 `<queries>` 白名单含 Kodi/Stremio/TVBox/Plex/Emby 包名。**cn 包是否剔除这些灰产/容器白名单**（沿用 v1.0 验收用例 3"反编译无 scheme"）？工程建议：cn 包只保留正版 + 通用 `MEDIA_PLAY_FROM_SEARCH` intent 声明，灰产包名候选仅 intl 版下发。
+2. **联盟导流参数**：附件 A 区支持 `tag=` 联盟追踪，须确认与"正规平台导流费"口径一致、不带个人标识、不与推荐背书冲突。
+3. **Stremio IMDb URI 格式**：`stremio://movie/{imdb_id}` vs `stremio:///detail/movie/{type}/{imdb_id}` 真机验哪一种生效，未验前不写死。
+
+> **工程默认（拍板前）**：两区都只做"本机已装探测 + 显式调起"；白名单与 URL 模板走云端配置，cn/intl 由服务端按包名下发差异化规则；不预置、不引导安装、不排序背书；不申请 `QUERY_ALL_PACKAGES`。
+
+### A10.6 验收项（v2.9 并入 C2，含附件 QA 门禁）
+
+- A10-1：详情页有「去哪看」入口，遥控器 OK 可达、Back 不误退；从外部应用切回焦点锚定不重置。
+- A10-2：**干净测试机只装 Netflix + Stremio → 详情页只显示这两个**，绝不出现未装的 Disney+/Kodi 或任何"下载/安装"引导按钮（附件 QA 门禁核心）。
+- A10-3：三策略调起验证 —— ① Stremio 按 IMDb ID 直达选源页（或搜索结果页）；② TVBox 带片名进内置搜索页；③ Kodi 无插件时自动复制片名 + 大白话提示 + 打开主界面。**显式调起失败无感降级，不白屏**。
+- A10-4：**自动路径绝不列出计算器/录音机/搜索等无关应用**（A10.1 真机截图回归项）；禁止 `createChooser` 作自动出口。
+- A10-5：**权限合规** —— APK 反编译确认零 `QUERY_ALL_PACKAGES`；`<queries>` 仅白名单包名 + intent 声明。
+- A10-6：cn 包反编译无灰产定向 scheme（沿用 v1.0 验收用例 3）——**以 PM 对 A10.5 的拍板为准**。
+- A10-7：只传片名/internal ID，无账号/设备标识、无资源地址；剪贴板仅写片名。
+- A10-8：五语文案齐全且为大白话（无 Intent/Package/Scheme 术语外露）；空态整块隐藏、两区皆空仅一行提示。
+- A10-9：包名候选/URI 模板来自云端 `app_routing_rules.json`，可增减不硬编码；Stremio IMDb URI 格式真机验通过。
 
 ---
 
@@ -488,7 +526,7 @@
 - [x] B3 繁中字段：i18n tags 实测繁中字段名为 `hant`（非 zh-TW），TV 端取词条须用 `obj["hant"]`。
 - [ ] B3 分级后退出登录入口可达性（不再藏在二级页底部）。
 - [ ] B6 五语 key 是否已在词条表登记。
-- [ ] **A10 分享平台清单（v2.7 新增）待散人/PM 复核**：① A10.5 红线冲突三项取舍（正版可列 / 灰产仅 intl / 不排序）需 PM 拍板；② B/C 档"按词直达"能力真机验证；③ **平台清单是否改服务端可配置**（工程建议，避免硬编码 scheme 与频繁改包）。未拍板前工程仅实现 A10.5 默认口径。
+- [ ] **A10 分享方案（v2.9 按附件 v2.0 重构）待散人/PM 复核**：方案已收敛为"单机闭环 + 仅展示本机已装 + 不引导安装 + 双分区 + 三策略路由"，v2.7 的多数红线冲突已化解。残余 3 项待拍板：① **cn/intl 隔离** —— `<queries>` 灰产/容器白名单（Kodi/Stremio/TVBox/Plex/Emby）cn 包是否剔除；② **联盟导流 `tag=` 参数**是否合规（与导流费脱钩口径对齐）；③ **Stremio IMDb URI 格式**真机验。另需散人确认服务端能否下发 `app_routing_rules.json`（包名候选 + URI 模板，支持 cn/intl 差异化）。
 - [ ] **A11 分档出包（v2.8 新增）待确认**：① 两处技术前提修正（Compose 官方支持 API21、tv-material 才是 23；arsc 是 Android11+ 强制不压缩+对齐）——请散人认可；② **分发渠道是否支持按 minSdk 分档**（决定单包兜底选 lite 还是多包）；③ 两档 applicationId 共用/独立、versionCode 分区方案；④ 冒烟矩阵 4 类设备真机（C 组待办）。
 
 ## C3 放行门禁（v2.3 重写：区分"编码"与"合入/发版"两级门槛）
