@@ -5,8 +5,21 @@
 | 日期 | 2026-12-21 |
 | 依据 | 设计书 v2.9 A10 + PM 附件《品味 APP（国际版）· 跨应用唤起与导流设计书 v2.0》 |
 | 拍板 | PM："三处都按附件方案定，进编码" |
-| APK | `apk-native/pinwei-tvnative-v2.4.1.apk`（versionCode 6 / versionName 2.4.1-native-share）<br>（v2.4.0 为初版，v2.4.1 补全 TVBox 系主要分支包名） |
+| APK | `apk-native/pinwei-tvnative-v2.4.2.apk`（versionCode 7 / versionName 2.4.2-native-share）<br>（v2.4.0 初版 → v2.4.1 补全 TVBox 分支包名 → v2.4.2 动态发现补 SEARCH 双意图） |
 | 状态 | 编码完成、编译通过、静态 QA 门禁通过；**真机唤起待 C 组验收** |
+
+## 〇-2、v2.4.2 增补：动态发现补 ACTION_SEARCH 双意图（PM 建议版）
+
+PM 再提供《分享到播放器应用设计书建议版》。逐条核对：绝大部分（白名单全量覆盖 / 三策略 / 单机闭环 / `QUERY_ALL_PACKAGES` 零申请 / TV 自绘面板禁 `createChooser` / 复制片名兜底 / IMDb 直达 / 云端规则表 / 大白话文案）**已在 v2.4.1 落地**。唯一真增量与处置：
+
+| 增量 | 技术依据 | 处置 |
+|---|---|---|
+| 第二层动态发现补 `ACTION_SEARCH` | 原实现只查 `MEDIA_PLAY_FROM_SEARCH`，会漏掉"只声明 `ACTION_SEARCH` 不声明 MEDIA_PLAY"的国产播放器/TVBox 派生壳；`ACTION_SEARCH` 是 Android TV 标准应用内搜索意图（searchable.xml + QUERY） | ① Manifest `<queries>` 并列声明两个 intent；② 探测器双查、按包名去重（MEDIA_PLAY 优先）；③ 命中意图记入 `InstalledAppAction.discoveredVia`；④ 仅命中 SEARCH 的壳改用 `Intent(ACTION_SEARCH)` + QUERY 调起，失败仍降级剪贴板 |
+| 机制澄清：无运行时应用列表授权 | `QUERY_ALL_PACKAGES` 非运行时权限，不能 `requestPermissions` 弹窗；写入 Manifest 即触发 Google Play 拒审 | 已符合——源码/APK 零 `QUERY_ALL_PACKAGES`、无自建假授权弹窗 |
+
+- 变更文件：`AndroidManifest.xml`、`platform/AppRouting.kt`、`platform/AppLaunchRouter.kt`、`build.gradle`、设计书 v2.9（版本表 + A10.4）。
+- 校验：assembleRelease ✅；v1+v2 签名 verify OK；双意图进清单；versionCode 7；零 `QUERY_ALL_PACKAGES`；源码零 `createChooser(` 调用。
+- 待真机验：仅声明 `ACTION_SEARCH` 的壳能否被动态发现并带片名调起（决定这层实际命中率）。
 
 ## 〇、v2.4.1 增补：TVBox 系主要分支补全（PM 追问）
 

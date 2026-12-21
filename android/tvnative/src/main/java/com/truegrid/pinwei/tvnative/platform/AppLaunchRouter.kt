@@ -17,11 +17,11 @@ import kotlinx.coroutines.withContext
  *
  * 职责：
  * 1. getInstalledTargets —— 仅返回本机已装目标（未装过滤、绝不引导安装），
- *    并动态补充声明了 MEDIA_PLAY_FROM_SEARCH 的未知壳包名（TVBox 派生）。
+ *    并动态补充声明了 MEDIA_PLAY_FROM_SEARCH / ACTION_SEARCH 的未知壳包名（TVBox 派生）。
  * 2. launchTarget —— 三策略调起，任何异常无感降级为"复制片名 + 启动主界面"；
  *    全程显式调起 setPackage，禁止 createChooser / 无约束隐式 intent（A10.1 真机截图根因）。
  *
- * 零敏感权限：调用方 Manifest 已声明 <queries> 白名单 + MEDIA_PLAY_FROM_SEARCH intent。
+ * 零敏感权限：调用方 Manifest 已声明 <queries> 白名单 + MEDIA_PLAY_FROM_SEARCH / ACTION_SEARCH intent。
  */
 object AppLaunchRouter {
 
@@ -49,19 +49,31 @@ object AppLaunchRouter {
             }
         }
 
-        // 2) 动态补充：声明了标准媒体搜索协议的未知应用（TVBox 派生壳等），去重
-        val searchIntent = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
-        val resolved = try {
-            pm.queryIntentActivities(searchIntent, 0)
-        } catch (e: Exception) {
-            emptyList()
+        // 2) 动态补充：声明了标准媒体搜索协议的未知应用（TVBox 派生壳等），按包名去重。
+        //    建议版 v2.0 第二层：MEDIA_PLAY_FROM_SEARCH 与 ACTION_SEARCH 两个意图都查，
+        //    覆盖"只声明 SEARCH 不声明 MEDIA_PLAY"的国产播放器/派生壳。
+        //    同一包同时命中两者时以先查到的 MEDIA_PLAY 为准（记录命中意图供调起对应用）。
+        val discovered = LinkedHashMap<String, String>()  // packageName -> 命中的 intent action
+        for (action in listOf(
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH,
+            Intent.ACTION_SEARCH,
+        )) {
+            val resolved = try {
+                pm.queryIntentActivities(Intent(action), 0)
+            } catch (e: Exception) {
+                emptyList()
+            }
+            for (info in resolved) {
+                val pkg = info.activityInfo.packageName
+                if (pkg == context.packageName) continue
+                if (discovered.containsKey(pkg)) continue          // 先查到的优先（MEDIA_PLAY）
+                if (installed.any { it.resolvedPackage == pkg }) continue  // 白名单已命中
+                discovered[pkg] = action
+            }
         }
-        for (info in resolved) {
-            val pkg = info.activityInfo.packageName
-            if (pkg == context.packageName) continue
-            if (installed.any { it.resolvedPackage == pkg }) continue
+        for ((pkg, action) in discovered) {
             val label = try {
-                info.loadLabel(pm).toString()
+                pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
             } catch (e: Exception) {
                 pkg
             }
@@ -73,6 +85,7 @@ object AppLaunchRouter {
                 uriTemplates = emptyList(),
                 category = TargetCategory.PLAYER,
                 supportsImdb = false,
+                discoveredVia = action,
             )
         }
 
@@ -165,10 +178,18 @@ object AppLaunchRouter {
         target: InstalledAppAction,
         titleQuery: String,
     ): LaunchResult {
-        val intent = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+        // 白名单壳默认走 MEDIA_PLAY_FROM_SEARCH；动态发现时仅命中 ACTION_SEARCH 的壳
+        // 改用其声明的意图调起，否则会因无处理器而失败（建议版 v2.0 第二层）。
+        val action = if (target.discoveredVia == Intent.ACTION_SEARCH)
+            Intent.ACTION_SEARCH
+        else
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH
+        val intent = Intent(action).apply {
             setPackage(target.resolvedPackage)   // 显式约束目标
             putExtra(SearchManager.QUERY, titleQuery)
-            putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            if (action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+                putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            }
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {

@@ -47,6 +47,8 @@ data class InstalledAppAction(
     val uriTemplates: List<String>,
     val category: TargetCategory,
     val supportsImdb: Boolean,
+    /** 动态发现时命中的 intent action；仅命中 ACTION_SEARCH 的壳需用该意图调起（建议版 v2.0 第二层） */
+    val discoveredVia: String? = null,
 )
 
 /** 唤起结果（埋点/UI 反馈用） */

@@ -61,9 +61,17 @@
         <package android:name="org.videolan.vlc" />
         <package android:name="com.mxtech.videoplayer.ad" />
         <package android:name="com.mxtech.videoplayer.pro" />
-        <!-- 动态发现所有声明标准媒体搜索协议的应用 -->
+        <!--
+          动态发现所有声明标准媒体搜索协议的应用（建议版 v2.0 三层漏斗第二层）：
+          - MEDIA_PLAY_FROM_SEARCH：媒体播放搜索（TVBox / Plex / Emby / Jellyfin 多声明此协议）
+          - SEARCH：标准应用内搜索（部分国产播放器 / TVBox 派生壳只声明此协议）
+          两个意图并声明，扩大未知壳可见性；命中后按包名去重，调起时对应用对应意图。
+        -->
         <intent>
             <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEARCH" />
         </intent>
     </queries>
 

@@ -2,7 +2,8 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | **定版 v2.9**（2026-12-21，分享方案按附件 v2.0 重构为单机闭环）· 阶段 A 编码已完成，C 组真机验收待办 |
+| 状态 | **定版 v2.9**（2026-12-21，分享方案按附件 v2.0 重构为单机闭环）· 阶段 A 编码已完成（v2.4.2 双意图发现补强），C 组真机验收待办 |
+| v2.9 补充 | **PM 再提供《分享到播放器应用设计书建议版》**（前半段为新增三层漏斗/零权限机制澄清，后半段标注"旧版留存"= 已吸收的 v2.0）。逐条核对结论：**绝大部分已在 v2.4.1 落地**（白名单全量覆盖、三策略、单机闭环、`QUERY_ALL_PACKAGES` 零申请、TV 端自绘面板禁 `createChooser`、复制片名兜底、IMDb 直达、云端规则表、大白话文案）。**唯一真增量 = 第二层动态发现补 `ACTION_SEARCH` 双意图**：原实现只查 `MEDIA_PLAY_FROM_SEARCH`，会漏掉"只声明 `ACTION_SEARCH`"的国产播放器/TVBox 派生壳；已补——Manifest `<queries>` 并列声明两个 intent、探测器双查按包名去重、仅命中 SEARCH 的壳改用 `Intent(ACTION_SEARCH)` 调起，失败仍降级剪贴板。相应出包 **v2.4.2**（versionCode 7）。不升设计书版本号（实现补强，非口径变更）。 |
 | v2.9 修订 | **PM 提供《品味 APP（国际版）· 跨应用唤起与导流设计书 v2.0》附件，要求分享方案据此重构**。核心收敛：从 v2.7 的"点名平台清单 + 按词直达"改为**"单机闭环 + 仅展示本机已装 + 不引导安装 + 双分区 + 三策略路由"**——这恰好化解 v2.7 标红的合规红线（不点名推荐未装应用、不引导安装、不排序背书）。A10 全章重写：① 单机闭环（本机跳本机、无二维码）；② 仅渲染本机已装、未装隐藏、不留下载引导；③ 双分区（正版已装 / 通用播放器已装）；④ 三策略路由 `DEEP_LINK_URI`/`MEDIA_PLAY_SEARCH`/`CLIPBOARD_AND_LAUNCH` + 异常降级；⑤ IMDb ID 直达加分项；⑥ 大白话文案 + 空态克制；⑦ 云端 `app_routing_rules.json` 热更新包名候选与 URI 模板。**核准三处事实并修正**：Netflix 按词直达不成立（仅 `title/{id}?source=30` 按 ID、非公开承诺）；**v2.7 写的"Apple TV 无原生客户端"是错的**——Google TV/海外 Android TV 自 2021 有原生 App（`com.apple.atve.androidtv.appletv`），但国产盒子无 Google Play 装不上；Stremio IMDb 直达思路对但附件格式 `stremio:///detail/movie/{id}` 待验（社区常见 `stremio://movie/tt1375666`）。仍待拍板：cn/intl 隔离、联盟导流参数、Stremio 格式真机验。 |
 | v2.8 修订 | **PM 追加口径（用户直接下达）**：**"放弃单一 APK 吃全量，改按系统版本分档出包 + 共享内核 + 兼容层兜底"** —— 国产电视/盒子大量存量 Android 5.1/7.x/9.0，低端机跑 Compose 有装不上/黑屏风险。方案采纳分档方向，但**核准两处技术前提后修正**：① Compose for TV **官方支持 API 21+**（Android 5.0），真正会"装不上"的是 `tv-material` 库（minSdk 23）——现有工程已刻意避开、用标准 Compose 保 minSdk 21；故低端档不是"Compose 装不上"被迫用 View，而是"1G/2G 内存跑 Compose 卡顿"的性能取舍。② `resources.arsc` 不是"关闭压缩"那么简单——**Android 11+ 强制要求 arsc 不压缩且 4 字节对齐**（否则装不上），这是高版本门槛不是低版本门槛；v1+v2/v3 签名保留是对的。新增 A11 全章（分档策略/共享内核边界/签名与 versionCode/分发/5 坑止血/冒烟矩阵/验收）。 |
 | v2.8 补充 | **PM 追加决策框架（用户直接下达，不升版本号）**：单 APK vs 按 API 分轨的维度对比 + 隐性账单。核准一处事实：**AGP 9.0 确实移除了基于屏幕密度的 split APK 生成**（官方 release notes 确认，改用 App Bundle）——但**这条与"按 API 分轨"无因果关系**：density split 是按屏幕密度切资源、API 分轨是按系统版本出不同 APK，两回事；本项目自建站/U 盘分发本就不用 density split，当前 AGP 8.6.1 也未到 9.0。故记为实现注意项，不据此改变分轨结论。新增 A11.8（决策账本：何时单包/何时分轨、发布流水线与 QA 矩阵隐性成本、渠道说明成本）。 |
@@ -260,13 +261,13 @@
 
 ### A10.4 技术落地（v2.9 三策略路由，不写实现代码只定契约）
 
-1. **探测器 · 仅返回本机已装**：`getInstalledTargets(configs): List<InstalledAppAction>` —— 遍历配置包名组，`getPackageInfo(pkg, 0)` 命中才算已装；再 `queryIntentActivities(MEDIA_PLAY_FROM_SEARCH)` 动态补充声明了标准媒体搜索协议的未知壳包名（TVBox 派生）。**未装一律过滤，绝不引导下载**。
+1. **探测器 · 仅返回本机已装**：`getInstalledTargets(configs): List<InstalledAppAction>` —— 遍历配置包名组，`getPackageInfo(pkg, 0)` 命中才算已装；再 `queryIntentActivities` 动态补充声明了标准媒体搜索协议的未知壳包名（TVBox 派生）。**双意图发现（v2.4.2 补强，建议版 v2.0 第二层）**：同时查 `MEDIA_PLAY_FROM_SEARCH` 与 `ACTION_SEARCH`，按包名去重（先查到的 MEDIA_PLAY 优先），覆盖"只声明 SEARCH 不声明 MEDIA_PLAY"的国产播放器/派生壳；命中意图记入 `discoveredVia`，调起时对应用意图。**未装一律过滤，绝不引导下载**。
 2. **调起路由 · 三策略**（附件 v2.0 `InternationalAppRouter` 契约）：
    - `DEEP_LINK_URI`：拼 URI 后 `setPackage(精确包名)` 调起；若模板含 `{imdb_id}` 且数据有值，优先替换 imdb_id 直达（Stremio 跳过重名搜索），否则替换 `{query}` 带词。
-   - `MEDIA_PLAY_SEARCH`：`Intent(MEDIA_PLAY_FROM_SEARCH)` + `setPackage` + `SearchManager.QUERY={片名}`（TVBox/Plex/Emby/Jellyfin 通用）。
+   - `MEDIA_PLAY_SEARCH`：`setPackage` + `SearchManager.QUERY={片名}`。白名单壳发 `Intent(MEDIA_PLAY_FROM_SEARCH)`；动态发现时仅命中 `ACTION_SEARCH` 的壳改发 `Intent(ACTION_SEARCH)`（否则无处理器失败降级剪贴板）。TVBox/Plex/Emby/Jellyfin 通用。
    - `CLIPBOARD_AND_LAUNCH`：复制片名到剪贴板 + `getLaunchIntentForPackage` 启动主界面（Kodi 无插件、早期精简版壳兜底）。
    - **显式调起硬约束（不可回退）**：必须 `setPackage`/`setClassName` 精确调起，**禁止 `createChooser` / 无约束隐式 intent 当自动出口**——这是 A10.1 真机截图"计算器/录音机/搜索"问题的直接根因。任何深链失败/Activity 未导出 → 无感降级到剪贴板兜底，不白屏、不静默失败。
-3. **包可见性（零敏感权限）**：Manifest `<queries>` 声明白名单（正文 A 区/Plex/Emby/Jellyfin 等包名 + `MEDIA_PLAY_FROM_SEARCH` intent）；**不申请 `QUERY_ALL_PACKAGES`**。Android 10- 不受 queries 限制、扫描更全；Android 11+ 靠白名单 + 动态查询。两套共用同一 try/catch 降级到"复制片名 + 启动应用"。
+3. **包可见性（零敏感权限）**：Manifest `<queries>` 声明白名单（正文 A 区/Plex/Emby/Jellyfin 等包名 + `MEDIA_PLAY_FROM_SEARCH` 与 `ACTION_SEARCH` 两个 intent）；**不申请 `QUERY_ALL_PACKAGES`，也不自建假系统授权弹窗**（`QUERY_ALL_PACKAGES` 非运行时权限、无法 `requestPermissions` 弹窗索权，写入 Manifest 即触发 Google Play 拒审）。Android 10- 不受 queries 限制、扫描更全；Android 11+ 靠白名单 + 动态查询。两套共用同一 try/catch 降级到"复制片名 + 启动应用"。
 4. **云端热更新规则表**：服务端下发 `app_routing_rules.json`（包名候选集 + URI 模板 + 地区 + 策略 + 优先级），客户端缓存后动态匹配。**解决 TVBox 派生包名遗漏 + 避免硬编码 scheme 频繁改包**，且便于 cn/intl 源码级隔离（见 A10.5）。字段至少含 `{id, 名称, 策略, 包名候选[], URI模板, 地区, 已装探测方式, 优先级}`。
 5. **地区排序**：复用 `geo`（`/v1/geo` + 探测兜底）做分区 A 版权匹配 ∩ 本机已装；B 区按"本机已装 + 通用能力"呈现，不按商业合作排序。
 6. **隐私**：只传片名与内部 `title_id`（埋点用），不传账号/设备标识；不内置 APK、不静默安装；剪贴板仅写片名文本。
