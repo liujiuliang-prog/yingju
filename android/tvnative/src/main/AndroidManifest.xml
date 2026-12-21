@@ -47,7 +47,11 @@
         <package android:name="com.github.tvbox.osc" />
         <package android:name="com.github.tvbox.osc.tk" />
         <package android:name="com.github.tvbox.osc.bh" />
+        <package android:name="com.github.tvbox.osc.jun" />
         <package android:name="com.fongmi.android.tv" />
+        <!-- 影视仓：伪装包名（装成华为应用名）+ 常见变体，真机核对后定稿 -->
+        <package android:name="com.huawei.himovceie" />
+        <package android:name="com.ysc.video" />
         <package android:name="com.plexapp.android" />
         <package android:name="tv.emby.embyatv" />
         <package android:name="com.mb.android" />

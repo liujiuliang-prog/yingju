@@ -5,8 +5,27 @@
 | 日期 | 2026-12-21 |
 | 依据 | 设计书 v2.9 A10 + PM 附件《品味 APP（国际版）· 跨应用唤起与导流设计书 v2.0》 |
 | 拍板 | PM："三处都按附件方案定，进编码" |
-| APK | `apk-native/pinwei-tvnative-v2.4.0.apk`（versionCode 5 / versionName 2.4.0-native-share） |
+| APK | `apk-native/pinwei-tvnative-v2.4.1.apk`（versionCode 6 / versionName 2.4.1-native-share）<br>（v2.4.0 为初版，v2.4.1 补全 TVBox 系主要分支包名） |
 | 状态 | 编码完成、编译通过、静态 QA 门禁通过；**真机唤起待 C 组验收** |
+
+## 〇、v2.4.1 增补：TVBox 系主要分支补全（PM 追问）
+
+PM 追问"是否包含 TVBox 主要分支（FongMi / 影视仓 / OK影视等）"。核对结论与处置：
+
+| 分支 | 真实包名 | 覆盖状态 |
+|---|---|---|
+| FongMi影视 / OK影视 | `com.fongmi.android.tv`（同一包，OK 是 FongMi 系改版） | ✅ 已含，本版拆成独立条目「OK影视」准确命名 |
+| TVBox 原版 | `com.github.tvbox.osc` | ✅ |
+| TVBox takagen99 系 | `com.github.tvbox.osc.tk` | ✅ |
+| TVBox 其它分支 | `com.github.tvbox.osc.bh` / `.jun` | ✅ 本版补全 `.jun` |
+| 影视仓 | `com.huawei.himovceie`（**伪装成华为应用名**）+ `com.ysc.video` | ✅ 本版补全（此前遗漏） |
+
+**三层覆盖机制（说清长尾边界）**：
+1. **包名白名单**（最可靠）：上表主要分支全部内置 + Manifest `<queries>` 声明——这是当前覆盖 TVBox 系的主力。
+2. **动态发现**（兜底，有边界）：`MEDIA_PLAY_FROM_SEARCH` intent 查询未知壳包名。但核对 TVBoxOSC 源码，其搜索用自己的 `SearchActivity`，**无证据表明声明了该 intent** → 对 TVBox 系命中率**待真机验证**，不承诺。
+3. **服务端规则表热更新**（追长尾）：`/v1/app_routing_rules` 下发新包名候选，不改包即可覆盖新冒出的派生版。
+
+> ⚠️ 影视仓用伪装包名 `com.huawei.himovceie`（实测源清单核对），写入白名单较敏感，真机核对后再定稿；TVBox 派生版成百上千且随时变化，**任何静态清单都追不全**，长尾靠动态发现（待验）+ 服务端热更新。
 
 ## 一、三处拍板如何落地
 

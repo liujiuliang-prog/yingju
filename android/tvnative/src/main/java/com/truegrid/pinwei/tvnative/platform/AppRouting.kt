@@ -198,14 +198,33 @@ object DefaultAppRules {
                 LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
                 priority = 10,          // 无搜索插件时自动降级剪贴板
             ),
+            // TVBox 系（开源聚合壳，派生包名极多）：原版 osc + 主流分支 tk/bh/jun 等。
+            // 硬编码永远追不全长尾 → 真正兜底是 MEDIA_PLAY_FROM_SEARCH 动态发现 + 服务端规则表热更新。
             AppTargetConfig(
                 "tvbox", "TVBox",
                 listOf(
-                    "com.github.tvbox.osc", "com.github.tvbox.osc.tk",
-                    "com.github.tvbox.osc.bh", "com.fongmi.android.tv",
+                    "com.github.tvbox.osc",       // 原版 / 臧总系
+                    "com.github.tvbox.osc.tk",    // takagen99 系（实测常见）
+                    "com.github.tvbox.osc.bh",
+                    "com.github.tvbox.osc.jun",   // Gitee tvbox-osc 分支
                 ),
                 LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
                 priority = 15,          // 墙内聚合搜索可达优先
+            ),
+            // OK影视 / FongMi影视：同一包名 com.fongmi.android.tv（CatVod 生态，TV+手机通吃）
+            AppTargetConfig(
+                "oktv", "OK影视",
+                listOf("com.fongmi.android.tv"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 15,
+            ),
+            // 影视仓：伪装包名 com.huawei.himovceie（装成华为应用名，实测源清单核对）；
+            // 也有基于 osc 原版的编译版。⚠️ 伪装包名写入白名单较敏感，真机核对后再定稿。
+            AppTargetConfig(
+                "ysc", "影视仓",
+                listOf("com.huawei.himovceie", "com.ysc.video"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 14,
             ),
             AppTargetConfig(
                 "plex", "Plex",
