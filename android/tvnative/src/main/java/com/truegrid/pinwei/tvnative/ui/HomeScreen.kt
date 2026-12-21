@@ -63,6 +63,13 @@ fun HomeScreen(
     val firstPosterRequester = remember { FocusRequester() }
     val topBarRequester = remember { FocusRequester() }
 
+    // 首次进入首页触发数据加载。HomeState 默认 loading=true，
+    // 若不显式调用 loadHome()，状态永远停在 loading，表现为「正在加载精选…」无限转圈。
+    // Unit 作为 key：HomeScreen 每次重新进入组合（如从详情页返回）才触发一次，加载/重组不重复。
+    LaunchedEffect(Unit) {
+        vm.loadHome()
+    }
+
     // 从详情页返回时，若焦点节点被销毁，延迟一帧重新锚定，避免"焦点隐身"
     LaunchedEffect(state.rows.isNotEmpty()) {
         if (state.rows.isNotEmpty()) {

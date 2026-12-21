@@ -4970,8 +4970,10 @@ function renderUserSheet(){
   const appEnv=isAppEnv();
   const canScan=!!(window.PinweiBridge&&typeof PinweiBridge.hasCamera==='function'&&PinweiBridge.hasCamera()); // 手机有相机
   const isTvApp=appEnv && state.mode==='tv';
+  // BUG-003：手机端无相机/非APP时不再静默隐藏，改为置灰说明行（用户可见、不误导）
+  const scanUnavailable='<div class="focusable" style="opacity:.45;pointer-events:none;padding:9px 12px;font-size:13px;color:var(--dim2)">▦ '+t('扫一扫')+' · '+t('当前设备不支持扫码')+'</div>';
   const scanRow=isTvApp?row('scan','▦',atc('扫码登录'))
-    :(canScan?row('scan','▦',t('用手机扫码，登录或输入文字')):'');
+    :(canScan?row('scan','▦',t('用手机扫码，登录或输入文字')):scanUnavailable);
   // 共通菜单（与登录态无关）
   // v1.21：APP 内把"下载应用"换成"检查更新"（已安装，关心的是升级）；浏览器网页版保留下载。
   const COMMON=[

@@ -120,12 +120,13 @@ private fun PinweiTvApp(
     val auth by inputVm.auth.collectAsState()
     val update by inputVm.update.collectAsState()
     val autoCheck by inputVm.autoCheckUpdate.collectAsState()
+    val likedCrew by inputVm.likedCrew.collectAsState()
 
     // 登录后自动关闭账户覆盖层回首页
     androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
         if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
             screen = Screen.Home
-            currentTab = RailTab.Mine
+            currentTab = RailTab.AccountHelp
         }
     }
 
@@ -201,6 +202,8 @@ private fun PinweiTvApp(
             item = s.item,
             isMainland = isMainland,
             routingRules = routingRules,
+            likedCrew = likedCrew,
+            onToggleCrewLike = { name, role, cb -> inputVm.toggleCrewLike(name, role, cb) },
             onBack = { screen = Screen.Home },
             onPlay = { video ->
                 val url = PlayerRouter.playableUrl(video)

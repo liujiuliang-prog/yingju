@@ -5664,7 +5664,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var appEnv = isAppEnv();
     var canScan = !!(window.PinweiBridge && typeof PinweiBridge.hasCamera === 'function' && PinweiBridge.hasCamera());
     var isTvApp = appEnv && state.mode === 'tv';
-    var scanRow = isTvApp ? row('scan', '▦', atc('扫码登录')) : canScan ? row('scan', '▦', t('用手机扫码，登录或输入文字')) : '';
+    var scanUnavailable = '<div class="focusable" style="opacity:.45;pointer-events:none;padding:9px 12px;font-size:13px;color:var(--dim2)">▦ ' + t('扫一扫') + ' · ' + t('当前设备不支持扫码') + '</div>';
+    var scanRow = isTvApp ? row('scan', '▦', atc('扫码登录')) : canScan ? row('scan', '▦', t('用手机扫码，登录或输入文字')) : scanUnavailable;
     var COMMON = [appEnv ? row('update', '↻', ut().title) : row('download', '▣', t('下载应用')), row('about', 'ⓘ', t('关于我们')), scanRow, row('help', '?', t('帮助与反馈'))].filter(Boolean).join('');
     var stateMenu = authed ? [row('settings', '⚙', atc('账号管理')), row('taste', '✦', t('偏好测试')), COMMON, row('logout', '⇥', t('登出'), 'danger')].join('') : [row('login', '↗', at('登录')), row('register', '✎', at('注册')), COMMON].join('');
     box.innerHTML = "<div class=\"sheet-head\">\n      <span class=\"ua ua-avatar\">".concat(authed ? avatarHTML(42) : esc(userInitial()), "</span>\n      <div><b>").concat(esc(name), "</b><div class=\"uc\">").concat(esc(authed ? at('已登录') : t('登录以同步你的标记')), "</div></div>\n    </div>\n    <div class=\"sheet-actions\">").concat(stateMenu, "</div>\n    <button class=\"btn primary sheet-close focusable\" data-us=\"close\">").concat(esc(t('知道了')), "</button>");

@@ -78,6 +78,58 @@ data class GridResponse(
     val buckets: Map<String, Any?>?,
 )
 
+/** 搜索结果（/v1/search?scope=all）：后端按 exact/title/related 分组返回 */
+data class SearchResult(
+    val query: String = "",
+    val exact: List<WorkItem> = emptyList(),
+    val title: List<WorkItem> = emptyList(),
+    val related: List<WorkItem> = emptyList(),
+    val people: List<PersonHit> = emptyList(),
+    val counts: Map<String, Int> = emptyMap(),
+    val hasMore: Boolean = false,
+) {
+    /** 合并作品结果（精确+标题+相关，去重），供"全部"tab 展示 */
+    val works: List<WorkItem>
+        get() = (exact + title + related).distinctBy { it.id }
+}
+
+/** 人物搜索命中（/v1/person/search） */
+data class PersonHit(
+    val id: String,
+    val name: String,
+    val image: String? = null,
+    val knownFor: String? = null,
+)
+
+/** 发现筛选结果（/v1/filter/query） */
+data class FilterResult(
+    val items: List<WorkItem> = emptyList(),
+    val total: Int = 0,
+)
+
+/** 榜单条目（/v1/charts 只有元数据，作品列表走 filter/query） */
+data class ChartEntry(
+    val key: String,
+    val title: String,
+    val count: Int = 0,
+)
+
+/** 热播分组（/v1/hot?groups） */
+data class HotGroup(
+    val key: String,
+    val title: String,
+    val items: List<WorkItem> = emptyList(),
+)
+
+/** 筛选维度选项（/v1/filter/facets） */
+data class FilterFacets(
+    val genres: List<String> = emptyList(),
+    val regions: List<String> = emptyList(),
+    val languages: List<String> = emptyList(),
+    val decades: List<String> = emptyList(),
+    val sorts: List<String> = emptyList(),
+)
+
 /** 视频（预告片/影评），来自 /v1/videos/embed */
 data class VideoItem(
     val videoid: String,

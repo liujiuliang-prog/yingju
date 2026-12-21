@@ -135,6 +135,26 @@ object ApiClient {
             }
         }
 
+    /** BUG-006：影人「喜欢就点心」——写 user_taste_profile 的 actors/directors */
+    suspend fun likePerson(token: String, name: String, role: String, like: Boolean): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                postJson(
+                    "/v1/taste/like-person",
+                    JSONObject()
+                        .put("token", token)
+                        .put("name", name)
+                        .put("role", role)
+                        .put("action", if (like) "like" else "unlike")
+                )
+                null
+            } catch (e: ApiException) {
+                e.serverMessage
+            } catch (e: Exception) {
+                e.message ?: "操作失败"
+            }
+        }
+
     // 密保找回（security-question → security-verify → reset-login 三步，依赖邮箱+dev_code）
     // 属阶段 B 后续项，TV 端暂不暴露入口，避免半成品流程；参数核对见 worker_entry.py。
 
@@ -201,6 +221,128 @@ object ApiClient {
     suspend fun homeGrid(lang: String = "zh"): List<WorkItem> = withContext(Dispatchers.IO) {
         val d = getJson("/v1/home/grid?lang=$lang")
         parseItems(d.optJSONArray("items"))
+    }
+
+    // ---------- 阶段 C：搜索 / 发现 / 榜单 / 库（设计书 §2.1 五项）----------
+
+    private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+
+    /**
+     * 全站搜索（/v1/search?scope=all）：后端按 exact/title/people/related 分组。
+     * scope=movie|series|variety|anime 时走单类型搜索，映射进 exact/title/related。
+     */
+    suspend fun search(q: String, scope: String = "all", lang: String = "zh"): SearchResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang")
+                val counts = mutableMapOf<String, Int>()
+                d.optJSONObject("counts")?.let { c ->
+                    c.keys().forEach { counts[it] = c.optInt(it) }
+                }
+                SearchResult(
+                    query = d.optString("query", q),
+                    exact = parseItems(d.optJSONArray("exact")),
+                    title = parseItems(d.optJSONArray("title")),
+                    related = parseItems(d.optJSONArray("related")),
+                    people = parsePersons(d.optJSONArray("people")),
+                    counts = counts,
+                    hasMore = d.optBoolean("has_more", false),
+                )
+            } catch (e: Exception) {
+                SearchResult(query = q)
+            }
+        }
+
+    /** 人物搜索（/v1/person/search） */
+    suspend fun searchPeople(q: String, lang: String = "zh"): List<PersonHit> =
+        withContext(Dispatchers.IO) {
+            try {
+                val d = getJson("/v1/person/search?q=${enc(q)}&limit=20&lang=$lang")
+                val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
+                parsePersons(arr)
+            } catch (e: Exception) { emptyList() }
+        }
+
+    private fun parsePersons(arr: JSONArray?): List<PersonHit> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            try {
+                val o = arr.getJSONObject(i)
+                val id = o.optString("id").ifBlank { o.optString("person_id") }
+                val name = o.optString("name").ifBlank { o.optString("title") }
+                if (id.isBlank() || name.isBlank()) return@mapNotNull null
+                PersonHit(
+                    id = id,
+                    name = name,
+                    image = o.optString("image").ifBlank { o.optString("profile_path") }.takeIf { it.isNotBlank() },
+                    knownFor = o.optString("known_for").ifBlank { o.optString("department") }.takeIf { it.isNotBlank() },
+                )
+            } catch (e: Exception) { null }
+        }
+    }
+
+    /** 发现筛选（/v1/filter/query POST）：body 为筛选条件 JSON，返回 items+total */
+    suspend fun filterQuery(filters: JSONObject, lang: String = "zh"): FilterResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val body = JSONObject().apply {
+                    put("lang", lang)
+                    put("limit", 60)
+                    put("offset", 0)
+                    // 合并调用方传入的筛选维度
+                    filters.keys().forEach { put(it, filters.opt(it)) }
+                }
+                val d = postJson("/v1/filter/query", body)
+                FilterResult(
+                    items = parseItems(d.optJSONArray("items")),
+                    total = d.optInt("total", 0),
+                )
+            } catch (e: Exception) { FilterResult() }
+        }
+
+    /** 榜单元数据（/v1/charts）：{charts: {key: {title,count}}} */
+    suspend fun charts(): Map<String, ChartEntry> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/charts")
+            val out = mutableMapOf<String, ChartEntry>()
+            d.optJSONObject("charts")?.let { c ->
+                c.keys().forEach { k ->
+                    val v = c.optJSONObject(k) ?: return@forEach
+                    out[k] = ChartEntry(k, v.optString("title", k), v.optInt("count", 0))
+                }
+            }
+            out
+        } catch (e: Exception) { emptyMap() }
+    }
+
+    /** 热播分组（/v1/hot）：{groups: {key: [{brief}...]}} */
+    suspend fun hotGroups(): List<HotGroup> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/hot")
+            val titles = mapOf(
+                "movie_hot" to "热播电影", "series_hot" to "热播剧集", "variety_hot" to "热播综艺",
+                "movie_rank" to "电影口碑榜", "series_rank" to "剧集口碑榜", "variety_rank" to "综艺口碑榜",
+                "anime_hot" to "热门动画", "filmarks_hot" to "Filmarks 热门",
+            )
+            val out = mutableListOf<HotGroup>()
+            d.optJSONObject("groups")?.let { g ->
+                g.keys().forEach { k ->
+                    val arr = g.optJSONArray(k) ?: return@forEach
+                    val items = parseItems(arr)
+                    if (items.isNotEmpty()) out.add(HotGroup(k, titles[k] ?: k, items))
+                }
+            }
+            out
+        } catch (e: Exception) { emptyList() }
+    }
+
+    /** 用户标记（/v1/marks?user_id=...）：库页全部/已看/喜欢/不喜欢 */
+    suspend fun marks(userId: String): List<WorkItem> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/marks?user_id=${enc(userId)}")
+            // 兼容 {items:[...]} 与 {marks:[...]}
+            parseItems(d.optJSONArray("items") ?: d.optJSONArray("marks"))
+        } catch (e: Exception) { emptyList() }
     }
 
     /** 作品详情补充（curated item 已带大部分字段，此接口补简介等） */

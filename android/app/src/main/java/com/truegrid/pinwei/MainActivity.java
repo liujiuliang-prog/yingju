@@ -2,10 +2,13 @@ package com.truegrid.pinwei;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -13,6 +16,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -220,6 +224,109 @@ public class MainActivity extends Activity {
             Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
         }
 
+        // ============ v1.0.12 去哪看：本机已装应用卡（纯动态发现，真实名/图标）============
+
+        /**
+         * 返回本机已装、能响应标准搜索意图的应用 JSON 数组（含真实 label / 图标 data URI / 命中的 action）。
+         * 网页据此渲染「去哪看」应用卡；零 scheme、零点名、只查 intent——cn/intl 通用合规。
+         * 无应用时返回 "[]"，网页据此隐藏整块，不引导安装。
+         */
+        @android.webkit.JavascriptInterface
+        public String getLaunchTargets() {
+            try {
+                return LaunchTargets.toJson(LaunchTargets.discover(MainActivity.this));
+            } catch (Exception e) {
+                Log.w(TAG, "getLaunchTargets failed: " + e.getMessage());
+                return "[]";
+            }
+        }
+
+        /**
+         * 用标准搜索意图带词直达目标应用的搜索页（免粘贴）；失败降级复制 + 启动主界面。
+         * @param pkg 目标包名（来自 getLaunchTargets，非硬编码）
+         * @param keyword 搜索词（片名）
+         * @param action 命中的标准搜索意图 action（来自 getLaunchTargets）
+         */
+        @android.webkit.JavascriptInterface
+        public boolean launchTarget(final String pkg, final String keyword, final String action) {
+            return launchTargetV2(pkg, keyword, action, null);
+        }
+
+        /**
+         * v2（v1.0.13）：带词深链优先的智能选路，与 TV 端同源。
+         * 深链模板从服务端规则表下发（数据在服务端，客户端源码零 scheme 字符串，守住合规红线），
+         * 网页把已装目标对应的 uriTemplates 以 JSON 数组传入；为空时行为与旧 launchTarget 完全一致。
+         * 选路：①带词深链({query})直达搜索/详情 → ②标准搜索意图带词直达 → ③复制+打开主界面。
+         * @param deeplinksJson 该应用的带词深链模板 JSON 数组（模板来自服务端规则表，含 {query} 占位符）；可 null
+         */
+        @android.webkit.JavascriptInterface
+        public boolean launchTargetV2(final String pkg, final String keyword,
+                                      final String action, final String deeplinksJson) {
+            if (pkg == null || pkg.trim().isEmpty() || keyword == null || keyword.trim().isEmpty()) return false;
+            final String kw = keyword.trim();
+            final String dl = (deeplinksJson == null || deeplinksJson.trim().isEmpty()) ? null : deeplinksJson.trim();
+            runOnUiThread(() -> launchTargetOnUiV2(pkg, kw, action, dl));
+            return true;
+        }
+
+        private void launchTargetOnUiV2(String pkg, String kw, String action, String deeplinksJson) {
+            // ① 带词深链优先：把 {query} 换成片名，逐个 try（模板来自服务端规则表，非硬编码）
+            if (deeplinksJson != null) {
+                try {
+                    org.json.JSONArray arr = new org.json.JSONArray(deeplinksJson);
+                    for (int i = 0; i < arr.length(); i++) {
+                        String tpl = arr.optString(i, "");
+                        if (tpl.indexOf("{query}") < 0) continue;  // 裸首页 scheme 不参与，交搜索意图兜底
+                        String uri = tpl.replace("{query}", Uri.encode(kw));
+                        Intent deep = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+                        deep.setPackage(pkg);
+                        if (startIfResolvable(deep)) return;
+                    }
+                } catch (Exception ignored) { /* 模板解析失败 → 走搜索意图 */ }
+            }
+
+            // ② 标准搜索意图带词直达（免粘贴的关键路径）
+            String useAction = (action != null && !action.trim().isEmpty())
+                    ? action
+                    : android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH;
+            Intent search = new Intent(useAction);
+            search.setPackage(pkg);
+            search.putExtra(android.app.SearchManager.QUERY, kw);
+            if (android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(useAction)) {
+                search.putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
+            }
+            // 不加 NEW_TASK：让目标压入品味 task，返回键回到品味而非桌面（bridge 在 Activity 内执行）。
+            if (startIfResolvable(search)) return;
+
+            // 2) 兜底：复制片名 + 启动主界面（纯本地播放器唯一可行路径）
+            android.content.ClipboardManager cm =
+                    (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("title", kw));
+            }
+            Intent launch = null;
+            try {
+                launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            } catch (Exception ignored) {
+            }
+            if (launch != null) {
+                try {
+                    startActivity(launch);
+                    String label = pkg;
+                    try {
+                        label = getPackageManager().getApplicationLabel(
+                                getPackageManager().getApplicationInfo(pkg, 0)).toString();
+                    } catch (Exception ignored) {
+                    }
+                    Toast.makeText(MainActivity.this, "已复制《" + kw + "》，打开" + label + "后直接粘贴就能搜",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                } catch (ActivityNotFoundException ignored) {
+                }
+            }
+            Toast.makeText(MainActivity.this, R.string.share_no_app, Toast.LENGTH_SHORT).show();
+        }
+
         /**
          * v1.3 广告落地页专用：网页侧广告位点击时调用 PinweiBridge.openAd(url)。
          * 与正常外链不同——广告落地页走独立浏览器（ACTION_VIEW + NEW_TASK，不带 Custom Tabs 的
@@ -267,10 +374,75 @@ public class MainActivity extends Activity {
             return !isTv && hasCamera;
         }
 
+        // ============ APP 版本更新（v1.0.11）============
+
+        /** 网页端读取本机版本信息，返回 JSON：{code, name, platform} */
+        @android.webkit.JavascriptInterface
+        public String getAppVersion() {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("code", BuildConfig.VERSION_CODE);
+                o.put("name", BuildConfig.VERSION_NAME);
+                o.put("platform", isTv ? "tvx5" : "phone");
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        /** 自动检查更新开关（存本地 SharedPreferences，默认开） */
+        @android.webkit.JavascriptInterface
+        public boolean getAutoUpdate() {
+            return getPrefs().getBoolean("auto_update", true);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void setAutoUpdate(boolean enabled) {
+            getPrefs().edit().putBoolean("auto_update", enabled).apply();
+        }
+
+        /**
+         * 用系统 DownloadManager 下载 APK 到公共 Download 目录。
+         * 下载完成后系统通知栏会出现安装入口（各 Android 版本通用，无需 FileProvider/ROOT）。
+         * 只放行本站 apk/ 目录下的 .apk，杜绝被网页注入下载恶意包。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean downloadApk(String rawUrl) {
+            if (rawUrl == null) return false;
+            try {
+                Uri u = Uri.parse(rawUrl);
+                String h = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.US);
+                String p = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.US);
+                if (!(isHostOrSub(h, "truegrid.cc.cd") || isHostOrSub(h, "pages.dev")
+                        || isHostOrSub(h, "workbuddy.host"))) return false;
+                if (!p.startsWith("/apk/") || !p.endsWith(".apk")) return false;
+                String name = "pinwei-" + System.currentTimeMillis() + ".apk";
+                DownloadManager.Request req = new DownloadManager.Request(u);
+                req.setTitle(getString(R.string.app_name) + " 更新");
+                req.setDescription("下载完成后点击通知安装");
+                req.setMimeType("application/vnd.android.package-archive");
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
+                req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm != null) {
+                    dm.enqueue(req);
+                    return true;
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "downloadApk failed: " + e.getMessage());
+            }
+            return false;
+        }
+
+        private SharedPreferences getPrefs() {
+            return getSharedPreferences("pinwei_app", Context.MODE_PRIVATE);
+        }
+
         private boolean startIfResolvable(Intent intent) {
             if (!hasHandler(intent)) return false;
             try {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                // 在 Activity 内启动，不加 NEW_TASK：目标压入品味 task，返回键回到品味而非桌面。
+                // 注意：若目标应用自身声明 singleTask/singleInstance，返回行为由目标应用决定，属系统边界。
                 startActivity(intent);
                 return true;
             } catch (ActivityNotFoundException e) {

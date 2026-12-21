@@ -502,6 +502,42 @@
 - 新增组名/项名 key 全部补齐五语；两端共用同一份词条表。
 - 同一功能两端用同一个图标（母规范 §8）。
 
+## B10 TV 端落地（阶段 B，2026-12-21 PM 拍板新增）
+
+> 背景：阶段 A 技术验证包 v2.4.4 真机可用后，PM 要求补齐账户体系。本节把 Part B 的信息架构落到 TV 原生端，作为编码依据。后端账号接口与扫码配对接口均现成（worker_entry.py 实测），TV 端只做 UI + 数据层接入，不新增后端。
+
+### B10.1 入口形态：左边栏（PM 定案）
+
+- TV 首页由「单页顶部标题」升级为**竖排左边栏 + 右侧内容区**骨架；设计书 A2 的"顶部导航条"改由左边栏承载（推荐/热播/榜单/发现→首页/榜单/搜索/我的）。
+- 左边栏底部为**账户区**，随登录态切换：
+  - **游客态**：常驻**登录二维码 + 配对码文字**，手机扫一下即登录；下方「账号密码登录 / 注册」按钮（键鼠路径）。
+  - **已登录态**：用户名 + 会员号，进入账户分级菜单（B3 三组手风琴）。
+- 焦点：左边栏为独立 focusGroup，D-pad 上下切项、右进入内容区、左回到左边栏；遵循 10-foot（正文≥20sp、overscan 5% 安全区）。
+
+### B10.2 两条登录路径（PM 定案：并存）
+
+| 路径 | 定位 | 接口链路 |
+|---|---|---|
+| **手机扫码授权** | 主路径，游客态左边栏常驻二维码 | `POST /v1/pair/create{type:login}` → TV 出码+QR → 手机扫 `phone-input.html?code=` → 已登录手机 `POST /v1/pair/push{code,type:login,token,user}` → TV `GET /v1/pair/poll?code=` 轮询拿 token → 存本地 |
+| **键鼠注册/登录** | 独立性保底，电视不被手机绑架 | `POST /v1/auth/login{username,password}` / `/v1/auth/register{username,password,password2,email?,security_q?,security_answer?}` → 返回 token+user |
+
+- 两条路成功后**统一落库**（token + user → TokenStore），后续逻辑不分叉。
+- 启动验票：`GET /v1/auth/session?token=` 恢复登录态；失效清本地回落游客。
+- 登出：`POST /v1/auth/logout{token}` + 清本地。
+
+### B10.3 TV 特有约束（必须落实）
+
+- **二维码是动态的**：每次游客态进入现场生成配对码（10 分钟有效），QR 内容 = `https://truegrid.cc.cd/phone-input.html?code={code}`；离开/登出/成功后停轮询。
+- **键鼠输入**：Compose `TextField` 收硬键盘；飞鼠/系统输入法弹出时防遮挡（输入框上方留焦点指示、按钮留在安全区内）；密码用 `PasswordVisualTransformation`。
+- **表单约束**照搬后端：账号 2–64 位（中英日韩/邮箱）、密码 6–12 位字母数字、注册需确认密码；密保可选（key 白名单 pet/city/school/food/dream）。
+- **密保找回**：三步流程（security-question→security-verify→reset-login）依赖邮箱+dev_code，TV 端**本期不暴露入口**，列后续项，避免半成品。
+
+### B10.4 本期范围与后续
+
+- **本期做**：左边栏骨架、扫码登录、键鼠注册/登录、账户分级菜单显示、登出、登录态持久化与验票。
+- **后续项**：marks/口味档案真实同步、改密/密保找回完整流程、多语言（五语补齐）、联盟 tag 导流。
+- 二维码库：zxing core 3.5.3（纯 Java、minSdk 21 兼容，手机壳已用同一版本），不引入 zxing-android-embedded。
+
 ---
 
 # Part C — 交叉检查与放行

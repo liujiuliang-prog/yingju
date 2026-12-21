@@ -1,0 +1,541 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+package com.truegrid.pinwei.tvnative.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.truegrid.pinwei.tvnative.data.AuthResult
+import com.truegrid.pinwei.tvnative.data.MainViewModel
+import com.truegrid.pinwei.tvnative.data.SECURITY_QUESTIONS
+import com.truegrid.pinwei.tvnative.data.UserProfile
+import kotlinx.coroutines.delay
+
+// ============================================================
+// 通用焦点按钮（10-foot：缩放+金边，风格与 DetailScreen 一致）
+// ============================================================
+@Composable
+internal fun TvButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    focusRequester: FocusRequester? = null,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val bg = when {
+        !enabled -> Color(0xFF1A1E25)
+        primary && focused -> TvSpec.AccentLight
+        primary -> TvSpec.Accent
+        focused -> TvSpec.Panel
+        else -> Color(0xFF141920)
+    }
+    val fg = if (primary && enabled) TvSpec.Bg else if (focused) TvSpec.Text else TvSpec.Dim
+    var mod = modifier
+        .scale(if (focused && enabled) 1.04f else 1f)
+        .clip(RoundedCornerShape(10.dp))
+        .background(bg)
+        .border(
+            width = if (focused) 2.dp else 1.dp,
+            color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+            shape = RoundedCornerShape(10.dp),
+        )
+        .padding(horizontal = 20.dp, vertical = 12.dp)
+        .focusable(enabled)
+        .onFocusChanged { focused = it.isFocused }
+        .clickable(enabled, onClick = onClick)
+    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    Box(mod, contentAlignment = Alignment.Center) {
+        Text(text, color = fg, fontSize = 20.sp, fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
+    }
+}
+
+// ============================================================
+// 扫码登录面板（游客态左边栏账户区展开）
+// ============================================================
+@Composable
+fun ScanLoginPanel(
+    vm: MainViewModel,
+    onSwitchToPassword: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val pair by vm.pair.collectAsState()
+    val qrBitmap = remember(pair.code) {
+        if (pair.code.isNotBlank()) {
+            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}"
+            QrHelper.encode(url, 360)
+        } else null
+    }
+
+    LaunchedEffect(Unit) {
+        if (pair.code.isBlank() && !pair.loading) vm.startPairLogin()
+    }
+
+    Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text("扫码登录", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text("用手机扫下方二维码，账号即同步到电视", color = TvSpec.Dim, fontSize = 20.sp)
+
+            when {
+                pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
+                pair.error != null -> {
+                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    TvButton("重试", onClick = { vm.refreshPairCode() })
+                }
+                pair.success -> {
+                    Text("登录成功", color = TvSpec.AccentLight, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                pair.expired -> {
+                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (qrBitmap != null) {
+                            Image(
+                                bitmap = qrBitmap,
+                                contentDescription = "登录二维码",
+                                modifier = Modifier.size(240.dp),
+                                contentScale = ContentScale.Fit,
+                            )
+                        } else {
+                            Text("二维码生成失败", color = Color.Black, fontSize = 20.sp)
+                        }
+                    }
+                    Text("配对码", color = TvSpec.Dim, fontSize = 18.sp)
+                    Text(
+                        pair.code.chunked(3).joinToString(" "),
+                        color = TvSpec.AccentLight,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text("手机未装 App？也可用浏览器扫码登录", color = TvSpec.Dim, fontSize = 18.sp)
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                TvButton("用账号密码登录", onClick = onSwitchToPassword)
+                TvButton("返回", onClick = onBack)
+            }
+        }
+    }
+}
+
+// ============================================================
+// 账号密码登录 / 注册表单（键鼠 + 系统输入法）
+// ============================================================
+@Composable
+fun AuthFormScreen(
+    vm: MainViewModel,
+    isRegister: Boolean,
+    isMainland: Boolean,
+    onBack: () -> Unit,
+) {
+    val auth by vm.auth.collectAsState()
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var password2 by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var secIndex by remember { mutableStateOf(0) }
+    var secAnswer by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    val firstField = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(120); runCatching { firstField.requestFocus() } }
+
+    fun validate(): String? = when {
+        username.trim().length !in 2..64 -> "账号需 2-64 位"
+        password.length !in 6..12 -> "密码需 6-12 位"
+        !password.all { it.isLetterOrDigit() } -> "密码仅限字母和数字"
+        isRegister && password != password2 -> "两次密码不一致"
+        isRegister && email.isNotBlank() && !email.contains("@") -> "邮箱格式不正确"
+        else -> null
+    }
+
+    fun submit() {
+        val err = validate()
+        if (err != null) { localError = err; return }
+        localError = null
+        if (isRegister) {
+            val q = SECURITY_QUESTIONS[secIndex]
+            vm.register(
+                username = username.trim(),
+                password = password,
+                password2 = password2,
+                email = email.trim(),
+                securityKey = if (secAnswer.isNotBlank()) q.key else "",
+                securityAnswer = secAnswer.trim(),
+            )
+        } else {
+            vm.login(username.trim(), password)
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                if (isRegister) "注册账号" else "账号登录",
+                color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+            )
+            Text("方向键移动焦点，或直接键盘输入；密码 6-12 位字母数字", color = TvSpec.Dim, fontSize = 18.sp)
+            Spacer(Modifier.height(16.dp))
+
+            Box(
+                Modifier
+                    .width(760.dp)
+                    .heightIn(max = 700.dp)
+                    .background(TvSpec.Panel, RoundedCornerShape(16.dp))
+                    .padding(24.dp)
+            ) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    item { TvField("账号", username, { username = it }, firstField, placeholder = "用户名或邮箱") }
+                    item { TvField("密码", password, { password = it }, placeholder = "6-12 位字母数字", password = true) }
+                    if (isRegister) {
+                        item { TvField("确认密码", password2, { password2 = it }, placeholder = "再输一次密码", password = true) }
+                        item { TvField("邮箱（选填）", email, { email = it }, placeholder = "用于找回密码", keyboardType = KeyboardType.Email) }
+                        item { SecurityQuestionPicker(secIndex) { secIndex = it } }
+                        item { TvField("密保答案（选填）", secAnswer, { secAnswer = it }, placeholder = "与上方问题配套") }
+                    }
+                    item {
+                        val err = localError ?: auth.error
+                        if (err != null) Text(err, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            TvButton(
+                                if (auth.loading) "请稍候…" else if (isRegister) "注册并登录" else "登录",
+                                primary = true, enabled = !auth.loading, onClick = { submit() },
+                            )
+                            TvButton("返回", onClick = onBack)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TvField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    focusRequester: FocusRequester? = null,
+    placeholder: String = "",
+    password: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var reveal by remember { mutableStateOf(false) }   // BUG-005：密码显隐
+    Column {
+        Text(label, color = if (focused) TvSpec.AccentLight else TvSpec.Dim, fontSize = 18.sp)
+        var mod = Modifier
+            .fillMaxWidth()
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                shape = RoundedCornerShape(10.dp),
+            )
+            .background(Color(0xFF0D0F12), RoundedCornerShape(10.dp))
+        if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+        TextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = mod,
+            singleLine = true,
+            placeholder = { Text(placeholder, color = Color(0xFF5A6472), fontSize = 18.sp) },
+            colors = TextFieldDefaults.colors(
+                focusedTextColor = TvSpec.Text,
+                unfocusedTextColor = TvSpec.Text,
+                cursorColor = TvSpec.Accent,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+            visualTransformation = if (password && !reveal) PasswordVisualTransformation() else VisualTransformation.None,
+            trailingIcon = if (password) {
+                {
+                    Text(
+                        text = if (reveal) "◉" else "◌",   // BUG-005：眼睛/闭眼（可聚焦点击）
+                        color = TvSpec.AccentLight,
+                        fontSize = 22.sp,
+                        modifier = Modifier
+                            .clickable { reveal = !reveal }
+                            .padding(horizontal = 8.dp),
+                    )
+                }
+            } else null,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (password) KeyboardType.Password else keyboardType,
+                imeAction = ImeAction.Next,
+            ),
+            textStyle = TextStyle(fontSize = 20.sp),
+        )
+    }
+}
+
+@Composable
+private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val q = SECURITY_QUESTIONS[index]
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF0D0F12))
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                shape = RoundedCornerShape(10.dp),
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable { onChange((index + 1) % SECURITY_QUESTIONS.size) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column {
+            Text("密保问题（选填）", color = TvSpec.Dim, fontSize = 16.sp)
+            Text(q.label, color = TvSpec.Text, fontSize = 20.sp)
+        }
+        Text("切换 ▸", color = TvSpec.Accent, fontSize = 18.sp)
+    }
+}
+
+// ============================================================
+// 已登录态：账户分级菜单（B3 三组手风琴）
+// ============================================================
+@Composable
+fun AccountMenuScreen(
+    user: UserProfile,
+    vm: MainViewModel,
+    autoCheck: Boolean,
+    onToggleAutoCheck: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onChangePassword: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf<String?>("profile") }
+    var confirmLogout by remember { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("账号管理", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text("${user.username}  ·  ${user.autoId}", color = TvSpec.AccentLight, fontSize = 20.sp)
+
+            Box(Modifier.width(760.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(20.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        AccordionGroup("我的资料", "profile", expanded, { expanded = it }) {
+                            InfoRow("账号", user.username)
+                            InfoRow("会员号", user.autoId.ifBlank { "—" })
+                            InfoRow("邮箱", user.email.ifBlank { "未设置" })
+                        }
+                    }
+                    item {
+                        AccordionGroup("偏好设置", "prefs", expanded, { expanded = it }) {
+                            InfoRow("口味测试", if (user.calibrated) "已完成" else "未完成")
+                            Text("（口味测试入口后续版本开放）", color = TvSpec.Dim, fontSize = 16.sp)
+                            Spacer(Modifier.height(10.dp))
+                            InfoRow("自动检查更新", if (autoCheck) "已开启" else "已关闭")
+                            TvButton(
+                                if (autoCheck) "关闭自动检查更新" else "开启自动检查更新",
+                                onClick = onToggleAutoCheck,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            TvButton("立即检查更新", onClick = onCheckUpdate)
+                        }
+                    }
+                    item {
+                        AccordionGroup("账号安全", "security", expanded, { expanded = it }) {
+                            TvButton("修改密码", onClick = onChangePassword)
+                            Spacer(Modifier.height(8.dp))
+                            TvButton(
+                                if (confirmLogout) "确认退出？再按一次" else "退出登录",
+                                onClick = { if (confirmLogout) vm.logout() else confirmLogout = true },
+                            )
+                        }
+                    }
+                }
+            }
+            TvButton("返回", onClick = onBack)
+        }
+    }
+}
+
+@Composable
+private fun AccordionGroup(
+    title: String,
+    key: String,
+    expanded: String?,
+    onToggle: (String) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val isOpen = expanded == key
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF141920))
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                shape = RoundedCornerShape(10.dp),
+            )
+            .padding(14.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable { onToggle(if (isOpen) "" else key) },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(if (isOpen) "收起 ▴" else "展开 ▾", color = TvSpec.Dim, fontSize = 18.sp)
+        }
+        if (isOpen) {
+            Spacer(Modifier.height(12.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, color = TvSpec.Dim, fontSize = 18.sp)
+        Text(value, color = TvSpec.Text, fontSize = 18.sp)
+    }
+}
+
+// ============================================================
+// 修改密码弹窗
+// ============================================================
+@Composable
+fun ChangePasswordScreen(
+    vm: MainViewModel,
+    onDone: () -> Unit,
+) {
+    var oldPw by remember { mutableStateOf("") }
+    var newPw by remember { mutableStateOf("") }
+    var newPw2 by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val firstField = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(120); runCatching { firstField.requestFocus() } }
+
+    fun submit() {
+        when {
+            oldPw.isBlank() || newPw.isBlank() -> { msg = "请填写完整"; return }
+            newPw.length !in 6..12 || !newPw.all { it.isLetterOrDigit() } -> { msg = "新密码需 6-12 位字母数字"; return }
+            newPw != newPw2 -> { msg = "两次新密码不一致"; return }
+        }
+        busy = true
+        vm.changePassword(oldPw, newPw) { error ->
+            busy = false
+            if (error == null) { msg = "修改成功"; onDone() } else msg = error
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text("修改密码", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.width(680.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    TvField("当前密码", oldPw, { oldPw = it }, firstField, password = true)
+                    TvField("新密码", newPw, { newPw = it }, password = true)
+                    TvField("确认新密码", newPw2, { newPw2 = it }, password = true)
+                    if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = 18.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        TvButton(if (busy) "提交中…" else "确认修改", primary = true, enabled = !busy, onClick = { submit() })
+                        TvButton("返回", onClick = onDone)
+                    }
+                }
+            }
+        }
+    }
+}

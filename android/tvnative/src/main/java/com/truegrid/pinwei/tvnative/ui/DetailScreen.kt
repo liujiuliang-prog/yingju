@@ -71,6 +71,8 @@ fun DetailScreen(
     routingRules: AppRoutingRules,
     onBack: () -> Unit,
     onPlay: (VideoItem) -> Unit,
+    likedCrew: Set<String> = emptySet(),
+    onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit = { _, _, cb -> cb("请先登录后再评价影人") },
 ) {
     val context = LocalContext.current
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
@@ -150,8 +152,9 @@ fun DetailScreen(
                         DetailChips(chips, TvSpec.Dim)
                         Spacer(Modifier.height(10.dp))
                         // 004：演职员 pill（导演/主演，来自详情接口）
+                        // BUG-006：pill 可聚焦、OK 点心（喜欢/取消），复用后端 like-person
                         if (detail?.directors?.isNotEmpty() == true || detail?.cast?.isNotEmpty() == true) {
-                            CreditPills(detail!!.directors, detail!!.cast)
+                            CreditPills(detail!!.directors, detail!!.cast, likedCrew, onToggleCrewLike, context)
                             Spacer(Modifier.height(10.dp))
                         }
                         item.reason?.let {
@@ -288,31 +291,44 @@ private fun DetailChips(items: List<String>, color: Color) {
     }
 }
 
-/** 演职员 pill（004）：导演/主演横排胶囊，最多 8 人；缺失显示"未标注"。 */
+/** 演职员 pill（004 + BUG-006）：导演/主演胶囊，可聚焦、OK 点心喜欢/取消；缺失显示"未标注"。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CreditPills(directors: List<String>, cast: List<String>) {
+private fun CreditPills(
+    directors: List<String>,
+    cast: List<String>,
+    likedCrew: Set<String>,
+    onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
+    context: android.content.Context,
+) {
+    @Composable
+    fun CrewChip(name: String, role: String, prefix: String) {
+        var focused by remember { mutableStateOf(false) }
+        val liked = likedCrew.contains("$role:$name")
+        Text(
+            text = (if (liked) "♥ " else "") + prefix + name,
+            color = when {
+                liked -> TvSpec.Accent
+                focused -> TvSpec.Text
+                else -> TvSpec.Dim
+            },
+            fontSize = 14.sp,
+            modifier = Modifier
+                .background(if (liked) Color(0xFF3A2E12) else TvSpec.Panel, RoundedCornerShape(20.dp))
+                .border(1.dp, if (focused || liked) TvSpec.Accent else Color.Transparent, RoundedCornerShape(20.dp))
+                .padding(horizontal = 12.dp, vertical = 5.dp)
+                .focusable(true)
+                .onFocusChanged { focused = it.isFocused }
+                .clickable {
+                    onToggleCrewLike(name, role) { msg ->
+                        if (!msg.isNullOrBlank()) Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
+                },
+        )
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        directors.forEach { name ->
-            Text(
-                text = "导演 · $name",
-                color = TvSpec.AccentLight,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            )
-        }
-        cast.take(8).forEach { name ->
-            Text(
-                text = name,
-                color = TvSpec.Dim,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            )
-        }
+        directors.forEach { name -> CrewChip(name, "director", "导演 · ") }
+        cast.take(8).forEach { name -> CrewChip(name, "actor", "") }
         if (directors.isEmpty() && cast.isEmpty()) {
             Text("演职员：未标注", color = TvSpec.Dim, fontSize = 14.sp)
         }

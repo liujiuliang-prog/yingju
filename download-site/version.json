@@ -4,11 +4,11 @@
   "version": "1.0.16",
   "versionCode": 18,
   "phoneApk": "/apk/pinwei-v1.0.16-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.10.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.10.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.11.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.11.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.16-phone.apk",
-  "notes": "详情页补齐简介(可展开)/导演主演pill/题材chips；片花影评加「搜更多」关键词搜索(B站最相关+10-30分/YouTube靠关键词)；片花播放优先B站系客户端显式拉起，排除ct/文件浏览器。",
+  "notes": "按设计书补齐TV左侧栏五项(主页/发现/搜索/库/账户与帮助)；发现筛选/搜索/库/榜单接后端现成接口；BUG-004账号文案、BUG-005密码显隐、BUG-006影人喜欢点心；CR-001扫码文案/CR-002移除配对码/CR-003隐藏ID/CR-005我的十项重排。手机网页BUG-003扫码入口置灰说明。",
   "apps": {
     "phone": {
       "latest_code": 18,
@@ -21,13 +21,13 @@
       "updated": "2026-12-21"
     },
     "tv": {
-      "latest_code": 17,
-      "latest_version": "2.10.0",
+      "latest_code": 18,
+      "latest_version": "2.11.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.10.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.11.0.apk",
       "download_url": "/",
-      "notes": "详情页补齐简介(可展开)/导演主演pill/题材chips；片花影评加「搜更多」关键词搜索(B站最相关+10-30分/YouTube靠关键词)；片花播放优先B站系客户端显式拉起，排除ct/文件浏览器。",
+      "notes": "按设计书补齐TV左侧栏五项(主页/发现/搜索/库/账户与帮助)；发现筛选/搜索/库/榜单接后端现成接口；BUG-004账号文案、BUG-005密码显隐、BUG-006影人喜欢点心；CR-001扫码文案/CR-002移除配对码/CR-003隐藏ID/CR-005我的十项重排。手机网页BUG-003扫码入口置灰说明。",
       "updated": "2026-12-21"
     },
     "tvx5": {
