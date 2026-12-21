@@ -1,0 +1,60 @@
+# 品味 TV · 跨应用唤起（去哪看）编码交付 v2.4.0
+
+| 项 | 内容 |
+|---|---|
+| 日期 | 2026-12-21 |
+| 依据 | 设计书 v2.9 A10 + PM 附件《品味 APP（国际版）· 跨应用唤起与导流设计书 v2.0》 |
+| 拍板 | PM："三处都按附件方案定，进编码" |
+| APK | `apk-native/pinwei-tvnative-v2.4.0.apk`（versionCode 5 / versionName 2.4.0-native-share） |
+| 状态 | 编码完成、编译通过、静态 QA 门禁通过；**真机唤起待 C 组验收** |
+
+## 一、三处拍板如何落地
+
+| 拍板项 | 落地方式 |
+|---|---|
+| cn/intl 隔离 | tvnative 是**独立包名国际版包** `com.truegrid.pinwei.tvnative`，与 WebView 壳 cn flavor（app 模块）无关，故内置全量白名单（含 Kodi/Stremio/TVBox）无 cn 冲突问题。 |
+| 联盟导流 `tag=` | 做成 `{affiliate}` 占位参数，默认空串（不追踪）；仅服务端规则表下发才启用，符合"导流费与去向脱钩、不带个人标识"。 |
+| Stremio IMDb URI | 按附件格式 `stremio:///detail/movie/{imdb_id}` / `.../series/{imdb_id}` 写入，并保留 `stremio:///search?search={query}` 兜底；**候选逐个 try，真机哪条通用哪条**。当前数据无 imdb_id 字段时自动走 query 搜索。 |
+
+## 二、核心实现（新增/修改文件）
+
+**新增**
+- `platform/AppRouting.kt`：`LaunchStrategy`（DEEP_LINK_URI / MEDIA_PLAY_SEARCH / CLIPBOARD_AND_LAUNCH）、`TargetCategory`（LEGAL/PLAYER）、`AppTargetConfig`、`InstalledAppAction`、`LaunchResult`、`AppRoutingRules`、`DefaultAppRules`（内置全量规则表，约 26 个目标）。
+- `platform/AppLaunchRouter.kt`：`getInstalledTargets`（仅本机已装 + 动态发现 TVBox 派生壳 + 分区/priority 排序）、`launchTarget`（三策略 + 显式 `setPackage` + 异常无感降级到剪贴板）。
+
+**修改**
+- `data/ApiClient.kt`：新增 `appRoutingRules()`（可选服务端覆盖，失败回落内置默认，不阻塞）。
+- `data/MainViewModel.kt`：`routingRules: StateFlow<AppRoutingRules>`，启动并行加载。
+- `ui/DetailScreen.kt`：详情页新增双分区「去哪看」面板（本机已装正版 / 本机已装播放器），仅渲染已装、空态整块隐藏、焦点放大+金边+抬升、平台首字占位（不复制品牌 Logo）。
+- `MainActivity.kt`：传 `routingRules` 给 DetailScreen。
+- `AndroidManifest.xml`：新增 `<queries>` 白名单（约 30 个包名 + MEDIA_PLAY_FROM_SEARCH intent）。
+- `build.gradle`：versionCode 4→5，versionName 2.3.0→2.4.0-native-share。
+
+## 三、编译与 QA 门禁（静态自查）
+
+| 项 | 结果 |
+|---|---|
+| `./gradlew :tvnative:assembleRelease` | ✅ BUILD SUCCESSFUL |
+| 签名 | ✅ v1 + v2（v3 未启用，与既有包一致） |
+| 版本 | ✅ versionCode 5 / versionName 2.4.0-native-share；minSdk 21 / targetSdk 34 |
+| A10-4 禁 createChooser | ✅ 源码零调用（仅注释提及），主路径显式 setPackage（3 处） |
+| A10-5 零 QUERY_ALL_PACKAGES | ✅ APK 反编译权限检查为 0；源码仅注释提及 |
+| 三策略齐全 | ✅ DEEP_LINK_URI / MEDIA_PLAY_SEARCH / CLIPBOARD_AND_LAUNCH 均在路由中实现 |
+| 仅展示已装 | ✅ DetailScreen 调 `getInstalledTargets` 过滤，未装整块隐藏 |
+| 空态克制 | ✅ 两区皆空仅一行"本机暂未检测到可用的视频应用" |
+| 焦点锚定 | ✅ 平台卡 focus 态放大 1.08 + 金边；返回键沿用外层逐层回退 |
+
+## 四、待真机验证（C 组，未验前不承诺"按词直达"）
+
+1. **干净测试机只装 Netflix + Stremio** → 详情页只显示这两个，无未装项、无下载引导。
+2. Stremio 按 IMDb ID 直达选源页（或 query 搜索页）——两种 URI 格式真机验哪一种生效。
+3. TVBox 带片名进内置搜索页；Kodi 无插件时复制片名 + 大白话提示 + 打开主界面。
+4. 从外部应用切回，详情页焦点锚定不重置回首页顶部。
+5. 飞鼠 hover 下平台卡高亮归属正确（Dpad/Pointer 双模）。
+6. 服务端 `/v1/app_routing_rules`（可选覆盖）部署后，规则表能拉取并覆盖内置默认。
+
+## 五、说明
+
+- 后端 `/v1/app_routing_rules` 当前返回 404（未部署），客户端回落内置默认表，**不阻塞**；散人部署后即生效。
+- 数据模型暂无 `imdb_id` 字段，Stremio 当前走 query 搜索兜底；后端详情补 imdb_id 后自动升级为直达。
+- 平台图标用首字占位，**未复制任何品牌 Logo/素材**（附件合规要求）。

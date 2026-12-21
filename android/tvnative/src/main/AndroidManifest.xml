@@ -10,6 +10,59 @@
     <!-- 纯遥控器设备无鼠标也要能安装分发（方案 A6 / 设计书 A6） -->
     <uses-feature android:name="android.hardware.mouse" android:required="false" />
 
+    <!--
+      跨应用唤起白名单（设计书 A10 v2.9 / 附件 v2.0）：仅声明可探测的包名，
+      绝不申请 QUERY_ALL_PACKAGES（Google Play 审核红线）。Android 10- 不受此限制、扫描更全。
+    -->
+    <queries>
+        <!-- 国际主流正版平台 -->
+        <package android:name="com.netflix.ninja" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.amazon.amazonvideo.livingroom" />
+        <package android:name="com.amazon.avod.thirdpartyclient" />
+        <package android:name="com.disney.disneyplus" />
+        <package android:name="com.wbd.stream" />
+        <package android:name="com.hbo.hbonow" />
+        <package android:name="com.apple.atve.androidtv.appletv" />
+        <package android:name="com.apple.atve.sony.appletv" />
+        <package android:name="com.hulu.livingroomplus" />
+        <package android:name="com.hulu.plus" />
+        <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.crunchyroll.crunchyroid" />
+        <package android:name="com.tubitv" />
+        <package android:name="tv.pluto.android" />
+        <!-- 国内正版 -->
+        <package android:name="tv.danmaku.bili" />
+        <package android:name="com.bilibili.tv" />
+        <package android:name="tv.danmaku.bilibilihd" />
+        <package android:name="com.qiyi.video" />
+        <package android:name="com.qiyi.video.overlay" />
+        <package android:name="com.tencent.qqlive" />
+        <package android:name="com.youku.phone" />
+        <package android:name="com.hunantv.imgo.activity" />
+        <!-- 媒体中心 / 聚合 / 播放器（含 Kodi / Stremio / TVBox 常见变体） -->
+        <package android:name="org.xbmc.kodi" />
+        <package android:name="com.stremio.one" />
+        <package android:name="com.github.tvbox.osc" />
+        <package android:name="com.github.tvbox.osc.tk" />
+        <package android:name="com.github.tvbox.osc.bh" />
+        <package android:name="com.fongmi.android.tv" />
+        <package android:name="com.plexapp.android" />
+        <package android:name="tv.emby.embyatv" />
+        <package android:name="com.mb.android" />
+        <package android:name="org.jellyfin.androidtv" />
+        <package android:name="org.jellyfin.mobile" />
+        <package android:name="org.courville.nova" />
+        <package android:name="org.videolan.vlc" />
+        <package android:name="com.mxtech.videoplayer.ad" />
+        <package android:name="com.mxtech.videoplayer.pro" />
+        <!-- 动态发现所有声明标准媒体搜索协议的应用 -->
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PinweiTvApp"
         android:allowBackup="true"

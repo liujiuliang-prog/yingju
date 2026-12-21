@@ -1,0 +1,249 @@
+package com.truegrid.pinwei.tvnative.platform
+
+/**
+ * 跨应用唤起配置模型（设计书 A10 v2.9 / 附件《跨应用唤起与导流设计书 v2.0》）。
+ * 单机闭环：本机 App 跳本机 App；仅展示本机已装，未装隐藏、不引导安装。
+ *
+ * 零敏感权限：Manifest <queries> 白名单 + MEDIA_PLAY_FROM_SEARCH 动态探测，
+ * 不申请 QUERY_ALL_PACKAGES（Google Play 审核红线）。
+ */
+
+/** 调起策略：官方/专属 URI → 标准媒体搜索协议 → 复制片名+启动主界面 */
+enum class LaunchStrategy {
+    DEEP_LINK_URI,
+    MEDIA_PLAY_SEARCH,
+    CLIPBOARD_AND_LAUNCH,
+}
+
+/** 分区：A 正版流媒体 / B 通用播放器与媒体中心 */
+enum class TargetCategory { LEGAL, PLAYER }
+
+/**
+ * 一个目标应用的配置。
+ * @param uriTemplates 深链候选（按序 try，占位符 {query}/{imdb_id}/{type}/{affiliate}）
+ * @param packageCandidates 同一应用的多个派生包名（TVBox 系列）
+ * @param region 版权地区白名单（ISO 国家码，空=全球通用）；当前不做强过滤，预留
+ * @param priority 稳定排序权重（非商业，仅可达性）
+ */
+data class AppTargetConfig(
+    val id: String,
+    val displayName: String,
+    val packageCandidates: List<String>,
+    val strategy: LaunchStrategy,
+    val category: TargetCategory,
+    val uriTemplates: List<String> = emptyList(),
+    val queryKey: String? = null,          // MEDIA_PLAY_SEARCH 时自定义 QUERY key（默认 SearchManager.QUERY）
+    val region: List<String> = emptyList(),
+    val priority: Int = 0,
+    val supportsImdb: Boolean = false,     // URI 含 {imdb_id} 时置 true，优先传 imdb_id 直达
+)
+
+/** 探测到的本机已装目标 */
+data class InstalledAppAction(
+    val id: String,
+    val displayName: String,
+    val resolvedPackage: String,
+    val strategy: LaunchStrategy,
+    val uriTemplates: List<String>,
+    val category: TargetCategory,
+    val supportsImdb: Boolean,
+)
+
+/** 唤起结果（埋点/UI 反馈用） */
+sealed class LaunchResult {
+    data object DirectOpened : LaunchResult()
+    data object OpenedWithClipboard : LaunchResult()
+    data object Failed : LaunchResult()
+}
+
+/** 服务端可下发的规则表；客户端缓存，失败回落内置默认 */
+data class AppRoutingRules(
+    val version: Int,
+    val targets: List<AppTargetConfig>,
+)
+
+/**
+ * 内置默认规则表（国际版，附件 v2.0 包名矩阵）。
+ * - tvnative 为独立包名国际版包，内置全量白名单（含 Kodi/Stremio/TVBox）；
+ *   不涉及 cn 包冲突（cn 是 WebView 壳 app 模块的 flavor，与本包无关）。
+ * - 联盟 tag= 做成 {affiliate} 占位，默认空（配置下发才启用），不默认追踪。
+ * - deep link 为公开社区/官方文档核对，非平台承诺；逐个 try、失败无感降级。
+ */
+object DefaultAppRules {
+    val rules = AppRoutingRules(
+        version = 1,
+        targets = listOf(
+            // ===== 分区 A：本机已装正版流媒体 =====
+            AppTargetConfig(
+                "netflix", "Netflix",
+                listOf("com.netflix.ninja", "com.netflix.mediaclient"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("netflix://", "nflx://www.netflix.com/search?q={query}"),
+                priority = 10,
+            ),
+            AppTargetConfig(
+                "prime", "Prime Video",
+                listOf("com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"),
+                priority = 9,
+            ),
+            AppTargetConfig(
+                "disney", "Disney+",
+                listOf("com.disney.disneyplus"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("https://www.disneyplus.com", "disneyplus://"),
+                priority = 8,
+            ),
+            AppTargetConfig(
+                "max", "Max",
+                listOf("com.wbd.stream", "com.hbo.hbonow"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("https://play.max.com", "hbomax://deeplink"),
+                priority = 7,
+            ),
+            AppTargetConfig(
+                "appletv", "Apple TV",
+                listOf("com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("https://tv.apple.com"),
+                priority = 6,
+            ),
+            AppTargetConfig(
+                "hulu", "Hulu",
+                listOf("com.hulu.livingroomplus", "com.hulu.plus"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("https://www.hulu.com"),
+                priority = 5,
+            ),
+            AppTargetConfig(
+                "youtube", "YouTube",
+                listOf("com.google.android.youtube.tv", "com.google.android.youtube"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("vnd.youtube://results?search_query={query}"),
+                priority = 20,   // 墙外可达优先
+            ),
+            AppTargetConfig(
+                "crunchyroll", "Crunchyroll",
+                listOf("com.crunchyroll.crunchyroid"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("crunchyroll://"),
+                priority = 3,
+            ),
+            AppTargetConfig(
+                "tubi", "Tubi",
+                listOf("com.tubitv"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.LEGAL,
+                priority = 2,
+            ),
+            AppTargetConfig(
+                "pluto", "Pluto TV",
+                listOf("tv.pluto.android"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.LEGAL,
+                priority = 2,
+            ),
+            // 国内正版（TV 端常见包名，按词能力待真机验，走开首页兜底）
+            AppTargetConfig(
+                "bilibili", "哔哩哔哩",
+                listOf("tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("bilibili://search?keyword={query}", "bilibili://"),
+                priority = 19,   // 墙内可达优先
+            ),
+            AppTargetConfig(
+                "iqiyi", "爱奇艺",
+                listOf("com.qiyi.video", "com.qiyi.video.overlay"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("qiyi-iphone://"),
+                priority = 4,
+            ),
+            AppTargetConfig(
+                "tencent", "腾讯视频",
+                listOf("com.tencent.qqlive"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("tenvideo://"),
+                priority = 4,
+            ),
+            AppTargetConfig(
+                "youku", "优酷",
+                listOf("com.youku.phone"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("youku://"),
+                priority = 4,
+            ),
+            AppTargetConfig(
+                "mango", "芒果TV",
+                listOf("com.hunantv.imgo.activity"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                uriTemplates = listOf("mgtv://"),
+                priority = 4,
+            ),
+
+            // ===== 分区 B：本机已装通用播放器 / 媒体中心 =====
+            AppTargetConfig(
+                "stremio", "Stremio",
+                listOf("com.stremio.one"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.PLAYER,
+                uriTemplates = listOf(
+                    "stremio:///detail/movie/{imdb_id}",
+                    "stremio:///detail/series/{imdb_id}",
+                    "stremio:///search?search={query}",
+                ),
+                supportsImdb = true,   // IMDb ID 直达加分项，真机验格式后定稿
+                priority = 20,
+            ),
+            AppTargetConfig(
+                "kodi", "Kodi",
+                listOf("org.xbmc.kodi"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 10,          // 无搜索插件时自动降级剪贴板
+            ),
+            AppTargetConfig(
+                "tvbox", "TVBox",
+                listOf(
+                    "com.github.tvbox.osc", "com.github.tvbox.osc.tk",
+                    "com.github.tvbox.osc.bh", "com.fongmi.android.tv",
+                ),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 15,          // 墙内聚合搜索可达优先
+            ),
+            AppTargetConfig(
+                "plex", "Plex",
+                listOf("com.plexapp.android"),
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.PLAYER,
+                uriTemplates = listOf("plex://search?query={query}"),
+                priority = 8,
+            ),
+            AppTargetConfig(
+                "emby", "Emby",
+                listOf("tv.emby.embyatv", "com.mb.android"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 7,
+            ),
+            AppTargetConfig(
+                "jellyfin", "Jellyfin",
+                listOf("org.jellyfin.androidtv", "org.jellyfin.mobile"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 7,
+            ),
+            AppTargetConfig(
+                "nova", "Nova Player",
+                listOf("org.courville.nova"),
+                LaunchStrategy.MEDIA_PLAY_SEARCH, TargetCategory.PLAYER,
+                priority = 5,
+            ),
+            AppTargetConfig(
+                "vlc", "VLC",
+                listOf("org.videolan.vlc"),
+                LaunchStrategy.CLIPBOARD_AND_LAUNCH, TargetCategory.PLAYER,
+                priority = 3,
+            ),
+            AppTargetConfig(
+                "mxplayer", "MX Player",
+                listOf("com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"),
+                LaunchStrategy.CLIPBOARD_AND_LAUNCH, TargetCategory.PLAYER,
+                priority = 3,
+            ),
+        ),
+    )
+}

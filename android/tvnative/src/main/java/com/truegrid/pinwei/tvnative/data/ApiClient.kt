@@ -103,6 +103,54 @@ object ApiClient {
         )
     }
 
+    /**
+     * 跨应用唤起规则表（可选服务端覆盖，设计书 A10 v2.9）。
+     * 后端未部署 /v1/app_routing_rules 时返回 null，调用方回落内置默认表——不阻塞。
+     * 约定格式：{"version":1,"targets":[{"id","display_name","packages":[],"strategy",
+     *   "category","uri_templates":[],"supports_imdb":false,"priority":0}]}
+     */
+    suspend fun appRoutingRules(): com.truegrid.pinwei.tvnative.platform.AppRoutingRules? =
+        withContext(Dispatchers.IO) {
+            try {
+                val d = getJson("/v1/app_routing_rules")
+                val arr = d.optJSONArray("targets") ?: return@withContext null
+                val targets = (0 until arr.length()).mapNotNull { i ->
+                    try {
+                        val o = arr.getJSONObject(i)
+                        val pkgs = o.optJSONArray("packages")?.let { ja ->
+                            (0 until ja.length()).map { ja.optString(it) }
+                        }.orEmpty()
+                        val uris = o.optJSONArray("uri_templates")?.let { ja ->
+                            (0 until ja.length()).map { ja.optString(it) }
+                        }.orEmpty()
+                        com.truegrid.pinwei.tvnative.platform.AppTargetConfig(
+                            id = o.optString("id"),
+                            displayName = o.optString("display_name").ifBlank { o.optString("id") },
+                            packageCandidates = pkgs,
+                            strategy = runCatching {
+                                com.truegrid.pinwei.tvnative.platform.LaunchStrategy.valueOf(
+                                    o.optString("strategy").uppercase()
+                                )
+                            }.getOrDefault(com.truegrid.pinwei.tvnative.platform.LaunchStrategy.DEEP_LINK_URI),
+                            category = if (o.optString("category").equals("player", true))
+                                com.truegrid.pinwei.tvnative.platform.TargetCategory.PLAYER
+                            else com.truegrid.pinwei.tvnative.platform.TargetCategory.LEGAL,
+                            uriTemplates = uris,
+                            supportsImdb = o.optBoolean("supports_imdb"),
+                            priority = o.optInt("priority", 0),
+                        )
+                    } catch (e: Exception) { null }
+                }
+                if (targets.isEmpty()) null
+                else com.truegrid.pinwei.tvnative.platform.AppRoutingRules(
+                    version = d.optInt("version", 1),
+                    targets = targets,
+                )
+            } catch (e: Exception) {
+                null
+            }
+        }
+
     // ---------- 解析helper ----------
     private fun parseItems(arr: JSONArray?): List<WorkItem> {
         if (arr == null) return emptyList()

@@ -98,6 +98,7 @@ private fun PinweiTvApp(
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
+    val routingRules by inputVm.routingRules.collectAsState()
 
     // 同步根路由标记给 Activity（鼠标右键防误退）
     onRootChanged(screen is Screen.Home)
@@ -120,6 +121,7 @@ private fun PinweiTvApp(
         is Screen.Detail -> DetailScreen(
             item = s.item,
             isMainland = isMainland,
+            routingRules = routingRules,
             onBack = { screen = Screen.Home },
             onPlay = { video ->
                 val url = PlayerRouter.playableUrl(video)
