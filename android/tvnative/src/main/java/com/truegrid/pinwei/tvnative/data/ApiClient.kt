@@ -2,8 +2,10 @@ package com.truegrid.pinwei.tvnative.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -21,6 +23,8 @@ object ApiClient {
         .writeTimeout(15, TimeUnit.SECONDS)
         .build()
 
+    private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
+
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
     private suspend fun getJson(path: String): JSONObject = withContext(Dispatchers.IO) {
         val req = Request.Builder()
@@ -32,6 +36,157 @@ object ApiClient {
             val body = resp.body?.string().orEmpty()
             JSONObject(body)
         }
+    }
+
+    /** 通用 POST（JSON body），返回 JSONObject；HTTP 非 2xx 时抛 ApiException 带后端 error 文案 */
+    private suspend fun postJson(path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url(BASE + path)
+            .header("User-Agent", "PinweiAndroid-TV/2.0")
+            .post(body.toString().toRequestBody(JSON_MEDIA))
+            .build()
+        client.newCall(req).execute().use { resp ->
+            val text = resp.body?.string().orEmpty()
+            val d = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
+            if (!resp.isSuccessful) {
+                throw ApiException(d.optString("error").ifBlank { "HTTP ${resp.code}" }, resp.code)
+            }
+            d
+        }
+    }
+
+    class ApiException(val serverMessage: String, val code: Int) : RuntimeException(serverMessage)
+
+    // ---------- 账户：注册 / 登录 / 会话 / 登出 ----------
+
+    suspend fun login(username: String, password: String, anonId: String? = null): AuthResult =
+        withContext(Dispatchers.IO) {
+            try {
+                val body = JSONObject().put("username", username).put("password", password)
+                anonId?.let { body.put("anon_id", it) }
+                val d = postJson("/v1/auth/login", body)
+                AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
+            } catch (e: ApiException) {
+                AuthResult(error = e.serverMessage)
+            } catch (e: Exception) {
+                AuthResult(error = e.message ?: "登录失败")
+            }
+        }
+
+    suspend fun register(
+        username: String,
+        password: String,
+        password2: String,
+        email: String = "",
+        securityKey: String = "",
+        securityAnswer: String = "",
+        anonId: String? = null,
+    ): AuthResult = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject()
+                .put("username", username)
+                .put("password", password)
+                .put("password2", password2)
+            if (email.isNotBlank()) body.put("email", email)
+            if (securityKey.isNotBlank() && securityAnswer.isNotBlank()) {
+                body.put("security_q", securityKey).put("security_answer", securityAnswer)
+            }
+            anonId?.let { body.put("anon_id", it) }
+            val d = postJson("/v1/auth/register", body)
+            AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
+        } catch (e: ApiException) {
+            AuthResult(error = e.serverMessage)
+        } catch (e: Exception) {
+            AuthResult(error = e.message ?: "注册失败")
+        }
+    }
+
+    /** 启动验票：token 走 query（后端 g("token")）。失效返回 null。 */
+    suspend fun session(token: String): UserProfile? = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/auth/session?token=$token")
+            parseUser(d)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    suspend fun logout(token: String) = withContext(Dispatchers.IO) {
+        try {
+            postJson("/v1/auth/logout", JSONObject().put("token", token))
+        } catch (_: Exception) {
+        }
+    }
+
+    // ---------- 账户：改密 / 密保找回 ----------
+
+    suspend fun changePassword(token: String, oldPw: String, newPw: String): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                postJson(
+                    "/v1/auth/change-password",
+                    JSONObject().put("token", token).put("old_password", oldPw).put("new_password", newPw)
+                )
+                null
+            } catch (e: ApiException) {
+                e.serverMessage
+            } catch (e: Exception) {
+                e.message ?: "修改失败"
+            }
+        }
+
+    // 密保找回（security-question → security-verify → reset-login 三步，依赖邮箱+dev_code）
+    // 属阶段 B 后续项，TV 端暂不暴露入口，避免半成品流程；参数核对见 worker_entry.py。
+
+    // ---------- 扫码登录：pair/create + pair/poll ----------
+
+    /** 电视出码：type=login 表示手机扫码后授权登录 */
+    suspend fun pairCreate(type: String = "login"): PairCodeInfo = withContext(Dispatchers.IO) {
+        val d = postJson("/v1/pair/create", JSONObject().put("type", type))
+        PairCodeInfo(
+            code = d.optString("code"),
+            expiresIn = d.optInt("expires_in", 600),
+        )
+    }
+
+    /** 电视轮询配对队列：手机授权后返回 login 消息（一次性消费） */
+    suspend fun pairPoll(code: String): List<PairMessage> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/pair/poll?code=$code")
+            val arr = d.optJSONArray("msgs") ?: return@withContext emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                try {
+                    val o = arr.getJSONObject(i)
+                    when (o.optString("t")) {
+                        "login" -> PairMessage(
+                            type = "login",
+                            token = o.optString("token").takeIf { it.isNotBlank() },
+                            user = o.optJSONObject("user")?.let { parseUser(it) },
+                        )
+                        "search" -> PairMessage(type = "search", text = o.optString("text"))
+                        else -> null
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun parseUser(d: JSONObject): UserProfile? {
+        val uid = d.optString("user_id").takeIf { it.isNotBlank() }
+            ?: d.optString("id").takeIf { it.isNotBlank() }
+            ?: return null
+        return UserProfile(
+            userId = uid,
+            autoId = d.optString("auto_id").takeIf { it.isNotBlank() }.orEmpty(),
+            username = d.optString("username").takeIf { it.isNotBlank() } ?: "观影者",
+            email = d.optString("email").takeIf { it.isNotBlank() }.orEmpty(),
+            phone = d.optString("phone").takeIf { it.isNotBlank() }.orEmpty(),
+            calibrated = d.optInt("calibrated", 0) == 1,
+        )
     }
 
     /** 首页精选 24 部（游客，无需登录） */
@@ -51,6 +206,37 @@ object ApiClient {
     /** 作品详情补充（curated item 已带大部分字段，此接口补简介等） */
     suspend fun detail(id: Long): JSONObject? = withContext(Dispatchers.IO) {
         try { getJson("/v1/movies/$id") } catch (e: Exception) { null }
+    }
+
+    /**
+     * 详情页补充字段（004）：解析 overview / directors / cast / tags / backdrop / poster_hd。
+     * 返回 null 表示接口失败或作品不存在，调用方据此降级（不显示详情补充区、不崩）。
+     */
+    suspend fun detailParsed(id: Long): WorkDetail? = withContext(Dispatchers.IO) {
+        val d = try { getJson("/v1/movies/$id") } catch (e: Exception) { null } ?: return@withContext null
+        if (d.has("detail")) return@withContext null // 后端 404 占位
+        val tags = mutableListOf<String>()
+        d.optJSONObject("tags")?.let { dims ->
+            val keys = dims.keys()
+            while (keys.hasNext()) {
+                val vals = dims.optJSONArray(keys.next()) ?: continue
+                for (i in 0 until vals.length()) {
+                    vals.optString(i).takeIf { it.isNotBlank() }?.let { tags.add(it) }
+                }
+            }
+        }
+        WorkDetail(
+            overview = d.optString("overview").takeIf { it.isNotBlank() },
+            directors = d.optJSONArray("directors")?.let { ja ->
+                (0 until ja.length()).mapNotNull { ja.optString(it).takeIf { s -> s.isNotBlank() } }
+            }.orEmpty(),
+            cast = d.optJSONArray("cast")?.let { ja ->
+                (0 until ja.length()).mapNotNull { ja.optString(it).takeIf { s -> s.isNotBlank() } }
+            }.orEmpty(),
+            tags = tags.distinct(),
+            backdrop = d.optString("backdrop").takeIf { it.isNotBlank() },
+            posterHd = d.optString("poster_hd").takeIf { it.isNotBlank() },
+        )
     }
 
     /**
@@ -132,9 +318,11 @@ object ApiClient {
                                     o.optString("strategy").uppercase()
                                 )
                             }.getOrDefault(com.truegrid.pinwei.tvnative.platform.LaunchStrategy.DEEP_LINK_URI),
-                            category = if (o.optString("category").equals("player", true))
-                                com.truegrid.pinwei.tvnative.platform.TargetCategory.PLAYER
-                            else com.truegrid.pinwei.tvnative.platform.TargetCategory.LEGAL,
+                            category = when (o.optString("category").lowercase()) {
+                                "player" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.PLAYER
+                                "local" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.LOCAL
+                                else -> com.truegrid.pinwei.tvnative.platform.TargetCategory.LEGAL
+                            },
                             uriTemplates = uris,
                             supportsImdb = o.optBoolean("supports_imdb"),
                             priority = o.optInt("priority", 0),
@@ -150,6 +338,58 @@ object ApiClient {
                 null
             }
         }
+
+    // ---------- APP 版本验证 ----------
+
+    /**
+     * 查询最新版本（GET /v1/app/version）。后端未部署/失败时降级到内置兜底表，
+     * 保证"检查更新"不空转。currentCode 由调用方传 BuildConfig.VERSION_CODE。
+     */
+    suspend fun appVersion(currentCode: Int, platform: String = "tv"): AppUpdateInfo =
+        withContext(Dispatchers.IO) {
+            try {
+                val d = getJson("/v1/app/version?platform=$platform&v=$currentCode")
+                AppUpdateInfo(
+                    platform = d.optString("platform").ifBlank { platform },
+                    currentCode = d.optInt("current_code", currentCode),
+                    latestCode = d.optInt("latest_code"),
+                    latestVersion = d.optString("latest_version"),
+                    needUpdate = d.optBoolean("need_update"),
+                    force = d.optBoolean("force"),
+                    minCode = d.optInt("min_code"),
+                    apkUrl = d.optString("apk_url"),
+                    downloadUrl = d.optString("download_url"),
+                    qrUrl = d.optString("qr_url"),
+                    notes = d.optString("notes"),
+                    updated = d.optString("updated"),
+                    fromServer = true,
+                )
+            } catch (e: Exception) {
+                // 内置兜底：与 version.json 的 tv 条目一致。后端 Worker 尚未部署 /v1/app/version 时启用。
+                val fb = FALLBACK_UPDATE[platform] ?: FALLBACK_UPDATE["tv"]!!
+                val need = currentCode < fb.first
+                AppUpdateInfo(
+                    platform = platform,
+                    currentCode = currentCode,
+                    latestCode = fb.first,
+                    latestVersion = fb.second,
+                    needUpdate = need,
+                    force = false,
+                    minCode = 8,
+                    apkUrl = "https://truegrid.cc.cd/apk/pinwei-tvnative-v2.6.0.apk",
+                    downloadUrl = "https://truegrid.cc.cd/",
+                    notes = "新增检查更新、强制升级、自动更新开关；扫码登录与账户分级菜单。",
+                    fromServer = false,
+                )
+            }
+        }
+
+    /** 后端未部署时的兜底版本表：platform -> (latestCode, latestVersion) */
+    private val FALLBACK_UPDATE = mapOf(
+        "tv" to (11 to "2.6.0"),
+        "phone" to (13 to "1.0.11"),
+        "tvx5" to (13 to "1.0.11"),
+    )
 
     // ---------- 解析helper ----------
     private fun parseItems(arr: JSONArray?): List<WorkItem> {

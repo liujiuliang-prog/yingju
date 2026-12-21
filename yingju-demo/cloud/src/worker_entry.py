@@ -6551,7 +6551,7 @@ WATCH_PLATFORM_URL = {
 # 旧 24 项表会把 TV v2.4.2 的 26 项（.jun / OK影视 / 影视仓）覆盖回退。
 # 端点仅在 KV 显式配置时才下发，未配置返回 404 让客户端用内置 v2.4.2 表。
 # 保留此常量仅作将来切方案 B / 手工构造 KV 的参考模板，不再作为兜底返回值。
-APP_ROUTING_DEFAULT = {"version": 1, "targets": [{"id": "netflix", "display_name": "Netflix", "packages": ["com.netflix.ninja", "com.netflix.mediaclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["netflix://", "nflx://www.netflix.com/search?q={query}"], "supports_imdb": false, "priority": 10}, {"id": "prime", "display_name": "Prime Video", "packages": ["com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"], "supports_imdb": false, "priority": 9}, {"id": "disney", "display_name": "Disney+", "packages": ["com.disney.disneyplus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.disneyplus.com", "disneyplus://"], "supports_imdb": false, "priority": 8}, {"id": "max", "display_name": "Max", "packages": ["com.wbd.stream", "com.hbo.hbonow"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://play.max.com", "hbomax://deeplink"], "supports_imdb": false, "priority": 7}, {"id": "appletv", "display_name": "Apple TV", "packages": ["com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://tv.apple.com"], "supports_imdb": false, "priority": 6}, {"id": "hulu", "display_name": "Hulu", "packages": ["com.hulu.livingroomplus", "com.hulu.plus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.hulu.com"], "supports_imdb": false, "priority": 5}, {"id": "youtube", "display_name": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["vnd.youtube://results?search_query={query}"], "supports_imdb": false, "priority": 20}, {"id": "crunchyroll", "display_name": "Crunchyroll", "packages": ["com.crunchyroll.crunchyroid"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["crunchyroll://"], "supports_imdb": false, "priority": 3}, {"id": "tubi", "display_name": "Tubi", "packages": ["com.tubitv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "pluto", "display_name": "Pluto TV", "packages": ["tv.pluto.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "bilibili", "display_name": "哔哩哔哩", "packages": ["tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["bilibili://search?keyword={query}", "bilibili://"], "supports_imdb": false, "priority": 19}, {"id": "iqiyi", "display_name": "爱奇艺", "packages": ["com.qiyi.video", "com.qiyi.video.overlay"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["qiyi-iphone://"], "supports_imdb": false, "priority": 4}, {"id": "tencent", "display_name": "腾讯视频", "packages": ["com.tencent.qqlive"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["tenvideo://"], "supports_imdb": false, "priority": 4}, {"id": "youku", "display_name": "优酷", "packages": ["com.youku.phone"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["youku://"], "supports_imdb": false, "priority": 4}, {"id": "mango", "display_name": "芒果TV", "packages": ["com.hunantv.imgo.activity"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["mgtv://"], "supports_imdb": false, "priority": 4}, {"id": "stremio", "display_name": "Stremio", "packages": ["com.stremio.one"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["stremio:///detail/movie/{imdb_id}", "stremio:///detail/series/{imdb_id}", "stremio:///search?search={query}"], "supports_imdb": true, "priority": 20}, {"id": "kodi", "display_name": "Kodi", "packages": ["org.xbmc.kodi"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 10}, {"id": "tvbox", "display_name": "TVBox", "packages": ["com.github.tvbox.osc", "com.github.tvbox.osc.tk", "com.github.tvbox.osc.bh", "com.fongmi.android.tv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 15}, {"id": "plex", "display_name": "Plex", "packages": ["com.plexapp.android"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["plex://search?query={query}"], "supports_imdb": false, "priority": 8}, {"id": "emby", "display_name": "Emby", "packages": ["tv.emby.embyatv", "com.mb.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "jellyfin", "display_name": "Jellyfin", "packages": ["org.jellyfin.androidtv", "org.jellyfin.mobile"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "nova", "display_name": "Nova Player", "packages": ["org.courville.nova"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 5}, {"id": "vlc", "display_name": "VLC", "packages": ["org.videolan.vlc"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}, {"id": "mxplayer", "display_name": "MX Player", "packages": ["com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}]}
+APP_ROUTING_DEFAULT = {"version": 1, "targets": [{"id": "netflix", "display_name": "Netflix", "packages": ["com.netflix.ninja", "com.netflix.mediaclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["nflx://www.netflix.com/search?q={query}", "netflix://"], "supports_imdb": false, "priority": 10}, {"id": "prime", "display_name": "Prime Video", "packages": ["com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"], "supports_imdb": false, "priority": 9}, {"id": "disney", "display_name": "Disney+", "packages": ["com.disney.disneyplus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.disneyplus.com", "disneyplus://"], "supports_imdb": false, "priority": 8}, {"id": "max", "display_name": "Max", "packages": ["com.wbd.stream", "com.hbo.hbonow"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://play.max.com", "hbomax://deeplink"], "supports_imdb": false, "priority": 7}, {"id": "appletv", "display_name": "Apple TV", "packages": ["com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://tv.apple.com"], "supports_imdb": false, "priority": 6}, {"id": "hulu", "display_name": "Hulu", "packages": ["com.hulu.livingroomplus", "com.hulu.plus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.hulu.com"], "supports_imdb": false, "priority": 5}, {"id": "youtube", "display_name": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["vnd.youtube://results?search_query={query}"], "supports_imdb": false, "priority": 20}, {"id": "crunchyroll", "display_name": "Crunchyroll", "packages": ["com.crunchyroll.crunchyroid"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["crunchyroll://"], "supports_imdb": false, "priority": 3}, {"id": "tubi", "display_name": "Tubi", "packages": ["com.tubitv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "pluto", "display_name": "Pluto TV", "packages": ["tv.pluto.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "bilibili", "display_name": "哔哩哔哩", "packages": ["tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd", "com.xx.blbl", "com.V2.blb5", "blbl.cat3399"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["bilibili://search?keyword={query}", "bilibili://"], "supports_imdb": false, "priority": 19}, {"id": "iqiyi", "display_name": "爱奇艺", "packages": ["com.qiyi.video", "com.qiyi.video.overlay"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["qiyi-iphone://"], "supports_imdb": false, "priority": 4}, {"id": "tencent", "display_name": "腾讯视频", "packages": ["com.tencent.qqlive"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["tenvideo://"], "supports_imdb": false, "priority": 4}, {"id": "youku", "display_name": "优酷", "packages": ["com.youku.phone"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["youku://"], "supports_imdb": false, "priority": 4}, {"id": "mango", "display_name": "芒果TV", "packages": ["com.hunantv.imgo.activity"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["mgtv://"], "supports_imdb": false, "priority": 4}, {"id": "stremio", "display_name": "Stremio", "packages": ["com.stremio.one"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["stremio:///detail/movie/{imdb_id}", "stremio:///detail/series/{imdb_id}", "stremio:///search?search={query}"], "supports_imdb": true, "priority": 20}, {"id": "kodi", "display_name": "Kodi", "packages": ["org.xbmc.kodi"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 10}, {"id": "tvbox", "display_name": "TVBox", "packages": ["com.github.tvbox.osc", "com.github.tvbox.osc.tk", "com.github.tvbox.osc.bh", "com.fongmi.android.tv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 15}, {"id": "plex", "display_name": "Plex", "packages": ["com.plexapp.android"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["plex://search?query={query}"], "supports_imdb": false, "priority": 8}, {"id": "emby", "display_name": "Emby", "packages": ["tv.emby.embyatv", "com.mb.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "jellyfin", "display_name": "Jellyfin", "packages": ["org.jellyfin.androidtv", "org.jellyfin.mobile"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "nova", "display_name": "Nova Player", "packages": ["org.courville.nova"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 5}, {"id": "vlc", "display_name": "VLC", "packages": ["org.videolan.vlc"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}, {"id": "mxplayer", "display_name": "MX Player", "packages": ["com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}]}
 
 _DOMAIN_GROUP = {1: "cn", 2: "cn", 3: "jp", 4: "kr"}
 
@@ -6604,6 +6604,130 @@ async def app_routing_rules(env):
         pass
     # 方案 A：KV 未显式配置 → 404，客户端回落内置 v2.4.2 全量表，消除覆盖回退风险
     return J({"detail": "not found"}, 404)
+
+
+# ------------------------------------------------------------------ APP 版本验证 / 强制升级
+# 设计（2026-12-21）：客户端启动时带 platform + 当前 versionCode 请求本接口，服务端返回
+# 最新版本、是否需要更新、是否强制。版本配置存 KV「app:versions」，运营可用 OPS_KEY 保护的
+# POST /v1/ops/app-version 热更新（改 force / min_code / 版本号无需改代码重部署）。
+# 本常量仅作 KV 未配置时的兜底，三端 versionCode 序列独立（phone/tv/tvx5 包名不同），必须分平台配置。
+APP_VERSIONS_DEFAULT = {
+    "version": 1,
+    "updated": "2026-12-21",
+    "apps": {
+        "phone": {
+            "latest_code": 12, "latest_version": "1.0.10", "min_code": 8, "force": False,
+            "apk_url": "https://truegrid.cc.cd/apk/pinwei-v1.0.10-phone.apk",
+            "download_url": "https://truegrid.cc.cd/",
+            "notes": "登录体验优化；APP 内检查更新可用。",
+        },
+        "tv": {
+            "latest_code": 10, "latest_version": "2.5.0", "min_code": 8, "force": False,
+            "apk_url": "https://truegrid.cc.cd/apk/pinwei-tvnative-v2.5.0.apk",
+            "download_url": "https://truegrid.cc.cd/",
+            "notes": "新增左边栏、扫码登录、键鼠注册登录、账户分级菜单。",
+        },
+        "tvx5": {
+            "latest_code": 12, "latest_version": "1.0.10", "min_code": 8, "force": False,
+            "apk_url": "https://truegrid.cc.cd/apk/pinwei-v1.0.10-tvx5.apk",
+            "download_url": "https://truegrid.cc.cd/",
+            "notes": "X5 内核版，配套 TVBox 系root场景。",
+        },
+    },
+}
+
+# KV 版本配置不走 kv_json 的全局 CACHE：运营改版后必须立刻生效，不能被进程缓存挡住。
+async def _app_versions(env):
+    cfg = None
+    try:
+        raw = await env.KV.get("app:versions", "text")
+        if raw is not None:
+            cfg = json.loads(to_py(raw))
+    except Exception:
+        cfg = None
+    if not isinstance(cfg, dict) or not isinstance(cfg.get("apps"), dict) or not cfg["apps"]:
+        cfg = APP_VERSIONS_DEFAULT
+    return cfg
+
+
+def _cmp_code(a, b):
+    """versionCode 整数比较：a<b 返回 -1，a>b 返回 1，相等 0。非法值当 0。"""
+    try:
+        a = int(a)
+    except Exception:
+        a = 0
+    try:
+        b = int(b)
+    except Exception:
+        b = 0
+    return -1 if a < b else (1 if a > b else 0)
+
+
+async def app_version(env, platform, current_code):
+    """GET /v1/app/version — 客户端版本验证。未识别平台回落 phone。"""
+    platform = (platform or "phone").strip().lower()
+    if platform not in ("phone", "tv", "tvx5"):
+        platform = "phone"
+    cfg = await _app_versions(env)
+    app = cfg["apps"].get(platform) or cfg["apps"].get("phone") or {}
+    latest_code = app.get("latest_code", 0)
+    min_code = app.get("min_code", 0)
+    try:
+        min_code = int(min_code)
+    except Exception:
+        min_code = 0
+    need = _cmp_code(current_code, latest_code) < 0
+    force = bool(app.get("force")) or (min_code > 0 and _cmp_code(current_code, min_code) < 0)
+    return J({
+        "platform": platform,
+        "current_code": _safe_int(current_code),
+        "latest_code": _safe_int(latest_code),
+        "latest_version": str(app.get("latest_version") or ""),
+        "need_update": need,
+        "force": force,
+        "min_code": min_code,
+        "apk_url": str(app.get("apk_url") or ""),
+        "download_url": str(app.get("download_url") or ""),
+        "qr_url": str(app.get("qr_url") or ""),
+        "notes": str(app.get("notes") or ""),
+        "updated": str(cfg.get("updated") or ""),
+    })
+
+
+def _safe_int(v):
+    try:
+        return int(v)
+    except Exception:
+        return 0
+
+
+async def ops_set_app_version(env, body):
+    """POST /v1/ops/app-version — OPS_KEY 保护。热更新版本配置，支持整体替换或单平台补丁。"""
+    if not isinstance(body, dict):
+        return J({"error": "invalid body"}, 400)
+    cfg = await _app_versions(env)
+    apps = dict(cfg.get("apps") or {})
+    patch = body.get("apps") if isinstance(body.get("apps"), dict) else None
+    if patch is not None:
+        # 整体替换 apps（运营给完整配置）
+        for k, v in patch.items():
+            if k in ("phone", "tv", "tvx5") and isinstance(v, dict):
+                apps[k] = v
+    else:
+        # 单平台补丁：{"platform":"tv","force":true,...}
+        plat = str(body.get("platform") or "").strip().lower()
+        if plat not in ("phone", "tv", "tvx5"):
+            return J({"error": "platform must be phone|tv|tvx5"}, 400)
+        cur = dict(apps.get(plat) or {})
+        for f in ("latest_code", "latest_version", "min_code", "force", "apk_url", "download_url", "qr_url", "notes"):
+            if f in body:
+                cur[f] = body[f]
+        apps[plat] = cur
+    out = {"version": 1, "updated": str(body.get("updated") or _time.strftime("%Y-%m-%d")), "apps": apps}
+    await env.KV.put("app:versions", json.dumps(out, ensure_ascii=False))
+    # 若该 KV 曾误入全局 CACHE，清掉避免旧值残留
+    CACHE.pop("app:versions", None)
+    return J({"ok": True, "updated": out["updated"], "platforms": sorted(apps.keys())})
 
 
 async def detail(env, mid, uid, lang="zh"):
@@ -6755,6 +6879,15 @@ class Default(WorkerEntrypoint):
             return J({"country": cc, "region": "CN" if cc == "CN" else ("GLOBAL" if cc else "")})
         if method == "GET" and path == "/v1/app_routing_rules":
             return await app_routing_rules(env)
+        # APP 版本验证：公开 GET（客户端启动/账户页调用），带 platform + v(versionCode)
+        if method == "GET" and path == "/v1/app/version":
+            return await app_version(env, g("platform", "phone"), g("v", "0"))
+        # APP 版本配置热更新：OPS_KEY 保护，运营改版本号/强制升级开关无需重部署
+        if method == "POST" and path == "/v1/ops/app-version":
+            _key = g("key") or request.headers.get("X-Ops-Key", "")
+            if not await _ops_authorized(env, _key):
+                return J({"error": "forbidden"}, 403)
+            return await ops_set_app_version(env, to_py(await request.json()))
         if path == "/v1/meta/filter-options":
             return await filter_options(env)
         if path == "/v1/i18n/tags":

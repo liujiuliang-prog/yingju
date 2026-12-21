@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "updated": "2026-12-21",
+  "version": "1.0.16",
+  "versionCode": 18,
+  "phoneApk": "/apk/pinwei-v1.0.16-phone.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.10.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.10.0.apk",
+  "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
+  "apk": "/apk/pinwei-v1.0.16-phone.apk",
+  "notes": "详情页补齐简介(可展开)/导演主演pill/题材chips；片花影评加「搜更多」关键词搜索(B站最相关+10-30分/YouTube靠关键词)；片花播放优先B站系客户端显式拉起，排除ct/文件浏览器。",
+  "apps": {
+    "phone": {
+      "latest_code": 18,
+      "latest_version": "1.0.16",
+      "min_code": 8,
+      "force": false,
+      "apk_url": "/apk/pinwei-v1.0.16-phone.apk",
+      "download_url": "/",
+      "notes": "去哪看应用卡分两组：本地·NAS 片库 / 本机搜片。ES文件浏览器/nPlayer 等 NAS 入口保留，不再当垃圾过滤。",
+      "updated": "2026-12-21"
+    },
+    "tv": {
+      "latest_code": 17,
+      "latest_version": "2.10.0",
+      "min_code": 8,
+      "force": false,
+      "apk_url": "/apk/pinwei-tvnative-v2.10.0.apk",
+      "download_url": "/",
+      "notes": "详情页补齐简介(可展开)/导演主演pill/题材chips；片花影评加「搜更多」关键词搜索(B站最相关+10-30分/YouTube靠关键词)；片花播放优先B站系客户端显式拉起，排除ct/文件浏览器。",
+      "updated": "2026-12-21"
+    },
+    "tvx5": {
+      "latest_code": 13,
+      "latest_version": "1.0.11",
+      "min_code": 8,
+      "force": false,
+      "apk_url": "/apk/pinwei-v1.0.11-tvx5.apk",
+      "download_url": "/",
+      "notes": "X5 内核版，配套版本更新能力（本轮未改）。",
+      "updated": "2026-12-21"
+    }
+  }
+}

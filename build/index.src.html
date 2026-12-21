@@ -1130,6 +1130,19 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .modal{width:min(460px,94vw);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
 .modal h3{margin:0 0 12px;font-size:20px}
 .modal p{color:var(--dim);line-height:1.7;font-size:14px}
+/* 去哪看：本机已装应用卡（真实图标/名称）——v1.0.12 */
+.launch-hint{color:var(--dim);font-size:12px;line-height:1.6;margin:-4px 0 12px}
+.launch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.launch-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;border:1px solid var(--line);border-radius:12px;background:#161A20;cursor:pointer;transition:transform .12s,border-color .12s;min-width:0}
+.launch-card:active,.launch-card:focus-visible{transform:scale(1.04);border-color:var(--accent);outline:none}
+.launch-card .lic{width:42px;height:42px;border-radius:10px;object-fit:contain;background:#0f1216;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--accent)}
+.launch-card .llb{font-size:12px;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.launch-group{margin:2px 0 10px}
+.launch-group h4{margin:0 0 8px;font-size:14px;color:var(--accent);font-weight:700}
+.launch-group .g-hint{font-size:11px;color:var(--dim);margin:-4px 0 8px}
+.launch-empty{color:var(--dim);font-size:14px;line-height:1.7;padding:8px 0}
+.launch-foot{display:flex;gap:8px;margin-top:14px}
+.launch-foot .btn{margin:0;flex:1}
 .modal-tabs{display:flex;gap:8px;margin-bottom:14px}
 .modal-tabs button{flex:1;border:1px solid var(--line);background:#161A20;border-radius:10px;padding:10px;font-weight:800;color:var(--dim)}
 .modal-tabs button.on{background:var(--accent);color:#161206;border-color:var(--accent)}
@@ -4421,6 +4434,22 @@ const ACC = {
   };
   Object.keys(_S).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_S[k]); ACC[k]=Object.assign({},ACC[k]||{},_S[k]); });
 })();
+/* v1.0.12 去哪看应用卡（手机版分享）：五语补丁，t() 已有 zh 回退 */
+(function(){
+  var _L={
+    zh:{ '去哪看':'去哪看', '其它分享方式':'其它分享方式', '正在打开应用搜索':'正在打开应用搜索',
+      '用本机已装应用直接搜这部片，不用复制粘贴':'用本机已装应用直接搜这部片，不用复制粘贴' },
+    hant:{ '去哪看':'去哪看', '其它分享方式':'其他分享方式', '正在打开应用搜索':'正在開啟應用搜尋',
+      '用本机已装应用直接搜这部片，不用复制粘贴':'用本機已裝應用直接搜這部片，不用複製貼上' },
+    en:{ '去哪看':'Where to watch', '其它分享方式':'Other share options', '正在打开应用搜索':'Opening app search',
+      '用本机已装应用直接搜这部片，不用复制粘贴':'Search this title in your installed apps — no copy & paste needed' },
+    ja:{ '去哪看':'どこで見る', '其它分享方式':'その他の共有方法', '正在打开应用搜索':'アプリ検索を開いています',
+      '用本机已装应用直接搜这部片，不用复制粘贴':'インストール済みアプリでこの作品を直接検索。コピー＆ペースト不要' },
+    ko:{ '去哪看':'어디서 볼까요', '其它分享方式':'기타 공유 방법', '正在打开应用搜索':'앱 검색 열기',
+      '用本机已装应用直接搜这部片，不用复制粘贴':'설치된 앱에서 이 작품을 바로 검색하세요. 복사·붙여넣기 불필요' }
+  };
+  Object.keys(_L).forEach(function(code){ I18N[code]=Object.assign({},I18N[code]||{},_L[code]); });
+})();
 function atc(s){ return (ACC[state.lang.code]||ACC.zh)[s] || (ACC.zh[s]||s); }
 function loadAuthUser(){
   try{ return JSON.parse(localStorage.getItem('yj_auth_user')||'null'); }catch(e){ return null; }
@@ -5058,48 +5087,109 @@ const DL_TEXT={
 };
 function dl(){ return DL_TEXT[state.lang.code]||DL_TEXT.zh; }
 
-/* v1.21 APP 内「检查更新」（PM 口径：APP 的 ⚙️ 里更重要的是更新版本，而非下载）。
-   APP_VERSION 与本包 versionName 同步；远端 version.json 记录最新版本，点击时请求对比。
-   version.json 不存在/请求失败时优雅降级为"无法获取，可到官网查看"。 */
-const APP_VERSION='1.0.9';
+/* APP 内「检查更新」v2（2026-12-21）：后端 /v1/app/version 优先，version.json 降级。
+   支持强制升级（force / min_code）：强制时弹窗不可关闭。
+   本机版本从 PinweiBridge.getAppVersion() 动态读取（浏览器用 APP_VERSION 兜底）。 */
+const APP_VERSION='1.0.11';   // 浏览器兜底；App 内以 bridge 读到的为准
 const UPDATE_TEXT={
-  zh:{title:'检查更新',cur:'当前版本',check:'正在检查…',latest:'已是最新版本',found:'发现新版本',dl:'下载更新',fail:'暂时无法获取更新信息',tip:'可到官网 truegrid.cc.cd 查看最新版本'},
-  hant:{title:'檢查更新',cur:'目前版本',check:'正在檢查…',latest:'已是最新版本',found:'發現新版本',dl:'下載更新',fail:'暫時無法取得更新資訊',tip:'可至官網 truegrid.cc.cd 查看最新版本'},
-  en:{title:'Check for updates',cur:'Current version',check:'Checking…',latest:'You are up to date',found:'New version available',dl:'Download update',fail:'Could not check for updates',tip:'Visit truegrid.cc.cd for the latest version'},
-  ja:{title:'更新を確認',cur:'現在のバージョン',check:'確認中…',latest:'最新バージョンです',found:'新しいバージョンがあります',dl:'更新をダウンロード',fail:'更新情報を取得できません',tip:'最新版は truegrid.cc.cd で確認できます'},
-  ko:{title:'업데이트 확인',cur:'현재 버전',check:'확인 중…',latest:'최신 버전입니다',found:'새 버전이 있습니다',dl:'업데이트 다운로드',fail:'업데이트 정보를 가져올 수 없습니다',tip:'최신 버전은 truegrid.cc.cd에서 확인하세요'}
+  zh:{title:'检查更新',cur:'当前版本',check:'正在检查…',latest:'已是最新版本',found:'发现新版本',dl:'下载更新',force:'此版本必须更新后才能继续使用',auto:'自动检查更新',autoOn:'已开启',autoOff:'已关闭',fail:'暂时无法获取更新信息',tip:'可到官网 truegrid.cc.cd 查看最新版本',dlDone:'已开始下载，完成后点击通知安装'},
+  hant:{title:'檢查更新',cur:'目前版本',check:'正在檢查…',latest:'已是最新版本',found:'發現新版本',dl:'下載更新',force:'此版本必須更新後才能繼續使用',auto:'自動檢查更新',autoOn:'已開啟',autoOff:'已關閉',fail:'暫時無法取得更新資訊',tip:'可至官網 truegrid.cc.cd 查看最新版本',dlDone:'已開始下載，完成後點擊通知安裝'},
+  en:{title:'Check for updates',cur:'Current version',check:'Checking…',latest:'You are up to date',found:'New version available',dl:'Download update',force:'You must update to continue using this version',auto:'Auto check updates',autoOn:'On',autoOff:'Off',fail:'Could not check for updates',tip:'Visit truegrid.cc.cd for the latest version',dlDone:'Download started — tap the notification to install'},
+  ja:{title:'更新を確認',cur:'現在のバージョン',check:'確認中…',latest:'最新バージョンです',found:'新しいバージョンがあります',dl:'更新をダウンロード',force:'このバージョンは更新しないと使用できません',auto:'自動更新チェック',autoOn:'オン',autoOff:'オフ',fail:'更新情報を取得できません',tip:'最新版は truegrid.cc.cd で確認できます',dlDone:'ダウンロード開始 — 通知をタップしてインストール'},
+  ko:{title:'업데이트 확인',cur:'현재 버전',check:'확인 중…',latest:'최신 버전입니다',found:'새 버전이 있습니다',dl:'업데이트 다운로드',force:'이 버전은 업데이트해야 계속 사용할 수 있습니다',auto:'자동 업데이트 확인',autoOn:'켜짐',autoOff:'꺼짐',fail:'업데이트 정보를 가져올 수 없습니다',tip:'최신 버전은 truegrid.cc.cd에서 확인하세요',dlDone:'다운로드 시작 — 알림을 눌러 설치'}
 };
 function ut(){ return UPDATE_TEXT[state.lang.code]||UPDATE_TEXT.zh; }
+function isTvDeviceUA(){ return state.mode==='tv'; }
+function appPlatform(){ const isX5=(new URLSearchParams(location.search).get('kernel')==='x5'); return isTvDeviceUA()?(isX5?'tvx5':'tv'):'phone'; }
+/* 本机版本：App 内走 bridge，浏览器用常量。返回 {code:number, name:string} */
+function localAppVersion(){
+  try{
+    if(window.PinweiBridge&&window.PinweiBridge.getAppVersion){
+      const o=JSON.parse(window.PinweiBridge.getAppVersion());
+      if(o&&o.code) return {code:Number(o.code),name:String(o.name||APP_VERSION)};
+    }
+  }catch(e){}
+  return {code:0,name:APP_VERSION};
+}
+/* 拉取版本信息：后端优先，失败降级 version.json。返回标准化对象或 null */
+async function fetchUpdateInfo(platform,curCode){
+  const API=window.YJ_API_BASE||'';
+  // 1) 后端权威接口
+  if(API){
+    try{
+      const r=await fetch(API+'/v1/app/version?platform='+platform+'&v='+(curCode||0),{cache:'no-store'});
+      if(r.ok){
+        const d=await r.json();
+        return {latestCode:Number(d.latest_code)||0,latestVersion:String(d.latest_version||''),
+          need:!!d.need_update,force:!!d.force,minCode:Number(d.min_code)||0,
+          notes:String(d.notes||''),apkUrl:String(d.apk_url||''),downloadUrl:String(d.download_url||''),
+          qrUrl:String(d.qr_url||''),version:String(d.latest_version||''),fromServer:true};
+      }
+    }catch(e){}
+  }
+  // 2) version.json 降级
+  try{
+    const base=(location.origin||'')+location.pathname.replace(/[^/]*$/,'');
+    const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json();
+    const app=(j.apps&&j.apps[platform])||{};
+    const c=Number(app.latest_code)||0;
+    const minC=Number(app.min_code)||0;
+    return {latestCode:c,latestVersion:String(app.latest_version||j.version||''),
+      need:curCode>0?c>curCode:false,force:!!app.force||(minC>0&&curCode>0&&curCode<minC),minCode:minC,
+      notes:String(app.notes||j.notes||''),
+      apkUrl:String(app.apk_url||j[platform+'Apk']||j.apk||''),
+      downloadUrl:String(app.download_url||'/'),qrUrl:String(app.qr_url||''),
+      version:String(app.latest_version||j.version||''),fromServer:false};
+  }catch(e){ return null; }
+}
+function absUrl(u){
+  if(!u)return '';
+  if(/^https?:\/\//i.test(u))return u;
+  return (location.origin||'')+'/'+String(u).replace(/^\//,'');
+}
+function doApkDownload(info){
+  const U=ut();
+  const url=absUrl(info.apkUrl||info.downloadUrl);
+  if(window.PinweiBridge&&window.PinweiBridge.downloadApk){
+    const ok=window.PinweiBridge.downloadApk(url);
+    const el=document.getElementById('upd-state'); if(el&&ok)el.innerHTML='<b>'+esc(U.dlDone)+'</b>';
+  }else{
+    window.open(url,'_blank');
+  }
+}
 function openAppUpdate(){
   const U=ut();
+  const local=localAppVersion();
   openModal(`<h3>${esc(U.title)}</h3>
-    <p>${esc(U.cur)}：${esc(APP_VERSION)}</p>
+    <p>${esc(U.cur)}：${esc(local.name)}${local.code?' ('+local.code+')':''}</p>
     <p id="upd-state">${esc(U.check)}</p>`);
   (async()=>{
     const st=document.getElementById('upd-state'); if(!st)return;
-    try{
-      const base=(location.origin||'')+location.pathname.replace(/[^/]*$/,'');
-      const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok)throw new Error('http '+r.status);
-      const j=await r.json();
-      const latest=String(j.version||'');
-      const cmp=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x<y?-1:1;}return 0;};
-      if(latest && cmp(latest,APP_VERSION)>0){
-        // v1.0.9：X5 内核版（URL 带 kernel=x5）更新时拉 tvx5 包，普通 TV 拉 tv 包。
-        const isX5=new URLSearchParams(location.search).get('kernel')==='x5';
-        const url=(isX5&&j.tvx5Apk)?j.tvx5Apk:(isTvDeviceUA()?j.tvApk:j.phoneApk)||j.apk||APP_APK_PHONE;
-        st.innerHTML=`<b>${esc(U.found)}：${esc(latest)}</b><br><span style="color:var(--dim);font-size:12px">${esc(j.notes||'')}</span>`+
-          `<div style="margin-top:14px"><a class="btn primary" href="${esc(url)}" style="text-decoration:none;display:inline-block">${esc(U.dl)}</a></div>`;
-      }else{
-        st.textContent=U.latest;
-      }
-    }catch(e){
-      st.textContent=U.fail+' · '+U.tip;
-    }
+    const info=await fetchUpdateInfo(appPlatform(),local.code);
+    if(!info||!info.latestCode){ st.textContent=U.fail+' · '+U.tip; return; }
+    const need=info.need||(local.code>0&&info.latestCode>local.code);
+    if(!need){ st.textContent=U.latest; return; }
+    const forced=info.force;
+    // 强制更新：隐藏关闭按钮，拦截返回，禁用遮罩点击关闭
+    const overlay=document.getElementById('modal-overlay');
+    if(forced&&overlay){ overlay.dataset.forced='1'; }
+    st.innerHTML=`<b>${esc(U.found)}：${esc(info.latestVersion||info.version)}</b>`+
+      (forced?`<br><span style="color:#e6a15c">${esc(U.force)}</span>`:'')+
+      `<br><span style="color:var(--dim);font-size:12px">${esc(info.notes||'')}</span>`+
+      `<div style="margin-top:14px"><button class="btn primary" id="upd-dl">${esc(U.dl)}</button>`+
+      (forced?'':` <button class="btn" id="upd-later" style="margin-left:8px">${esc(t('取消'))}</button>`)+`</div>`;
+    const btn=document.getElementById('upd-dl');
+    if(btn)btn.addEventListener('click',()=>doApkDownload(info));
+    const later=document.getElementById('upd-later');
+    if(later)later.addEventListener('click',()=>{ localStorage.setItem('yj_ignored_version',String(info.latestCode)); closeOverlays(); });
   })();
 }
-function isTvDeviceUA(){ return state.mode==='tv'; }
 function checkAppUpdate(){ return openAppUpdate(); }
+/* 自动检查更新开关（App 内持久化到 bridge，浏览器到 localStorage） */
+function getAutoUpdate(){ try{ if(window.PinweiBridge&&window.PinweiBridge.getAutoUpdate)return !!window.PinweiBridge.getAutoUpdate(); }catch(e){} return localStorage.getItem('yj_auto_update')!=='0'; }
+function setAutoUpdate(on){ try{ if(window.PinweiBridge&&window.PinweiBridge.setAutoUpdate){window.PinweiBridge.setAutoUpdate(on);return;} }catch(e){} localStorage.setItem('yj_auto_update',on?'1':'0'); }
 // v1.9「关于我们」独立五语字典：与介绍站 landing.html 的 about 文案保持一致。
 const ABOUT_TEXT={
   zh:{title:'关于品味',sub:'懂你的影视指南',p1:'品味是一份克制的观影口味档案：记录你喜欢的电影、剧集与影人，越用越懂你的偏好。它不堆砌功能，只想把「找片」这件事做得安静、准确。',p2:'网站与 App 数据共享，同一账号跨设备同步；手机装竖屏的「手机版」、电视装横屏遥控器的「电视版」。没有广告打扰，靠捐助和一点点 AdMob 零花钱维持运营。',p3:'品味由小团队业余维护，免费开放下载。你的标记与口味档案只属于你——可在「隐私政策」查看详情。版本 1.0.8 · 当前前端 v0.7.8。'},
@@ -7110,7 +7200,12 @@ function renderMeMobile(root){
     ${row('me-support-entry','☕',don('support'))}
   </div>`;
   // --- 卡片5：版本（对应关于/当前版本）---
-  cards+=`<div class="me-card">${row('me-about-entry','ⓘ',t('关于我们'))}<div class="me-version-row"><span class="me-rico">⌬</span><span class="me-rlabel">${esc(t('当前版本'))}</span><span class="me-rval">1.0.7 · ${esc(t('已是最新版本'))}</span></div></div>`;
+  const _lv=localAppVersion();
+  const _auto=getAutoUpdate();
+  cards+=`<div class="me-card">${row('me-about-entry','ⓘ',t('关于我们'))}`+
+    `${row('me-check-update','↻',ut().title)}`+
+    `${row('me-auto-update','⚙',ut().auto,getAutoUpdate()?ut().autoOn:ut().autoOff)}`+
+    `<div class="me-version-row"><span class="me-rico">⌬</span><span class="me-rlabel">${esc(t('当前版本'))}</span><span class="me-rval">${esc(_lv.name)}</span></div></div>`;
   root.innerHTML=`<div class="me-page-title">${esc(t('我的'))}</div>${cards}<div id="me-account"></div>`;
 
   // ---- 绑定全部入口 ----
@@ -7131,6 +7226,8 @@ function renderMeMobile(root){
   bind('me-myfeedback',()=>openMyFeedback());
   bind('me-support-entry',()=>openDonate());
   bind('me-about-entry',()=>openAbout());
+  bind('me-check-update',()=>checkAppUpdate());
+  bind('me-auto-update',()=>{ const on=!getAutoUpdate(); setAutoUpdate(on); renderMeMobile(root); });
   // 账号资料面板：仅已登录渲染，点账号信息组时通过 goto('settings') 下方 #me-account 承载
   const acct=$('#me-account',root);
   if(authed){
@@ -8542,17 +8639,95 @@ async function copySearchKeyword(c){
 }
 // v1.0.5：分享搜索词到播放器。APP 内走 PinweiBridge（发 ACTION_SEARCH 带词直达
 // FongMi/影视仓等 TVBox 系播放器搜索页，无响应降级文本分享）；普通浏览器无桥接则降级复制。
-async function shareSearchToPlayer(c){
+// v1.0.12：优先弹「去哪看」本机已装应用卡（真实图标/名称 + 标准搜索意图带词直达，免粘贴）；
+//          动态发现无结果或旧版 APP 无桥接时，降级原 shareSearch → 复制。
+function parseLaunchTargets(raw){
+  try{
+    const arr=JSON.parse(raw||'[]');
+    return Array.isArray(arr)?arr.filter(x=>x&&x.pkg):[];
+  }catch(e){ return []; }
+}
+// v1.0.13：服务端规则表（深链模板）缓存——scheme 在服务端、源码零硬编码，合规红线守住。
+// 拉失败/未部署时返回空对象，调用方降级搜索意图，功能不落空。
+let _launchRules=null;
+async function loadLaunchRules(){
+  if(_launchRules)return _launchRules;
+  try{
+    const d=await api('/v1/app_routing_rules');
+    const map={};
+    (d&&d.targets||[]).forEach(function(t){
+      const tpls=(t.uri_templates||[]).filter(function(x){return x.indexOf('{query}')>=0;});
+      if(!tpls.length)return;
+      (t.packages||[]).forEach(function(p){ if(!map[p])map[p]=tpls; });
+    });
+    _launchRules=map;
+  }catch(e){ _launchRules={}; }
+  return _launchRules;
+}
+function openLaunchPicker(c){
   const kw=buildSearchKeyword(c);
   const bridge=window.PinweiBridge;
+  const targets=parseLaunchTargets(bridge&&bridge.getLaunchTargets?bridge.getLaunchTargets():'[]');
+  if(!targets.length){ // 无已装可搜应用：降级旧路径（系统分享/复制）
+    legacyShare(c,kw,bridge);
+    return;
+  }
+  // 尽力而为拉规则表：点击时现取（含缓存），拉到就带深链模板走 V2 直达；
+  // 拉不到传空，V2 自动降级搜索意图——功能不落空、无竞态。
+  const cardOf=(tg,i)=>{
+    const icon=tg.icon?`<img class="lic" src="${esc(tg.icon)}" alt="">`
+                      :`<span class="lic">${esc(String(tg.label||'?').slice(0,1))}</span>`;
+    return `<button class="launch-card focusable" data-launch="${i}">${icon}<span class="llb">${esc(tg.label||tg.pkg)}</span></button>`;
+  };
+  // v1.0.16：按用途分两组——本地/NAS 片库（ES文件浏览器/nPlayer/Kodi 等，NAS 用户核心入口）
+  // 与本机搜片（聚合壳）。索引保留原 targets 下标，点击逻辑不变。
+  const localIdx=[], playerIdx=[];
+  targets.forEach((tg,i)=>{ (tg.category==='local'?localIdx:playerIdx).push(i); });
+  const groupOf=(idxs,title,hint)=>idxs.length?`<div class="launch-group"><h4>${esc(title)}</h4>${hint?`<p class="g-hint">${esc(hint)}</p>`:''}<div class="launch-grid">${idxs.map(i=>cardOf(targets[i],i)).join('')}</div></div>`:'';
+  const groups=groupOf(localIdx,'本地 · NAS 片库','打开后到你自己的本地目录 / 局域网片库找片（片名已复制可粘贴）')
+             +groupOf(playerIdx,'本机应用 · 搜片');
+  openModal(`<h3>${esc(t('去哪看'))}</h3>
+    <p class="launch-hint">${esc(t('用本机已装应用直接搜这部片，不用复制粘贴'))}</p>
+    ${groups}
+    <div class="launch-foot">
+      <button class="action-btn focusable" id="launch-more">${esc(t('其它分享方式'))}</button>
+      <button class="action-btn focusable" id="launch-copy">⧉ ${esc(t('复制搜索词'))}</button>
+    </div>`);
+  const box=$('#modal-box');
+  box.querySelectorAll('[data-launch]').forEach(b=>{
+    b.onclick=async ()=>{
+      const tg=targets[Number(b.dataset.launch)];
+      let rules={}; try{ rules=await loadLaunchRules(); }catch(e){}
+      const dls=rules[tg.pkg]?JSON.stringify(rules[tg.pkg]):null;
+      let ok=false;
+      try{
+        if(dls&&typeof bridge.launchTargetV2==='function') ok=!!bridge.launchTargetV2(tg.pkg,kw,tg.action,dls);
+        else ok=!!bridge.launchTarget(tg.pkg,kw,tg.action);
+      }catch(e){ try{ ok=!!bridge.launchTarget(tg.pkg,kw,tg.action); }catch(_){} }
+      if(ok){ closeOverlays(); toast(t('正在打开应用搜索')+'《'+kw+'》…');
+        track('share_launch',backendWorkId(c)||0,'detail',{pkg:tg.pkg,keyword:kw}); }
+      else legacyShare(c,kw,bridge);
+    };
+  });
+  const more=$('#launch-more'); if(more)more.onclick=()=>legacyShare(c,kw,bridge);
+  const copyBtn=$('#launch-copy');
+  if(copyBtn)copyBtn.onclick=()=>{ closeOverlays(); copySearchKeyword(c); };
+}
+function legacyShare(c,kw,bridge){
   if(bridge&&typeof bridge.shareSearch==='function'){
     try{
-      const sent=bridge.shareSearch(kw);
-      if(sent){toast(t('已发送到播放器'));track('share_search',backendWorkId(c)||0,'detail',{keyword:kw});return;}
-    }catch(e){/* 桥接异常，降级复制 */}
+      if(bridge.shareSearch(kw)){toast(t('已发送到播放器'));track('share_search',backendWorkId(c)||0,'detail',{keyword:kw});return;}
+    }catch(e){}
   }
-  // 非 APP 环境或桥接失败：退回复制，保证功能不落空。
-  await copySearchKeyword(c);
+  copySearchKeyword(c);
+}
+async function shareSearchToPlayer(c){
+  const bridge=window.PinweiBridge;
+  // APP 内且有新桥接：弹应用卡（免粘贴直达）；浏览器/旧版：降级旧路径。
+  if(bridge&&typeof bridge.getLaunchTargets==='function'&&typeof bridge.launchTarget==='function'){
+    try{ openLaunchPicker(c); return; }catch(e){ /* 异常降级 */ }
+  }
+  legacyShare(c,buildSearchKeyword(c),bridge);
 }
 // ===== v1.2 广告变现预留框架（默认全关、零副作用）=====
 // 设计原则：开关关闭 / 未接联盟 / 非国际版时，以下函数全部 no-op，不碰 DOM、不发请求。
@@ -8901,9 +9076,11 @@ function videoSearchLinks(c){
   const q=encodeURIComponent,title=c.original_title||c.title||'',cn=c.title||title;
   const links=[];
   if(isMainlandUser()){
-    links.push({label:t('哔哩哔哩片花影评'),href:'https://search.bilibili.com/all?keyword='+q(cn+' 预告 影评')});
+    // 001+003：最相关 + 10-30分（避短视频/播放列表），用 video 频道
+    links.push({label:t('哔哩哔哩片花影评'),href:'https://search.bilibili.com/video?keyword='+q(cn+' 片花 影评')+'&order=totalrank&duration=2'});
   }else{
     // 海外默认 YouTube；关键词语种沿用界面语言（仅影响搜索词，不决定平台）
+    // 003：不写死时长 sp（硬过滤会致冷门片空结果），靠关键词召回长视频
     let kw=title+' trailer review';
     if(state.lang.code==='ja')kw=title+' 予告 レビュー';
     else if(state.lang.code==='ko')kw=title+' 예고편 리뷰';
@@ -9245,6 +9422,8 @@ function closeOverlays(){
   if($('#menu-overlay').classList.contains('on'))return closeMenu();
   if(state.filterOpen)return discardFilter();
   if($('#board-filter-overlay').classList.contains('on'))return commitBoardFilter();
+  // 版本强制更新：遮罩点击/返回键均不可关闭，只能升级后重启生效
+  if($('#modal-overlay').dataset.forced==='1')return;
   $('#detail-overlay').classList.remove('on');
   state.detailKey=null;
   $('#modal-overlay').classList.remove('on');
@@ -9787,6 +9966,21 @@ async function init(){
   // v1.20：另一频道预热是慢接口(tv 5-8s)，首屏刚渲染完就发会与冷启动主请求抢资源，
   // 延后到浏览器空闲且首卡稳定后（2.5s），避免拖慢首屏；切频道时按需拉取仍会命中缓存。
   setTimeout(()=>warmOtherCuratedChannel(), 2500);
+  // APP 环境：自动检查更新（开关由用户控制；强制更新自动弹窗，错峰 2s 不抢首屏）
+  if(isAppEnv()&&getAutoUpdate()){
+    setTimeout(async()=>{
+      try{
+        const local=localAppVersion();
+        const info=await fetchUpdateInfo(appPlatform(),local.code);
+        if(!info||!info.latestCode)return;
+        const need=info.force||(local.code>0&&info.latestCode>local.code);
+        if(!need)return;
+        // 非强制且用户已忽略此版本 → 跳过；强制更新永远弹
+        if(!info.force&&localStorage.getItem('yj_ignored_version')===String(info.latestCode))return;
+        openAppUpdate();
+      }catch(e){}
+    },2000);
+  }
 }
 init();
 })();

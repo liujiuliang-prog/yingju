@@ -19,8 +19,8 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 7
-        versionName '2.4.2-native-share'
+        versionCode 17
+        versionName '2.10.0-detail-plus-search'
     }
 
     signingConfigs {
@@ -43,6 +43,7 @@ android {
 
     buildFeatures {
         compose true
+        buildConfig true
     }
 
     compileOptions {
@@ -81,6 +82,9 @@ dependencies {
     // ---- 网络：OkHttp（轻量，避免 Retrofit 泛型反射在 R8 下的麻烦）----
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+    // ---- 二维码生成（阶段 B 扫码登录）：纯 Java zxing core，minSdk 21 兼容，与手机壳同版本 ----
+    implementation 'com.google.zxing:core:3.5.3'
 
     // ---- 播放器：Media3 / ExoPlayer ----
     implementation 'androidx.media3:media3-exoplayer:1.5.1'

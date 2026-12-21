@@ -49,6 +49,22 @@ data class WorkItem(
     }
 }
 
+/**
+ * 作品详情补充（/v1/movies/{id}）：列表 brief() 不含这些字段，详情页单独加载。
+ * 后端已返回 overview / directors / cast / tags / backdrop / poster_hd（散人 2026-12-21 核实）。
+ */
+data class WorkDetail(
+    val overview: String? = null,
+    val directors: List<String> = emptyList(),
+    val cast: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),      // 维度标签值（扁平，供 chips 展示）
+    val backdrop: String? = null,              // 顶部横幅大图 w1280
+    val posterHd: String? = null,              // 详情竖版高清海报 w500
+) {
+    val hasContent: Boolean
+        get() = !overview.isNullOrBlank() || directors.isNotEmpty() || cast.isNotEmpty() || tags.isNotEmpty()
+}
+
 data class CuratedResponse(
     val items: List<WorkItem>,
     val meta: Map<String, Any?>?,
@@ -113,3 +129,93 @@ data class ContentRow(
     val title: String,
     val items: List<WorkItem>,
 )
+
+// ==================== 阶段 B：账户与登录 ====================
+
+/**
+ * 登录用户资料。字段对齐后端 auth_payload / session_user 返回。
+ * auto_id 是展示用会员号（YJXXXXXXXX）。
+ */
+data class UserProfile(
+    val userId: String,
+    val autoId: String = "",
+    val username: String,
+    val email: String = "",
+    val phone: String = "",
+    val calibrated: Boolean = false,
+)
+
+/**
+ * 登录态：user==null 即游客。token 只存内存镜像，持久化在 TokenStore。
+ */
+data class AuthState(
+    val loading: Boolean = false,
+    val user: UserProfile? = null,
+    val token: String? = null,
+    val error: String? = null,
+) {
+    val isLoggedIn: Boolean get() = user != null && token != null
+}
+
+/** 通用登录/注册结果：成功带 token+user，失败带 error */
+data class AuthResult(
+    val token: String? = null,
+    val user: UserProfile? = null,
+    val error: String? = null,
+) {
+    val ok: Boolean get() = token != null && user != null
+}
+
+/** 登录接口统一返回体（手机扫码授权走 pair/push，也归一到这个结构） */
+data class PairMessage(
+    val type: String,       // login / search
+    val token: String? = null,
+    val user: UserProfile? = null,
+    val text: String? = null,
+)
+
+/** 配对码创建结果：电视出码用 */
+data class PairCodeInfo(
+    val code: String,
+    val expiresIn: Int = 600,
+)
+
+/**
+ * 密保问题（与后端 _SECURITY_QUESTIONS 对齐）：key 传给后端，label 用于 TV 下拉显示。
+ * 后端只接受白名单 key，答案可选（留空则不设密保）。
+ */
+data class SecurityQuestion(val key: String, val label: String)
+
+val SECURITY_QUESTIONS = listOf(
+    SecurityQuestion("pet", "你第一只宠物叫什么名字？"),
+    SecurityQuestion("city", "你出生在哪个城市？"),
+    SecurityQuestion("school", "你就读的第一所小学叫什么？"),
+    SecurityQuestion("food", "你最喜欢的一道菜是什么？"),
+    SecurityQuestion("dream", "你小时候的梦想是什么？"),
+)
+
+// ==================== APP 版本更新 / 强制升级 ====================
+
+/**
+ * 服务端版本验证结果（GET /v1/app/version）。
+ * force=true 或 current_code<min_code 时客户端必须升级，弹窗不可跳过。
+ * 后端未部署时由 ApiClient 用内置 version.json 兜底，保证功能不空转。
+ */
+data class AppUpdateInfo(
+    val platform: String = "tv",
+    val currentCode: Int = 0,
+    val latestCode: Int = 0,
+    val latestVersion: String = "",
+    val needUpdate: Boolean = false,
+    val force: Boolean = false,
+    val minCode: Int = 0,
+    val apkUrl: String = "",
+    val downloadUrl: String = "",
+    val qrUrl: String = "",
+    val notes: String = "",
+    val updated: String = "",
+    val fromServer: Boolean = true,
+) {
+    /** 是否强制：服务端 force 或低于最低支持版本 */
+    val isForced: Boolean get() = force || (minCode > 0 && currentCode < minCode)
+}

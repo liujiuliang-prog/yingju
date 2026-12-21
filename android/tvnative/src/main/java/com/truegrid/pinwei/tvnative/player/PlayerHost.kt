@@ -47,31 +47,44 @@ object PlayerRouter {
      * - YouTube/其他：浏览器打开原 url（国产盒子走降级提示）。
      * 注意：B站/YouTube 返回的 embed 是网页 player.html，不是直链，Media3 不能直接播，勿走 NativePlayer。
      */
-    fun openExternal(context: Context, video: VideoItem, preferBilibili: Boolean = false) {
-        val candidates = buildList {
-            if (video.isBilibili && !video.bvid.isNullOrBlank()) {
-                add("bilibili://video/${video.bvid}") // B站客户端 deep link（大陆墙内可达）
+    fun openExternal(
+        context: Context,
+        video: VideoItem,
+        preferBilibili: Boolean = false,
+        biliPackages: List<String> = emptyList(),
+    ) {
+        fun start(url: String, pkg: String? = null): Boolean {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            if (!pkg.isNullOrBlank()) intent.setPackage(pkg)
+            // 让目标压入品味所在 task：看完按返回键回到品味，而非掉到桌面。绝不加 NEW_TASK。
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return try {
+                context.startActivity(intent)
+                true
+            } catch (e: Exception) {
+                false
             }
-            video.url?.let { add(it) }                 // 网页地址兜底
-            video.embed?.let { add(it) }               // 网页 player 最后兜底
         }
-        // preferBilibili（大陆墙内）：详情页已把 B站源排前、首个焦点即命中可达源；
-        // 若用户仍手动选到 YouTube 项，给一次大白话提示，说明本机网络可能看不了。
+
+        // 002：B站片花——先对规则表下发的 B站系客户端（含官方/bbll/云电视）显式 setPackage，
+        // 避免弹系统 chooser 把 ct 全景浏览器/文件浏览器列进来。第三方客户端多数不认
+        // bilibili://video scheme，会 startActivity 失败，逐个 try 后落网页兜底。
+        if (video.isBilibili && !video.bvid.isNullOrBlank()) {
+            for (pkg in biliPackages) {
+                if (start("bilibili://video/${video.bvid}", pkg)) return
+            }
+            // 无规则表包时，用隐式 bilibili scheme（系统只匹配声明该 scheme 的 B站客户端，不含 ct）
+            if (biliPackages.isEmpty() && start("bilibili://video/${video.bvid}")) return
+        }
+
+        // preferBilibili（大陆墙内）：若用户手动选到 YouTube 项，给一次大白话提示。
         if (preferBilibili && !video.isBilibili) {
             Toast.makeText(context, "国内网络多看不了 YouTube，建议选带「哔哩哔哩」的片花", Toast.LENGTH_LONG).show()
         }
-        if (candidates.isEmpty()) return
-        for (url in candidates) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            try {
-                context.startActivity(intent)
-                return
-            } catch (e: Exception) {
-                // 该 scheme 无应用处理，尝试下一个候选
-            }
-        }
+
+        // 网页兜底（B站无 bvid / 客户端都失败 / YouTube 源）：开原 url 或 embed。
+        video.url?.let { if (start(it)) return }
+        video.embed?.let { if (start(it)) return }
     }
 }
 

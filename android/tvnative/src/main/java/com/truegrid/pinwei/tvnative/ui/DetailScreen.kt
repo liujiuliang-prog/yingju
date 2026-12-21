@@ -1,5 +1,7 @@
 package com.truegrid.pinwei.tvnative.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,6 +10,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,12 +42,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.truegrid.pinwei.tvnative.data.ApiClient
 import com.truegrid.pinwei.tvnative.data.EmbedResponse
 import com.truegrid.pinwei.tvnative.data.VideoItem
+import com.truegrid.pinwei.tvnative.data.WorkDetail
 import com.truegrid.pinwei.tvnative.data.WorkItem
 import com.truegrid.pinwei.tvnative.platform.AppLaunchRouter
 import com.truegrid.pinwei.tvnative.platform.AppRoutingRules
@@ -69,9 +76,18 @@ fun DetailScreen(
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
     // 本机已装目标（仅展示已装；未装隐藏、绝不引导安装）——单机闭环核心
     var installedTargets by remember { mutableStateOf<List<InstalledAppAction>>(emptyList()) }
+    // 「去哪看」应用选择器：默认收起为按钮，点击才弹层（对齐"片花点播放才动作"的交互）
+    var showPicker by remember { mutableStateOf(false) }
+    // 004：详情补充（简介/演职员/题材），列表 brief() 不含，单独加载
+    var detail by remember { mutableStateOf<WorkDetail?>(null) }
+    var overviewExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(item.id) {
         embed = ApiClient.embed(item.id)
+        overviewExpanded = false
+    }
+    LaunchedEffect(item.id) {
+        detail = ApiClient.detailParsed(item.id)
     }
     LaunchedEffect(routingRules) {
         installedTargets = AppLaunchRouter.getInstalledTargets(context, routingRules.targets)
@@ -101,7 +117,7 @@ fun DetailScreen(
         ) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    // 海报
+                    // 海报（详情优先用高清竖版 poster_hd，缺失回退列表 poster）
                     Box(
                         Modifier
                             .width(200.dp)
@@ -109,9 +125,10 @@ fun DetailScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFF26303F)),
                     ) {
-                        if (!item.poster.isNullOrBlank()) {
+                        val posterUrl = detail?.posterHd ?: item.poster
+                        if (!posterUrl.isNullOrBlank()) {
                             AsyncImage(
-                                model = item.poster,
+                                model = posterUrl,
                                 contentDescription = item.title,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize(),
@@ -128,68 +145,51 @@ fun DetailScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(item.metaLine, color = TvSpec.Dim, fontSize = 16.sp)
                         Spacer(Modifier.height(12.dp))
-                        item.genres?.let {
-                            Text(it.joinToString(" / "), color = TvSpec.Dim, fontSize = 15.sp)
+                        // 004：题材 chips（详情 tags 优先，回退列表 genres）
+                        val chips = detail?.tags?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
+                        DetailChips(chips, TvSpec.Dim)
+                        Spacer(Modifier.height(10.dp))
+                        // 004：演职员 pill（导演/主演，来自详情接口）
+                        if (detail?.directors?.isNotEmpty() == true || detail?.cast?.isNotEmpty() == true) {
+                            CreditPills(detail!!.directors, detail!!.cast)
+                            Spacer(Modifier.height(10.dp))
                         }
-                        Spacer(Modifier.height(12.dp))
                         item.reason?.let {
                             Text(it, color = TvSpec.Accent, fontSize = 16.sp)
+                            Spacer(Modifier.height(10.dp))
                         }
-                        Spacer(Modifier.height(16.dp))
-                        Button(
-                            onClick = onBack,
-                            colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
-                            modifier = Modifier.focusable(true),
-                        ) { Text("返回", color = TvSpec.Text) }
+                        // 004：简介（3行折叠，可展开/收起；遥控器可聚焦）
+                        detail?.overview?.let { ov ->
+                            OverviewBlock(
+                                text = ov,
+                                expanded = overviewExpanded,
+                                onToggle = { overviewExpanded = !overviewExpanded },
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(
+                                onClick = onBack,
+                                colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
+                                modifier = Modifier.focusable(true),
+                            ) { Text("返回", color = TvSpec.Text) }
+                            // 去哪看入口：一键弹出应用选择器（对齐"片花点播放才动作"的交互）
+                            if (installedTargets.isNotEmpty()) {
+                                Button(
+                                    onClick = { showPicker = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Accent),
+                                    modifier = Modifier.focusable(true),
+                                ) {
+                                    Text("去哪看 · 搜片 ▶", color = TvSpec.Bg, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
                 }
             }
 
-            // ===== 去哪看：双分区（仅展示本机已装，未装整块隐藏）=====
-            val legalTargets = installedTargets.filter { it.category == TargetCategory.LEGAL }
-            val playerTargets = installedTargets.filter { it.category == TargetCategory.PLAYER }
-            if (legalTargets.isNotEmpty()) {
-                item {
-                    LaunchSection(
-                        title = "立即观看（本机可用平台）",
-                        targets = legalTargets,
-                        titleQuery = titleQuery,
-                        imdbId = imdbId,
-                        onLaunched = { result ->
-                            val msg = when (result) {
-                                is LaunchResult.DirectOpened -> "正在打开···"
-                                is LaunchResult.OpenedWithClipboard -> "已复制片名，打开应用后粘贴即可搜"
-                                is LaunchResult.Failed -> "没能打开该应用"
-                            }
-                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                        },
-                    )
-                }
-            }
-            if (playerTargets.isNotEmpty()) {
-                item {
-                    LaunchSection(
-                        title = "在本机已装应用里搜这部片",
-                        targets = playerTargets,
-                        titleQuery = titleQuery,
-                        imdbId = imdbId,
-                        onLaunched = { result ->
-                            val msg = when (result) {
-                                is LaunchResult.DirectOpened -> "正在打开应用搜索《${titleQuery}》…"
-                                is LaunchResult.OpenedWithClipboard -> "已复制《${titleQuery}》，打开应用后直接粘贴就能搜"
-                                is LaunchResult.Failed -> "没能打开该应用"
-                            }
-                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                        },
-                    )
-                }
-            }
-            // 两区均无已装应用：仅一行温和提示，不留空框、不推下载
-            if (installedTargets.isEmpty()) {
-                item {
-                    Text("本机暂未检测到可用的视频应用", color = TvSpec.Dim, fontSize = 16.sp)
-                }
-            }
+            // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
+            // 应用列表不再常驻平铺，避免抢占海报/片花的视觉焦点。
 
             // 视频区
             item {
@@ -205,46 +205,230 @@ fun DetailScreen(
                     VideoRow(video = video, onPlay = { onPlay(video) })
                 }
             }
+            // 001+003：搜更多片花·影评（关键词搜索，不替代上面的直达视频）
+            item {
+                val searchUrl = buildClipSearchUrl(titleQuery, isMainland)
+                Button(
+                    onClick = {
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
+                            // 与 PlayerHost 一致：不加 NEW_TASK，保证返回键回到品味而非桌面
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
+                    modifier = Modifier.fillMaxWidth().focusable(true),
+                ) {
+                    Text(
+                        if (isMainland) "在哔哩哔哩搜更多片花·影评 ▶" else "在 YouTube 搜更多片花·影评 ▶",
+                        color = TvSpec.AccentLight,
+                        fontSize = 16.sp,
+                    )
+                }
+            }
+        }
+
+        // 「去哪看」应用选择器：模态弹层，点卡片调起后自动关闭；返回键由 Dialog 拦截。
+        if (showPicker) {
+            LaunchPickerDialog(
+                targets = installedTargets,
+                titleQuery = titleQuery,
+                imdbId = imdbId,
+                onDismiss = { showPicker = false },
+                onLaunched = { result ->
+                    showPicker = false
+                    val msg = when (result) {
+                        is LaunchResult.DirectOpened -> "正在打开应用搜《${titleQuery}》…"
+                        is LaunchResult.OpenedWithClipboard -> "已复制《${titleQuery}》，打开应用后粘贴即可搜"
+                        is LaunchResult.Failed -> "没能打开该应用"
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                },
+            )
         }
     }
 }
 
 /**
- * 去哪看分区（附件 v2.0 双分区）：分区内平台卡横向排列，遥控器左右选、OK 调起。
- * 仅渲染传入的本机已装目标；焦点放大 + 金边 + 抬升（沿用 A5 卡片状态机）。
+ * 片花/影评搜索 URL（001+003）：
+ * TV 端语言固定中文，用中文片名 + "片花 影评"关键词。
+ * - B站（大陆）：search.bilibili.com/video，order=totalrank(最相关) + duration=2(10-30分，避短视频)。
+ * - YouTube（海外）：results?search_query，靠关键词召回长视频，不写死时长 sp（硬过滤会致冷门片空结果）。
+ * 用浏览器网页 URL 而非 deep link——order/duration 参数只有网页支持。
  */
+private fun buildClipSearchUrl(title: String, isMainland: Boolean): String {
+    val kw = "$title 片花 影评"
+    val enc = java.net.URLEncoder.encode(kw, "UTF-8")
+    return if (isMainland) {
+        "https://search.bilibili.com/video?keyword=$enc&order=totalrank&duration=2"
+    } else {
+        "https://www.youtube.com/results?search_query=$enc"
+    }
+}
+
+/** 题材 chips（004）：详情 tags 优先，回退 genres；pill 胶囊，克制展示。 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LaunchSection(
-    title: String,
+private fun DetailChips(items: List<String>, color: Color) {
+    if (items.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.take(10).forEach { tag ->
+            Text(
+                text = tag,
+                color = color,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .border(1.dp, TvSpec.Panel, RoundedCornerShape(20.dp))
+                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            )
+        }
+    }
+}
+
+/** 演职员 pill（004）：导演/主演横排胶囊，最多 8 人；缺失显示"未标注"。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CreditPills(directors: List<String>, cast: List<String>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        directors.forEach { name ->
+            Text(
+                text = "导演 · $name",
+                color = TvSpec.AccentLight,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            )
+        }
+        cast.take(8).forEach { name ->
+            Text(
+                text = name,
+                color = TvSpec.Dim,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            )
+        }
+        if (directors.isEmpty() && cast.isEmpty()) {
+            Text("演职员：未标注", color = TvSpec.Dim, fontSize = 14.sp)
+        }
+    }
+}
+
+/** 简介（004）：默认 3 行折叠，展开/收起按钮可聚焦（遥控器 OK 触发）。 */
+@Composable
+private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit) {
+    Column {
+        Text(
+            text = text,
+            color = TvSpec.Text,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (expanded) "收起 ▲" else "展开简介 ▼",
+            color = TvSpec.Accent,
+            fontSize = 15.sp,
+            modifier = Modifier
+                .clickable { onToggle() }
+                .focusable(true)
+                .padding(vertical = 4.dp),
+        )
+    }
+}
+
+/**
+ * 「去哪看」应用选择器（模态弹层）：列出本机已装目标，遥控器选一个带词调起。
+ * 用 Compose Dialog——返回键天然只关弹层，不与详情页/全局返回键冲突；
+ * 焦点隔离在弹层内，不误触底层海报/片花。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LaunchPickerDialog(
     targets: List<InstalledAppAction>,
     titleQuery: String,
     imdbId: String?,
+    onDismiss: () -> Unit,
     onLaunched: (LaunchResult) -> Unit,
 ) {
     val ctx = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, color = TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            targets.forEach { target ->
-                PlatformCard(
-                    target = target,
-                    onClick = {
-                        val result = AppLaunchRouter.launchTarget(
+    val legalTargets = targets.filter { it.category == TargetCategory.LEGAL }
+    val localTargets = targets.filter { it.category == TargetCategory.LOCAL }
+    val playerTargets = targets.filter { it.category == TargetCategory.PLAYER }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(TvSpec.Panel)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Text("用哪个应用看这部片？", color = TvSpec.AccentLight, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("《${titleQuery}》· 选一个已装应用，按用途分三类", color = TvSpec.Dim, fontSize = 16.sp)
+
+            if (legalTargets.isNotEmpty()) {
+                Text("正版平台 · 在线搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PickerCardGrid(legalTargets, titleQuery, imdbId, ctx, onLaunched)
+            }
+            // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
+            if (localTargets.isNotEmpty()) {
+                Text("本地 · NAS 片库", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("打开后到你自己的本地目录 / 局域网片库里找片（片名已复制，可粘贴搜索）",
+                    color = TvSpec.Dim, fontSize = 13.sp)
+                PickerCardGrid(localTargets, titleQuery, imdbId, ctx, onLaunched)
+            }
+            if (playerTargets.isNotEmpty()) {
+                Text("本机应用 · 搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PickerCardGrid(playerTargets, titleQuery, imdbId, ctx, onLaunched)
+            }
+
+            TvButton("关闭", onClick = onDismiss)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PickerCardGrid(
+    targets: List<InstalledAppAction>,
+    titleQuery: String,
+    imdbId: String?,
+    ctx: android.content.Context,
+    onLaunched: (LaunchResult) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        targets.forEach { target ->
+            PlatformCard(
+                target = target,
+                imdbId = imdbId,
+                onClick = {
+                    onLaunched(
+                        AppLaunchRouter.launchTarget(
                             context = ctx,
                             target = target,
                             titleQuery = titleQuery,
                             imdbId = imdbId,
-                        )
-                        onLaunched(result)
-                    },
-                )
-            }
+                        ),
+                    )
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun PlatformCard(target: InstalledAppAction, onClick: () -> Unit) {
+private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
@@ -264,37 +448,54 @@ private fun PlatformCard(target: InstalledAppAction, onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // 平台首字作为图标占位（不复制任何品牌 Logo/素材，附件合规要求）
-        Box(
-            Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(TvSpec.Accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                target.displayName.take(1),
-                color = TvSpec.Bg,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
+        // 真实应用图标（取自系统 PackageManager，与电视桌面一致）；
+        // 读取失败时回落首字占位（不复制任何品牌 Logo/素材，附件合规要求）。
+        if (target.appIcon != null) {
+            AsyncImage(
+                model = target.appIcon,
+                contentDescription = target.appLabel,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(8.dp)),
             )
+        } else {
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(TvSpec.Accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    target.appLabel.take(1),
+                    color = TvSpec.Bg,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            target.displayName,
+            target.appLabel,
             color = TvSpec.Text,
             fontSize = 16.sp,
             fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
         )
-        // 副标：直达能力大白话
+        // 副标：三级能力标签（对应设计书的 100/80/60 分）
+        //  100「直达详情」= 带 IMDb ID 深链且本片有 imdb_id（当前数据源未接通，预留）
+        //  80 「直达搜索」= 带词深链 或 本机探测到搜索意图（免粘贴）
+        //  60 「打开应用」= 只能开首页/本地播放器（复制兜底）
         val sub = when {
-            target.supportsImdb -> "直达选源"
-            target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH ||
-                target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.CLIPBOARD_AND_LAUNCH -> "搜片名"
-            else -> "打开应用"
+            // 本地/NAS 片库：不是在线搜片，标明用途——打开后到自己的片库找片
+            target.category == TargetCategory.LOCAL -> "本地片库 · NAS"
+            target.supportsImdb && !imdbId.isNullOrBlank() -> "直达详情 · 100"
+            target.hasKeywordDeeplink || target.searchIntent != null ||
+                target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH -> "直达搜索 · 80"
+            else -> "打开应用 · 60"
         }
-        Text(sub, color = TvSpec.Dim, fontSize = 12.sp)
+        Text(sub, color = if (sub.endsWith("100")) TvSpec.Accent else TvSpec.Dim, fontSize = 12.sp)
     }
 }
 

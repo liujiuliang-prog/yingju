@@ -22,10 +22,16 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
 import com.truegrid.pinwei.tvnative.player.NativePlayer
 import com.truegrid.pinwei.tvnative.player.NoPlayerHint
 import com.truegrid.pinwei.tvnative.player.PlayerRouter
+import com.truegrid.pinwei.tvnative.ui.AccountMenuScreen
+import com.truegrid.pinwei.tvnative.ui.AuthFormScreen
+import com.truegrid.pinwei.tvnative.ui.ChangePasswordScreen
 import com.truegrid.pinwei.tvnative.ui.DetailScreen
-import com.truegrid.pinwei.tvnative.ui.HomeScreen
+import com.truegrid.pinwei.tvnative.ui.MainScaffold
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
+import com.truegrid.pinwei.tvnative.ui.RailTab
+import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
+import com.truegrid.pinwei.tvnative.ui.UpdateDialog
 
 class MainActivity : ComponentActivity() {
     // 与 HomeScreen 内 viewModel() 同为 Activity scope，拿到同一实例
@@ -37,6 +43,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 阶段 B：注入 TokenStore 并用本地 token 恢复登录态（异步验票）
+        inputVm.init(applicationContext)
         setContent {
             PinweiTvTheme {
                 PinweiTvApp(
@@ -82,9 +90,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** 导航状态机：home → detail → player */
+/**
+ * 导航状态机（阶段 B 扩展）：
+ * - Home：主框架（左边栏 + 内容区）
+ * - ScanLogin / AuthForm / Account / ChangePassword：账户覆盖层
+ * - Detail / Player：内容覆盖层
+ */
 private sealed interface Screen {
     data object Home : Screen
+    data object ScanLogin : Screen
+    data class AuthForm(val isRegister: Boolean) : Screen
+    data object Account : Screen
+    data object ChangePassword : Screen
     data class Detail(val item: WorkItem) : Screen
     data class Player(val video: VideoItem, val from: WorkItem) : Screen
 }
@@ -96,26 +113,88 @@ private fun PinweiTvApp(
 ) {
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var currentTab by remember { mutableStateOf(RailTab.Home) }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
     val routingRules by inputVm.routingRules.collectAsState()
+    val auth by inputVm.auth.collectAsState()
+    val update by inputVm.update.collectAsState()
+    val autoCheck by inputVm.autoCheckUpdate.collectAsState()
+
+    // 登录后自动关闭账户覆盖层回首页
+    androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
+        if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
+            screen = Screen.Home
+            currentTab = RailTab.Mine
+        }
+    }
 
     // 同步根路由标记给 Activity（鼠标右键防误退）
     onRootChanged(screen is Screen.Home)
 
-    // 返回键：单一入口逐层回退（Home 层不拦截，交给系统退出）
+    // 返回键：覆盖层逐层回首页；Home 层交给系统退出
     BackHandler(enabled = screen !is Screen.Home) {
         screen = when (screen) {
             is Screen.Player -> Screen.Detail((screen as Screen.Player).from)
             is Screen.Detail -> Screen.Home
+            is Screen.ChangePassword -> Screen.Account
+            is Screen.Account, is Screen.ScanLogin, is Screen.AuthForm -> Screen.Home
             Screen.Home -> Screen.Home
         }
     }
 
+    // 全局更新弹窗：覆盖任意页面。强制更新不可跳过（UpdateDialog 内部拦截返回键）。
+    if (update.info != null && !update.dismissed) {
+        onRootChanged(false)   // 更新弹窗期间禁止鼠标右键误退
+        UpdateDialog(
+            info = update.info!!,
+            onDismiss = { inputVm.dismissUpdate() },
+        )
+        return
+    }
+
     when (val s = screen) {
-        is Screen.Home -> HomeScreen(
+        Screen.Home -> MainScaffold(
             vm = inputVm,
+            currentTab = currentTab,
+            onTab = { currentTab = it },
             onOpenDetail = { screen = Screen.Detail(it) },
+            onScanLogin = { screen = Screen.ScanLogin },
+            onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
+            onAccount = { screen = Screen.Account },
+        )
+
+        Screen.ScanLogin -> ScanLoginPanel(
+            vm = inputVm,
+            onSwitchToPassword = { screen = Screen.AuthForm(isRegister = false) },
+            onBack = { screen = Screen.Home },
+        )
+
+        is Screen.AuthForm -> AuthFormScreen(
+            vm = inputVm,
+            isRegister = s.isRegister,
+            isMainland = isMainland,
+            onBack = { screen = Screen.Home },
+        )
+
+        Screen.Account -> if (auth.user != null) {
+            AccountMenuScreen(
+                user = auth.user!!,
+                vm = inputVm,
+                autoCheck = autoCheck,
+                onToggleAutoCheck = { inputVm.setAutoCheckUpdate(!autoCheck) },
+                onCheckUpdate = { inputVm.checkUpdate(auto = false) },
+                onChangePassword = { screen = Screen.ChangePassword },
+                onBack = { screen = Screen.Home },
+            )
+        } else {
+            // 未登录却进了账户页：回落首页
+            screen = Screen.Home
+        }
+
+        Screen.ChangePassword -> ChangePasswordScreen(
+            vm = inputVm,
+            onDone = { screen = Screen.Account },
         )
 
         is Screen.Detail -> DetailScreen(
@@ -128,8 +207,16 @@ private fun PinweiTvApp(
                 if (url != null) {
                     screen = Screen.Player(video, s.item)
                 } else {
-                    // 按 IP 归属选源：大陆墙内优先 B站 deep link；海外走 YouTube/浏览器
-                    PlayerRouter.openExternal(context, video, preferBilibili = isMainland)
+                    // 002：片花/影评只显式拉 B站系客户端（含规则表下发的 bbll/云电视），
+                    // 不弹系统 chooser，避免 ct 全景浏览器/文件浏览器混入。
+                    val biliPackages = routingRules.targets
+                        .firstOrNull { it.id == "bilibili" }
+                        ?.packageCandidates.orEmpty()
+                    PlayerRouter.openExternal(
+                        context, video,
+                        preferBilibili = isMainland,
+                        biliPackages = biliPackages,
+                    )
                 }
             },
         )
