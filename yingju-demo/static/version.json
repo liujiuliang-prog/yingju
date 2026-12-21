@@ -2,9 +2,10 @@
   "version": "1.0.9",
   "versionCode": 11,
   "phoneApk": "/apk/pinwei-v1.0.9-phone.apk",
-  "tvApk": "/apk/pinwei-v1.0.9-tv.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.4.2.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.4.2.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.9-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.9-phone.apk",
-  "notes": "v1.0.9（versionCode 11）：新增 X5 内核电视版（com.truegrid.pinwei.tvx5），专为系统 WebView 被阉割的国产电视设计——自带内核渲染，绕开阉割的 WebView。首次打开需联网下载 X5 内核（几十 MB），下载后海报/页面正常显示。普通电视继续用 tv 版（系统内核，体积小巧）。手机包 com.truegrid.pinwei.phone、电视包 com.truegrid.pinwei.tv、X5电视包 com.truegrid.pinwei.tvx5 三者包名不同可共存；与旧版 com.truegrid.pinwei 无法覆盖升级，装新版前请先卸载旧包。",
-  "updated": "2026-12-20"
+  "notes": "主页「电视版」下载已切换为原生 TV 包 v2.4.2（com.truegrid.pinwei.tvnative，versionCode 7，Compose for TV + 详情页「去哪看」跨应用唤起），替代旧 WebView tv 版。手机包仍为 v1.0.9（com.truegrid.pinwei.phone）。原生 TV 包与 WebView 各包包名不同可共存；与旧版 com.truegrid.pinwei 无法覆盖升级，装新版前请先卸载旧包。",
+  "updated": "2026-12-21"
 }
