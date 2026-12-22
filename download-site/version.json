@@ -4,11 +4,11 @@
   "version": "1.0.31",
   "versionCode": 33,
   "phoneApk": "/apk/pinwei-v1.0.31-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.18.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.18.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.19.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.19.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.31-phone.apk",
-  "notes": "正式版：手机 v1.0.31 / TV v2.18.0。TV：首页推荐补齐剧集/综艺/动漫分区（热播剧集/热播综艺/热门动画）；榜单页内置电影/剧集/综艺/动漫四类榜单，点开必有内容。",
+  "notes": "正式版：手机 v1.0.31 / TV v2.19.0。TV：详情页演职员改导演/演员分栏+头像+♡/♥三态+可点开简介，软标签/分隔全显示，简介按需折叠。",
   "apps": {
     "phone": {
       "latest_code": 33,
@@ -21,13 +21,13 @@
       "updated": "2026-12-22"
     },
     "tv": {
-      "latest_code": 25,
-      "latest_version": "2.18.0",
+      "latest_code": 26,
+      "latest_version": "2.19.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.18.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.19.0.apk",
       "download_url": "/",
-      "notes": "v2.18.0：首页推荐补齐剧集/综艺/动漫分区（热播剧集/热播综艺/热门动画，不再只有电影，走 channel+sort 口径）；榜单页内置电影/剧集/综艺/动漫四类榜单（热度+口碑，走 channel+sort，点开必有内容，不再空白）。此前含 Stremio 英文原名播放、片花/影评调本机客户端、登录错误中文提示、扫码登录、遥控搜片、发现六维、库四档。",
+      "notes": "v2.19.0：详情页演职员改导演/演员分栏（头像首字占位/真图、名字按钮可点开人物详情、♡透明白边/♥实心三态）；软标签全部显示用/分隔纯文本无边框；简介只在显示不全时才出现展开按钮。此前含剧集/综艺/动漫推荐分区、四类内置榜单、Stremio英文原名播放、片花影评调本机客户端、登录错误中文提示。",
       "updated": "2026-12-22"
     },
     "tvx5": {

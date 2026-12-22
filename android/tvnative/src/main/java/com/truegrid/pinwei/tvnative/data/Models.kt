@@ -57,10 +57,27 @@ data class WorkItem(
  * 作品详情补充（/v1/movies/{id}）：列表 brief() 不含这些字段，详情页单独加载。
  * 后端已返回 overview / directors / cast / tags / backdrop / poster_hd（散人 2026-12-21 核实）。
  */
+/**
+ * 演职员条目（FB-028/031）：名字 + 头像 + 可点开简介 id。
+ * - name：显示名（按用户语言，后端暂无多语言字段时为中文名）
+ * - photo：头像 URL（后端暂无，null 时 UI 用首字圆形占位）
+ * - id：person 库 id（可点开简介的判断依据；null 时按钮点击给"资料整理中"提示）
+ * - canLike：是否可加❤️（后端 like-person 按名字即可，默认 true）
+ */
+data class CrewMember(
+    val name: String,
+    val photo: String? = null,
+    val id: String? = null,
+    val canLike: Boolean = true,
+) {
+    /** 是否可点开简介：有 person id 才能进详情（数据就绪后自动点亮） */
+    val canOpen: Boolean get() = !id.isNullOrBlank()
+}
+
 data class WorkDetail(
     val overview: String? = null,
-    val directors: List<String> = emptyList(),
-    val cast: List<String> = emptyList(),
+    val directors: List<CrewMember> = emptyList(),
+    val cast: List<CrewMember> = emptyList(),
     val tags: List<String> = emptyList(),      // 维度标签值（扁平，供 chips 展示）
     val backdrop: String? = null,              // 顶部横幅大图 w1280
     val posterHd: String? = null,              // 详情竖版高清海报 w500

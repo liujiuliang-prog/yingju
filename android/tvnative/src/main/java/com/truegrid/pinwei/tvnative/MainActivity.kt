@@ -228,6 +228,13 @@ private fun PinweiTvApp(
             routingRules = routingRules,
             likedCrew = likedCrew,
             onToggleCrewLike = { name, role, cb -> inputVm.toggleCrewLike(name, role, cb) },
+            // FB-031：点演职员名字打开人物详情（只有带 person id 的名字才可点开）
+            onOpenPerson = { id, name ->
+                if (id.isNotBlank()) {
+                    inputVm.loadPerson(id)
+                    screen = Screen.Person(id, name)
+                }
+            },
             onBack = { screen = Screen.Home },
             onPlay = { video ->
                 val url = PlayerRouter.playableUrl(video)

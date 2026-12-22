@@ -4,8 +4,8 @@
   "version": "1.0.31",
   "versionCode": 33,
   "phoneApk": "/apk/pinwei-v1.0.31-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.17.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.17.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.19.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.19.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.31-phone.apk",
   "notes": "正式版：手机 v1.0.31 / TV v2.17.0。手机：修复真机首屏推荐/趋势几乎显示不出来（首屏预取签名不匹配→预取丢弃→弱网超时；现恢复命中、约0.3秒出卡）。此前含▶播放Stremio英文原名、片花/影评调本机客户端、登录错误中文提示。",
@@ -21,13 +21,13 @@
       "updated": "2026-12-22"
     },
     "tv": {
-      "latest_code": 24,
-      "latest_version": "2.17.0",
+      "latest_code": 26,
+      "latest_version": "2.19.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.17.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.19.0.apk",
       "download_url": "/",
-      "notes": "正式版 v2.17.0：▶播放优先 Stremio 且改用英文原名搜索（中文片名 Cinemeta 搜不到，已修）；片花/影评改为调本机已装 B站/YouTube 客户端（含 bbll/云电视/SmartTube，按界面语言取词、不写死过滤参数，看哪条用户自选）；登录/扫码网络错误改中文大白话、不再裸露英文堆栈。其余同 v2.16.0——扫码登录加固、手机遥控搜片、趋势栏目、推荐流、发现六维、搜索人名、库四档、账户手风琴。",
+      "notes": "v2.19.0：详情页演职员改导演/演员分栏（头像+名字按钮+♡/♥三态）、软标签/分隔全显示、简介按需折叠；此前含剧集/综艺/动漫推荐分区、四类内置榜单、Stremio英文原名播放、片花影评调本机客户端。",
       "updated": "2026-12-22"
     },
     "tvx5": {

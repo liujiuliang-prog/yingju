@@ -487,14 +487,36 @@ object ApiClient {
                 }
             }
         }
+        // FB-028/031：演职员兼容两种格式——
+        // ① 后端现为纯字符串数组 ["名字"] → CrewMember(name)，头像/id 缺失由 UI 降级（首字占位/不可点开）
+        // ② 散人数据就绪后为对象数组 {name,photo,id} → 头像/可点开简介自动点亮，UI 无需再改
+        fun parseCrew(ja: org.json.JSONArray?): List<com.truegrid.pinwei.tvnative.data.CrewMember> {
+            if (ja == null) return emptyList()
+            return (0 until ja.length()).mapNotNull { i ->
+                try {
+                    val v = ja.opt(i)
+                    when (v) {
+                        is org.json.JSONObject -> {
+                            val name = v.optString("name").ifBlank { v.optString("title") }
+                            if (name.isBlank()) null else com.truegrid.pinwei.tvnative.data.CrewMember(
+                                name = name,
+                                photo = v.optString("photo").ifBlank { v.optString("image") }
+                                    .ifBlank { v.optString("profile_path") }.takeIf { it.isNotBlank() },
+                                id = v.optString("id").ifBlank { v.optString("person_id") }.takeIf { it.isNotBlank() },
+                            )
+                        }
+                        else -> {
+                            val name = ja.optString(i)
+                            if (name.isBlank()) null else com.truegrid.pinwei.tvnative.data.CrewMember(name = name)
+                        }
+                    }
+                } catch (e: Exception) { null }
+            }
+        }
         WorkDetail(
             overview = d.optString("overview").takeIf { it.isNotBlank() },
-            directors = d.optJSONArray("directors")?.let { ja ->
-                (0 until ja.length()).mapNotNull { ja.optString(it).takeIf { s -> s.isNotBlank() } }
-            }.orEmpty(),
-            cast = d.optJSONArray("cast")?.let { ja ->
-                (0 until ja.length()).mapNotNull { ja.optString(it).takeIf { s -> s.isNotBlank() } }
-            }.orEmpty(),
+            directors = parseCrew(d.optJSONArray("directors")),
+            cast = parseCrew(d.optJSONArray("cast")),
             tags = tags.distinct(),
             backdrop = d.optString("backdrop").takeIf { it.isNotBlank() },
             posterHd = d.optString("poster_hd").takeIf { it.isNotBlank() },

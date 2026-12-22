@@ -73,6 +73,7 @@ fun DetailScreen(
     onPlay: (VideoItem) -> Unit,
     likedCrew: Set<String> = emptySet(),
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit = { _, _, cb -> cb("请先登录后再评价影人") },
+    onOpenPerson: (String, String) -> Unit = { _, _ -> },  // FB-031：点名字打开人物详情(id,name)
 ) {
     val context = LocalContext.current
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
@@ -155,14 +156,20 @@ fun DetailScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(item.metaLine, color = TvSpec.Dim, fontSize = 16.sp)
                         Spacer(Modifier.height(12.dp))
-                        // 004：题材 chips（详情 tags 优先，回退列表 genres）
+                        // 004：软标签（FB-031：全部显示、/ 分隔、纯文本无边框）
                         val chips = detail?.tags?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
-                        DetailChips(chips, TvSpec.Dim)
+                        SoftTags(chips, TvSpec.Dim)
                         Spacer(Modifier.height(10.dp))
-                        // 004：演职员 pill（导演/主演，来自详情接口）
-                        // BUG-006：pill 可聚焦、OK 点心（喜欢/取消），复用后端 like-person
+                        // FB-028/031：演职员分两栏（导演/演员），头像+名字+心形三态
                         if (detail?.directors?.isNotEmpty() == true || detail?.cast?.isNotEmpty() == true) {
-                            CreditPills(detail!!.directors, detail!!.cast, likedCrew, onToggleCrewLike, context)
+                            CreditRows(
+                                directors = detail!!.directors,
+                                cast = detail!!.cast,
+                                likedCrew = likedCrew,
+                                onToggleCrewLike = onToggleCrewLike,
+                                onOpenPerson = onOpenPerson,
+                                context = context,
+                            )
                             Spacer(Modifier.height(10.dp))
                         }
                         item.reason?.let {
@@ -346,73 +353,139 @@ private fun ClipSearchCard(
     }
 }
 
-/** 题材 chips（004）：详情 tags 优先，回退 genres；pill 胶囊，克制展示。 */
-@OptIn(ExperimentalLayoutApi::class)
+/** FB-031：软标签全部显示、"/" 分隔、纯文本无边框（非按钮不加边框）。 */
 @Composable
-private fun DetailChips(items: List<String>, color: Color) {
+private fun SoftTags(items: List<String>, color: Color) {
     if (items.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.take(10).forEach { tag ->
+    Text(
+        text = items.joinToString(" / "),
+        color = color,
+        fontSize = 14.sp,
+        lineHeight = 22.sp,
+    )
+}
+
+/**
+ * FB-028/031：演职员分两栏（导演 / 演员），每栏横滑。
+ * 三态：① 可点开简介→名字按钮（有边框/可聚焦，OK 进详情）；② 可加❤️→独立心形按钮（♡ 透明白边 / ♥ 实心）；
+ *      ③ 不可点/不可加→纯文本无边框不可聚焦（不浪费遥控器焦点）。
+ * 头像：photo 有则真图，无则首字圆形占位（数据就绪自动点亮）。
+ */
+@Composable
+private fun CreditRows(
+    directors: List<com.truegrid.pinwei.tvnative.data.CrewMember>,
+    cast: List<com.truegrid.pinwei.tvnative.data.CrewMember>,
+    likedCrew: Set<String>,
+    onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
+    onOpenPerson: (String, String) -> Unit,
+    context: android.content.Context,
+) {
+    if (directors.isEmpty() && cast.isEmpty()) {
+        Text("演职员：未标注", color = TvSpec.Dim, fontSize = 14.sp)
+        return
+    }
+    if (directors.isNotEmpty()) {
+        Text("导演", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(directors, key = { "d_${it.name}" }) { m ->
+                CrewCard(m, "director", likedCrew, onToggleCrewLike, onOpenPerson, context)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+    if (cast.isNotEmpty()) {
+        Text("演员", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(cast, key = { "a_${it.name}" }) { m ->
+                CrewCard(m, "actor", likedCrew, onToggleCrewLike, onOpenPerson, context)
+            }
+        }
+    }
+}
+
+/** 单个演职员卡：头像 + 名字（按钮/纯文本）+ 心形（可加心时）。 */
+@Composable
+private fun CrewCard(
+    m: com.truegrid.pinwei.tvnative.data.CrewMember,
+    role: String,
+    likedCrew: Set<String>,
+    onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
+    onOpenPerson: (String, String) -> Unit,
+    context: android.content.Context,
+) {
+    val liked = likedCrew.contains("$role:${m.name}")
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(TvSpec.Panel.copy(alpha = 0.5f))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // 头像：真图 or 首字圆形占位
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(50))
+                .background(TvSpec.Accent),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (!m.photo.isNullOrBlank()) {
+                AsyncImage(m.photo, contentDescription = m.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(m.name.take(1), color = TvSpec.Bg, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        // 名字：可点开=按钮（边框+聚焦+OK进详情）；不可点=纯文本无边框
+        if (m.canOpen) {
+            var focused by remember { mutableStateOf(false) }
             Text(
-                text = tag,
-                color = color,
-                fontSize = 14.sp,
+                m.name,
+                color = if (focused) TvSpec.AccentLight else TvSpec.Text,
+                fontSize = 15.sp,
+                maxLines = 1,
                 modifier = Modifier
-                    .border(1.dp, TvSpec.Panel, RoundedCornerShape(20.dp))
-                    .background(TvSpec.Panel, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                    .focusable(true)
+                    .onFocusChanged { focused = it.isFocused }
+                    .clickableTV { onOpenPerson(m.id ?: "", m.name) },
+            )
+        } else {
+            Text(m.name, color = TvSpec.Dim, fontSize = 15.sp, maxLines = 1)
+        }
+        // 心形：仅可加心时显示——♡ 透明白边 / ♥ 实心
+        if (m.canLike) {
+            var hf by remember { mutableStateOf(false) }
+            Text(
+                text = if (liked) "♥" else "♡",
+                color = when {
+                    liked -> TvSpec.Accent
+                    hf -> TvSpec.Text
+                    else -> Color.White.copy(alpha = 0.85f)
+                },
+                fontSize = 20.sp,
+                modifier = Modifier
+                    .border(1.dp, if (hf || liked) TvSpec.Accent else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                    .padding(horizontal = 6.dp)
+                    .focusable(true)
+                    .onFocusChanged { hf = it.isFocused }
+                    .clickableTV {
+                        onToggleCrewLike(m.name, role) { msg ->
+                            if (!msg.isNullOrBlank()) Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
             )
         }
     }
 }
 
-/** 演职员 pill（004 + BUG-006）：导演/主演胶囊，可聚焦、OK 点心喜欢/取消；缺失显示"未标注"。 */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CreditPills(
-    directors: List<String>,
-    cast: List<String>,
-    likedCrew: Set<String>,
-    onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
-    context: android.content.Context,
-) {
-    @Composable
-    fun CrewChip(name: String, role: String, prefix: String) {
-        var focused by remember { mutableStateOf(false) }
-        val liked = likedCrew.contains("$role:$name")
-        Text(
-            text = (if (liked) "♥ " else "") + prefix + name,
-            color = when {
-                liked -> TvSpec.Accent
-                focused -> TvSpec.Text
-                else -> TvSpec.Dim
-            },
-            fontSize = 14.sp,
-            modifier = Modifier
-                .background(if (liked) Color(0xFF3A2E12) else TvSpec.Panel, RoundedCornerShape(20.dp))
-                .border(1.dp, if (focused || liked) TvSpec.Accent else Color.Transparent, RoundedCornerShape(20.dp))
-                .padding(horizontal = 12.dp, vertical = 5.dp)
-                .focusable(true)
-                .onFocusChanged { focused = it.isFocused }
-                .clickable {
-                    onToggleCrewLike(name, role) { msg ->
-                        if (!msg.isNullOrBlank()) Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                    }
-                },
-        )
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        directors.forEach { name -> CrewChip(name, "director", "导演 · ") }
-        cast.take(8).forEach { name -> CrewChip(name, "actor", "") }
-        if (directors.isEmpty() && cast.isEmpty()) {
-            Text("演职员：未标注", color = TvSpec.Dim, fontSize = 14.sp)
-        }
-    }
-}
-
-/** 简介（004）：默认 3 行折叠，展开/收起按钮可聚焦（遥控器 OK 触发）。 */
+/** FB-030：简介按需折叠——仅当文字真被截断（超过 3 行）才显示"展开"，短简介不出现多余按钮。 */
 @Composable
 private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit) {
+    var truncated by remember(text) { mutableStateOf(false) }
     Column {
         Text(
             text = text,
@@ -421,17 +494,21 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
             lineHeight = 24.sp,
             maxLines = if (expanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { res -> truncated = res.hasVisualOverflow },
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = if (expanded) "收起 ▲" else "展开简介 ▼",
-            color = TvSpec.Accent,
-            fontSize = 15.sp,
-            modifier = Modifier
-                .clickable { onToggle() }
-                .focusable(true)
-                .padding(vertical = 4.dp),
-        )
+        // 只有被截断或已展开时才显示按钮，短简介页面保持干净（FB-030 方案一）
+        if (truncated || expanded) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = if (expanded) "收起 ▲" else "展开简介 ▼",
+                color = TvSpec.Accent,
+                fontSize = 15.sp,
+                modifier = Modifier
+                    .clickable { onToggle() }
+                    .focusable(true)
+                    .padding(vertical = 4.dp),
+            )
+        }
     }
 }
 
