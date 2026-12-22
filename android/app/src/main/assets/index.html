@@ -5456,10 +5456,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case 11:
             e = new Error(msg);
             if (jBody && jBody.suggestions) e.data = jBody;
+            e.__pinweiFriendly = true;
             throw e;
           case 12:
             _context18.p = 12;
             _t17 = _context18.v;
+            if (!_t17.__pinweiFriendly) {
+              _t17 = new Error('连不上服务器，请检查网络后再试一次');
+              _t17.__pinweiFriendly = true;
+            }
             if (!(i === 1)) {
               _context18.n = 13;
               break;
@@ -12816,11 +12821,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var box = $('#modal-box');
     box.querySelectorAll('[data-launch]').forEach(function (b) {
       b.onclick = _asyncToGenerator(_regenerator().m(function _callee1() {
-        var tg, rules, dls, ok, _t9;
+        var tg, orig, useKw, rules, dls, ok, _t9;
         return _regenerator().w(function (_context1) {
           while (1) switch (_context1.p = _context1.n) {
             case 0:
               tg = targets[Number(b.dataset.launch)];
+              orig = String(c.title_orig || c.original_title || '').trim();
+              useKw = /stremio/i.test(String(tg.pkg || '')) && orig ? orig : kw;
               rules = {};
               _context1.p = 1;
               _context1.n = 2;
@@ -12836,20 +12843,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               dls = rules[tg.pkg] ? JSON.stringify(rules[tg.pkg]) : null;
               ok = false;
               try {
-                if (dls && typeof bridge.launchTargetV2 === 'function') ok = !!bridge.launchTargetV2(tg.pkg, kw, tg.action, dls);else ok = !!bridge.launchTarget(tg.pkg, kw, tg.action);
+                if (dls && typeof bridge.launchTargetV2 === 'function') ok = !!bridge.launchTargetV2(tg.pkg, useKw, tg.action, dls);else ok = !!bridge.launchTarget(tg.pkg, useKw, tg.action);
               } catch (e) {
                 try {
-                  ok = !!bridge.launchTarget(tg.pkg, kw, tg.action);
+                  ok = !!bridge.launchTarget(tg.pkg, useKw, tg.action);
                 } catch (_) {}
               }
               if (ok) {
                 closeOverlays();
-                toast(t('正在打开应用搜索') + '《' + kw + '》…');
+                toast(t('正在打开应用搜索') + '《' + useKw + '》…');
                 track('share_launch', backendWorkId(c) || 0, 'detail', {
                   pkg: tg.pkg,
-                  keyword: kw
+                  keyword: useKw
                 });
-              } else legacyShare(c, kw, bridge);
+              } else legacyShare(c, useKw, bridge);
             case 5:
               return _context1.a(2);
           }
@@ -13556,9 +13563,44 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     return 'https://www.youtube.com/results?search_query=' + q(kw);
   }
-  function openClipSearch(c, kind) {
-    var url = clipSearchUrl(c, kind);
+  function findClipTarget(c, kind) {
     var bridge = window.PinweiBridge;
+    if (!bridge || typeof bridge.getLaunchTargets !== 'function' || typeof bridge.launchTarget !== 'function') return null;
+    var targets = [];
+    try {
+      targets = parseLaunchTargets(bridge.getLaunchTargets() || '[]');
+    } catch (e) {
+      return null;
+    }
+    var wantBili = isMainlandUser();
+    var hit = targets.find(function (tg) {
+      var label = String(tg.label || '').toLowerCase();
+      var pkg = String(tg.pkg || '').toLowerCase();
+      if (wantBili) return /bili|哔哩|bilibili/.test(label) || /bili|blbl|blb5/.test(pkg);
+      return /youtube|smarttube/.test(label) || /youtube|videomanager/.test(pkg);
+    });
+    return hit || null;
+  }
+  function openClipSearch(c, kind) {
+    var bridge = window.PinweiBridge;
+    var code = state.lang.code;
+    var title = code === 'zh' || code === 'hant' ? c.title || c.original_title || '' : c.original_title || c.title || '';
+    var kw = title + ' ' + t(kind);
+    var target = findClipTarget(c, kind);
+    if (target) {
+      try {
+        if (bridge.launchTarget(target.pkg, kw, target.action)) {
+          toast(t('正在打开应用搜索') + '《' + kw + '》…');
+          track('share_launch', backendWorkId(c) || 0, 'detail', {
+            pkg: target.pkg,
+            keyword: kw,
+            clip: kind
+          });
+          return;
+        }
+      } catch (e) {}
+    }
+    var url = clipSearchUrl(c, kind);
     if (bridge && typeof bridge.openUrl === 'function') {
       try {
         bridge.openUrl(url);

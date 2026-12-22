@@ -354,7 +354,14 @@ fun AuthFormScreen(
                     }
                     item {
                         val err = localError ?: auth.error
-                        if (err != null) Text(err, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                        if (err != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(err, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                                // 030：明确告诉用户"改好网络后再按登录即可重试"，且文案已是中文大白话
+                                Text("改好后再按一次「${if (isRegister) "注册并登录" else "登录"}」即可重试",
+                                    color = TvSpec.Dim, fontSize = 14.sp)
+                            }
+                        }
                     }
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {

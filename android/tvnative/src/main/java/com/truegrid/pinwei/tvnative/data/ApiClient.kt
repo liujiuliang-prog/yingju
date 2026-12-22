@@ -57,6 +57,18 @@ object ApiClient {
 
     class ApiException(val serverMessage: String, val code: Int) : RuntimeException(serverMessage)
 
+    /**
+     * 030：底层网络异常 → 大白话中文（绝不把英文堆栈裸露到 TV 登录页）。
+     * 设计书"大白话文案"铁律：用户只需知道"连不上、怎么办"，不需要看到堆栈。
+     */
+    fun friendlyError(e: Throwable): String = when (e) {
+        is ApiException -> e.serverMessage          // 后端明确返回的中文 error，原样透传
+        is java.net.SocketTimeoutException -> "连不上服务器，网络超时了，请检查网络后再按登录重试"
+        is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
+        is java.io.IOException -> "网络连接中断，请检查网络后再按登录重试"
+        else -> "登录遇到问题，请稍后再试（可再按一次登录）"
+    }
+
     // ---------- 账户：注册 / 登录 / 会话 / 登出 ----------
 
     suspend fun login(username: String, password: String, anonId: String? = null): AuthResult =
@@ -67,9 +79,9 @@ object ApiClient {
                 val d = postJson("/v1/auth/login", body)
                 AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
             } catch (e: ApiException) {
-                AuthResult(error = e.serverMessage)
+                AuthResult(error = friendlyError(e))
             } catch (e: Exception) {
-                AuthResult(error = e.message ?: "登录失败")
+                AuthResult(error = friendlyError(e))
             }
         }
 
@@ -94,12 +106,12 @@ object ApiClient {
             anonId?.let { body.put("anon_id", it) }
             val d = postJson("/v1/auth/register", body)
             AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
-        } catch (e: ApiException) {
-            AuthResult(error = e.serverMessage)
-        } catch (e: Exception) {
-            AuthResult(error = e.message ?: "注册失败")
+            } catch (e: ApiException) {
+                AuthResult(error = friendlyError(e))
+            } catch (e: Exception) {
+                AuthResult(error = friendlyError(e))
+            }
         }
-    }
 
     /** 启动验票：token 走 query（后端 g("token")）。失效返回 null。 */
     suspend fun session(token: String): UserProfile? = withContext(Dispatchers.IO) {
@@ -642,6 +654,8 @@ object ApiClient {
             id = o.optLong("id", o.optLong("movie_id", 0)),
             title = o.optString("title").takeIf { it.isNotBlank() }
                 ?: o.optString("name", "未命名"),
+            titleOrig = o.optString("title_orig").takeIf { it.isNotBlank() }
+                ?: o.optString("original_title").takeIf { it.isNotBlank() },
             poster = poster,
             workType = o.optString("work_type").takeIf { it.isNotBlank() },
             year = o.optInt("year", 0).takeIf { it > 0 }

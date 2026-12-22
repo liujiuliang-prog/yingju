@@ -221,7 +221,8 @@ class MainViewModel : ViewModel() {
                 _pair.value = PairState(code = info.code, expiresIn = info.expiresIn)
                 startPolling(info.code)
             } catch (e: Exception) {
-                _pair.value = PairState(error = e.message ?: "网络连接失败")
+                // 030：网络异常统一中文大白话，不裸露英文堆栈
+                _pair.value = PairState(error = ApiClient.friendlyError(e))
             }
         }
     }
@@ -244,7 +245,8 @@ class MainViewModel : ViewModel() {
                 _pair.value = PairState(code = info.code, expiresIn = info.expiresIn)
                 startRemotePolling(info.code)
             } catch (e: Exception) {
-                _pair.value = PairState(error = e.message ?: "网络连接失败")
+                // 030：网络异常统一中文大白话，不裸露英文堆栈
+                _pair.value = PairState(error = ApiClient.friendlyError(e))
             }
         }
     }

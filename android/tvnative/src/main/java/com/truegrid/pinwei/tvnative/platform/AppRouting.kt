@@ -142,7 +142,9 @@ object DefaultAppRules {
             ),
             AppTargetConfig(
                 "youtube", "YouTube",
-                listOf("com.google.android.youtube.tv", "com.google.android.youtube"),
+                // 029：含第三方 TV 客户端 SmartTube（稳定/测试版包名经核实）。
+                listOf("com.google.android.youtube.tv", "com.google.android.youtube",
+                    "com.teamsmart.videomanager.tv", "com.teamsmart.videomanager.tv.beta"),
                 LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
                 uriTemplates = listOf("vnd.youtube://results?search_query={query}"),
                 priority = 20,   // 墙外可达优先
@@ -210,12 +212,15 @@ object DefaultAppRules {
                 "stremio", "Stremio",
                 listOf("com.stremio.one"),
                 LaunchStrategy.DEEP_LINK_URI, TargetCategory.PLAYER,
+                // 028：对齐 Stremio 官方 deep link（stremio-addon-sdk docs）：
+                //   搜索 stremio:///search?search={query}
+                //   详情 stremio:///detail/{type}/{id}/{videoId}，电影 videoId=id（同 imdb_id）。
+                //   旧模板缺第 4 段 videoId 真机可能不生效，已修正；剧集季集未知，仍走搜索兜底。
                 uriTemplates = listOf(
-                    "stremio:///detail/movie/{imdb_id}",
-                    "stremio:///detail/series/{imdb_id}",
+                    "stremio:///detail/movie/{imdb_id}/{imdb_id}",
                     "stremio:///search?search={query}",
                 ),
-                supportsImdb = true,   // IMDb ID 直达加分项，真机验格式后定稿
+                supportsImdb = true,   // IMDb ID 直达加分项（后端补 imdb_id 并部署后生效，见 028-C）
                 priority = 20,
             ),
             AppTargetConfig(

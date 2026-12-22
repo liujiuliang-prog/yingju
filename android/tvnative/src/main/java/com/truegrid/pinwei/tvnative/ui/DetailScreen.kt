@@ -92,11 +92,19 @@ fun DetailScreen(
         detail = ApiClient.detailParsed(item.id)
     }
     LaunchedEffect(routingRules) {
-        installedTargets = AppLaunchRouter.getInstalledTargets(context, routingRules.targets)
+        // 028-C：Stremio 置顶（用户"播放按钮对应最好是 Stremio"）——仅重排展示顺序，
+        // 仍在本机已装范围内、不引导安装、不新增未装项（设计书 A10 单机闭环铁律）。
+        val detected = AppLaunchRouter.getInstalledTargets(context, routingRules.targets)
+        installedTargets = detected.sortedByDescending { it.id == "stremio" }
     }
-    // 片名：优先英文原名（附件"优先传英文/目标语言片名"），当前数据结构取 title
+    // 片名：按归属取"用户看得懂"的词——大陆用中文片名，海外用英文原名。
+    // 028/029：大陆界面=中文，片花/影评与播放都用中文片名；海外界面=英文，用英文原名。
     val titleQuery = item.title
-    // IMDb ID：数据结构暂无独立字段，预留（有则 Stremio 直达，无则 query 搜索兜底）
+    val titleOrig = item.titleOrig?.takeIf { it.isNotBlank() }
+    // Stremio 等按英文原名索引的播放器：中文片名搜不到，固定用英文原名（无则回退 title）
+    val stremioQuery = titleOrig ?: item.title
+    // IMDb ID：数据结构暂无独立字段（后端数据无 imdb_id），走 query 搜索兜底；
+    // 028-C：待后端补 imdb_id + CI 部署后，Stremio 可升级为 IMDb 直达。
     val imdbId: String? = null
 
     // 按 IP 归属排序：大陆墙内 B站源排前（可达），海外 YouTube 源排前
@@ -202,19 +210,24 @@ fun DetailScreen(
                 Text("按片名搜索，由你挑选想看的内容", color = TvSpec.Dim, fontSize = 14.sp)
             }
             item {
-                // 两个搜索入口卡：片花 / 影评，各打开「界面语言片名 + 片花/影评」搜索页。
+                // 029-A：两个搜索入口卡：片花 / 影评。点击调本机已装 B站/YouTube 客户端，
+                // 带「用户语言片名 + 片花/影评」关键词直达搜索；不写死过滤参数（用户自由选择）。
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ClipSearchCard(
                         label = "片花",
                         platform = if (isMainland) "哔哩哔哩" else "YouTube",
                         modifier = Modifier.weight(1f),
-                        onClick = { openClipSearch(context, titleQuery, "片花", isMainland) },
+                        onClick = {
+                            openClipSearch(context, titleQuery, stremioQuery, "片花", isMainland, installedTargets)
+                        },
                     )
                     ClipSearchCard(
                         label = "影评",
                         platform = if (isMainland) "哔哩哔哩" else "YouTube",
                         modifier = Modifier.weight(1f),
-                        onClick = { openClipSearch(context, titleQuery, "影评", isMainland) },
+                        onClick = {
+                            openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, installedTargets)
+                        },
                     )
                 }
             }
@@ -225,6 +238,7 @@ fun DetailScreen(
             LaunchPickerDialog(
                 targets = installedTargets,
                 titleQuery = titleQuery,
+                stremioQuery = stremioQuery,
                 imdbId = imdbId,
                 onDismiss = { showPicker = false },
                 onLaunched = { result ->
@@ -242,11 +256,17 @@ fun DetailScreen(
 }
 
 /**
- * 024：片花/影评 = 关键词搜索入口（不推荐某一条具体视频，跳 B站/YouTube 搜索结果）。
- * TV 端语言固定中文，用中文片名 + 对应关键词（片花 / 影评）。
- * - B站（大陆）：search.bilibili.com/video，order=totalrank(最相关) + duration=2(10-30分，避短视频)。
- * - YouTube（海外）：results?search_query，靠关键词召回长视频，不写死时长 sp（硬过滤会致冷门片空结果）。
- * 用浏览器网页 URL 而非 deep link——order/duration 参数只有网页支持；不加 NEW_TASK，返回键回本应用。
+ * 029-A：片花/影评 = 关键词搜索入口（不推荐某一条具体视频，只简化搜索）。
+ * 用户自由选择：我们只把「用户语言片名 + 片花/影评」关键词调进本机已装 B站/YouTube 客户端，
+ * 具体看哪条片花/影评由用户在客户端里挑——不写死 order/duration/sp 过滤参数。
+ *
+ * 语言"看得懂听得懂"（关键）：
+ * - 大陆（中文界面）：中文片名 + "片花"/"影评" → 哔哩哔哩客户端
+ * - 海外（英文界面）：英文原名 + "trailer"/"review" → YouTube 客户端
+ *
+ * 唤起路径：优先本机已装客户端的带词深链（bilibili://search?keyword= / vnd.youtube://results?search_query=），
+ * 复用 AppLaunchRouter（显式 setPackage、失败无感降级）。本机没装对应客户端时，降级浏览器网页搜索页——
+ * 网页兜底仍带 order=totalrank&duration=2（B站）/ 靠关键词（YouTube），保证功能不落空。
  */
 private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean): String {
     val kw = "$title $kind"
@@ -258,8 +278,40 @@ private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean)
     }
 }
 
-private fun openClipSearch(context: android.content.Context, title: String, kind: String, isMainland: Boolean) {
-    val url = buildClipSearchUrl(title, kind, isMainland)
+private fun openClipSearch(
+    context: android.content.Context,
+    titleCn: String,          // 中文片名（大陆用户看得懂）
+    titleOrig: String,        // 英文原名（海外用户看得懂）
+    kind: String,             // "片花" / "影评"
+    isMainland: Boolean,
+    installedTargets: List<InstalledAppAction>,
+) {
+    // 关键词按归属取"用户语言"：大陆中文 + 片花/影评，海外英文原名 + trailer/review
+    val (title, kindWord, targetId) = if (isMainland) {
+        Triple(titleCn, kind, "bilibili")
+    } else {
+        val en = if (kind == "片花") "trailer" else "review"
+        Triple(titleOrig, en, "youtube")
+    }
+    val kw = "$title $kindWord"
+
+    // 029-A：优先调本机已装客户端（含第三方 bbll/云电视等，规则表已列候选）
+    val target = installedTargets.firstOrNull { it.id == targetId }
+    if (target != null) {
+        val result = AppLaunchRouter.launchTarget(context, target, titleQuery = kw)
+        val msg = when (result) {
+            is LaunchResult.DirectOpened -> "正在打开${target.appLabel}搜《$title $kindWord》…"
+            is LaunchResult.OpenedWithClipboard -> "已复制关键词，打开应用后粘贴即可搜"
+            is LaunchResult.Failed -> "没能打开该应用，改用浏览器搜索"
+        }
+        // 显式调起"成功"即返回；降级场景（Failed / 复制兜底）继续开网页更直观，
+        // 但复制兜底也已把词放进剪贴板，这里只提示、不重复开网页。
+        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        if (result !is LaunchResult.Failed) return
+    }
+
+    // 降级：本机没装对应客户端 / 调起失败 → 浏览器网页搜索页（保留 024 的过滤参数）
+    val url = buildClipSearchUrl(title, kindWord, isMainland)
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {
@@ -393,6 +445,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
 private fun LaunchPickerDialog(
     targets: List<InstalledAppAction>,
     titleQuery: String,
+    stremioQuery: String,
     imdbId: String?,
     onDismiss: () -> Unit,
     onLaunched: (LaunchResult) -> Unit,
@@ -415,18 +468,18 @@ private fun LaunchPickerDialog(
 
             if (legalTargets.isNotEmpty()) {
                 Text("正版平台 · 在线搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                PickerCardGrid(legalTargets, titleQuery, imdbId, ctx, onLaunched)
+                PickerCardGrid(legalTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
             if (localTargets.isNotEmpty()) {
                 Text("本地 · NAS 片库", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("打开后到你自己的本地目录 / 局域网片库里找片（片名已复制，可粘贴搜索）",
                     color = TvSpec.Dim, fontSize = 13.sp)
-                PickerCardGrid(localTargets, titleQuery, imdbId, ctx, onLaunched)
+                PickerCardGrid(localTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             if (playerTargets.isNotEmpty()) {
                 Text("本机应用 · 搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                PickerCardGrid(playerTargets, titleQuery, imdbId, ctx, onLaunched)
+                PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
 
             TvButton("关闭", onClick = onDismiss)
@@ -439,6 +492,7 @@ private fun LaunchPickerDialog(
 private fun PickerCardGrid(
     targets: List<InstalledAppAction>,
     titleQuery: String,
+    stremioQuery: String,
     imdbId: String?,
     ctx: android.content.Context,
     onLaunched: (LaunchResult) -> Unit,
@@ -452,11 +506,13 @@ private fun PickerCardGrid(
                 target = target,
                 imdbId = imdbId,
                 onClick = {
+                    // 028：Stremio 用英文原名搜（中文片名 Cinemeta 搜不到），其余应用用界面语言片名
+                    val query = if (target.id == "stremio") stremioQuery else titleQuery
                     onLaunched(
                         AppLaunchRouter.launchTarget(
                             context = ctx,
                             target = target,
-                            titleQuery = titleQuery,
+                            titleQuery = query,
                             imdbId = imdbId,
                         ),
                     )

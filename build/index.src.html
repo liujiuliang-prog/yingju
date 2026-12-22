@@ -4867,8 +4867,11 @@ async function api(path, options={}){
       try{jBody=await res.json();if(jBody&&jBody.error)msg=jBody.error;}catch(_){}
       // v1.47：把后端完整响应挂在错误对象上，供注册占用时展示候选用户名。
       const e=new Error(msg); if(jBody&&jBody.suggestions)e.data=jBody;
+      e.__pinweiFriendly=true;   // 后端文案/HTTP 码，视为已可读
       throw e;
     }catch(e){
+      // 030：网络层失败（fetch 抛 TypeError / 超时）→ 中文大白话，绝不把英文堆栈铺到登录页
+      if(!e.__pinweiFriendly){e=new Error('连不上服务器，请检查网络后再试一次');e.__pinweiFriendly=true;}
       if(i===1)throw e;
       await sleep(250);
     }
@@ -8825,16 +8828,19 @@ function openLaunchPicker(c){
   box.querySelectorAll('[data-launch]').forEach(b=>{
     b.onclick=async ()=>{
       const tg=targets[Number(b.dataset.launch)];
+      // 028：Stremio 按英文原名索引，中文片名搜不到——对它单独传纯原名（其余应用用中英混合词）
+      const orig=String(c.title_orig||c.original_title||'').trim();
+      const useKw=/stremio/i.test(String(tg.pkg||''))&&orig?orig:kw;
       let rules={}; try{ rules=await loadLaunchRules(); }catch(e){}
       const dls=rules[tg.pkg]?JSON.stringify(rules[tg.pkg]):null;
       let ok=false;
       try{
-        if(dls&&typeof bridge.launchTargetV2==='function') ok=!!bridge.launchTargetV2(tg.pkg,kw,tg.action,dls);
-        else ok=!!bridge.launchTarget(tg.pkg,kw,tg.action);
-      }catch(e){ try{ ok=!!bridge.launchTarget(tg.pkg,kw,tg.action); }catch(_){} }
-      if(ok){ closeOverlays(); toast(t('正在打开应用搜索')+'《'+kw+'》…');
-        track('share_launch',backendWorkId(c)||0,'detail',{pkg:tg.pkg,keyword:kw}); }
-      else legacyShare(c,kw,bridge);
+        if(dls&&typeof bridge.launchTargetV2==='function') ok=!!bridge.launchTargetV2(tg.pkg,useKw,tg.action,dls);
+        else ok=!!bridge.launchTarget(tg.pkg,useKw,tg.action);
+      }catch(e){ try{ ok=!!bridge.launchTarget(tg.pkg,useKw,tg.action); }catch(_){} }
+      if(ok){ closeOverlays(); toast(t('正在打开应用搜索')+'《'+useKw+'》…');
+        track('share_launch',backendWorkId(c)||0,'detail',{pkg:tg.pkg,keyword:useKw}); }
+      else legacyShare(c,useKw,bridge);
     };
   });
   const more=$('#launch-more'); if(more)more.onclick=()=>legacyShare(c,kw,bridge);
@@ -9214,10 +9220,43 @@ function clipSearchUrl(c,kind){
   }
   return 'https://www.youtube.com/results?search_query='+q(kw);
 }
-function openClipSearch(c,kind){
-  const url=clipSearchUrl(c,kind);
+/* 029-A：片花/影评=简化搜索，优先调本机已装 B站/YouTube 客户端（含第三方），
+   带「界面语言片名 + 片花/影评」关键词直达；不写死过滤参数——看哪条由用户自己选。
+   手机端 LaunchTargets 是纯动态发现（无 id 字段），按系统真实应用名 label 识别 B站/YouTube 系，
+   属技术中立探测（不硬编码 scheme）；匹配不到就降级浏览器网页搜索页，功能不落空。 */
+function findClipTarget(c,kind){
   const bridge=window.PinweiBridge;
-  // APP 内优先用浏览器打开搜索页（保持返回键回本应用）；无则新窗口。
+  if(!bridge||typeof bridge.getLaunchTargets!=='function'||typeof bridge.launchTarget!=='function')return null;
+  let targets=[];try{targets=parseLaunchTargets(bridge.getLaunchTargets()||'[]');}catch(e){return null;}
+  // 大陆找 B站系（含 bbll/云电视），海外找 YouTube 系（含 SmartTube）
+  const wantBili=isMainlandUser();
+  const hit=targets.find(tg=>{
+    const label=String(tg.label||'').toLowerCase();
+    const pkg=String(tg.pkg||'').toLowerCase();
+    if(wantBili)return /bili|哔哩|bilibili/.test(label)||/bili|blbl|blb5/.test(pkg);
+    return /youtube|smarttube/.test(label)||/youtube|videomanager/.test(pkg);
+  });
+  return hit||null;
+}
+function openClipSearch(c,kind){
+  const bridge=window.PinweiBridge;
+  // 关键词：界面语言片名 + 片花/影评（t(kind) 五语已齐，"看得懂听得懂"）
+  const code=state.lang.code;
+  const title=(code==='zh'||code==='hant')?(c.title||c.original_title||'')
+              :(c.original_title||c.title||'');
+  const kw=title+' '+t(kind);
+  const target=findClipTarget(c,kind);
+  if(target){
+    try{
+      if(bridge.launchTarget(target.pkg,kw,target.action)){
+        toast(t('正在打开应用搜索')+'《'+kw+'》…');
+        track('share_launch',backendWorkId(c)||0,'detail',{pkg:target.pkg,keyword:kw,clip:kind});
+        return;
+      }
+    }catch(e){}
+  }
+  // 降级：本机没装对应客户端 / 调起失败 → 浏览器网页搜索页
+  const url=clipSearchUrl(c,kind);
   if(bridge&&typeof bridge.openUrl==='function'){try{bridge.openUrl(url);return;}catch(e){}}
   window.open(url,'_blank','noopener,noreferrer');
 }

@@ -12,6 +12,8 @@ package com.truegrid.pinwei.tvnative.data
 data class WorkItem(
     val id: Long,
     val title: String,
+    /** 作品原名（多为英文）——Stremio 等按英文原名索引的播放器用，中文片名搜不到。后端 brief 已返回 title_orig。 */
+    val titleOrig: String? = null,
     val poster: String?,
     val workType: String?,
     val year: Int?,

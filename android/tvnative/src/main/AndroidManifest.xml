@@ -29,6 +29,10 @@
         <package android:name="com.hulu.plus" />
         <package android:name="com.google.android.youtube.tv" />
         <package android:name="com.google.android.youtube" />
+        <!-- 029：YouTube 第三方 TV 客户端 SmartTube（稳定版包名经核实）。
+             仅声明可探测，不引导安装；未装即隐藏。 -->
+        <package android:name="com.teamsmart.videomanager.tv" />
+        <package android:name="com.teamsmart.videomanager.tv.beta" />
         <package android:name="com.crunchyroll.crunchyroid" />
         <package android:name="com.tubitv" />
         <package android:name="tv.pluto.android" />
@@ -36,6 +40,11 @@
         <package android:name="tv.danmaku.bili" />
         <package android:name="com.bilibili.tv" />
         <package android:name="tv.danmaku.bilibilihd" />
+        <!-- 029：B站第三方 TV 客户端（bbll / 防屏蔽版 / Blbl，包名与规则表一致）。
+             仅声明可探测，不引导安装；未装即隐藏。真机核对候选名单后可增减。 -->
+        <package android:name="com.xx.blbl" />
+        <package android:name="com.V2.blb5" />
+        <package android:name="blbl.cat3399" />
         <package android:name="com.qiyi.video" />
         <package android:name="com.qiyi.video.overlay" />
         <package android:name="com.tencent.qqlive" />
