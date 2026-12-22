@@ -195,9 +195,14 @@ fun RemoteInputPanel(
     onBack: () -> Unit,
 ) {
     val pair by vm.pair.collectAsState()
-    val qrBitmap = remember(pair.code) {
+    val auth by vm.auth.collectAsState()
+    // v2.16.0：把 TV 当前账号 user_id 编进二维码 owner 参数，手机扫码后本地即可做同账号校验，
+    // 不依赖后端新接口（CI 部署不可用时也能工作）；后端 pair 会话同时绑定 owner_id 作双保险。
+    val qrBitmap = remember(pair.code, auth.user?.userId) {
         if (pair.code.isNotBlank()) {
-            QrHelper.encode("https://truegrid.cc.cd/phone-input.html?code=${pair.code}", 360)
+            val owner = auth.user?.userId?.let { java.net.URLEncoder.encode(it, "UTF-8") } ?: ""
+            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}&owner=$owner"
+            QrHelper.encode(url, 360)
         } else null
     }
     LaunchedEffect(Unit) {

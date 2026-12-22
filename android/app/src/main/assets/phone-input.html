@@ -301,16 +301,33 @@ function renderInput(info){
   setTimeout(function(){try{kw.focus();}catch(_){}},250);
 }
 
-// 启动：先查会话类型
-if(!code){
-  app.innerHTML=head()+'<div class="state"><div class="ic err">'+SVG.xBig+'</div><h3>'+esc(d.expired)+'</h3><p>'+esc(d.needCode)+'</p></div>'+footer();
-}else{
+// 启动：先查会话类型；URL 带 owner= 时视为远程录入码（二维码直带 owner，兼容后端未部署）
+var urlOwner=qs.get('owner')||'';
+var urlType=qs.get('type')||'';
+function boot(){
+  if(!code){
+    app.innerHTML=head()+'<div class="state"><div class="ic err">'+SVG.xBig+'</div><h3>'+esc(d.expired)+'</h3><p>'+esc(d.needCode)+'</p></div>'+footer();
+    return;
+  }
+  // 无后端 info 接口也能判定：URL 带 owner 或 type=input → 远程录入；type=login → 登录码
+  var localGuess=urlOwner?('input'):(urlType==='login'?'login':'');
   api('/v1/pair/info?code='+encodeURIComponent(code)).then(function(r){
-    if(!r.ok||!r.j.ok){app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);return;}
-    if(r.j.type==='login')renderLogin();
-    else renderInput(r.j);
-  }).catch(function(){app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);});
+    if(r.ok&&r.j.ok){
+      var type=r.j.type||localGuess||'login';
+      var owner=r.j.owner_id||urlOwner;
+      if(type==='login')renderLogin(); else renderInput({owner_id:owner});
+    }else{
+      if(localGuess==='input')renderInput({owner_id:urlOwner});
+      else if(localGuess==='login')renderLogin();
+      else app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);
+    }
+  }).catch(function(){
+    if(localGuess==='input')renderInput({owner_id:urlOwner});
+    else if(localGuess==='login')renderLogin();
+    else app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);
+  });
 }
+boot();
 })();
 </script>
 </body>
