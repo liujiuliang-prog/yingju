@@ -176,14 +176,14 @@ fun DetailScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
                                 modifier = Modifier.focusable(true),
                             ) { Text("返回", color = TvSpec.Text) }
-                            // 去哪看入口：一键弹出应用选择器（对齐"片花点播放才动作"的交互）
+                            // 023 双端一致：▶ 播放——弹本机已装播放器让用户选，搜界面语言片名（非内置播放）。
                             if (installedTargets.isNotEmpty()) {
                                 Button(
                                     onClick = { showPicker = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Accent),
                                     modifier = Modifier.focusable(true),
                                 ) {
-                                    Text("去哪看 · 搜片 ▶", color = TvSpec.Bg, fontWeight = FontWeight.Bold)
+                                    Text("▶ 播放", color = TvSpec.Bg, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -194,40 +194,27 @@ fun DetailScreen(
             // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
             // 应用列表不再常驻平铺，避免抢占海报/片花的视觉焦点。
 
-            // 视频区
+            // 024：片花/影评 = 关键词搜索入口（不推荐某一条具体视频，跳 B站/YouTube 搜索结果）
             item {
-                val sourceHint = if (isMainland) "片花 · 影评（B站源优先）" else "片花 · 影评"
+                val sourceHint = if (isMainland) "片花 · 影评（B站搜索）" else "片花 · 影评（YouTube 搜索）"
                 Text(sourceHint, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("按片名搜索，由你挑选想看的内容", color = TvSpec.Dim, fontSize = 14.sp)
             }
-            if (videos.isEmpty()) {
-                item {
-                    Text("暂无片花", color = TvSpec.Dim, fontSize = 16.sp)
-                }
-            } else {
-                items(videos, key = { it.videoid }) { video ->
-                    VideoRow(video = video, onPlay = { onPlay(video) })
-                }
-            }
-            // 001+003：搜更多片花·影评（关键词搜索，不替代上面的直达视频）
             item {
-                val searchUrl = buildClipSearchUrl(titleQuery, isMainland)
-                Button(
-                    onClick = {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
-                            // 与 PlayerHost 一致：不加 NEW_TASK，保证返回键回到品味而非桌面
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
-                    modifier = Modifier.fillMaxWidth().focusable(true),
-                ) {
-                    Text(
-                        if (isMainland) "在哔哩哔哩搜更多片花·影评 ▶" else "在 YouTube 搜更多片花·影评 ▶",
-                        color = TvSpec.AccentLight,
-                        fontSize = 16.sp,
+                // 两个搜索入口卡：片花 / 影评，各打开「界面语言片名 + 片花/影评」搜索页。
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ClipSearchCard(
+                        label = "片花",
+                        platform = if (isMainland) "哔哩哔哩" else "YouTube",
+                        modifier = Modifier.weight(1f),
+                        onClick = { openClipSearch(context, titleQuery, "片花", isMainland) },
+                    )
+                    ClipSearchCard(
+                        label = "影评",
+                        platform = if (isMainland) "哔哩哔哩" else "YouTube",
+                        modifier = Modifier.weight(1f),
+                        onClick = { openClipSearch(context, titleQuery, "影评", isMainland) },
                     )
                 }
             }
@@ -255,19 +242,55 @@ fun DetailScreen(
 }
 
 /**
- * 片花/影评搜索 URL（001+003）：
- * TV 端语言固定中文，用中文片名 + "片花 影评"关键词。
+ * 024：片花/影评 = 关键词搜索入口（不推荐某一条具体视频，跳 B站/YouTube 搜索结果）。
+ * TV 端语言固定中文，用中文片名 + 对应关键词（片花 / 影评）。
  * - B站（大陆）：search.bilibili.com/video，order=totalrank(最相关) + duration=2(10-30分，避短视频)。
  * - YouTube（海外）：results?search_query，靠关键词召回长视频，不写死时长 sp（硬过滤会致冷门片空结果）。
- * 用浏览器网页 URL 而非 deep link——order/duration 参数只有网页支持。
+ * 用浏览器网页 URL 而非 deep link——order/duration 参数只有网页支持；不加 NEW_TASK，返回键回本应用。
  */
-private fun buildClipSearchUrl(title: String, isMainland: Boolean): String {
-    val kw = "$title 片花 影评"
+private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean): String {
+    val kw = "$title $kind"
     val enc = java.net.URLEncoder.encode(kw, "UTF-8")
     return if (isMainland) {
         "https://search.bilibili.com/video?keyword=$enc&order=totalrank&duration=2"
     } else {
         "https://www.youtube.com/results?search_query=$enc"
+    }
+}
+
+private fun openClipSearch(context: android.content.Context, title: String, kind: String, isMainland: Boolean) {
+    val url = buildClipSearchUrl(title, kind, isMainland)
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: Exception) {
+        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** 024：片花/影评搜索入口卡（遥控器 OK 打开搜索页，焦点放大+金边）。 */
+@Composable
+private fun ClipSearchCard(
+    label: String,
+    platform: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
+            .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+            .scale(if (focused) 1.03f else 1f)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickableTV(onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("⌕  $label", color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("在 $platform 搜索", color = TvSpec.Dim, fontSize = 14.sp)
+        Text("按片名搜索，自己挑 ▶", color = TvSpec.Dim, fontSize = 13.sp)
     }
 }
 

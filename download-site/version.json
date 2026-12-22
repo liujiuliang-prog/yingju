@@ -1,34 +1,34 @@
 {
   "schema": 2,
-  "updated": "2026-12-21",
-  "version": "1.0.16",
-  "versionCode": 18,
-  "phoneApk": "/apk/pinwei-v1.0.16-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.11.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.11.0.apk",
+  "updated": "2026-12-22",
+  "version": "1.0.29",
+  "versionCode": 31,
+  "phoneApk": "/apk/pinwei-v1.0.29-phone.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.16.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.16.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
-  "apk": "/apk/pinwei-v1.0.16-phone.apk",
-  "notes": "按设计书补齐TV左侧栏五项(主页/发现/搜索/库/账户与帮助)；发现筛选/搜索/库/榜单接后端现成接口；BUG-004账号文案、BUG-005密码显隐、BUG-006影人喜欢点心；CR-001扫码文案/CR-002移除配对码/CR-003隐藏ID/CR-005我的十项重排。手机网页BUG-003扫码入口置灰说明。",
+  "apk": "/apk/pinwei-v1.0.29-phone.apk",
+  "notes": "正式版：手机 v1.0.29 扫码配对页改为APK内置并全新设计(登录码确认即登/远程录入码同账号校验)；修复扫码后TV未登录。TV v2.16.0 加固扫码登录落地、新增「手机遥控搜片」远程输入入口。",
   "apps": {
     "phone": {
-      "latest_code": 18,
-      "latest_version": "1.0.16",
+      "latest_code": 31,
+      "latest_version": "1.0.29",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-v1.0.16-phone.apk",
+      "apk_url": "/apk/pinwei-v1.0.29-phone.apk",
       "download_url": "/",
-      "notes": "去哪看应用卡分两组：本地·NAS 片库 / 本机搜片。ES文件浏览器/nPlayer 等 NAS 入口保留，不再当垃圾过滤。",
-      "updated": "2026-12-21"
+      "notes": "扫码配对页内置进APK并全新设计：确认登录电视(扫码后点同意即推账号登录)、远程录入(同账号才显示输入框，边输入边同步电视搜索)；修复扫码后TV未登录。已含搜索栏扫码/播放按钮/片花影评搜索/账号手风琴/推荐24部。",
+      "updated": "2026-12-22"
     },
     "tv": {
-      "latest_code": 18,
-      "latest_version": "2.11.0",
+      "latest_code": 23,
+      "latest_version": "2.16.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.11.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.16.0.apk",
       "download_url": "/",
-      "notes": "按设计书补齐TV左侧栏五项(主页/发现/搜索/库/账户与帮助)；发现筛选/搜索/库/榜单接后端现成接口；BUG-004账号文案、BUG-005密码显隐、BUG-006影人喜欢点心；CR-001扫码文案/CR-002移除配对码/CR-003隐藏ID/CR-005我的十项重排。手机网页BUG-003扫码入口置灰说明。",
-      "updated": "2026-12-21"
+      "notes": "正式版 v2.16.0：加固扫码登录落地(修复手机已同意TV未登录)；新增「手机遥控搜片」远程输入入口(出码绑定当前账号，手机同账号扫码后输入片名，电视实时跟随搜索)。其余同 v2.15.0——六栏目含趋势、推荐流、发现六维、搜索人名、库四档、账户手风琴、键鼠登录、通用眼睛密码图标。",
+      "updated": "2026-12-22"
     },
     "tvx5": {
       "latest_code": 13,

@@ -1172,18 +1172,42 @@ def _new_pair_code():
 
 
 async def pair_create(env, b=None):
-    """TV 端生成配对码：会话内消息队列为(msg列表)，支持 login / search 两类消息。
+    """TV 端生成配对码：会话内消息队列为(msg列表)，支持 login / input 两类会话。
+    - type=login：登录码，手机扫码后确认即推 token+user，TV 登录。
+    - type=input：远程录入码，TV 出码时带 owner_id（TV 当前登录账号 user_id）；
+      手机扫码后只有「已登录且与 owner_id 同账号」才允许推 search 词。
     兼容旧调用（无 body）：默认 type=input。"""
     b = b or {}
     ptype = str(b.get("type") or "input")[:16]
+    owner_id = str(b.get("owner_id") or b.get("account_id") or "")[:64]
     for _ in range(8):
         code = _new_pair_code()
         if not await env.KV.get("pair:" + code):
             break
-    rec = {"text": "", "msgs": [], "type": ptype,
+    rec = {"text": "", "msgs": [], "type": ptype, "owner_id": owner_id,
            "exp": int(_time.time()) + PAIR_TTL, "used": 0}
     await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
     return J({"code": code, "expires_in": PAIR_TTL, "type": ptype})
+
+
+async def pair_info(env, code):
+    """手机扫码后先查会话信息（不消费消息）：返回码类型与 TV 账号。
+    手机据此分流：login→显示确认登录；input→校验同账号后显示输入框。
+    不暴露 token 等敏感内容；owner_id 仅用于前端同账号比对。"""
+    code = str(code or "").strip().upper()[:12]
+    if not code:
+        return J({"error": "缺少配对码"}, 400)
+    raw = await env.KV.get("pair:" + code, "text")
+    if not raw:
+        return J({"error": "配对码无效或已过期", "expired": True}, 404)
+    try:
+        rec = json.loads(to_py(raw))
+    except Exception:
+        return J({"error": "配对码无效", "expired": True}, 404)
+    if int(rec.get("exp") or 0) < int(_time.time()):
+        return J({"error": "配对码已过期", "expired": True}, 410)
+    return J({"ok": True, "type": rec.get("type") or "input",
+              "owner_id": str(rec.get("owner_id") or "")})
 
 
 async def pair_push(env, b):
@@ -1198,6 +1222,7 @@ async def pair_push(env, b):
     token = str(b.get("token") or "")[:2000]
     user = b.get("user")
     text = str(b.get("text") or b.get("query") or "").strip()[:200]
+    account_id = str(b.get("account_id") or b.get("user_id") or "")[:64]
     raw = await env.KV.get("pair:" + code, "text")
     if not raw:
         return J({"error": "配对码无效或已过期"}, 400)
@@ -1207,6 +1232,8 @@ async def pair_push(env, b):
         rec = {}
     if int(rec.get("exp") or 0) < int(_time.time()):
         return J({"error": "配对码已过期"}, 400)
+    sess_type = rec.get("type") or "input"
+    owner_id = str(rec.get("owner_id") or "")
     if ptype == "login" or (token and user):
         if not token:
             return J({"error": "缺少登录凭证"}, 400)
@@ -1217,6 +1244,13 @@ async def pair_push(env, b):
                 user = {"username": str(user)[:80]}
         msg = {"t": "login", "token": token, "user": user or {}}
     elif text:
+        # 远程录入会话：必须「电视已登录 + 手机同账号」才放行搜词。
+        # 会话 owner_id 为空=电视未登录/旧码，拒绝；账号不一致也拒绝。
+        if owner_id:
+            if not account_id:
+                return J({"error": "请先在手机登录电视上的同一账号", "code": "NEED_LOGIN"}, 403)
+            if account_id != owner_id:
+                return J({"error": "手机账号与电视账号不一致，请切换到同一账号", "code": "ACCOUNT_MISMATCH"}, 403)
         msg = {"t": "search", "text": text}
     else:
         return J({"error": "缺少输入内容"}, 400)
@@ -1259,7 +1293,9 @@ async def pair_poll(env, code):
         rec["msgs"] = []
         rec["text"] = ""
         await env.KV.put("pair:" + code, json.dumps(rec), expirationTtl=PAIR_TTL)
-    return J({"text": first_text, "msgs": msgs, "expired": False})
+    return J({"text": first_text, "msgs": msgs, "expired": False,
+              "type": rec.get("type") or "input",
+              "owner_id": str(rec.get("owner_id") or "")})
 
 
 async def user_context(env, uid, limit=120):
@@ -6551,7 +6587,7 @@ WATCH_PLATFORM_URL = {
 # 旧 24 项表会把 TV v2.4.2 的 26 项（.jun / OK影视 / 影视仓）覆盖回退。
 # 端点仅在 KV 显式配置时才下发，未配置返回 404 让客户端用内置 v2.4.2 表。
 # 保留此常量仅作将来切方案 B / 手工构造 KV 的参考模板，不再作为兜底返回值。
-APP_ROUTING_DEFAULT = {"version": 1, "targets": [{"id": "netflix", "display_name": "Netflix", "packages": ["com.netflix.ninja", "com.netflix.mediaclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["nflx://www.netflix.com/search?q={query}", "netflix://"], "supports_imdb": false, "priority": 10}, {"id": "prime", "display_name": "Prime Video", "packages": ["com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"], "supports_imdb": false, "priority": 9}, {"id": "disney", "display_name": "Disney+", "packages": ["com.disney.disneyplus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.disneyplus.com", "disneyplus://"], "supports_imdb": false, "priority": 8}, {"id": "max", "display_name": "Max", "packages": ["com.wbd.stream", "com.hbo.hbonow"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://play.max.com", "hbomax://deeplink"], "supports_imdb": false, "priority": 7}, {"id": "appletv", "display_name": "Apple TV", "packages": ["com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://tv.apple.com"], "supports_imdb": false, "priority": 6}, {"id": "hulu", "display_name": "Hulu", "packages": ["com.hulu.livingroomplus", "com.hulu.plus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.hulu.com"], "supports_imdb": false, "priority": 5}, {"id": "youtube", "display_name": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["vnd.youtube://results?search_query={query}"], "supports_imdb": false, "priority": 20}, {"id": "crunchyroll", "display_name": "Crunchyroll", "packages": ["com.crunchyroll.crunchyroid"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["crunchyroll://"], "supports_imdb": false, "priority": 3}, {"id": "tubi", "display_name": "Tubi", "packages": ["com.tubitv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "pluto", "display_name": "Pluto TV", "packages": ["tv.pluto.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": false, "priority": 2}, {"id": "bilibili", "display_name": "哔哩哔哩", "packages": ["tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd", "com.xx.blbl", "com.V2.blb5", "blbl.cat3399"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["bilibili://search?keyword={query}", "bilibili://"], "supports_imdb": false, "priority": 19}, {"id": "iqiyi", "display_name": "爱奇艺", "packages": ["com.qiyi.video", "com.qiyi.video.overlay"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["qiyi-iphone://"], "supports_imdb": false, "priority": 4}, {"id": "tencent", "display_name": "腾讯视频", "packages": ["com.tencent.qqlive"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["tenvideo://"], "supports_imdb": false, "priority": 4}, {"id": "youku", "display_name": "优酷", "packages": ["com.youku.phone"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["youku://"], "supports_imdb": false, "priority": 4}, {"id": "mango", "display_name": "芒果TV", "packages": ["com.hunantv.imgo.activity"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["mgtv://"], "supports_imdb": false, "priority": 4}, {"id": "stremio", "display_name": "Stremio", "packages": ["com.stremio.one"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["stremio:///detail/movie/{imdb_id}", "stremio:///detail/series/{imdb_id}", "stremio:///search?search={query}"], "supports_imdb": true, "priority": 20}, {"id": "kodi", "display_name": "Kodi", "packages": ["org.xbmc.kodi"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 10}, {"id": "tvbox", "display_name": "TVBox", "packages": ["com.github.tvbox.osc", "com.github.tvbox.osc.tk", "com.github.tvbox.osc.bh", "com.fongmi.android.tv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 15}, {"id": "plex", "display_name": "Plex", "packages": ["com.plexapp.android"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["plex://search?query={query}"], "supports_imdb": false, "priority": 8}, {"id": "emby", "display_name": "Emby", "packages": ["tv.emby.embyatv", "com.mb.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "jellyfin", "display_name": "Jellyfin", "packages": ["org.jellyfin.androidtv", "org.jellyfin.mobile"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 7}, {"id": "nova", "display_name": "Nova Player", "packages": ["org.courville.nova"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 5}, {"id": "vlc", "display_name": "VLC", "packages": ["org.videolan.vlc"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}, {"id": "mxplayer", "display_name": "MX Player", "packages": ["com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": false, "priority": 3}]}
+APP_ROUTING_DEFAULT = {"version": 1, "targets": [{"id": "netflix", "display_name": "Netflix", "packages": ["com.netflix.ninja", "com.netflix.mediaclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["nflx://www.netflix.com/search?q={query}", "netflix://"], "supports_imdb": False, "priority": 10}, {"id": "prime", "display_name": "Prime Video", "packages": ["com.amazon.amazonvideo.livingroom", "com.amazon.avod.thirdpartyclient"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://app.primevideo.com{affiliate}", "https://app.primevideo.com/detail?gti={id}{affiliate}"], "supports_imdb": False, "priority": 9}, {"id": "disney", "display_name": "Disney+", "packages": ["com.disney.disneyplus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.disneyplus.com", "disneyplus://"], "supports_imdb": False, "priority": 8}, {"id": "max", "display_name": "Max", "packages": ["com.wbd.stream", "com.hbo.hbonow"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://play.max.com", "hbomax://deeplink"], "supports_imdb": False, "priority": 7}, {"id": "appletv", "display_name": "Apple TV", "packages": ["com.apple.atve.androidtv.appletv", "com.apple.atve.sony.appletv"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://tv.apple.com"], "supports_imdb": False, "priority": 6}, {"id": "hulu", "display_name": "Hulu", "packages": ["com.hulu.livingroomplus", "com.hulu.plus"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["https://www.hulu.com"], "supports_imdb": False, "priority": 5}, {"id": "youtube", "display_name": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["vnd.youtube://results?search_query={query}"], "supports_imdb": False, "priority": 20}, {"id": "crunchyroll", "display_name": "Crunchyroll", "packages": ["com.crunchyroll.crunchyroid"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["crunchyroll://"], "supports_imdb": False, "priority": 3}, {"id": "tubi", "display_name": "Tubi", "packages": ["com.tubitv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": False, "priority": 2}, {"id": "pluto", "display_name": "Pluto TV", "packages": ["tv.pluto.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "legal", "uri_templates": [], "supports_imdb": False, "priority": 2}, {"id": "bilibili", "display_name": "哔哩哔哩", "packages": ["tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd", "com.xx.blbl", "com.V2.blb5", "blbl.cat3399"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["bilibili://search?keyword={query}", "bilibili://"], "supports_imdb": False, "priority": 19}, {"id": "iqiyi", "display_name": "爱奇艺", "packages": ["com.qiyi.video", "com.qiyi.video.overlay"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["qiyi-iphone://"], "supports_imdb": False, "priority": 4}, {"id": "tencent", "display_name": "腾讯视频", "packages": ["com.tencent.qqlive"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["tenvideo://"], "supports_imdb": False, "priority": 4}, {"id": "youku", "display_name": "优酷", "packages": ["com.youku.phone"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["youku://"], "supports_imdb": False, "priority": 4}, {"id": "mango", "display_name": "芒果TV", "packages": ["com.hunantv.imgo.activity"], "strategy": "DEEP_LINK_URI", "category": "legal", "uri_templates": ["mgtv://"], "supports_imdb": False, "priority": 4}, {"id": "stremio", "display_name": "Stremio", "packages": ["com.stremio.one"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["stremio:///detail/movie/{imdb_id}", "stremio:///detail/series/{imdb_id}", "stremio:///search?search={query}"], "supports_imdb": True, "priority": 20}, {"id": "kodi", "display_name": "Kodi", "packages": ["org.xbmc.kodi"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 10}, {"id": "tvbox", "display_name": "TVBox", "packages": ["com.github.tvbox.osc", "com.github.tvbox.osc.tk", "com.github.tvbox.osc.bh", "com.fongmi.android.tv"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 15}, {"id": "plex", "display_name": "Plex", "packages": ["com.plexapp.android"], "strategy": "DEEP_LINK_URI", "category": "player", "uri_templates": ["plex://search?query={query}"], "supports_imdb": False, "priority": 8}, {"id": "emby", "display_name": "Emby", "packages": ["tv.emby.embyatv", "com.mb.android"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 7}, {"id": "jellyfin", "display_name": "Jellyfin", "packages": ["org.jellyfin.androidtv", "org.jellyfin.mobile"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 7}, {"id": "nova", "display_name": "Nova Player", "packages": ["org.courville.nova"], "strategy": "MEDIA_PLAY_SEARCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 5}, {"id": "vlc", "display_name": "VLC", "packages": ["org.videolan.vlc"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 3}, {"id": "mxplayer", "display_name": "MX Player", "packages": ["com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"], "strategy": "CLIPBOARD_AND_LAUNCH", "category": "player", "uri_templates": [], "supports_imdb": False, "priority": 3}]}
 
 _DOMAIN_GROUP = {1: "cn", 2: "cn", 3: "jp", 4: "kr"}
 
@@ -6993,6 +7029,8 @@ class Default(WorkerEntrypoint):
             return await pair_push(env, to_py(await request.json()))
         if method == "GET" and path == "/v1/pair/poll":
             return await pair_poll(env, g("code"))
+        if method == "GET" and path == "/v1/pair/info":
+            return await pair_info(env, g("code"))
         if method == "GET" and path == "/v1/user/context":
             uid = await resolve_uid(env, {"user_id": g("user_id"), "token": g("token")})
             return await user_context(env, uid) if uid else J({"error": "缺少用户身份"}, 400)

@@ -101,10 +101,46 @@ data class PersonHit(
     val knownFor: String? = null,
 )
 
+/**
+ * 人物详情（/v1/person/detail）：个人信息 + 简介 + 代表作（按 movie/series/variety 分类）。
+ * 后端返回结构见 worker_entry.py::person_detail；字段缺失时全部降级为空，UI 显示空态不崩。
+ */
+data class PersonDetail(
+    val id: String = "",
+    val name: String = "",
+    val image: String? = null,
+    val biography: String? = null,
+    val birthday: String? = null,
+    val placeOfBirth: String? = null,
+    val knownFor: String? = null,
+    val movies: List<WorkItem> = emptyList(),
+    val series: List<WorkItem> = emptyList(),
+    val variety: List<WorkItem> = emptyList(),
+) {
+    val hasContent get() = name.isNotBlank()
+}
+
+/**
+ * 库标记条目（/v1/user/marks/full）：作品 + 三态标记 + 已观看。
+ * state: want_watch(想看) / watched(看过) / not_watch(不喜欢) / neutral(一般) / null(仅观看)。
+ */
+data class MarkedWork(
+    val work: WorkItem,
+    val state: String? = null,
+    val watched: Boolean = false,
+)
+
 /** 发现筛选结果（/v1/filter/query） */
 data class FilterResult(
     val items: List<WorkItem> = emptyList(),
     val total: Int = 0,
+)
+
+/** 首页推荐结果（/v1/recommend）：items + 游标换批 */
+data class RecommendResult(
+    val items: List<WorkItem> = emptyList(),
+    val nextCursor: String = "",
+    val hasMore: Boolean = false,
 )
 
 /** 榜单条目（/v1/charts 只有元数据，作品列表走 filter/query） */
@@ -231,6 +267,9 @@ data class PairCodeInfo(
     val code: String,
     val expiresIn: Int = 600,
 )
+
+/** 跨设备会话类型：login=扫码登录码；input=远程录入码（手机遥控搜片） */
+enum class PairMode { LOGIN, INPUT }
 
 /**
  * 密保问题（与后端 _SECURITY_QUESTIONS 对齐）：key 传给后端，label 用于 TV 下拉显示。

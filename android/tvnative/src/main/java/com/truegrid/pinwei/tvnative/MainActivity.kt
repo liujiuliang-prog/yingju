@@ -26,9 +26,13 @@ import com.truegrid.pinwei.tvnative.ui.AccountMenuScreen
 import com.truegrid.pinwei.tvnative.ui.AuthFormScreen
 import com.truegrid.pinwei.tvnative.ui.ChangePasswordScreen
 import com.truegrid.pinwei.tvnative.ui.DetailScreen
+import com.truegrid.pinwei.tvnative.ui.InfoScreen
+import com.truegrid.pinwei.tvnative.ui.InfoKind
 import com.truegrid.pinwei.tvnative.ui.MainScaffold
+import com.truegrid.pinwei.tvnative.ui.PersonDetailScreen
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
 import com.truegrid.pinwei.tvnative.ui.RailTab
+import com.truegrid.pinwei.tvnative.ui.RemoteInputPanel
 import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
 import com.truegrid.pinwei.tvnative.ui.UpdateDialog
@@ -99,10 +103,13 @@ class MainActivity : ComponentActivity() {
 private sealed interface Screen {
     data object Home : Screen
     data object ScanLogin : Screen
+    data object RemoteInput : Screen
     data class AuthForm(val isRegister: Boolean) : Screen
     data object Account : Screen
     data object ChangePassword : Screen
     data class Detail(val item: WorkItem) : Screen
+    data class Person(val id: String, val name: String) : Screen
+    data class Info(val kind: InfoKind) : Screen
     data class Player(val video: VideoItem, val from: WorkItem) : Screen
 }
 
@@ -138,8 +145,10 @@ private fun PinweiTvApp(
         screen = when (screen) {
             is Screen.Player -> Screen.Detail((screen as Screen.Player).from)
             is Screen.Detail -> Screen.Home
+            is Screen.Person -> Screen.Home
+            is Screen.Info -> Screen.Home
             is Screen.ChangePassword -> Screen.Account
-            is Screen.Account, is Screen.ScanLogin, is Screen.AuthForm -> Screen.Home
+            is Screen.Account, is Screen.ScanLogin, is Screen.RemoteInput, is Screen.AuthForm -> Screen.Home
             Screen.Home -> Screen.Home
         }
     }
@@ -160,7 +169,13 @@ private fun PinweiTvApp(
             currentTab = currentTab,
             onTab = { currentTab = it },
             onOpenDetail = { screen = Screen.Detail(it) },
+            onOpenPerson = { id, name ->
+                inputVm.loadPerson(id)
+                screen = Screen.Person(id, name)
+            },
+            onOpenInfo = { kind -> screen = Screen.Info(kind) },
             onScanLogin = { screen = Screen.ScanLogin },
+            onRemoteInput = { screen = Screen.RemoteInput },
             onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
             onAccount = { screen = Screen.Account },
         )
@@ -168,6 +183,15 @@ private fun PinweiTvApp(
         Screen.ScanLogin -> ScanLoginPanel(
             vm = inputVm,
             onSwitchToPassword = { screen = Screen.AuthForm(isRegister = false) },
+            onBack = { screen = Screen.Home },
+        )
+
+        Screen.RemoteInput -> RemoteInputPanel(
+            vm = inputVm,
+            onGoSearch = {
+                currentTab = RailTab.Search
+                screen = Screen.Home
+            },
             onBack = { screen = Screen.Home },
         )
 
@@ -222,6 +246,18 @@ private fun PinweiTvApp(
                     )
                 }
             },
+        )
+
+        is Screen.Person -> PersonDetailScreen(
+            vm = inputVm,
+            fallbackName = s.name,
+            onOpenWork = { work -> screen = Screen.Detail(work) },
+            onBack = { screen = Screen.Home },
+        )
+
+        is Screen.Info -> InfoScreen(
+            kind = s.kind,
+            onBack = { screen = Screen.Home },
         )
 
         is Screen.Player -> {

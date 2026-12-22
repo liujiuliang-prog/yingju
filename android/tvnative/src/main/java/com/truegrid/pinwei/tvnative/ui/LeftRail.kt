@@ -40,9 +40,10 @@ import androidx.compose.ui.unit.sp
 import com.truegrid.pinwei.tvnative.data.AuthState
 import com.truegrid.pinwei.tvnative.data.UserProfile
 
-/** 左边栏导航项（设计书 §2.1 A21：一级栏目固定五项） */
+/** 左边栏导航项（设计书 §11 v1.4：主页/趋势/发现/搜索/库/账户与帮助 六项） */
 enum class RailTab(val label: String, val icon: String) {
     Home("主页", "⌂"),
+    Trend("趋势", "◈"),
     Discover("发现", "◇"),
     Search("搜索", "⌕"),
     Library("库", "▤"),
@@ -50,8 +51,8 @@ enum class RailTab(val label: String, val icon: String) {
 }
 
 /**
- * TV 竖排左边栏（设计书 §2.1）：
- * - 顶部品牌标识 + 五个一级栏目（主页/发现/搜索/库/账户与帮助）
+ * TV 竖排左边栏（设计书 §11 v1.4）：
+ * - 顶部品牌标识 + 六个一级栏目（主页/趋势/发现/搜索/库/账户与帮助）
  * - 底部账户区：游客态显示「扫码登录 / 账号登录」入口；已登录显示用户名+会员号
  * - 独立 focusGroup + focusRestorer，D-pad 上下切项不丢焦点
  */
@@ -61,6 +62,7 @@ fun LeftRail(
     auth: AuthState,
     onTab: (RailTab) -> Unit,
     onScanLogin: () -> Unit,
+    onRemoteInput: () -> Unit,
     onPasswordLogin: () -> Unit,
     onAccount: () -> Unit,
     railListRequester: FocusRequester,
@@ -106,6 +108,7 @@ fun LeftRail(
         AccountRailSection(
             auth = auth,
             onScanLogin = onScanLogin,
+            onRemoteInput = onRemoteInput,
             onPasswordLogin = onPasswordLogin,
             onAccount = onAccount,
             accountRequester = accountRequester,
@@ -148,6 +151,7 @@ private fun RailNavItem(
 private fun AccountRailSection(
     auth: AuthState,
     onScanLogin: () -> Unit,
+    onRemoteInput: () -> Unit,
     onPasswordLogin: () -> Unit,
     onAccount: () -> Unit,
     accountRequester: FocusRequester,
@@ -170,6 +174,14 @@ private fun AccountRailSection(
                 sub = auth.user!!.autoId.ifBlank { "已登录" },
                 onClick = onAccount,
                 focusRequester = accountRequester,
+            )
+            // v2.16.0：远程录入——手机扫码后遥控搜片，电视实时跟随
+            RailAccountButton(
+                primary = false,
+                icon = "⌕",
+                label = "手机遥控搜片",
+                sub = "扫码后用手机输入，电视跟着搜",
+                onClick = onRemoteInput,
             )
         } else {
             // 游客态：扫码登录（主）+ 账号密码（保底）

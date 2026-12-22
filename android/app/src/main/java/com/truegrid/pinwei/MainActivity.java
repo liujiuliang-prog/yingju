@@ -25,12 +25,18 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -49,9 +55,14 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
     private static final String TAG = "PinweiAPK";
-    // 外壳契约（冻结，勿随 Web 改动）：BASE_URL 指向生产域。
-    // Web 的 UI/功能/bug 修复通过 Pages 部署即时生效，无需改此常量或重打包 APK。
-    // 仅当域名/路径真正迁移时才改这里并重出包。详见 APP外壳契约_v1.md。
+    // v1.0.18：内置网页版——界面 HTML 打包进 assets，但用「真实 https 域名 + 请求拦截」
+    // 的方式提供，而非 file://。背景：
+    //   - v1.0.17 用 file:///android_asset/ 加载，origin=null，Android WebView 下
+    //     file:// 跨域 POST(fetch→https://api.truegrid.cc.cd 登录)会挂起→登录卡"处理中"。
+    //   - 改用 https://truegrid.cc.cd 作页面 origin（正常 https 环境，登录/跨域全正常），
+    //     再用 shouldInterceptRequest 把该域名的 index.html 及静态资源替换为 assets 内置版，
+    //     既不依赖线上旧站点、又不破坏 WebView 的 CORS/登录/存储行为。
+    // 只内置"界面代码"；电影/评分/简介等"内容数据"仍实时请求 https://api.truegrid.cc.cd。
     private static final String BASE_URL = "https://truegrid.cc.cd/";
 
     private WebView web;
@@ -99,6 +110,8 @@ public class MainActivity extends Activity {
         AdSplash.init(this);
 
         configureWebView();
+        // v1.0.18：页面走真实 https 域名（正常 origin），由 shouldInterceptRequest 提供内置网页。
+        // 必须带 ?mode= 让网页锁定正确的手机/电视模式，否则按 UA/屏宽误判（手机可能被当 TV）。
         web.loadUrl(BASE_URL + "?mode=" + (isTv ? "tv" : "mobile"));
     }
 
@@ -113,11 +126,20 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(false);
-        // v1.0.4：Web 侧高频迭代（登录态/账号菜单等即时修复），真机 WebView 用默认缓存
-        // 会命中旧页面导致"修复已上线但真机仍是老行为"。强制不走缓存，每次启动取线上最新。
-        // 本应用是轻量 SPA（单页 <600KB），无缓存的性能代价可忽略。
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // v1.0.17 内置网页：允许加载 assets 里的本地 HTML/JS/CSS/SVG。
+        s.setAllowFileAccess(true);
+        // file:// 页面要 fetch 后台 https://api.truegrid.cc.cd（CORS=*），
+        // 必须放行 file→任意来源的跨域，否则界面数据全线加载失败。
+        // API 29+ 官方建议改 WebViewAssetLoader，但本工程零第三方依赖、minSdk21，
+        // 此开关在 targetSdk34 仍有效，真机可控。
+        s.setAllowUniversalAccessFromFileURLs(true);
+        // v1.0.19 性能优化：v1.0.4 曾因"怕命中旧页面"设 LOAD_NO_CACHE，但那时界面是线上 SPA；
+        // v1.0.17 起界面已内置进 assets（shouldInterceptRequest 本地返回），页面代码随 APK 更新，
+        // 不存在"命中旧页面"风险。而 LOAD_NO_CACHE 会强制让带一年强缓存的 TMDB 海报
+        // (cache-control: max-age=31919000) 每次都重新走网络，首屏十几张图 2s TTFB 叠加，
+        // 这是访问慢的主因之一。改回 LOAD_DEFAULT：静态图命中缓存秒开；API 无 cache-control
+        // 仍每次走网络保证数据新鲜；版本检查 checkAppUpdate 带 t=Date.now() 破缓存，更新照常即时生效。
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         String ua = s.getUserAgentString();
         if (ua == null || ua.isEmpty()) {
             ua = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
@@ -139,6 +161,43 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 return handleExternalUrl(request.getUrl().toString());
+            }
+
+            // v1.0.18：把内置网页"注入"到真实 https 域名下，保持正常 origin（登录/跨域/存储
+            // 全部按标准 https 行为），同时界面用 assets 里的新版，不依赖线上旧站点。
+            // 仅拦截首页与其静态资源；api.truegrid.cc.cd 是另一子域，登录 API 照常走网络。
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri == null) return null;
+                String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.US);
+                if (!host.equals("truegrid.cc.cd") && !host.equals("www.truegrid.cc.cd")) return null;
+                String path = uri.getPath() == null ? "/" : uri.getPath();
+                String asset = null;
+                String mime = "text/html";
+                if (path.equals("/") || path.equals("/index.html") || path.equals("/?mode=mobile") || path.equals("/?mode=tv")) {
+                    asset = "index.html";
+                } else if (path.equals("/phone-input.html") || path.equals("/phone-input")) {
+                    // v1.0.29：配对页内置进 APK——扫码后走新版界面（登录码/远程录入码分流），
+                    // 不再依赖线上 truegrid.cc.cd 旧页。保持 https origin 让 localStorage 登录态可用。
+                    asset = "phone-input.html";
+                } else if (path.equals("/qrcode.min.js")) {
+                    asset = "qrcode.min.js"; mime = "application/javascript";
+                } else if (path.equals("/brand-mark.svg")) {
+                    asset = "brand-mark.svg"; mime = "image/svg+xml";
+                } else if (path.equals("/favicon.svg")) {
+                    asset = "favicon.svg"; mime = "image/svg+xml";
+                } else if (path.equals("/version.json")) {
+                    asset = "version.json"; mime = "application/json";
+                }
+                if (asset == null) return null; // 其它路径（apk/配对页/下载/API）走网络
+                try {
+                    InputStream is = getAssets().open(asset);
+                    return new WebResourceResponse(mime, "UTF-8", is);
+                } catch (IOException e) {
+                    Log.w(TAG, "asset missing: " + asset);
+                    return null;
+                }
             }
         });
 
@@ -186,6 +245,17 @@ public class MainActivity extends Activity {
      * 返回 boolean 给网页，便于 UI 反馈。所有调用都在 UI 线程执行。
      */
     public class PinweiBridge {
+        /** 024：片花/影评搜索页用系统浏览器(Custom Tabs)打开，返回键回本应用。 */
+        @android.webkit.JavascriptInterface
+        public boolean openUrl(final String url) {
+            if (url == null || url.trim().isEmpty()) return false;
+            runOnUiThread(() -> {
+                try { openInCustomTab(Uri.parse(url.trim())); }
+                catch (Exception e) { Log.w(TAG, "openUrl failed: " + url, e); }
+            });
+            return true;
+        }
+
         @android.webkit.JavascriptInterface
         public boolean shareSearch(final String keyword) {
             if (keyword == null || keyword.trim().isEmpty()) return false;

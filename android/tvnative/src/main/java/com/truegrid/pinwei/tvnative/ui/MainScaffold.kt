@@ -21,9 +21,9 @@ import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
- * 主框架（设计书 §2.1）：竖排左边栏 + 右侧内容区。
- * - 左边栏五个一级栏目（主页/发现/搜索/库/账户与帮助）；内容区按 RailTab 切换。
- * - 主页/发现/搜索/库/榜单均为完整页；账户与帮助复用账户菜单+帮助入口。
+ * 主框架（设计书 §11 v1.4）：竖排左边栏 + 右侧内容区。
+ * - 左边栏六个一级栏目（主页/趋势/发现/搜索/库/账户与帮助）；内容区按 RailTab 切换。
+ * - 主页=推荐流；趋势=热播+榜单；发现/搜索/库均为完整页；账户与帮助复用账户菜单+帮助入口。
  */
 @Composable
 fun MainScaffold(
@@ -31,7 +31,10 @@ fun MainScaffold(
     currentTab: RailTab,
     onTab: (RailTab) -> Unit,
     onOpenDetail: (WorkItem) -> Unit,
+    onOpenPerson: (String, String) -> Unit,
+    onOpenInfo: (InfoKind) -> Unit,
     onScanLogin: () -> Unit,
+    onRemoteInput: () -> Unit,
     onPasswordLogin: () -> Unit,
     onAccount: () -> Unit,
 ) {
@@ -45,6 +48,7 @@ fun MainScaffold(
             auth = auth,
             onTab = onTab,
             onScanLogin = onScanLogin,
+            onRemoteInput = onRemoteInput,
             onPasswordLogin = onPasswordLogin,
             onAccount = onAccount,
             railListRequester = railListRequester,
@@ -54,12 +58,14 @@ fun MainScaffold(
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when (currentTab) {
                 RailTab.Home -> HomeScreen(vm = vm, onOpenDetail = onOpenDetail)
+                RailTab.Trend -> TrendScreen(vm = vm, onOpenDetail = onOpenDetail)
                 RailTab.Discover -> DiscoverScreen(vm = vm, onOpenDetail = onOpenDetail)
-                RailTab.Search -> SearchScreen(vm = vm, onOpenDetail = onOpenDetail)
+                RailTab.Search -> SearchScreen(vm = vm, onOpenDetail = onOpenDetail, onOpenPerson = onOpenPerson)
                 RailTab.Library -> LibraryScreen(vm = vm, auth = auth, onOpenDetail = onOpenDetail, onScanLogin = onScanLogin, onPasswordLogin = onPasswordLogin)
                 RailTab.AccountHelp -> AccountHelpScreen(
                     vm = vm, auth = auth,
                     onScanLogin = onScanLogin, onPasswordLogin = onPasswordLogin, onAccount = onAccount,
+                    onOpenInfo = onOpenInfo,
                 )
             }
         }

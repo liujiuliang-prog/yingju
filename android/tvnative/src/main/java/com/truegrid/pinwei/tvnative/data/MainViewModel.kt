@@ -15,11 +15,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-/** 首页 UI 状态 */
+/** 首页 UI 状态（设计书 §11.1：主页＝纯推荐流） */
 data class HomeState(
     val loading: Boolean = true,
     val rows: List<ContentRow> = emptyList(),
     val error: String? = null,
+    val nextCursor: String = "",      // 换批游标
+    val hasMore: Boolean = true,
+    val switching: Boolean = false,   // 换批中的转圈态
 )
 
 /** 浏览类栏目（搜索/发现/榜单/库）共用状态 */
@@ -29,11 +32,19 @@ data class BrowseState(
     val people: List<PersonHit> = emptyList(),
     val charts: List<ChartEntry> = emptyList(),
     val hotGroups: List<HotGroup> = emptyList(),
+    val markedWorks: List<MarkedWork> = emptyList(),   // 库页：作品 + 标记态
     val total: Int = 0,
     val message: String? = null,   // 空态提示，如「榜单数据准备中」
 ) {
-    val isEmpty get() = works.isEmpty() && people.isEmpty() && charts.isEmpty() && hotGroups.isEmpty()
+    val isEmpty get() = works.isEmpty() && people.isEmpty() && charts.isEmpty() && hotGroups.isEmpty() && markedWorks.isEmpty()
 }
+
+/** 人物详情加载状态（独立 flow，避免污染浏览类 browse） */
+data class PersonDetailState(
+    val loading: Boolean = false,
+    val detail: PersonDetail? = null,
+    val error: String? = null,
+)
 
 /** 扫码登录状态：code 用于生成二维码与轮询 */
 data class PairState(
@@ -43,6 +54,7 @@ data class PairState(
     val success: Boolean = false,
     val expired: Boolean = false,
     val error: String? = null,
+    val statusMsg: String = "",   // 远程录入：最近一次同步的搜词提示
 )
 
 /** APP 版本更新状态：info=null 表示未检查/无结果；checking 用于 UI 转圈 */
@@ -60,6 +72,10 @@ class MainViewModel : ViewModel() {
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
 
+    // 人物详情（点搜索结果人名进入）
+    private val _personDetail = MutableStateFlow(PersonDetailState())
+    val personDetail: StateFlow<PersonDetailState> = _personDetail
+
     /** BUG-006：详情页已喜欢的影人（name -> role），本地记忆，本轮点击态 */
     private val _likedCrew = MutableStateFlow<Set<String>>(emptySet())
     val likedCrew: StateFlow<Set<String>> = _likedCrew
@@ -71,9 +87,16 @@ class MainViewModel : ViewModel() {
     private val _auth = MutableStateFlow(AuthState())
     val auth: StateFlow<AuthState> = _auth
 
-    /** 扫码登录：配对码 + 状态文案。code 为空表示未开始 */
+    /** 扫码登录 / 远程录入：配对码 + 状态文案。code 为空表示未开始 */
     private val _pair = MutableStateFlow(PairState())
     val pair: StateFlow<PairState> = _pair
+
+    /** 远程录入：手机推来的搜词队列（一次性消费）。SearchScreen 观察后触发 doSearch。 */
+    private val _remoteQuery = MutableStateFlow<String?>(null)
+    val remoteQuery: StateFlow<String?> = _remoteQuery
+    fun consumeRemoteQuery() { _remoteQuery.value = null }
+
+    private var remoteJob: Job? = null
 
     // ---------- APP 版本更新 ----------
     private val _update = MutableStateFlow(UpdateState())
@@ -181,7 +204,10 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** 游客态进入：生成配对码并开始轮询等待手机授权 */
+    /**
+     * 游客态进入：生成「扫码登录码」并开始轮询等待手机授权。
+     * mode=LOGIN。手机扫码后在配对页点「同意登录电视」push token+user。
+     */
     fun startPairLogin() {
         if (_auth.value.isLoggedIn) return
         viewModelScope.launch {
@@ -200,6 +226,55 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /**
+     * v2.16.0 远程录入：已登录态生成「远程录入码」，把 TV 当前账号 user_id 作为
+     * owner_id 写入会话；手机扫码后只有同账号才能推搜词。轮询 search 消息 → 触发搜索。
+     */
+    fun startRemoteInput() {
+        val uid = _auth.value.user?.userId
+        if (uid.isNullOrBlank()) return
+        viewModelScope.launch {
+            _pair.value = PairState(loading = true)
+            try {
+                val info = ApiClient.pairCreate("input", ownerId = uid)
+                if (info.code.isBlank()) {
+                    _pair.value = PairState(error = "获取二维码失败，请重试")
+                    return@launch
+                }
+                _pair.value = PairState(code = info.code, expiresIn = info.expiresIn)
+                startRemotePolling(info.code)
+            } catch (e: Exception) {
+                _pair.value = PairState(error = e.message ?: "网络连接失败")
+            }
+        }
+    }
+
+    private fun startRemotePolling(code: String) {
+        remoteJob?.cancel()
+        remoteJob = viewModelScope.launch {
+            var attempts = 0
+            val maxAttempts = 400
+            var lastStatus = ""
+            while (isActive && attempts < maxAttempts && !_pair.value.expired) {
+                delay(1200)
+                val msgs = ApiClient.pairPoll(code)
+                msgs.filter { it.type == "search" && !it.text.isNullOrBlank() }.forEach { m ->
+                    _remoteQuery.value = m.text
+                    lastStatus = "已同步：${m.text}"
+                    _pair.value = _pair.value.copy(statusMsg = lastStatus)
+                }
+                attempts++
+            }
+            if (attempts >= maxAttempts) _pair.value = _pair.value.copy(expired = true)
+        }
+    }
+
+    /**
+     * 登录码轮询（加固 v2.16.0）：
+     * - 拿到 login 消息后，即便 user 解析失败也绝不直接 break——先尽力用 token 调
+     *   session 补用户信息；严格落库成功后才停轮询。修复"手机已同意、TV 没登录"。
+     * - 登录成功后 _auth 更新会触发 MainActivity 的自动返回首页逻辑。
+     */
     private fun startPolling(code: String) {
         pollJob?.cancel()
         pollJob = viewModelScope.launch {
@@ -210,14 +285,29 @@ class MainViewModel : ViewModel() {
                 val msgs = ApiClient.pairPoll(code)
                 val login = msgs.firstOrNull { it.type == "login" && !it.token.isNullOrBlank() }
                 if (login != null) {
-                    val store = tokenStore ?: break
-                    val user = login.user ?: ApiClient.session(login.token!!)
-                    if (user != null) {
-                        store.saveLogin(login.token!!, user)
-                        _auth.value = AuthState(user = user, token = login.token)
-                        _pair.value = PairState(code = code, success = true)
+                    val token = login.token!!
+                    val store = tokenStore
+                    if (store == null) {
+                        // tokenStore 未就绪：不放弃，下一轮再试
+                        attempts++
+                        continue
                     }
-                    break
+                    // 兜底：user 缺失时用 token 向后端 session 取；仍失败用最小资料，保证能落地
+                    val user = login.user
+                        ?: ApiClient.session(token)
+                        ?: runCatching {
+                            com.truegrid.pinwei.tvnative.data.UserProfile(
+                                userId = "",
+                                username = "品味用户",
+                            )
+                        }.getOrNull()
+                    if (user != null) {
+                        store.saveLogin(token, user)
+                        _auth.value = AuthState(user = user, token = token)
+                        _pair.value = PairState(code = code, success = true)
+                        break   // 仅成功落库后才停
+                    }
+                    // user==null 极端情况：继续轮询，不 break
                 }
                 attempts++
             }
@@ -230,12 +320,14 @@ class MainViewModel : ViewModel() {
     fun stopPairPolling() {
         pollJob?.cancel()
         pollJob = null
+        remoteJob?.cancel()
+        remoteJob = null
     }
 
-    /** 重新生成配对码（过期后重试） */
+    /** 重新生成配对码（过期后重试）：按当前 mode 决定重新 login 还是 remote */
     fun refreshPairCode() {
         stopPairPolling()
-        startPairLogin()
+        if (_auth.value.isLoggedIn) startRemoteInput() else startPairLogin()
     }
 
     // ---------- APP 版本更新 ----------
@@ -303,35 +395,67 @@ class MainViewModel : ViewModel() {
         if (_inputMode.value != mode) _inputMode.value = mode
     }
 
+    /**
+     * 首页推荐流（设计书 §11.1：主页＝100% 个性化推荐流）。
+     * 主路径 /v1/recommend（游标换批）；失败降级 /v1/recommend/curated 公共推荐，绝不空着。
+     */
     fun loadHome() {
         viewModelScope.launch {
             _home.value = HomeState(loading = true)
-            // IP 归属 / 唤起规则表 / 首页数据并行加载（失败有兜底，不阻塞海报墙）
+            // IP 归属 / 唤起规则表并行加载（失败有兜底，不阻塞推荐流）
             launch { _geo.value = ApiClient.geo() }
             launch { ApiClient.appRoutingRules()?.let { _routingRules.value = it } }
-            // 整体看门狗：国产电视 DNS 解析可能卡住（OkHttp connectTimeout 不含 DNS 解析），
-            // 30s 仍未出结果则主动落到错误态，杜绝"无限转圈"，用户可点重试。
+            // 整体看门狗：国产电视 DNS 解析可能卡住，30s 主动落错误态，杜绝无限转圈。
             try {
                 withTimeout(30_000L) {
-                    // 首页精选 24 部作为主海报墙；再按 home/grid 的 slot 分一行"近期佳作"
-                    val curated = ApiClient.curated()
+                    val uid = _auth.value.user?.userId ?: "guest"
+                    var r = ApiClient.recommend(userId = uid)
+                    if (r.items.isEmpty()) {
+                        // 降级：公共推荐（curated），保证首屏有内容
+                        val fallback = ApiClient.curated()
+                        r = RecommendResult(items = fallback, hasMore = false)
+                    }
                     val rows = mutableListOf<ContentRow>()
-                    if (curated.isNotEmpty()) {
-                        rows += ContentRow("为你精选", curated)
-                    }
-                    try {
-                        val grid = ApiClient.homeGrid()
-                        val recent = grid.filter { it.slotKey == "recent" || it.slot?.contains("近期") == true }
-                        if (recent.isNotEmpty()) rows += ContentRow("近期佳作", recent.take(24))
-                    } catch (_: Exception) {
-                        // 第二行失败不影响主海报墙
-                    }
-                    _home.value = HomeState(loading = false, rows = rows)
+                    if (r.items.isNotEmpty()) rows += ContentRow("本站个性推荐", r.items)
+                    _home.value = HomeState(
+                        loading = false, rows = rows,
+                        nextCursor = r.nextCursor, hasMore = r.hasMore,
+                    )
                 }
             } catch (e: TimeoutCancellationException) {
                 _home.value = HomeState(loading = false, error = "连接超时，请检查网络后重试")
             } catch (e: Exception) {
                 _home.value = HomeState(loading = false, error = e.message ?: "加载失败")
+            }
+        }
+    }
+
+    /** 换一批：用上一批 next_cursor 拉下一批；到底后从头再来。逐批排除已展示，避免重复。 */
+    fun loadMoreRecommend() {
+        val cur = _home.value
+        if (cur.switching) return
+        viewModelScope.launch {
+            _home.value = cur.copy(switching = true)
+            try {
+                withTimeout(30_000L) {
+                    val uid = _auth.value.user?.userId ?: "guest"
+                    val cursor = if (cur.hasMore && cur.nextCursor.isNotBlank()) cur.nextCursor else ""
+                    var r = ApiClient.recommend(cursor = cursor, userId = uid)
+                    if (r.items.isEmpty() && cursor.isNotBlank()) {
+                        r = ApiClient.recommend(userId = uid) // 到底重头
+                    }
+                    if (r.items.isNotEmpty()) {
+                        _home.value = HomeState(
+                            loading = false,
+                            rows = listOf(ContentRow("本站个性推荐", r.items)),
+                            nextCursor = r.nextCursor, hasMore = r.hasMore,
+                        )
+                    } else {
+                        _home.value = cur.copy(switching = false)
+                    }
+                }
+            } catch (e: Exception) {
+                _home.value = cur.copy(switching = false)
             }
         }
     }
@@ -437,17 +561,18 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断） */
+    /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。用 marksFull 一次拿作品+三态。 */
     fun loadLibrary() {
         val u = _auth.value.user
-        if (u == null) { _browse.value = BrowseState(message = "登录后查看你的标记与口味档案"); return }
+        val token = _auth.value.token
+        if (u == null || token == null) { _browse.value = BrowseState(message = "登录后查看你的标记与口味档案"); return }
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
             try {
                 withTimeout(30_000L) {
-                    val items = ApiClient.marks(u.userId)
+                    val items = ApiClient.marksFull(token, u.userId)
                     _browse.value = BrowseState(
-                        works = items,
+                        markedWorks = items,
                         message = if (items.isEmpty()) "还没有标记，去发现页挑几部吧" else null,
                     )
                 }
@@ -457,8 +582,28 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** 人物详情：点搜索结果人名进入。 */
+    fun loadPerson(id: String) {
+        viewModelScope.launch {
+            _personDetail.value = PersonDetailState(loading = true)
+            try {
+                withTimeout(30_000L) {
+                    val d = ApiClient.personDetail(id)
+                    _personDetail.value = if (d.hasContent) {
+                        PersonDetailState(detail = d)
+                    } else {
+                        PersonDetailState(error = "人物信息暂不可用")
+                    }
+                }
+            } catch (e: Exception) {
+                _personDetail.value = PersonDetailState(error = e.message ?: "加载失败")
+            }
+        }
+    }
+
     override fun onCleared() {
         pollJob?.cancel()
+        remoteJob?.cancel()
         super.onCleared()
     }
 }

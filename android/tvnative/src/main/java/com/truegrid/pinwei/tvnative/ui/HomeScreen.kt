@@ -3,6 +3,8 @@
 package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,14 +30,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -94,10 +102,13 @@ fun HomeScreen(
             else -> HomeContent(
                 rows = state.rows,
                 inputMode = inputMode,
+                switching = state.switching,
+                switchKey = state.nextCursor,
                 wallRequester = wallRequester,
                 firstPosterRequester = firstPosterRequester,
                 topBarRequester = topBarRequester,
                 onOpenDetail = onOpenDetail,
+                onSwitch = { vm.loadMoreRecommend() },
             )
         }
     }
@@ -107,10 +118,13 @@ fun HomeScreen(
 private fun HomeContent(
     rows: List<ContentRow>,
     inputMode: TvInputMode,
+    switching: Boolean,
+    switchKey: String,
     wallRequester: FocusRequester,
     firstPosterRequester: FocusRequester,
     topBarRequester: FocusRequester,
     onOpenDetail: (WorkItem) -> Unit,
+    onSwitch: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -123,8 +137,8 @@ private fun HomeContent(
         ),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
-        item { TopBar(topBarRequester) }
-        items(rows, key = { it.title }) { row ->
+        item { TopBar(topBarRequester, switching, onSwitch) }
+        items(rows, key = { row -> row.title + switchKey }) { row ->
             val index = rows.indexOf(row)
             PosterRow(
                 row = row,
@@ -141,11 +155,13 @@ private fun HomeContent(
 }
 
 @Composable
-private fun TopBar(requester: FocusRequester) {
+private fun TopBar(requester: FocusRequester, switching: Boolean, onSwitch: () -> Unit) {
+    var switchFocused by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
+            .fillMaxWidth()
             .padding(bottom = 8.dp)
             .focusRequester(requester)
             .focusable(true),
@@ -158,6 +174,27 @@ private fun TopBar(requester: FocusRequester) {
             fontSize = 16.sp,
             modifier = Modifier.padding(start = 8.dp, top = 8.dp),
         )
+        Spacer(Modifier.weight(1f))
+        // 设计书 §11.1：推荐语境的「换一批」动作置于推荐流顶部
+        Box(
+            Modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                .background(if (switchFocused) TvSpec.Accent else Color(0xFF1A1E25))
+                .border(1.dp, TvSpec.Accent, androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                .scale(if (switchFocused) 1.05f else 1f)
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .focusable(true)
+                .onFocusChanged { switchFocused = it.isFocused }
+                .clickable(enabled = !switching, onClick = onSwitch),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (switching) "换批中…" else "⟳ 换一批",
+                color = if (switchFocused) TvSpec.Bg else TvSpec.Accent,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
 

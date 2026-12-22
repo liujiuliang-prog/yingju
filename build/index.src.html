@@ -274,6 +274,12 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .top-search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#12161B;padding:0 38px 0 15px;outline:none}
 .top-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,161,92,.12)}
 .top-search .go{position:absolute;right:6px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+/* 022：搜索栏最右端扫码按钮（登录后+有相机可见）。通用取景框SVG，主题色。 */
+.top-search .m-scan-btn{position:absolute;right:36px;top:5px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--accent2);cursor:pointer;outline:none}
+.top-search .m-scan-btn:focus{border:2px solid var(--accent);color:var(--accent)}
+.top-search .m-scan-btn.hidden{display:none}
+/* 有扫码按钮时，输入文字右内边距加大，避免压到扫码/搜索图标 */
+.top-search:has(.m-scan-btn:not(.hidden)) input{padding-right:74px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
 /* v1.31 测试中反馈入口：横版显示完整文案，竖版缩为 ✎ 图标不占顶栏空间。 */
 .test-fb-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(198,161,92,.45);background:rgba(198,161,92,.10);color:var(--accent2,#C6A15C);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;outline:none}
@@ -482,6 +488,25 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .me-row{border-bottom:1px solid rgba(255,255,255,.06)}
 .mobile .me-card .me-row:last-child{border-bottom:0}
 .mobile .me-version-row{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:0 16px;font-size:15px;font-weight:600}
+/* v1.0.27（019）：账号管理手风琴——分组标题就地展开、一次一组、内容紧跟标题（设计书 B4） */
+.mobile .me-acc-group{border-bottom:1px solid rgba(255,255,255,.06)}
+.mobile .me-acc-group:last-child{border-bottom:0}
+.mobile .me-acc-head{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:0 16px;border:0;background:transparent;color:var(--text);font-size:15px;font-weight:700;text-align:left;outline:none}
+.mobile .me-acc-head .me-rico{width:22px;flex:none;text-align:center;font-size:16px;color:var(--accent2)}
+.mobile .me-acc-head .me-acc-label{flex:1;min-width:0}
+.mobile .me-acc-head .me-acc-arrow{flex:none;color:var(--dim);font-size:13px;font-weight:600;transition:transform .18s}
+.mobile .me-acc-head.on .me-acc-arrow{transform:rotate(90deg);color:var(--accent2)}
+.mobile .me-acc-panel{display:none;padding:0 16px 14px}
+.mobile .me-acc-group.open .me-acc-panel{display:block}
+.mobile .me-acc-sub{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:0 6px;border:0;border-bottom:1px solid rgba(255,255,255,.05);background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left;outline:none}
+.mobile .me-acc-sub:last-child{border-bottom:0}
+.mobile .me-acc-sub .me-acc-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+.mobile .me-acc-sub.on .me-acc-dot{background:var(--accent2)}
+.mobile .me-acc-sub .me-acc-sublabel{flex:1;min-width:0}
+.mobile .me-acc-sub .me-acc-chev{color:var(--dim2);font-size:17px;flex:none}
+.mobile .me-acc-sub.me-acc-danger{color:#e88b7f}
+.mobile .me-acc-body{margin-top:10px}
+.mobile .me-acc-body .ac-card{padding:14px;border-radius:12px}
 /* v1.66 未登录个性化内容门槛引导（推荐/库）：无偏好历史→不拉空画像推荐，给公共入口+登录引导 */
 .auth-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 28px;gap:12px;min-height:52vh}
 .auth-gate .ag-ico{font-size:52px;line-height:1;color:var(--accent);opacity:.85;margin-bottom:6px;
@@ -808,6 +833,13 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .reco-kind{display:flex;gap:8px;margin-bottom:10px}
 .reco-kind button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:10px;padding:10px;font-weight:800;font-size:14px}
 .reco-kind button.on{background:var(--accent);border-color:var(--accent);color:#161206}
+/* v1.0.27（021）：推荐页电影/电视剧一级切换——独立成块、放大、金色选中态，用户一眼可见 */
+.reco-kind-primary{margin:0 0 14px;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}
+.reco-kind-primary .reco-kind-title{display:block;font-size:13px;font-weight:700;color:var(--dim);margin:0 0 8px 2px;letter-spacing:.02em}
+.reco-kind-primary .reco-kind{display:flex;gap:10px;margin:0}
+.reco-kind-primary .reco-kind button{flex:1;padding:14px 10px;font-size:17px;font-weight:900;border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,#1c222c,#141920);color:var(--text)}
+.reco-kind-primary .reco-kind button.on{background:linear-gradient(180deg,#d9b56a,var(--accent));border-color:var(--accent);color:#161206;box-shadow:0 4px 18px rgba(198,161,92,.28)}
+.reco-kind-primary .reco-kind button.focus{outline:3px solid var(--focus);outline-offset:2px}
 /* v1.20 横版频道切换：宽度收敛，遥控器焦点清晰，不撑满宽屏 */
 .tv-reco-kind{max-width:360px}
 .tv-reco-kind button{padding:12px 18px;font-size:15px}
@@ -999,6 +1031,10 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vcard{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:#1B2027 center/cover no-repeat;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end}
 .vcard.bili{background:linear-gradient(135deg,#3a2733,#1B2027)}
+/* 024：片花/影评=搜索入口卡（不推荐具体视频），主题渐变+放大镜，表示"去搜索" */
+.vcard.vsearch{background:linear-gradient(135deg,rgba(198,161,92,.16),#1B2027 70%);border-color:rgba(198,161,92,.35)}
+.vcard.vsearch .vplay{font-size:30px;color:var(--accent2)}
+.vcard.vsearch:focus{border-color:var(--accent)}
 .vcard .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;text-shadow:0 2px 8px #000;background:rgba(0,0,0,.18)}
 .vcard .vsrc{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;letter-spacing:.2px}
 .vcard .vcap{position:relative;width:100%;padding:6px 8px;font-size:11px;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));max-height:48px;overflow:hidden}
@@ -1027,6 +1063,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .action-btn[data-act="dislike"].on{background:rgba(228,91,91,.18);border-color:var(--red);color:#FF9999}
 .action-btn[data-act="so-so"].on{background:rgba(91,155,255,.16);border-color:var(--blue);color:#9DC2FF}
 .action-btn.play{opacity:.45;cursor:not-allowed}
+/* 023：▶ 播放主按钮——醒目金色实心，固定占满一行（手机端），区别于普通标记按钮。 */
+.action-btn.play-main,.mobile .actions .action-btn.play-main{grid-column:1 / -1;background:linear-gradient(135deg,var(--accent),#B08A4E);border-color:var(--accent);color:#161206;font-weight:900;min-height:46px;font-size:15px;box-shadow:0 3px 14px rgba(198,161,92,.22)}
+.action-btn.play-main:focus{outline:3px solid var(--focus);outline-offset:2px}
 /* 正版观看渠道（CPS）：有渠道时金色可点，无渠道保留禁用态 */
 .watch-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .action-btn.watch{background:linear-gradient(135deg,rgba(198,161,92,.22),rgba(198,161,92,.10));border-color:var(--accent);color:var(--accent2);cursor:pointer;opacity:1;display:inline-flex;align-items:center;gap:8px}
@@ -1494,6 +1533,8 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
     <div class="top-search suggest-wrap">
       <input id="q-top" type="search" autocomplete="off" data-i18n="您可以搜索一切…" aria-label="搜索" placeholder="您可以搜索一切…">
       <button class="go" id="q-top-go" aria-label="搜索">⌕</button>
+      <!-- 022：搜索栏最右端扫码图标（登录后+有相机可见，扫TV配对码）。通用取景框SVG，不引外部库。 -->
+      <button class="m-scan-btn focusable hidden" id="m-scan-btn" type="button" aria-label="扫一扫" title="扫一扫" data-i18n-title="扫一扫"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
       <div class="suggest hidden" id="sug-top"></div>
     </div>
     <div class="top-actions">
@@ -1880,6 +1921,7 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '横版：按住方向键快速翻页，松手自动停在居中影片并放大；选中后按 ≡ 或长按 OK 0.8 秒，用方向键标出喜好。竖版长按海报可直接标记。播放功能即将推出。',
     '请先选中一部影片': '请先选中一部影片',
     '播放（规划中）': '播放（功能开发中）',
+    '播放': '播放',
     '复制搜索词': '复制搜索词',
     '已复制搜索词': '已复制，去播放器搜索即可',
     '分享到播放器': '分享到播放器',
@@ -1937,6 +1979,7 @@ const I18N = {
     '女': '女',
     '没有找到相关作品或人物': '没找到相关作品或影人',
     '作品': '作品',
+    '推荐类型': '推荐类型',
     '人物': '影人',
     '方向键移动焦点 · OK确认 · ≡快捷菜单': '用方向键选片 · 按 OK 打开 · ≡ 更多',
     '类型': '类型',
@@ -2284,6 +2327,7 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '橫版：按住方向鍵快速翻頁，鬆手自動停在居中影片並放大；選中後按 ≡ 或長按 OK 0.8 秒，用方向鍵標出喜好。豎版長按海報可直接標記。播放功能即將推出。',
     '请先选中一部影片': '請先選中一部影片',
     '播放（规划中）': '播放（功能開發中）',
+    '播放': '播放',
     '复制搜索词': '複製搜尋詞',
     '已复制搜索词': '已複製，去播放器搜尋即可',
     '分享到播放器': '分享到播放器',
@@ -2341,6 +2385,7 @@ const I18N = {
     '女': '女',
     '没有找到相关作品或人物': '沒找到相關作品或影人',
     '作品': '作品',
+    '推荐类型': '推薦類型',
     '人物': '影人',
     '方向键移动焦点 · OK确认 · ≡快捷菜单': '用方向鍵選片 · 按 OK 開啟 · ≡ 更多',
     '类型': '類型',
@@ -2693,6 +2738,7 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': 'Landscape: hold a D-pad key to scroll fast, release to snap to the center card; press ≡ or hold OK for 0.8s to rate. Portrait: long-press a poster to mark. Playback coming soon.',
     '请先选中一部影片': 'Please select a title first',
     '播放（规划中）': 'Play (In Development)',
+    '播放': 'Play',
     '复制搜索词': 'Copy search term',
     '已复制搜索词': 'Copied — paste it in your player',
     '分享到播放器': 'Share to player',
@@ -2750,6 +2796,7 @@ const I18N = {
     '女': 'Female',
     '没有找到相关作品或人物': 'No matching titles or people',
     '作品': 'Titles',
+    '推荐类型': 'What to watch',
     '人物': 'People',
     '方向键移动焦点 · OK确认 · ≡快捷菜单': 'Arrow keys to pick · OK to open · ≡ More',
     '类型': 'Type',
@@ -3102,6 +3149,7 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '横画面：方向キー長押しで高速スクロール、離すと中央の作品にフォーカス。≡ または OK 長押しで方向キー評価。縦画面はポスター長押しで評価できます。再生機能は準備中です。',
     '请先选中一部影片': '先に作品を選択してください',
     '播放（规划中）': '再生（機能開発中）',
+    '播放': '再生',
     '复制搜索词': '検索語をコピー',
     '已复制搜索词': 'コピーしました。プレイヤーで検索してください',
     '分享到播放器': 'プレイヤーで検索',
@@ -3159,6 +3207,7 @@ const I18N = {
     '女': '女性',
     '没有找到相关作品或人物': '関連する作品や人物が見つかりませんでした',
     '作品': '作品',
+    '推荐类型': 'おすすめの種類',
     '人物': '人物',
     '方向键移动焦点 · OK确认 · ≡快捷菜单': '方向キーで選ぶ · OKで開く · ≡ その他',
     '类型': '種類',
@@ -3512,6 +3561,7 @@ const I18N = {
     '横版支持遥控器方向键、OK 与 ≡ 快捷菜单；竖版长按海报可直接标记。播放功能本版本不开放。': '가로 모드: 방향키를 길게 눌러 빠르게 넘기고 손을 떼면 가운데 작품에 맞춰집니다. ≡ 또는 OK 길게 누르기로 평가하세요. 세로 모드는 포스터를 길게 눌러 표시할 수 있어요. 재생 기능은 준비 중입니다.',
     '请先选中一部影片': '먼저 작품을 선택해 주세요',
     '播放（规划中）': '재생 (기능 개발 중)',
+    '播放': '재생',
     '复制搜索词': '검색어 복사',
     '已复制搜索词': '복사했어요. 플레이어에서 검색하세요',
     '分享到播放器': '플레이어에서 검색',
@@ -3569,6 +3619,7 @@ const I18N = {
     '女': '여성',
     '没有找到相关作品或人物': '관련 작품이나 인물을 찾지 못했어요',
     '作品': '작품',
+    '推荐类型': '추천 유형',
     '人物': '인물',
     '方向键移动焦点 · OK确认 · ≡快捷菜单': '방향키로 고르기 · OK로 열기 · ≡ 더보기',
     '类型': '유형',
@@ -4945,6 +4996,12 @@ function updateAuthUI(){
   }
   if(avatar){avatar.innerHTML=authed?avatarHTML(30):esc(userInitial());avatar.title=name;}
   $$('.side-lang-label,#lang-label').forEach(el=>{el.textContent=state.lang.label;});
+  // 022：搜索栏最右端扫码图标——仅「手机APP已登录 + 有相机」显示（未登录扫无意义，不扫TV码）。
+  const mScan=$('#m-scan-btn');
+  if(mScan){
+    const canScan=!!(isAppEnv()&&window.PinweiBridge&&typeof PinweiBridge.hasCamera==='function'&&PinweiBridge.hasCamera());
+    mScan.classList.toggle('hidden',!(authed&&canScan));
+  }
   if($('#user-sheet-overlay').classList.contains('on'))renderUserSheet();
 }
 function closeUserSheet(){ const b=$('#user-sheet'); if(b){b.classList.remove('donate-sheet');b._donate=false;} $('#user-sheet-overlay').classList.remove('on'); }
@@ -5923,7 +5980,10 @@ const _curatedCache={};              // 会话内缓存：切回已看过的频�
 function curatedSig(kind){
   const uid=isAuthed()&&state.auth?.user?.id?String(state.auth.user.id):'guest';
   const lang=state.lang.code||'zh';
-  return [kind,state.recRegion,state.recLang,state.recSort||'',state.curatedBatch||0,uid,lang].join('|');
+  // v1.0.27（020）：把「已标记数量」纳入签名——用户新标记作品后缓存自动失效，
+  // 重新带 exclude 请求，后端补足一批未标记作品（否则缓存命中会一直显示旧的已标记项，越用越少）。
+  const markCount=Object.keys(state.marks||{}).length;
+  return [kind,state.recRegion,state.recLang,state.recSort||'',state.curatedBatch||0,uid,lang,markCount].join('|');
 }
 // 拼推荐请求参数（预热与主流程共用）
 function curatedQuery(kind){
@@ -5933,7 +5993,12 @@ function curatedQuery(kind){
   // 让每次换批都排除历史看过的，算法从池里给出全新一批——真正的「池内另一批20部」。
   // id 已是 backendWorkId 结果（数字，剧集为负），取绝对值即可。
   const seenKey = kind==='tv' ? 'tv' : 'movie';
-  const ex=(state.curatedSeen?.[seenKey]||state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0)).filter(x=>x>0);
+  // v1.0.27（020）：exclude 同时带上「滑动窗口展示过的」+「用户已标记的」作品 id。
+  // 后端对 exclude 有补足池（实测 exclude 12 个仍返回 24 部），故返回即为「未标记」的新 24 部，
+  // 从根上避免前端 dedupeMarkedKeepFallback 过滤后只剩几部的问题（用户 020 反馈「才3部」）。
+  const seenEx=(state.curatedSeen?.[seenKey]||state.curatedIds||[]).map(x=>Math.abs(parseInt(x,10)||0));
+  const markedEx=Object.values(state.marks||{}).map(m=>Math.abs(backendWorkId(m.card||m))).filter(x=>x>0);
+  const ex=[...new Set([...seenEx,...markedEx])].filter(x=>x>0).slice(-300);
   let qs='user_id='+encodeURIComponent(uid)+'&lang='+encodeURIComponent(lang)
     +'&batch_seed='+encodeURIComponent(state.curatedBatch||0)
     +'&region='+encodeURIComponent(recoRegionParam(state.recRegion,kind==='tv'?'series':'movie'))
@@ -6960,10 +7025,16 @@ const RECO_KINDS=[['movie','电影'],['tv','电视剧']];
 // 地区筛选与发现页共用 REGION_MATRIX（华语/美加/欧洲/日本/韩国/其它）。
 const RECO_REGIONS=RECO_REGION_OPTS;
 const RECO_SORTS=[['curated','智能排序'],['rating','评分'],['hot','热度'],['year','新旧']];
+// v1.0.27（021）：电影/电视剧切换独立成推荐页顶部的一级分段控件（醒目），不再混在筛选工具条里。
+function recoKindPrimaryHTML(){
+  return `<div class="reco-kind-primary">
+    <span class="reco-kind-title">${esc(t('推荐类型'))}</span>
+    <div class="reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
+  </div>`;
+}
 function recoFilterBarHTML(){
   const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t(l))}</option>`).join('');
   return `<div class="reco-tools" id="reco-tools">
-    <div class="reco-kind">${RECO_KINDS.map(([k,l])=>`<button class="focusable ${state.recKind===k?'on':''}" data-reco-kind="${k}">${t(l)}</button>`).join('')}</div>
     <div class="reco-filters">
       <span class="rf-label">${t('地区筛选')}</span>
       <select id="reco-region" aria-label="${t('地区筛选')}">${sel([['all',t('全部地区')],...regionMatrixFor(state.recKind==='tv'?'series':'movie').map(([label,key])=>[key,t(label)])],state.recRegion)}</select>
@@ -6977,8 +7048,10 @@ function recoFilterBarHTML(){
 }
 function resetCurated(){ state.curatedIds=[]; state.curatedBatch=0; state.curatedMeta=null; }
 function bindRecoTools(scope){
-  // v1.20：可传入限定范围（横版传 #tv-reco-kind）；默认竖版 #reco-tools。
-  const box=scope||$('#reco-tools'); if(!box||box._bound)return;
+  // v1.20：可传入限定范围（横版传 #tv-reco-kind）；默认竖版。
+  // v1.0.27（021）：竖版电影/电视剧切换已提升为页面顶部 .reco-kind-primary，
+  // 与筛选条 #reco-tools 分离——绑定范围取 #page-home 全页，确保一级切换按钮可点。
+  const box=scope||$('#page-home'); if(!box||box._bound)return;
   box._bound=true;
   $$('[data-reco-kind]',box).forEach(b=>b.onclick=()=>{
     const k=b.dataset.recoKind; if(k===state.recKind)return;
@@ -7033,7 +7106,7 @@ async function renderHome(){
   } else {
     // 菜单构造：主页推荐 = 种类(电影/电视剧) + 地区 + 排序 + 再次测试偏好；
     // 纵滑无限流与筛选共存，切换条件即清空重拉。
-    root.innerHTML=`${homeDlBarHTML()}${recoFilterBarHTML()}
+    root.innerHTML=`${homeDlBarHTML()}${recoKindPrimaryHTML()}${recoFilterBarHTML()}
       <div id="curated-head-slot"></div>
       <div class="grid" id="mobile-rec-grid"><div class="skeleton"></div></div>
       <div class="curated-foot" id="curated-foot"></div>`;
@@ -7163,6 +7236,8 @@ function bindTasteEntry(root){
   };
 }
 /* v1.52 竖版「我的」：头像/昵称概览 ＋ 账号菜单树（与横版同级风格）＋ 资料面板；帮助另成一入口。 */
+// v1.0.27（019）：手风琴分组是否含「内容型」子项（账号信息/头像/偏好 → 就地渲染 #ac-body）
+function s_hasPanel(subs){ return subs.some(s=>['info','avatar','prefs'].indexOf(s.view)>=0); }
 function renderMeMobile(root){
   const authed=isAuthed();
   // v1.65：对齐 WorkBuddy「我的」卡片分组风格。功能入口全部保留，仅重排呈现。
@@ -7183,15 +7258,23 @@ function renderMeMobile(root){
   </div>`;
   // --- 卡片2：我的标记数（对应积分卡）---
   cards+=`<div class="me-card">${row('me-marks-entry','◈',t('我的库'),String(marked))}</div>`;
-  // --- 卡片3：账号与设置组（已登录显示完整；未登录仅界面语言）---
+  // --- 卡片3：账号管理手风琴（设计书 B4：三分组就地展开、一次一组、内容紧跟标题）---
   if(authed){
-    cards+=`<div class="me-card">
-      ${row('me-ac-info','◉',t('账号信息'))}
-      ${row('me-ac-prefs','☰',t('偏好设置'))}
-      ${row('me-ac-avatar','☻',t('头像设置'))}
-      ${row('me-ac-pw','⚿',t('修改密码'))}
-      ${row('me-lang-entry','⌨',t('界面语言'),langNow)}
-    </div>`;
+    const open=state.acOpenGroup||'';
+    const grp=(key,ico,label,subs)=>{
+      const isOpen=open===key;
+      return `<div class="me-acc-group ${isOpen?'open':''}" data-acc-group="${key}">
+        <button class="me-acc-head focusable ${isOpen?'on':''}" data-acc-toggle="${key}"><span class="me-rico">${ico}</span><span class="me-acc-label">${esc(label)}</span><span class="me-acc-arrow">›</span></button>
+        <div class="me-acc-panel">${subs.map(s=>`<button class="me-acc-sub focusable ${s.view&&s.view===state.acView?'on':''}" data-acc-sub="${esc(s.view||s.act)}" ${s.danger?'data-acc-danger="1"':''}><span class="me-acc-dot"></span><span class="me-acc-sublabel">${esc(s.label)}</span><span class="me-acc-chev">›</span></button>`).join('')}
+          ${s_hasPanel(subs)?`<div class="me-acc-body"><div class="ac-card"><div class="skeleton" style="height:90px"></div></div></div>`:''}
+        </div>
+      </div>`;
+    };
+    cards+=`<div class="me-card me-acc" id="me-accordion">`+
+      grp('profile','◉',t('我的资料'),[{view:'info',label:t('账号信息')},{view:'avatar',label:t('头像设置')},{view:'lang',label:t('界面语言')}])+
+      grp('favorites','♥',t('我喜欢的'),[{view:'prefs',label:t('偏好设置')},{act:'taste',label:t('口味测试')}])+
+      grp('security','⚿',t('账号安全'),[{act:'pw',label:t('修改密码')},{act:'switch',label:t('切换账号')},{act:'logout',label:t('退出登录'),danger:true}])+
+      `</div>`;
   }else{
     cards+=`<div class="me-card">${row('me-login-entry','⇥',t('登录'))}${row('me-register-entry','✎',t('注册'))}${row('me-lang-entry','⌨',t('界面语言'),langNow)}</div>`;
   }
@@ -7208,20 +7291,15 @@ function renderMeMobile(root){
     `${row('me-check-update','↻',ut().title)}`+
     `${row('me-auto-update','⚙',ut().auto,getAutoUpdate()?ut().autoOn:ut().autoOff)}`+
     `<div class="me-version-row"><span class="me-rico">⌬</span><span class="me-rlabel">${esc(t('当前版本'))}</span><span class="me-rval">${esc(_lv.name)}</span></div></div>`;
-  root.innerHTML=`<div class="me-page-title">${esc(t('我的'))}</div>${cards}<div id="me-account"></div>`;
+  root.innerHTML=`<div class="me-page-title">${esc(t('我的'))}</div>${cards}`;
 
   // ---- 绑定全部入口 ----
   const bind=(id,fn)=>{const el=$('#'+id,root);if(el)el.onclick=fn;};
   // 已在 settings 页时用 renderSettings() 重绘（与 accountMenuNodes.goView 一致）；goto 会导致页面切走。
   const goAc=view=>{state.acView=view;if(state.page==='settings')renderSettings();else goto('settings');};
-  bind('me-user-entry',()=>authed?goAc('info'):openAuthModal('login'));
-  bind('me-upgrade',()=>authed?goAc('info'):openAuthModal('login'));
+  bind('me-user-entry',()=>authed?openAccGroup('profile','info'):openAuthModal('login'));
+  bind('me-upgrade',()=>authed?openAccGroup('profile','info'):openAuthModal('login'));
   bind('me-marks-entry',()=>goto('library'));
-  bind('me-ac-info',()=>goAc('info'));
-  bind('me-ac-prefs',()=>goAc('prefs'));
-  bind('me-ac-avatar',()=>goAc('avatar'));
-  bind('me-ac-pw',()=>openChangePassword());
-  bind('me-lang-entry',()=>openLangSheet());
   bind('me-login-entry',()=>openAuthModal('login'));
   bind('me-register-entry',()=>openAuthModal('register'));
   bind('me-helpentry',()=>openHelpSheet());
@@ -7230,11 +7308,57 @@ function renderMeMobile(root){
   bind('me-about-entry',()=>openAbout());
   bind('me-check-update',()=>checkAppUpdate());
   bind('me-auto-update',()=>{ const on=!getAutoUpdate(); setAutoUpdate(on); renderMeMobile(root); });
-  // 账号资料面板：仅已登录渲染，点账号信息组时通过 goto('settings') 下方 #me-account 承载
-  const acct=$('#me-account',root);
-  if(authed){
-    acct.innerHTML='<div id="ac-body"><div class="ac-card"><div class="skeleton" style="height:120px"></div></div></div>';
-    renderAccountTab();
+
+  // ===== v1.0.27（019）：账号管理手风琴绑定（分组就地展开、一次一组）=====
+  function openAccGroup(key,view){
+    state.acOpenGroup=key;
+    root.querySelectorAll('.me-acc-group').forEach(g=>{
+      const on=g.dataset.accGroup===key;
+      g.classList.toggle('open',on);
+      const head=g.querySelector('.me-acc-head'); if(head)head.classList.toggle('on',on);
+      if(on&&view&&['info','avatar','prefs'].indexOf(view)>=0){
+        state.acView=view;
+        root.querySelectorAll('[data-acc-sub]').forEach(s=>s.classList.toggle('on',s.dataset.accSub===view));
+        const panel=g.querySelector('.me-acc-body');
+        if(panel){ panel.innerHTML='<div class="ac-card"><div class="skeleton" style="height:90px"></div></div>'; renderAccountTab(panel); }
+      }
+    });
+  }
+  root.querySelectorAll('[data-acc-toggle]').forEach(h=>h.onclick=()=>{
+    const key=h.dataset.accToggle;
+    // 再次点当前展开组 → 收起
+    if(state.acOpenGroup===key){
+      state.acOpenGroup='';
+      const g=h.closest('.me-acc-group'); g.classList.remove('open'); h.classList.remove('on');
+      return;
+    }
+    // 默认展开该组第一个内容型子项
+    const g=h.closest('.me-acc-group');
+    const first=g.querySelector('[data-acc-sub]');
+    const v=first&&['info','avatar','prefs'].indexOf(first.dataset.accSub)>=0?first.dataset.accSub:null;
+    openAccGroup(key,v);
+  });
+  root.querySelectorAll('[data-acc-sub]').forEach(b=>b.onclick=()=>{
+    const key=b.closest('.me-acc-group').dataset.accGroup;
+    const k=b.dataset.accSub;
+    if(k==='lang'){openLangSheet();return;}
+    if(k==='pw'){openChangePassword();return;}
+    if(k==='switch'){switchAccount();return;}
+    if(k==='logout'){logoutAccount();return;}
+    if(k==='taste'){ if(!isAuthed()){openAuthModal();return;} location.href='taste-test.html?from=account'; return; }
+    // 内容型子项：就地切换面板
+    openAccGroup(key,k);
+  });
+  // 记住上次展开的分组，恢复面板内容
+  if(authed&&state.acOpenGroup){
+    const g=root.querySelector('.me-acc-group[data-acc-group="'+state.acOpenGroup+'"]');
+    if(g){
+      const cur=state.acView;
+      if(cur&&['info','avatar','prefs'].indexOf(cur)>=0){
+        const panel=g.querySelector('.me-acc-body');
+        if(panel)renderAccountTab(panel);
+      }
+    }
   }
 }
 /* v1.52 竖版帮助抽屉：复用用户抽屉容器渲染 helpMenuNodes 风格的树。 */
@@ -7290,9 +7414,10 @@ function fmtJoin(created){
   return m?`${m[1]} 年 ${Number(m[2])} 月 ${atc('成为品味的一员')}`:atc('成为品味的一员');
 }
 // 竞态保护：切标签会重建 #ac-body，旧的异步请求返回后不得写入新 DOM，否则按钮绑定落到 null。
-async function renderAccountTab(){
+async function renderAccountTab(container){
   const seq=++state.acSeq;
-  const body=$('#ac-body'); if(!body)return;
+  // v1.0.27（019）：可传入容器（手风琴组内就地渲染）；默认仍取 #ac-body（横版账号管理）。
+  const body=container||$('#ac-body'); if(!body)return;
   // v1.58 分级菜单：按 state.acView 一次只渲染一个面板（info/prefs/avatar），不再把所有功能平铺。
   const tab=state.acView||'info';
   const live=()=>seq===state.acSeq && document.body.contains(body);
@@ -8531,7 +8656,8 @@ function detailHTML(c,m={}){
         <div class="actions">
           ${MARK_ACTIONS.map(a=>`<button class="action-btn focusable ${a.id==='watched'?(m.watched?'on':''):(m.rating===a.id?'on':'')}" data-act="${a.id}">${esc(t(a.label==='已观看'?'已观看':a.label))}</button>`).join('')}
           <button class="action-btn copy-search focusable" data-copy-search="1" title="${esc(t('复制搜索词'))}">⧉ ${t('复制搜索词')}</button>
-          <button class="action-btn share-search focusable" data-share-search="1" title="${esc(t('分享到播放器'))}">↗ ${t('分享到播放器')}</button>
+          <!-- 023：显示「▶ 播放」主按钮，行为=把界面语言片名分享到用户选的本机播放器搜索结果（非内置播放）。 -->
+          <button class="action-btn play-main focusable" data-share-search="1" title="${esc(t('播放'))}">▶ ${t('播放')}</button>
           <div class="watch-options" id="watch-options"><button class="action-btn play" disabled>${t('暂无正版观看渠道')}</button></div>
         </div>
         <div class="detail-synopsis">${esc(synopsis)}</div>
@@ -9074,6 +9200,27 @@ function fillCrew(c){
    复用现成 getUserRegion()（读 /v1/geo 的 state.geoCountry==='CN'，带中文界面兜底）：
    大陆用户→B站；海外用户→YouTube（哪怕看的是国产剧）。v1.62 误按作品产地判定，已废弃。 */
 function isMainlandUser(){ return getUserRegion()==='CN'; }
+/* 024：按界面语言取片名——zh/hant 用中文名，en/ja/ko 用原名（003 定稿口径）。
+   影评/片花关键词也按界面语言（t('片花')/t('影评') 五语已齐）。
+   kind: '片花' | '影评'。返回 B站/YouTube 搜索页 URL（浏览器可开，带词直达搜索结果）。 */
+function clipSearchUrl(c,kind){
+  const q=encodeURIComponent;
+  const code=state.lang.code;
+  const title=(code==='zh'||code==='hant')?(c.title||c.original_title||'')
+              :(c.original_title||c.title||'');
+  const kw=title+' '+t(kind);
+  if(isMainlandUser()){
+    return 'https://search.bilibili.com/video?keyword='+q(kw)+'&order=totalrank&duration=2';
+  }
+  return 'https://www.youtube.com/results?search_query='+q(kw);
+}
+function openClipSearch(c,kind){
+  const url=clipSearchUrl(c,kind);
+  const bridge=window.PinweiBridge;
+  // APP 内优先用浏览器打开搜索页（保持返回键回本应用）；无则新窗口。
+  if(bridge&&typeof bridge.openUrl==='function'){try{bridge.openUrl(url);return;}catch(e){}}
+  window.open(url,'_blank','noopener,noreferrer');
+}
 function videoSearchLinks(c){
   const q=encodeURIComponent,title=c.original_title||c.title||'',cn=c.title||title;
   const links=[];
@@ -9112,37 +9259,19 @@ async function loadDetailVideos(c,d){
     }catch(e){}
   }
   if(!detailIsCurrent(c))return;
-  const render=(el,list,emptyKey)=>{
+  const render=(el,list,emptyKey,kind)=>{
     if(!el)return;
-    // v1.59 BUG-017：片花缩略图(ytimg)个别加载失败/国内不可达致封面空白。
-    // 用 Image 预加载探测：thumb 失败→退影片海报 c.poster→再失败退纯色占位。影评/片花共用此逻辑。
-    el.innerHTML=list.slice(0,4).map((v,i)=>{
-      const thumb=v.thumb||'', bili=!!(v.bvid||v.kind==='bilibili');
-      const source=bili?'Bilibili':'YouTube';
-      const cap=v.title||v.type||t('片花 / 影评');
-      const cover=thumb||c.poster||'';
-      return `<div class="vcard focusable ${bili?'bili':''}" data-vi="${i}" data-thumb="${esc(thumb)}" data-fallback="${esc(c.poster||'')}" ${cover?`style="background-image:url('${esc(cover)}')"`:''} title="${esc(cap)}"><span class="vsrc">${source}</span><div class="vplay">▶</div><div class="vcap">${esc(cap)}</div></div>`;
-    }).join('')||`<div style="color:var(--dim);font-size:12px;grid-column:1/-1">${t(emptyKey)}</div>`;
-    // 缩略图不可达时回退：先海报，海报也失败则清掉背景留纯色占位（不再空白）。
+    // 024：不再依赖后端逐条视频——卡片仅作「搜索入口」，点击打开「界面语言片名+片花/影评」搜索页。
+    // 后端仍有数据则展示缩略图做封面（视觉丰富），但语义统一为搜索，不推荐某一条具体视频。
+    const cap=t(kind)+' · '+t('搜索更多');
+    el.innerHTML=`<div class="vcard vsearch focusable" role="button" tabindex="0" title="${esc(cap)}"><span class="vsrc">${isMainlandUser()?'Bilibili':'YouTube'}</span><div class="vplay">⌕</div><div class="vcap">${esc(cap)}</div></div>`;
     $$('.vcard',el).forEach(card=>{
-      const src=card.dataset.thumb, fb=card.dataset.fallback;
-      if(src){
-        const probe=new Image();
-        probe.onerror=()=>{card.style.backgroundImage=fb?`url('${fb}')`:'none';};
-        probe.src=src;
-        if(fb){const probe2=new Image();probe2.onerror=()=>{card.style.backgroundImage='none';};probe2.src=fb;}
-      }
-    });
-    $$('.vcard',el).forEach(card=>{
-      card.onclick=()=>{
-        const v=list[+card.dataset.vi]; if(!v)return;
-        if(v.embed){openVideoPlayer(v.embed,v.title||v.type||t('片花 / 影评'));}
-        else if(v.url){window.open(v.url,'_blank','noopener,noreferrer');}
-      };
+      card.onclick=()=>openClipSearch(d,kind);
+      card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openClipSearch(d,kind);}};
     });
   };
-  render(grid,trailers,'暂无片花视频');
-  render(rgrid,reviews,'暂无影评视频');
+  render(grid,trailers,'暂无片花视频','片花');
+  render(rgrid,reviews,'暂无影评视频','影评');
   const tc=$('#detail-box #trailer-count'), rc=$('#detail-box #review-count');
   if(tc)tc.textContent=trailers.length?(t('共')+' '+trailers.length+' '+t('部')):'';
   if(rc)rc.textContent=reviews.length?(t('共')+' '+reviews.length+' '+t('部')):'';
@@ -9628,6 +9757,16 @@ function bindTopActions(){
     }else{
       scanBtn.onclick=e=>{e.stopPropagation();openPairSession('login');};
     }
+  }
+  // 022：手机端搜索栏最右端扫码按钮——点击扫TV配对码（与「我的页/抽屉」扫码同语义）。
+  const mScanBtn=$('#m-scan-btn');
+  if(mScanBtn){
+    mScanBtn.onclick=e=>{e.stopPropagation();
+      if(window.PinweiBridge&&typeof PinweiBridge.scanQR==='function'){
+        try{PinweiBridge.scanQR();return;}catch(err){}
+      }
+      toast(t('当前设备不支持扫码'));
+    };
   }
   // v1.68 ⚙️ 与账号入口统一打开含帮助的简洁菜单（帮助收进 ⚙️）。
   const acctGear=$('#side-account-gear');

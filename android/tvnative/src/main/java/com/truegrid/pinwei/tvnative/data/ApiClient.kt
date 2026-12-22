@@ -160,9 +160,11 @@ object ApiClient {
 
     // ---------- 扫码登录：pair/create + pair/poll ----------
 
-    /** 电视出码：type=login 表示手机扫码后授权登录 */
-    suspend fun pairCreate(type: String = "login"): PairCodeInfo = withContext(Dispatchers.IO) {
-        val d = postJson("/v1/pair/create", JSONObject().put("type", type))
+    /** 电视出码：type=login 扫码登录码；type=input 远程录入码（带 owner_id=TV 当前账号 user_id）。 */
+    suspend fun pairCreate(type: String = "login", ownerId: String = ""): PairCodeInfo = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("type", type)
+        if (ownerId.isNotBlank()) body.put("owner_id", ownerId)
+        val d = postJson("/v1/pair/create", body)
         PairCodeInfo(
             code = d.optString("code"),
             expiresIn = d.optInt("expires_in", 600),
@@ -215,6 +217,31 @@ object ApiClient {
             "&batch_seed=0&region=all&langTags=all"
         val d = getJson(path)
         parseItems(d.optJSONArray("items"))
+    }
+
+    /**
+     * 首页个性化推荐流（设计书 §11.1）：/v1/recommend，游标换批。
+     * cursor 为空取第一批；换批传上批 next_cursor。登录用户传 user_id，游客 guest。
+     */
+    suspend fun recommend(
+        cursor: String = "",
+        userId: String = "guest",
+        lang: String = "zh",
+        limit: Int = 24,
+    ): RecommendResult = withContext(Dispatchers.IO) {
+        try {
+            val u = if (userId.isBlank()) "guest" else userId
+            val path = "/v1/recommend?lang=$lang&limit=$limit&user_id=${enc(u)}" +
+                (if (cursor.isNotBlank()) "&cursor=${enc(cursor)}" else "")
+            val d = getJson(path)
+            RecommendResult(
+                items = parseItems(d.optJSONArray("items")),
+                nextCursor = d.optString("next_cursor", ""),
+                hasMore = d.optBoolean("has_more", false),
+            )
+        } catch (e: Exception) {
+            RecommendResult()
+        }
     }
 
     /** 首页多行数据（按 slot 分区） */
@@ -337,12 +364,78 @@ object ApiClient {
     }
 
     /** 用户标记（/v1/marks?user_id=...）：库页全部/已看/喜欢/不喜欢 */
+    /**
+     * 账号标记全集（/v1/user/marks/full）：一次拿到作品 card + 三态标记 + 已观看。
+     * 后端返回 {items:[{movie_id,state,watched,scene,card}]}，card 即作品 brief。
+     * 用 token 鉴权（比 user_id 更可靠）；失败降级为空，UI 显示空态不崩。
+     */
+    suspend fun marksFull(token: String, userId: String): List<MarkedWork> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/user/marks/full?user_id=${enc(userId)}&token=${enc(token)}")
+            val arr = d.optJSONArray("items") ?: return@withContext emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                try {
+                    val o = arr.getJSONObject(i)
+                    val card = o.optJSONObject("card")
+                    val work = if (card != null) {
+                        // card 是 brief，id 用 movie_id 兜底（剧集 card 可能缺 id）
+                        parseOne(card).copy(id = card.optLong("id", o.optLong("movie_id", 0)))
+                    } else {
+                        // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）
+                        parseOne(o).copy(title = "作品 #${o.optLong("movie_id", 0)}")
+                    }
+                    MarkedWork(
+                        work = work,
+                        state = o.optString("state").takeIf { it.isNotBlank() },
+                        watched = o.optBoolean("watched"),
+                    )
+                } catch (e: Exception) { null }
+            }
+        } catch (e: Exception) { emptyList() }
+    }
+
+    /** 兼容旧调用：仅取作品列表（不含标记态）。新代码应优先用 marksFull。 */
     suspend fun marks(userId: String): List<WorkItem> = withContext(Dispatchers.IO) {
         try {
-            val d = getJson("/v1/marks?user_id=${enc(userId)}")
+            val d = getJson("/v1/user/marks?user_id=${enc(userId)}")
             // 兼容 {items:[...]} 与 {marks:[...]}
             parseItems(d.optJSONArray("items") ?: d.optJSONArray("marks"))
         } catch (e: Exception) { emptyList() }
+    }
+
+    /** 人物详情（/v1/person/detail）：个人信息 + 简介 + 代表作 credits。 */
+    suspend fun personDetail(id: String, lang: String = "zh"): PersonDetail = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/person/detail?id=${enc(id)}&lang=${enc(lang)}")
+            if (d.has("error")) return@withContext PersonDetail()
+            val credits = d.optJSONArray("credits")
+            val movies = mutableListOf<WorkItem>()
+            val series = mutableListOf<WorkItem>()
+            val variety = mutableListOf<WorkItem>()
+            if (credits != null) {
+                for (i in 0 until credits.length()) {
+                    val c = credits.optJSONObject(i) ?: continue
+                    val item = parseOne(c)
+                    when (c.optString("work_type")) {
+                        "movie" -> movies.add(item)
+                        "series" -> series.add(item)
+                        "variety", "anime" -> variety.add(item)
+                        else -> movies.add(item)
+                    }
+                }
+            }
+            PersonDetail(
+                id = d.optString("id", id),
+                name = d.optString("name"),
+                image = d.optString("profile").takeIf { it.isNotBlank() },
+                biography = d.optString("biography").takeIf { it.isNotBlank() },
+                birthday = d.optString("birthday").takeIf { it.isNotBlank() },
+                placeOfBirth = d.optString("nationality").takeIf { it.isNotBlank() }
+                    ?: d.optString("place_of_birth").takeIf { it.isNotBlank() },
+                knownFor = d.optString("known_for_department").takeIf { it.isNotBlank() },
+                movies = movies, series = series, variety = variety,
+            )
+        } catch (e: Exception) { PersonDetail() }
     }
 
     /** 作品详情补充（curated item 已带大部分字段，此接口补简介等） */
@@ -537,28 +630,36 @@ object ApiClient {
     private fun parseItems(arr: JSONArray?): List<WorkItem> {
         if (arr == null) return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
-            try {
-                val o = arr.getJSONObject(i)
-                WorkItem(
-                    id = o.optLong("id"),
-                    title = o.optString("title", "未命名"),
-                    poster = o.optString("poster").takeIf { it.isNotBlank() },
-                    workType = o.optString("work_type").takeIf { it.isNotBlank() },
-                    year = o.optInt("year", 0).takeIf { it > 0 },
-                    douban = o.optDouble("douban", Double.NaN).takeIf { !it.isNaN() && it > 0 },
-                    voteAvg = o.optDouble("vote_avg", Double.NaN).takeIf { !it.isNaN() && it > 0 },
-                    scoreSrc = o.optString("score_src").takeIf { it.isNotBlank() },
-                    genres = o.optJSONArray("genres")?.let { ja ->
-                        (0 until ja.length()).map { ja.optString(it) }
-                    },
-                    reason = o.optString("reason").takeIf { it.isNotBlank() },
-                    runtime = o.optInt("runtime", 0).takeIf { it > 0 },
-                    region = o.optString("region").takeIf { it.isNotBlank() },
-                    slot = o.optString("slot").takeIf { it.isNotBlank() },
-                    slotKey = o.optString("slot_key").takeIf { it.isNotBlank() },
-                )
-            } catch (e: Exception) { null }
+            try { parseOne(arr.getJSONObject(i)) } catch (e: Exception) { null }
         }
+    }
+
+    /** 单个作品 brief → WorkItem。poster 兼收 poster/backdrop_path(TMDB) 两种来源。 */
+    private fun parseOne(o: JSONObject): WorkItem {
+        val poster = o.optString("poster").takeIf { it.isNotBlank() }
+            ?: o.optString("poster_path").takeIf { it.isNotBlank() }
+        return WorkItem(
+            id = o.optLong("id", o.optLong("movie_id", 0)),
+            title = o.optString("title").takeIf { it.isNotBlank() }
+                ?: o.optString("name", "未命名"),
+            poster = poster,
+            workType = o.optString("work_type").takeIf { it.isNotBlank() },
+            year = o.optInt("year", 0).takeIf { it > 0 }
+                ?: o.optString("release_date").takeIf { it.length >= 4 }?.substring(0, 4)?.toIntOrNull(),
+            douban = o.optDouble("douban", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+                ?: o.optDouble("douban_score", Double.NaN).takeIf { !it.isNaN() && it > 0 },
+            voteAvg = o.optDouble("vote_avg", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+                ?: o.optDouble("vote_average", Double.NaN).takeIf { !it.isNaN() && it > 0 },
+            scoreSrc = o.optString("score_src").takeIf { it.isNotBlank() },
+            genres = o.optJSONArray("genres")?.let { ja ->
+                (0 until ja.length()).map { ja.optString(it) }
+            },
+            reason = o.optString("reason").takeIf { it.isNotBlank() },
+            runtime = o.optInt("runtime", 0).takeIf { it > 0 },
+            region = o.optString("region").takeIf { it.isNotBlank() },
+            slot = o.optString("slot").takeIf { it.isNotBlank() },
+            slotKey = o.optString("slot_key").takeIf { it.isNotBlank() },
+        )
     }
 
     private fun parseVideos(arr: JSONArray?): List<VideoItem> {

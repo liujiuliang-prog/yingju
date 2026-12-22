@@ -5,6 +5,7 @@ package com.truegrid.pinwei.tvnative.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
@@ -41,6 +42,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -175,6 +179,87 @@ fun ScanLoginPanel(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 TvButton("用账号密码登录", onClick = onSwitchToPassword)
+                TvButton("返回", onClick = onBack)
+            }
+        }
+    }
+}
+
+// ============================================================
+// 远程录入面板（已登录态）：TV 出码带 owner_id，手机同账号扫码后遥控搜片
+// ============================================================
+@Composable
+fun RemoteInputPanel(
+    vm: MainViewModel,
+    onGoSearch: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val pair by vm.pair.collectAsState()
+    val qrBitmap = remember(pair.code) {
+        if (pair.code.isNotBlank()) {
+            QrHelper.encode("https://truegrid.cc.cd/phone-input.html?code=${pair.code}", 360)
+        } else null
+    }
+    LaunchedEffect(Unit) {
+        if (pair.code.isBlank() && !pair.loading) vm.startRemoteInput()
+    }
+    Box(Modifier.fillMaxSize().background(TvSpec.Bg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("手机遥控搜片", color = TvSpec.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "用手机版品味扫一扫，扫下方二维码；登录同一账号后输入片名，电视实时跟着搜。",
+                color = TvSpec.Dim, fontSize = 18.sp,
+            )
+            when {
+                pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
+                pair.error != null -> {
+                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                    TvButton("重试", onClick = { vm.refreshPairCode() })
+                }
+                pair.expired -> {
+                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (qrBitmap != null) {
+                            Image(
+                                bitmap = qrBitmap,
+                                contentDescription = "远程录入二维码",
+                                modifier = Modifier.size(240.dp),
+                                contentScale = ContentScale.Fit,
+                            )
+                        } else {
+                            Text("二维码生成失败", color = Color.Black, fontSize = 18.sp)
+                        }
+                    }
+                    Text("配对码", color = TvSpec.Dim, fontSize = 16.sp)
+                    Text(
+                        pair.code.chunked(3).joinToString(" "),
+                        color = TvSpec.AccentLight, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        if (pair.statusMsg.isNotBlank()) pair.statusMsg else "等待手机连接…（10 分钟内有效）",
+                        color = if (pair.statusMsg.isNotBlank()) TvSpec.AccentLight else TvSpec.Dim,
+                        fontSize = 18.sp,
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                TvButton("去搜索", primary = true, onClick = onGoSearch)
                 TvButton("返回", onClick = onBack)
             }
         }
@@ -320,12 +405,14 @@ private fun TvField(
                 unfocusedIndicatorColor = Color.Transparent,
             ),
             visualTransformation = if (password && !reveal) PasswordVisualTransformation() else VisualTransformation.None,
+            // v2.14.0（图标统一）：通用眼睛——杏仁形轮廓 + 圆瞳孔；隐藏态加斜杠。
+            // 与手机端 Material visibility/visibility_off 同形态（用户 018「最通用图标」口径）。
+            // 语义：图标反映当前状态（隐藏=带斜杠眼，可见=睁眼），点击切换。
             trailingIcon = if (password) {
                 {
-                    Text(
-                        text = if (reveal) "◉" else "◌",   // BUG-005：眼睛/闭眼（可聚焦点击）
+                    PasswordEye(
+                        revealed = reveal,
                         color = TvSpec.AccentLight,
-                        fontSize = 22.sp,
                         modifier = Modifier
                             .clickable { reveal = !reveal }
                             .padding(horizontal = 8.dp),
@@ -338,6 +425,42 @@ private fun TvField(
             ),
             textStyle = TextStyle(fontSize = 20.sp),
         )
+    }
+}
+
+/**
+ * v2.14.0（图标统一）：通用密码显隐眼睛，纯 Canvas 绘制零依赖。
+ * - 可见态：杏仁形轮廓 + 实心圆瞳孔（睁眼，一眼即懂"当前可见"）。
+ * - 隐藏态：同轮廓 + 左上到右下斜杠（业界通用 visibility_off 形态）。
+ * 语义与手机端 Material visibility/visibility_off 一致（用户 018「最通用图标」口径）。
+ */
+@Composable
+private fun PasswordEye(revealed: Boolean, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val strokeW = 2f
+        // 杏仁形眼睛轮廓：左右尖角 + 上下两条弧
+        val outline = Path().apply {
+            moveTo(0f, h / 2f)
+            quadraticBezierTo(w / 2f, -h * 0.12f, w, h / 2f)
+            quadraticBezierTo(w / 2f, h * 1.12f, 0f, h / 2f)
+            close()
+        }
+        drawPath(outline, color, style = Stroke(width = strokeW))
+        // 瞳孔
+        val pupilR = h * 0.16f
+        drawCircle(color = color, radius = pupilR, center = androidx.compose.ui.geometry.Offset(w / 2f, h / 2f))
+        // 隐藏态：斜杠
+        if (!revealed) {
+            drawLine(
+                color = color,
+                start = androidx.compose.ui.geometry.Offset(w * 0.12f, h * 0.88f),
+                end = androidx.compose.ui.geometry.Offset(w * 0.88f, h * 0.12f),
+                strokeWidth = strokeW,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
