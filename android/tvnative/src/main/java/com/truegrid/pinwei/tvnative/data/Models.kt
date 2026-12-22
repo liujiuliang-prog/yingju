@@ -74,6 +74,18 @@ data class CrewMember(
     val canOpen: Boolean get() = !id.isNullOrBlank()
 }
 
+/** FB-036：单集（后端 content_model.seasons[].episodes[] 每集仅 episode 号 + 可能为空的 title） */
+data class Episode(
+    val number: Int,
+    val title: String = "",
+)
+
+/** FB-036：一季（season 号 + 集列表） */
+data class Season(
+    val number: Int,
+    val episodes: List<Episode> = emptyList(),
+)
+
 data class WorkDetail(
     val overview: String? = null,
     val directors: List<CrewMember> = emptyList(),
@@ -81,9 +93,14 @@ data class WorkDetail(
     val tags: List<String> = emptyList(),      // 维度标签值（扁平，供 chips 展示）
     val backdrop: String? = null,              // 顶部横幅大图 w1280
     val posterHd: String? = null,              // 详情竖版高清海报 w500
+    val seasons: List<Season> = emptyList(),   // FB-036：剧集分季分集（电影为单季单集，UI 据此隐藏选集区）
 ) {
     val hasContent: Boolean
-        get() = !overview.isNullOrBlank() || directors.isNotEmpty() || cast.isNotEmpty() || tags.isNotEmpty()
+        get() = !overview.isNullOrBlank() || directors.isNotEmpty() || cast.isNotEmpty() || tags.isNotEmpty() || seasons.isNotEmpty()
+
+    /** 是否为多季剧集（选集区仅对多季/多集显示；电影单季单集不显示） */
+    val hasEpisodes: Boolean
+        get() = seasons.size > 1 || seasons.firstOrNull()?.episodes?.size?.let { it > 1 } == true
 }
 
 data class CuratedResponse(

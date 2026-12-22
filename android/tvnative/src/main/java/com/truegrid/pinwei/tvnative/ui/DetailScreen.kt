@@ -74,6 +74,7 @@ fun DetailScreen(
     likedCrew: Set<String> = emptySet(),
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit = { _, _, cb -> cb("请先登录后再评价影人") },
     onOpenPerson: (String, String) -> Unit = { _, _ -> },  // FB-031：点名字打开人物详情(id,name)
+    initialSeason: Int? = null,  // FB-036：搜索/筛选命中某季时默认展开该季（null=第1季）
 ) {
     val context = LocalContext.current
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
@@ -176,12 +177,25 @@ fun DetailScreen(
                             Text(it, color = TvSpec.Accent, fontSize = 16.sp)
                             Spacer(Modifier.height(10.dp))
                         }
-                        // 004：简介（3行折叠，可展开/收起；遥控器可聚焦）
+                        // 004：简介（FB-030：按需折叠）
                         detail?.overview?.let { ov ->
                             OverviewBlock(
                                 text = ov,
                                 expanded = overviewExpanded,
                                 onToggle = { overviewExpanded = !overviewExpanded },
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        // FB-036：剧集选集区（仅多季/多集显示，电影不显示）
+                        detail?.takeIf { it.hasEpisodes }?.let { d ->
+                            SeasonEpisodeBlock(
+                                seasons = d.seasons,
+                                titleCn = titleQuery,
+                                stremioQuery = stremioQuery,
+                                isMainland = isMainland,
+                                installedTargets = installedTargets,
+                                initialSeason = initialSeason,
+                                context = context,
                             )
                             Spacer(Modifier.height(12.dp))
                         }
@@ -366,6 +380,94 @@ private fun SoftTags(items: List<String>, color: Color) {
 }
 
 /**
+ * FB-036：剧集选集区——季横滑 chip（默认第1季，或搜索命中的 initialSeason）+ 当前季剧集网格。
+ * 点某集带季集参数关键词搜片（openEpisodeSearch），不内嵌播放。
+ */
+@Composable
+private fun SeasonEpisodeBlock(
+    seasons: List<com.truegrid.pinwei.tvnative.data.Season>,
+    titleCn: String,
+    stremioQuery: String,
+    isMainland: Boolean,
+    installedTargets: List<InstalledAppAction>,
+    initialSeason: Int?,
+    context: android.content.Context,
+) {
+    if (seasons.isEmpty()) return
+    val startSeason = initialSeason?.let { s -> seasons.firstOrNull { it.number == s } ?: seasons.first() }
+        ?: seasons.first()
+    var selectedSeason by remember(seasons) { mutableStateOf(startSeason.number) }
+    val current = seasons.firstOrNull { it.number == selectedSeason } ?: seasons.first()
+
+    Column {
+        Text("选集", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        // 季切换 chip（横滑、遥控器可聚焦）
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(seasons, key = { "s_${it.number}" }) { s ->
+                SeasonChip(
+                    text = "第${s.number}季",
+                    selected = s.number == selectedSeason,
+                    onClick = { selectedSeason = s.number },
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        // 当前季剧集网格（每集一个可聚焦按钮）
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(current.episodes, key = { "e_${current.number}_${it.number}" }) { ep ->
+                EpisodeChip(
+                    text = ep.title.ifBlank { "S%02dE%02d".format(current.number, ep.number) },
+                    onClick = {
+                        openEpisodeSearch(
+                            context, titleCn, stremioQuery, current.number, ep.number, isMainland, installedTargets,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(
+        text,
+        color = if (selected) TvSpec.Bg else if (focused) TvSpec.AccentLight else TvSpec.Text,
+        fontSize = 15.sp,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        modifier = Modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (selected) TvSpec.Accent else TvSpec.Panel)
+            .border(1.dp, if (focused || selected) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickableTV(onClick),
+    )
+}
+
+@Composable
+private fun EpisodeChip(text: String, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(
+        text,
+        color = if (focused) TvSpec.AccentLight else TvSpec.Text,
+        fontSize = 14.sp,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
+            .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickableTV(onClick),
+    )
+}
+
+/**
  * FB-028/031：演职员分两栏（导演 / 演员），每栏横滑。
  * 三态：① 可点开简介→名字按钮（有边框/可聚焦，OK 进详情）；② 可加❤️→独立心形按钮（♡ 透明白边 / ♥ 实心）；
  *      ③ 不可点/不可加→纯文本无边框不可聚焦（不浪费遥控器焦点）。
@@ -509,6 +611,54 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
                     .padding(vertical = 4.dp),
             )
         }
+    }
+}
+
+/**
+ * FB-036：点某一集 → 带季集参数关键词搜索，不内嵌播放（延续"不替用户选择"）。
+ * 关键词：界面语言片名 + SxxExx + 中文"第x季第x集"（大陆）/"SxxExx"（海外），
+ * 后端单集无播放数据/ID，只能靠带词搜片（Stremio/TVBox/B站/YouTube 由用户选）。
+ */
+private fun openEpisodeSearch(
+    context: android.content.Context,
+    titleCn: String,
+    titleOrig: String,
+    season: Int,
+    episode: Int,
+    isMainland: Boolean,
+    installedTargets: List<InstalledAppAction>,
+) {
+    val epTag = "S%02dE%02d".format(season, episode)
+    // 大陆中文关键词更利于本机聚合应用/B站召回；海外用英文片名+标准季集标签
+    val kw = if (isMainland) {
+        "$titleCn 第${season}季第${episode}集 $epTag"
+    } else {
+        "$titleOrig $epTag"
+    }
+    // 复用通用播放器/本机搜片目标（PLAYER 类，含 Stremio/TVBox）——带词调起其搜索
+    val target = installedTargets.firstOrNull { it.category == TargetCategory.PLAYER }
+        ?: installedTargets.firstOrNull { it.id == "bilibili" || it.id == "youtube" }
+    if (target != null) {
+        val result = AppLaunchRouter.launchTarget(context, target, titleQuery = kw)
+        val msg = when (result) {
+            is LaunchResult.DirectOpened -> "正在打开${target.appLabel}搜《$kw》…"
+            is LaunchResult.OpenedWithClipboard -> "已复制关键词，打开应用后粘贴即可搜"
+            is LaunchResult.Failed -> "没能打开该应用，改用浏览器搜索"
+        }
+        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        if (result !is LaunchResult.Failed) return
+    }
+    // 降级：浏览器搜索页（B站／YouTube）
+    val enc = java.net.URLEncoder.encode(kw, "UTF-8")
+    val url = if (isMainland) {
+        "https://search.bilibili.com/video?keyword=$enc&order=totalrank"
+    } else {
+        "https://www.youtube.com/results?search_query=$enc"
+    }
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: Exception) {
+        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
     }
 }
 

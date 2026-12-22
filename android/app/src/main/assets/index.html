@@ -1753,6 +1753,16 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .detail-meta .score{color:var(--accent2);font-weight:900;font-size:18px}
 .detail-meta .src{color:var(--dim2);font-size:13px}
 .detail-synopsis{line-height:1.75;color:#D3D9E1;font-size:14px;max-width:820px}
+/* FB-036：剧集选集区 */
+.detail-seasons{margin:14px 0}
+.detail-seasons h3{font-size:15px;color:var(--gold,#E6CD97);margin:0 0 10px;font-weight:700}
+.season-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.season-tab{padding:6px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#EDEFF2;font-size:13px;cursor:pointer}
+.season-tab.on{background:var(--gold,#C6A15C);color:#0D0F12;border-color:var(--gold,#C6A15C);font-weight:700}
+.season-tab:focus-visible,.episode-chip:focus-visible{outline:2px solid var(--gold,#E6CD97);outline-offset:2px}
+.episode-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.episode-chip{padding:10px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#EDEFF2;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.episode-chip:hover{background:rgba(255,255,255,.12)}
 .detail-crew{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-size:13px;color:#D3D9E1;line-height:1.6}
 .detail-crew .line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .detail-crew .k{color:var(--dim);display:inline-block;min-width:56px;flex:0 0 56px;padding-top:6px}
@@ -1866,6 +1876,8 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .detail-synopsis{order:4}
 .mobile .reason{order:5}
 .mobile .detail-crew{order:6}
+.mobile .episode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mobile .episode-chip{font-size:11px;padding:8px 3px}
 .mobile .detail-videos{order:7}
 /* 主演/导演：竖版改成横滑头像卡（设计书 §3.2 信息区） */
 .mobile .crew-rows{flex-direction:row;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
@@ -2703,6 +2715,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '全部': '全部',
       '电影': '电影',
       '电视剧': '电视剧',
+      '选集': '选集',
+      '第季': '第',
+      '第集': '第',
+      '季字': '季',
+      '集字': '集',
       '综艺': '综艺',
       '排序': '排序',
       '热度': '热度',
@@ -2875,6 +2892,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '全部': '全部',
       '电影': '電影',
       '电视剧': '電視劇',
+      '选集': '選集',
+      '第季': '第',
+      '第集': '第',
+      '季字': '季',
+      '集字': '集',
       '综艺': '綜藝',
       '排序': '排序',
       '热度': '熱度',
@@ -3052,6 +3074,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '全部': 'All',
       '电影': 'Movies',
       '电视剧': 'TV',
+      '选集': 'Episodes',
+      '第季': 'S',
+      '第集': 'E',
+      '季字': '',
+      '集字': '',
       '综艺': 'Variety',
       '排序': 'Sort',
       '热度': 'Popularity',
@@ -3229,6 +3256,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '全部': 'すべて',
       '电影': '映画',
       '电视剧': 'ドラマ',
+      '选集': 'エピソード',
+      '第季': 'シーズン',
+      '第集': '第',
+      '季字': '',
+      '集字': '話',
       '综艺': 'バラエティ',
       '排序': '並び替え',
       '热度': '人気',
@@ -3406,6 +3438,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '全部': '전체',
       '电影': '영화',
       '电视剧': '드라마',
+      '选集': '에피소드',
+      '第季': '시즌 ',
+      '第集': '제',
+      '季字': '',
+      '集字': '화',
       '综艺': '예능',
       '排序': '정렬',
       '热度': '인기',
@@ -12519,6 +12556,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       source: source
     });
   }
+  function isSeriesWithEpisodes(c) {
+    var ss = c && c.seasons || [];
+    if (!ss.length) return false;
+    if (ss.length > 1) return true;
+    return (ss[0].episodes || []).length > 1;
+  }
   function detailHTML(c) {
     var m = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
     var sc = scoreText(c),
@@ -12565,7 +12608,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     };
     return "<div class=\"detail-hero\" style=\"--hero:".concat(backdrop, "\"></div>\n    <div class=\"detail-body\">\n      <div class=\"detail-info\">\n        <div class=\"detail-headline\">\n          <div class=\"detail-poster\">").concat(c.poster_hd || c.poster ? "<img src=\"".concat(esc(c.poster_hd || c.poster), "\" alt=\"\">") : '', "</div>\n          <div class=\"detail-titlewrap\">\n            <h2>").concat(esc(c.title), "</h2>\n            <div class=\"detail-meta\">").concat(metaHTML, "</div>\n          </div>\n        </div>\n        <div class=\"detail-tags\">").concat(genres, "</div>\n        <div class=\"actions\">\n          ").concat(MARK_ACTIONS.map(function (a) {
       return "<button class=\"action-btn focusable ".concat(a.id === 'watched' ? m.watched ? 'on' : '' : m.rating === a.id ? 'on' : '', "\" data-act=\"").concat(a.id, "\">").concat(esc(t(a.label === '已观看' ? '已观看' : a.label)), "</button>");
-    }).join(''), "\n          <button class=\"action-btn copy-search focusable\" data-copy-search=\"1\" title=\"").concat(esc(t('复制搜索词')), "\">\u29C9 ").concat(t('复制搜索词'), "</button>\n          <!-- 023\uFF1A\u663E\u793A\u300C\u25B6 \u64AD\u653E\u300D\u4E3B\u6309\u94AE\uFF0C\u884C\u4E3A=\u628A\u754C\u9762\u8BED\u8A00\u7247\u540D\u5206\u4EAB\u5230\u7528\u6237\u9009\u7684\u672C\u673A\u64AD\u653E\u5668\u641C\u7D22\u7ED3\u679C\uFF08\u975E\u5185\u7F6E\u64AD\u653E\uFF09\u3002 -->\n          <button class=\"action-btn play-main focusable\" data-share-search=\"1\" title=\"").concat(esc(t('播放')), "\">\u25B6 ").concat(t('播放'), "</button>\n          <div class=\"watch-options\" id=\"watch-options\"><button class=\"action-btn play\" disabled>").concat(t('暂无正版观看渠道'), "</button></div>\n        </div>\n        <div class=\"detail-synopsis\">").concat(esc(synopsis), "</div>\n        ").concat(window.YJ_SHOW_REASON !== false && c.reason ? "<div class=\"reason\">".concat(t('为什么推荐'), "\uFF1A").concat(esc(c.reason), "</div>") : '', "\n        <div class=\"detail-crew\" id=\"detail-crew\">\n          <div class=\"line\"><span class=\"k\">").concat(t('发行时间'), "</span><span class=\"v\" id=\"crew-release\">").concat(esc(c.release_date || (c.year ? String(c.year) : t('未标注'))), "</span></div>\n          <div class=\"line\"><span class=\"k\">").concat(t('导演'), "</span><span class=\"v\"><div class=\"crew-rows\" id=\"crew-directors\">").concat(crewRows(c.directors, 'director', 6), "</div></span></div>\n          <div class=\"line\"><span class=\"k\">").concat(t('主演'), "</span><span class=\"v\"><div class=\"crew-rows\" id=\"crew-cast\">").concat(crewRows(c.cast, 'actor', 8), "</div></span></div>\n          ").concat(state.seedTalents ? "<div class=\"crew-tip\">".concat(t('喜欢就点心'), "</div>") : '', "\n        </div>\n        <div class=\"detail-videos\" id=\"detail-videos\">\n          <h3>").concat(t('片花 / 影评'), "</h3>\n          <div class=\"video-sub\"><b>").concat(t('片花'), "</b><i id=\"trailer-count\"></i></div>\n          <div class=\"video-grid\" id=\"video-grid\"></div>\n          <div class=\"video-sub\"><b>").concat(t('影评'), "</b><i id=\"review-count\"></i></div>\n          <div class=\"video-grid\" id=\"review-grid\"></div>\n          <div class=\"video-links\" id=\"video-links\"></div>\n        </div>\n      </div>\n    </div>");
+    }).join(''), "\n          <button class=\"action-btn copy-search focusable\" data-copy-search=\"1\" title=\"").concat(esc(t('复制搜索词')), "\">\u29C9 ").concat(t('复制搜索词'), "</button>\n          <!-- 023\uFF1A\u663E\u793A\u300C\u25B6 \u64AD\u653E\u300D\u4E3B\u6309\u94AE\uFF0C\u884C\u4E3A=\u628A\u754C\u9762\u8BED\u8A00\u7247\u540D\u5206\u4EAB\u5230\u7528\u6237\u9009\u7684\u672C\u673A\u64AD\u653E\u5668\u641C\u7D22\u7ED3\u679C\uFF08\u975E\u5185\u7F6E\u64AD\u653E\uFF09\u3002 -->\n          <button class=\"action-btn play-main focusable\" data-share-search=\"1\" title=\"").concat(esc(t('播放')), "\">\u25B6 ").concat(t('播放'), "</button>\n          <div class=\"watch-options\" id=\"watch-options\"><button class=\"action-btn play\" disabled>").concat(t('暂无正版观看渠道'), "</button></div>\n        </div>\n        <div class=\"detail-synopsis\">").concat(esc(synopsis), "</div>\n        ").concat(window.YJ_SHOW_REASON !== false && c.reason ? "<div class=\"reason\">".concat(t('为什么推荐'), "\uFF1A").concat(esc(c.reason), "</div>") : '', "\n        ").concat(isSeriesWithEpisodes(c) ? "<div class=\"detail-seasons\" id=\"detail-seasons\">\n          <h3>".concat(t('选集'), "</h3>\n          <div class=\"season-tabs\" id=\"season-tabs\"></div>\n          <div class=\"episode-grid\" id=\"episode-grid\"></div>\n        </div>") : '', "\n        <div class=\"detail-crew\" id=\"detail-crew\">\n          <div class=\"line\"><span class=\"k\">").concat(t('发行时间'), "</span><span class=\"v\" id=\"crew-release\">").concat(esc(c.release_date || (c.year ? String(c.year) : t('未标注'))), "</span></div>\n          <div class=\"line\"><span class=\"k\">").concat(t('导演'), "</span><span class=\"v\"><div class=\"crew-rows\" id=\"crew-directors\">").concat(crewRows(c.directors, 'director', 6), "</div></span></div>\n          <div class=\"line\"><span class=\"k\">").concat(t('主演'), "</span><span class=\"v\"><div class=\"crew-rows\" id=\"crew-cast\">").concat(crewRows(c.cast, 'actor', 8), "</div></span></div>\n          ").concat(state.seedTalents ? "<div class=\"crew-tip\">".concat(t('喜欢就点心'), "</div>") : '', "\n        </div>\n        <div class=\"detail-videos\" id=\"detail-videos\">\n          <h3>").concat(t('片花 / 影评'), "</h3>\n          <div class=\"video-sub\"><b>").concat(t('片花'), "</b><i id=\"trailer-count\"></i></div>\n          <div class=\"video-grid\" id=\"video-grid\"></div>\n          <div class=\"video-sub\"><b>").concat(t('影评'), "</b><i id=\"review-count\"></i></div>\n          <div class=\"video-grid\" id=\"review-grid\"></div>\n          <div class=\"video-links\" id=\"video-links\"></div>\n        </div>\n      </div>\n    </div>");
   }
   var geoReq = null;
   function ensureGeoCountry() {
@@ -13147,6 +13190,74 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
     });
   }
+  function openEpisodeSearch(s, ep) {
+    var c = state.cardCache[state.detailKey] || {};
+    var code = state.lang.code;
+    var title = code === 'zh' || code === 'hant' ? c.title || c.original_title || '' : c.original_title || c.title || '';
+    var tag = 'S' + String(s).padStart(2, '0') + 'E' + String(ep).padStart(2, '0');
+    var kw = code === 'en' || code === 'ja' || code === 'ko' ? title + ' ' + tag : title + ' ' + t('第季') + s + t('季字') + t('第集') + ep + t('集字') + ' ' + tag;
+    var bridge = window.PinweiBridge;
+    var target = findClipTarget(c, 'trailer');
+    if (target && bridge) {
+      try {
+        if (bridge.launchTarget(target.pkg, kw, target.action)) {
+          toast(t('正在打开应用搜索') + '《' + kw + '》…');
+          return;
+        }
+      } catch (e) {}
+    }
+    var q = encodeURIComponent(kw);
+    var url = isMainlandUser() ? 'https://search.bilibili.com/video?keyword=' + q + '&order=totalrank' : 'https://www.youtube.com/results?search_query=' + q;
+    if (bridge && typeof bridge.openUrl === 'function') {
+      try {
+        bridge.openUrl(url);
+        return;
+      } catch (e) {}
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  function renderSeasons(c) {
+    var tabs = $('#detail-box #season-tabs'),
+      grid = $('#detail-box #episode-grid');
+    if (!tabs || !grid) return;
+    var ss = c.seasons || [];
+    if (!ss.length) return;
+    var init = state.detailInitialSeason;
+    var cur = ss.find(function (x) {
+      return x.number === init;
+    }) || ss[0];
+    tabs.innerHTML = ss.map(function (x) {
+      return "<button type=\"button\" class=\"season-tab focusable".concat(x.number === cur.number ? ' on' : '', "\" data-season=\"").concat(x.number, "\">").concat(esc(t('第季') + x.number + t('季字')), "</button>");
+    }).join('');
+    var draw = function draw(seasonNo) {
+      var s = ss.find(function (x) {
+        return x.number === seasonNo;
+      }) || ss[0];
+      cur = s;
+      grid.innerHTML = (s.episodes || []).map(function (e) {
+        var label = e.title ? (codeIsCJK() ? t('第集') + e.number + t('集字') : 'E' + String(e.number).padStart(2, '0')) + ' · ' + e.title : 'S' + String(s.number).padStart(2, '0') + 'E' + String(e.number).padStart(2, '0');
+        return "<button type=\"button\" class=\"episode-chip focusable\" data-s=\"".concat(s.number, "\" data-e=\"").concat(e.number, "\">").concat(esc(label), "</button>");
+      }).join('');
+      $$('.season-tab', tabs).forEach(function (b) {
+        return b.classList.toggle('on', Number(b.dataset.season) === seasonNo);
+      });
+      $$('.episode-chip', grid).forEach(function (b) {
+        return b.onclick = function () {
+          return openEpisodeSearch(Number(b.dataset.s), Number(b.dataset.e));
+        };
+      });
+    };
+    $$('.season-tab', tabs).forEach(function (b) {
+      return b.onclick = function () {
+        return draw(Number(b.dataset.season));
+      };
+    });
+    draw(cur.number);
+  }
+  function codeIsCJK() {
+    var c = state.lang.code;
+    return c === 'zh' || c === 'hant';
+  }
   function asObj(d) {
     if (typeof d === 'string') {
       try {
@@ -13384,7 +13495,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _enrichDetail() {
     _enrichDetail = _asyncToGenerator(_regenerator().m(function _callee61(c) {
-      var d, r, dcard, heroSrc, heroEl, bigPoster, pImg, dn, s, _t73, _t74;
+      var d, r, dcard, heroSrc, heroEl, bigPoster, pImg, cm, dn, s, _t73, _t74;
       return _regenerator().w(function (_context61) {
         while (1) switch (_context61.p = _context61.n) {
           case 0:
@@ -13447,6 +13558,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               if (d.crew) dcard.crew = d.crew;
               if (d.domain_name) dcard.domain_name = d.domain_name;
               if (d.overview && !dcard.synopsis) dcard.synopsis = d.overview;
+              cm = d.content_model || {};
+              if (Array.isArray(cm.seasons) && cm.seasons.length) {
+                dcard.seasons = cm.seasons.map(function (so, si) {
+                  return {
+                    number: Number(so.season) || si + 1,
+                    episodes: (so.episodes || []).map(function (eo, ei) {
+                      return {
+                        number: Number(eo.episode) || ei + 1,
+                        title: String(eo.title || '')
+                      };
+                    })
+                  };
+                });
+              }
               if (d.domain_name) {
                 dn = document.querySelector('#detail-box .detail-meta');
                 if (dn && !dn.textContent.includes(d.domain_name)) {
@@ -13460,6 +13585,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               if (s) s.textContent = d.synopsis || d.overview;
             }
             fillCrew(dcard);
+            if (detailIsCurrent(c) && isSeriesWithEpisodes(dcard)) renderSeasons(dcard);
             _context61.n = 10;
             return ensureGeoCountry();
           case 10:

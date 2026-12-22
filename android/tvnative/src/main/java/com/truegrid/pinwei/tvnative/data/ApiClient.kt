@@ -513,6 +513,29 @@ object ApiClient {
                 } catch (e: Exception) { null }
             }
         }
+        // FB-036：解析 content_model.seasons[] —— 真正的分季分集数据在 content_model 内，
+        // 顶层 seasons/episodes 只是计数且不可靠（电影=1、部分剧集=0）。每集 title 常为空，UI 用 SxxExx 占位。
+        fun parseSeasons(): List<com.truegrid.pinwei.tvnative.data.Season> {
+            val cm = d.optJSONObject("content_model") ?: return emptyList()
+            val seasonsArr = cm.optJSONArray("seasons") ?: return emptyList()
+            // 电影/单季单集不解析为选集（UI 靠 hasEpisodes 再判断，这里全量解析即可）
+            return (0 until seasonsArr.length()).mapNotNull { si ->
+                try {
+                    val so = seasonsArr.optJSONObject(si) ?: return@mapNotNull null
+                    val sNum = so.optInt("season", si + 1)
+                    val epsArr = so.optJSONArray("episodes") ?: return@mapNotNull null
+                    val eps = (0 until epsArr.length()).mapNotNull { ei ->
+                        try {
+                            val eo = epsArr.optJSONObject(ei) ?: return@mapNotNull null
+                            val eNum = eo.optInt("episode", ei + 1)
+                            val eTitle = eo.optString("title").ifBlank { "" }
+                            com.truegrid.pinwei.tvnative.data.Episode(eNum, eTitle)
+                        } catch (e: Exception) { null }
+                    }
+                    com.truegrid.pinwei.tvnative.data.Season(sNum, eps)
+                } catch (e: Exception) { null }
+            }
+        }
         WorkDetail(
             overview = d.optString("overview").takeIf { it.isNotBlank() },
             directors = parseCrew(d.optJSONArray("directors")),
@@ -520,6 +543,7 @@ object ApiClient {
             tags = tags.distinct(),
             backdrop = d.optString("backdrop").takeIf { it.isNotBlank() },
             posterHd = d.optString("poster_hd").takeIf { it.isNotBlank() },
+            seasons = parseSeasons(),
         )
     }
 
