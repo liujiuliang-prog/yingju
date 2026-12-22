@@ -1,23 +1,23 @@
 {
   "schema": 2,
   "updated": "2026-12-22",
-  "version": "1.0.30",
-  "versionCode": 32,
-  "phoneApk": "/apk/pinwei-v1.0.30-phone.apk",
+  "version": "1.0.31",
+  "versionCode": 33,
+  "phoneApk": "/apk/pinwei-v1.0.31-phone.apk",
   "tvApk": "/apk/pinwei-tvnative-v2.17.0.apk",
   "tvNativeApk": "/apk/pinwei-tvnative-v2.17.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
-  "apk": "/apk/pinwei-v1.0.30-phone.apk",
-  "notes": "正式版：手机 v1.0.30 / TV v2.17.0 双端一致——▶播放优先 Stremio 并用英文原名搜片；片花/影评改调本机已装 B站/YouTube 客户端（含第三方，按界面语言取词、不写死过滤）；登录/扫码网络错误改中文大白话。",
+  "apk": "/apk/pinwei-v1.0.31-phone.apk",
+  "notes": "正式版：手机 v1.0.31 / TV v2.17.0。手机：修复真机首屏推荐/趋势几乎显示不出来（首屏预取签名不匹配→预取丢弃→弱网超时；现恢复命中、约0.3秒出卡）。此前含▶播放Stremio英文原名、片花/影评调本机客户端、登录错误中文提示。",
   "apps": {
     "phone": {
-      "latest_code": 32,
-      "latest_version": "1.0.30",
+      "latest_code": 33,
+      "latest_version": "1.0.31",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-v1.0.30-phone.apk",
+      "apk_url": "/apk/pinwei-v1.0.31-phone.apk",
       "download_url": "/",
-      "notes": "v1.0.30（对齐 TV v2.17.0）：▶播放 Stremio 用英文原名搜片（中文片名搜不到）；片花/影评调本机已装 B站/YouTube 客户端（按界面语言取词、不写死过滤，看哪条由用户选）；登录网络错误改中文大白话。已含扫码配对页、搜索栏扫码、账号手风琴、推荐24部、类型切换、登出。",
+      "notes": "v1.0.31：修复真机首屏推荐/趋势几乎显示不出来——首屏预取签名因020加了markCount段而与head预取不匹配，预取被丢弃、每次走fallback慢路径，真机弱网下超时；现恢复预取命中，首屏约0.3秒出卡。已含▶播放Stremio英文原名、片花/影评调本机B站/YouTube客户端、登录错误中文提示、扫码配对页、搜索栏扫码、账号手风琴、推荐24部、类型切换、登出。",
       "updated": "2026-12-22"
     },
     "tv": {

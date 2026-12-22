@@ -853,6 +853,11 @@ window.YJ_SUPPORTER = {
         }
       }
     }
+    var markCount = 0;
+    try {
+      markCount = Object.keys(JSON.parse(localStorage.getItem('yj_marks_guest_v3') || '{}') || {}).length;
+    } catch (e) {}
+    if (markCount) return;
     var qs = 'user_id=guest&lang=' + encodeURIComponent(lang) + '&batch_seed=0&region=all&langTags=all';
     var p = fetch(base + '/v1/recommend/curated?' + qs).then(function (r) {
       return r.ok ? r.json() : null;
@@ -862,7 +867,7 @@ window.YJ_SUPPORTER = {
       return null;
     });
     window.__prefetchCurated = {
-      sig: 'movie|all|all||0|guest|' + lang,
+      sig: 'movie|all|all||0|guest|' + lang + '|0',
       promise: p
     };
   } catch (e) {}
@@ -7571,7 +7576,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _fetchCurated() {
     _fetchCurated = _asyncToGenerator(_regenerator().m(function _callee27(kind) {
-      var sig, hit, pf, d, items, gen, _t28;
+      var sig, hit, _pf, _pfHead, _sigHead, d, items, gen, _t28;
       return _regenerator().w(function (_context27) {
         while (1) switch (_context27.p = _context27.n) {
           case 0:
@@ -7595,15 +7600,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             return _context27.a(2, _curatedInflight);
           case 2:
-            if (!(kind === 'movie' && window.__prefetchCurated && window.__prefetchCurated.sig === sig && !isAuthed() && (state.curatedBatch || 0) === 0 && state.recRegion === 'all' && state.recLang === 'all')) {
+            _pf = window.__prefetchCurated;
+            _pfHead = _pf ? _pf.sig.split('|').slice(0, 7).join('|') : '';
+            _sigHead = sig.split('|').slice(0, 7).join('|');
+            if (!(kind === 'movie' && _pf && _pfHead === _sigHead && !isAuthed() && (state.curatedBatch || 0) === 0 && Object.keys(state.marks || {}).length === 0 && state.recRegion === 'all' && state.recLang === 'all')) {
               _context27.n = 7;
               break;
             }
-            pf = window.__prefetchCurated;
             window.__prefetchCurated = null;
             _context27.p = 3;
             _context27.n = 4;
-            return pf.promise;
+            return _pf.promise;
           case 4:
             d = _context27.v;
             if (!(d && Array.isArray(d.items))) {

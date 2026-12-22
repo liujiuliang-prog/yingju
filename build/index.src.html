@@ -106,12 +106,19 @@ window.YJ_SUPPORTER = {
         if(/^ko\b/i.test(s)){lang='ko';break}
       }
     }
+    // v1.0.31(031)：签名必须与 curatedSig 完全一致(含第8段 markCount)，否则预取被丢弃→
+    // 走 fallback 慢路径，真机弱网下首屏"几乎出不来"。游客标记在 yj_marks_guest_v3。
+    // 仅对「无标记游客」启用预取命中(占绝大多数、也是首屏最需要提速的场景)；
+    // 有标记游客走 fallback——那里的 exclude 逻辑(v1.0.27)才是正确完整的，手拼 exclude 会重复推荐。
+    var markCount=0;
+    try{markCount=Object.keys(JSON.parse(localStorage.getItem('yj_marks_guest_v3')||'{}')||{}).length}catch(e){}
+    if(markCount)return;  // 有标记→不预取，交给 fallback 带 exclude 处理
     var qs='user_id=guest&lang='+encodeURIComponent(lang)+'&batch_seed=0&region=all&langTags=all';
     var p=fetch(base+'/v1/recommend/curated?'+qs)
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){return d&&Array.isArray(d.items)?d:null;})
       .catch(function(){return null;});
-    window.__prefetchCurated={sig:'movie|all|all||0|guest|'+lang,promise:p};
+    window.__prefetchCurated={sig:'movie|all|all||0|guest|'+lang+'|0',promise:p};
   }catch(e){}
 })();
 </script>
@@ -6034,13 +6041,19 @@ async function fetchCurated(kind){
   }
   if(_curatedInflight&&_curatedInflightKey===sig)return _curatedInflight; // 同签名在途复用
   // v1.19 首屏提速：复用 head 阶段抢先发出的预取请求（游客/电影/默认筛选/中文）。
-  // 严格校验：只在签名一致、游客、默认筛选、首卡首次渲染时消费一次，避免污染换批/切频道/登录后结果。
-  if(kind==='movie'&&window.__prefetchCurated&&window.__prefetchCurated.sig===sig
+  // v1.0.31(031)：020 给 curatedSig 加了第8段 markCount 后，head 预取 sig 与 sig 严格相等永远不成立，
+  //   预取被丢弃→每次走 fallback 慢路径→真机弱网首屏"几乎出不来"。改为「前7段一致 + 无标记」即消费：
+  //   预取只服务无标记游客首屏(电影/默认筛选/batch0)，其语言已由 head 预判(与 resolveInitialLang 前两级同规则)。
+  const _pf=window.__prefetchCurated;
+  const _pfHead=_pf?_pf.sig.split('|').slice(0,7).join('|'):'';
+  const _sigHead=sig.split('|').slice(0,7).join('|');
+  if(kind==='movie'&&_pf&&_pfHead===_sigHead
      &&!isAuthed()&&(state.curatedBatch||0)===0
+     &&Object.keys(state.marks||{}).length===0
      &&state.recRegion==='all'&&state.recLang==='all'){
-    const pf=window.__prefetchCurated; window.__prefetchCurated=null;   // 一次性消费
+    window.__prefetchCurated=null;   // 一次性消费
     try{
-      const d=await pf.promise;                                  // 可能仍在途，等它完成
+      const d=await _pf.promise;                                 // 可能仍在途，等它完成
       if(d&&Array.isArray(d.items)){
         const items=dedupeMarkedKeepFallback(d.items.map(normCard));
         return applyCurated(sig, items, d.meta, kind);           // 命中预取，省去一次冷启动往返
