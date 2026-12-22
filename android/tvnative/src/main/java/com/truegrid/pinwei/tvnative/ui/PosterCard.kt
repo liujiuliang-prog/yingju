@@ -146,6 +146,38 @@ fun PosterCard(
                     }
                 }
             }
+            // 035：无海报占位色块中央显示「大字首字 + 剧名」（对齐手机端 .card.no-poster .fallback），
+            // 让 4769 部无海报剧集在 TV 上也能一眼认出是哪部剧。仅在真正无海报时出现，
+            // 避免 T0 快速滑动降级（poster 非空但 imageUrl=null）时闪烁。
+            if (item.poster.isNullOrBlank()) {
+                val initial = item.title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Text(
+                        text = initial,
+                        color = TvSpec.Text.copy(alpha = 0.28f),
+                        fontSize = 56.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        lineHeight = 56.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = item.title,
+                        color = TvSpec.Text,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 24.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
         Text(
             text = item.title,
