@@ -419,6 +419,10 @@ class MainViewModel : ViewModel() {
                     }
                     val rows = mutableListOf<ContentRow>()
                     if (r.items.isNotEmpty()) rows += ContentRow("本站个性推荐", r.items)
+                    // 类型内容补给（FB-029）：个性推荐池偏电影，补剧集/综艺/动漫分区，
+                    // 保证电视剧相关页面一定出现。用 channel+sort 口径（后端实测可用），
+                    // 并发拉取、单行失败静默跳过，不阻塞首屏、不影响换批。
+                    rows += loadTypeRows()
                     _home.value = HomeState(
                         loading = false, rows = rows,
                         nextCursor = r.nextCursor, hasMore = r.hasMore,
@@ -429,6 +433,31 @@ class MainViewModel : ViewModel() {
             } catch (e: Exception) {
                 _home.value = HomeState(loading = false, error = e.message ?: "加载失败")
             }
+        }
+    }
+
+    /**
+     * 类型内容行（FB-029）：热播剧集 / 热播综艺 / 热门动画。
+     * 用实测可用的 channel+sort 口径（不依赖偏电影的个人化推荐池）；
+     * 逐行 try/catch，单行失败静默跳过，保证首屏永不被某一类型的网络问题拖垮。
+     */
+    private suspend fun loadTypeRows(): List<ContentRow> {
+        val defs = listOf(
+            "热播剧集" to "series",
+            "热播综艺" to "variety",
+            "热门动画" to "anime",
+        )
+        return defs.mapNotNull { (title, channel) ->
+            try {
+                withTimeout(12_000L) {
+                    val f = org.json.JSONObject().apply {
+                        put("channel", channel)
+                        put("sort", "hot")
+                    }
+                    val items = ApiClient.filterQuery(f).items
+                    if (items.isNotEmpty()) ContentRow(title, items) else null
+                }
+            } catch (e: Exception) { null }
         }
     }
 
@@ -447,9 +476,11 @@ class MainViewModel : ViewModel() {
                         r = ApiClient.recommend(userId = uid) // 到底重头
                     }
                     if (r.items.isNotEmpty()) {
+                        // 换批只替换个性推荐主行；类型行沿用上次结果，避免重复拉取
+                        val typeRows = cur.rows.filter { it.title != "本站个性推荐" }
                         _home.value = HomeState(
                             loading = false,
-                            rows = listOf(ContentRow("本站个性推荐", r.items)),
+                            rows = listOf(ContentRow("本站个性推荐", r.items)) + typeRows,
                             nextCursor = r.nextCursor, hasMore = r.hasMore,
                         )
                     } else {
@@ -525,40 +556,54 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** 榜单：加载榜单元数据 + 热播分组 */
+    /**
+     * 榜单：内置榜单目录（电影/剧集/综艺/动漫各热度+口碑榜）为主，永不空白。
+     * 2026-12-22 实测后端 /v1/filter/query 的 chart 参数失效、/v1/hot 只给计数，
+     * 故按"客户端先按合理格式实现、数据格式不一致让数据侧对齐"的指示，
+     * 直接用内置 BUILTIN_CHARTS 渲染榜单入口；热播分组仅兼容旧格式时追加。
+     */
     fun loadCharts() {
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
             try {
                 withTimeout(30_000L) {
-                    val charts = ApiClient.charts().values.sortedBy { it.title }
+                    // 内置榜单目录：分组 + 标题，始终可用
+                    val charts = BUILTIN_CHARTS.map { ChartEntry(it.key, it.title, 0, it.group) }
+                    // 热播分组：后端旧格式才返回作品数组；新计数格式返回空，不影响榜单
                     val hot = ApiClient.hotGroups()
                     _browse.value = BrowseState(
                         charts = charts, hotGroups = hot,
-                        message = if (charts.isEmpty() && hot.isEmpty()) "榜单数据准备中" else null,
+                        message = null,
                     )
                 }
             } catch (e: Exception) {
-                _browse.value = BrowseState(message = "榜单数据准备中")
+                // 即使发生异常，内置榜单也不依赖网络，仍要显示
+                val charts = BUILTIN_CHARTS.map { ChartEntry(it.key, it.title, 0, it.group) }
+                _browse.value = BrowseState(charts = charts, message = null)
             }
         }
     }
 
-    /** 加载某个榜单的作品（走 filter/query，按榜单 key 下推） */
+    /** 加载某个榜单的作品：按 key 命中内置榜单，走 channel+sort（数据侧修好后切 chart 口径即可） */
     fun loadChartWorks(chartKey: String) {
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
             try {
                 withTimeout(30_000L) {
-                    val f = org.json.JSONObject().apply { put("chart", chartKey) }
-                    val r = ApiClient.filterQuery(f)
+                    val builtin = BUILTIN_CHARTS.firstOrNull { it.key == chartKey }
+                    val r = if (builtin != null) {
+                        ApiClient.chartWorks(builtin)
+                    } else {
+                        // 兼容：非内置 key（如未来后端 charts 元数据 key）仍按 chart 下推
+                        ApiClient.filterQuery(org.json.JSONObject().apply { put("chart", chartKey) })
+                    }
                     _browse.value = BrowseState(
                         works = r.items, total = r.total,
-                        message = if (r.items.isEmpty()) "榜单数据准备中" else null,
+                        message = if (r.items.isEmpty()) "该榜单暂无内容，可换一个榜单看看" else null,
                     )
                 }
             } catch (e: Exception) {
-                _browse.value = BrowseState(message = "榜单数据准备中")
+                _browse.value = BrowseState(message = "榜单加载失败，请重试")
             }
         }
     }

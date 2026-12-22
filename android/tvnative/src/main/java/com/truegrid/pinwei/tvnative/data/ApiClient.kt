@@ -354,7 +354,12 @@ object ApiClient {
         } catch (e: Exception) { emptyMap() }
     }
 
-    /** 热播分组（/v1/hot）：{groups: {key: [{brief}...]}} */
+    /**
+     * 热播分组（/v1/hot）。
+     * 2026-12-22 实测：后端 groups 现返回"分组计数"（{series_hot:54…}），不再是作品数组，
+     * 故此处无法直接渲染热播行。保留本方法兼容旧格式（数组）与计数格式；
+     * 计数格式时返回空，由 ViewModel 用「内置榜单 + channel 筛选」兜底组成热播行。
+     */
     suspend fun hotGroups(): List<HotGroup> = withContext(Dispatchers.IO) {
         try {
             val d = getJson("/v1/hot")
@@ -366,14 +371,24 @@ object ApiClient {
             val out = mutableListOf<HotGroup>()
             d.optJSONObject("groups")?.let { g ->
                 g.keys().forEach { k ->
-                    val arr = g.optJSONArray(k) ?: return@forEach
-                    val items = parseItems(arr)
-                    if (items.isNotEmpty()) out.add(HotGroup(k, titles[k] ?: k, items))
+                    // 旧格式：值是作品数组 → 直接渲染
+                    val arr = g.optJSONArray(k)
+                    if (arr != null) {
+                        val items = parseItems(arr)
+                        if (items.isNotEmpty()) out.add(HotGroup(k, titles[k] ?: k, items))
+                    }
+                    // 新格式：值是计数(int) → 忽略，交给内置榜单兜底（见 MainViewModel）
                 }
             }
             out
         } catch (e: Exception) { emptyList() }
     }
+
+    /**
+     * 按内置榜单下拉作品：{@link BuiltinChart.query} 用 channel+sort 口径。
+     * 数据侧修好 chart 参数后，只需改 BuiltinChart.query，UI 与 ViewModel 无需改。
+     */
+    suspend fun chartWorks(chart: BuiltinChart): FilterResult = filterQuery(chart.query)
 
     /** 用户标记（/v1/marks?user_id=...）：库页全部/已看/喜欢/不喜欢 */
     /**

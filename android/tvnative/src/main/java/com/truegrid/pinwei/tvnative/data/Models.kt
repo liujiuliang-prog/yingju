@@ -1,5 +1,7 @@
 package com.truegrid.pinwei.tvnative.data
 
+import org.json.JSONObject
+
 /**
  * 后端 API 数据模型。
  * 契约来源：api.truegrid.cc.cd 实测（2026-12-20）
@@ -150,6 +152,49 @@ data class ChartEntry(
     val key: String,
     val title: String,
     val count: Int = 0,
+    /** 内容类型分组：电影/剧集/综艺/动漫，用于榜单页分栏展示 */
+    val group: String = "",
+)
+
+/**
+ * 内置缺省榜单目录（客户端定义，不依赖后端 /v1/charts 是否就绪）。
+ * 背景（2026-12-22 实测）：
+ * - /v1/charts 正常返回元数据，但 /v1/filter/query 的 chart 参数已失效——
+ *   任意 chart key 都返回同一电影总榜（肖申克救赎…），剧集/综艺榜名不副实。
+ * - /v1/hot 只返回分组计数（series_hot:54…），不是作品数组，无法直接渲染。
+ * 故按用户"客户端先按合理格式实现、数据格式不一致让数据侧对齐"的指示，
+ * 用后端实测可用的 channel+sort 组合重建榜单定义；待散人数据格式就位后，
+ * 只需把 [queryKey] 切换为 chart key、或保持 channel 口径即可，UI 无需改。
+ */
+data class BuiltinChart(
+    val key: String,          // 榜单稳定 key
+    val title: String,        // 展示标题（中文）
+    val group: String,        // 分组：电影/剧集/综艺/动漫
+    val channel: String,      // /v1/filter/query channel 参数
+    val sort: String = "hot", // hot / score / new
+) {
+    /** 下推给 filter/query 的条件；数据侧修好 chart 后可在此切换为 chart 口径 */
+    val query: JSONObject
+        get() = JSONObject().apply {
+            put("channel", channel)
+            put("sort", sort)
+        }
+}
+
+/** 内置榜单：覆盖四大类型，每类「热度 + 口碑」两榜，永不空白。 */
+val BUILTIN_CHARTS = listOf(
+    // 电影
+    BuiltinChart("hot_movie", "实时热门电影", "电影", "movie", "hot"),
+    BuiltinChart("score_movie", "高分电影榜", "电影", "movie", "score"),
+    // 剧集
+    BuiltinChart("hot_series", "实时热门剧集", "剧集", "series", "hot"),
+    BuiltinChart("score_series", "高分剧集榜", "剧集", "series", "score"),
+    // 综艺
+    BuiltinChart("hot_variety", "实时热门综艺", "综艺", "variety", "hot"),
+    BuiltinChart("score_variety", "高分综艺榜", "综艺", "variety", "score"),
+    // 动漫
+    BuiltinChart("hot_anime", "热门动画", "动漫", "anime", "hot"),
+    BuiltinChart("score_anime", "高分动画榜", "动漫", "anime", "score"),
 )
 
 /** 热播分组（/v1/hot?groups） */

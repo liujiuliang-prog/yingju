@@ -553,16 +553,18 @@ fun TrendScreen(vm: MainViewModel, onOpenDetail: (WorkItem) -> Unit) {
                             ResultRow(group.items, onOpenDetail)
                         }
                     }
-                    // 榜单入口
-                    if (browse.charts.isNotEmpty()) {
+                    // 榜单入口：按内容类型分组（电影/剧集/综艺/动漫），每组热度+口碑两榜。
+                    // 分组来自 BUILTIN_CHARTS（内置目录），不依赖后端 /v1/charts 是否就绪，永不空白。
+                    val chartGroups = browse.charts.groupBy { it.group.ifBlank { "榜单" } }
+                    chartGroups.forEach { (groupName, chartsInGroup) ->
                         item {
                             Column {
-                                Text("口碑榜单", color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                Text(groupName, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(10.dp))
                                 androidx.compose.foundation.lazy.LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    items(browse.charts, key = { it.key }) { chart ->
+                                    items(chartsInGroup, key = { it.key }) { chart ->
                                         Chip(chart.title, selected = false, onClick = {
                                             selectedChart = chart.key to chart.title
                                             vm.loadChartWorks(chart.key)
