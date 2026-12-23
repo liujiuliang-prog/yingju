@@ -46,7 +46,7 @@ object TasteGraph {
 
     fun personId(name: String): String? = personIds[name]
     fun substitutesOf(name: String): List<String> = substitutes[name].orEmpty()
-    fun hasData: Boolean = personIds.isNotEmpty()
+    val hasData: Boolean get() = personIds.isNotEmpty()
 
     /** 喜欢演员 → 平替演员（按 v0.3 substitutes_top5，去重、限量，优先有 tmdb id 的） */
     fun substituteActors(likedActors: Set<String>, limit: Int = 6): List<String> {

@@ -97,6 +97,8 @@ fun InfoScreen(kind: InfoKind, vm: MainViewModel, auth: AuthState, onBack: () ->
             "账号设置" to "修改密码、数据与隐私、设备与同步、偏好测试，均在手机端「我的 → 设置」中管理。",
             "切换账号" to "在「账户与帮助」点当前用户名，可退出并切换账号。",
         )
+        // 上面已提前 return 到 FeedbackInputScreen，此分支仅满足 when 穷举检查。
+        InfoKind.Feedback -> "反馈和投诉" to emptyList()
     }
 
     Box(
