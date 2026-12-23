@@ -1,0 +1,213 @@
+﻿tmdb_person_id,name,original_name,gender_cn,category,grade,tv_count,visual,vibe,humor,eco,race,era,emotional_anchor,actor_type,soft_tags_zh,tag_source,substitutes_top5
+192,摩根·弗里曼,Morgan Freeman,男,欧美男,S,8,Visual_Mature/Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,Black,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、细腻微表情/眼神戏、儒雅/智性精英、生活流/自然派、体验/方法派沉浸,authoritative_v2.1,休·格兰特；加里·奥德曼；罗伯特·德尼罗；马丁·斯科塞斯；大卫·爱登堡
+517,皮尔斯·布鲁斯南,Pierce Brosnan,男,欧美男,S,5,Visual_Classic,Vibe_Charming,Humor_Witty,Status_BoxOffice,White,Era_HollywoodOld,Anchor_Mature,FIXED,正统古典、致命魅力、冷面毒舌、票房巨星,authoritative_v2.1,莱昂纳多·迪卡普里奥；汤姆·汉克斯；乔治·克鲁尼；威尔·史密斯；休·格兰特
+71580,本尼迪克特·康伯巴奇,Benedict Cumberbatch,男,欧美男,S,5,Visual_Cool/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_AsiaNew,Anchor_Intense,CHAMELEON,冷艳/锋利性感、爆发力/张力派、剧抛脸/千面可塑、细腻微表情/眼神戏,authoritative_v2.1,哈维尔·巴登；丹尼尔·克雷格；小罗伯特·唐尼；詹姆斯·卡梅隆；史蒂文·斯皮尔伯格
+2888,威尔·史密斯,Will Smith,男,欧美男,S,4,Visual_Soft/Visual_Rugged,Vibe_Charming/Vibe_Rebel,,Status_BoxOffice,Black,Era_HollywoodNew,Anchor_Intense,CHAMELEON,爆发力/张力派、喜剧/幽默担当、冷艳/锋利性感、细腻微表情/眼神戏、收放自如/成熟老道,authoritative_v2.1,小罗伯特·唐尼；詹姆斯·卡梅隆；丹尼尔·克雷格；罗素·克劳；克林特·伊斯特伍德
+31,汤姆·汉克斯,Tom Hanks,男,欧美男,S,4,Visual_Soft,Vibe_Charming,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,FIXED,淡颜邻家、致命魅力、冷面毒舌、奖项派,authoritative_v2.1,莱昂纳多·迪卡普里奥；乔治·克鲁尼；威尔·史密斯；皮尔斯·布鲁斯南；哈维尔·巴登
+1158,阿尔·帕西诺,Al Pacino,男,欧美男,S,3,Visual_Rugged/Visual_Classic,Vibe_Rebel/Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,细腻微表情/眼神戏、生活流/自然派、内敛克制/留白、爆发力/张力派、科班/舞台硬功底、收放自如/成熟老道,authoritative_v2.1,史蒂文·斯皮尔伯格；罗伯特·德尼罗；马丁·斯科塞斯；丹尼尔·克雷格；克林特·伊斯特伍德
+2636,阿尔弗雷德·希区柯克,Alfred Hitchcock,男,欧美男,S,3,Visual_Cool,Vibe_Gloomy,,Status_BoxOffice/Status_Award,Other,Era_HollywoodOld,Anchor_Intense,FIXED,喜剧/幽默担当、边缘/怪诞反派,authoritative_v2.1,麦斯·米科尔森；大卫·芬奇；本尼迪克特·康伯巴奇；丹尼尔·克雷格；克兰西·布朗
+380,罗伯特·德尼罗,Robert De Niro,男,欧美男,S,2,Visual_Rugged/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,体验/方法派沉浸、内敛克制/留白、科班/舞台硬功底、细腻微表情/眼神戏,authoritative_v2.1,马丁·斯科塞斯；哈维尔·巴登；马龙·白兰度；阿尔·帕西诺；罗素·克劳
+3810,哈维尔·巴登,Javier Bardem,男,欧美男,S,2,Visual_Rugged/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Intense,CHAMELEON,细腻微表情/眼神戏、边缘/怪诞反派、体验/方法派沉浸,authoritative_v2.1,马龙·白兰度；罗伯特·德尼罗；马丁·斯科塞斯；罗素·克劳；阿尔·帕西诺
+3291,休·格兰特,Hugh Grant,男,欧美男,S,2,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,细腻微表情/眼神戏、儒雅/智性精英、喜剧/幽默担当、青春/少年灵动感、忧郁/破碎文艺感、剧抛脸/千面可塑,authoritative_v2.1,加里·奥德曼；摩根·弗里曼；罗伯特·德尼罗；马丁·斯科塞斯；哈维尔·巴登
+190,克林特·伊斯特伍德,Clint Eastwood,男,欧美男,S,1,Visual_Rugged,Vibe_Rebel/Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_HollywoodOld,Anchor_Intense,CHAMELEON,生活流/自然派、内敛克制/留白、硬汉/动作英雄、爆发力/张力派,authoritative_v2.1,丹尼尔·克雷格；小罗伯特·唐尼；詹姆斯·卡梅隆；阿尔·帕西诺；马龙·白兰度
+1032,马丁·斯科塞斯,Martin Scorsese,男,欧美男,S,1,Visual_Rugged/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,Other,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,粗犷糙汉、正统古典、破碎忧郁、温润治愈、票房巨星、奖项派,authoritative_v2.1,罗伯特·德尼罗；哈维尔·巴登；马龙·白兰度；阿尔·帕西诺；罗素·克劳
+3223,小罗伯特·唐尼,Robert Downey Jr.,男,欧美男,S,1,Visual_Cool/Visual_Rugged,Vibe_Gloomy/Vibe_Rebel,,Status_BoxOffice,White,Era_HollywoodNew,Anchor_Intense,CHAMELEON,本色/风格化标签、细腻微表情/眼神戏、内敛克制/留白、冷艳/锋利性感、剧抛脸/千面可塑,authoritative_v2.1,詹姆斯·卡梅隆；丹尼尔·克雷格；史蒂文·斯皮尔伯格；克林特·伊斯特伍德；阿尔·帕西诺
+8784,丹尼尔·克雷格,Daniel Craig,男,欧美男,S,1,Visual_Rugged/Visual_Cool,Vibe_Rebel/Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Intense,CHAMELEON,爆发力/张力派、细腻微表情/眼神戏、忧郁/破碎文艺感,authoritative_v2.1,小罗伯特·唐尼；詹姆斯·卡梅隆；史蒂文·斯皮尔伯格；克林特·伊斯特伍德；阿尔·帕西诺
+7467,大卫·芬奇,David Fincher,男,欧美男,S,1,Visual_Rugged/Visual_Cool,Vibe_Gloomy,,Status_BoxOffice/Status_Award,Other,Era_HollywoodNew,Anchor_Intense,FIXED,粗犷糙汉、清冷骨相、破碎忧郁、票房巨星、奖项派,authoritative_v2.1,丹尼尔·克雷格；阿尔弗雷德·希区柯克；麦斯·米科尔森；小罗伯特·唐尼；詹姆斯·卡梅隆
+3084,马龙·白兰度,Marlon Brando,男,欧美男,S,1,Visual_Rugged/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodOld,Anchor_Intense,CHAMELEON,体验/方法派沉浸、内敛克制/留白、硬汉/动作英雄、边缘/怪诞反派、本色/风格化标签,authoritative_v2.1,哈维尔·巴登；罗伯特·德尼罗；马丁·斯科塞斯；罗素·克劳；克林特·伊斯特伍德
+1019,麦斯·米科尔森,Mads Mikkelsen,男,欧美男,S,1,Visual_Cool,Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_AsiaNew,Anchor_Intense,FIXED,内敛克制/留白、边缘/怪诞反派、儒雅/智性精英、细腻微表情/眼神戏、收放自如/成熟老道、剧抛脸/千面可塑,authoritative_v2.1,阿尔弗雷德·希区柯克；大卫·芬奇；本尼迪克特·康伯巴奇；丹尼尔·克雷格；克兰西·布朗
+6193,莱昂纳多·迪卡普里奥,Leonardo DiCaprio,男,欧美男,S,1,Visual_Soft,Vibe_Charming,,Status_BoxOffice,White,Era_HollywoodNew,Anchor_Mature,FIXED,淡颜邻家、致命魅力、票房巨星,authoritative_v2.1,汤姆·汉克斯；皮尔斯·布鲁斯南；威尔·史密斯；乔治·克鲁尼；小罗伯特·唐尼
+488,史蒂文·斯皮尔伯格,Steven Spielberg,男,欧美男,S,1,Visual_Cool/Visual_Rugged,Vibe_Gloomy/Vibe_Rebel,,Status_BoxOffice,Other,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,清冷骨相、粗犷糙汉、破碎忧郁、桀骜反叛、票房巨星,authoritative_v2.1,小罗伯特·唐尼；詹姆斯·卡梅隆；丹尼尔·克雷格；阿尔·帕西诺；克林特·伊斯特伍德
+2710,詹姆斯·卡梅隆,James Cameron,男,欧美男,S,1,Visual_Cool/Visual_Rugged,Vibe_Gloomy/Vibe_Rebel,,Status_BoxOffice,Other,Era_HollywoodNew,Anchor_Intense,CHAMELEON,清冷骨相、粗犷糙汉、破碎忧郁、桀骜反叛、票房巨星,authoritative_v2.1,小罗伯特·唐尼；丹尼尔·克雷格；史蒂文·斯皮尔伯格；克林特·伊斯特伍德；阿尔·帕西诺
+934,罗素·克劳,Russell Crowe,男,欧美男,S,1,Visual_Rugged/Visual_Classic,Vibe_Rebel/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Intense,CHAMELEON,硬汉/动作英雄、内敛克制/留白、细腻微表情/眼神戏、收放自如/成熟老道、帝王/大佬威严、亲和/温暖治愈系、爆发力/张力派,authoritative_v2.1,哈维尔·巴登；马龙·白兰度；阿尔·帕西诺；罗伯特·德尼罗；马丁·斯科塞斯
+1461,乔治·克鲁尼,George Clooney,男,欧美男,S,1,Visual_Striking,Vibe_Charming,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,FIXED,儒雅/智性精英、生活流/自然派、喜剧/幽默担当,authoritative_v2.1,汤姆·汉克斯；莱昂纳多·迪卡普里奥；皮尔斯·布鲁斯南；威尔·史密斯；哈维尔·巴登
+64,加里·奥德曼,Gary Oldman,男,欧美男,S,1,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_EuroIndie,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、爆发力/张力派、忧郁/破碎文艺感,authoritative_v2.1,休·格兰特；摩根·弗里曼；罗伯特·德尼罗；马丁·斯科塞斯；本尼迪克特·康伯巴奇
+86543,大卫·爱登堡,David Attenborough,男,欧美男,B,19,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔；查尔斯·丹斯
+1115,斯蒂芬·格拉汉姆,Stephen Graham,男,欧美男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；弗雷德·塔特西奥；基思·大卫；马克·哈米尔；查尔斯·丹斯
+60279,弗雷德·塔特西奥,Fred Tatasciore,男,欧美男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；基思·大卫；马克·哈米尔；查尔斯·丹斯
+65827,基思·大卫,Keith David,男,欧美男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；马克·哈米尔；查尔斯·丹斯
+2,马克·哈米尔,Mark Hamill,男,欧美男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；查尔斯·丹斯
+4391,查尔斯·丹斯,Charles Dance,男,欧美男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔
+60272,卡姆·克拉克,Cam Clarke,男,欧美男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔
+17039,尼克·奥弗曼,Nick Offerman,男,欧美男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔
+17287,多米尼克·韦斯特,Dominic West,男,欧美男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔
+18999,J·K·西蒙斯,J.K. Simmons,男,欧美男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,大卫·爱登堡；斯蒂芬·格拉汉姆；弗雷德·塔特西奥；基思·大卫；马克·哈米尔
+6574,克兰西·布朗,Clancy Brown,男,欧美男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,盖瑞·科尔；皮普·托伦斯；阿尔弗雷德·希区柯克；麦斯·米科尔森；大卫·芬奇
+21163,盖瑞·科尔,Gary Cole,男,欧美男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,克兰西·布朗；皮普·托伦斯；阿尔弗雷德·希区柯克；麦斯·米科尔森；大卫·芬奇
+36666,皮普·托伦斯,Pip Torrens,男,欧美男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,克兰西·布朗；盖瑞·科尔；阿尔弗雷德·希区柯克；麦斯·米科尔森；大卫·芬奇
+139549,罗里·金尼尔,Rory Kinnear,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩；克里斯·迪曼托波罗斯
+1205278,詹姆斯·诺顿,James Norton,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；Daws Butler；丹·史蒂文斯；汤姆·凯恩；克里斯·迪曼托波罗斯
+109969,Daws Butler,Daws Butler,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；丹·史蒂文斯；汤姆·凯恩；克里斯·迪曼托波罗斯
+221018,丹·史蒂文斯,Dan Stevens,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；汤姆·凯恩；克里斯·迪曼托波罗斯
+71535,汤姆·凯恩,Tom Kane,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；克里斯·迪曼托波罗斯
+1217648,克里斯·迪曼托波罗斯,Chris Diamantopoulos,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+15576,马修·麦克费登,Matthew Macfadyen,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+61011,克拉克·彼得斯,Clarke Peters,男,欧美男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+55469,罗素·托维,Russell Tovey,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+19868,佩特逊·约瑟夫,Paterson Joseph,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+42604,约翰·西姆,John Simm,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+18082,蒂莫西·奥利芬特,Timothy Olyphant,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+71281,保罗·凯耶,Paul Kaye,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+42711,泰·奥尔森,Ty Olsson,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+17328,卢夫斯·塞维尔,Rufus Sewell,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+29528,马修·瑞斯,Matthew Rhys,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+31162,达兰·诺里斯,Daran Norris,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+26457,马修·利拉德,Matthew Lillard,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2220,托尼·库兰,Tony Curran,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+85071,肖恩·杜利,Shaun Dooley,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+17835,瑞奇·热维斯,Ricky Gervais,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+74242,谢伊·惠格姆,Shea Whigham,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+50217,迈克尔·凯利,Michael Kelly,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1670,丹尼尔·梅斯,Daniel Mays,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+10872,帕顿·奥斯瓦尔特,Patton Oswalt,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1488236,马修·贝瑞,Matt Berry,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+12836,泰德·丹森,Ted Danson,男,欧美男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+4259,金永敏,Kim Young-min,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+21200,威尔·阿内特,Will Arnett,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+564089,Roberto Mateos,Roberto Mateos,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+53820,迈克尔·C·豪尔,Michael C. Hall,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+3497,凯尔·钱德勒,Kyle Chandler,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+19498,乔·博恩瑟,Jon Bernthal,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+184581,哈米什·林克莱特,Hamish Linklater,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+9657,帕特里克·沃伯顿,Patrick Warburton,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+74362,Michael Dobson,Michael Dobson,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+192944,汤姆·伊莱斯,Tom Ellis,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+121718,比尔·坎普,Bill Camp,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+8874,埃涅·赫德森,Ernie Hudson,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+80154,布莱克·里特森,Blake Ritson,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+205258,哈里·劳埃德,Harry Lloyd,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+15854,泰德·拉文,Ted Levine,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2372,朗·普尔曼,Ron Perlman,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+4808,吉安卡罗·埃斯波西托,Giancarlo Esposito,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1727213,安东尼·博伊尔,Anthony Boyle,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+124315,斯科特·麦克科德,Scott McCord,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1111204,埃米特·斯坎伦,Emmett J. Scanlan,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+22125,吉米·辛普森,Jimmi Simpson,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+41686,尼尔·帕特里克·哈里斯,Neil Patrick Harris,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1416505,拉胡尔·寇利,Rahul Kohli,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+31365,约翰·卡西尔,John Kassir,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+33923,梅尔·勃朗,Mel Blanc,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+27740,沃尔顿·戈金斯,Walton Goggins,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1224390,马修·劳里亚,Matt Lauria,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+17123,达伦·博伊德,Darren Boyd,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+32300,Johnny Harris,Johnny Harris,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+81840,阿代尔·阿塔,Adeel Akhtar,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1131724,丹尼尔·艾格斯,Daniel Ings,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+4581,斯蒂芬·库根,Steve Coogan,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1231402,马克·博纳尔,Mark Bonnar,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+19536,乔什·杜哈明,Josh Duhamel,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+55636,唐纳德·萨瑟兰,Donald Sutherland,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+55689,Philip Glenister,Philip Glenister,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+74961,杰里米·鲍伯,Jeremy Bobb,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+62831,威尔·福特,Will Forte,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+55470,多米尼克·库珀,Dominic Cooper,男,欧美男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+47712,馬克·協普,Mark Heap,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+35091,斯科特·格瑞恩斯,Scott Grimes,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+51797,内森·菲利安,Nathan Fillion,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+570296,乔·邓普西,Joe Dempsie,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+7090,凯尔塞·格拉玛,Kelsey Grammer,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+56365,查理·汉纳姆,Charlie Hunnam,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+6972,伊恩·麦柯肖恩,Ian McShane,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+76621,威尔·弗里德尔,Will Friedle,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+5727,迪德里希·巴德,Diedrich Bader,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+6730,萨莎·拜伦·科恩,Sacha Baron Cohen,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+886,威廉·菲克纳,William Fichtner,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+52,大卫·摩斯,David Morse,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+4201,韦恩·奈特,Wayne Knight,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+207558,艾丹·特纳,Aidan Turner,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+50095,杰森·里特,Jason Ritter,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+59410,鲍勃·奥登科克,Bob Odenkirk,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+16501,米洛·文提米利亞,Milo Ventimiglia,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+190383,Nicholas Lyndhurst,Nicholas Lyndhurst,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+11367,布莱德利·惠特福德,Bradley Whitford,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1665,埃迪·马森,Eddie Marsan,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+27397,安东·莱瑟,Anton Lesser,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+18616,大卫·莫里西,David Morrissey,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2224,克里斯蒂安·斯莱特,Christian Slater,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1384538,权秀贤,Kwon Soo-hyun,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+32357,尼古拉斯·法瑞尔,Nicholas Farrell,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2879,罗伯·劳,Rob Lowe,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+80352,诺尔·费舍,Noel Fisher,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+225610,约瑟夫·吉尔根,Joseph Gilgun,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+126171,迈克尔·索恰,Michael Socha,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+72994,迈克尔·莫斯利,Michael Mosley,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+212934,阿万·乔贾,Avan Jogia,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+139075,大卫·米切尔,David Mitchell,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1230,约翰·古德曼,John Goodman,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+51383,泰勒·罗比尼,Tyler Labine,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+53761,Christopher Gorham,Christopher Gorham,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+40311,艾德里恩·史科柏洛,Adrian Scarborough,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+62067,卡洛斯·庞塞,Carlos Ponce,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1109836,佩德罗·阿隆索,Pedro Alonso,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+70902,David Jason,David Jason,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+85779,威尔逊·贝索尔,Wilson Bethel,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1248,布莱恩·考克斯,Brian Cox,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2391,米切尔·道恩,Michael Dorn,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+3547,伊恩·麦克尼斯,Ian McNeice,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+19184,马克-保罗·戈塞拉,Mark-Paul Gosselaar,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+18307,金大贤,Daniel Dae Kim,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+34202,马特·兰特尔,Matt Lanter,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+17401,斯蒂芬·鲁特,Stephen Root,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+19274,塞斯·罗根,Seth Rogen,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+30082,王汉斌,Benedict Wong,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+551020,奥利弗·杰克逊-科恩,Oliver Jackson-Cohen,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1896,唐·钱德尔,Don Cheadle,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1328,西恩·奥斯汀,Sean Astin,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+21088,艾伦·图代克,Alan Tudyk,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+42276,鲁珀特·彭里-琼斯,Rupert Penry-Jones,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+5319,罗恩·库克,Ron Cook,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+52891,汤姆·伯克,Tom Burke,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+11355,杰森·艾萨克斯,Jason Isaacs,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+58654,欧文·蒂尔,Owen Teale,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+98103,理查德·阿约德,Richard Ayoade,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+25665,罗伯特·格林尼斯特,Robert Glenister,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+34737,帕特·弗雷利,Pat Fraley,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+222121,本·施瓦茨,Ben Schwartz,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2957,亚历山大·希德迪格,Alexander Siddig,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+59233,斯科特·麦克纳里,Scoot McNairy,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1261476,卡洛斯·古尔巴斯,Carlos Cuevas,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+22227,克里斯托弗·米洛尼,Christopher Meloni,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+543505,杰克·约翰逊,Jake Johnson,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+3061,伊万·麦克格雷格,Ewan McGregor,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+54447,塞缪尔·韦斯特,Samuel West,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+208630,Gordon Ramsay,Gordon Ramsay,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+10697,艾伦·卡明,Alan Cumming,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+8687,齐·麦克布赖德,Chi McBride,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+23626,列维·施瑞博尔,Liev Schreiber,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+35029,大卫·哈伯,David Harbour,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+47296,杰弗里·迪恩·摩根,Jeffrey Dean Morgan,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+6949,约翰·马尔科维奇,John Malkovich,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1233733,Jorge Luis Pila,Jorge Luis Pila,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+2518,格雷格·亨利,Gregg Henry,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+18,布拉德·加勒特,Brad Garrett,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1247,马修·古迪,Matthew Goode,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+76512,杰森·克拉克,Jason Clarke,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+39659,伯恩·戈曼,Burn Gorman,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+1696351,尼古拉斯·坎图,Nicolas Cantu,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+18023,罗伯特·卡莱尔,Robert Carlyle,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+937,德里克·雅各比,Derek Jacobi,男,欧美男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,罗里·金尼尔；詹姆斯·诺顿；Daws Butler；丹·史蒂文斯；汤姆·凯恩
+8537,乔纳森·海德,Jonathan Hyde,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp；亚德里安·埃德蒙松
+14101,约翰·拉尔奎特,John Larroquette,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp；亚德里安·埃德蒙松
+1524594,Mijail Mulkay,Mijail Mulkay,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；胡安·巴勃罗·拉巴；Miles Jupp；亚德里安·埃德蒙松
+937009,胡安·巴勃罗·拉巴,Juan Pablo Raba,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；Miles Jupp；亚德里安·埃德蒙松
+221857,Miles Jupp,Miles Jupp,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；亚德里安·埃德蒙松
+98464,亚德里安·埃德蒙松,Adrian Edmondson,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+43138,伊恩·麦克尔希尼,Ian McElhinney,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+8975,萨姆·沃特森,Sam Waterston,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+2231,塞缪尔·杰克逊,Samuel L. Jackson,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+298410,科甘-迈克尔·凯,Keegan-Michael Key,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+335,迈克尔·珊农,Michael Shannon,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+6106,史蒂文·韦伯,Steven Weber,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+50668,杰米·格里菲斯,Jamie Bamber,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+1752,武井穗乡,George Takei,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+105648,奈特·法松,Nat Faxon,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+9145,詹姆斯·卡利斯,James Callis,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+13472,蒂姆·克里,Tim Curry,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+18473,詹姆斯·贝吉·戴尔,James Badge Dale,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+5658,迈克尔·甘本,Michael Gambon,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+77089,肯·马里诺,Ken Marino,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+17782,科尔姆·米尼科曼,Colm Meaney,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+175615,毛里西奥·奥克曼,Mauricio Ochmann,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+49813,Don Warrington,Don Warrington,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+1235008,安德鲁·巴肯,Andrew Buchan,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp
+10881,托比·斯蒂芬斯,Toby Stephens,男,欧美男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,乔纳森·海德；约翰·拉尔奎特；Mijail Mulkay；胡安·巴勃罗·拉巴；Miles Jupp

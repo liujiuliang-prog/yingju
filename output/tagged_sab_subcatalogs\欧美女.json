@@ -1,0 +1,10062 @@
+[
+ {
+  "tmdb_person_id": 2227,
+  "name": "妮可·基德曼",
+  "original_name": "Nicole Kidman",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 8,
+  "works": "母狮(Kaitlyn Meade)；远方牧场(Lady Sarah Ashley)；模范爱侣(Greer Garrison Winbury)；谜湖之巅(Julia)；大小谎言(Celeste Wright)；无所作为(Grace Fraser)；九个完美陌生人(Masha Dmitrichenko)；外派人员(Margaret)",
+  "tags": {
+   "visual": [
+    "Visual_Classic"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "FIXED",
+  "soft_tags_zh": "内敛克制/留白、反差感/多面张力、忧郁/破碎文艺感",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "梅丽尔·斯特里普",
+    "tmdb_person_id": 5064,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜塔莉·波特曼",
+    "tmdb_person_id": 524,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "李知恩",
+    "tmdb_person_id": 1252318,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "伊莎贝尔·于佩尔",
+    "tmdb_person_id": 17882,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1252318,
+  "name": "李知恩",
+  "original_name": "IU",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 8,
+  "works": "苦尽柑来遇见你(Oh Ae-sun / Yang Geum-myeong)；21世纪大君夫人(Seong Hui-ju)；追梦高中(Kim Pil-sook)；制作人(Cindy)；步步惊心：丽(Go Ha-jin / Lady Hae Soo)；我的大叔(Lee Ji-an)；人格四重奏(IU / Eun / Hanna / Ji-eun)；德鲁纳酒店(Jang Man-wol)",
+  "tags": {
+   "visual": [
+    "Visual_Classic"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Eco_Idol"
+   ],
+   "race": [
+    "EastAsian"
+   ],
+   "era": [
+    "Era_AsiaNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "FIXED",
+  "soft_tags_zh": "剧抛脸/千面可塑、收放自如/成熟老道、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "梅丽尔·斯特里普",
+    "tmdb_person_id": 5064,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜塔莉·波特曼",
+    "tmdb_person_id": 524,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.5533,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "伊莎贝尔·于佩尔",
+    "tmdb_person_id": 17882,
+    "grade": "S",
+    "score": 0.5533,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 5064,
+  "name": "梅丽尔·斯特里普",
+  "original_name": "Meryl Streep",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 4,
+  "works": "天使在美国(Hannah Pitt / Ethel Rosenberg / The Rabbi / The Angel Australia)；大屠杀(Inga Helms Weiss)；大小谎言(Mary Louise Wright)；五人归来：好莱坞与第二次世界大战(Self - Narrator (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Classic"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "FIXED",
+  "soft_tags_zh": "剧抛脸/千面可塑、细腻微表情/眼神戏、生活流/自然派、体验/方法派沉浸、内敛克制/留白",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜塔莉·波特曼",
+    "tmdb_person_id": 524,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "李知恩",
+    "tmdb_person_id": 1252318,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "伊莎贝尔·于佩尔",
+    "tmdb_person_id": 17882,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 74368,
+  "name": "安德莉亚·利布曼",
+  "original_name": "Andrea Libman",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 4,
+  "works": "Dragon Tales(Emmy (voice))；小马宝莉：友谊的魔力(Pinkie Pie / Fluttershy (voice))；吃豆人的鬼魅历险(Cylindria (voice))；小马国女孩：坎特洛特高中的传说(Pinkie Pie / Fluttershy (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Striking"
+   ],
+   "vibe": [
+    "Vibe_Sensual"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Intense",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "浓颜辨识、性张力、奖项派",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 0.325,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 0.325,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 0.325,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 0.325,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 0.2,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 3489,
+  "name": "娜奥米·沃茨",
+  "original_name": "Naomi Watts",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 3,
+  "works": "窥视者(Nora Brannock)；吉普赛人(Jean Holloway)；宿敌(Babe Paley)",
+  "tags": {
+   "visual": [
+    "Visual_Classic",
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner",
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "CHAMELEON",
+  "soft_tags_zh": "忧郁/破碎文艺感、亲和/温暖治愈系、硬汉/动作英雄、内敛克制/留白、细腻微表情/眼神戏、反差感/多面张力",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "伊莎贝尔·于佩尔",
+    "tmdb_person_id": 17882,
+    "grade": "S",
+    "score": 0.7533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy",
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "梅丽尔·斯特里普",
+    "tmdb_person_id": 5064,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜塔莉·波特曼",
+    "tmdb_person_id": 524,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "李知恩",
+    "tmdb_person_id": 1252318,
+    "grade": "S",
+    "score": 0.5533,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 524,
+  "name": "娜塔莉·波特曼",
+  "original_name": "Natalie Portman",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "湖中女人(Maddie Schwartz)",
+  "tags": {
+   "visual": [
+    "Visual_Classic"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "FIXED",
+  "soft_tags_zh": "内敛克制/留白、忧郁/破碎文艺感、反差感/多面张力、亲和/温暖治愈系",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "梅丽尔·斯特里普",
+    "tmdb_person_id": 5064,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "李知恩",
+    "tmdb_person_id": 1252318,
+    "grade": "S",
+    "score": 0.8533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.7,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "伊莎贝尔·于佩尔",
+    "tmdb_person_id": 17882,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 17882,
+  "name": "伊莎贝尔·于佩尔",
+  "original_name": "Isabelle Huppert",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "格列佛游记(Houyhnhnm Mistress (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft",
+    "Visual_Classic"
+   ],
+   "vibe": [
+    "Vibe_Gloomy",
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_BoxOffice",
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "CHAMELEON",
+  "soft_tags_zh": "内敛克制/留白、忧郁/破碎文艺感、硬汉/动作英雄、边缘/怪诞反派、爆发力/张力派",
+  "tag_source": "authoritative_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.7533,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy",
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "妮可·基德曼",
+    "tmdb_person_id": 2227,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "梅丽尔·斯特里普",
+    "tmdb_person_id": 5064,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "娜塔莉·波特曼",
+    "tmdb_person_id": 524,
+    "grade": "S",
+    "score": 0.62,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   },
+   {
+    "name": "李知恩",
+    "tmdb_person_id": 1252318,
+    "grade": "S",
+    "score": 0.5533,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Classic"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1950748,
+  "name": "Nivi Pedersen",
+  "original_name": "Nivi Pedersen",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "Borgen - Riget, Magten og Æren(Emmy Rasmussen)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Elegant",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 2256311,
+  "name": "罗宾·卡拉",
+  "original_name": "Robyn Cara",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "Bodkin(Emmy Sizergh)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Elegant",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 3633768,
+  "name": "莉亚玛尼·塞古拉",
+  "original_name": "Liamani Segura",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "High School Musical: The Musical: The Series(Emmy)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Elegant",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1093920,
+  "name": "艾迪·布莱恩特",
+  "original_name": "Aidy Bryant",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "S",
+  "tv_count": 1,
+  "works": "人力资源(Emmy Fairfax (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Award"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Elegant",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 21063,
+  "name": "帕梅拉·阿德龙",
+  "original_name": "Pamela Adlon",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "B",
+  "tv_count": 13,
+  "works": "加州靡情(Marcy Runkle)；下课后(Ashley Spinelli (voice))；男孩和冤家猫((voice))；鲍比的世界(Derek (voice))；唐老鸭新传(Dewey Duck (voice))；乡巴佬希尔一家的幸福生活(Bobby Hill (voice))；101斑点狗(主演)；The Oblongs(Milo Oblong / Jared Klimer / The Debbies (voice))；路易不容易(Pamela)；幸运路易(Kim)；波波安(Moose (voice))；更美好的事(Sam Fox)；人力资源(Sonya Poinsettia)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 72305,
+  "name": "莱丝利·曼维尔",
+  "original_name": "Lesley Manville",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "堡垒(Dahlia Archer)；喜鹊谋杀案(Susan Ryeland)；南方与北方(Mrs. Hale)；免责声明(Nancy Brigstocke)；失魂舍伍德(Julie Jackson)；Grotesquerie(Nurse Redd)；弗莱明：詹姆斯·邦德的前世今生(Evelyn Fleming)；约翰·里弗(Chrissie Read)；王冠(Princess Margaret)；战火浮生(Robina Chase)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "Nivi Pedersen",
+    "tmdb_person_id": 1950748,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "罗宾·卡拉",
+    "tmdb_person_id": 2256311,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "莉亚玛尼·塞古拉",
+    "tmdb_person_id": 3633768,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "艾迪·布莱恩特",
+    "tmdb_person_id": 1093920,
+    "grade": "S",
+    "score": 0.755,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 34486,
+  "name": "艾什莉·约翰逊",
+  "original_name": "Ashley Johnson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "机械之声的传奇(Pike (voice))；下课后(Gretchen Grundler (voice))；勇敢者的游戏(Peter (voice))；在我们当中(Purple (voice))；少年骇客：终极异形(Gwen Tennyson (voice))；少年骇客：全面进化(Gwen Tennyson (voice))；成长的烦恼(Chrissy Seaver)；少年骇客：外星英雄(Gwen Tennyson (voice))；盲点(Patterson)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Androgynous"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Rebel",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、英气中性、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "塔姆辛·格雷格",
+    "tmdb_person_id": 120931,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "因迪拉·瓦玛",
+    "tmdb_person_id": 30430,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.205,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 120931,
+  "name": "塔姆辛·格雷格",
+  "original_name": "Tamsin Greig",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "绿翼(Caroline Todd)；爱玛(Miss Bates)；甜豌豆(Liv)；安妮日记(Edith Hollander-Frank)；戏里戏外(Beverly Lincoln)；星期五晚餐(Jackie Goodman)；碟形世界：开始邮政(Miss Cripslock)；贝尔戈维亚(Anne Trenchard)；布莱克书店(Fran)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Androgynous"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Rebel",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、英气中性、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "艾什莉·约翰逊",
+    "tmdb_person_id": 34486,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "因迪拉·瓦玛",
+    "tmdb_person_id": 30430,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.205,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 30430,
+  "name": "因迪拉·瓦玛",
+  "original_name": "Indira Varma",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "免责声明(Narrator (voice))；替身标靶(Ilsa Pucci)；生物突击队(The Bride (voice))；无尽世界(Mattie Wise)；猎杀行动(Natalie Thorpe)；陈尸谜案(Elaine)；夜班经理(Mayra Cavendish)；终生(Safiya Masry)；真相捕捉(Khadija Khan)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Androgynous"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Rebel",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、英气中性、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "艾什莉·约翰逊",
+    "tmdb_person_id": 34486,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "塔姆辛·格雷格",
+    "tmdb_person_id": 120931,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Androgynous"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "帕梅拉·阿德龙",
+    "tmdb_person_id": 21063,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "莱丝利·曼维尔",
+    "tmdb_person_id": 72305,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "娜奥米·沃茨",
+    "tmdb_person_id": 3489,
+    "grade": "S",
+    "score": 0.205,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 17696,
+  "name": "凯瑟琳·哈恩",
+  "original_name": "Kathryn Hahn",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 9,
+  "works": "The Shrink Next Door(Phyllis Shapiro)；Agatha All Along(Agnes O'Connor / Agatha Harkness)；最美丽的小事(Clare Pierce)；逝者能言(Lily Lebowski)；The Studio(Maya Mason)；难得幸福(Lee Payne)；弗莱彻夫人(Eve Fletcher)；WandaVision(Agnes / Agatha Harkness)；我知道这是真的(Dessa Constantine)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "贝蒂·吉尔平",
+    "tmdb_person_id": 92572,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1574048,
+  "name": "黄英熙",
+  "original_name": "Hwang Young-hee",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 9,
+  "works": "五月的青春(Choi Soon-nyeo)；泪之女王(Jeon Bong-ae)；购物王路易(Hwang Geum-Ja)；金科长(Uhm Geum-shim)；当你沉睡时(Yoon Moon-seon)；死的赞美(Madam Kim)；山茶花开时(Lee Hwa-ja)；国王：永远的君主(Min Hwa-yun / Park Sook-jin)；没有第二次机会(Oh In-Sook)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "贝蒂·吉尔平",
+    "tmdb_person_id": 92572,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 89452,
+  "name": "吉妮·埃利亚斯",
+  "original_name": "Jeannie Elias",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "The Addams Family(Puglsey Addams (voice))；Heathcliff and the Catillac Cats(Jeannie Elias (voice))；超级马里奥兄弟的超级秀！(Princess Toadstool (voice))；As Told by Ginger(Carl Foutley (voice))；唐老鸭新传(Huey Duck (voice))；Tutenstein(主演)；The Oblongs(Beth Oblong / Creepy Susie / Mikey Butts (voice))；淘气鬼丹尼斯(主演)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "贝蒂·吉尔平",
+    "tmdb_person_id": 92572,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 53862,
+  "name": "凯莉·库柯",
+  "original_name": "Kaley Cuoco",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "生活大爆炸(Penny)；真实故事改编(Ava Bartlett)；圣女魔咒(Billie Jenkins)；消失之人(Alice Monroe)；八项注意之泡我女儿没那么容易(Bridget Hennessy)；小布与伟仔(Brandy Harrington (voice))；哈莉·奎茵(Harley Quinn (voice))；空乘危机(Cassie Bowden)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "贝蒂·吉尔平",
+    "tmdb_person_id": 92572,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 10731,
+  "name": "安娜·钱瑟勒",
+  "original_name": "Anna Chancellor",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "傲慢与偏见(Caroline Bingley)；肮脏的黑袋子(Hellen)；我的简夫人(Lady Frances Grey)；演播时刻(Lix Storm)；弗莱明：詹姆斯·邦德的前世今生(Second Officer Monday)；无间菜鸟(Eleanor Davies)；无妄之灾(Rachel Argyll)；信任(Penelope)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "贝蒂·吉尔平",
+    "tmdb_person_id": 92572,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 92572,
+  "name": "贝蒂·吉尔平",
+  "original_name": "Betty Gilpin",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "煤气灯(Mo Dean)；骷髅岛(Irene (voice))；护士当家(Dr. Carrie Roman)；戴维斯夫人(Elizabeth Abbott / Sister Simone)；驯荒记(Sara Rowell)；雷殛元首(Crete Garfield)；独家黑幕(Ginger Rafferty)；美女摔角联盟(Debbie Eagan)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 96340,
+  "name": "Heather North",
+  "original_name": "Heather North",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "新史酷比(Daphne (voice))；史酷比的13个鬼魂(Daphne Blake (voice))；Scooby's All-Stars((voices))；The Scooby-Doo/Dynomutt Hour(Daphne Blake (voice))；The New Scooby and Scrappy-Doo Show(Daphne Blake (voice))；The New Scooby-Doo Mysteries(Daphne Blake (voice))；史酷比救救我(Daphne Blake (voice))；Captain Caveman and the Teen Angels((voices))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 151949,
+  "name": "萝西·凯弗利洛",
+  "original_name": "Rosie Cavaliero",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "代码 404(Superintendent Dennett)；黑水仙(Sister Briony)；小杜丽(Mrs. Plornish)；菜鸟间谍(Paula)；一位年轻医生的笔记(Pelageya)；Prey(DS Susan Reinhart)；恩菲尔德凶宅(Mrs. Hodgson)；绅士杰克(Elizabeth Cordingley)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 22809,
+  "name": "基莉·霍斯",
+  "original_name": "Keeley Hawes",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 8,
+  "works": "灰飞烟灭(Alex Drake)；米德威奇布谷鸟(Susannah Zellaby)；绝命杀手(Julie Green)；楼上，楼下(Lady Agnes Holland)；德雷尔一家(Louisa Durrell)；威尔森夫人(Dorothy Wick)；贴身保镖(Julia Montague)；拉比特探长(Lydia)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 16442,
+  "name": "纳瓦·尼姆利",
+  "original_name": "Najwa Nimri",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "纸房子：从东京到柏林(Self)；神圣之家(Gloria Román / Julia Santos)；呼吸之间(Patricia Segura)；面对面：绿洲(Zulema Zahir)；面对面(Zulema Zahir)；纸房子(Alicia Sierra)；30枚银币(Haruka)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 224809,
+  "name": "Sonya Smith",
+  "original_name": "Sonya Smith",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "Acorralada(Fedora Garcés Soriano)；¿Dónde está Elisa?(Dana Riggs)；勇敢的心(Isabel Uriarte de Arroyo)；Aurora(Ángela Amenabar)；Marido en Alquiler(Griselda Carrasco Vda. de Salinas / de Ibarra)；Tierra de Reyes(Cayetana del Junco)；虚假身份(Fernanda Virrueta)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 220142,
+  "name": "苏兰·琼斯",
+  "original_name": "Suranne Jones",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "不眠(Amy Silva)；头号人质(Abigail Dalton)；重案组女警(DC/Sgt. Rachel Bailey)；矢在弦上(DI Anne Oldman / DC Anne Oldman)；鬼宅的秘密(Eve Caleigh)；福斯特医生(Dr Gemma Foster)；绅士杰克(Anne Lister)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 34490,
+  "name": "莎拉·保罗森",
+  "original_name": "Sarah Paulson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "美国恐怖故事(Cordelia Goode / Sally McKenna / Ms. Wilhemina Venable / Tuberculosis Karen / Mamie Eisenhower)；日落大道60号(Harriet Hayes)；怪物：丽兹·波顿的故事(Aileen Wuornos)；American Gothic(Merlyn Temple)；美国犯罪故事(Linda Tripp)；拉契特(Mildred Ratched)；美国夫人(Alice)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1817,
+  "name": "琳达·卡德里尼",
+  "original_name": "Linda Cardellini",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "DTF圣路易日记(Carol Love-Smernitch)；水晶湖(Pamela Voorhees)；怪胎与书呆(Lindsay Weir)；怪诞小镇(Wendy Corduroy (voice))；急诊室的故事(Samantha Taggart)；血脉(Meg Rayburn)；麻木不仁(Judy Hale)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 12214,
+  "name": "吉莲·安德森",
+  "original_name": "Gillian Anderson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "荒凉山庄(Lady Dedlock)；汉尼拔(Dr. Bedelia Du Maurier)；X档案(Dana Scully)；远大前程(Miss Havisham)；堕落(Stella Gibson)；战争与和平(Anna Pavlovna Scherer)；性爱自修室(Jean Milburn)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 164094,
+  "name": "玛琳·艾尔兰",
+  "original_name": "Marin Ireland",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "火线警探：原始城市(Maureen)；毒窃之徒(Mina Campbell)；人面兽心：约翰·韦恩·盖西(Elizabeth Piest)；他和她的，谎(Zoe Harper)；幻世浮生(Letty)；诈欺担保人(Julia Bowman)；Y染色体(Nora Brady)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 452,
+  "name": "玛戈·马丁代尔",
+  "original_name": "Margo Martindale",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "枫糖大劫案(Ruth Landry)；窥视者(Mo)；富贵浮云(Nina Burns)；美国谍梦(Claudia)；诈欺担保人(Audrey Bernhardt)；美国犯罪故事(Lucianne Goldberg)；美国夫人(Bella Abzug)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 74423,
+  "name": "翠西亚·希弗",
+  "original_name": "Tricia Helfer",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "太空堡垒卡拉狄加(Number Six)；超级英雄联盟(Sif (voice))；非凡家庭(Sophie Adler)；创：崛起(The Grid)；升天号(Viondra Denniger)；太空堡垒卡拉狄加(Number Six)；舞出我人生(Erin)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 9015,
+  "name": "凯莉·麦克唐纳",
+  "original_name": "Kelly Macdonald",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "大西洋帝国(Margaret Thompson)；悬案解码(Dr Rachel Irving)；政局密云(Della Smith)；重任在肩(DCI Jo Davidson)；受害者(Anna Dean)；义理/耻(Sarah)；绿灯军团(Sheriff Kerry Kane)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 88123,
+  "name": "布兰达·宋",
+  "original_name": "Brenda Song",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "小查与寇弟的顶级游轮生活(London Tipton)；BLUE EYE SAMURAI(Akemi (voice))；男篮女主(Ali Lee)；小查与寇弟的顶级生活(London Tipton)；Pure Genius(Angie Cheng)；娃娃脸(Madison Maxwell)；奇幻沼泽(Anne Boonchuy (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 63231,
+  "name": "尼西·纳什",
+  "original_name": "Niecy Nash-Betts",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "特务猫王(Bertie (voice))；怪物：杰夫瑞·达莫的故事(Glenda Cleveland)；菜鸟老警：联邦调查员(Simone Clark)；雷诺警局(Deputy Raineesha Williams)；Grotesquerie(Lois Tryon)；美爪屋(Desna)；有色眼镜(Deloris Wise)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 17832,
+  "name": "卡拉·古奇诺",
+  "original_name": "Carla Gugino",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "鬼庄园(The Storyteller)；Threshold(Dr. Molly Anne Caffrey)；厄舍府的崩塌(Verna)；政坛野兽(Susan Berg)；Chicago Hope(Gina Simon)；鬼入侵(Olivia Crain)；女飞贼杰特(Daisy 'Jett' Kowalski)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 989325,
+  "name": "艾拉·珀内尔",
+  "original_name": "Ella Purnell",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "辐射(Lucy MacLean)；星际迷航：神童(Gwyn (voice))；甜豌豆(Rhiannon)；无妄之灾(Hester Argyll)；苦甜曼哈顿(Tess)；贝尔戈维亚(Maria Grey)；英雄联盟：双城之战(Jinx (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 15091,
+  "name": "梅兰妮·林斯基",
+  "original_name": "Melanie Lynskey",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "德州凶杀案(Betty Gore)；黄蜂(Shauna Sadecki)；血色玫瑰(Rachel Wheaton)；奥斯威辛的刺青师(Heather Morris)；花园墙外(Beatrice (voice))；患难与共(Michelle Pierson)；美国夫人(Rosemary Thomson)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 29236,
+  "name": "安娜·麦克西维尔·马丁",
+  "original_name": "Anna Maxwell Martin",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "代码 404(Kelly)；谜探路德维希(Lucy Betts-Taylor)；荒凉山庄(Esther Summerson)；星城(Lyudmilla Raskova)；彭伯利谋杀案(Elizabeth Darcy)；无人生还(Ethel Rogers)；我的妈啊(Julia)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1543364,
+  "name": "黛安·摩根",
+  "original_name": "Diane Morgan",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "来自地球的艾略特(主演)；幻视任务(Tactical A.I.)；瑞奇·热维斯之街猫一族(Olive (voice))；扯淡电影史(Philomena Cunk)；我的妈啊(Liz)；扯淡史(Philomena Cunk)；后半生(Kath)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 14892,
+  "name": "罗丝玛丽·德薇特",
+  "original_name": "Rosemarie DeWitt",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "阶梯之间(Candace Zamperini)；万神殿(Ellen Kim (voice))；荒境狂途(Jill Bodwin)；奥丽芙·基特里奇(Rachel Coulson)；最后的大亨(Rose Brady)；倒错人生(Charmaine)；星星之火(Linda McCullough)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 589162,
+  "name": "珍尼希斯·罗德里格兹",
+  "original_name": "Genesis Rodriguez",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "母狮(Captain Josephina 'Josie' Carrillo)；暗夜情报员(Isabel De Leon)；Dame Chocolate(Rosa \"Rosita\" Amado de Remington / Violeta Hurtado)；Doña Bárbara(Maricela)；两世奇人(Jane Walker)；超能陆战队剧集版(Honey Lemon (voice))；希瑞与非凡的公主们(Perfuma (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 70904,
+  "name": "米歇尔·道克瑞",
+  "original_name": "Michelle Dockery",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "丑闻真相(Kate Woodcroft)；指匠情挑(Betty)；唐顿庄园(Mary Crawley)；不得安宁(Ruth Gilmartin)；一善之差(Letty Dobesh)；无神(Alice Fletcher)；Defending Jacob(Laurie Barber)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 39187,
+  "name": "奥利维娅·科尔曼",
+  "original_name": "Olivia Colman",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 7,
+  "works": "园艺杀手(Susan Edwards)；小镇疑云(DS Ellie Miller)；绿翼(Harriet Schulenburg)；That Mitchell and Webb Look(Various Characters)；The 7.39(Maggie Matthews)；花儿一家(Deborah Flowers)；兔子共和国(Strawberry (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 9780,
+  "name": "安吉拉·贝塞特",
+  "original_name": "Angela Bassett",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "美国恐怖故事(Marie Laveau)；零日风暴(President Evelyn Mitchell)；急诊室的故事(Catherine Banfield)；紧急呼救(Athena Grant)；The Jacksons: An American Dream(Katherine Jackson)；幻想工程故事(Narrator (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 155530,
+  "name": "丽贝卡·弗兰特",
+  "original_name": "Rebecca Front",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "笑料一火车(Various)；刘易斯探案(Chief Superintendent Jean Innocent)；The Day Today(Barbara Wintergreen / Various Characters)；幕后危机(Nicola Murray)；战争与和平(Anna Mikhailovna)；第五大道(Karen Kelly)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 36190,
+  "name": "伊迪丝·法尔科",
+  "original_name": "Edie Falco",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "黑道家族(Carmela Soprano)；护士当家(Jackie Peyton)；美国犯罪故事(Hillary Clinton)；百年酒馆(Sylvia)；法律与秩序：真实重案(Leslie Abramson)；金斯敦市长(Warden Nina Hobbs)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 11616,
+  "name": "奥利维亚·威廉姆斯",
+  "original_name": "Olivia Williams",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "玩偶特工(Adelle DeWitt)；好女儿(Harriet 'Gamma' Quinn)；曼哈顿计划(Liza Winter)；相对宇宙(Emily Burton Silk)；永不者(Lavinia Bidlow)；沙丘：预言(Reverend Mother Tula Harkonnen)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 229606,
+  "name": "莫妮卡·多兰",
+  "original_name": "Monica Dolan",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "失魂舍伍德(Ann Branson)；窃贼、妻子及皮划艇(Anne Darwin)；贝茨先生诉邮局(Jo Hamilton)；保持对话(Rose West)；控方证人(Janet McIntyre)；英国式丑闻(Marion Thorpe)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 47627,
+  "name": "珍妮特·麦克蒂尔",
+  "original_name": "Janet McTeer",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "理智与情感(Mrs. Dashwood)；MobLand(Dr. Katherine 'Kat' McAllister)；队列之末(Mrs. Satterthwaite)；白王后(Jacquetta of Luxembourg)；荣耀之女(Julia Walsh)；江城警事(Commander Guziewicz)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 76944,
+  "name": "玛克辛·皮克",
+  "original_name": "Maxine Peake",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "小杜丽(Miss Wade)；乱世妖姬(Elizabeth Lilburne)；保持沉默(Older Dolours Price)；最后目击(Jenna Reid)；皇家律师(Martha Costello QC)；三个女孩(Sara Rowbotham)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 73357,
+  "name": "埃莉诺·汤姆林森",
+  "original_name": "Eleanor Tomlinson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "罪犯联盟(Gabby)；彭伯利谋杀案(Georgiana Darcy)；白王后(Isabel Neville)；波尔达克(Demelza Poldark)；无妄之灾(Mary Durrant)；世界之战(Amy)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 47720,
+  "name": "鲁丝·威尔逊",
+  "original_name": "Ruth Wilson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "简爱(Jane Eyre)；路德(Alice Morgan)；墙里的女人(Lorna Brady)；坟场回路(Sarah Trafford)；黑暗物质三部曲(Mrs Coulter)；威尔森夫人(Alison Wilson)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1090811,
+  "name": "Karla Crome",
+  "original_name": "Karla Crome",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "毒镇(Pattie Walker)；命中婚劫(Nell)；超能少年(Jess)；变性双面杀手(Riley)；受害者(Rebecca Myers)；狂欢命案(Tourmaline Larou)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 543632,
+  "name": "Katherine Kelly",
+  "original_name": "Katherine Kelly",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "贝茨先生诉邮局(Angela van den Bogerd)；塞尔福里奇先生(Lady Mae Loxley)；幸福谷(DI Jodi Shackleton)；谁在撒谎(DI Karen Renton)；无辜者(Sally Wright)；审讯室：英国(Natalie Hobbs)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 81726,
+  "name": "Lorraine Toussaint",
+  "original_name": "Lorraine Toussaint",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "姐妹相争(Catherine Lancaster)；不死法医(Lt. Joanne Reece)；私家法医(Donna Rosewood)；希瑞与非凡的公主们(Shadow Weaver (voice))；伸冤人(Viola 'Vi' Marsette)；Saving Grace(Kate Perry)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 39459,
+  "name": "海莉·阿特维尔",
+  "original_name": "Hayley Atwell",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "圣殿春秋(Aliena)；金银岛(Bess Hawkins)；不得安宁(Eva Delectorskaya)；特工卡特(Peggy Carter)；定罪(Hayes Morrison)；霍华德庄园(Margaret Schlegel)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 190895,
+  "name": "莎拉·加顿",
+  "original_name": "Sarah Gadon",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "无尽世界(Philippa)；拯救肯尼迪(Sadie Dunhill)；孤岛生存大乱斗(Beth (voice))；别名格蕾丝(Grace Marks)；重回昨日(Katie Atkins)；片厂生存大乱斗(Beth (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1488056,
+  "name": "夏洛特·里奇",
+  "original_name": "Charlotte Ritchie",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "古宅老友记(Alison Cooper)；无名传奇(Sophie)；新生六居客(Melissa 'Oregon' Shawcross)；安眠书店(Kate Galvin)；死像素(Alison)；心向快乐(George)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 28044,
+  "name": "梅里特·维沃",
+  "original_name": "Merritt Wever",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "护士当家(Zoey Barkow)；最美丽的小事(Frankie Pierce)；泛美航空103航班爆炸案(Kathryn Turman)；无神(Mary Agnes)；逃(Ruby Richardson)；难以置信(Detective Karen Duvall)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 10431,
+  "name": "詹妮弗·杰森·李",
+  "original_name": "Jennifer Jason Leigh",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "单身毒妈(Jill Price-Grey)；命中婚劫(Victoria)；冰血暴(Lorraine Lyon)；非典型少年(Elsa Gardner)；梅尔罗斯(Eleanor Melrose)；纳粹猎人(Chava Apfelbaum)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 20057,
+  "name": "米歇尔·费尔利",
+  "original_name": "Michelle Fairley",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "夏洛特王后：布里杰顿家族前传(Princess Augusta)；亡者归来(Margaret Langston)；爱尔兰起义情(Dolly Butler)；白公主(Margaret Beaufort)；伦敦黑帮(Marian Wallace)；馈联(Meredith Hatfield)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 21245,
+  "name": "格列塔·斯卡奇",
+  "original_name": "Greta Scacchi",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "义薄情天(Nola Johns)；尸体(The Lady)；万亿美元(Elena Vacchi)；公元：后圣经故事(Mother Mary)；战争与和平(Natalya Rostova)；奥德赛(Penelope)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 17495,
+  "name": "玛莎·普林顿",
+  "original_name": "Martha Plimpton",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "善人愚事(Barb)；特别小组(Kathleen McGinty)；主要目标(Jane Torres)；家有喜旺(Virginia Chance)；出柜家庭(Eileen O'Neal)；世代(Megan)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1252521,
+  "name": "汉娜·沃尔特斯",
+  "original_name": "Hannah Walters",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "千锤百炼(Eliza Moody)；沸点(Emily)；英伦86(Trudy)；英伦88(Trudy)；英伦90(Trudy)；真凶密码(Kath Eastwood)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 109325,
+  "name": "泰尼亚·米勒",
+  "original_name": "T'Nia Miller",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "鬼庄园(Hannah Grose)；厄舍府的崩塌(Victorine LaFourcade)；幻视任务(The Butcherbird)；伦敦黑帮(Simone Thearle)；未来岁月(Celeste Bisme-Lyons)；边缘世界(Cherise Nuland)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 56457,
+  "name": "埃美·加西亚",
+  "original_name": "Aimee Garcia",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "魔多客(Jodie Ramirez-Tarleton (voice))；驯龙高手：九大王国(Alexandra 'Alex' Gonzalez (voice))；嗜血法医(Jamie Batista)；行尸走肉：死亡之城(Renata)；洛佩兹一家(Veronica Palmero)；路西法(Ella Lopez)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 9827,
+  "name": "萝丝·拜恩",
+  "original_name": "Rose Byrne",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "卡萨诺瓦(Edith)；柏拉图关系(Sylvia)；健身世界(Sheila Rubin)；好女儿(Samantha Quinn)；裂痕(Ellen Parsons)；美国夫人(Gloria Steinem)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1524442,
+  "name": "Daniela Tapia",
+  "original_name": "Daniela Tapia",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "爱情不设限(主演)；Victoria(Diana)；Doña Bárbara(Gervasia Sandoval)；Bella Calamidades(Nicolasa Fragoso)；Celia(Stella)；贝蒂在纽约(Aura María Andrade)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 219708,
+  "name": "奥黛丽·弗洛罗",
+  "original_name": "Audrey Fleurot",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "高智商潜力(Morgane Alvaro)；卡美洛(La Dame du Lac)；齿轮(Joséphine Karlsson)；战火巾帼(Marguerite De Lancastel)；致命安全(Zoe Chahal)；慈善集市(Adrienne de Lenverpré)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 93713,
+  "name": "Amelia Bullmore",
+  "original_name": "Amelia Bullmore",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "我不是动物(Winona the Dog (voice))；我是艾伦·帕特奇(Sonja)；往事决堤(Sylvia)；政局密云(Helen Preger)；绅士杰克(Eliza Priestley)；维也纳血案(Rachel Liebermann)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 999346,
+  "name": "凯莉·班伯里",
+  "original_name": "Kylie Bunbury",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "天空市凶案(Cassie Dewell)；穹顶之下(Eva Sinclair)；扭曲的青春(Lacey Porter)；图坦卡蒙(Suhad)；有色眼镜(Angie Richardson)；美丽新世界(Frannie)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1648728,
+  "name": "茜安·克利福德",
+  "original_name": "Sian Clifford",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "问答(Diana Ingram)；艾利斯的震荡人生(Anna)；谜探路德维希(Joanne Kemper MP)；迷你妻子(Terry Leyland)；伦敦生活(Claire)；两周后就死(Tina Noakes)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 36594,
+  "name": "朱诺·坦普尔",
+  "original_name": "Juno Temple",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "小鸟们(Lucy Savage)；参与其中(Bettye McCartt)；冰血暴(Dorothy 'Dot' Lyon)；黑胶时代(Jamie Vine)；肮脏的约翰(Veronica Newell)；Ted Lasso(Keeley Jones)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 15851,
+  "name": "艾米·布伦尼曼",
+  "original_name": "Amy Brenneman",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "Shining Girls(Rachel)；The Old Man(Zoe McDonald)；Judging Amy(Amy Gray)；私人诊所(Violet Turner)；守望尘世(Laurie Garvey)；说出你的秘密(Mary)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 134774,
+  "name": "乌米·马萨库",
+  "original_name": "Wunmi Mosaku",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "城市的主宰(Nicole Steele)；路德(Catherine Halliday)；拾荒者统治(Azi (voice))；复生(Maxine Martin)；恶魔之地(Ruby Baptiste)；洛基(Hunter B-15)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 82711,
+  "name": "希欧布罕·芬内朗",
+  "original_name": "Siobhan Finneran",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "警与囚(Marie Louise O'Dell)；非选之人(Mrs Phillips)；幸福谷(Clare Cartwright)；尼斯湖谜案(DCI Lauren Quigley)；坦白(Elaine Pickford)；陌生人(DS Johanna Griffin)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 164945,
+  "name": "莎拉·沙黑",
+  "original_name": "Sarah Shahi",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "性/生活(Billie Connelly)；疑犯追踪(Sameen Shaw)；极乐凶间(Dr. Gabriela Torabi)；律政佳人(Kate Reed)；终生惩戒(Dani Reese)；虚拟幻梦(Mara Kint)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1213613,
+  "name": "杰里·瑞安",
+  "original_name": "Jeri Ryan",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "Boston Public(Ronnie Cooke)；Dark Skies(Juliet Stuart)；星际迷航：重返地球(Seven of Nine)；逝者之证(Kate Murphy)；律政狂鲨(Jessica Devlin)；星际迷航：皮卡德(Seven of Nine / Annika Hansen)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 148139,
+  "name": "薇琪·麦克鲁尔",
+  "original_name": "Vicky McClure",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "一触即发(Lana Washington)；英伦86(Lol)；英伦88(Lol)；重任在肩(DC Kate Fleming)；英伦90(Lol)；少年间谍(Mrs. Jones)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1125581,
+  "name": "克洛伊·皮里",
+  "original_name": "Chloe Pirrie",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "天堂旗帜下(Matilda Lafferty)；悬案解码(Merritt Lingard)；战争与和平(Julie Karegina)；生者与死者(Lara)；后翼弃兵(Alice Harmon)；受害者(Ella Mackie)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 86034,
+  "name": "朱丽安·尼科尔森",
+  "original_name": "Julianne Nicholson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "东城梦魇(Lori Ross)；极乐凶间(Samantha 'Sinatra' Redmond)；世纪邪风暴(Katrina Withers)；红番血路(Jean Jensen)；目击证人(Helen Torrance)；局外人(Glory Maitland)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 4687,
+  "name": "帕特里夏·阿奎特",
+  "original_name": "Patricia Arquette",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "荒漠妙探(Peggy Newman)；默多家族：弑亲骇闻(Maggie Murdaugh)；灵媒缉凶(Allison Dubois)；逃离丹尼莫拉(Joyce 'Tilly' Mitchell)；恶行(Clauddine 'Dee Dee' Blanchard)；Severance(Harmony Cobel)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 114463,
+  "name": "米歇尔·珍娜",
+  "original_name": "Michelle Jenner",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "卡斯塔玛厨师(Clara Belmonte)；纸房子柏林：巴黎皇家珠宝(Keila)；大巴劫案疑云(Elisa Peña)；纸房子柏林：抱银貂的女子(Keila)；伊莎贝拉一世(Isabel I de Castilla)；伊敦传奇(Victoria (voz))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 340927,
+  "name": "Teresa Gallagher",
+  "original_name": "Teresa Gallagher",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 6,
+  "works": "来自地球的艾略特(主演)；甘宝编年史(Nicole Watterson (voice))；托马斯和他的朋友们(Emily (voice))；阿甘奇幻妙世界(Nicole Watterson (voice))；海底小纵队(Dashi)；阿甘妙世界(Nicole Watterson / Penny Fitzgerald / Teri / Mrs. Robinson (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "凯瑟琳·哈恩",
+    "tmdb_person_id": 17696,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "黄英熙",
+    "tmdb_person_id": 1574048,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "吉妮·埃利亚斯",
+    "tmdb_person_id": 89452,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "凯莉·库柯",
+    "tmdb_person_id": 53862,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "安娜·钱瑟勒",
+    "tmdb_person_id": 10731,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 20187,
+  "name": "坎姆雷恩·曼海姆",
+  "original_name": "Camryn Manheim",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "鬼语者(Delia Banks)；律师本色(Ellenor Frutt)；第十王朝(Snow White)；韦科惨案(Balenda Thibodeau)；树墩城(Lieutenant Cosgrove)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "阿曼达·皮特",
+    "tmdb_person_id": 2956,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 82785,
+  "name": "艾米丽·奥斯门特",
+  "original_name": "Emily Osment",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "灵异游乐园：无路可逃(Courtney (voice))；乔治和曼迪的头婚生活(Mandy Cooper)；孟汉娜(Lilly Truscott)；浪女大厨(Gabi Diamond)；小谢尔顿(Mandy McAllister)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "阿曼达·皮特",
+    "tmdb_person_id": 2956,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 51988,
+  "name": "丽兹·卡潘",
+  "original_name": "Lizzy Caplan",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "单身老爸惹麻烦(Libby Epstein)；零日风暴(Alexandra Mullen)；性爱大师(Virginia Johnson)；城堡石(Annie Wilkes)；阴谋办公室(Reagan Ridley (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "阿曼达·皮特",
+    "tmdb_person_id": 2956,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 10981,
+  "name": "费奥纳·肖",
+  "original_name": "Fiona Shaw",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "Presumed Innocent(主演)；真探(Rose Aguineau)；杀死伊芙(Carolyn Martens)；威尔森夫人(Coleman)；巴普蒂斯特(Emma Chambers)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "阿曼达·皮特",
+    "tmdb_person_id": 2956,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 60278,
+  "name": "Maria Bamford",
+  "original_name": "Maria Bamford",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "猫狗(Shriek (voice))；冒险王奇克(Jackie (voice))；功夫熊猫：盖世传奇(Chen (voice))；劲爆女郎(Maria Bamford)；Back at the Barnyard(Nora Beady)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "阿曼达·皮特",
+    "tmdb_person_id": 2956,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 2956,
+  "name": "阿曼达·皮特",
+  "original_name": "Amanda Peet",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "日落大道60号(Jordan McDeere)；掩耳盗邻(Mel Cooper)；患难与共(Tina Morris)；金牌评论员(Jules James)；肮脏的约翰(Betty Broderick)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 52018,
+  "name": "布丽特·罗伯森",
+  "original_name": "Britt Robertson",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "不期而至(Lux Cassidy)；菜鸟老警：联邦调查员(Laura Stensen)；秘社(Cassie Blake)；妹子老板(Sophia Amoruso)；护法为民(Sandra Bell)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 21676,
+  "name": "莎朗·霍根",
+  "original_name": "Sharon Horgan",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "Bad Sisters(Eva Garvey)；阿曼达·诺克斯杀人疑案(Edda Mellas)；最错决定(Alice Bell)；大祸临头(Sharon Morris)；此路朝上(Shona)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 4390,
+  "name": "露德温·塞尼耶",
+  "original_name": "Ludivine Sagnier",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "Franklin(Madame Anne-Louise Brillon)；拿破仑战争(Hortense de Beauharnais)；年轻的教宗(Esther Aubry)；新教宗(Esther)；Lupin(Claire Laurent)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1233152,
+  "name": "诺维·爱德华兹",
+  "original_name": "Novie Edwards",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "环球生存大乱斗(Leshawna)；阴阳双雄(Lina / Girlbotica (voice))；孤岛生存大乱斗(LeShawna (voice))；上班族妈妈(Sheila)；片厂生存大乱斗(LeShawna (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 15423,
+  "name": "佩姬·布鲁斯特",
+  "original_name": "Paget Brewster",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "废柴联盟(Francesca \"Frankie\" Dart)；犯罪心理(Emily Prentiss)；鸟人律师(Birdgirl (voice))；那些年(Dodo Bellacourt)；新唐老鸭俱乐部(Della Duck (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 115679,
+  "name": "夏洛特·莱利",
+  "original_name": "Charlotte Riley",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "黑道之家(Maggie)；无尽世界(Caris)；英伦魔法师(Arabella)；呼啸山庄(Catherine Earnshaw)；边缘世界(Aelita West)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 68384,
+  "name": "克莱尔·拉什布鲁克",
+  "original_name": "Claire Rushbrook",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "白教堂血案(Dr Caroline Llewellyn)；对手(Lady Monica Baddingham)；灵界(Meg Roberts)；肥瑞的疯狂日记(Linda Earl)；无意冒犯(Marilyn Marchant)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 52119,
+  "name": "梅根·莫拉莉",
+  "original_name": "Megan Mullally",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "派对之后(Lydia Dunfree)；儿童医院(Chief)；入侵(Ronnie Mann)；威尔和格蕾丝(Karen Walker)；威尔和格蕾丝(Karen Walker)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1332680,
+  "name": "乌佐·阿杜巴",
+  "original_name": "Uzo Aduba",
+  "gender_cn": "女",
+  "category": "欧美女",
+  "grade": "A",
+  "tv_count": 5,
+  "works": "扪心问诊(Dr. Brooke Taylor)；女子监狱(Suzanne 'Crazy Eyes' Warren)；无痛杀手(Edie Flowers)；白宫杀人事件(Cordelia Cupp)；美国夫人(Shirley Chisholm)",
+  "tags": {
+   "visual": [
+    "Visual_Soft"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Status_Character"
+   ],
+   "race": [
+    "White"
+   ],
+   "era": [
+    "Era_HollywoodNew"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "ACTOR",
+  "soft_tags_zh": "淡颜邻家、破碎忧郁、黄金配角",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "坎姆雷恩·曼海姆",
+    "tmdb_person_id": 20187,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "艾米丽·奥斯门特",
+    "tmdb_person_id": 82785,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "丽兹·卡潘",
+    "tmdb_person_id": 51988,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "费奥纳·肖",
+    "tmdb_person_id": 10981,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   },
+   {
+    "name": "Maria Bamford",
+    "tmdb_person_id": 60278,
+    "grade": "A",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Soft"
+    ]
+   }
+  ]
+ }
+]

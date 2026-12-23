@@ -1,0 +1,103 @@
+﻿tmdb_person_id,name,original_name,gender_cn,category,grade,tv_count,visual,vibe,humor,eco,race,era,emotional_anchor,actor_type,soft_tags_zh,tag_source,substitutes_top5
+2227,妮可·基德曼,Nicole Kidman,女,欧美女,S,8,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、反差感/多面张力、忧郁/破碎文艺感,authoritative_v2.1,梅丽尔·斯特里普；娜塔莉·波特曼；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
+1252318,李知恩,IU,女,欧美女,S,8,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Eco_Idol,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、收放自如/成熟老道、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系,authoritative_v2.1,妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；娜奥米·沃茨；伊莎贝尔·于佩尔
+5064,梅丽尔·斯特里普,Meryl Streep,女,欧美女,S,4,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、细腻微表情/眼神戏、生活流/自然派、体验/方法派沉浸、内敛克制/留白,authoritative_v2.1,妮可·基德曼；娜塔莉·波特曼；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
+74368,安德莉亚·利布曼,Andrea Libman,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特；妮可·基德曼
+3489,娜奥米·沃茨,Naomi Watts,女,欧美女,S,3,Visual_Classic/Visual_Cool,Vibe_IdealPartner/Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,忧郁/破碎文艺感、亲和/温暖治愈系、硬汉/动作英雄、内敛克制/留白、细腻微表情/眼神戏、反差感/多面张力,authoritative_v2.1,伊莎贝尔·于佩尔；妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；李知恩
+524,娜塔莉·波特曼,Natalie Portman,女,欧美女,S,1,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、忧郁/破碎文艺感、反差感/多面张力、亲和/温暖治愈系,authoritative_v2.1,妮可·基德曼；梅丽尔·斯特里普；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
+17882,伊莎贝尔·于佩尔,Isabelle Huppert,女,欧美女,S,1,Visual_Soft/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_EuroIndie,Anchor_Melancholy,CHAMELEON,内敛克制/留白、忧郁/破碎文艺感、硬汉/动作英雄、边缘/怪诞反派、爆发力/张力派,authoritative_v2.1,娜奥米·沃茨；妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；李知恩
+1950748,Nivi Pedersen,Nivi Pedersen,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
+2256311,罗宾·卡拉,Robyn Cara,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；莉亚玛尼·塞古拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
+3633768,莉亚玛尼·塞古拉,Liamani Segura,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
+1093920,艾迪·布莱恩特,Aidy Bryant,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；帕梅拉·阿德龙；莱丝利·曼维尔
+21063,帕梅拉·阿德龙,Pamela Adlon,女,欧美女,B,13,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,莱丝利·曼维尔；Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特
+72305,莱丝利·曼维尔,Lesley Manville,女,欧美女,B,10,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,帕梅拉·阿德龙；Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特
+34486,艾什莉·约翰逊,Ashley Johnson,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,塔姆辛·格雷格；因迪拉·瓦玛；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
+120931,塔姆辛·格雷格,Tamsin Greig,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；因迪拉·瓦玛；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
+30430,因迪拉·瓦玛,Indira Varma,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；塔姆辛·格雷格；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
+17696,凯瑟琳·哈恩,Kathryn Hahn,女,欧美女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
+1574048,黄英熙,Hwang Young-hee,女,欧美女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
+89452,吉妮·埃利亚斯,Jeannie Elias,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
+53862,凯莉·库柯,Kaley Cuoco,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平
+10731,安娜·钱瑟勒,Anna Chancellor,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；贝蒂·吉尔平
+92572,贝蒂·吉尔平,Betty Gilpin,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+96340,Heather North,Heather North,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+151949,萝西·凯弗利洛,Rosie Cavaliero,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+22809,基莉·霍斯,Keeley Hawes,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+16442,纳瓦·尼姆利,Najwa Nimri,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+224809,Sonya Smith,Sonya Smith,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+220142,苏兰·琼斯,Suranne Jones,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+34490,莎拉·保罗森,Sarah Paulson,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1817,琳达·卡德里尼,Linda Cardellini,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+12214,吉莲·安德森,Gillian Anderson,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+164094,玛琳·艾尔兰,Marin Ireland,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+452,玛戈·马丁代尔,Margo Martindale,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+74423,翠西亚·希弗,Tricia Helfer,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+9015,凯莉·麦克唐纳,Kelly Macdonald,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+88123,布兰达·宋,Brenda Song,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+63231,尼西·纳什,Niecy Nash-Betts,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+17832,卡拉·古奇诺,Carla Gugino,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+989325,艾拉·珀内尔,Ella Purnell,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+15091,梅兰妮·林斯基,Melanie Lynskey,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+29236,安娜·麦克西维尔·马丁,Anna Maxwell Martin,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1543364,黛安·摩根,Diane Morgan,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+14892,罗丝玛丽·德薇特,Rosemarie DeWitt,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+589162,珍尼希斯·罗德里格兹,Genesis Rodriguez,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+70904,米歇尔·道克瑞,Michelle Dockery,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+39187,奥利维娅·科尔曼,Olivia Colman,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+9780,安吉拉·贝塞特,Angela Bassett,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+155530,丽贝卡·弗兰特,Rebecca Front,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+36190,伊迪丝·法尔科,Edie Falco,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+11616,奥利维亚·威廉姆斯,Olivia Williams,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+229606,莫妮卡·多兰,Monica Dolan,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+47627,珍妮特·麦克蒂尔,Janet McTeer,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+76944,玛克辛·皮克,Maxine Peake,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+73357,埃莉诺·汤姆林森,Eleanor Tomlinson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+47720,鲁丝·威尔逊,Ruth Wilson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1090811,Karla Crome,Karla Crome,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+543632,Katherine Kelly,Katherine Kelly,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+81726,Lorraine Toussaint,Lorraine Toussaint,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+39459,海莉·阿特维尔,Hayley Atwell,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+190895,莎拉·加顿,Sarah Gadon,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1488056,夏洛特·里奇,Charlotte Ritchie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+28044,梅里特·维沃,Merritt Wever,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+10431,詹妮弗·杰森·李,Jennifer Jason Leigh,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+20057,米歇尔·费尔利,Michelle Fairley,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+21245,格列塔·斯卡奇,Greta Scacchi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+17495,玛莎·普林顿,Martha Plimpton,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1252521,汉娜·沃尔特斯,Hannah Walters,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+109325,泰尼亚·米勒,T'Nia Miller,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+56457,埃美·加西亚,Aimee Garcia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+9827,萝丝·拜恩,Rose Byrne,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1524442,Daniela Tapia,Daniela Tapia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+219708,奥黛丽·弗洛罗,Audrey Fleurot,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+93713,Amelia Bullmore,Amelia Bullmore,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+999346,凯莉·班伯里,Kylie Bunbury,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1648728,茜安·克利福德,Sian Clifford,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+36594,朱诺·坦普尔,Juno Temple,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+15851,艾米·布伦尼曼,Amy Brenneman,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+134774,乌米·马萨库,Wunmi Mosaku,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+82711,希欧布罕·芬内朗,Siobhan Finneran,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+164945,莎拉·沙黑,Sarah Shahi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1213613,杰里·瑞安,Jeri Ryan,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+148139,薇琪·麦克鲁尔,Vicky McClure,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+1125581,克洛伊·皮里,Chloe Pirrie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+86034,朱丽安·尼科尔森,Julianne Nicholson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+4687,帕特里夏·阿奎特,Patricia Arquette,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+114463,米歇尔·珍娜,Michelle Jenner,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+340927,Teresa Gallagher,Teresa Gallagher,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
+20187,坎姆雷恩·曼海姆,Camryn Manheim,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford；阿曼达·皮特
+82785,艾米丽·奥斯门特,Emily Osment,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；丽兹·卡潘；费奥纳·肖；Maria Bamford；阿曼达·皮特
+51988,丽兹·卡潘,Lizzy Caplan,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；费奥纳·肖；Maria Bamford；阿曼达·皮特
+10981,费奥纳·肖,Fiona Shaw,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；Maria Bamford；阿曼达·皮特
+60278,Maria Bamford,Maria Bamford,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；阿曼达·皮特
+2956,阿曼达·皮特,Amanda Peet,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+52018,布丽特·罗伯森,Britt Robertson,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+21676,莎朗·霍根,Sharon Horgan,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+4390,露德温·塞尼耶,Ludivine Sagnier,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+1233152,诺维·爱德华兹,Novie Edwards,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+15423,佩姬·布鲁斯特,Paget Brewster,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+115679,夏洛特·莱利,Charlotte Riley,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+68384,克莱尔·拉什布鲁克,Claire Rushbrook,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+52119,梅根·莫拉莉,Megan Mullally,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+1332680,乌佐·阿杜巴,Uzo Aduba,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
