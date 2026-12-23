@@ -1,1532 +1,5 @@
 [
  {
-  "tmdb_person_id": 63436,
-  "name": "全智贤",
-  "original_name": "전지현",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 4,
-  "works": "智异山(Seo Yi-gang)；북극성(Seo Munju)；来自星星的你(Chun Song-yi)；蓝色大海的传说(Shim Cheong / Se-hwa)",
-  "tags": {
-   "visual": [
-    "Visual_Striking",
-    "Visual_Soft"
-   ],
-   "vibe": [
-    "Vibe_Charming",
-    "Vibe_Rebel"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Intense",
-  "actor_type": "CHAMELEON",
-  "soft_tags_zh": "冷艳/锋利性感、硬汉/动作英雄、青春/少年灵动感、收放自如/成熟老道、喜剧/幽默担当、本色/风格化标签、爆发力/张力派、剧抛脸/千面可塑",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "长泽雅美",
-    "tmdb_person_id": 87637,
-    "grade": "S",
-    "score": 0.4,
-    "match_type": "WEAK",
-    "hit_vibe": [
-     "Vibe_Charming"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "新垣结衣",
-    "tmdb_person_id": 231364,
-    "grade": "S",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "滨边美波",
-    "tmdb_person_id": 1516266,
-    "grade": "S",
-    "score": 0.2,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "黑须薰",
-    "tmdb_person_id": 1247627,
-    "grade": "S",
-    "score": 0.145,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "莎乐美·格拉内利",
-    "tmdb_person_id": 2971978,
-    "grade": "S",
-    "score": 0.145,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
-  "tmdb_person_id": 231364,
-  "name": "新垣结衣",
-  "original_name": "新垣結衣",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 3,
-  "works": "数码宝贝：拯救者(Yoshino Fujieda (voice))；胜者即是正义(Machiko Mayuzumi)；逃避虽可耻但有用(Moriyama Mikuri)",
-  "tags": {
-   "visual": [
-    "Visual_Soft"
-   ],
-   "vibe": [
-    "Vibe_Sensual"
-   ],
-   "humor": [
-    "Humor_SelfDep"
-   ],
-   "eco": [
-    "Eco_Idol",
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Sunny",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "青春/少年灵动感、生活流/自然派、细腻微表情/眼神戏、内敛克制/留白、反差感/多面张力、喜剧/幽默担当、亲和/温暖治愈系",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "牧野由依",
-    "tmdb_person_id": 1248915,
-    "grade": "A",
-    "score": 0.3,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "折笠爱",
-    "tmdb_person_id": 81860,
-    "grade": "A",
-    "score": 0.3,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "克洛伊·塞维尼",
-    "tmdb_person_id": 2838,
-    "grade": "A",
-    "score": 0.3,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "原由实",
-    "tmdb_person_id": 1353244,
-    "grade": "A",
-    "score": 0.3,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "吉海妍",
-    "tmdb_person_id": 1191711,
-    "grade": "A",
-    "score": 0.3,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1516266,
-  "name": "滨边美波",
-  "original_name": "浜辺美波",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 2,
-  "works": "我存在的时间(Sumire Kuwashima)；狂赌之渊(Yumeko Jabami)",
-  "tags": {
-   "visual": [
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Eco_Idol"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "反差感/多面张力、细腻微表情/眼神戏、青春/少年灵动感、边缘/怪诞反派、剧抛脸/千面可塑",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "长泽雅美",
-    "tmdb_person_id": 87637,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "全智贤",
-    "tmdb_person_id": 63436,
-    "grade": "S",
-    "score": 0.2,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "新垣结衣",
-    "tmdb_person_id": 231364,
-    "grade": "S",
-    "score": 0.1833,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "牧野由依",
-    "tmdb_person_id": 1248915,
-    "grade": "A",
-    "score": 0.15,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "折笠爱",
-    "tmdb_person_id": 81860,
-    "grade": "A",
-    "score": 0.15,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
-  "tmdb_person_id": 87637,
-  "name": "长泽雅美",
-  "original_name": "長澤まさみ",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "重金属摇滚双面人(Yuri Aikawa (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Soft",
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Charming",
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Status_Award"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "CHAMELEON",
-  "soft_tags_zh": "生活流/自然派、内敛克制/留白、爆发力/张力派、细腻微表情/眼神戏、青春/少年灵动感",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "滨边美波",
-    "tmdb_person_id": 1516266,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "全智贤",
-    "tmdb_person_id": 63436,
-    "grade": "S",
-    "score": 0.4,
-    "match_type": "WEAK",
-    "hit_vibe": [
-     "Vibe_Charming"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "新垣结衣",
-    "tmdb_person_id": 231364,
-    "grade": "S",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "牧野由依",
-    "tmdb_person_id": 1248915,
-    "grade": "A",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "折笠爱",
-    "tmdb_person_id": 81860,
-    "grade": "A",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1247627,
-  "name": "黑须薰",
-  "original_name": "黒須薫",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "汤姆历险记(Emmy (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_Award"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Elegant",
-  "actor_type": "ACTOR",
-  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "莎乐美·格拉内利",
-    "tmdb_person_id": 2971978,
-    "grade": "S",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 2971978,
-  "name": "莎乐美·格拉内利",
-  "original_name": "Salomé Granelli",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "如此大的太阳(Emmy Richard)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_Award"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Elegant",
-  "actor_type": "ACTOR",
-  "soft_tags_zh": "大地坚韧、知性大青衣、奖项派",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "黑须薰",
-    "tmdb_person_id": 1247627,
-    "grade": "S",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 0.755,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 151183,
-  "name": "川澄绫子",
-  "original_name": "川澄綾子",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 30,
-  "works": "混沌武士(Fuu (voice))；玲音(Mika Iwakura - Lain's older sister (voice))；拜托了，老师(Koishi Herikawa)；拜托了☆双子星(Koishi Herikawa (voice))；灼眼的夏娜(Kazumi Yoshida)；出包王女(Saki Tenjōin (voice))；女生万岁(主演)；星方武侠(Melfina (voice))；学校怪谈(Hanako (voice))；零之使魔(Henrietta de Tristain (voice))；爆漫王。(Yuriko Hiramaru (voice))；命运之夜(Saber (voice))；管家后宫学园(Tomomi Saikyō (voice))；圣痕炼金士(Miyuri Tsujidō  (voice))；青出于蓝(Aoi Sakuraba (voice))；麻辣教师GTO(Tomoko Nomura (voice))；加速世界(Kakei Mihaya)；少女与战车(Kay (voice))；命运之夜 前传(Saber (voice))；我的狐仙女友(Chizuru Minamoto)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "裴海善",
-    "tmdb_person_id": 2033111,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 148447,
-  "name": "大原沙耶香",
-  "original_name": "大原さやか",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 29,
-  "works": "C团地(Keko Koshide (voice))；拜托了，老师(Kaede Misumi)；我家的英雄(Kasen Tosu (voice))；全修(Admiral (voice))；海猫鸣泣之时(Beatrice)；鹡鸰女神(Miya Asama)；四月一日灵异事件簿(Yūko Ichihara (voice))；翼·年代记(Yuuko (voice))；记忆女神的女儿们(Laura (voice))；命运之夜 前传(Irisviel von Einzbern (voice))；妖精的尾巴(Erza Scarlet (voice))；军火女王(Valmet (voice))；女神异闻录4(Margaret (voice))；翠星之加尔刚蒂亚(Ridget (voice))；希德尼娅的骑士(Captain Kobayashi (voice))；火星公主(Yuki Kaizuka (voice))；风之圣痕(Kirika TACHIBANA)；火星异种(Xi Chun-Li)；便・当(Kiku Matsuba (voice))；噬神者(Sakuya Tachibana (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "裴海善",
-    "tmdb_person_id": 2033111,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1647448,
-  "name": "井泽诗织",
-  "original_name": "井澤詩織",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 17,
-  "works": "伊甸星原(E.M. Pino (voice))；如果究极进化的完全沉浸RPG比现实更垃圾的话(Mizarisa (voice))；失格纹的最强贤者～世界最强的贤者为了变得更强而转生了～(Iris (voice))；万事屋斋藤先生转生异世界(Primus (voice))；重生大小姐正在攻略龙帝殿下(Rave  (voice))；差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能“无限扭蛋”获得等级9999的伙伴，我要向前队友和世界展开复仇&“给他们好看！”(Aoyuki (voice))；异世界的处置依社畜而定(Selio (voice))；尼古喵喵(Aruko 'Al-Neko' Sakai (voice))；学战都市Asterisk(Saya Sasamiya (voice))；魔女的使命(Tanpopo Kuraishi (voice))；最弱无败神装机龙(Lilmit Tillfur)；禁忌咒纹(Iltutmish)；禁忌咒纹(Cal Shekar)；人渣的本愿(Noriko Kamomebata (voice))；笨女孩(Mamoru)；柑橘味香气(Matsuri Mizusawa (voice))；异种族风俗娘评鉴指南(Piltia (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "裴海善",
-    "tmdb_person_id": 2033111,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1671445,
-  "name": "南基爱",
-  "original_name": "남기애",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 14,
-  "works": "三十九(Park Jung-ja)；绝世网红(Lee Hyeon-ok)；恋人(Yi-rang)；这是爱情吗(Ma Hee-ja)；金字塔游戏(Byun Cho-soon)；一吻爆炸(Kim In-ae)；噢，我的维纳斯(Je Sun-ja)；又是吴海英(Heo Ji-Ya)；W-两个世界(Kil Soo-sun)；焦急的罗曼史(Jo Mi Hee)；奇怪的搭档(Hong Bok-ja)；男朋友(Jin Mi-ok)；天气好的话，我会去找你(Yoon Yeo-jung)；恶之花(Gong Mi-ja)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "裴海善",
-    "tmdb_person_id": 2033111,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1182769,
-  "name": "矢作纱友里",
-  "original_name": "矢作紗友里",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 12,
-  "works": "出包王女(Haruna Sairenji (voice))；爆漫王。(Kaya Miyoshi (voice))；世纪末超自然学院(Fumiaki Uchida (young) (voice))；食梦者玛莉(Mistilteinn Treesea)；魔剑姬(Kodama)；极黑的布伦希尔德(Saori)；暗杀教室(Manami Okuda (voice))；可塑性记忆(Zack (voice))；散华礼弥(Ranko Saōji (voice))；路人女主的养成方法(Michiru Hyodo (voice))；命运石之门 0(Maho Hiyaio (voice))；弩级战队H×EROS(Momoka Momozono (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "裴海善",
-    "tmdb_person_id": 2033111,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 2033111,
-  "name": "裴海善",
-  "original_name": "배해선",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 11,
-  "works": "幸福(Oh Yeon-ok)；为何是吴秀在(Ji Soon-ok)；今生也请多指教(Jang Yeon-ok)；月水金火木土(Kim Sung-mi)；名校的阶梯(Principal Park Hui-seon)；她的日与夜(Na Ok-hee)；当你沉睡时(Son Woo-joo)；死的赞美(Professor Ueno)；初次见面我爱你(Dr. Park)；德鲁纳酒店(Choi Seo-hee)；你好妈妈，再见！(Seong Mi-ja)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 122193,
-  "name": "鹤弘美",
-  "original_name": "鶴ひろみ",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 11,
-  "works": "功夫猫党(Madonna)；游戏王GX(Yubel (voice))；龙珠GT(Bulma / Bra (voice))；怪物农场(Undine (voice))；超时空要塞Macross(Kim Kabirov (voice))；枪神(Meryl Stryfe (voice))；神风怪盗贞德(Jeanne d'Arc)；乱马½(Ukyo Kuonji)；龙珠改(Bulma (voice))；龙珠超(Bulma (voice))；宇宙骑士(Anna White)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 148449,
-  "name": "浅川悠",
-  "original_name": "浅川悠",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "阿滋漫画大王(Sakaki (voice))；棋魂(Yuki Mitani (voice))；纯情房东俏房客(Motoko Aoyama (voice))；校园迷糊大王(Itoko Osakabe (voice))；滑头鬼之孙(Jami)；罪与罚与赎的少女(Misuzu Kusakabe)；哈姆太郎(Tongari-kun / Taichi Kimura (voices))；斩·赤红之瞳！(Leone (voice))；新妹魔王的契约者(Chisato Hasegawa (voice))；命运／冠位指定 绝对魔兽战线巴比伦尼亚(Ana (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1523579,
-  "name": "申惠善",
-  "original_name": "신혜선",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "哲仁王后(Queen Cheo-rin)；今生也请多指教(Ban Ji-eum)；欢迎回到三达里(Jo Sam-dal / Jo Eun-hye)；莎拉的真伪人生(Sarah Kim)；哦我的鬼神大人(Kang Eun-hee)；她很漂亮(Han Sul)；蓝色大海的传说(Cha Shi-ah)；虽然30但仍17(Woo Seo-ri)；死的赞美(Yoon Sim-duk)；仅此一次的爱情(Lee Yeon-seo / Choi Seol-hee)",
-  "tags": {
-   "visual": [
-    "Visual_Earthy"
-   ],
-   "vibe": [
-    "Vibe_Intellectual"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Intellectual"
-    ],
-    "hit_visual": [
-     "Visual_Earthy"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 228234,
-  "name": "皆川纯子",
-  "original_name": "皆川純子",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "B",
-  "tv_count": 9,
-  "works": "吸血鬼骑士(Ruka Souen)；游戏王5D's(Misty Lola (voice))；灼眼的夏娜(Khamsin Nbh`w)；网球王子(Ryōma Echizen (voice))；圣枪修女(Joshua Christopher)；迦南(Yuri Natsume (voice))；Campione! 弒神者(Verethragna)；漂流武士(Jeanne d'Arc (voice))；如果有妹妹就好了(Mitahora Mother)",
-  "tags": {
-   "visual": [
-    "Visual_Cool"
-   ],
-   "vibe": [
-    "Vibe_Androgynous"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Rebel",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "清冷骨相、英气中性、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "川澄绫子",
-    "tmdb_person_id": 151183,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "大原沙耶香",
-    "tmdb_person_id": 148447,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "井泽诗织",
-    "tmdb_person_id": 1647448,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "南基爱",
-    "tmdb_person_id": 1671445,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   },
-   {
-    "name": "矢作纱友里",
-    "tmdb_person_id": 1182769,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
   "tmdb_person_id": 1248915,
   "name": "牧野由依",
   "original_name": "牧野由依",
@@ -2327,105 +800,6 @@
   "grade": "A",
   "tv_count": 8,
   "works": "太阳之子(Zia (voice))；拜托了，老师(Miruru)；拜托了，老师(Konoha Edajima)；海底娇娃蓝华(Sumeragi Aika (voice))；乱马½(Shampoo)；哆啦A梦(mini-Dora (voice))；姆明一族(Little My (voice))；我的女神(Peorth (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Soft"
-   ],
-   "vibe": [
-    "Vibe_Gloomy"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "淡颜邻家、破碎忧郁、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "牧野由依",
-    "tmdb_person_id": 1248915,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "折笠爱",
-    "tmdb_person_id": 81860,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "克洛伊·塞维尼",
-    "tmdb_person_id": 2838,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "原由实",
-    "tmdb_person_id": 1353244,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   },
-   {
-    "name": "吉海妍",
-    "tmdb_person_id": 1191711,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Soft"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 116175,
-  "name": "申敏儿",
-  "original_name": "신민아",
-  "gender_cn": "女",
-  "category": "其它女",
-  "grade": "A",
-  "tv_count": 7,
-  "works": "海岸村恰恰恰(Yoon Hye-jin)；我们的蓝调(Min Seon-a)；因为不想吃亏(Son Hae-yeong)；恶缘(Lee Joo-yeon)；再婚皇后(Navier Ellie Trovi)；我的女友是九尾狐(Gu Mi-ho)；噢，我的维纳斯(Kang Ju-eun)",
   "tags": {
    "visual": [
     "Visual_Soft"
@@ -4295,6 +2669,877 @@
     "hit_visual": [
      "Visual_Soft"
     ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 151183,
+  "name": "川澄绫子",
+  "original_name": "川澄綾子",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 30,
+  "works": "混沌武士(Fuu (voice))；玲音(Mika Iwakura - Lain's older sister (voice))；拜托了，老师(Koishi Herikawa)；拜托了☆双子星(Koishi Herikawa (voice))；灼眼的夏娜(Kazumi Yoshida)；出包王女(Saki Tenjōin (voice))；女生万岁(主演)；星方武侠(Melfina (voice))；学校怪谈(Hanako (voice))；零之使魔(Henrietta de Tristain (voice))；爆漫王。(Yuriko Hiramaru (voice))；命运之夜(Saber (voice))；管家后宫学园(Tomomi Saikyō (voice))；圣痕炼金士(Miyuri Tsujidō  (voice))；青出于蓝(Aoi Sakuraba (voice))；麻辣教师GTO(Tomoko Nomura (voice))；加速世界(Kakei Mihaya)；少女与战车(Kay (voice))；命运之夜 前传(Saber (voice))；我的狐仙女友(Chizuru Minamoto)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "裴海善",
+    "tmdb_person_id": 2033111,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 148447,
+  "name": "大原沙耶香",
+  "original_name": "大原さやか",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 29,
+  "works": "C团地(Keko Koshide (voice))；拜托了，老师(Kaede Misumi)；我家的英雄(Kasen Tosu (voice))；全修(Admiral (voice))；海猫鸣泣之时(Beatrice)；鹡鸰女神(Miya Asama)；四月一日灵异事件簿(Yūko Ichihara (voice))；翼·年代记(Yuuko (voice))；记忆女神的女儿们(Laura (voice))；命运之夜 前传(Irisviel von Einzbern (voice))；妖精的尾巴(Erza Scarlet (voice))；军火女王(Valmet (voice))；女神异闻录4(Margaret (voice))；翠星之加尔刚蒂亚(Ridget (voice))；希德尼娅的骑士(Captain Kobayashi (voice))；火星公主(Yuki Kaizuka (voice))；风之圣痕(Kirika TACHIBANA)；火星异种(Xi Chun-Li)；便・当(Kiku Matsuba (voice))；噬神者(Sakuya Tachibana (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "裴海善",
+    "tmdb_person_id": 2033111,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1647448,
+  "name": "井泽诗织",
+  "original_name": "井澤詩織",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 17,
+  "works": "伊甸星原(E.M. Pino (voice))；如果究极进化的完全沉浸RPG比现实更垃圾的话(Mizarisa (voice))；失格纹的最强贤者～世界最强的贤者为了变得更强而转生了～(Iris (voice))；万事屋斋藤先生转生异世界(Primus (voice))；重生大小姐正在攻略龙帝殿下(Rave  (voice))；差点在迷宫深处被信任的伙伴杀掉，但靠着天赐技能“无限扭蛋”获得等级9999的伙伴，我要向前队友和世界展开复仇&“给他们好看！”(Aoyuki (voice))；异世界的处置依社畜而定(Selio (voice))；尼古喵喵(Aruko 'Al-Neko' Sakai (voice))；学战都市Asterisk(Saya Sasamiya (voice))；魔女的使命(Tanpopo Kuraishi (voice))；最弱无败神装机龙(Lilmit Tillfur)；禁忌咒纹(Iltutmish)；禁忌咒纹(Cal Shekar)；人渣的本愿(Noriko Kamomebata (voice))；笨女孩(Mamoru)；柑橘味香气(Matsuri Mizusawa (voice))；异种族风俗娘评鉴指南(Piltia (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "裴海善",
+    "tmdb_person_id": 2033111,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1671445,
+  "name": "南基爱",
+  "original_name": "남기애",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 14,
+  "works": "三十九(Park Jung-ja)；绝世网红(Lee Hyeon-ok)；恋人(Yi-rang)；这是爱情吗(Ma Hee-ja)；金字塔游戏(Byun Cho-soon)；一吻爆炸(Kim In-ae)；噢，我的维纳斯(Je Sun-ja)；又是吴海英(Heo Ji-Ya)；W-两个世界(Kil Soo-sun)；焦急的罗曼史(Jo Mi Hee)；奇怪的搭档(Hong Bok-ja)；男朋友(Jin Mi-ok)；天气好的话，我会去找你(Yoon Yeo-jung)；恶之花(Gong Mi-ja)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "裴海善",
+    "tmdb_person_id": 2033111,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1182769,
+  "name": "矢作纱友里",
+  "original_name": "矢作紗友里",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 12,
+  "works": "出包王女(Haruna Sairenji (voice))；爆漫王。(Kaya Miyoshi (voice))；世纪末超自然学院(Fumiaki Uchida (young) (voice))；食梦者玛莉(Mistilteinn Treesea)；魔剑姬(Kodama)；极黑的布伦希尔德(Saori)；暗杀教室(Manami Okuda (voice))；可塑性记忆(Zack (voice))；散华礼弥(Ranko Saōji (voice))；路人女主的养成方法(Michiru Hyodo (voice))；命运石之门 0(Maho Hiyaio (voice))；弩级战队H×EROS(Momoka Momozono (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "裴海善",
+    "tmdb_person_id": 2033111,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 2033111,
+  "name": "裴海善",
+  "original_name": "배해선",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 11,
+  "works": "幸福(Oh Yeon-ok)；为何是吴秀在(Ji Soon-ok)；今生也请多指教(Jang Yeon-ok)；月水金火木土(Kim Sung-mi)；名校的阶梯(Principal Park Hui-seon)；她的日与夜(Na Ok-hee)；当你沉睡时(Son Woo-joo)；死的赞美(Professor Ueno)；初次见面我爱你(Dr. Park)；德鲁纳酒店(Choi Seo-hee)；你好妈妈，再见！(Seong Mi-ja)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 122193,
+  "name": "鹤弘美",
+  "original_name": "鶴ひろみ",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 11,
+  "works": "功夫猫党(Madonna)；游戏王GX(Yubel (voice))；龙珠GT(Bulma / Bra (voice))；怪物农场(Undine (voice))；超时空要塞Macross(Kim Kabirov (voice))；枪神(Meryl Stryfe (voice))；神风怪盗贞德(Jeanne d'Arc)；乱马½(Ukyo Kuonji)；龙珠改(Bulma (voice))；龙珠超(Bulma (voice))；宇宙骑士(Anna White)",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 148449,
+  "name": "浅川悠",
+  "original_name": "浅川悠",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "阿滋漫画大王(Sakaki (voice))；棋魂(Yuki Mitani (voice))；纯情房东俏房客(Motoko Aoyama (voice))；校园迷糊大王(Itoko Osakabe (voice))；滑头鬼之孙(Jami)；罪与罚与赎的少女(Misuzu Kusakabe)；哈姆太郎(Tongari-kun / Taichi Kimura (voices))；斩·赤红之瞳！(Leone (voice))；新妹魔王的契约者(Chisato Hasegawa (voice))；命运／冠位指定 绝对魔兽战线巴比伦尼亚(Ana (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Earthy"
+   ],
+   "vibe": [
+    "Vibe_Intellectual"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "大地坚韧、知性大青衣、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Intellectual"
+    ],
+    "hit_visual": [
+     "Visual_Earthy"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 228234,
+  "name": "皆川纯子",
+  "original_name": "皆川純子",
+  "gender_cn": "女",
+  "category": "其它女",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "吸血鬼骑士(Ruka Souen)；游戏王5D's(Misty Lola (voice))；灼眼的夏娜(Khamsin Nbh`w)；网球王子(Ryōma Echizen (voice))；圣枪修女(Joshua Christopher)；迦南(Yuri Natsume (voice))；Campione! 弒神者(Verethragna)；漂流武士(Jeanne d'Arc (voice))；如果有妹妹就好了(Mitahora Mother)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Androgynous"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Rebel",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、英气中性、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "川澄绫子",
+    "tmdb_person_id": 151183,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "大原沙耶香",
+    "tmdb_person_id": 148447,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "井泽诗织",
+    "tmdb_person_id": 1647448,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "南基爱",
+    "tmdb_person_id": 1671445,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "矢作纱友里",
+    "tmdb_person_id": 1182769,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
    }
   ]
  }

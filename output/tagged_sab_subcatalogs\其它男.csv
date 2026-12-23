@@ -1,32 +1,4 @@
 ﻿tmdb_person_id,name,original_name,gender_cn,category,grade,tv_count,visual,vibe,humor,eco,race,era,emotional_anchor,actor_type,soft_tags_zh,tag_source,substitutes_top5
-544107,玄彬,현빈,男,其它男,S,4,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Eco_ScreenDom,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,爆发力/张力派、细腻微表情/眼神戏、生活流/自然派、帝王/大佬威严、内敛克制/留白,authoritative_v2.1,裴勇俊；役所广司；沙鲁克·汗；山下智久；堺雅人
-76933,堺雅人,堺雅人,男,其它男,S,2,Visual_Striking/Visual_Classic,Vibe_Charming/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,EastAsian,Era_AsiaNew,Anchor_Melancholy,CHAMELEON,细腻微表情/眼神戏、生活流/自然派、科班/舞台硬功底、收放自如/成熟老道,authoritative_v2.1,沙鲁克·汗；役所广司；玄彬；裴勇俊；山下智久
-307481,裴勇俊,배용준,男,其它男,S,1,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Eco_Idol,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,儒雅/智性精英、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系,authoritative_v2.1,玄彬；役所广司；山下智久；沙鲁克·汗；堺雅人
-18056,役所广司,役所広司,男,其它男,S,1,Visual_Mature/Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,内敛克制/留白、爆发力/张力派、科班/舞台硬功底、细腻微表情/眼神戏,authoritative_v2.1,玄彬；裴勇俊；堺雅人；沙鲁克·汗；山下智久
-1229895,山下智久,山下 智久,男,其它男,S,1,Visual_Cool/Visual_Classic,Vibe_Rebel/Vibe_IdealPartner,,Status_BoxOffice/Eco_Idol,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、青春/少年灵动感、忧郁/破碎文艺感、内敛克制/留白、细腻微表情/眼神戏,authoritative_v2.1,裴勇俊；玄彬；役所广司；沙鲁克·汗；堺雅人
-35742,沙鲁克·汗,शाहरुख़ ख़ान,男,其它男,S,1,Visual_Striking/Visual_Classic,Vibe_Charming/Vibe_IdealPartner,,Status_BoxOffice,SSEA,Era_AsiaNew,Anchor_Melancholy,CHAMELEON,冷艳/锋利性感、细腻微表情/眼神戏、反差感/多面张力、剧抛脸/千面可塑、爆发力/张力派,authoritative_v2.1,堺雅人；玄彬；裴勇俊；役所广司；山下智久
-75913,河正宇,하정우,男,其它男,S,1,Visual_Cool,Vibe_Gloomy,,Status_BoxOffice/Status_Award,EastAsian,Era_AsiaNew,Anchor_Intense,FIXED,剧抛脸/千面可塑、体验/方法派沉浸、内敛克制/留白、细腻微表情/眼神戏,authoritative_v2.1,玄奉植；立花慎之介；八奈见乘儿；山下智久；堺雅人
-1222060,堀内贤雄,堀内賢雄,男,其它男,B,18,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,速水奖；野岛健儿；严孝燮；古川登志夫；安内相
-144773,速水奖,速水奨,男,其它男,B,18,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；野岛健儿；严孝燮；古川登志夫；安内相
-126698,野岛健儿,野島健児,男,其它男,B,15,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；严孝燮；古川登志夫；安内相
-1257669,严孝燮,엄효섭,男,其它男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；古川登志夫；安内相
-85286,古川登志夫,古川登志夫,男,其它男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；安内相
-96659,安内相,안내상,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1572347,全培秀,전배수,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1020859,成东日,성동일,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-87090,千虎珍,천호진,男,其它男,B,12,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1253391,池昌旭,지창욱,男,其它男,B,12,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-9714,森久保祥太郎,森久保祥太郎,男,其它男,B,12,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-222389,近藤隆,近藤隆,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-83930,内海贤二,内海賢二,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-216453,菅生隆之,菅生隆之,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-547989,森功至,森功至,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1459772,南柱赫,남주혁,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1239677,安锡焕,안석환,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-1591491,安普贤,안보현,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
-2273915,玄奉植,현봉식,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,立花慎之介；八奈见乘儿；河正宇；山下智久；堀内贤雄
-1251442,立花慎之介,立花慎之介,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,玄奉植；八奈见乘儿；河正宇；山下智久；堀内贤雄
-619,八奈见乘儿,八奈見乗児,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,玄奉植；立花慎之介；河正宇；山下智久；堀内贤雄
 547982,屋良有作,屋良有作,男,其它男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,西村知道；远近孝一；永井一郎；若本规夫；全国焕
 81859,西村知道,西村知道,男,其它男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；远近孝一；永井一郎；若本规夫；全国焕
 550662,远近孝一,遠近孝一,男,其它男,A,9,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；永井一郎；若本规夫；全国焕
@@ -41,7 +13,6 @@
 1246422,新垣樽助,新垣樽助,男,其它男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 1604826,车银优,차은우,男,其它男,A,8,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 1199744,全锡浩,전석호,男,其它男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
-587675,柳演锡,유연석,男,其它男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 1252026,Fabián Ríos,Fabián Ríos,男,其它男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 9718,楠大典,楠大典,男,其它男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 572172,禹贤,우현,男,其它男,A,7,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
@@ -56,7 +27,26 @@
 28846,亚历山大·斯卡斯加德,Alexander Skarsgård,男,其它男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 118206,Pepón Nieto,Pepón Nieto,男,其它男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 1512481,车学沇 (N),차학연,男,其它男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
-1239247,南宫珉,남궁민,男,其它男,A,6,Visual_Classic,Vibe_Rebel,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,正统古典、桀骜反叛、荧屏霸主,rule_based_v2.1,屋良有作；西村知道；远近孝一；永井一郎；若本规夫
 1164507,安宰弘,안재홍,男,其它男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,Other,Era_EuroIndie,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,大竹宏；문동혁；屋良有作；西村知道；远近孝一
 1682,大竹宏,大竹宏,男,其它男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,Other,Era_EuroIndie,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,安宰弘；문동혁；屋良有作；西村知道；远近孝一
 2931936,문동혁,문동혁,男,其它男,A,5,Visual_Classic,Vibe_Rebel,,Status_Character,Other,Era_EuroIndie,Anchor_Rebel,ACTOR,正统古典、桀骜反叛、黄金配角,rule_based_v2.1,安宰弘；大竹宏；屋良有作；西村知道；远近孝一
+1222060,堀内贤雄,堀内賢雄,男,其它男,B,18,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,速水奖；野岛健儿；严孝燮；古川登志夫；安内相
+144773,速水奖,速水奨,男,其它男,B,18,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；野岛健儿；严孝燮；古川登志夫；安内相
+126698,野岛健儿,野島健児,男,其它男,B,15,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；严孝燮；古川登志夫；安内相
+1257669,严孝燮,엄효섭,男,其它男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；古川登志夫；安内相
+85286,古川登志夫,古川登志夫,男,其它男,B,14,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；安内相
+96659,安内相,안내상,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+1572347,全培秀,전배수,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+1020859,成东日,성동일,男,其它男,B,13,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+87090,千虎珍,천호진,男,其它男,B,12,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+9714,森久保祥太郎,森久保祥太郎,男,其它男,B,12,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+222389,近藤隆,近藤隆,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+83930,内海贤二,内海賢二,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+216453,菅生隆之,菅生隆之,男,其它男,B,11,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+547989,森功至,森功至,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+1459772,南柱赫,남주혁,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+1239677,安锡焕,안석환,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+1591491,安普贤,안보현,男,其它男,B,10,Visual_Mature,Vibe_IdealPartner,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,熟男沉淀、温润治愈、荧屏霸主,rule_based_v2.1,堀内贤雄；速水奖；野岛健儿；严孝燮；古川登志夫
+2273915,玄奉植,현봉식,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,立花慎之介；八奈见乘儿；堀内贤雄；速水奖；野岛健儿
+1251442,立花慎之介,立花慎之介,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,玄奉植；八奈见乘儿；堀内贤雄；速水奖；野岛健儿
+619,八奈见乘儿,八奈見乗児,男,其它男,B,9,Visual_Cool,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,清冷骨相、破碎忧郁、荧屏霸主,rule_based_v2.1,玄奉植；立花慎之介；堀内贤雄；速水奖；野岛健儿

@@ -1,103 +1,382 @@
 ﻿tmdb_person_id,name,original_name,gender_cn,category,grade,tv_count,visual,vibe,humor,eco,race,era,emotional_anchor,actor_type,soft_tags_zh,tag_source,substitutes_top5
-2227,妮可·基德曼,Nicole Kidman,女,欧美女,S,8,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、反差感/多面张力、忧郁/破碎文艺感,authoritative_v2.1,梅丽尔·斯特里普；娜塔莉·波特曼；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
-1252318,李知恩,IU,女,欧美女,S,8,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Eco_Idol,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、收放自如/成熟老道、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系,authoritative_v2.1,妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；娜奥米·沃茨；伊莎贝尔·于佩尔
-5064,梅丽尔·斯特里普,Meryl Streep,女,欧美女,S,4,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、细腻微表情/眼神戏、生活流/自然派、体验/方法派沉浸、内敛克制/留白,authoritative_v2.1,妮可·基德曼；娜塔莉·波特曼；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
-74368,安德莉亚·利布曼,Andrea Libman,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特；妮可·基德曼
-3489,娜奥米·沃茨,Naomi Watts,女,欧美女,S,3,Visual_Classic/Visual_Cool,Vibe_IdealPartner/Vibe_Gloomy,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,忧郁/破碎文艺感、亲和/温暖治愈系、硬汉/动作英雄、内敛克制/留白、细腻微表情/眼神戏、反差感/多面张力,authoritative_v2.1,伊莎贝尔·于佩尔；妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；李知恩
-524,娜塔莉·波特曼,Natalie Portman,女,欧美女,S,1,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、忧郁/破碎文艺感、反差感/多面张力、亲和/温暖治愈系,authoritative_v2.1,妮可·基德曼；梅丽尔·斯特里普；李知恩；娜奥米·沃茨；伊莎贝尔·于佩尔
-17882,伊莎贝尔·于佩尔,Isabelle Huppert,女,欧美女,S,1,Visual_Soft/Visual_Classic,Vibe_Gloomy/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_EuroIndie,Anchor_Melancholy,CHAMELEON,内敛克制/留白、忧郁/破碎文艺感、硬汉/动作英雄、边缘/怪诞反派、爆发力/张力派,authoritative_v2.1,娜奥米·沃茨；妮可·基德曼；梅丽尔·斯特里普；娜塔莉·波特曼；李知恩
-1950748,Nivi Pedersen,Nivi Pedersen,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
-2256311,罗宾·卡拉,Robyn Cara,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；莉亚玛尼·塞古拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
-3633768,莉亚玛尼·塞古拉,Liamani Segura,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；艾迪·布莱恩特；帕梅拉·阿德龙；莱丝利·曼维尔
-1093920,艾迪·布莱恩特,Aidy Bryant,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；帕梅拉·阿德龙；莱丝利·曼维尔
-21063,帕梅拉·阿德龙,Pamela Adlon,女,欧美女,B,13,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,莱丝利·曼维尔；Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特
-72305,莱丝利·曼维尔,Lesley Manville,女,欧美女,B,10,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,帕梅拉·阿德龙；Nivi Pedersen；罗宾·卡拉；莉亚玛尼·塞古拉；艾迪·布莱恩特
-34486,艾什莉·约翰逊,Ashley Johnson,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,塔姆辛·格雷格；因迪拉·瓦玛；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
-120931,塔姆辛·格雷格,Tamsin Greig,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；因迪拉·瓦玛；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
-30430,因迪拉·瓦玛,Indira Varma,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；塔姆辛·格雷格；帕梅拉·阿德龙；莱丝利·曼维尔；娜奥米·沃茨
-17696,凯瑟琳·哈恩,Kathryn Hahn,女,欧美女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
-1574048,黄英熙,Hwang Young-hee,女,欧美女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
-89452,吉妮·埃利亚斯,Jeannie Elias,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；凯莉·库柯；安娜·钱瑟勒；贝蒂·吉尔平
-53862,凯莉·库柯,Kaley Cuoco,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平
-10731,安娜·钱瑟勒,Anna Chancellor,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；贝蒂·吉尔平
-92572,贝蒂·吉尔平,Betty Gilpin,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-96340,Heather North,Heather North,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-151949,萝西·凯弗利洛,Rosie Cavaliero,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-22809,基莉·霍斯,Keeley Hawes,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-16442,纳瓦·尼姆利,Najwa Nimri,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-224809,Sonya Smith,Sonya Smith,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-220142,苏兰·琼斯,Suranne Jones,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-34490,莎拉·保罗森,Sarah Paulson,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1817,琳达·卡德里尼,Linda Cardellini,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-12214,吉莲·安德森,Gillian Anderson,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-164094,玛琳·艾尔兰,Marin Ireland,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-452,玛戈·马丁代尔,Margo Martindale,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-74423,翠西亚·希弗,Tricia Helfer,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-9015,凯莉·麦克唐纳,Kelly Macdonald,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-88123,布兰达·宋,Brenda Song,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-63231,尼西·纳什,Niecy Nash-Betts,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-17832,卡拉·古奇诺,Carla Gugino,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-989325,艾拉·珀内尔,Ella Purnell,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-15091,梅兰妮·林斯基,Melanie Lynskey,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-29236,安娜·麦克西维尔·马丁,Anna Maxwell Martin,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1543364,黛安·摩根,Diane Morgan,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-14892,罗丝玛丽·德薇特,Rosemarie DeWitt,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-589162,珍尼希斯·罗德里格兹,Genesis Rodriguez,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-70904,米歇尔·道克瑞,Michelle Dockery,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-39187,奥利维娅·科尔曼,Olivia Colman,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-9780,安吉拉·贝塞特,Angela Bassett,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-155530,丽贝卡·弗兰特,Rebecca Front,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-36190,伊迪丝·法尔科,Edie Falco,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-11616,奥利维亚·威廉姆斯,Olivia Williams,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-229606,莫妮卡·多兰,Monica Dolan,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-47627,珍妮特·麦克蒂尔,Janet McTeer,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-76944,玛克辛·皮克,Maxine Peake,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-73357,埃莉诺·汤姆林森,Eleanor Tomlinson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-47720,鲁丝·威尔逊,Ruth Wilson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1090811,Karla Crome,Karla Crome,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-543632,Katherine Kelly,Katherine Kelly,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-81726,Lorraine Toussaint,Lorraine Toussaint,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-39459,海莉·阿特维尔,Hayley Atwell,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-190895,莎拉·加顿,Sarah Gadon,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1488056,夏洛特·里奇,Charlotte Ritchie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-28044,梅里特·维沃,Merritt Wever,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-10431,詹妮弗·杰森·李,Jennifer Jason Leigh,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-20057,米歇尔·费尔利,Michelle Fairley,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-21245,格列塔·斯卡奇,Greta Scacchi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-17495,玛莎·普林顿,Martha Plimpton,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1252521,汉娜·沃尔特斯,Hannah Walters,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-109325,泰尼亚·米勒,T'Nia Miller,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-56457,埃美·加西亚,Aimee Garcia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-9827,萝丝·拜恩,Rose Byrne,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1524442,Daniela Tapia,Daniela Tapia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-219708,奥黛丽·弗洛罗,Audrey Fleurot,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-93713,Amelia Bullmore,Amelia Bullmore,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-999346,凯莉·班伯里,Kylie Bunbury,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1648728,茜安·克利福德,Sian Clifford,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-36594,朱诺·坦普尔,Juno Temple,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-15851,艾米·布伦尼曼,Amy Brenneman,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-134774,乌米·马萨库,Wunmi Mosaku,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-82711,希欧布罕·芬内朗,Siobhan Finneran,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-164945,莎拉·沙黑,Sarah Shahi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1213613,杰里·瑞安,Jeri Ryan,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-148139,薇琪·麦克鲁尔,Vicky McClure,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-1125581,克洛伊·皮里,Chloe Pirrie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-86034,朱丽安·尼科尔森,Julianne Nicholson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-4687,帕特里夏·阿奎特,Patricia Arquette,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-114463,米歇尔·珍娜,Michelle Jenner,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-340927,Teresa Gallagher,Teresa Gallagher,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,凯瑟琳·哈恩；黄英熙；吉妮·埃利亚斯；凯莉·库柯；安娜·钱瑟勒
-20187,坎姆雷恩·曼海姆,Camryn Manheim,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford；阿曼达·皮特
-82785,艾米丽·奥斯门特,Emily Osment,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；丽兹·卡潘；费奥纳·肖；Maria Bamford；阿曼达·皮特
-51988,丽兹·卡潘,Lizzy Caplan,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；费奥纳·肖；Maria Bamford；阿曼达·皮特
-10981,费奥纳·肖,Fiona Shaw,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；Maria Bamford；阿曼达·皮特
-60278,Maria Bamford,Maria Bamford,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；阿曼达·皮特
-2956,阿曼达·皮特,Amanda Peet,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-52018,布丽特·罗伯森,Britt Robertson,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-21676,莎朗·霍根,Sharon Horgan,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-4390,露德温·塞尼耶,Ludivine Sagnier,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-1233152,诺维·爱德华兹,Novie Edwards,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-15423,佩姬·布鲁斯特,Paget Brewster,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-115679,夏洛特·莱利,Charlotte Riley,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-68384,克莱尔·拉什布鲁克,Claire Rushbrook,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-52119,梅根·莫拉莉,Megan Mullally,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
-1332680,乌佐·阿杜巴,Uzo Aduba,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,坎姆雷恩·曼海姆；艾米丽·奥斯门特；丽兹·卡潘；费奥纳·肖；Maria Bamford
+1093920,艾迪·布莱恩特,Aidy Bryant,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿；安-玛格丽特
+19,艾莉森·珍妮,Allison Janney,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿；安-玛格丽特
+56322,艾米·波勒,Amy Poehler,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿；安-玛格丽特
+9780,安吉拉·贝塞特,Angela Bassett,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊；康妮·布里顿
+14730,安吉拉·兰斯伯瑞,Angela Lansbury,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安杰丽卡·休斯顿；安-玛格丽特
+5657,安杰丽卡·休斯顿,Anjelica Huston,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安-玛格丽特
+13567,安-玛格丽特,Ann-Margret,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1772,安娜·法瑞丝,Anna Faris,女,欧美女,S,35,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊；西西莉·泰森
+1434487,泽井杏奈,Anna Sawai,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+516,安妮特·贝宁,Annette Bening,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+15852,阿什莉·贾德,Ashley Judd,女,欧美女,S,24,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊；西西莉·泰森
+53923,安洁纽·艾莉丝,Aunjanue Ellis-Taylor,女,欧美女,S,33,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊；西西莉·泰森
+2195140,阿尤·艾德维利,Ayo Edebiri,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+98234,Barbara Bain,Barbara Bain,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+5730,芭芭拉·贝尔·格迪斯,Barbara Bel Geddes,女,欧美女,S,20,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·史翠珊；西西莉·泰森
+22090,芭芭拉·伊登,Barbara Eden,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+10400,芭芭拉·史翠珊,Barbra Streisand,女,欧美女,S,33,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；西西莉·泰森
+79473,Bea Arthur,Bea Arthur,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1668004,贝拉·拉姆齐,Bella Ramsey,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+73931,贝蒂·米德勒,Bette Midler,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+71727,贝蒂·怀特,Betty White,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+10401,布莱斯·丹纳,Blythe Danner,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+7673,邦妮·贝黛莉亚,Bonnie Bedelia,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+4154,布兰达·布莱斯,Brenda Blethyn,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+60073,布丽·拉尔森,Brie Larson,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+973497,布丽特·洛薇尔,Britt Lower,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+15110,波姬·小丝,Brooke Shields,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+49148,卡莉斯塔·弗洛克哈特,Calista Flockhart,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+20187,坎姆雷恩·曼海姆,Camryn Manheim,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊；康妮·布里顿
+11850,坎迪斯·伯根,Candice Bergen,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+14837,卡罗尔·伯内特,Carol Burnett,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1308445,凯莉·库恩,Carrie Coon,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+11514,凯瑟琳·欧哈拉,Catherine O'Hara,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+8534,凯西·贝茨,Kathy Bates,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；克莱尔·丹尼斯；克莱尔·福伊；康妮·布里顿
+18249,西西莉·泰森,Cicely Tyson,女,欧美女,S,47,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+6194,克莱尔·丹尼斯,Claire Danes,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·福伊；康妮·布里顿
+120932,克莱尔·福伊,Claire Foy,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；康妮·布里顿
+9599,克洛里斯·利奇曼,Cloris Leachman,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+86310,康妮·布里顿,Connie Britton,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+206444,吴恬敏,Constance Wu,女,欧美女,S,2,Visual_Soft/Visual_Classic,Vibe_Charming/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,EastAsian,Era_AsiaNew,Anchor_Melancholy,CHAMELEON,边缘/怪诞反派、收放自如/成熟老道、体验/方法派沉浸、细腻微表情/眼神戏、剧抛脸/千面可塑,authoritative_v2.1,艾米莉·布朗特；蕾妮·齐薇格；艾米莉·莫迪默；弗兰西斯·麦克多蒙德；凯特·温斯莱特
+14405,柯特妮·考克斯,Courteney Cox,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+204392,克里斯汀·米利欧缇,Cristin Milioti,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+18979,克里斯蒂娜·阿普尔盖特,Christina Applegate,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+110014,克里斯蒂娜·亨德里克斯,Christina Hendricks,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1765068,辛西娅·埃里沃,Cynthia Erivo,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+38024,辛西娅·尼克松,Cynthia Nixon,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1036,斯碧尔·谢波德,Cybill Shepherd,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+501,达科塔·范宁,Dakota Fanning,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+65002,达娜·德拉尼,Dana Delany,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+3092,黛安·基顿,Diane Keaton,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+2882,戴安·琳恩,Diane Lane,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1215497,黛安·索耶,Diane Sawyer,女,欧美女,S,23,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+10168,黛安娜·里格,Diana Rigg,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+20158,黛安·卡罗尔,Diahann Carroll,女,欧美女,S,64,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+23959,黛布拉·梅辛,Debra Messing,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+34487,德尔塔·伯克,Delta Burke,女,欧美女,S,49,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+1676520,多米尼克·菲什巴克,Dominique Fishback,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+50234,多娜·米尔斯,Donna Mills,女,欧美女,S,63,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+17752,唐娜·里德,Donna Reed,女,欧美女,S,9,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+45863,多莉丝·罗伯茨,Doris Roberts,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+36190,伊迪丝·法尔科,Edie Falco,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+39015,艾琳·布伦南,Eileen Brennan,女,欧美女,S,41,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+36802,伊莱恩·斯特里奇,Elaine Stritch,女,欧美女,S,37,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+32798,伊丽莎白·莫斯,Elisabeth Moss,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+550843,伊丽莎白·奥尔森,Elizabeth Olsen,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+3635,伊丽莎白·泰勒,Elizabeth Taylor,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+18050,艾丽·范宁,Elle Fanning,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+6913,艾伦·巴金,Ellen Barkin,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9560,艾伦·伯斯汀,Ellen Burstyn,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9280,艾莲·朋佩欧,Ellen Pompeo,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+475512,艾丽·坎伯尔,Ellie Kemper,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1223786,艾米莉亚·克拉克,Emilia Clarke,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+5081,艾米莉·布朗特,Emily Blunt,女,欧美女,S,1,Visual_Soft/Visual_Classic,Vibe_IdealPartner,,Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,剧抛脸/千面可塑、细腻微表情/眼神戏、生活流/自然派、内敛克制/留白、儒雅/智性精英,authoritative_v2.1,蕾妮·齐薇格；艾米莉·莫迪默；凯特·温斯莱特；弗兰西斯·麦克多蒙德；吴恬敏
+1639,艾米丽·沃森,Emily Watson,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+2324569,艾玛·科林,Emma Corrin,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+4730,埃米·罗森,Emmy Rossum,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+59956,埃斯特尔·格特曼,Estelle Getty,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+52605,伊娃·朗格里亚,Eva Longoria,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+38940,埃文·蕾切尔·伍德,Evan Rachel Wood,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+6450,费·唐纳薇,Faye Dunaway,女,欧美女,S,38,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+7427,菲丽西提·霍夫曼,Felicity Huffman,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+3910,弗兰西斯·麦克多蒙德,Frances McDormand,女,欧美女,S,1,Visual_Soft/Visual_Classic,Vibe_Rebel/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,CHAMELEON,体验/方法派沉浸、爆发力/张力派、生活流/自然派、硬汉/动作英雄,authoritative_v2.1,艾米莉·布朗特；蕾妮·齐薇格；艾米莉·莫迪默；吴恬敏；刘玉玲
+53122,弗朗辛·德雷舍尔,Fran Drescher,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+17773,加布里埃尔·尤尼恩,Gabrielle Union,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+16935,吉娜·戴维斯,Geena Davis,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+4800,吉娜·罗兰兹,Gena Rowlands,女,欧美女,S,49,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+12214,吉莲·安德森,Gillian Anderson,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+4587,哈莉·贝瑞,Halle Berry,女,欧美女,S,60,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+9994,海伦·亨特,Helen Hunt,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+18686,霍莉·亨特,Holly Hunter,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+3382,霍普·兰格,Hope Lange,女,欧美女,S,25,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+11356,艾美达·斯丹顿,Imelda Staunton,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1455336,伊萨·雷,Issa Rae,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+8944,杰米·李·柯蒂斯,Jamie Lee Curtis,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+13636,简·科拉克斯基,Jane Krakowski,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、冷面毒舌、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+43775,简·林奇,Jane Lynch,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+10223,简·西摩,Jane Seymour,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+20391,简·怀曼,Jane Wyman,女,欧美女,S,41,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+27725,简·卡兹玛瑞克,Jane Kaczmarek,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+13724,简·亚历山大,Jane Alexander,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47627,珍妮特·麦克蒂尔,Janet McTeer,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+5376,珍·斯马特,Jean Smart,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+28933,珍·斯泰普尔顿,Jean Stapleton,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+10478,珍妮·特里普里霍恩,Jeanne Tripplehorn,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+974169,詹娜·奥尔特加,Jenna Ortega,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9278,詹妮弗·加纳,Jennifer Garner,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+16866,詹妮弗·洛佩兹,Jennifer Lopez,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+83002,杰西卡·查斯坦,Jessica Chastain,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+4431,杰西卡·兰格,Jessica Lange,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+5698,杰西卡·坦迪,Jessica Tandy,女,欧美女,S,39,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+41232,Jessica Walter,Jessica Walter,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+20362,吉尔·克莱伯格,Jill Clayburgh,女,欧美女,S,18,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+13637,琼·柯林斯,Joan Collins,女,欧美女,S,117,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+3234,琼·库萨克,Joan Cusack,女,欧美女,S,21,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+14670,琼·里弗斯,Joan Rivers,女,欧美女,S,102,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+109410,Joanne Woodward,Joanne Woodward,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+125025,乔伊·金,Joey King,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+31171,朱丽·鲍温,Julie Bowen,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+15886,朱莉娅·路易斯·德雷福斯,Julia Louis-Dreyfus,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+936970,朱莉亚·加德纳,Julia Garner,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+25654,朱丽安娜·玛格丽丝,Julianna Margulies,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+477,朱莉·沃尔特斯,Julie Walters,女,欧美女,S,69,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+36594,朱诺·坦普尔,Juno Temple,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+59017,朱尼·斯莫利特,Jurnee Smollett,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+53862,凯莉·库柯,Kaley Cuoco,女,欧美女,S,8,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+204,凯特·温斯莱特,Kate Winslet,女,欧美女,S,2,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,爆发力/张力派、细腻微表情/眼神戏、内敛克制/留白,authoritative_v2.1,艾米莉·布朗特；蕾妮·齐薇格；艾米莉·莫迪默；弗兰西斯·麦克多蒙德；吴恬敏
+61114,凯特·沃什,Kate Walsh,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+25541,凯瑟琳·海格尔,Katherine Heigl,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+17696,凯瑟琳·哈恩,Kathryn Hahn,女,欧美女,S,9,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+51798,凯蒂·萨科夫,Katee Sackhoff,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+41292,凯丽·拉塞尔,Keri Russell,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+11703,凯丽·华盛顿,Kerry Washington,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+934289,琪兰·席普卡,Kiernan Shipka,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+2109,金·凯特罗尔,Kim Cattrall,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+21216,金·德莱尼,Kim Delaney,女,欧美女,S,25,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+205,克斯汀·邓斯特,Kirsten Dunst,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1796,柯斯迪·艾黎,Kirstie Alley,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+38025,克里斯汀·戴维斯,Kristin Davis,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+26467,凯拉·塞奇威克,Kyra Sedgwick,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+237405,Lady Gaga,Lady Gaga,女,欧美女,S,64,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+29623,拉娜·特纳,Lana Turner,女,欧美女,S,13,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+4784,劳拉·邓恩,Laura Dern,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+350,劳拉·琳妮,Laura Linney,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+16858,劳伦·格雷厄姆,Lauren Graham,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+12133,劳拉·梅特卡夫,Laurie Metcalf,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1298360,拉弗恩·考克斯,Laverne Cox,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+128206,丽亚·米雪儿,Lea Michele,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+30123,李·格兰特,Lee Grant,女,欧美女,S,40,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+855,李·雷米克,Lee Remick,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+139135,莉娜·邓纳姆,Lena Dunham,女,欧美女,S,33,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+17286,琳娜·海蒂,Lena Headey,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+21818,莱丝利·安·沃伦,Lesley Ann Warren,女,欧美女,S,49,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+1016168,莉莉·詹姆斯,Lily James,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+10437,莉莉·汤姆林,Lily Tomlin,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1817,琳达·卡德里尼,Linda Cardellini,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+20928,琳达·伊万斯,Linda Evans,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+113223,Linda Lavin,Linda Lavin,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+14406,丽莎·库卓,Lisa Kudrow,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+51988,丽兹·卡潘,Lizzy Caplan,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+55428,Loretta Swit,Loretta Swit,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+140,刘玉玲,Lucy Liu,女,欧美女,S,3,Visual_Cool/Visual_Soft,Vibe_Gloomy/Vibe_Rebel,,Status_BoxOffice/Status_Award,EastAsian,Era_HollywoodNew,Anchor_Intense,CHAMELEON,儒雅/智性精英、冷艳/锋利性感、帝王/大佬威严、边缘/怪诞反派、爆发力/张力派、剧抛脸/千面可塑,authoritative_v2.1,弗兰西斯·麦克多蒙德；黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平
+40174,Lucille Ball,Lucille Ball,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+49,玛丽亚·贝罗,Maria Bello,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+21277,玛丽·泰勒·摩尔,Mary Tyler Moore,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+18248,玛丽-露易丝·帕克,Mary-Louise Parker,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1581,玛丽·麦克唐纳,Mary McDonnell,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+6240,玛莉丝卡·哈吉塔,Mariska Hargitay,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+104997,玛洛·托马斯,Marlo Thomas,女,欧美女,S,45,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+17495,玛莎·普林顿,Martha Plimpton,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+16307,莫拉·蒂尔尼,Maura Tierney,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1413361,玛雅·厄斯金,Maya Erskine,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+52792,玛娅·鲁道夫,Maya Rudolph,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1028899,梅格翰·法伊,Meghann Fahy,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+29369,梅兰妮·格里菲斯,Melanie Griffith,女,欧美女,S,35,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+15091,梅兰妮·林斯基,Melanie Lynskey,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+55536,梅丽莎·麦卡西,Melissa McCarthy,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+12021,米娅·法罗,Mia Farrow,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1368012,米凯拉·科尔,Michaela Coel,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+70904,米歇尔·道克瑞,Michelle Dockery,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1160,米歇尔·菲佛,Michelle Pfeiffer,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1812,米歇尔·威廉姆斯,Michelle Williams,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+18973,米拉·库妮丝,Mila Kunis,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+125167,敏迪·卡灵,Mindy Kaling,女,欧美女,S,45,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+6613,明妮·德里弗,Minnie Driver,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+23931,米拉·索维诺,Mira Sorvino,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1518933,엠杰·罗德里格斯,Michaela Jaé Rodriguez,女,欧美女,S,23,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+28640,莫莉·香侬,Molly Shannon,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+2769,娜塔莉·伍德,Natalie Wood,女,欧美女,S,33,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+10871,娜塔莎·雷昂,Natasha Lyonne,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+63231,奈西·纳什,Niecy Nash-Betts,女,欧美女,S,105,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+6944,奥克塔维亚·斯宾瑟,Octavia Spencer,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+39187,奥利维娅·科尔曼,Olivia Colman,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+21063,帕梅拉·阿德龙,Pamela Adlon,女,欧美女,S,13,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+4687,帕特里夏·阿奎特,Patricia Arquette,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+26996,帕特里夏·希顿,Patricia Heaton,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1934,帕特丽夏·尼尔,Patricia Neal,女,欧美女,S,23,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+27446,帕蒂·杜克,Patty Duke,女,欧美女,S,58,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+33644,宝拉·普伦蒂斯,Paula Prentiss,女,欧美女,S,12,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+1023483,菲比·沃勒-布里奇,Phoebe Waller-Bridge,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+6721,派珀·劳瑞,Piper Laurie,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+15758,奎恩·拉提法,Queen Latifah,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1745988,昆塔·布伦森,Quinta Brunson,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+993774,瑞秋·布罗斯纳安,Rachel Brosnahan,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+80591,拉什达·琼斯,Rashida Jones,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9137,蕾妮·齐薇格,Renée Zellweger,女,欧美女,S,1,Visual_Soft/Visual_Classic,Vibe_IdealPartner,,Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,体验/方法派沉浸、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系,authoritative_v2.1,艾米莉·布朗特；艾米莉·莫迪默；凯特·温斯莱特；弗兰西斯·麦克多蒙德；吴恬敏
+15556,丽贝卡·豪尔,Rebecca Hall,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+98522,芮莉·克亚芙,Riley Keough,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+13299,丽塔·莫雷诺,Rita Moreno,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+10882,裴淳华,Rosamund Pike,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9827,萝丝·拜恩,Rose Byrne,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+46393,Roseanne Barr,Roseanne Barr,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+41689,露·麦克拉纳罕,Rue McClanahan,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47720,鲁丝·威尔逊,Ruth Wilson,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+35,莎莉·菲尔德,Sally Field,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+49352,萨莉·斯特拉瑟斯,Sally Struthers,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+3136,萨尔玛·海耶克,Salma Hayek Pinault,女,欧美女,S,42,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+25540,吴珊卓,Sandra Oh,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+520,莎拉·洁西卡·帕克,Sarah Jessica Parker,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+34490,莎拉·保罗森,Sarah Paulson,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+235416,莎拉·斯努克,Sarah Snook,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+7404,莎拉·西尔弗曼,Sarah Silverman,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+77948,赛琳娜·戈麦斯,Selena Gomez,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+21676,莎朗·霍根,Sharon Horgan,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+4430,莎朗·斯通,Sharon Stone,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+60158,雪莉·琼斯,Shirley Jones,女,欧美女,S,62,Visual_Glamour,Vibe_Queen,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、冷面毒舌、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+1394332,希拉·哈斯,שירה האס,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+5606,茜茜·斯派塞克,Sissy Spacek,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+63522,索菲亚·维加拉,Sofía Vergara,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+194477,Susan Lucci,Susan Lucci,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+4038,苏珊·萨兰登,Susan Sarandon,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+83974,苏珊·圣詹姆斯,Susan Saint James,女,欧美女,S,25,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+8231,苏珊娜·普莱谢特,Suzanne Pleshette,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+12967,斯薇兹·昆茨,Swoosie Kurtz,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+40036,塔拉吉·P·汉森,Taraji P. Henson,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+61134,塔蒂亚娜·马斯拉尼,Tatiana Maslany,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+221809,泰勒·席林,Taylor Schilling,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+10742,泰瑞·海切尔,Teri Hatcher,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+56323,蒂娜·菲,Tina Fey,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,Humor_Witty,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、冷面毒舌、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+3051,托妮·科莱特,Toni Collette,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+74611,特雷斯·埃利斯·罗斯,Tracee Ellis Ross,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+66221,泰恩·戴利,Tyne Daly,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+139,乌玛·瑟曼,Uma Thurman,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1332680,乌佐·阿杜巴,Uzo Aduba,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+83170,瓦莱丽·哈珀,Valerie Harper,女,欧美女,S,51,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+99351,瓦莱丽·马哈菲,Valerie Mahaffey,女,欧美女,S,55,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+13333,凡妮莎·雷德格雷夫,Vanessa Redgrave,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+19492,维奥拉·戴维斯,Viola Davis,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+153254,Vivian Vance,Vivian Vance,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+27102,旺达·赛克斯,Wanda Sykes,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+63234,温迪·麦丽登·康薇,Wendi McLendon-Covey,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+2395,乌比·戈德堡,Whoopi Goldberg,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1620,杨紫琼,Michelle Yeoh,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+11664,佐伊·丹斯切尔,Zooey Deschanel,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47699,Alison Steadman,Alison Steadman,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+199522,阿曼达·阿宾顿,Amanda Abbington,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+127558,安德里亚·里斯伯勒,Andrea Riseborough,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+37058,Anne-Marie Duff,Anne-Marie Duff,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+77287,安妮·里德,Anne Reid,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+26076,比莉·派佩,Billie Piper,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+36662,凯瑞·穆里根,Carey Mulligan,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+44079,夏洛特·兰普林,Charlotte Rampling,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+20300,艾琳·阿特金斯,Eileen Atkins,女,欧美女,S,51,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+1246,艾米莉·莫迪默,Emily Mortimer,女,欧美女,S,3,Visual_Soft/Visual_Classic,Vibe_IdealPartner,,Status_Award,White,Era_HollywoodNew,Anchor_Melancholy,FIXED,内敛克制/留白、儒雅/智性精英、细腻微表情/眼神戏,authoritative_v2.1,艾米莉·布朗特；蕾妮·齐薇格；凯特·温斯莱特；弗兰西斯·麦克多蒙德；吴恬敏
+10981,费奥纳·肖,Fiona Shaw,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1373737,弗洛伦丝·皮尤,Florence Pugh,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47644,法兰西斯·巴柏,Frances Barber,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+9138,詹妮弗·琼斯,Gemma Jones,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+115573,格伦达·杰克逊,Glenda Jackson,女,欧美女,S,33,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+56103,哈蒂·莫拉汉,Hattie Morahan,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+15737,海伦·麦克洛瑞,Helen McCrory,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47627,珍妮特·麦克蒂尔,Janet McTeer,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+14464,珍妮·艾加特,Jenny Agutter,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1196101,杰西卡·古宁,Jessica Gunning,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+66431,朱迪·惠特克,Jodie Whittaker,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+1836,朱莉娅·戴维斯,Julia Davis,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+6238,朱丽叶·史蒂文森,Juliet Stevenson,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+22809,基莉·霍斯,Keeley Hawes,女,欧美女,S,8,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+9015,凯莉·麦克唐纳,Kelly Macdonald,女,欧美女,S,7,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+17521,凯莉·蕾莉,Kelly Reilly,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+36662,凯瑞·穆里根,Carey Mulligan,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+205,克斯汀·邓斯特,Kirsten Dunst,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+5470,克里斯汀·斯科特·托马斯,Kristin Scott Thomas,女,欧美女,S,3,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+42279,劳拉·弗雷泽,Laura Fraser,女,欧美女,S,4,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+72305,莱丝利·曼维尔,Lesley Manville,女,欧美女,S,10,Visual_Glamour,Vibe_Queen,,Status_Award,White,Era_HollywoodNew,Anchor_Mature,ACTOR,明艳风情、女王气场、奖项派,rule_based_v2.1,安娜·法瑞丝；阿什莉·贾德；安洁纽·艾莉丝；芭芭拉·贝尔·格迪斯；芭芭拉·史翠珊
+80366,莱斯莉·夏普,Lesley Sharp,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+30083,琳赛·邓肯,Lindsay Duncan,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+78329,洛琳·艾什本,Lorraine Ashbourne,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+47720,鲁丝·威尔逊,Ruth Wilson,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+174724,Lynda Bellingham,Lynda Bellingham,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+17352,玛丽安·让-巴蒂斯特,Marianne Jean-Baptiste,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+76944,玛克辛·皮克,Maxine Peake,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1215210,米歇尔·基根,Michelle Keegan,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+8436,米兰达·理查森,Miranda Richardson,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+229606,莫妮卡·多兰,Monica Dolan,女,欧美女,S,6,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+2038,娜奥米·哈里斯,Naomie Harris,女,欧美女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+58502,娜塔莉·多默尔,Natalie Dormer,女,欧美女,S,2,Visual_Earthy,Vibe_Intellectual,,Status_Award,White,Era_HollywoodNew,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,艾迪·布莱恩特；艾莉森·珍妮；艾米·波勒；安吉拉·兰斯伯瑞；安杰丽卡·休斯顿
+141354,Nicola Walker,Nicola Walker,女,欧美女,S,5,Visual_Striking,Vibe_Sensual,,Status_Award,White,Era_HollywoodNew,Anchor_Intense,ACTOR,浓颜辨识、性张力、奖项派,rule_based_v2.1,安吉拉·贝塞特；坎姆雷恩·曼海姆；凯西·贝茨；克莱尔·丹尼斯；克莱尔·福伊
+1574048,黄英熙,Hwang Young-hee,女,欧美女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North；萝西·凯弗利洛
+89452,吉妮·埃利亚斯,Jeannie Elias,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；安娜·钱瑟勒；贝蒂·吉尔平；Heather North；萝西·凯弗利洛
+10731,安娜·钱瑟勒,Anna Chancellor,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；贝蒂·吉尔平；Heather North；萝西·凯弗利洛
+92572,贝蒂·吉尔平,Betty Gilpin,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；Heather North；萝西·凯弗利洛
+96340,Heather North,Heather North,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；萝西·凯弗利洛
+151949,萝西·凯弗利洛,Rosie Cavaliero,女,欧美女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+16442,纳瓦·尼姆利,Najwa Nimri,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+224809,Sonya Smith,Sonya Smith,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+220142,苏兰·琼斯,Suranne Jones,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+164094,玛琳·艾尔兰,Marin Ireland,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+452,玛戈·马丁代尔,Margo Martindale,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+74423,翠西亚·希弗,Tricia Helfer,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+88123,布兰达·宋,Brenda Song,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+17832,卡拉·古奇诺,Carla Gugino,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+989325,艾拉·珀内尔,Ella Purnell,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+29236,安娜·麦克西维尔·马丁,Anna Maxwell Martin,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1543364,黛安·摩根,Diane Morgan,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+14892,罗丝玛丽·德薇特,Rosemarie DeWitt,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+589162,珍尼希斯·罗德里格兹,Genesis Rodriguez,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+155530,丽贝卡·弗兰特,Rebecca Front,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+11616,奥利维亚·威廉姆斯,Olivia Williams,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+73357,埃莉诺·汤姆林森,Eleanor Tomlinson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1090811,Karla Crome,Karla Crome,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+543632,Katherine Kelly,Katherine Kelly,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+81726,Lorraine Toussaint,Lorraine Toussaint,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+39459,海莉·阿特维尔,Hayley Atwell,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+190895,莎拉·加顿,Sarah Gadon,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1488056,夏洛特·里奇,Charlotte Ritchie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+28044,梅里特·维沃,Merritt Wever,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+10431,詹妮弗·杰森·李,Jennifer Jason Leigh,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+20057,米歇尔·费尔利,Michelle Fairley,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+21245,格列塔·斯卡奇,Greta Scacchi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1252521,汉娜·沃尔特斯,Hannah Walters,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+109325,泰尼亚·米勒,T'Nia Miller,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+56457,埃美·加西亚,Aimee Garcia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1524442,Daniela Tapia,Daniela Tapia,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+219708,奥黛丽·弗洛罗,Audrey Fleurot,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+93713,Amelia Bullmore,Amelia Bullmore,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+999346,凯莉·班伯里,Kylie Bunbury,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1648728,茜安·克利福德,Sian Clifford,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+15851,艾米·布伦尼曼,Amy Brenneman,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+134774,乌米·马萨库,Wunmi Mosaku,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+82711,希欧布罕·芬内朗,Siobhan Finneran,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+164945,莎拉·沙黑,Sarah Shahi,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1213613,杰里·瑞安,Jeri Ryan,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+148139,薇琪·麦克鲁尔,Vicky McClure,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+1125581,克洛伊·皮里,Chloe Pirrie,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+86034,朱丽安·尼科尔森,Julianne Nicholson,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+114463,米歇尔·珍娜,Michelle Jenner,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+340927,Teresa Gallagher,Teresa Gallagher,女,欧美女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+82785,艾米丽·奥斯门特,Emily Osment,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶；诺维·爱德华兹
+60278,Maria Bamford,Maria Bamford,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶；诺维·爱德华兹
+2956,阿曼达·皮特,Amanda Peet,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；布丽特·罗伯森；露德温·塞尼耶；诺维·爱德华兹
+52018,布丽特·罗伯森,Britt Robertson,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；露德温·塞尼耶；诺维·爱德华兹
+4390,露德温·塞尼耶,Ludivine Sagnier,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；诺维·爱德华兹
+1233152,诺维·爱德华兹,Novie Edwards,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+15423,佩姬·布鲁斯特,Paget Brewster,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+115679,夏洛特·莱利,Charlotte Riley,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+68384,克莱尔·拉什布鲁克,Claire Rushbrook,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+52119,梅根·莫拉莉,Megan Mullally,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+63231,尼西·纳什,Niecy Nash-Betts,女,欧美女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,黄英熙；吉妮·埃利亚斯；安娜·钱瑟勒；贝蒂·吉尔平；Heather North
+428440,普娜·贾甘纳坦,Poorna Jagannathan,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+1948465,韦鲁切·欧皮亚,Weruche Opia,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+52938,瓦妮萨·洛金斯,Vanessa Lengies,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+109869,克里斯汀·沙尔,Kristen Schaal,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+1240397,Annabel Scholey,Annabel Scholey,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+7063,尼娜·索珊娅,Nina Sosanya,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+112138,水谷优子,水谷優子,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+4570,埃米丽·汉普希尔,Emily Hampshire,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+3203634,Park Hyun Jung,Park Hyun Jung,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+3127,莉莉·泰勒,Lili Taylor,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+17628,玛丽·伊丽莎白·温斯特德,Mary Elizabeth Winstead,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+1253388,Merle Dandridge,Merle Dandridge,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+86232,露西·博因顿,Lucy Boynton,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+47735,朱莉·格雷厄姆,Julie Graham,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+81410,凯蒂·巴贝里,Katie Barberi,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+115680,莎拉·兰卡夏尔,Sarah Lancashire,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+178614,多莉·威尔斯,Dolly Wells,女,欧美女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,White,Era_HollywoodNew,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,艾米丽·奥斯门特；Maria Bamford；阿曼达·皮特；布丽特·罗伯森；露德温·塞尼耶
+34486,艾什莉·约翰逊,Ashley Johnson,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,塔姆辛·格雷格；因迪拉·瓦玛；宫原永海；Carmen Villalobos；奥布瑞·普拉扎
+120931,塔姆辛·格雷格,Tamsin Greig,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；因迪拉·瓦玛；宫原永海；Carmen Villalobos；奥布瑞·普拉扎
+30430,因迪拉·瓦玛,Indira Varma,女,欧美女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,White,Era_HollywoodNew,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,艾什莉·约翰逊；塔姆辛·格雷格；宫原永海；Carmen Villalobos；奥布瑞·普拉扎
+1241982,宫原永海,宮原永海,女,欧美女,B,5,Visual_Cool,Vibe_Androgynous,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,清冷骨相、英气中性、黄金配角,rule_based_v2.1,Carmen Villalobos；奥布瑞·普拉扎；艾什莉·约翰逊；塔姆辛·格雷格；因迪拉·瓦玛
+1418219,Carmen Villalobos,Carmen Villalobos,女,欧美女,B,5,Visual_Cool,Vibe_Androgynous,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,清冷骨相、英气中性、黄金配角,rule_based_v2.1,宫原永海；奥布瑞·普拉扎；艾什莉·约翰逊；塔姆辛·格雷格；因迪拉·瓦玛
+119592,奥布瑞·普拉扎,Aubrey Plaza,女,欧美女,B,5,Visual_Cool,Vibe_Androgynous,,Status_Character,White,Era_HollywoodNew,Anchor_Rebel,ACTOR,清冷骨相、英气中性、黄金配角,rule_based_v2.1,宫原永海；Carmen Villalobos；艾什莉·约翰逊；塔姆辛·格雷格；因迪拉·瓦玛

@@ -1,20 +1,4 @@
 ﻿tmdb_person_id,name,original_name,gender_cn,category,grade,tv_count,visual,vibe,humor,eco,race,era,emotional_anchor,actor_type,soft_tags_zh,tag_source,substitutes_top5
-63436,全智贤,전지현,女,其它女,S,4,Visual_Striking/Visual_Soft,Vibe_Charming/Vibe_Rebel,,Status_BoxOffice,EastAsian,Era_AsiaNew,Anchor_Intense,CHAMELEON,冷艳/锋利性感、硬汉/动作英雄、青春/少年灵动感、收放自如/成熟老道、喜剧/幽默担当、本色/风格化标签、爆发力/张力派、剧抛脸/千面可塑,authoritative_v2.1,长泽雅美；新垣结衣；滨边美波；黑须薰；莎乐美·格拉内利
-231364,新垣结衣,新垣結衣,女,其它女,S,3,Visual_Soft,Vibe_Sensual,Humor_SelfDep,Eco_Idol/Eco_ScreenDom,EastAsian,Era_AsiaNew,Anchor_Sunny,FIXED,青春/少年灵动感、生活流/自然派、细腻微表情/眼神戏、内敛克制/留白、反差感/多面张力、喜剧/幽默担当、亲和/温暖治愈系,authoritative_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
-1516266,滨边美波,浜辺美波,女,其它女,S,2,Visual_Classic,Vibe_IdealPartner,,Status_BoxOffice/Eco_Idol,EastAsian,Era_AsiaNew,Anchor_Melancholy,FIXED,反差感/多面张力、细腻微表情/眼神戏、青春/少年灵动感、边缘/怪诞反派、剧抛脸/千面可塑,authoritative_v2.1,长泽雅美；全智贤；新垣结衣；牧野由依；折笠爱
-87637,长泽雅美,長澤まさみ,女,其它女,S,1,Visual_Soft/Visual_Classic,Vibe_Charming/Vibe_IdealPartner,,Status_BoxOffice/Status_Award,EastAsian,Era_AsiaNew,Anchor_Melancholy,CHAMELEON,生活流/自然派、内敛克制/留白、爆发力/张力派、细腻微表情/眼神戏、青春/少年灵动感,authoritative_v2.1,滨边美波；全智贤；新垣结衣；牧野由依；折笠爱
-1247627,黑须薰,黒須薫,女,其它女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,Other,Era_EuroIndie,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,莎乐美·格拉内利；川澄绫子；大原沙耶香；井泽诗织；南基爱
-2971978,莎乐美·格拉内利,Salomé Granelli,女,其它女,S,1,Visual_Earthy,Vibe_Intellectual,,Status_Award,Other,Era_EuroIndie,Anchor_Elegant,ACTOR,大地坚韧、知性大青衣、奖项派,rule_based_v2.1,黑须薰；川澄绫子；大原沙耶香；井泽诗织；南基爱
-151183,川澄绫子,川澄綾子,女,其它女,B,30,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,大原沙耶香；井泽诗织；南基爱；矢作纱友里；裴海善
-148447,大原沙耶香,大原さやか,女,其它女,B,29,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；井泽诗织；南基爱；矢作纱友里；裴海善
-1647448,井泽诗织,井澤詩織,女,其它女,B,17,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；南基爱；矢作纱友里；裴海善
-1671445,南基爱,남기애,女,其它女,B,14,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；矢作纱友里；裴海善
-1182769,矢作纱友里,矢作紗友里,女,其它女,B,12,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；裴海善
-2033111,裴海善,배해선,女,其它女,B,11,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
-122193,鹤弘美,鶴ひろみ,女,其它女,B,11,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
-148449,浅川悠,浅川悠,女,其它女,B,10,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
-1523579,申惠善,신혜선,女,其它女,B,10,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
-228234,皆川纯子,皆川純子,女,其它女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
 1248915,牧野由依,牧野由依,女,其它女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,折笠爱；克洛伊·塞维尼；原由实；吉海妍；兴梠里美
 81860,折笠爱,折笠愛,女,其它女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；克洛伊·塞维尼；原由实；吉海妍；兴梠里美
 2838,克洛伊·塞维尼,Chloë Sevigny,女,其它女,A,9,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；原由实；吉海妍；兴梠里美
@@ -24,7 +8,6 @@
 90499,矢岛晶子,矢島晶子,女,其它女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 2084416,廉惠兰,염혜란,女,其它女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 218144,佐久间丽,佐久間レイ,女,其它女,A,8,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
-116175,申敏儿,신민아,女,其它女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 1875711,安恩真,안은진,女,其它女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 1239110,水桥香织,水橋かおり,女,其它女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 114904,下屋则子,下屋則子,女,其它女,A,7,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
@@ -43,3 +26,12 @@
 20240,佐伊·沃纳梅克,Zoë Wanamaker,女,其它女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 1818072,表艺珍,표예진,女,其它女,A,6,Visual_Soft,Vibe_Gloomy,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Melancholy,IDOL,淡颜邻家、破碎忧郁、荧屏霸主,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
 1238593,松岛实,松島みのり,女,其它女,A,5,Visual_Soft,Vibe_Gloomy,,Status_Character,Other,Era_EuroIndie,Anchor_Melancholy,ACTOR,淡颜邻家、破碎忧郁、黄金配角,rule_based_v2.1,牧野由依；折笠爱；克洛伊·塞维尼；原由实；吉海妍
+151183,川澄绫子,川澄綾子,女,其它女,B,30,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,大原沙耶香；井泽诗织；南基爱；矢作纱友里；裴海善
+148447,大原沙耶香,大原さやか,女,其它女,B,29,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；井泽诗织；南基爱；矢作纱友里；裴海善
+1647448,井泽诗织,井澤詩織,女,其它女,B,17,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；南基爱；矢作纱友里；裴海善
+1671445,南基爱,남기애,女,其它女,B,14,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；矢作纱友里；裴海善
+1182769,矢作纱友里,矢作紗友里,女,其它女,B,12,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；裴海善
+2033111,裴海善,배해선,女,其它女,B,11,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
+122193,鹤弘美,鶴ひろみ,女,其它女,B,11,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
+148449,浅川悠,浅川悠,女,其它女,B,10,Visual_Earthy,Vibe_Intellectual,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Mature,IDOL,大地坚韧、知性大青衣、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里
+228234,皆川纯子,皆川純子,女,其它女,B,9,Visual_Cool,Vibe_Androgynous,,Eco_ScreenDom,Other,Era_EuroIndie,Anchor_Rebel,IDOL,清冷骨相、英气中性、荧屏霸主,rule_based_v2.1,川澄绫子；大原沙耶香；井泽诗织；南基爱；矢作纱友里

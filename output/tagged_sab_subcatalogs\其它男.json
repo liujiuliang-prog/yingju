@@ -1,2770 +1,5 @@
 [
  {
-  "tmdb_person_id": 544107,
-  "name": "玄彬",
-  "original_name": "현빈",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 4,
-  "works": "秘密花园(Kim Joo-won)；我叫金三顺(Hyun Jin Heon)；阿尔罕布拉宫的回忆(Yoo Jin-woo)；爱的迫降(Ri Jeong-hyeok)",
-  "tags": {
-   "visual": [
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "爆发力/张力派、细腻微表情/眼神戏、生活流/自然派、帝王/大佬威严、内敛克制/留白",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "裴勇俊",
-    "tmdb_person_id": 307481,
-    "grade": "S",
-    "score": 0.9333,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "役所广司",
-    "tmdb_person_id": 18056,
-    "grade": "S",
-    "score": 0.8083,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "沙鲁克·汗",
-    "tmdb_person_id": 35742,
-    "grade": "S",
-    "score": 0.65,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 76933,
-  "name": "堺雅人",
-  "original_name": "堺雅人",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 2,
-  "works": "胜者即是正义(Kensuke Komikado)；半泽直树(Naoki Hanzawa)",
-  "tags": {
-   "visual": [
-    "Visual_Striking",
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Charming",
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Status_Award"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "CHAMELEON",
-  "soft_tags_zh": "细腻微表情/眼神戏、生活流/自然派、科班/舞台硬功底、收放自如/成熟老道",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "沙鲁克·汗",
-    "tmdb_person_id": 35742,
-    "grade": "S",
-    "score": 0.95,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Charming",
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic",
-     "Visual_Striking"
-    ]
-   },
-   {
-    "name": "役所广司",
-    "tmdb_person_id": 18056,
-    "grade": "S",
-    "score": 0.6583,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "玄彬",
-    "tmdb_person_id": 544107,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "裴勇俊",
-    "tmdb_person_id": 307481,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.5333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 307481,
-  "name": "裴勇俊",
-  "original_name": "배용준",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "冬日恋歌(Kang Joon-sang)",
-  "tags": {
-   "visual": [
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Eco_Idol"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "儒雅/智性精英、细腻微表情/眼神戏、内敛克制/留白、亲和/温暖治愈系",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "玄彬",
-    "tmdb_person_id": 544107,
-    "grade": "S",
-    "score": 0.9333,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "役所广司",
-    "tmdb_person_id": 18056,
-    "grade": "S",
-    "score": 0.8083,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.7,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "沙鲁克·汗",
-    "tmdb_person_id": 35742,
-    "grade": "S",
-    "score": 0.65,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 18056,
-  "name": "役所广司",
-  "original_name": "役所広司",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "核灾日月(Masao Yoshida)",
-  "tags": {
-   "visual": [
-    "Visual_Mature",
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Status_Award"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "内敛克制/留白、爆发力/张力派、科班/舞台硬功底、细腻微表情/眼神戏",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "玄彬",
-    "tmdb_person_id": 544107,
-    "grade": "S",
-    "score": 0.8083,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "裴勇俊",
-    "tmdb_person_id": 307481,
-    "grade": "S",
-    "score": 0.8083,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.6583,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "沙鲁克·汗",
-    "tmdb_person_id": 35742,
-    "grade": "S",
-    "score": 0.6083,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.5917,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1229895,
-  "name": "山下智久",
-  "original_name": "山下 智久",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "Les Gouttes de Dieu(Issei Tomine)",
-  "tags": {
-   "visual": [
-    "Visual_Cool",
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Rebel",
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Eco_Idol"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "剧抛脸/千面可塑、青春/少年灵动感、忧郁/破碎文艺感、内敛克制/留白、细腻微表情/眼神戏",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "裴勇俊",
-    "tmdb_person_id": 307481,
-    "grade": "S",
-    "score": 0.7,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "玄彬",
-    "tmdb_person_id": 544107,
-    "grade": "S",
-    "score": 0.6333,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "役所广司",
-    "tmdb_person_id": 18056,
-    "grade": "S",
-    "score": 0.5917,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "沙鲁克·汗",
-    "tmdb_person_id": 35742,
-    "grade": "S",
-    "score": 0.55,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.5333,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 35742,
-  "name": "沙鲁克·汗",
-  "original_name": "शाहरुख़ ख़ान",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "新手勇闯宝莱坞(Himself)",
-  "tags": {
-   "visual": [
-    "Visual_Striking",
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Charming",
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice"
-   ],
-   "race": [
-    "SSEA"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "CHAMELEON",
-  "soft_tags_zh": "冷艳/锋利性感、细腻微表情/眼神戏、反差感/多面张力、剧抛脸/千面可塑、爆发力/张力派",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.95,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Charming",
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic",
-     "Visual_Striking"
-    ]
-   },
-   {
-    "name": "玄彬",
-    "tmdb_person_id": 544107,
-    "grade": "S",
-    "score": 0.65,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "裴勇俊",
-    "tmdb_person_id": 307481,
-    "grade": "S",
-    "score": 0.65,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "役所广司",
-    "tmdb_person_id": 18056,
-    "grade": "S",
-    "score": 0.6083,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.55,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 75913,
-  "name": "河正宇",
-  "original_name": "하정우",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "S",
-  "tv_count": 1,
-  "works": "苏里南(Kang In-gu)",
-  "tags": {
-   "visual": [
-    "Visual_Cool"
-   ],
-   "vibe": [
-    "Vibe_Gloomy"
-   ],
-   "humor": [],
-   "eco": [
-    "Status_BoxOffice",
-    "Status_Award"
-   ],
-   "race": [
-    "EastAsian"
-   ],
-   "era": [
-    "Era_AsiaNew"
-   ]
-  },
-  "emotional_anchor": "Anchor_Intense",
-  "actor_type": "FIXED",
-  "soft_tags_zh": "剧抛脸/千面可塑、体验/方法派沉浸、内敛克制/留白、细腻微表情/眼神戏",
-  "tag_source": "authoritative_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "玄奉植",
-    "tmdb_person_id": 2273915,
-    "grade": "B",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "立花慎之介",
-    "tmdb_person_id": 1251442,
-    "grade": "B",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "八奈见乘儿",
-    "tmdb_person_id": 619,
-    "grade": "B",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.3083,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "堺雅人",
-    "tmdb_person_id": 76933,
-    "grade": "S",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1222060,
-  "name": "堀内贤雄",
-  "original_name": "堀内賢雄",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 18,
-  "works": "功夫猫党(Tokugawa Iei Iei)；相爱相杀(Euripedes Ritzland (voice))；怪物农场(General Durahan (voice))；蓝宝石之谜(Sanson (voice))；安闲领主的愉快领地防卫(Esparda (voice))；日本三国(Yayakichi Hei (voice))；光速跑者21号(Leonardo Apollo)；青出于蓝(Ruka Saionji (voice))；泡泡糖危机(Daly Wang (voice))；王者天下(Wang Jian (voice))；宝可梦(Narrator (voice))；风之圣痕(Bernhardt RHODES)；圣斗士星矢：黄金魂(Libra Dohko (voice))；天狼(Willard)；卡罗尔与星期二(Dahlia (voice))；非枪人生(Tokisada Mega-armado (voice))；宇宙骑士(Balzack Asimov)；异兽魔都(En (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "安内相",
-    "tmdb_person_id": 96659,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 144773,
-  "name": "速水奖",
-  "original_name": "速水奨",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 18,
-  "works": "功夫猫党(Prince)；玲音(Eiri Masami (voice))；无神世界中的神明活动(Soichiro Urabe (voice))；名侦探福尔摩斯(Souseki Natsume (voice))；超时空要塞Macross(Maximilian Jenius (voice))；枪神(Nicholas D. Wolfwood (voice))；蜜桃女孩(Ryo Okayasu (voice))；圣枪修女(Father Ewan Remington)；命运之夜 前传(远坂时臣)；妖精的尾巴(Ichiya Vandalay Kotobuki (voice))；火星公主(Cruhteo (voice))；暗杀教室(Gakuhou Asano (voice))；禁忌咒纹(Profesor Wiseman)；禁忌咒纹(Aryabhata)；虚空魔境(Narration (voice))；爱书的下克上：为了成为图书管理员不择手段！(Ferdinand (voice))；索玛丽与森林之神(Musurika (voice))；勇者斗恶龙 达伊的大冒险(Baran (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "安内相",
-    "tmdb_person_id": 96659,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 126698,
-  "name": "野岛健儿",
-  "original_name": "野島健児",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 15,
-  "works": "歌剧少女！！(Taichi Narata (voice))；精灵宝可梦放送局(主演)；灼眼的夏娜(Satou Keisaku)；格林童话变奏曲(Wilhelm Grimm (voice))；飞轮少年(Akira Udo)；零之使魔(Bidashal Vitartial)；血战-C(Fumito Nanahara (voice))；摇滚新乐团(Taira (voice))；绯弹的亚里亚(Sayonaki Tooru)；夏娃的时间(Masakazu Masaki (voice))；美少女战士Crystal(Mamoru Chiba / Tuxedo Mask (voice))；干物妹！小埋(Taihei Doma (voice))；人渣的本愿(Kanai Narumi (voice))；战栗杀机(Eiji Okumura (voice))；石纪元(Xeno Houston Wingfield (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "安内相",
-    "tmdb_person_id": 96659,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1257669,
-  "name": "严孝燮",
-  "original_name": "엄효섭",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 14,
-  "works": "九尾狐传(TVC President Kwon Hae-ryong)；五月的青春(Lee Chang-geun)；绝世网红(Park Gyeong-bae)；第六感之吻(Kim Hae-jin)；九家之书(Park Mu-sol)；来自星星的你(Chun Min-goo)；医生们(Jin Myung-ho)；购物王路易(Kim Ho-Joon)；名不虚传(Heo Jun)；不是机器人啊(Dr. Oh)；我身后的陶斯(Shim Woo-Cheol)；福秀回来了(Kim Kwi-Chang)；会读心术的那小子(Eun Byeong-ho)；启动了(Won Doo-jung)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "安内相",
-    "tmdb_person_id": 96659,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 85286,
-  "name": "古川登志夫",
-  "original_name": "古川登志夫",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 14,
-  "works": "龙珠(Piccolo Jr. (voice))；龙珠GT(Piccolo (voice))；龙珠Z(Piccolo (voice))；机动战士高达0079(Kai Shiden (voice))；名侦探柯南(Misao Yamamura (voice))；凡尔赛玫瑰(Louis Antoine de Saint-Just)；新竹取物语 1000年女王(Amamori's Computer)；阿拉蕾(Tarou Soramame (voice))；泡泡糖危机(Leon McNichol (voice))；北斗神拳(Shin)；龙珠改(Piccolo (voice))；龙珠超(Piccolo (voice))；潮与虎(Yamanmoto (voice))；漩涡(Yasuo Goshima (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "安内相",
-    "tmdb_person_id": 96659,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 96659,
-  "name": "安内相",
-  "original_name": "안내상",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 13,
-  "works": "恶魔法官(Min Jeong-ho)；至上之法(Seo Byung-ju)；没用的谎言(Mok Tae-seob)；这是爱情吗(Shim Chul-min)；拥抱太阳的月亮(King Sungjo)；杀了我治愈我(Cha Joon-pyo)；医学团队(Jang Yong-seop)；云画的月光(Jeong Yak-yong)；只是相爱的关系(Ha Dong-chul)；武法律师(Choi Dae-Woong)；鬼客(Priest Yang)；你好妈妈，再见！(Dr. Jang)；再次十八岁(JBC Director)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1572347,
-  "name": "全培秀",
-  "original_name": "전배수",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 13,
-  "works": "哲仁王后(Kim Moon-geun)；天外谜踪(Hong Jun-sik)；非常律师禹英禑(Woo Gwang-ho)；精神病房也会迎来清晨(Yoon Man-cheon)；泪之女王(Baek Du-gwan)；努力克服自卑的我们(Park Yeong-soo)；守护者K2(Joo Cheol-ho)；秘密森林(Choi Yun-soo)；三流之路(Choi Jeong-ap)；鬼客(Kim Young-soo)；山茶花开时(Chief Byeon)；国王：永远的君主(Jung Do-in)；僵尸校园(Nam So-ju)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1020859,
-  "name": "成东日",
-  "original_name": "성동일",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 13,
-  "works": "智异山(Jo Dae-jin)；西西弗斯的神话(Park Hyeong-do)；幽灵医生(Tes)；十二使者(Ma-rok / Manager)；我的女友是九尾狐(Ban Doo-hong)；请回答1997(Sung Dong-il)；请回答1994(Sung Dong-il)；没关系，是爱情啊(Jo Dong Min)；请回答1988(Sung Dong-il)；步步惊心：丽(Grand General Park Soo-kyung)；花郎(Wi Hwa-kong)；蓝色大海的传说(Ma Dae-young / Yang Seung-gil)；机智的监狱生活(Chief Jo)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 87090,
-  "name": "千虎珍",
-  "original_name": "천호진",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 12,
-  "works": "怪物(Nam Sang-bae)；我的解放日志(Yeom Je-ho)；闪烁的西瓜(Grandpa Viva)；比天堂还美丽(Center Director)；城市猎人(President Choi Eung-chan)；好医生(Choi Woo-seok)；Doctor异乡人(Jang Seok-joo)；云画的月光(Premier Kim Heon)；芝加哥打字机(Baek Do-ha)；秘行要员(Lawmaker Baek)；救救我(Choi Gyeong-seok)；福秀回来了(Teacher Park)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1253391,
-  "name": "池昌旭",
-  "original_name": "지창욱",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 12,
-  "works": "都市男女爱情法(Park Jae-won)；魔幻之音(Lee Eul)；恶中之恶(Park Jun-mo / Kwon Seung-ho)；江南B-Side(Yoon Gil-ho)；欢迎回到三达里(Jo Yong-pil)；操控游戏(Park Tae-jung)；奇皇后(Yuan Emperor Hui Zhong / Ta Hwan)；治愈者(Seo Jung-hoo)；守护者K2(Kim Je-ha)；奇怪的搭档(Noh Ji-wook)；请融化我(Ma Dong-chan)；便利店新星(Choi Dae-hyun)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 9714,
-  "name": "森久保祥太郎",
-  "original_name": "森久保祥太郎",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 12,
-  "works": "东京复仇者(Tetta Kisaki (voice))；命运／奇异赝品(Caster (voice))；火影忍者：疾风传(Shikamaru Nara (voice))；神风怪盗贞德(Kagura Kanataki)；一骑当千(Genpo Saji / Shizen Osou (voice))；罪与罚与赎的少女(Takahisa Tajima)；火影忍者(Shikamaru Nara (voice))；女神异闻录4(Yosuke Hanamura (voice))；巴哈姆特之怒(Hansa (voice))；大图书馆的牧羊人(Ikkei Takamine (voice))；初恋怪兽(金子十六)；魔术士欧菲流浪之旅(Orphen (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 222389,
-  "name": "近藤隆",
-  "original_name": "近藤隆",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 11,
-  "works": "天元突破：红莲螺岩(Kidd Coega (voice))；最后的大魔王(Akuto Sai)；家庭教师(Kyoya Hibari (voice))；妖精的尾巴(Hibiki Lates (voice))；我的狐仙女友(Omi Kiriyama)；魔鬼恋人(Sakamaki Subaru)；我的青春恋爱物语果然有问题。(Hayato Hayama (voice))；91天(Avirio (voice))；拳皇命运(Terry Bogard (voice))；淫乱的青酱不能学习(Souichirou Yabe (voice))；异度侵入(Sennosuke Shiratake (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 83930,
-  "name": "内海贤二",
-  "original_name": "内海賢二",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 11,
-  "works": "龙珠Z(Shenron (voice))；极速赛车手(Inspector Rokugô)；街头霸王2：胜利者(M. Bison)；真魔神 冲击！Z篇(Hades)；真魔神 冲击！Z篇(Emperor of Darkness)；阿拉蕾(Senbei Norimaki (voice))；钢之炼金术师(Alex Louis Armstrong (voice))；勇者斗恶龙：达尔的大冒险(Vearn)；青出于蓝(Aoi's Father (voice))；北斗神拳(Raoh)；妄想代理人(Akio Kawazu (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 216453,
-  "name": "菅生隆之",
-  "original_name": "菅生隆之",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 11,
-  "works": "混沌武士(Kagetoki Kariya (voice))；天才王子的赤字国家振兴术(Hagar (voice))；刃牙道：无敌武士(主演)；宇宙战舰大和号2199(Juuzou Okita (voice))；亚尔斯兰战记 (Andragoras III (voice))；文豪野犬(Herman Melville)；黄金神威(Shinpachi Nagakura (voice))；刃牙(Doppo Orochi (voice))；地狱少女(Wanyūdō)；遗迹守护者(Bowman (voice))；龙之信条(The Dragon (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 547989,
-  "name": "森功至",
-  "original_name": "森功至",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "科学小飞侠(Ken Washio, the Eagle (voice))；机动战士高达0079(Garma Zabi (voice))；铁臂阿童木(Atlas (voice))；银河英雄传说(Wolfgang Mittermeyer (voice))；极速赛车手(Speed Racer)；凡尔赛玫瑰(Maximilien Robespierre)；北斗神拳(Shu)；JOJO的奇妙冒险OVA(Jean Pierre Polnareff (voice))；精灵宝可梦 起源(Dr. Ōkido (voice))；小仙蒂(Alec Peterson (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1459772,
-  "name": "南柱赫",
-  "original_name": "남주혁",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "二十五，二十一(Baek Yi-jin)；非法正义(Kim Ji-yong)；鬼谜东宫(Gu-cheon)；你是谁 - 学校2015(Han Yi-ahn)；奶酪陷阱(Kwon Eun-taek)；步步惊心：丽(Wang Baeka (13th Prince))；举重妖精金福珠(Jung Joon-hyung)；河伯的新娘(Ha Baek)；灵能教师安恩英(Hong In-pyo)；启动了(Nam Do-san)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1239677,
-  "name": "安锡焕",
-  "original_name": "안석환",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "驱魔面馆(Choi Jang-mul)；花样男子(Geum Il-bong)；月水金火木土(Jung Gil-tae)；个人取向(Han Yoon-sub)；屋塔房王世子(Yong Dong-man)；恋爱的发现(Bae Min-soo)；陷入纯情(Ma Tae-seok)；名不虚传(Shin Myung-Hoon)；先热情地清扫吧(CEO Cha)；百日的郎君(Lord Park Sun-do)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1591491,
-  "name": "安普贤",
-  "original_name": "안보현",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 10,
-  "works": "以吾之名(Jeon Pil-do)；军检察官多伯曼犬(Do Bae-man)；今生也请多指教(Mun Seo-ha)；财阀X刑警(Jin I-soo)；春日狂热(Seon Jae-gyu)；太阳的后裔(Sergeant Im Gwang-nam)；我的模特梦(Wang Rim)；我唯一的情歌(Moo-Myung)；她的私生活(Nam Eun-gi)；梨泰院 Class(Jang Geun-won)",
-  "tags": {
-   "visual": [
-    "Visual_Mature"
-   ],
-   "vibe": [
-    "Vibe_IdealPartner"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Mature",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "速水奖",
-    "tmdb_person_id": 144773,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "野岛健儿",
-    "tmdb_person_id": 126698,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "严孝燮",
-    "tmdb_person_id": 1257669,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   },
-   {
-    "name": "古川登志夫",
-    "tmdb_person_id": 85286,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_IdealPartner"
-    ],
-    "hit_visual": [
-     "Visual_Mature"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 2273915,
-  "name": "玄奉植",
-  "original_name": "현봉식",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 9,
-  "works": "黑色太阳(Cheon Myung-ki)；女王制造者(Kang Moon-bok)；旧案寻凶(Gu Dong-bum)；恋爱不可抗力(Gong Seo-gu)；江南B-Side(Kim Jang-ho)；低谷医生(Kong Tae-seon)；血谜拼图(Choi San)；鼠惑(Myung-su)；苏里南(Park Eung-soo)",
-  "tags": {
-   "visual": [
-    "Visual_Cool"
-   ],
-   "vibe": [
-    "Vibe_Gloomy"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "立花慎之介",
-    "tmdb_person_id": 1251442,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "八奈见乘儿",
-    "tmdb_person_id": 619,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "河正宇",
-    "tmdb_person_id": 75913,
-    "grade": "S",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
-  "tmdb_person_id": 1251442,
-  "name": "立花慎之介",
-  "original_name": "立花慎之介",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 9,
-  "works": "恋爱游戏世界对路人角色很不友好(Brad Fou Field (voice))；其实，我是最强的？(Laius Orteus (voice))；轮回七次的恶役千金，在前敌国享受随心所欲的新婚生活(Kaine Tully (voice))；鹡鸰女神(Minato Sahashi)；山田君与7人魔女(Shinichi Tamaki (voice))；元气少女缘结神(Tomoe (voice))；恋爱禁止的世界(Yusuke Nisaka)；寄宿学校的朱丽叶(Aby (voice))；致曾为神之众兽(Daniel (voice))",
-  "tags": {
-   "visual": [
-    "Visual_Cool"
-   ],
-   "vibe": [
-    "Vibe_Gloomy"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "玄奉植",
-    "tmdb_person_id": 2273915,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "八奈见乘儿",
-    "tmdb_person_id": 619,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "河正宇",
-    "tmdb_person_id": 75913,
-    "grade": "S",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
-  "tmdb_person_id": 619,
-  "name": "八奈见乘儿",
-  "original_name": "八奈見乗児",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "B",
-  "tv_count": 9,
-  "works": "龙珠GT(King / Narrator / North Kaiō (voice))；龙珠Z(Dr. Briefs (voice))；魔神Z(Professor Gennosuke Yumi)；尼尔斯骑鹅旅行记(Ten (voice))；宇宙海盗哈洛克(Dr. Zero / prime minister (voice))；太空西游记(Assistant Professor Dodge (voice))；UFO魔神古连泰沙(Genzo Umon / Great King Vega (voice))；龙珠改(Narrator (voice))；大魔神(Professor Gennosuke Yumi)",
-  "tags": {
-   "visual": [
-    "Visual_Cool"
-   ],
-   "vibe": [
-    "Vibe_Gloomy"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Melancholy",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "玄奉植",
-    "tmdb_person_id": 2273915,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "立花慎之介",
-    "tmdb_person_id": 1251442,
-    "grade": "B",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "河正宇",
-    "tmdb_person_id": 75913,
-    "grade": "S",
-    "score": 0.6,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [
-     "Vibe_Gloomy"
-    ],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "山下智久",
-    "tmdb_person_id": 1229895,
-    "grade": "S",
-    "score": 0.275,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": [
-     "Visual_Cool"
-    ]
-   },
-   {
-    "name": "堀内贤雄",
-    "tmdb_person_id": 1222060,
-    "grade": "B",
-    "score": 0.25,
-    "match_type": "WEAK_RELAXED",
-    "hit_vibe": [],
-    "hit_visual": []
-   }
-  ]
- },
- {
   "tmdb_person_id": 547982,
   "name": "屋良有作",
   "original_name": "屋良有作",
@@ -4060,105 +1295,6 @@
   "grade": "A",
   "tv_count": 7,
   "works": "柔美的细胞小将(Ahn Dae-yong)；这是爱情吗(Choi Sun-woo)；妈妈朋友的儿子(Yoon Myeong-u)；未生(Ha Sung-joon)；大力女子都奉顺(Secretary Kong)；王国(Cho Beom-pal)；365：逆转命运的1年(Park Young-gil)",
-  "tags": {
-   "visual": [
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Rebel"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Rebel",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "正统古典、桀骜反叛、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "屋良有作",
-    "tmdb_person_id": 547982,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "西村知道",
-    "tmdb_person_id": 81859,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "远近孝一",
-    "tmdb_person_id": 550662,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "永井一郎",
-    "tmdb_person_id": 617,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "若本规夫",
-    "tmdb_person_id": 84504,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
-  "tmdb_person_id": 587675,
-  "name": "柳演锡",
-  "original_name": "유연석",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "A",
-  "tv_count": 7,
-  "works": "爱情的理解(Ha Sang-su)；现在拨打的电话(Baek Sa-eon)；九家之书(Park Tae-seo)；请回答1994(Chil Bong-yi)；阳光先生(Gu Dong-mae)；机智的医生生活(Ahn Jeong-won)；苏里南(David Park)",
   "tags": {
    "visual": [
     "Visual_Classic"
@@ -5636,105 +2772,6 @@
   ]
  },
  {
-  "tmdb_person_id": 1239247,
-  "name": "南宫珉",
-  "original_name": "남궁민",
-  "gender_cn": "男",
-  "category": "其它男",
-  "grade": "A",
-  "tv_count": 6,
-  "works": "黑色太阳(Han Ji-hyuk)；千元律师(Chun Ji-hoon)；恋人(Lee Jang-hyun)；金科长(Kim Seong-ryong)；囚犯医生(Na Yi-je)；棒球大联盟(Baek Seung Soo)",
-  "tags": {
-   "visual": [
-    "Visual_Classic"
-   ],
-   "vibe": [
-    "Vibe_Rebel"
-   ],
-   "humor": [],
-   "eco": [
-    "Eco_ScreenDom"
-   ],
-   "race": [
-    "Other"
-   ],
-   "era": [
-    "Era_EuroIndie"
-   ]
-  },
-  "emotional_anchor": "Anchor_Rebel",
-  "actor_type": "IDOL",
-  "soft_tags_zh": "正统古典、桀骜反叛、荧屏霸主",
-  "tag_source": "rule_based_v2.1",
-  "substitutes_top5": [
-   {
-    "name": "屋良有作",
-    "tmdb_person_id": 547982,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "西村知道",
-    "tmdb_person_id": 81859,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "远近孝一",
-    "tmdb_person_id": 550662,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "永井一郎",
-    "tmdb_person_id": 617,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   },
-   {
-    "name": "若本规夫",
-    "tmdb_person_id": 84504,
-    "grade": "A",
-    "score": 1.0,
-    "match_type": "STRONG",
-    "hit_vibe": [
-     "Vibe_Rebel"
-    ],
-    "hit_visual": [
-     "Visual_Classic"
-    ]
-   }
-  ]
- },
- {
   "tmdb_person_id": 1164507,
   "name": "安宰弘",
   "original_name": "안재홍",
@@ -6028,6 +3065,1950 @@
     "hit_visual": [
      "Visual_Classic"
     ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1222060,
+  "name": "堀内贤雄",
+  "original_name": "堀内賢雄",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 18,
+  "works": "功夫猫党(Tokugawa Iei Iei)；相爱相杀(Euripedes Ritzland (voice))；怪物农场(General Durahan (voice))；蓝宝石之谜(Sanson (voice))；安闲领主的愉快领地防卫(Esparda (voice))；日本三国(Yayakichi Hei (voice))；光速跑者21号(Leonardo Apollo)；青出于蓝(Ruka Saionji (voice))；泡泡糖危机(Daly Wang (voice))；王者天下(Wang Jian (voice))；宝可梦(Narrator (voice))；风之圣痕(Bernhardt RHODES)；圣斗士星矢：黄金魂(Libra Dohko (voice))；天狼(Willard)；卡罗尔与星期二(Dahlia (voice))；非枪人生(Tokisada Mega-armado (voice))；宇宙骑士(Balzack Asimov)；异兽魔都(En (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "安内相",
+    "tmdb_person_id": 96659,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 144773,
+  "name": "速水奖",
+  "original_name": "速水奨",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 18,
+  "works": "功夫猫党(Prince)；玲音(Eiri Masami (voice))；无神世界中的神明活动(Soichiro Urabe (voice))；名侦探福尔摩斯(Souseki Natsume (voice))；超时空要塞Macross(Maximilian Jenius (voice))；枪神(Nicholas D. Wolfwood (voice))；蜜桃女孩(Ryo Okayasu (voice))；圣枪修女(Father Ewan Remington)；命运之夜 前传(远坂时臣)；妖精的尾巴(Ichiya Vandalay Kotobuki (voice))；火星公主(Cruhteo (voice))；暗杀教室(Gakuhou Asano (voice))；禁忌咒纹(Profesor Wiseman)；禁忌咒纹(Aryabhata)；虚空魔境(Narration (voice))；爱书的下克上：为了成为图书管理员不择手段！(Ferdinand (voice))；索玛丽与森林之神(Musurika (voice))；勇者斗恶龙 达伊的大冒险(Baran (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "安内相",
+    "tmdb_person_id": 96659,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 126698,
+  "name": "野岛健儿",
+  "original_name": "野島健児",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 15,
+  "works": "歌剧少女！！(Taichi Narata (voice))；精灵宝可梦放送局(主演)；灼眼的夏娜(Satou Keisaku)；格林童话变奏曲(Wilhelm Grimm (voice))；飞轮少年(Akira Udo)；零之使魔(Bidashal Vitartial)；血战-C(Fumito Nanahara (voice))；摇滚新乐团(Taira (voice))；绯弹的亚里亚(Sayonaki Tooru)；夏娃的时间(Masakazu Masaki (voice))；美少女战士Crystal(Mamoru Chiba / Tuxedo Mask (voice))；干物妹！小埋(Taihei Doma (voice))；人渣的本愿(Kanai Narumi (voice))；战栗杀机(Eiji Okumura (voice))；石纪元(Xeno Houston Wingfield (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "安内相",
+    "tmdb_person_id": 96659,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1257669,
+  "name": "严孝燮",
+  "original_name": "엄효섭",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 14,
+  "works": "九尾狐传(TVC President Kwon Hae-ryong)；五月的青春(Lee Chang-geun)；绝世网红(Park Gyeong-bae)；第六感之吻(Kim Hae-jin)；九家之书(Park Mu-sol)；来自星星的你(Chun Min-goo)；医生们(Jin Myung-ho)；购物王路易(Kim Ho-Joon)；名不虚传(Heo Jun)；不是机器人啊(Dr. Oh)；我身后的陶斯(Shim Woo-Cheol)；福秀回来了(Kim Kwi-Chang)；会读心术的那小子(Eun Byeong-ho)；启动了(Won Doo-jung)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "安内相",
+    "tmdb_person_id": 96659,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 85286,
+  "name": "古川登志夫",
+  "original_name": "古川登志夫",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 14,
+  "works": "龙珠(Piccolo Jr. (voice))；龙珠GT(Piccolo (voice))；龙珠Z(Piccolo (voice))；机动战士高达0079(Kai Shiden (voice))；名侦探柯南(Misao Yamamura (voice))；凡尔赛玫瑰(Louis Antoine de Saint-Just)；新竹取物语 1000年女王(Amamori's Computer)；阿拉蕾(Tarou Soramame (voice))；泡泡糖危机(Leon McNichol (voice))；北斗神拳(Shin)；龙珠改(Piccolo (voice))；龙珠超(Piccolo (voice))；潮与虎(Yamanmoto (voice))；漩涡(Yasuo Goshima (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "安内相",
+    "tmdb_person_id": 96659,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 96659,
+  "name": "安内相",
+  "original_name": "안내상",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 13,
+  "works": "恶魔法官(Min Jeong-ho)；至上之法(Seo Byung-ju)；没用的谎言(Mok Tae-seob)；这是爱情吗(Shim Chul-min)；拥抱太阳的月亮(King Sungjo)；杀了我治愈我(Cha Joon-pyo)；医学团队(Jang Yong-seop)；云画的月光(Jeong Yak-yong)；只是相爱的关系(Ha Dong-chul)；武法律师(Choi Dae-Woong)；鬼客(Priest Yang)；你好妈妈，再见！(Dr. Jang)；再次十八岁(JBC Director)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1572347,
+  "name": "全培秀",
+  "original_name": "전배수",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 13,
+  "works": "哲仁王后(Kim Moon-geun)；天外谜踪(Hong Jun-sik)；非常律师禹英禑(Woo Gwang-ho)；精神病房也会迎来清晨(Yoon Man-cheon)；泪之女王(Baek Du-gwan)；努力克服自卑的我们(Park Yeong-soo)；守护者K2(Joo Cheol-ho)；秘密森林(Choi Yun-soo)；三流之路(Choi Jeong-ap)；鬼客(Kim Young-soo)；山茶花开时(Chief Byeon)；国王：永远的君主(Jung Do-in)；僵尸校园(Nam So-ju)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1020859,
+  "name": "成东日",
+  "original_name": "성동일",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 13,
+  "works": "智异山(Jo Dae-jin)；西西弗斯的神话(Park Hyeong-do)；幽灵医生(Tes)；十二使者(Ma-rok / Manager)；我的女友是九尾狐(Ban Doo-hong)；请回答1997(Sung Dong-il)；请回答1994(Sung Dong-il)；没关系，是爱情啊(Jo Dong Min)；请回答1988(Sung Dong-il)；步步惊心：丽(Grand General Park Soo-kyung)；花郎(Wi Hwa-kong)；蓝色大海的传说(Ma Dae-young / Yang Seung-gil)；机智的监狱生活(Chief Jo)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 87090,
+  "name": "千虎珍",
+  "original_name": "천호진",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 12,
+  "works": "怪物(Nam Sang-bae)；我的解放日志(Yeom Je-ho)；闪烁的西瓜(Grandpa Viva)；比天堂还美丽(Center Director)；城市猎人(President Choi Eung-chan)；好医生(Choi Woo-seok)；Doctor异乡人(Jang Seok-joo)；云画的月光(Premier Kim Heon)；芝加哥打字机(Baek Do-ha)；秘行要员(Lawmaker Baek)；救救我(Choi Gyeong-seok)；福秀回来了(Teacher Park)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 9714,
+  "name": "森久保祥太郎",
+  "original_name": "森久保祥太郎",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 12,
+  "works": "东京复仇者(Tetta Kisaki (voice))；命运／奇异赝品(Caster (voice))；火影忍者：疾风传(Shikamaru Nara (voice))；神风怪盗贞德(Kagura Kanataki)；一骑当千(Genpo Saji / Shizen Osou (voice))；罪与罚与赎的少女(Takahisa Tajima)；火影忍者(Shikamaru Nara (voice))；女神异闻录4(Yosuke Hanamura (voice))；巴哈姆特之怒(Hansa (voice))；大图书馆的牧羊人(Ikkei Takamine (voice))；初恋怪兽(金子十六)；魔术士欧菲流浪之旅(Orphen (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 222389,
+  "name": "近藤隆",
+  "original_name": "近藤隆",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 11,
+  "works": "天元突破：红莲螺岩(Kidd Coega (voice))；最后的大魔王(Akuto Sai)；家庭教师(Kyoya Hibari (voice))；妖精的尾巴(Hibiki Lates (voice))；我的狐仙女友(Omi Kiriyama)；魔鬼恋人(Sakamaki Subaru)；我的青春恋爱物语果然有问题。(Hayato Hayama (voice))；91天(Avirio (voice))；拳皇命运(Terry Bogard (voice))；淫乱的青酱不能学习(Souichirou Yabe (voice))；异度侵入(Sennosuke Shiratake (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 83930,
+  "name": "内海贤二",
+  "original_name": "内海賢二",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 11,
+  "works": "龙珠Z(Shenron (voice))；极速赛车手(Inspector Rokugô)；街头霸王2：胜利者(M. Bison)；真魔神 冲击！Z篇(Hades)；真魔神 冲击！Z篇(Emperor of Darkness)；阿拉蕾(Senbei Norimaki (voice))；钢之炼金术师(Alex Louis Armstrong (voice))；勇者斗恶龙：达尔的大冒险(Vearn)；青出于蓝(Aoi's Father (voice))；北斗神拳(Raoh)；妄想代理人(Akio Kawazu (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 216453,
+  "name": "菅生隆之",
+  "original_name": "菅生隆之",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 11,
+  "works": "混沌武士(Kagetoki Kariya (voice))；天才王子的赤字国家振兴术(Hagar (voice))；刃牙道：无敌武士(主演)；宇宙战舰大和号2199(Juuzou Okita (voice))；亚尔斯兰战记 (Andragoras III (voice))；文豪野犬(Herman Melville)；黄金神威(Shinpachi Nagakura (voice))；刃牙(Doppo Orochi (voice))；地狱少女(Wanyūdō)；遗迹守护者(Bowman (voice))；龙之信条(The Dragon (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 547989,
+  "name": "森功至",
+  "original_name": "森功至",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "科学小飞侠(Ken Washio, the Eagle (voice))；机动战士高达0079(Garma Zabi (voice))；铁臂阿童木(Atlas (voice))；银河英雄传说(Wolfgang Mittermeyer (voice))；极速赛车手(Speed Racer)；凡尔赛玫瑰(Maximilien Robespierre)；北斗神拳(Shu)；JOJO的奇妙冒险OVA(Jean Pierre Polnareff (voice))；精灵宝可梦 起源(Dr. Ōkido (voice))；小仙蒂(Alec Peterson (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1459772,
+  "name": "南柱赫",
+  "original_name": "남주혁",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "二十五，二十一(Baek Yi-jin)；非法正义(Kim Ji-yong)；鬼谜东宫(Gu-cheon)；你是谁 - 学校2015(Han Yi-ahn)；奶酪陷阱(Kwon Eun-taek)；步步惊心：丽(Wang Baeka (13th Prince))；举重妖精金福珠(Jung Joon-hyung)；河伯的新娘(Ha Baek)；灵能教师安恩英(Hong In-pyo)；启动了(Nam Do-san)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1239677,
+  "name": "安锡焕",
+  "original_name": "안석환",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "驱魔面馆(Choi Jang-mul)；花样男子(Geum Il-bong)；月水金火木土(Jung Gil-tae)；个人取向(Han Yoon-sub)；屋塔房王世子(Yong Dong-man)；恋爱的发现(Bae Min-soo)；陷入纯情(Ma Tae-seok)；名不虚传(Shin Myung-Hoon)；先热情地清扫吧(CEO Cha)；百日的郎君(Lord Park Sun-do)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1591491,
+  "name": "安普贤",
+  "original_name": "안보현",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 10,
+  "works": "以吾之名(Jeon Pil-do)；军检察官多伯曼犬(Do Bae-man)；今生也请多指教(Mun Seo-ha)；财阀X刑警(Jin I-soo)；春日狂热(Seon Jae-gyu)；太阳的后裔(Sergeant Im Gwang-nam)；我的模特梦(Wang Rim)；我唯一的情歌(Moo-Myung)；她的私生活(Nam Eun-gi)；梨泰院 Class(Jang Geun-won)",
+  "tags": {
+   "visual": [
+    "Visual_Mature"
+   ],
+   "vibe": [
+    "Vibe_IdealPartner"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Mature",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "熟男沉淀、温润治愈、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "严孝燮",
+    "tmdb_person_id": 1257669,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   },
+   {
+    "name": "古川登志夫",
+    "tmdb_person_id": 85286,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_IdealPartner"
+    ],
+    "hit_visual": [
+     "Visual_Mature"
+    ]
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 2273915,
+  "name": "玄奉植",
+  "original_name": "현봉식",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "黑色太阳(Cheon Myung-ki)；女王制造者(Kang Moon-bok)；旧案寻凶(Gu Dong-bum)；恋爱不可抗力(Gong Seo-gu)；江南B-Side(Kim Jang-ho)；低谷医生(Kong Tae-seon)；血谜拼图(Choi San)；鼠惑(Myung-su)；苏里南(Park Eung-soo)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "立花慎之介",
+    "tmdb_person_id": 1251442,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "八奈见乘儿",
+    "tmdb_person_id": 619,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 1251442,
+  "name": "立花慎之介",
+  "original_name": "立花慎之介",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "恋爱游戏世界对路人角色很不友好(Brad Fou Field (voice))；其实，我是最强的？(Laius Orteus (voice))；轮回七次的恶役千金，在前敌国享受随心所欲的新婚生活(Kaine Tully (voice))；鹡鸰女神(Minato Sahashi)；山田君与7人魔女(Shinichi Tamaki (voice))；元气少女缘结神(Tomoe (voice))；恋爱禁止的世界(Yusuke Nisaka)；寄宿学校的朱丽叶(Aby (voice))；致曾为神之众兽(Daniel (voice))",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "玄奉植",
+    "tmdb_person_id": 2273915,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "八奈见乘儿",
+    "tmdb_person_id": 619,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   }
+  ]
+ },
+ {
+  "tmdb_person_id": 619,
+  "name": "八奈见乘儿",
+  "original_name": "八奈見乗児",
+  "gender_cn": "男",
+  "category": "其它男",
+  "grade": "B",
+  "tv_count": 9,
+  "works": "龙珠GT(King / Narrator / North Kaiō (voice))；龙珠Z(Dr. Briefs (voice))；魔神Z(Professor Gennosuke Yumi)；尼尔斯骑鹅旅行记(Ten (voice))；宇宙海盗哈洛克(Dr. Zero / prime minister (voice))；太空西游记(Assistant Professor Dodge (voice))；UFO魔神古连泰沙(Genzo Umon / Great King Vega (voice))；龙珠改(Narrator (voice))；大魔神(Professor Gennosuke Yumi)",
+  "tags": {
+   "visual": [
+    "Visual_Cool"
+   ],
+   "vibe": [
+    "Vibe_Gloomy"
+   ],
+   "humor": [],
+   "eco": [
+    "Eco_ScreenDom"
+   ],
+   "race": [
+    "Other"
+   ],
+   "era": [
+    "Era_EuroIndie"
+   ]
+  },
+  "emotional_anchor": "Anchor_Melancholy",
+  "actor_type": "IDOL",
+  "soft_tags_zh": "清冷骨相、破碎忧郁、荧屏霸主",
+  "tag_source": "rule_based_v2.1",
+  "substitutes_top5": [
+   {
+    "name": "玄奉植",
+    "tmdb_person_id": 2273915,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "立花慎之介",
+    "tmdb_person_id": 1251442,
+    "grade": "B",
+    "score": 1.0,
+    "match_type": "STRONG",
+    "hit_vibe": [
+     "Vibe_Gloomy"
+    ],
+    "hit_visual": [
+     "Visual_Cool"
+    ]
+   },
+   {
+    "name": "堀内贤雄",
+    "tmdb_person_id": 1222060,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "速水奖",
+    "tmdb_person_id": 144773,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
+   },
+   {
+    "name": "野岛健儿",
+    "tmdb_person_id": 126698,
+    "grade": "B",
+    "score": 0.25,
+    "match_type": "WEAK_RELAXED",
+    "hit_vibe": [],
+    "hit_visual": []
    }
   ]
  }
