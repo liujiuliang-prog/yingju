@@ -64,12 +64,14 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
 fun HomeScreen(
     vm: MainViewModel = viewModel(),
     onOpenDetail: (WorkItem) -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val state by vm.home.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
     val wallRequester = remember { FocusRequester() }
     val firstPosterRequester = remember { FocusRequester() }
-    val topBarRequester = remember { FocusRequester() }
+    val topBarRequester = contentRequester ?: remember { FocusRequester() }
 
     // 首次进入首页触发数据加载。HomeState 默认 loading=true，
     // 若不显式调用 loadHome()，状态永远停在 loading，表现为「正在加载精选…」无限转圈。
@@ -98,17 +100,17 @@ fun HomeScreen(
         when {
             state.loading -> LoadingState()
             state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
-            state.rows.isEmpty() -> EmptyState()
+            state.rows.isEmpty() -> EmptyState(onRetry = { vm.loadHome() })
             else -> HomeContent(
                 rows = state.rows,
                 inputMode = inputMode,
-                switching = state.switching,
-                switchKey = state.nextCursor,
+                switchingKey = state.switchingKey,
                 wallRequester = wallRequester,
                 firstPosterRequester = firstPosterRequester,
                 topBarRequester = topBarRequester,
+                railRequester = railRequester,
                 onOpenDetail = onOpenDetail,
-                onSwitch = { vm.loadMoreRecommend() },
+                onSwitchRow = { key -> vm.switchRow(key) },
             )
         }
     }
@@ -118,13 +120,13 @@ fun HomeScreen(
 private fun HomeContent(
     rows: List<ContentRow>,
     inputMode: TvInputMode,
-    switching: Boolean,
-    switchKey: String,
+    switchingKey: String,
     wallRequester: FocusRequester,
     firstPosterRequester: FocusRequester,
     topBarRequester: FocusRequester,
+    railRequester: FocusRequester?,
     onOpenDetail: (WorkItem) -> Unit,
-    onSwitch: () -> Unit,
+    onSwitchRow: (String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -137,17 +139,20 @@ private fun HomeContent(
         ),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
-        item { TopBar(topBarRequester, switching, onSwitch) }
-        items(rows, key = { row -> row.title + switchKey }) { row ->
+        item { TopBar(topBarRequester, railRequester) }
+        items(rows, key = { row -> row.key.ifBlank { row.title } }) { row ->
             val index = rows.indexOf(row)
             PosterRow(
                 row = row,
                 isFirstRow = index == 0,
                 isLastRow = index == rows.lastIndex,
                 inputMode = inputMode,
+                switching = switchingKey == row.key,
                 topBarRequester = topBarRequester,
                 firstItemRequester = if (index == 0) firstPosterRequester else remember { FocusRequester() },
+                railRequester = railRequester,
                 onOpenDetail = onOpenDetail,
+                onSwitchRow = { onSwitchRow(row.key) },
             )
         }
         item { SpacerH(40.dp) }
@@ -155,8 +160,7 @@ private fun HomeContent(
 }
 
 @Composable
-private fun TopBar(requester: FocusRequester, switching: Boolean, onSwitch: () -> Unit) {
-    var switchFocused by remember { mutableStateOf(false) }
+private fun TopBar(requester: FocusRequester, railRequester: FocusRequester?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -164,37 +168,12 @@ private fun TopBar(requester: FocusRequester, switching: Boolean, onSwitch: () -
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .focusRequester(requester)
-            .focusable(true),
+            .focusable(true)
+            // D6：顶栏按 ← 进入左侧栏
+            .focusProperties { left = railRequester ?: FocusRequester.Cancel },
     ) {
-        Box(Modifier.size(20.dp).background(TvSpec.Accent, CircleShape))
-        Text("品味", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "懂你的影视指南",
-            color = TvSpec.Dim,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(start = 8.dp, top = 8.dp),
-        )
-        Spacer(Modifier.weight(1f))
-        // 设计书 §11.1：推荐语境的「换一批」动作置于推荐流顶部
-        Box(
-            Modifier
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
-                .background(if (switchFocused) TvSpec.Accent else Color(0xFF1A1E25))
-                .border(1.dp, TvSpec.Accent, androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
-                .scale(if (switchFocused) 1.05f else 1f)
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .focusable(true)
-                .onFocusChanged { switchFocused = it.isFocused }
-                .clickable(enabled = !switching, onClick = onSwitch),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                if (switching) "换批中…" else "⟳ 换一批",
-                color = if (switchFocused) TvSpec.Bg else TvSpec.Accent,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        // FB-055：全部精简，顶部不再重复显示栏目语义（「品味」品牌已在左边栏，此处仅保留焦点锚点）
+        Box(Modifier.size(12.dp).background(TvSpec.Accent, CircleShape))
     }
 }
 
@@ -204,9 +183,12 @@ private fun PosterRow(
     isFirstRow: Boolean,
     isLastRow: Boolean,
     inputMode: TvInputMode,
+    switching: Boolean,
     topBarRequester: FocusRequester,
     firstItemRequester: FocusRequester,
+    railRequester: FocusRequester?,
     onOpenDetail: (WorkItem) -> Unit,
+    onSwitchRow: () -> Unit,
 ) {
     // 行级滚动降级检测：高速滑动时该行卡片降 T0、暂停大图解码
     val listState = rememberLazyListState()
@@ -227,20 +209,27 @@ private fun PosterRow(
         }
 
     Column {
-        Text(
-            text = row.title,
-            color = TvSpec.Text,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = row.title,
+                color = TvSpec.Text,
+                fontSize = fs(24f),
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            // FB-039/D1：换一批放在各栏目右侧，仅换该行
+            RowSwitchButton(switching = switching, onClick = onSwitchRow)
+        }
         LazyRow(
-            modifier = rowModifier,
+            modifier = rowModifier.draggableRow(listState),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            items(row.items, key = { it.id }) { item ->
+            items(row.items, key = { it.itemKey }) { item ->
                 PosterCard(
                     item = item,
                     onClick = { onOpenDetail(item) },
@@ -252,8 +241,8 @@ private fun PosterRow(
                             else Modifier
                         )
                         .focusProperties {
-                            // 左右边缘防丢失：到头时取消继续向外游走
-                            if (item == row.items.first()) left = FocusRequester.Cancel
+                            // D6：最左海报按 ← 进入左侧栏；其余左右到头 Cancel
+                            if (item == row.items.first()) left = railRequester ?: FocusRequester.Cancel
                             if (item == row.items.last()) right = FocusRequester.Cancel
                         },
                     testTag = "poster_${row.title}_${item.id}",
@@ -264,12 +253,36 @@ private fun PosterRow(
 }
 
 @Composable
+private fun RowSwitchButton(switching: Boolean, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+            .background(if (focused) TvSpec.Accent else TvSpec.Card)
+            .border(1.dp, TvSpec.Accent, androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+            .scale(if (focused) 1.05f else 1f)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(enabled = !switching, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (switching) t("changing") else t("change_batch"),
+            color = if (focused) TvSpec.OnAccent else TvSpec.Accent,
+            fontSize = fs(16f),
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
 private fun LoadingState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
             SpacerH(16.dp)
-            Text("正在加载精选…", color = TvSpec.Dim, fontSize = 20.sp)
+            Text(t("loading"), color = TvSpec.Dim, fontSize = fs(20f))
         }
     }
 }
@@ -278,19 +291,24 @@ private fun LoadingState() {
 private fun ErrorState(msg: String, retry: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("加载失败", color = TvSpec.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("加载失败", color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
             SpacerH(8.dp)
-            Text(msg, color = TvSpec.Dim, fontSize = 16.sp)
+            Text(msg, color = TvSpec.Dim, fontSize = fs(16f))
             SpacerH(16.dp)
-            Button(onClick = retry) { Text("重试") }
+            Button(onClick = retry) { Text(t("retry")) }
         }
     }
 }
 
+/** 设计书 A7 空态：「暂无推荐内容」+ 重试入口，不空屏 */
 @Composable
-private fun EmptyState() {
+private fun EmptyState(onRetry: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("暂无推荐内容", color = TvSpec.Dim, fontSize = 24.sp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(t("empty_recommend"), color = TvSpec.Dim, fontSize = fs(24f))
+            SpacerH(16.dp)
+            Button(onClick = onRetry) { Text(t("retry")) }
+        }
     }
 }
 

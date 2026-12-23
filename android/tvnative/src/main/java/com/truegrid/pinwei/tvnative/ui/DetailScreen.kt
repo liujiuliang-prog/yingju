@@ -86,12 +86,13 @@ fun DetailScreen(
     var detail by remember { mutableStateOf<WorkDetail?>(null) }
     var overviewExpanded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(item.id) {
-        embed = ApiClient.embed(item.id)
+    // 榜单字符串 id（db1292052 / m1600421 等）无数字 movie_id，不请求详情/embed，直接用 brief 展示
+    LaunchedEffect(item.itemKey) {
+        embed = if (item.id > 0) ApiClient.embed(item.id) else null
         overviewExpanded = false
     }
-    LaunchedEffect(item.id) {
-        detail = ApiClient.detailParsed(item.id)
+    LaunchedEffect(item.itemKey) {
+        detail = if (item.id > 0) ApiClient.detailParsed(item.id) else null
     }
     LaunchedEffect(routingRules) {
         // 028-C：Stremio 置顶（用户"播放按钮对应最好是 Stremio"）——仅重排展示顺序，
@@ -135,7 +136,7 @@ fun DetailScreen(
                             .width(200.dp)
                             .height(290.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF26303F)),
+                            .background(TvSpec.FocusBg),
                     ) {
                         val posterUrl = detail?.posterHd ?: item.poster
                         if (!posterUrl.isNullOrBlank()) {
@@ -149,13 +150,13 @@ fun DetailScreen(
                     }
                     // 信息
                     Column {
-                        Text(item.title, color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                        Text(item.title, color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         if (item.scoreText.isNotBlank()) {
-                            Text(item.scoreText, color = TvSpec.AccentLight, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(item.scoreText, color = TvSpec.AccentLight, fontSize = fs(20f), fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(item.metaLine, color = TvSpec.Dim, fontSize = 16.sp)
+                        Text(item.metaLine, color = TvSpec.Dim, fontSize = fs(16f))
                         Spacer(Modifier.height(12.dp))
                         // 004：软标签（FB-031：全部显示、/ 分隔、纯文本无边框）
                         val chips = detail?.tags?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
@@ -174,7 +175,7 @@ fun DetailScreen(
                             Spacer(Modifier.height(10.dp))
                         }
                         item.reason?.let {
-                            Text(it, color = TvSpec.Accent, fontSize = 16.sp)
+                            Text(it, color = TvSpec.Accent, fontSize = fs(16f))
                             Spacer(Modifier.height(10.dp))
                         }
                         // 004：简介（FB-030：按需折叠）
@@ -205,14 +206,14 @@ fun DetailScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
                                 modifier = Modifier.focusable(true),
                             ) { Text("返回", color = TvSpec.Text) }
-                            // 023 双端一致：▶ 播放——弹本机已装播放器让用户选，搜界面语言片名（非内置播放）。
+                            // FB-052：仅把显示文案改为「选择平台播放」，功能不变（仍弹平台选择器，非 APP 内播放）
                             if (installedTargets.isNotEmpty()) {
                                 Button(
                                     onClick = { showPicker = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Accent),
                                     modifier = Modifier.focusable(true),
                                 ) {
-                                    Text("▶ 播放", color = TvSpec.Bg, fontWeight = FontWeight.Bold)
+                                    Text(t("play_platform"), color = TvSpec.OnAccent, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -225,29 +226,29 @@ fun DetailScreen(
 
             // 024：片花/影评 = 关键词搜索入口（不推荐某一条具体视频，跳 B站/YouTube 搜索结果）
             item {
-                val sourceHint = if (isMainland) "片花 · 影评（B站搜索）" else "片花 · 影评（YouTube 搜索）"
-                Text(sourceHint, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                val sourceHint = if (isMainland) t("clips_bili") else t("clips_yt")
+                Text(sourceHint, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                Text("按片名搜索，由你挑选想看的内容", color = TvSpec.Dim, fontSize = 14.sp)
+                Text(t("search_by_title"), color = TvSpec.Dim, fontSize = fs(14f))
             }
             item {
-                // 029-A：两个搜索入口卡：片花 / 影评。点击调本机已装 B站/YouTube 客户端，
-                // 带「用户语言片名 + 片花/影评」关键词直达搜索；不写死过滤参数（用户自由选择）。
+                // FB-053：平台按归属（B站/YouTube），关键词按界面语言（中文界面传中文片名+片花/影评）
+                val uiLang = LocalUiLang.current
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ClipSearchCard(
-                        label = "片花",
+                        label = t("clip"),
                         platform = if (isMainland) "哔哩哔哩" else "YouTube",
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            openClipSearch(context, titleQuery, stremioQuery, "片花", isMainland, installedTargets)
+                            openClipSearch(context, titleQuery, stremioQuery, "片花", isMainland, installedTargets, uiLang)
                         },
                     )
                     ClipSearchCard(
-                        label = "影评",
+                        label = t("review"),
                         platform = if (isMainland) "哔哩哔哩" else "YouTube",
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, installedTargets)
+                            openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, installedTargets, uiLang)
                         },
                     )
                 }
@@ -301,19 +302,24 @@ private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean)
 
 private fun openClipSearch(
     context: android.content.Context,
-    titleCn: String,          // 中文片名（大陆用户看得懂）
-    titleOrig: String,        // 英文原名（海外用户看得懂）
+    titleCn: String,          // 中文片名
+    titleOrig: String,        // 英文原名
     kind: String,             // "片花" / "影评"
-    isMainland: Boolean,
+    isMainland: Boolean,      // 平台归属：大陆 B站 / 海外 YouTube（与关键词语言解耦）
     installedTargets: List<InstalledAppAction>,
+    uiLang: UiLang,           // FB-053：关键词语言跟随用户界面语言
 ) {
-    // 关键词按归属取"用户语言"：大陆中文 + 片花/影评，海外英文原名 + trailer/review
-    val (title, kindWord, targetId) = if (isMainland) {
-        Triple(titleCn, kind, "bilibili")
-    } else {
-        val en = if (kind == "片花") "trailer" else "review"
-        Triple(titleOrig, en, "youtube")
+    // FB-053：平台按 IP 归属，关键词按界面语言——中文界面传「末代皇帝 片花」，不传英文原名+trailer
+    val isCn = uiLang == UiLang.ZH || uiLang == UiLang.HANT
+    val title = if (isCn) titleCn else titleOrig
+    val kindWord = when (uiLang) {
+        UiLang.ZH -> kind
+        UiLang.HANT -> if (kind == "片花") "預告" else "影評"
+        UiLang.EN -> if (kind == "片花") "trailer" else "review"
+        UiLang.JA -> if (kind == "片花") "予告" else "レビュー"
+        UiLang.KO -> if (kind == "片花") "예고편" else "리뷰"
     }
+    val targetId = if (isMainland) "bilibili" else "youtube"
     val kw = "$title $kindWord"
 
     // 029-A：优先调本机已装客户端（含第三方 bbll/云电视等，规则表已列候选）
@@ -361,9 +367,9 @@ private fun ClipSearchCard(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("⌕  $label", color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("在 $platform 搜索", color = TvSpec.Dim, fontSize = 14.sp)
-        Text("按片名搜索，自己挑 ▶", color = TvSpec.Dim, fontSize = 13.sp)
+        Text("⌕  $label", color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+        Text("在 $platform 搜索", color = TvSpec.Dim, fontSize = fs(14f))
+        Text("按片名搜索，自己挑 ▶", color = TvSpec.Dim, fontSize = fs(13f))
     }
 }
 
@@ -374,7 +380,7 @@ private fun SoftTags(items: List<String>, color: Color) {
     Text(
         text = items.joinToString(" / "),
         color = color,
-        fontSize = 14.sp,
+        fontSize = fs(14f),
         lineHeight = 22.sp,
     )
 }
@@ -400,7 +406,7 @@ private fun SeasonEpisodeBlock(
     val current = seasons.firstOrNull { it.number == selectedSeason } ?: seasons.first()
 
     Column {
-        Text("选集", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("选集", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         // 季切换 chip（横滑、遥控器可聚焦）
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -434,8 +440,8 @@ private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(
         text,
-        color = if (selected) TvSpec.Bg else if (focused) TvSpec.AccentLight else TvSpec.Text,
-        fontSize = 15.sp,
+        color = if (selected) TvSpec.OnAccent else if (focused) TvSpec.AccentLight else TvSpec.Text,
+        fontSize = fs(15f),
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
@@ -454,7 +460,7 @@ private fun EpisodeChip(text: String, onClick: () -> Unit) {
     Text(
         text,
         color = if (focused) TvSpec.AccentLight else TvSpec.Text,
-        fontSize = 14.sp,
+        fontSize = fs(14f),
         maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
@@ -483,11 +489,11 @@ private fun CreditRows(
     context: android.content.Context,
 ) {
     if (directors.isEmpty() && cast.isEmpty()) {
-        Text("演职员：未标注", color = TvSpec.Dim, fontSize = 14.sp)
+        Text("演职员：未标注", color = TvSpec.Dim, fontSize = fs(14f))
         return
     }
     if (directors.isNotEmpty()) {
-        Text("导演", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("导演", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(directors, key = { "d_${it.name}" }) { m ->
@@ -497,7 +503,7 @@ private fun CreditRows(
         Spacer(Modifier.height(10.dp))
     }
     if (cast.isNotEmpty()) {
-        Text("演员", color = TvSpec.AccentLight, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("演员", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(cast, key = { "a_${it.name}" }) { m ->
@@ -537,7 +543,7 @@ private fun CrewCard(
             if (!m.photo.isNullOrBlank()) {
                 AsyncImage(m.photo, contentDescription = m.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Text(m.name.take(1), color = TvSpec.Bg, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(m.name.take(1), color = TvSpec.OnAccent, fontSize = fs(18f), fontWeight = FontWeight.Bold)
             }
         }
         // 名字：可点开=按钮（边框+聚焦+OK进详情）；不可点=纯文本无边框
@@ -546,7 +552,7 @@ private fun CrewCard(
             Text(
                 m.name,
                 color = if (focused) TvSpec.AccentLight else TvSpec.Text,
-                fontSize = 15.sp,
+                fontSize = fs(15f),
                 maxLines = 1,
                 modifier = Modifier
                     .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
@@ -556,7 +562,7 @@ private fun CrewCard(
                     .clickableTV { onOpenPerson(m.id ?: "", m.name) },
             )
         } else {
-            Text(m.name, color = TvSpec.Dim, fontSize = 15.sp, maxLines = 1)
+            Text(m.name, color = TvSpec.Dim, fontSize = fs(15f), maxLines = 1)
         }
         // 心形：仅可加心时显示——♡ 透明白边 / ♥ 实心
         if (m.canLike) {
@@ -568,7 +574,7 @@ private fun CrewCard(
                     hf -> TvSpec.Text
                     else -> Color.White.copy(alpha = 0.85f)
                 },
-                fontSize = 20.sp,
+                fontSize = fs(20f),
                 modifier = Modifier
                     .border(1.dp, if (hf || liked) TvSpec.Accent else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
                     .padding(horizontal = 6.dp)
@@ -592,7 +598,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
         Text(
             text = text,
             color = TvSpec.Text,
-            fontSize = 16.sp,
+            fontSize = fs(16f),
             lineHeight = 24.sp,
             maxLines = if (expanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
@@ -604,7 +610,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
             Text(
                 text = if (expanded) "收起 ▲" else "展开简介 ▼",
                 color = TvSpec.Accent,
-                fontSize = 15.sp,
+                fontSize = fs(15f),
                 modifier = Modifier
                     .clickable { onToggle() }
                     .focusable(true)
@@ -690,22 +696,22 @@ private fun LaunchPickerDialog(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text("用哪个应用看这部片？", color = TvSpec.AccentLight, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text("《${titleQuery}》· 选一个已装应用，按用途分三类", color = TvSpec.Dim, fontSize = 16.sp)
+            Text("用哪个应用看这部片？", color = TvSpec.AccentLight, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text("《${titleQuery}》· 选一个已装应用，按用途分三类", color = TvSpec.Dim, fontSize = fs(16f))
 
             if (legalTargets.isNotEmpty()) {
-                Text("正版平台 · 在线搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("正版平台 · 在线搜片", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
                 PickerCardGrid(legalTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
             if (localTargets.isNotEmpty()) {
-                Text("本地 · NAS 片库", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("本地 · NAS 片库", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
                 Text("打开后到你自己的本地目录 / 局域网片库里找片（片名已复制，可粘贴搜索）",
-                    color = TvSpec.Dim, fontSize = 13.sp)
+                    color = TvSpec.Dim, fontSize = fs(13f))
                 PickerCardGrid(localTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             if (playerTargets.isNotEmpty()) {
-                Text("本机应用 · 搜片", color = TvSpec.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("本机应用 · 搜片", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
                 PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
 
@@ -757,10 +763,10 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
             .size(width = 150.dp, height = 96.dp)
             .scale(if (focused) 1.08f else 1f)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.Panel else Color(0xFF141920))
+            .background(if (focused) TvSpec.Panel else TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                color = if (focused) TvSpec.Accent else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(12.dp)
@@ -791,8 +797,8 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
             ) {
                 Text(
                     target.appLabel.take(1),
-                    color = TvSpec.Bg,
-                    fontSize = 20.sp,
+                    color = TvSpec.OnAccent,
+                    fontSize = fs(20f),
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -801,7 +807,7 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
         Text(
             target.appLabel,
             color = TvSpec.Text,
-            fontSize = 16.sp,
+            fontSize = fs(16f),
             fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
         )
@@ -817,7 +823,7 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
                 target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH -> "直达搜索 · 80"
             else -> "打开应用 · 60"
         }
-        Text(sub, color = if (sub.endsWith("100")) TvSpec.Accent else TvSpec.Dim, fontSize = 12.sp)
+        Text(sub, color = if (sub.endsWith("100")) TvSpec.Accent else TvSpec.Dim, fontSize = fs(12f))
     }
 }
 
@@ -839,19 +845,19 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
                 .width(120.dp)
                 .height(70.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xFF26303F)),
+                .background(TvSpec.FocusBg),
         ) {
             if (!video.thumb.isNullOrBlank()) {
                 AsyncImage(video.thumb, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(video.title, color = TvSpec.Text, fontSize = 16.sp, maxLines = 2)
+            Text(video.title, color = TvSpec.Text, fontSize = fs(16f), maxLines = 2)
             val source = if (video.isBilibili) "哔哩哔哩" else "YouTube"
             val sub = listOfNotNull(video.type ?: video.category, source).joinToString(" · ")
-            Text(sub, color = TvSpec.Dim, fontSize = 13.sp)
+            Text(sub, color = TvSpec.Dim, fontSize = fs(13f))
         }
-        Text("▶ 播放", color = TvSpec.Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("▶ 播放", color = TvSpec.Accent, fontSize = fs(15f), fontWeight = FontWeight.Bold)
     }
 }
 

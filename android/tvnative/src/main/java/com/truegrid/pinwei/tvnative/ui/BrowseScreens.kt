@@ -9,6 +9,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,12 +20,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -39,52 +44,82 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truegrid.pinwei.tvnative.data.AuthState
+import com.truegrid.pinwei.tvnative.data.FilterSpec
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
+import org.json.JSONArray
 
 /** 通用小标题 */
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Text(text, color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
 }
 
 /** 可聚焦的胶囊选项按钮 */
 @Composable
-private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     Box(
-        Modifier
+        modifier
+            // FB-060：选项胶囊字号放大（10-foot 远距离可读），长文案允许两行换行
+            .widthIn(max = 300.dp)
             .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) TvSpec.Accent else if (focused) Color(0xFF26303F) else Color(0xFF1A1E25))
-            .border(1.dp, if (focused) TvSpec.AccentLight else Color(0xFF2A3140), RoundedCornerShape(999.dp))
-            .scale(if (focused) 1.05f else 1f)
+            .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
+            .scale(if (focused) 1.08f else 1f)
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = if (selected) TvSpec.Bg else TvSpec.Text, fontSize = 16.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+        Text(
+            label,
+            color = if (selected) TvSpec.OnAccent else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 2,
+            softWrap = true,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
-/** 海报结果行（复用 PosterCard，D-pad 焦点） */
+/** 海报结果行（复用 PosterCard，D-pad 焦点 + 鼠标拖拽 + 首卡按 ← 回左栏） */
 @Composable
-private fun ResultRow(items: List<WorkItem>, onOpenDetail: (WorkItem) -> Unit) {
+private fun ResultRow(
+    items: List<WorkItem>,
+    onOpenDetail: (WorkItem) -> Unit,
+    railRequester: FocusRequester? = null,
+) {
     val listState = rememberLazyListState()
     LazyRow(
+        modifier = Modifier.draggableRow(listState),
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
         contentPadding = PaddingValues(vertical = 8.dp),
     ) {
-        items(items, key = { it.id }) { item ->
-            PosterCard(item = item, onClick = { onOpenDetail(item) }, inputMode = TvInputMode.Dpad)
+        items(items, key = { it.itemKey }) { item ->
+            PosterCard(
+                item = item,
+                onClick = { onOpenDetail(item) },
+                inputMode = TvInputMode.Dpad,
+                modifier = if (item == items.first() && railRequester != null) {
+                    Modifier.focusProperties { left = railRequester }
+                } else Modifier,
+            )
         }
     }
 }
@@ -97,159 +132,129 @@ private fun BrowseStatus(loading: Boolean, message: String?) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(12.dp))
-                Text("正在加载…", color = TvSpec.Dim, fontSize = 18.sp)
+                Text(t("loading_dots"), color = TvSpec.Dim, fontSize = fs(18f))
             }
         } else if (message != null) {
-            Text(message, color = TvSpec.Dim, fontSize = 20.sp)
+            Text(message, color = TvSpec.Dim, fontSize = fs(20f))
         }
     }
 }
 
 // ==================== 发现页 ====================
 
-private val DISCOVER_TYPES = listOf("全部" to "", "电影" to "movie", "剧集" to "series", "综艺" to "variety", "动画" to "anime")
-private val DISCOVER_SORTS = listOf("热度" to "hot", "评分" to "score", "最新" to "new")
-
-// 语言 10 项 → 后端 14 桶码（与网页版 LANG_EXPAND 一致，A16）
-private val LANG_EXPAND = mapOf(
-    "zh" to listOf("hans", "hant", "yue"), "en" to listOf("en"), "ja" to listOf("ja"),
-    "ko" to listOf("ko"), "hi" to listOf("hi"), "fr" to listOf("fr"), "de" to listOf("de"),
-    "ru" to listOf("ru"), "es" to listOf("es"), "other" to listOf("th", "it", "other"),
-)
-private val DISCOVER_LANGS = listOf(
-    "中文" to "zh", "日语" to "ja", "韩语" to "ko", "英语" to "en", "法语" to "fr",
-    "德语" to "de", "西班牙语" to "es", "俄语" to "ru", "印地语" to "hi", "其它" to "other",
-)
-// 地区 6 组 → 后端桶码（与网页版 REGION_EXPAND 一致，电影口径）
-private val REGION_EXPAND = mapOf(
-    "huayu" to listOf("cn", "hk", "tw"), "us" to listOf("us"), "eu" to listOf("eu"),
-    "jp" to listOf("jp"), "kr" to listOf("kr"), "other" to listOf("latam", "sea", "in", "other"),
-)
-private val DISCOVER_REGIONS = listOf(
-    "全部" to "", "华语" to "huayu", "美加" to "us", "欧洲" to "eu", "日本" to "jp", "韩国" to "kr", "其它" to "other",
-)
-// 题材：电影用 TMDB 标准名（后端 movie 分支按标签名索引），剧集用数字 genre id。
-// 这里提供常见标准名，电影口径下推；剧集频道如需精确 id 可后续接 filter/facets 动态获取。
-private val DISCOVER_GENRES = listOf(
-    "剧情", "喜剧", "动作", "爱情", "科幻", "悬疑", "恐怖", "动画", "纪录片", "犯罪", "惊悚", "奇幻",
-)
-
 /**
- * 发现页（设计书 §2.1）：类型/排序筛选 + 结果海报行。
- * 地区/语言/题材/年代维度接口已具备，先用「更多筛选」二级抽屉承载核心维度，
- * 保证每个筛选项都有实际结果刷新；无结果显示空态不编造。
+ * 发现页（筛选逻辑唯一真源 FilterSpec，严格对齐网页版 filterGroups / buildFilterBody）：
+ * 类型（电影/电视剧/综艺）· 排序（热度/评分/新旧）+ 更多筛选（地区/语言/题材/年代）。
+ * 题材多选为交集（genre_mode=and，网页版同口径），电影走 TMDB 标准名→数据侧标签映射，
+ * 剧集/综艺走 /v1/works/options 的数字 genre id。每个筛选项都有实际结果刷新，空结果不编造。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DiscoverScreen(vm: MainViewModel, onOpenDetail: (WorkItem) -> Unit) {
+fun DiscoverScreen(
+    vm: MainViewModel,
+    onOpenDetail: (WorkItem) -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
+) {
     val browse by vm.browse.collectAsState()
-    var type by remember { mutableStateOf("") }
+    val genreOptions by vm.genreOptions.collectAsState()
+    var type by remember { mutableStateOf("movie") }
     var sort by remember { mutableStateOf("hot") }
     var showMore by remember { mutableStateOf(false) }
-    var decade by remember { mutableStateOf("") }
+    var yearIdx by remember { mutableStateOf(-1) }          // -1 = 不限
     var selectedRegions by remember { mutableStateOf(setOf<String>()) }
     var selectedLangs by remember { mutableStateOf(setOf<String>()) }
-    var selectedGenres by remember { mutableStateOf(setOf<String>()) }
+    var selectedGenres by remember { mutableStateOf(setOf<Any>()) }
 
-    // 按后端 /v1/filter/query 口径组装（见 worker_entry.py::filter_query）：
-    // 频道 channel、题材 genres(电影用标准名)、地区 regions(展开码)、语言 langTags(展开码)、
-    // 年代 yearBands([[lo,hi]])、排序 sortBy。维度间 AND、维度内 OR。
+    LaunchedEffect(type) { vm.ensureGenreOptions(type) }
+
     fun submit() {
-        val f = org.json.JSONObject().apply {
-            if (type.isNotBlank()) put("channel", type)
-            put("sort", sort)
-            put("genre_mode", "or")
-            put("country_mode", "or")
-            if (selectedGenres.isNotEmpty()) {
-                put("genres", org.json.JSONArray().apply { selectedGenres.forEach { put(it) } })
-            }
-            if (selectedRegions.isNotEmpty()) {
-                val codes = selectedRegions.flatMap { REGION_EXPAND[it] ?: listOf(it) }.distinct()
-                put("regions", org.json.JSONArray().apply { codes.forEach { put(it) } })
-            }
-            if (selectedLangs.isNotEmpty()) {
-                val codes = selectedLangs.flatMap { LANG_EXPAND[it] ?: listOf(it) }.distinct()
-                put("langTags", org.json.JSONArray().apply { codes.forEach { put(it) } })
-            }
-            val band = when (decade) {
-                "2020s" -> intArrayOf(2020, 2026)
-                "2010s" -> intArrayOf(2010, 2019)
-                "2000s" -> intArrayOf(2000, 2009)
-                "更早" -> intArrayOf(1900, 1999)
-                else -> null
-            }
-            if (band != null) {
-                put("yearBands", org.json.JSONArray().apply {
-                    put(org.json.JSONArray().apply { put(band[0]); put(band[1]) })
-                })
-            }
-        }
-        vm.doFilter(f)
+        val genres: List<Any> = if (type == "movie") {
+            FilterSpec.movieGenreTags(selectedGenres.mapNotNull { it as? String })
+        } else selectedGenres.toList()
+        val band = if (yearIdx in FilterSpec.YEAR_STOPS.indices) {
+            val s = FilterSpec.YEAR_STOPS[yearIdx]
+            listOf(s.lo to s.hi)
+        } else emptyList()
+        vm.doFilter(FilterSpec.buildDiscoverBody(
+            type = type, sort = sort, genres = genres,
+            yearBands = band, regions = selectedRegions.toList(), langTags = selectedLangs.toList(),
+        ))
     }
-    LaunchedEffect(Unit) { submit() }
+    LaunchedEffect(type, sort, yearIdx, selectedRegions, selectedLangs, selectedGenres) { submit() }
 
-    fun toggleRegion(v: String) {
-        selectedRegions = if (v.isBlank()) emptySet() else if (selectedRegions.contains(v)) selectedRegions - v else selectedRegions + v
-        submit()
-    }
-    fun toggleLang(v: String) {
-        selectedLangs = if (selectedLangs.contains(v)) selectedLangs - v else selectedLangs + v
-        submit()
-    }
-    fun toggleGenre(v: String) {
-        selectedGenres = if (selectedGenres.contains(v)) selectedGenres - v else selectedGenres + v
-        submit()
+    val regionOpts = FilterSpec.regionMatrixFor(type)
+    // 电影用 TMDB 19 项标准名，剧集/综艺用 /v1/works/options 动态返回的 {id,name}
+    val genreOpts: List<Pair<String, Any>> = if (type == "movie") {
+        FilterSpec.TMDB_MOVIE_GENRES.map { it.name to it.name }
+    } else {
+        (genreOptions[type] ?: emptyList()).map { it.name to it.id }
     }
 
     Column(
         Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+            // FB-060：右侧额外留安全边距，避免最后一个选项胶囊顶到屏幕右缘被裁
+            .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
+            // FB-060：选项放大后筛选行会换行增高，整页可纵向滚动，结果行不会被顶出屏幕
+            .verticalScroll(rememberScrollState()),
     ) {
-        SectionTitle("发现")
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DISCOVER_TYPES.forEach { (label, value) ->
-                Chip(label, selected = type == value, onClick = { type = value; submit() })
+        // FB-055：顶部不再重复显示左边栏选中项「发现」，直接进筛选栏
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterSpec.TYPES.forEachIndexed { idx, (label, value) ->
+                Chip(label, selected = type == value, onClick = {
+                    type = value
+                    selectedRegions = emptySet()
+                    selectedGenres = emptySet()
+                    yearIdx = -1
+                }, modifier = if (idx == 0) Modifier
+                    .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+                    .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+                else Modifier)
             }
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("排序", color = TvSpec.Dim, fontSize = 16.sp)
-            DISCOVER_SORTS.forEach { (label, value) ->
-                Chip(label, selected = sort == value, onClick = { sort = value; submit() })
+            Text(t("sort_by"), color = TvSpec.Dim, fontSize = fs(18f))
+            FilterSpec.SORTS.forEach { (label, value) ->
+                Chip(label, selected = sort == value, onClick = { sort = value })
             }
             Spacer(Modifier.width(12.dp))
-            Chip(if (showMore) "收起筛选" else "更多筛选", selected = showMore, onClick = { showMore = !showMore })
+            Chip(if (showMore) t("less_filter") else t("more_filter"), selected = showMore, onClick = { showMore = !showMore })
         }
         if (showMore) {
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("地区", color = TvSpec.Dim, fontSize = 16.sp)
-                DISCOVER_REGIONS.forEach { (label, value) ->
-                    Chip(label, selected = if (value.isBlank()) selectedRegions.isEmpty() else value in selectedRegions,
-                        onClick = { toggleRegion(value) })
+            Text(t("region"), color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("全部", selected = selectedRegions.isEmpty(), onClick = { selectedRegions = emptySet() })
+                regionOpts.forEach { (label, key) ->
+                    Chip(label, selected = key in selectedRegions,
+                        onClick = { selectedRegions = if (key in selectedRegions) selectedRegions - key else selectedRegions + key })
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("语言", color = TvSpec.Dim, fontSize = 16.sp)
-                DISCOVER_LANGS.forEach { (label, value) ->
-                    Chip(label, selected = value in selectedLangs, onClick = { toggleLang(value) })
+            Text(t("language_filter"), color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterSpec.LANG_OPTS.forEach { (label, key) ->
+                    Chip(label, selected = key in selectedLangs,
+                        onClick = { selectedLangs = if (key in selectedLangs) selectedLangs - key else selectedLangs + key })
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("题材", color = TvSpec.Dim, fontSize = 16.sp)
-                DISCOVER_GENRES.forEach { label ->
-                    Chip(label, selected = label in selectedGenres, onClick = { toggleGenre(label) })
+            Text(t("genre") + "（交集）", color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                genreOpts.forEach { (label, key) ->
+                    Chip(label, selected = key in selectedGenres,
+                        onClick = { selectedGenres = if (key in selectedGenres) selectedGenres - key else selectedGenres + key })
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("年代", color = TvSpec.Dim, fontSize = 16.sp)
-                listOf("全部" to "", "2020s" to "2020s", "2010s" to "2010s", "2000s" to "2000s", "更早" to "更早").forEach { (label, value) ->
-                    Chip(label, selected = decade == value, onClick = { decade = value; submit() })
+            Text(t("decade"), color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("不限", selected = yearIdx < 0, onClick = { yearIdx = -1 })
+                FilterSpec.YEAR_STOPS.forEachIndexed { idx, stop ->
+                    Chip(stop.label, selected = yearIdx == idx, onClick = { yearIdx = idx })
                 }
             }
         }
@@ -257,7 +262,7 @@ fun DiscoverScreen(vm: MainViewModel, onOpenDetail: (WorkItem) -> Unit) {
         if (browse.loading || browse.message != null) {
             BrowseStatus(browse.loading, browse.message)
         } else {
-            ResultRow(browse.works, onOpenDetail)
+            ResultRow(browse.works, onOpenDetail, railRequester)
         }
     }
 }
@@ -267,27 +272,42 @@ fun DiscoverScreen(vm: MainViewModel, onOpenDetail: (WorkItem) -> Unit) {
 private val SEARCH_SCOPES = listOf("全部" to "all", "电影" to "movie", "剧集" to "series", "综艺" to "variety", "人名" to "person")
 
 /**
- * 搜索页（设计书 §2.1）：搜索框 + 范围切换（全部/电影/剧集/人名）+ 结果。
- * TV 端用系统输入法输入（TextField 聚焦后可调起），也支持遥控器选中结果。
+ * 搜索页（设计书 §2.1 + D3/FB-044/046）：
+ * 空查询时显示三部分——① 搜索历史 ② 扫码利用手机输入（登录态）③ 热搜；
+ * 有查询时显示范围切换 + 结果。远程录入入口统一收敛到本页，不再放左边栏。
  */
 @Composable
 fun SearchScreen(
     vm: MainViewModel,
     onOpenDetail: (WorkItem) -> Unit,
     onOpenPerson: (String, String) -> Unit,
+    onRemoteInput: () -> Unit,
+    auth: AuthState,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
+    val history by vm.searchHistory.collectAsState()
     var query by remember { mutableStateOf("") }
     var scope by remember { mutableStateOf("all") }
+    val firstLeft = Modifier.focusProperties { left = railRequester ?: FocusRequester.Cancel }
+    // contentRequester 只绑定唯一首元素（TextField），避免重复绑定崩溃
+    val contentFocus = if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier
+
+    fun runSearch(q: String, sc: String = scope) {
+        if (q.isBlank()) return
+        query = q
+        scope = sc
+        vm.addSearchHistory(q)
+        vm.doSearch(q, sc)
+    }
 
     // 远程录入：手机推来的搜词到达时自动填入并搜索
     val remoteQuery by vm.remoteQuery.collectAsState()
     LaunchedEffect(remoteQuery) {
         remoteQuery?.let { q ->
             if (q.isNotBlank()) {
-                query = q
-                scope = "all"
-                vm.doSearch(q, "all")
+                runSearch(q, "all")
                 vm.consumeRemoteQuery()
             }
         }
@@ -299,17 +319,16 @@ fun SearchScreen(
             .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
-        SectionTitle("搜索")
-        Spacer(Modifier.height(12.dp))
+        // FB-055：顶部不再重复显示左边栏选中项「搜索」
         TextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("输入片名 / 演员 / 导演") },
+            label = { Text(t("search_placeholder")) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(firstLeft).then(contentFocus),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFF1A1E25),
-                unfocusedContainerColor = Color(0xFF14171C),
+                focusedContainerColor = TvSpec.Card,
+                unfocusedContainerColor = TvSpec.Card,
                 focusedTextColor = TvSpec.Text,
                 unfocusedTextColor = TvSpec.Text,
                 focusedIndicatorColor = TvSpec.Accent,
@@ -325,13 +344,57 @@ fun SearchScreen(
                 })
             }
             Spacer(Modifier.width(8.dp))
-            Chip("搜索 ▶", selected = false, onClick = { vm.doSearch(query, scope) })
+            Chip(t("search_go"), selected = false, onClick = { runSearch(query) })
         }
         Spacer(Modifier.height(16.dp))
-        if (browse.loading || browse.message != null || browse.works.isEmpty() && browse.people.isEmpty()) {
-            BrowseStatus(browse.loading, browse.message ?: if (query.isBlank()) "输入片名开始搜索" else null)
+        if (query.isBlank()) {
+            // 空查询：三部分，不显示任何作品行（消除「下方显示不相关动画片」）
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                // ② 扫码利用手机输入（仅登录态）
+                if (auth.isLoggedIn) {
+                    item {
+                        Column {
+                            SectionTitle(t("scan_input"))
+                            Spacer(Modifier.height(8.dp))
+                            TvButton(t("scan_input_hint"), onClick = onRemoteInput, modifier = firstLeft)
+                        }
+                    }
+                }
+                // ① 搜索历史
+                if (history.isNotEmpty()) {
+                    item {
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                SectionTitle(t("search_history"))
+                                Spacer(Modifier.width(16.dp))
+                                Chip(t("clear"), selected = false, onClick = { vm.clearSearchHistory() })
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                history.forEach { h ->
+                                    Chip(h, selected = false, onClick = { runSearch(h) })
+                                }
+                            }
+                        }
+                    }
+                }
+                // ③ 热搜
+                item {
+                    Column {
+                        SectionTitle(t("hot_search"))
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            vm.hotSearches.forEach { h ->
+                                Chip(h, selected = false, onClick = { runSearch(h) })
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (browse.loading || browse.message != null || browse.works.isEmpty() && browse.people.isEmpty()) {
+            BrowseStatus(browse.loading, browse.message)
         } else if (browse.people.isNotEmpty() && scope == "person") {
-            SectionTitle("相关人物")
+            SectionTitle(t("related_people"))
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 browse.people.forEach { p ->
@@ -340,7 +403,7 @@ fun SearchScreen(
                 }
             }
         } else {
-            ResultRow(browse.works, onOpenDetail)
+            ResultRow(browse.works, onOpenDetail, railRequester)
         }
     }
 }
@@ -360,6 +423,8 @@ fun LibraryScreen(
     onOpenDetail: (WorkItem) -> Unit,
     onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     var tab by remember { mutableStateOf("全部") }
@@ -381,33 +446,36 @@ fun LibraryScreen(
             .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
-        SectionTitle("我的库")
-        Spacer(Modifier.height(12.dp))
+        // FB-055：顶部不再重复显示左边栏选中项「库」
+        val firstLeft = Modifier
+            .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+            .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
         if (!auth.isLoggedIn) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-                Text("登录后同步你的标记与口味档案", color = TvSpec.Dim, fontSize = 20.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().then(firstLeft)) {
+                Text(t("login_sync_hint"), color = TvSpec.Dim, fontSize = fs(20f))
                 Spacer(Modifier.height(18.dp))
-                TvButton("扫码登录", primary = true, onClick = onScanLogin)
+                TvButton(t("scan_login"), primary = true, onClick = onScanLogin)
                 Spacer(Modifier.height(12.dp))
-                TvButton("账号登录 / 注册", onClick = onPasswordLogin)
+                TvButton(t("login"), onClick = onPasswordLogin)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LIBRARY_TABS.forEach { t -> Chip(t, selected = tab == t, onClick = { tab = t }) }
+                LIBRARY_TABS.forEachIndexed { idx, label -> Chip(label, selected = tab == label, onClick = { tab = label },
+                    modifier = if (idx == 0) firstLeft else Modifier) }
             }
             Spacer(Modifier.height(16.dp))
             if (browse.loading) {
                 BrowseStatus(true, null)
             } else if (filtered.isEmpty()) {
                 val hint = when (tab) {
-                    "已观看" -> "还没有看过标记的作品"
-                    "喜欢" -> "还没有标记喜欢的作品"
-                    "不喜欢" -> "还没有标记不喜欢的作品"
-                    else -> browse.message ?: "还没有标记，去发现页挑几部吧"
+                    "已观看" -> t("lib_empty_watched")
+                    "喜欢" -> t("lib_empty_like")
+                    "不喜欢" -> t("lib_empty_dislike")
+                    else -> browse.message ?: t("lib_empty_default")
                 }
                 BrowseStatus(false, hint)
             } else {
-                ResultRow(filtered, onOpenDetail)
+                ResultRow(filtered, onOpenDetail, railRequester)
             }
         }
     }
@@ -416,166 +484,239 @@ fun LibraryScreen(
 // ==================== 账户与帮助 ====================
 
 /**
- * 账户与帮助栏目（设计书 §2.1 / A30 / CR-005）：
- * 账户状态、偏好测试、修改密码、应用升级、应用下载、帮助反馈、当前版本、切换账号、退出登录、关于我们。
- * 退出登录置底 + 二次确认由 vm.logout 承担（CR-005）。
+ * 账户与帮助栏目（D4/FB-045/048）：左对齐手风琴菜单，分组颗粒度照左边栏。
+ * - 不再重复显示账号信息（账号名/会员号已在左边栏）、不再重复登录/扫码/账号管理入口；
+ * - 每组左对齐、可展开/收起，退出登录置底并二次确认（CR-005）。
  */
 @Composable
 fun AccountHelpScreen(
     vm: MainViewModel,
     auth: AuthState,
-    onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
     onAccount: () -> Unit,
     onOpenInfo: (InfoKind) -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
-    var confirmLogout by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf<String?>("app") }
+    val firstLeft = Modifier
+        .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+
     Column(
         Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
-        SectionTitle("账户与帮助")
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton(if (auth.isLoggedIn) "${auth.user?.username ?: "已登录"}" else "登录 / 注册", primary = true, onClick = if (auth.isLoggedIn) onAccount else onPasswordLogin)
-            TvButton("扫码登录", onClick = onScanLogin)
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton("偏好测试", onClick = { onOpenInfo(InfoKind.TasteTest) })
-            TvButton("修改密码", onClick = if (auth.isLoggedIn) onAccount else onPasswordLogin)
-            TvButton("应用升级", onClick = { vm.checkUpdate(auto = false) })
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton("应用下载", onClick = { onOpenInfo(InfoKind.AppDownload) })
-            TvButton("帮助与反馈", onClick = { onOpenInfo(InfoKind.HelpFeedback) })
-            TvButton("关于我们", onClick = { onOpenInfo(InfoKind.About) })
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton("账号管理", onClick = if (auth.isLoggedIn) onAccount else onPasswordLogin)
-            TvButton("界面语言", onClick = { onOpenInfo(InfoKind.Language) })
-            TvButton("我提交的反馈", onClick = { onOpenInfo(InfoKind.Feedback) })
-            TvButton("赞助品味", onClick = { onOpenInfo(InfoKind.Sponsor) })
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(
-            "当前版本：v${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_NAME} (${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE})",
-            color = TvSpec.Dim, fontSize = 16.sp,
-        )
-        Spacer(Modifier.weight(1f))
-        if (auth.isLoggedIn) {
-            if (confirmLogout) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("确认退出登录？", color = TvSpec.Text, fontSize = 18.sp)
-                    TvButton("确认退出", primary = true, onClick = { vm.logout(); confirmLogout = false })
-                    TvButton("取消", onClick = { confirmLogout = false })
+        // FB-055：顶部不再重复显示左边栏选中项；FB-057：账户相关已收进账户名弹出菜单，本页聚焦帮助
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                HelpAccordion(t("prefs"), "prefs", expanded, { expanded = it }, firstLeft) {
+                    TvButton(t("taste_test"), onClick = { onOpenInfo(InfoKind.TasteTest) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("setting_language"), onClick = onAccount)
                 }
-            } else {
-                TvButton("退出登录", onClick = { confirmLogout = true })
+            }
+            item {
+                HelpAccordion(t("app_service"), "app", expanded, { expanded = it }) {
+                    TvButton(t("app_update"), onClick = { vm.checkUpdate(auto = false) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("app_download"), onClick = { onOpenInfo(InfoKind.AppDownload) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("help_feedback"), onClick = { onOpenInfo(InfoKind.HelpFeedback) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("my_feedback"), onClick = { onOpenInfo(InfoKind.Feedback) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("about"), onClick = { onOpenInfo(InfoKind.About) })
+                    Spacer(Modifier.height(8.dp))
+                    TvButton(t("sponsor"), onClick = { onOpenInfo(InfoKind.Sponsor) })
+                }
+            }
+            item {
+                Text(
+                    "${t("current_version")}：v${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_NAME} (${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE})",
+                    color = TvSpec.Dim, fontSize = fs(16f),
+                )
             }
         }
     }
 }
 
-// ==================== 趋势（设计书 §11.1：热播 + 榜单） ====================
-
-/**
- * 趋势页（设计书 §11.1）：承接所有热播分组与榜单。
- * - 默认：热播分组横滑行（热播电影/剧集/综艺…）+ 榜单元数据入口（点选加载该榜作品）
- * - 点榜单后：显示该榜作品行 + 「← 返回榜单」，BackHandler 逐层返回
- * - 数据层复用 vm.loadCharts()（hotGroups+charts）与 vm.loadChartWorks(key)
- */
 @Composable
-fun TrendScreen(vm: MainViewModel, onOpenDetail: (WorkItem) -> Unit) {
-    val browse by vm.browse.collectAsState()
-    var selectedChart by remember { mutableStateOf<Pair<String, String>?>(null) } // key to title
-
-    androidx.activity.compose.BackHandler(enabled = selectedChart != null) {
-        selectedChart = null
-    }
-
-    LaunchedEffect(Unit) {
-        if (browse.hotGroups.isEmpty() && browse.charts.isEmpty() && browse.works.isEmpty()) {
-            vm.loadCharts()
+private fun HelpAccordion(
+    title: String,
+    key: String,
+    expanded: String?,
+    onToggle: (String) -> Unit,
+    firstModifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val isOpen = expanded == key
+    Column(
+        firstModifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.Accent else TvSpec.Border,
+                shape = RoundedCornerShape(12.dp),
+            )
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable { onToggle(if (isOpen) "" else key) },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text(if (isOpen) t("collapse_u") else t("expand_v"), color = TvSpec.Dim, fontSize = fs(18f))
+        }
+        if (isOpen) {
+            Spacer(Modifier.height(12.dp))
+            content()
         }
     }
+}
 
+// ==================== 趋势（D2：二级菜单栏选栏目 + 热播行 + 默认榜单作品行） ====================
+
+/**
+ * 趋势页（D2/FB-041/042）：
+ * - 二级菜单栏选电影/电视剧/综艺/动画（默认「电影」，直接进入不空等）；
+ * - 每栏目显示「热播行 + 默认榜单作品行」，榜单设初始值、进入即出作品，消除「榜单数据准备中」；
+ * - 不把四类作品行与四个不同榜单做一一硬绑定。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TrendScreen(
+    vm: MainViewModel,
+    onOpenDetail: (WorkItem) -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
+) {
+    val trend by vm.trend.collectAsState()
+    val tabs = vm.trendTabs
+    var tabKey by remember { mutableStateOf(tabs.first().key) }
+    var region by remember { mutableStateOf("all") }
+    var langTags by remember { mutableStateOf("all") }
+    var minScore by remember { mutableStateOf("0") }
+    var yearFrom by remember { mutableStateOf("0") }
+    var sort by remember { mutableStateOf("") }
+    var chartKey by remember { mutableStateOf("") }
+    var showMore by remember { mutableStateOf(false) }
+    val tab = tabs.firstOrNull { it.key == tabKey } ?: tabs.first()
+    val isChart = tab.kind == "chart"
+    val sortOptions = if (isChart) vm.trendSortsChart else vm.trendSortsHot
+    val effSort = sort.ifBlank { if (isChart) "default" else "hot" }
+    val effChart = if (isChart) chartKey.ifBlank { tab.picks.first().first } else ""
+
+    fun submit() {
+        vm.loadTrend(tabKey, region = region, langTags = langTags, minScore = minScore,
+            yearFrom = yearFrom, sort = effSort, chartKey = effChart)
+    }
+    LaunchedEffect(tabKey, region, langTags, minScore, yearFrom, sort, chartKey) { submit() }
+
+    val firstLeft = Modifier
+        .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
     Column(
         Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+            // FB-060：右侧额外留安全边距，避免最后一个选项胶囊顶到屏幕右缘被裁
+            .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
+            // FB-060：筛选行可换行增高，整页纵向滚动，结果行不被顶出屏幕
+            .verticalScroll(rememberScrollState()),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("趋势", color = TvSpec.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        // FB-055：顶部不再重复显示左边栏选中项「趋势」，直接进筛选栏
+        // 一级标签：热播电影/剧集/综艺 + 电影/电视剧/综艺榜单
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            tabs.forEachIndexed { idx, tb ->
+                Chip(tb.label, selected = tb.key == tabKey,
+                    onClick = {
+                        tabKey = tb.key; sort = ""; chartKey = ""; region = "all"
+                        langTags = "all"; minScore = "0"; yearFrom = "0"; showMore = false
+                    },
+                    modifier = if (idx == 0) firstLeft else Modifier)
+            }
         }
-        Spacer(Modifier.height(16.dp))
-
-        when {
-            selectedChart != null -> {
-                // 榜单作品子视图
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TvButton("← 返回榜单", onClick = { selectedChart = null })
-                    Text("${selectedChart!!.second}", color = TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.height(16.dp))
-                if (browse.loading || browse.message != null) {
-                    BrowseStatus(browse.loading, browse.message)
-                } else if (browse.works.isNotEmpty()) {
-                    ResultRow(browse.works, onOpenDetail)
-                } else {
-                    Text("榜单数据准备中", color = TvSpec.Dim, fontSize = 20.sp)
+        Spacer(Modifier.height(12.dp))
+        if (isChart) {
+            // 具体榜单选择（与网页版 CHART_PICKS 同源）
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                tab.picks.forEach { (key, label) ->
+                    Chip(label, selected = key == effChart, onClick = { chartKey = key; sort = "default" })
                 }
             }
-
-            browse.loading && browse.hotGroups.isEmpty() && browse.charts.isEmpty() -> {
-                BrowseStatus(true, null)
+        } else {
+            // 热播筛选（对齐网页版 boardFilterGroups）：时间 + 地区 + 语言 + 评分
+            Text(t("decade"), color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                vm.trendYears.forEach { (key, label) ->
+                    Chip(label, selected = key == yearFrom, onClick = { yearFrom = key })
+                }
             }
-
-            browse.hotGroups.isEmpty() && browse.charts.isEmpty() -> {
-                BrowseStatus(false, browse.message ?: "榜单数据准备中")
+            Spacer(Modifier.height(8.dp))
+            Text(t("region"), color = TvSpec.Dim, fontSize = fs(18f))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                vm.trendRegions.forEach { (key, label) ->
+                    Chip(label, selected = key == region, onClick = { region = key })
+                }
             }
-
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
-                ) {
-                    // 热播分组
-                    itemsIndexed(browse.hotGroups) { idx, group ->
-                        Column {
-                            Text(group.title, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(4.dp))
-                            ResultRow(group.items, onOpenDetail)
-                        }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Chip(if (showMore) t("less_filter") else t("more_filter"), selected = showMore, onClick = { showMore = !showMore })
+                Text(t("sort_by"), color = TvSpec.Dim, fontSize = fs(18f))
+                sortOptions.forEach { (key, label) ->
+                    Chip(label, selected = key == effSort, onClick = { sort = key })
+                }
+            }
+            if (showMore) {
+                Spacer(Modifier.height(8.dp))
+                Text(t("language_filter"), color = TvSpec.Dim, fontSize = fs(18f))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    vm.trendLangs.forEach { (key, label) ->
+                        Chip(label, selected = key == langTags, onClick = { langTags = key })
                     }
-                    // 榜单入口：按内容类型分组（电影/剧集/综艺/动漫），每组热度+口碑两榜。
-                    // 分组来自 BUILTIN_CHARTS（内置目录），不依赖后端 /v1/charts 是否就绪，永不空白。
-                    val chartGroups = browse.charts.groupBy { it.group.ifBlank { "榜单" } }
-                    chartGroups.forEach { (groupName, chartsInGroup) ->
-                        item {
-                            Column {
-                                Text(groupName, color = TvSpec.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(10.dp))
-                                androidx.compose.foundation.lazy.LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    items(chartsInGroup, key = { it.key }) { chart ->
-                                        Chip(chart.title, selected = false, onClick = {
-                                            selectedChart = chart.key to chart.title
-                                            vm.loadChartWorks(chart.key)
-                                        })
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    item { Spacer(Modifier.height(40.dp)) }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text(t("score"), color = TvSpec.Dim, fontSize = fs(18f))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    vm.trendScores.reversed().forEach { (label, key) ->
+                        Chip(label, selected = key == minScore, onClick = { minScore = key })
+                    }
+                }
+            }
+        }
+        if (isChart) {
+            Spacer(Modifier.height(8.dp))
+            // 排序（榜单：默认/评分/热度/新旧；默认＝后端 curated 顺序，不擅自重排名次）
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("sort_by"), color = TvSpec.Dim, fontSize = fs(18f))
+                sortOptions.forEach { (key, label) ->
+                    Chip(label, selected = key == effSort, onClick = { sort = key })
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        if (trend.loading) {
+            BrowseStatus(true, null)
+        } else if (trend.message != null && trend.works.isEmpty()) {
+            BrowseStatus(false, trend.message)
+        } else {
+            Column {
+                Text(
+                    if (trend.title.isNotBlank()) "${trend.title} · 共 ${trend.total}" else "",
+                    color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(6.dp))
+                ResultRow(trend.works, onOpenDetail, railRequester)
             }
         }
     }

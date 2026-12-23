@@ -32,9 +32,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.focused
 import androidx.compose.ui.semantics.semantics
+import android.provider.Settings
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,9 +73,16 @@ fun PosterCard(
     }
     val tier = rememberDebouncedCardActivation(isVisuallyActive, degradeLevel)
 
+    // 设计书 A9：系统开启「减弱动效」时缩放动画时长归零
+    val context = LocalContext.current
+    val reducedMotion = remember {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(false)
+    }
     val scale by animateFloatAsState(
         targetValue = if (isVisuallyActive) 1.08f else 1f,
-        animationSpec = tween(180),
+        animationSpec = tween(if (reducedMotion) 0 else 180),
         label = "cardScale",
     )
     val shape = RoundedCornerShape(10.dp)
@@ -86,11 +96,16 @@ fun PosterCard(
             .onFocusChanged { focused = it.isFocused }
             .then(hoverModifier)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
-            .semantics { focused = focused }
+            // 设计书 A9：TalkBack 读片名 + 焦点态写入 semantics
+            .semantics { contentDescription = item.title; focused = focused }
             // graphicsLayer 统一缩放：热区与视觉边界对齐，不被相邻行/卡片裁切
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+                // 设计书 A8：焦点态金边 + 阴影（仅激活卡片，远距离一眼可辨）
+                shadowElevation = if (isVisuallyActive) 12.dp.toPx() else 0f
+                ambientShadowColor = Color(0x80000000)
+                spotShadowColor = Color(0x80000000)
             }
             .clip(shape)
             .background(TvSpec.Panel)
@@ -112,7 +127,7 @@ fun PosterCard(
             modifier = Modifier
                 .width(TvSpec.CardWidth)
                 .height(TvSpec.CardHeight)
-                .background(Color(0xFF26303F)),
+                .background(TvSpec.FocusBg),
             contentAlignment = Alignment.Center,
         ) {
             // T0 不发网络请求，本地色块占位；T1/T2 才加载对应档位图
@@ -140,7 +155,7 @@ fun PosterCard(
                         Text(
                             item.scoreText,
                             color = TvSpec.AccentLight,
-                            fontSize = 14.sp,
+                            fontSize = fs(14f),
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -161,7 +176,7 @@ fun PosterCard(
                     Text(
                         text = initial,
                         color = TvSpec.Text.copy(alpha = 0.28f),
-                        fontSize = 56.sp,
+                        fontSize = fs(56f),
                         fontWeight = FontWeight.ExtraBold,
                         lineHeight = 56.sp,
                     )
@@ -169,7 +184,7 @@ fun PosterCard(
                     Text(
                         text = item.title,
                         color = TvSpec.Text,
-                        fontSize = 18.sp,
+                        fontSize = fs(18f),
                         fontWeight = FontWeight.Bold,
                         lineHeight = 24.sp,
                         maxLines = 2,
@@ -183,7 +198,7 @@ fun PosterCard(
             text = item.title,
             color = if (isVisuallyActive) TvSpec.AccentLight else TvSpec.Text,
             // 母规范卡片标题 20–24sp；原 16sp 偏小（自查项 S1），统一到 20sp
-            fontSize = 20.sp,
+            fontSize = fs(20f),
             fontWeight = if (isVisuallyActive) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -193,7 +208,7 @@ fun PosterCard(
         Text(
             text = item.metaLine,
             color = TvSpec.Dim,
-            fontSize = 16.sp,
+            fontSize = fs(16f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

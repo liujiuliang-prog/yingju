@@ -15,14 +15,12 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-/** 首页 UI 状态（设计书 §11.1：主页＝纯推荐流） */
+/** 首页 UI 状态（设计书 §11.1：主页＝纯推荐流；四栏平铺、各栏独立换批） */
 data class HomeState(
     val loading: Boolean = true,
     val rows: List<ContentRow> = emptyList(),
     val error: String? = null,
-    val nextCursor: String = "",      // 换批游标
-    val hasMore: Boolean = true,
-    val switching: Boolean = false,   // 换批中的转圈态
+    val switchingKey: String = "",    // 正在换批的栏目 key（空=未在换批）
 )
 
 /** 浏览类栏目（搜索/发现/榜单/库）共用状态 */
@@ -38,6 +36,16 @@ data class BrowseState(
 ) {
     val isEmpty get() = works.isEmpty() && people.isEmpty() && charts.isEmpty() && hotGroups.isEmpty() && markedWorks.isEmpty()
 }
+
+/** 趋势页状态（对齐网页版：热播/榜单可选 + 筛选 + 排序） */
+data class TrendState(
+    val loading: Boolean = true,
+    val title: String = "",
+    val works: List<WorkItem> = emptyList(),
+    val total: Int = 0,
+    val note: String = "",
+    val message: String? = null,
+)
 
 /** 人物详情加载状态（独立 flow，避免污染浏览类 browse） */
 data class PersonDetailState(
@@ -72,6 +80,22 @@ class MainViewModel : ViewModel() {
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
 
+    // 趋势页（二级菜单栏选栏目，独立 flow 避免污染 browse）
+    private val _trend = MutableStateFlow(TrendState())
+    val trend: StateFlow<TrendState> = _trend
+
+    // 剧集/综艺题材选项（/v1/works/options?channel=，与网页版 genreOptions 同源）
+    private val _genreOptions = MutableStateFlow<Map<String, List<FilterSpec.GenreOption>>>(emptyMap())
+    val genreOptions: StateFlow<Map<String, List<FilterSpec.GenreOption>>> = _genreOptions
+
+    fun ensureGenreOptions(channel: String) {
+        if (_genreOptions.value.containsKey(channel)) return
+        viewModelScope.launch {
+            val opts = ApiClient.worksOptions(channel)
+            if (opts.isNotEmpty()) _genreOptions.value = _genreOptions.value + (channel to opts)
+        }
+    }
+
     // 人物详情（点搜索结果人名进入）
     private val _personDetail = MutableStateFlow(PersonDetailState())
     val personDetail: StateFlow<PersonDetailState> = _personDetail
@@ -96,6 +120,27 @@ class MainViewModel : ViewModel() {
     val remoteQuery: StateFlow<String?> = _remoteQuery
     fun consumeRemoteQuery() { _remoteQuery.value = null }
 
+    /**
+     * 搜索页三部分之一（FB-044/D3）：搜索历史（本地持久化，最多 10 条，最新在前）。
+     * 热搜初始值使用静态种子热榜（冷启动即有，避免空等；后续可接后端聚合真实搜索词）。
+     */
+    private val _searchHistory = MutableStateFlow<List<String>>(emptyList())
+    val searchHistory: StateFlow<List<String>> = _searchHistory
+    val hotSearches: List<String> = listOf(
+        "科幻", "悬疑", "喜剧", "动作", "爱情", "动画", "纪录片", "经典", "高分", "剧集",
+    )
+    fun addSearchHistory(q: String) {
+        val term = q.trim()
+        if (term.isBlank()) return
+        val next = (listOf(term) + _searchHistory.value.filter { it != term }).take(10)
+        _searchHistory.value = next
+        tokenStore?.searchHistory = next
+    }
+    fun clearSearchHistory() {
+        _searchHistory.value = emptyList()
+        tokenStore?.searchHistory = emptyList()
+    }
+
     private var remoteJob: Job? = null
 
     // ---------- APP 版本更新 ----------
@@ -106,11 +151,40 @@ class MainViewModel : ViewModel() {
     private val _autoCheckUpdate = MutableStateFlow(true)
     val autoCheckUpdate: StateFlow<Boolean> = _autoCheckUpdate
 
+    // ---------- 界面偏好（FB-054/056/058：语言/字号/背景色） ----------
+    /** 界面语言代码；null=首次缺省取系统语言，非 null=用户强制切换 */
+    private val _uiLangCode = MutableStateFlow<String?>(null)
+    val uiLangCode: StateFlow<String?> = _uiLangCode
+    private val _fontSizeKey = MutableStateFlow("standard")
+    val fontSizeKey: StateFlow<String> = _fontSizeKey
+    private val _themeModeKey = MutableStateFlow("dark")
+    val themeModeKey: StateFlow<String> = _themeModeKey
+
+    fun setUiLang(code: String?) { _uiLangCode.value = code; tokenStore?.uiLangCode = code; applyApiLang(code) }
+    fun setFontSize(key: String) { _fontSizeKey.value = key; tokenStore?.fontSizeKey = key }
+    fun setThemeMode(key: String) { _themeModeKey.value = key; tokenStore?.themeModeKey = key }
+
+    /** 界面语言 → 后端 lang 参数（zh / zh-Hant / en / ja / ko） */
+    private fun applyApiLang(code: String?) {
+        ApiClient.uiLang = when (code) {
+            "hant" -> "zh-Hant"
+            "en" -> "en"
+            "ja" -> "ja"
+            "ko" -> "ko"
+            else -> "zh"
+        }
+    }
+
     /** 应用启动：注入 TokenStore 并尝试用本地 token 恢复登录态 */
     fun init(context: Context) {
         val store = TokenStore(context).also { tokenStore = it }
         store.ensureGuestId()
         _autoCheckUpdate.value = store.autoCheckUpdate
+        _searchHistory.value = store.searchHistory
+        _uiLangCode.value = store.uiLangCode
+        _fontSizeKey.value = store.fontSizeKey
+        _themeModeKey.value = store.themeModeKey
+        applyApiLang(store.uiLangCode)
         // 自动检查更新（默认开）：启动 1.5s 后错峰检查，避免和首页请求抢带宽
         if (store.autoCheckUpdate) {
             viewModelScope.launch {
@@ -398,8 +472,9 @@ class MainViewModel : ViewModel() {
     }
 
     /**
-     * 首页推荐流（设计书 §11.1：主页＝100% 个性化推荐流）。
-     * 主路径 /v1/recommend（游标换批）；失败降级 /v1/recommend/curated 公共推荐，绝不空着。
+     * 首页推荐流（D1 拍板：四栏平铺，电影/电视剧/综艺/动画推荐，各栏独立换一批）。
+     * 四行统一走实测可用的 channel+sort 口径，保证名副其实（每栏只出对应类型），
+     * 用 offset 游标按栏目各自换批；并发拉取、单行失败静默跳过，绝不空着。
      */
     fun loadHome() {
         viewModelScope.launch {
@@ -407,26 +482,22 @@ class MainViewModel : ViewModel() {
             // IP 归属 / 唤起规则表并行加载（失败有兜底，不阻塞推荐流）
             launch { _geo.value = ApiClient.geo() }
             launch { ApiClient.appRoutingRules()?.let { _routingRules.value = it } }
-            // 整体看门狗：国产电视 DNS 解析可能卡住，30s 主动落错误态，杜绝无限转圈。
             try {
                 withTimeout(30_000L) {
-                    val uid = _auth.value.user?.userId ?: "guest"
-                    var r = ApiClient.recommend(userId = uid)
-                    if (r.items.isEmpty()) {
-                        // 降级：公共推荐（curated），保证首屏有内容
-                        val fallback = ApiClient.curated()
-                        r = RecommendResult(items = fallback, hasMore = false)
+                    val rows = HOME_ROW_DEFS.mapNotNull { (key, title, channel) ->
+                        try {
+                            withTimeout(12_000L) {
+                                val items = ApiClient.filterQuery(
+                                    org.json.JSONObject().apply {
+                                        put("channel", channel)
+                                        put("sort", "hot")
+                                    }
+                                ).items
+                                if (items.isNotEmpty()) ContentRow(title, items, key = key, offset = 0) else null
+                            }
+                        } catch (e: Exception) { null }
                     }
-                    val rows = mutableListOf<ContentRow>()
-                    if (r.items.isNotEmpty()) rows += ContentRow("本站个性推荐", r.items)
-                    // 类型内容补给（FB-029）：个性推荐池偏电影，补剧集/综艺/动漫分区，
-                    // 保证电视剧相关页面一定出现。用 channel+sort 口径（后端实测可用），
-                    // 并发拉取、单行失败静默跳过，不阻塞首屏、不影响换批。
-                    rows += loadTypeRows()
-                    _home.value = HomeState(
-                        loading = false, rows = rows,
-                        nextCursor = r.nextCursor, hasMore = r.hasMore,
-                    )
+                    _home.value = HomeState(loading = false, rows = rows)
                 }
             } catch (e: TimeoutCancellationException) {
                 _home.value = HomeState(loading = false, error = "连接超时，请检查网络后重试")
@@ -436,62 +507,55 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /**
-     * 类型内容行（FB-029）：热播剧集 / 热播综艺 / 热门动画。
-     * 用实测可用的 channel+sort 口径（不依赖偏电影的个人化推荐池）；
-     * 逐行 try/catch，单行失败静默跳过，保证首屏永不被某一类型的网络问题拖垮。
-     */
-    private suspend fun loadTypeRows(): List<ContentRow> {
-        val defs = listOf(
-            "热播剧集" to "series",
-            "热播综艺" to "variety",
-            "热门动画" to "anime",
-        )
-        return defs.mapNotNull { (title, channel) ->
-            try {
-                withTimeout(12_000L) {
-                    val f = org.json.JSONObject().apply {
-                        put("channel", channel)
-                        put("sort", "hot")
-                    }
-                    val items = ApiClient.filterQuery(f).items
-                    if (items.isNotEmpty()) ContentRow(title, items) else null
-                }
-            } catch (e: Exception) { null }
-        }
-    }
+    /** 四栏定义（FB-040 改名 + D1 口径）：key / 显示标题 / 后端 channel */
+    private val HOME_ROW_DEFS = listOf(
+        Triple("movie", "电影推荐", "movie"),
+        Triple("series", "电视剧推荐", "series"),
+        Triple("variety", "综艺推荐", "variety"),
+        Triple("anime", "动画推荐", "anime"),
+    )
 
-    /** 换一批：用上一批 next_cursor 拉下一批；到底后从头再来。逐批排除已展示，避免重复。 */
-    fun loadMoreRecommend() {
+    /**
+     * 按栏目换一批（FB-039/D1）：只有指定行用 offset 拉下一批，其它行保持不变。
+     * 到底后 offset 归零从头再来；单行失败静默回落，不影响其它栏目。
+     */
+    fun switchRow(key: String) {
         val cur = _home.value
-        if (cur.switching) return
+        if (cur.switchingKey.isNotBlank() || cur.loading) return
+        val target = cur.rows.firstOrNull { it.key == key } ?: return
+        val def = HOME_ROW_DEFS.firstOrNull { it.first == key } ?: return
         viewModelScope.launch {
-            _home.value = cur.copy(switching = true)
+            _home.value = cur.copy(switchingKey = key)
+            var newOffset = target.offset + 24
             try {
-                withTimeout(30_000L) {
-                    val uid = _auth.value.user?.userId ?: "guest"
-                    val cursor = if (cur.hasMore && cur.nextCursor.isNotBlank()) cur.nextCursor else ""
-                    var r = ApiClient.recommend(cursor = cursor, userId = uid)
-                    if (r.items.isEmpty() && cursor.isNotBlank()) {
-                        r = ApiClient.recommend(userId = uid) // 到底重头
+                withTimeout(20_000L) {
+                    var items = fetchHomeRow(def.third, newOffset)
+                    if (items.isEmpty() && newOffset > 0) {
+                        newOffset = 0 // 到底重头
+                        items = fetchHomeRow(def.third, newOffset)
                     }
-                    if (r.items.isNotEmpty()) {
-                        // 换批只替换个性推荐主行；类型行沿用上次结果，避免重复拉取
-                        val typeRows = cur.rows.filter { it.title != "本站个性推荐" }
-                        _home.value = HomeState(
-                            loading = false,
-                            rows = listOf(ContentRow("本站个性推荐", r.items)) + typeRows,
-                            nextCursor = r.nextCursor, hasMore = r.hasMore,
-                        )
-                    } else {
-                        _home.value = cur.copy(switching = false)
-                    }
+                    val updated = if (items.isNotEmpty()) {
+                        cur.rows.map {
+                            if (it.key == key) it.copy(items = items, offset = newOffset) else it
+                        }
+                    } else cur.rows
+                    _home.value = HomeState(loading = false, rows = updated)
                 }
             } catch (e: Exception) {
-                _home.value = cur.copy(switching = false)
+                _home.value = cur.copy(switchingKey = "")
             }
         }
     }
+
+    private suspend fun fetchHomeRow(channel: String, offset: Int): List<WorkItem> =
+        ApiClient.filterQuery(
+            org.json.JSONObject().apply {
+                put("channel", channel)
+                put("sort", "hot")
+                put("offset", offset)
+                put("limit", 24)
+            }
+        ).items
 
     // ---------- BUG-006：影人喜欢 ----------
 
@@ -538,19 +602,25 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** 发现筛选：filters 为维度条件（scope/type/region/lang/genre/decade/sort 等） */
+    /** 发现筛选竞态保护（对齐网页版 state.filterSeq）：只接受最后一次筛选请求的结果 */
+    private var filterSeq = 0
+
+    /** 发现筛选：filters 为维度条件（由 FilterSpec.buildDiscoverBody 统一组装） */
     fun doFilter(filters: org.json.JSONObject) {
+        val seq = ++filterSeq
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
             try {
                 withTimeout(30_000L) {
                     val r = ApiClient.filterQuery(filters)
+                    if (seq != filterSeq) return@withTimeout
                     _browse.value = BrowseState(
                         works = r.items, total = r.total,
                         message = if (r.items.isEmpty()) "没有找到符合条件的作品" else null,
                     )
                 }
             } catch (e: Exception) {
+                if (seq != filterSeq) return@launch
                 _browse.value = BrowseState(message = e.message ?: "筛选失败，请重试")
             }
         }
@@ -607,6 +677,73 @@ class MainViewModel : ViewModel() {
             }
         }
     }
+
+    /**
+     * 趋势页按「标签 + 榜单/筛选 + 排序」加载，严格委托 FilterSpec / ApiClient（对齐网页版 loadBoard）：
+     * - 热播类：movie_hot / series_hot / variety_hot，可下推时间/地区/语言/评分/排序（hot/rating/year）
+     * - 榜单类：电影/电视剧/综艺各自具体榜单，可下推排序（default/rating/hot/year）
+     * - 电影榜读取层归类保护：过滤 work_type != movie（动漫/剧集不混进电影榜，对齐网页版 v1.31）
+     */
+    fun loadTrend(
+        tabKey: String,
+        region: String = "all",
+        langTags: String = "all",
+        minScore: String = "0",
+        yearFrom: String = "0",
+        sort: String = "",
+        chartKey: String = "",
+    ) {
+        val tab = FilterSpec.TREND_TABS.firstOrNull { it.key == tabKey } ?: FilterSpec.TREND_TABS.first()
+        val effSort = sort.ifBlank { if (tab.kind == "chart") "default" else "hot" }
+        val effChart = if (tab.kind == "chart") chartKey.ifBlank { tab.picks.first().first } else ""
+        val title = if (tab.kind == "chart") {
+            tab.picks.firstOrNull { it.first == effChart }?.second ?: tab.label
+        } else tab.label
+        val seq = ++trendSeq
+        viewModelScope.launch {
+            _trend.value = TrendState(loading = true, title = title)
+            try {
+                withTimeout(30_000L) {
+                    val r = if (tab.kind == "hot") {
+                        val reg = FilterSpec.recoRegionParam(region)
+                        val lang = FilterSpec.recoLangParam(langTags)
+                        ApiClient.hotBoard(tab.group, region = reg, langTags = lang,
+                            minScore = minScore, yearFrom = yearFrom, sort = effSort)
+                    } else {
+                        val raw = ApiClient.chartDetail(effChart, sort = effSort)
+                        // 电影榜归类保护：只保留 workType == movie（与网页版 CHART_PICKS 读取层一致）
+                        val items = if (effChart in FilterSpec.CHART_MOVIE_KEYS) {
+                            raw.items.filter { it.workType.isNullOrBlank() || it.workType == "movie" }
+                        } else raw.items
+                        raw.copy(items = items, total = items.size)
+                    }
+                    if (seq != trendSeq) return@withTimeout
+                    _trend.value = TrendState(
+                        loading = false,
+                        title = title,
+                        works = r.items,
+                        total = r.total,
+                        message = if (r.items.isEmpty()) "暂无内容，可换一个榜单或筛选条件" else null,
+                    )
+                }
+            } catch (e: TimeoutCancellationException) {
+                if (seq != trendSeq) return@launch
+                _trend.value = TrendState(loading = false, title = title, message = "连接超时，请检查网络后重试")
+            } catch (e: Exception) {
+                if (seq != trendSeq) return@launch
+                _trend.value = TrendState(loading = false, title = title, message = e.message ?: "加载失败")
+            }
+        }
+    }
+
+    private var trendSeq = 0
+    val trendTabs: List<FilterSpec.TrendTab> get() = FilterSpec.TREND_TABS
+    val trendRegions: List<Pair<String, String>> get() = listOf("all" to "全部") + FilterSpec.REGION_MATRIX_MOVIE
+    val trendLangs: List<Pair<String, String>> get() = listOf("all" to "全部语言") + FilterSpec.LANG_OPTS
+    val trendScores: List<Pair<String, String>> get() = FilterSpec.BOARD_SCORES
+    val trendSortsHot: List<Pair<String, String>> get() = FilterSpec.BOARD_SORTS
+    val trendSortsChart: List<Pair<String, String>> get() = FilterSpec.CHART_SORTS
+    val trendYears: List<Pair<String, String>> get() = FilterSpec.BOARD_YEARS
 
     /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。用 marksFull 一次拿作品+三态。 */
     fun loadLibrary() {

@@ -17,6 +17,9 @@ import java.util.concurrent.TimeUnit
 object ApiClient {
     private const val BASE = "https://api.truegrid.cc.cd"
 
+    /** 当前界面语言（FB-054/058）：由 ViewModel 按用户选择/系统语言设置，驱动后端 lang 参数 */
+    @Volatile var uiLang: String = "zh"
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -224,7 +227,7 @@ object ApiClient {
     }
 
     /** 首页精选 24 部（游客，无需登录） */
-    suspend fun curated(lang: String = "zh"): List<WorkItem> = withContext(Dispatchers.IO) {
+    suspend fun curated(lang: String = uiLang): List<WorkItem> = withContext(Dispatchers.IO) {
         val path = "/v1/recommend/curated?user_id=guest&lang=$lang" +
             "&batch_seed=0&region=all&langTags=all"
         val d = getJson(path)
@@ -238,7 +241,7 @@ object ApiClient {
     suspend fun recommend(
         cursor: String = "",
         userId: String = "guest",
-        lang: String = "zh",
+        lang: String = uiLang,
         limit: Int = 24,
     ): RecommendResult = withContext(Dispatchers.IO) {
         try {
@@ -257,7 +260,7 @@ object ApiClient {
     }
 
     /** 首页多行数据（按 slot 分区） */
-    suspend fun homeGrid(lang: String = "zh"): List<WorkItem> = withContext(Dispatchers.IO) {
+    suspend fun homeGrid(lang: String = uiLang): List<WorkItem> = withContext(Dispatchers.IO) {
         val d = getJson("/v1/home/grid?lang=$lang")
         parseItems(d.optJSONArray("items"))
     }
@@ -270,7 +273,7 @@ object ApiClient {
      * 全站搜索（/v1/search?scope=all）：后端按 exact/title/people/related 分组。
      * scope=movie|series|variety|anime 时走单类型搜索，映射进 exact/title/related。
      */
-    suspend fun search(q: String, scope: String = "all", lang: String = "zh"): SearchResult =
+    suspend fun search(q: String, scope: String = "all", lang: String = uiLang): SearchResult =
         withContext(Dispatchers.IO) {
             try {
                 val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang")
@@ -293,7 +296,7 @@ object ApiClient {
         }
 
     /** 人物搜索（/v1/person/search） */
-    suspend fun searchPeople(q: String, lang: String = "zh"): List<PersonHit> =
+    suspend fun searchPeople(q: String, lang: String = uiLang): List<PersonHit> =
         withContext(Dispatchers.IO) {
             try {
                 val d = getJson("/v1/person/search?q=${enc(q)}&limit=20&lang=$lang")
@@ -321,7 +324,7 @@ object ApiClient {
     }
 
     /** 发现筛选（/v1/filter/query POST）：body 为筛选条件 JSON，返回 items+total */
-    suspend fun filterQuery(filters: JSONObject, lang: String = "zh"): FilterResult =
+    suspend fun filterQuery(filters: JSONObject, lang: String = uiLang): FilterResult =
         withContext(Dispatchers.IO) {
             try {
                 val body = JSONObject().apply {
@@ -390,6 +393,51 @@ object ApiClient {
      */
     suspend fun chartWorks(chart: BuiltinChart): FilterResult = filterQuery(chart.query)
 
+    /**
+     * 趋势·热播真实接口（/v1/hot?group=&region=&langTags=&minScore=&yearFrom=&sort=）。
+     * 与网页版 loadBoard 的 hot 分支完全同口径：group=movie_hot/series_hot/variety_hot，
+     * region 为展开后的桶码串（all 或 cn,hk,tw…），sort=hot/rating/year。
+     */
+    suspend fun hotBoard(
+        group: String,
+        region: String = "all",
+        langTags: String = "all",
+        yearFrom: String = "0",
+        minScore: String = "0",
+        sort: String = "hot",
+    ): FilterResult = withContext(Dispatchers.IO) {
+        try {
+            val q = "group=$group&region=$region&langTags=$langTags&minScore=$minScore&yearFrom=$yearFrom&sort=$sort"
+            val d = getJson("/v1/hot?$q")
+            FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("total", 0))
+        } catch (e: Exception) { FilterResult() }
+    }
+
+    /** 剧集/综艺题材选项（/v1/works/options?channel=，返回 genre id + 名称） */
+    suspend fun worksOptions(channel: String): List<FilterSpec.GenreOption> = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/works/options?channel=$channel")
+            val ja = d.optJSONArray("genres") ?: return@withContext emptyList()
+            (0 until ja.length()).mapNotNull { i ->
+                val o = ja.optJSONObject(i) ?: return@mapNotNull null
+                val name = o.optString("name")
+                val id = o.opt("id") ?: return@mapNotNull null
+                if (name.isBlank()) null else FilterSpec.GenreOption(if (id is Number) id.toInt() else id.toString(), name)
+            }
+        } catch (e: Exception) { emptyList() }
+    }
+
+    /**
+     * 趋势·榜单真实接口（/v1/charts?key=&sort=）。
+     * 返回 {key,title,count,note,sort,items}；sort=default/rating/hot/year。
+     */
+    suspend fun chartDetail(key: String, sort: String = "default"): FilterResult = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/charts?key=$key&sort=$sort")
+            FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("count", 0))
+        } catch (e: Exception) { FilterResult() }
+    }
+
     /** 用户标记（/v1/marks?user_id=...）：库页全部/已看/喜欢/不喜欢 */
     /**
      * 账号标记全集（/v1/user/marks/full）：一次拿到作品 card + 三态标记 + 已观看。
@@ -431,7 +479,7 @@ object ApiClient {
     }
 
     /** 人物详情（/v1/person/detail）：个人信息 + 简介 + 代表作 credits。 */
-    suspend fun personDetail(id: String, lang: String = "zh"): PersonDetail = withContext(Dispatchers.IO) {
+    suspend fun personDetail(id: String, lang: String = uiLang): PersonDetail = withContext(Dispatchers.IO) {
         try {
             val d = getJson("/v1/person/detail?id=${enc(id)}&lang=${enc(lang)}")
             if (d.has("error")) return@withContext PersonDetail()
@@ -586,7 +634,7 @@ object ApiClient {
      * 用 movie_id 才返回正确的 6 条，其中含 bilibili 源）。
      */
     suspend fun embed(id: Long): EmbedResponse = withContext(Dispatchers.IO) {
-        val path = "/v1/videos/embed?movie_id=$id&lang=zh"
+        val path = "/v1/videos/embed?movie_id=$id&lang=$uiLang"
         val d = try { getJson(path) } catch (e: Exception) { return@withContext EmbedResponse(emptyList()) }
         EmbedResponse(
             videos = parseVideos(d.optJSONArray("videos")),
@@ -707,25 +755,45 @@ object ApiClient {
         }
     }
 
-    /** 单个作品 brief → WorkItem。poster 兼收 poster/backdrop_path(TMDB) 两种来源。 */
+    /**
+     * 单个作品 brief → WorkItem。字段映射严格对齐网页版 normCard：
+     * - poster 兼收 poster / poster_url / poster_path（/v1/charts 用 poster_url）
+     * - workType 兼收 work_type / type，且 anime 归为 movie（网页版 normCard）
+     * - 评分兼收 douban / vote_avg / rating + rating_source（/v1/charts 用 rating+rating_source）
+     */
     private fun parseOne(o: JSONObject): WorkItem {
         val poster = o.optString("poster").takeIf { it.isNotBlank() }
+            ?: o.optString("poster_url").takeIf { it.isNotBlank() }
             ?: o.optString("poster_path").takeIf { it.isNotBlank() }
+        val rawType = o.optString("work_type").takeIf { it.isNotBlank() }
+            ?: o.optString("type").takeIf { it.isNotBlank() }
+        val workType = if (rawType == "anime") "movie" else rawType
+        val src = o.optString("score_src").takeIf { it.isNotBlank() }
+            ?: o.optString("score_source").takeIf { it.isNotBlank() }
+            ?: o.optString("rating_source").takeIf { it.isNotBlank() }
+        val rating = o.optDouble("rating", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+        // 榜单 id 多为字符串（db1292052 / m1600421 / imdbtt…），保留 extId 避免全部塌成 0
+        val rawId = o.opt("id")
+        val numId = o.optLong("id", o.optLong("movie_id", 0))
+        val extId = if (rawId is String && rawId.toLongOrNull() == null) rawId else null
         return WorkItem(
-            id = o.optLong("id", o.optLong("movie_id", 0)),
+            id = if (extId != null) 0L else numId,
+            extId = extId,
             title = o.optString("title").takeIf { it.isNotBlank() }
                 ?: o.optString("name", "未命名"),
             titleOrig = o.optString("title_orig").takeIf { it.isNotBlank() }
                 ?: o.optString("original_title").takeIf { it.isNotBlank() },
             poster = poster,
-            workType = o.optString("work_type").takeIf { it.isNotBlank() },
+            workType = workType,
             year = o.optInt("year", 0).takeIf { it > 0 }
                 ?: o.optString("release_date").takeIf { it.length >= 4 }?.substring(0, 4)?.toIntOrNull(),
             douban = o.optDouble("douban", Double.NaN).takeIf { !it.isNaN() && it > 0 }
-                ?: o.optDouble("douban_score", Double.NaN).takeIf { !it.isNaN() && it > 0 },
+                ?: o.optDouble("douban_score", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+                ?: rating.takeIf { src == "douban" },
             voteAvg = o.optDouble("vote_avg", Double.NaN).takeIf { !it.isNaN() && it > 0 }
-                ?: o.optDouble("vote_average", Double.NaN).takeIf { !it.isNaN() && it > 0 },
-            scoreSrc = o.optString("score_src").takeIf { it.isNotBlank() },
+                ?: o.optDouble("vote_average", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+                ?: rating.takeIf { src != "douban" },
+            scoreSrc = src,
             genres = o.optJSONArray("genres")?.let { ja ->
                 (0 until ja.length()).map { ja.optString(it) }
             },

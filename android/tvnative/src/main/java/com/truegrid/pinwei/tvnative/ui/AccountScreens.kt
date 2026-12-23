@@ -75,20 +75,20 @@ internal fun TvButton(
 ) {
     var focused by remember { mutableStateOf(false) }
     val bg = when {
-        !enabled -> Color(0xFF1A1E25)
+        !enabled -> TvSpec.Card
         primary && focused -> TvSpec.AccentLight
         primary -> TvSpec.Accent
         focused -> TvSpec.Panel
-        else -> Color(0xFF141920)
+        else -> TvSpec.Card
     }
-    val fg = if (primary && enabled) TvSpec.Bg else if (focused) TvSpec.Text else TvSpec.Dim
+    val fg = if (primary && enabled) TvSpec.OnAccent else if (focused) TvSpec.Text else TvSpec.Dim
     var mod = modifier
         .scale(if (focused && enabled) 1.04f else 1f)
         .clip(RoundedCornerShape(10.dp))
         .background(bg)
         .border(
             width = if (focused) 2.dp else 1.dp,
-            color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+            color = if (focused) TvSpec.Accent else TvSpec.Border,
             shape = RoundedCornerShape(10.dp),
         )
         .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -97,7 +97,7 @@ internal fun TvButton(
         .clickable(enabled, onClick = onClick)
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
     Box(mod, contentAlignment = Alignment.Center) {
-        Text(text, color = fg, fontSize = 20.sp, fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
+        Text(text, color = fg, fontSize = fs(20f), fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -131,20 +131,20 @@ fun ScanLoginPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("扫码登录", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text("用手机扫下方二维码，账号即同步到电视", color = TvSpec.Dim, fontSize = 20.sp)
+            Text("扫码登录", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+            Text("用手机扫下方二维码，账号即同步到电视", color = TvSpec.Dim, fontSize = fs(20f))
 
             when {
                 pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
                 pair.error != null -> {
-                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = fs(20f))
                     TvButton("重试", onClick = { vm.refreshPairCode() })
                 }
                 pair.success -> {
-                    Text("登录成功", color = TvSpec.AccentLight, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("登录成功", color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 }
                 pair.expired -> {
-                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = fs(20f))
                     TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
                 }
                 else -> {
@@ -162,17 +162,17 @@ fun ScanLoginPanel(
                                 contentScale = ContentScale.Fit,
                             )
                         } else {
-                            Text("二维码生成失败", color = Color.Black, fontSize = 20.sp)
+                            Text("二维码生成失败", color = Color.Black, fontSize = fs(20f))
                         }
                     }
-                    Text("配对码", color = TvSpec.Dim, fontSize = 18.sp)
+                    Text("配对码", color = TvSpec.Dim, fontSize = fs(18f))
                     Text(
                         pair.code.chunked(3).joinToString(" "),
                         color = TvSpec.AccentLight,
-                        fontSize = 30.sp,
+                        fontSize = fs(30f),
                         fontWeight = FontWeight.Bold,
                     )
-                    Text("手机未装 App？也可用浏览器扫码登录", color = TvSpec.Dim, fontSize = 18.sp)
+                    Text("手机未装 App？也可用浏览器扫码登录", color = TvSpec.Dim, fontSize = fs(18f))
                 }
             }
 
@@ -217,19 +217,19 @@ fun RemoteInputPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("手机遥控搜片", color = TvSpec.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("扫码利用手机输入", color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
             Text(
                 "用手机版品味扫一扫，扫下方二维码；登录同一账号后输入片名，电视实时跟着搜。",
-                color = TvSpec.Dim, fontSize = 18.sp,
+                color = TvSpec.Dim, fontSize = fs(18f),
             )
             when {
                 pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
                 pair.error != null -> {
-                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = fs(18f))
                     TvButton("重试", onClick = { vm.refreshPairCode() })
                 }
                 pair.expired -> {
-                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = 20.sp)
+                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = fs(20f))
                     TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
                 }
                 else -> {
@@ -247,18 +247,18 @@ fun RemoteInputPanel(
                                 contentScale = ContentScale.Fit,
                             )
                         } else {
-                            Text("二维码生成失败", color = Color.Black, fontSize = 18.sp)
+                            Text("二维码生成失败", color = Color.Black, fontSize = fs(18f))
                         }
                     }
-                    Text("配对码", color = TvSpec.Dim, fontSize = 16.sp)
+                    Text("配对码", color = TvSpec.Dim, fontSize = fs(16f))
                     Text(
                         pair.code.chunked(3).joinToString(" "),
-                        color = TvSpec.AccentLight, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                        color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold,
                     )
                     Text(
                         if (pair.statusMsg.isNotBlank()) pair.statusMsg else "等待手机连接…（10 分钟内有效）",
                         color = if (pair.statusMsg.isNotBlank()) TvSpec.AccentLight else TvSpec.Dim,
-                        fontSize = 18.sp,
+                        fontSize = fs(18f),
                     )
                 }
             }
@@ -331,9 +331,9 @@ fun AuthFormScreen(
         ) {
             Text(
                 if (isRegister) "注册账号" else "账号登录",
-                color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold,
             )
-            Text("方向键移动焦点，或直接键盘输入；密码 6-12 位字母数字", color = TvSpec.Dim, fontSize = 18.sp)
+            Text("方向键移动焦点，或直接键盘输入；密码 6-12 位字母数字", color = TvSpec.Dim, fontSize = fs(18f))
             Spacer(Modifier.height(16.dp))
 
             Box(
@@ -356,10 +356,10 @@ fun AuthFormScreen(
                         val err = localError ?: auth.error
                         if (err != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(err, color = Color(0xFFE88B8B), fontSize = 18.sp)
+                                Text(err, color = Color(0xFFE88B8B), fontSize = fs(18f))
                                 // 030：明确告诉用户"改好网络后再按登录即可重试"，且文案已是中文大白话
                                 Text("改好后再按一次「${if (isRegister) "注册并登录" else "登录"}」即可重试",
-                                    color = TvSpec.Dim, fontSize = 14.sp)
+                                    color = TvSpec.Dim, fontSize = fs(14f))
                             }
                         }
                     }
@@ -391,12 +391,12 @@ private fun TvField(
     var focused by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }   // BUG-005：密码显隐
     Column {
-        Text(label, color = if (focused) TvSpec.AccentLight else TvSpec.Dim, fontSize = 18.sp)
+        Text(label, color = if (focused) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(18f))
         var mod = Modifier
             .fillMaxWidth()
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                color = if (focused) TvSpec.Accent else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .background(Color(0xFF0D0F12), RoundedCornerShape(10.dp))
@@ -406,7 +406,7 @@ private fun TvField(
             onValueChange = onChange,
             modifier = mod,
             singleLine = true,
-            placeholder = { Text(placeholder, color = Color(0xFF5A6472), fontSize = 18.sp) },
+            placeholder = { Text(placeholder, color = Color(0xFF5A6472), fontSize = fs(18f)) },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = TvSpec.Text,
                 unfocusedTextColor = TvSpec.Text,
@@ -435,7 +435,7 @@ private fun TvField(
                 keyboardType = if (password) KeyboardType.Password else keyboardType,
                 imeAction = ImeAction.Next,
             ),
-            textStyle = TextStyle(fontSize = 20.sp),
+            textStyle = TextStyle(fontSize = fs(20f)),
         )
     }
 }
@@ -487,7 +487,7 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
             .background(Color(0xFF0D0F12))
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                color = if (focused) TvSpec.Accent else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -498,10 +498,10 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Text("密保问题（选填）", color = TvSpec.Dim, fontSize = 16.sp)
-            Text(q.label, color = TvSpec.Text, fontSize = 20.sp)
+            Text("密保问题（选填）", color = TvSpec.Dim, fontSize = fs(16f))
+            Text(q.label, color = TvSpec.Text, fontSize = fs(20f))
         }
-        Text("切换 ▸", color = TvSpec.Accent, fontSize = 18.sp)
+        Text("切换 ▸", color = TvSpec.Accent, fontSize = fs(18f))
     }
 }
 
@@ -530,22 +530,22 @@ fun AccountMenuScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("账号管理", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text("${user.username}  ·  ${user.autoId}", color = TvSpec.AccentLight, fontSize = 20.sp)
+            Text("账号管理", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+            // FB-047/FB-006：只显示账号名，不显示内部 id / 会员号
+            Text(user.username, color = TvSpec.AccentLight, fontSize = fs(20f))
 
             Box(Modifier.width(760.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(20.dp)) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
                         AccordionGroup("我的资料", "profile", expanded, { expanded = it }) {
                             InfoRow("账号", user.username)
-                            InfoRow("会员号", user.autoId.ifBlank { "—" })
                             InfoRow("邮箱", user.email.ifBlank { "未设置" })
                         }
                     }
                     item {
                         AccordionGroup("偏好设置", "prefs", expanded, { expanded = it }) {
                             InfoRow("口味测试", if (user.calibrated) "已完成" else "未完成")
-                            Text("（口味测试入口后续版本开放）", color = TvSpec.Dim, fontSize = 16.sp)
+                            Text("（口味测试入口后续版本开放）", color = TvSpec.Dim, fontSize = fs(16f))
                             Spacer(Modifier.height(10.dp))
                             InfoRow("自动检查更新", if (autoCheck) "已开启" else "已关闭")
                             TvButton(
@@ -587,10 +587,10 @@ private fun AccordionGroup(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF141920))
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else Color(0xFF2A3140),
+                color = if (focused) TvSpec.Accent else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(14.dp)
@@ -599,8 +599,8 @@ private fun AccordionGroup(
             .clickable { onToggle(if (isOpen) "" else key) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(if (isOpen) "收起 ▴" else "展开 ▾", color = TvSpec.Dim, fontSize = 18.sp)
+            Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+            Text(if (isOpen) "收起 ▴" else "展开 ▾", color = TvSpec.Dim, fontSize = fs(18f))
         }
         if (isOpen) {
             Spacer(Modifier.height(12.dp))
@@ -615,8 +615,8 @@ private fun InfoRow(label: String, value: String) {
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, color = TvSpec.Dim, fontSize = 18.sp)
-        Text(value, color = TvSpec.Text, fontSize = 18.sp)
+        Text(label, color = TvSpec.Dim, fontSize = fs(18f))
+        Text(value, color = TvSpec.Text, fontSize = fs(18f))
     }
 }
 
@@ -658,13 +658,13 @@ fun ChangePasswordScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("修改密码", color = TvSpec.Text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text("修改密码", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
             Box(Modifier.width(680.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvField("当前密码", oldPw, { oldPw = it }, firstField, password = true)
                     TvField("新密码", newPw, { newPw = it }, password = true)
                     TvField("确认新密码", newPw2, { newPw2 = it }, password = true)
-                    if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = 18.sp)
+                    if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = fs(18f))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         TvButton(if (busy) "提交中…" else "确认修改", primary = true, enabled = !busy, onClick = { submit() })
                         TvButton("返回", onClick = onDone)

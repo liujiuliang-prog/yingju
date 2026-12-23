@@ -12,11 +12,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /** 主输入模式：遥控器方向键主导 / 鼠标飞鼠主导（页面级单一数据源） */
@@ -160,6 +164,22 @@ fun rememberScrollDegrade(listState: LazyListState): ScrollDegradeLevel {
         }
     }
     return level
+}
+
+/**
+ * 鼠标拖拽横向滚动LazyRow（飞鼠/鼠标按住拖动浏览海报行）。
+ * 用 detectDragGestures 直接驱动 listState.scrollBy，兼容滚轮与 D-pad；
+ * 拖拽阈值由系统手势判定，短按仍可正常点击卡片进详情。
+ */
+@Composable
+fun Modifier.draggableRow(state: LazyListState): Modifier {
+    val scope = rememberCoroutineScope()
+    return this.pointerInput(state) {
+        detectDragGestures { _, dragAmount ->
+            // onDrag 非 suspend，用 rememberCoroutineScope 发起滚动
+            scope.launch { state.scrollBy(-dragAmount.x) }
+        }
+    }
 }
 
 /** 按 Tier 把 TMDB w342 换成 w500/w780；T0 返回 null（不发网络请求，本地色块占位） */

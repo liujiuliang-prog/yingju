@@ -1,21 +1,46 @@
 package com.truegrid.pinwei.tvnative
 
 import android.os.Bundle
-import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.VideoItem
 import com.truegrid.pinwei.tvnative.data.WorkItem
@@ -24,11 +49,15 @@ import com.truegrid.pinwei.tvnative.player.NoPlayerHint
 import com.truegrid.pinwei.tvnative.player.PlayerRouter
 import com.truegrid.pinwei.tvnative.ui.AccountMenuScreen
 import com.truegrid.pinwei.tvnative.ui.AuthFormScreen
+import com.truegrid.pinwei.tvnative.ui.FontSize
+import com.truegrid.pinwei.tvnative.ui.ThemeMode
+import com.truegrid.pinwei.tvnative.ui.UiLang
 import com.truegrid.pinwei.tvnative.ui.ChangePasswordScreen
 import com.truegrid.pinwei.tvnative.ui.DetailScreen
 import com.truegrid.pinwei.tvnative.ui.InfoScreen
 import com.truegrid.pinwei.tvnative.ui.InfoKind
 import com.truegrid.pinwei.tvnative.ui.MainScaffold
+import com.truegrid.pinwei.tvnative.ui.MeSettingsDialog
 import com.truegrid.pinwei.tvnative.ui.PersonDetailScreen
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
 import com.truegrid.pinwei.tvnative.ui.RailTab
@@ -50,10 +79,19 @@ class MainActivity : ComponentActivity() {
         // 阶段 B：注入 TokenStore 并用本地 token 恢复登录态（异步验票）
         inputVm.init(applicationContext)
         setContent {
-            PinweiTvTheme {
+            val langCode by inputVm.uiLangCode.collectAsState()
+            val fontSizeKey by inputVm.fontSizeKey.collectAsState()
+            val themeKey by inputVm.themeModeKey.collectAsState()
+            val lang = UiLang.fromCode(langCode) ?: UiLang.detectSystemLang()
+            PinweiTvTheme(
+                lang = lang,
+                fontSize = FontSize.fromKey(fontSizeKey),
+                themeMode = ThemeMode.fromKey(themeKey),
+            ) {
                 PinweiTvApp(
                     inputVm = inputVm,
                     onRootChanged = { atRoot = it },
+                    onExit = { finish() },
                 )
             }
         }
@@ -76,20 +114,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * 鼠标右键/侧键防误退：在首页根路由，鼠标来源的 BACK 不直接退出（吞掉并提示），
-     * 遥控器返回键不受影响，保证长辈用遥控器仍能正常退出。
-     * 同时兼容部分旧盒 KEYCODE_MENU（侧键）映射。
+     * D7/FB-050：鼠标与遥控器统一退出口径——不再在 Activity 层吞掉鼠标右键，
+     * 两条路径都交给 Compose BackHandler 弹「是否真的退出」确认框（默认「是」）。
+     * 仅保留 ACTION_DOWN 的默认分发，不拦截任何按键。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && atRoot) {
-            val fromMouse = event.source and InputDevice.SOURCE_MOUSE == InputDevice.SOURCE_MOUSE
-            val isBackLike = event.keyCode == KeyEvent.KEYCODE_BACK ||
-                event.keyCode == KeyEvent.KEYCODE_MENU
-            if (fromMouse && isBackLike) {
-                Toast.makeText(this, getString(R.string.exit_hint), Toast.LENGTH_SHORT).show()
-                return true
-            }
-        }
         return super.dispatchKeyEvent(event)
     }
 }
@@ -117,9 +146,11 @@ private sealed interface Screen {
 private fun PinweiTvApp(
     inputVm: MainViewModel,
     onRootChanged: (Boolean) -> Unit,
+    onExit: () -> Unit,
 ) {
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var confirmExit by remember { mutableStateOf(false) }
     var currentTab by remember { mutableStateOf(RailTab.Home) }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
@@ -137,11 +168,8 @@ private fun PinweiTvApp(
         }
     }
 
-    // 同步根路由标记给 Activity（鼠标右键防误退）
-    onRootChanged(screen is Screen.Home)
-
-    // 返回键：覆盖层逐层回首页；Home 层交给系统退出
-    BackHandler(enabled = screen !is Screen.Home) {
+    // 返回键：覆盖层逐层回首页；Home 层弹「是否真的退出」确认框（鼠标与遥控器统一，默认「是」）
+    BackHandler(enabled = screen !is Screen.Home && !confirmExit) {
         screen = when (screen) {
             is Screen.Player -> Screen.Detail((screen as Screen.Player).from)
             is Screen.Detail -> Screen.Home
@@ -152,15 +180,34 @@ private fun PinweiTvApp(
             Screen.Home -> Screen.Home
         }
     }
+    BackHandler(enabled = screen is Screen.Home && !confirmExit) {
+        confirmExit = true
+    }
+    // 确认框弹出时再按返回键=取消，避免直接闪退
+    BackHandler(enabled = confirmExit) {
+        confirmExit = false
+    }
 
     // 全局更新弹窗：覆盖任意页面。强制更新不可跳过（UpdateDialog 内部拦截返回键）。
     if (update.info != null && !update.dismissed) {
-        onRootChanged(false)   // 更新弹窗期间禁止鼠标右键误退
+        confirmExit = false
+        onRootChanged(false)   // 更新弹窗期间禁止误退
         UpdateDialog(
             info = update.info!!,
             onDismiss = { inputVm.dismissUpdate() },
         )
         return
+    }
+
+    // D7/FB-050：退出确认框，默认焦点在「是」，再按 OK 才退出
+    if (confirmExit) {
+        onRootChanged(false)
+        ExitConfirmDialog(
+            onConfirm = onExit,
+            onCancel = { confirmExit = false },
+        )
+    } else {
+        onRootChanged(screen is Screen.Home)
     }
 
     when (val s = screen) {
@@ -202,19 +249,15 @@ private fun PinweiTvApp(
             onBack = { screen = Screen.Home },
         )
 
-        Screen.Account -> if (auth.user != null) {
-            AccountMenuScreen(
-                user = auth.user!!,
+        Screen.Account -> {
+            // FB-057/FB-058：账户相关与设置统一为「我的」弹出菜单，游客态也可进设置
+            MeSettingsDialog(
                 vm = inputVm,
+                auth = auth,
                 autoCheck = autoCheck,
-                onToggleAutoCheck = { inputVm.setAutoCheckUpdate(!autoCheck) },
-                onCheckUpdate = { inputVm.checkUpdate(auto = false) },
+                onDismiss = { screen = Screen.Home },
                 onChangePassword = { screen = Screen.ChangePassword },
-                onBack = { screen = Screen.Home },
             )
-        } else {
-            // 未登录却进了账户页：回落首页
-            screen = Screen.Home
         }
 
         Screen.ChangePassword -> ChangePasswordScreen(
@@ -275,5 +318,55 @@ private fun PinweiTvApp(
                 NoPlayerHint(video = s.video, onBack = { screen = Screen.Detail(s.from) })
             }
         }
+    }
+}
+
+/** D7/FB-050：退出确认弹窗，默认焦点在「是」，再按 OK 才真正退出 */
+@Composable
+private fun ExitConfirmDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
+    val yesRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { yesRequester.requestFocus() } }
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            modifier = Modifier
+                .width(460.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(com.truegrid.pinwei.tvnative.ui.LocalPalette.current.Panel)
+                .border(1.dp, com.truegrid.pinwei.tvnative.ui.LocalPalette.current.Border, RoundedCornerShape(16.dp))
+                .padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(com.truegrid.pinwei.tvnative.ui.t("exit_confirm_title"), color = com.truegrid.pinwei.tvnative.ui.LocalPalette.current.Text,
+                fontSize = com.truegrid.pinwei.tvnative.ui.fs(26f), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                ExitConfirmButton(com.truegrid.pinwei.tvnative.ui.t("yes"), primary = true, focusRequester = yesRequester, onClick = onConfirm)
+                ExitConfirmButton(com.truegrid.pinwei.tvnative.ui.t("no"), primary = false, onClick = onCancel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExitConfirmButton(
+    text: String,
+    primary: Boolean,
+    focusRequester: FocusRequester? = null,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var mod = Modifier
+        .clip(RoundedCornerShape(10.dp))
+        .background(if (primary) (if (focused) Color(0xFFE8C46A) else Color(0xFFD4AF37)) else Color(0xFF26303F))
+        .border(2.dp, if (focused) Color(0xFFF4D98A) else Color.Transparent, RoundedCornerShape(10.dp))
+        .scale(if (focused) 1.06f else 1f)
+        .padding(horizontal = 36.dp, vertical = 12.dp)
+        .focusable(true)
+        .onFocusChanged { focused = it.isFocused }
+        .clickable(onClick = onClick)
+    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    Box(mod, contentAlignment = Alignment.Center) {
+        val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current
+        Text(text, color = if (primary) pal.OnAccent else pal.Text, fontSize = com.truegrid.pinwei.tvnative.ui.fs(22f), fontWeight = FontWeight.Bold)
     }
 }

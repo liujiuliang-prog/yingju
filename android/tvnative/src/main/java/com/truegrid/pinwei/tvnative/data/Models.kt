@@ -28,7 +28,12 @@ data class WorkItem(
     val region: String?,
     val slot: String?,          // home/grid 分区名，如"近期佳作"
     val slotKey: String?,
+    /** 非数字 id（榜单项如 db1292052 / m1600421 / imdbtt0111161），数字 id 时为 null */
+    val extId: String? = null,
 ) {
+    /** 列表 key：兼容数字与字符串 id，避免榜单卡片 id 全为 0 导致 key 重复 */
+    val itemKey: String get() = extId ?: id.toString()
+
     /** 评分展示：优先豆瓣，其次 vote_avg */
     val scoreText: String
         get() = when {
@@ -293,10 +298,16 @@ data class GeoInfo(
             )
 }
 
-/** 首页分区：把一批作品聚合成一行 */
+/**
+ * 首页分区：把一批作品聚合成一行。
+ * [key] 为该行的换批标识（movie/series/variety/anime），[offset] 为当前批次偏移，
+ * 供「每栏右侧各自换一批」按栏目独立轮换（FB-039/040）。
+ */
 data class ContentRow(
     val title: String,
     val items: List<WorkItem>,
+    val key: String = "",
+    val offset: Int = 0,
 )
 
 // ==================== 阶段 B：账户与登录 ====================
