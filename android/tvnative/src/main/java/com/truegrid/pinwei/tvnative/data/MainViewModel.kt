@@ -800,7 +800,8 @@ class MainViewModel : ViewModel() {
      * 趋势页（定稿 v2 第三章）：热播与榜单浏览，绝非筛选。
      * - 大类型：电影 / 电视剧 / 综艺 / 动画；国别筛选保留（中文），不含语言维度；
      * - 排序：热播 hot/rating/year，榜单 default/rating/hot/year；
-     * - 榜单：各大类型多个榜单，均设默认榜单避免空显示；动画榜基于 /v1/hot?group=anime_hot。
+     * - 榜单：电影/电视剧/综艺各有多个榜单并设默认；动画无独立榜单，仅在热播动画提供
+     *   「热度/评分/新旧」排序 + 地区筛选（后端对 anime 的 genres/score_min 无效，不提供题材等筛选）。
      */
     fun loadTrend(
         tabKey: String,
@@ -823,17 +824,11 @@ class MainViewModel : ViewModel() {
             try {
                 withTimeout(30_000L) {
                     val reg = FilterSpec.recoRegionParam(region, tab.typeKey)
-                    val r = if (tab.kind == "hot" || effChart in FilterSpec.ANIME_CHART_KEYS) {
-                        // v2 第三章：不含语言维度，langTags 固定 all
-                        val group = if (tab.kind == "hot") tab.group else "anime_hot"
-                        val animSort = when (effChart) {
-                            "anime_rating" -> "rating"
-                            "anime_year" -> "year"
-                            else -> effSort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot"
-                        }
-                        ApiClient.hotBoard(group, region = reg, langTags = "all",
-                            minScore = minScore, yearFrom = yearFrom,
-                            sort = if (effChart in FilterSpec.ANIME_CHART_KEYS) animSort else effSort)
+                    val r = if (tab.kind == "hot") {
+                        // v2 第三章：不含语言维度，langTags 固定 all；动画仅热度/评分/新旧 + 地区
+                        val sortHot = effSort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot"
+                        ApiClient.hotBoard(tab.group, region = reg, langTags = "all",
+                            minScore = "0", yearFrom = "0", sort = sortHot)
                     } else {
                         val raw = ApiClient.chartDetail(effChart, sort = effSort)
                         // 电影榜归类保护：只保留 workType == movie

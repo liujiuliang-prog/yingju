@@ -4670,10 +4670,10 @@ const BOARD_TABS = [
   {key:'hot_anime', titleKey:'热播动画', kind:'hot', group:'anime_hot'},
   {key:'chart_movie', titleKey:'电影榜单', kind:'chart'},
   {key:'chart_tv', titleKey:'电视剧榜单', kind:'chart'},
-  {key:'chart_variety', titleKey:'综艺榜单', kind:'chart'},
-  {key:'chart_anime', titleKey:'动画榜单', kind:'chart'}
+  {key:'chart_variety', titleKey:'综艺榜单', kind:'chart'}
 ];
-const ANIME_CHART_KEYS = new Set(['anime_hot','anime_rating','anime_year']);
+// 动画颗粒度粗：后端 /v1/charts 无动画榜单，/v1/filter/query 对 genres/score_min 无效；
+// 仅在「热播动画」提供「热度/评分/新旧」排序 + 地区筛选，不设伪榜单。
 // 各榜单标签页内部的候选项；顺序即显示顺序，第一项为无语言上下文时的缺省。
 // v0.8.0 榜单下级按用户清单：电影＝实时热门/一周口碑/豆瓣Top250/IMDb Top200/Filmarks 热门(トレンド、おすすめ)；
 // 剧集＝实时热门电视 + 中日韩美各语言口碑榜（中文选豆瓣、日文选 Filmarksおすすめ）。
@@ -4689,9 +4689,7 @@ const CHART_PICKS = {
   chart_tv:[['hot_tv','实时热门电视'],['rank_tv_cn','中文口碑剧集榜 · 豆瓣'],['rank_tv_filmarks','Filmarks推荐电视剧榜'],
     ['classic_jp_tv','日本经典剧集榜'],['classic_kr_tv','韩国经典剧集榜'],
     ['rank_tv_kr','韩国口碑剧集榜'],['rank_tv_us','美国口碑剧集榜'],['rank_tv_global','全球口碑剧集榜']],
-  chart_variety:[['rank_variety_cn','国内口碑综艺榜'],['rank_variety_world','国外口碑综艺榜']],
-  // 后端 /v1/charts 无动画专属 key；基于真实 /v1/hot?group=anime_hot 按三种排序呈现，默认首项不空显
-  chart_anime:[['anime_hot','热门动画榜'],['anime_rating','动画评分榜'],['anime_year','动画新片榜']]
+  chart_variety:[['rank_variety_cn','国内口碑综艺榜'],['rank_variety_world','国外口碑综艺榜']]
 };
 const TV_CHART_KEYS = new Set(['hot_tv','rank_tv_cn','rank_tv_filmarks','classic_jp_tv','classic_kr_tv',
   'rank_tv_kr','rank_tv_us','rank_tv_global']);
@@ -4705,7 +4703,7 @@ const MOBILE_HOME_TABS = [
   ['movie','电影',CHART_PICKS.chart_movie.map(x=>x[0])],
   ['tv','剧集',CHART_PICKS.chart_tv.map(x=>x[0])],
   ['variety','综艺',CHART_PICKS.chart_variety.map(x=>x[0])],
-  ['anime','动画',CHART_PICKS.chart_anime.map(x=>x[0])]
+  ['anime','动画',['hot_anime']]
 ];
 const CHART_LABEL=(()=>{const m={taste:'猜你口味'};Object.values(CHART_PICKS).flat().forEach(([k,l])=>{m[k]=l;});return m;})();
 // v0.6.1 地区 6 组：华语统合大陆/港澳台及新马华语文化圈，规避区划争议；不单列港台为「国家」。
@@ -6608,13 +6606,6 @@ async function loadBoard(key){
         +'&yearFrom='+encodeURIComponent(f.yearFrom||'0')
         +'&sort='+encodeURIComponent(f.sort));
       items=(d.items||[]).map(normCard);
-    } else if(ANIME_CHART_KEYS.has(ckey)){
-      // 动画榜单：/v1/charts 无动画 key，基于真实 /v1/hot?group=anime_hot 按对应排序呈现
-      const asort=ckey==='anime_rating'?'rating':ckey==='anime_year'?'year':'hot';
-      const d=await api('/v1/hot?group=anime_hot&region=all&langTags=all&minScore=0&yearFrom=0&sort='+encodeURIComponent(asort));
-      items=(d.items||[]).map(normCard);
-      const ap=CHART_PICKS.chart_anime.find(([k])=>k===ckey);
-      state.chartMeta[ckey]={title:ap?ap[1]:'热门动画榜',count:items.length,note:'基于热门动画池排序',total:items.length};
     } else {
       // 榜单也支持排序：后端 /v1/charts 已接收 sort 并调用 _sort_items，前端必须下推。
       const d=await api('/v1/charts?key='+encodeURIComponent(ckey)+'&sort='+encodeURIComponent(bSort));
@@ -6677,13 +6668,16 @@ function boardFilterGroups(){
   const groups=[];
   if(tb.kind==='chart'){
     groups.push({key:'chart',title:t('榜单'),multi:false,opts:(CHART_PICKS[tb.key]||[]).map(([k,l])=>[k,t(l)])});
+  }else if(tb.key==='hot_anime'){
+    // 动画颗粒度粗：仅「热度/评分/新旧」排序 + 地区筛选，不提供题材/时间/评分/语言等无效维度
+    groups.push({key:'region',title:t('地区'),multi:false,opts:BOARD_REGIONS.map(([v,l])=>[v,t(l)])});
   }else{
     groups.push({key:'yearFrom',title:t('时间'),multi:false,opts:BOARD_YEARS.map(([v,l])=>[v,t(l)])});
     groups.push({key:'region',title:t('地区'),multi:false,opts:BOARD_REGIONS.map(([v,l])=>[v,t(l)])});
     groups.push({key:'minScore',title:t('评分'),multi:false,opts:BOARD_SCORES.map(([v,l])=>[v,t(l)])});
   }
-  // 定稿 v2 第三章：趋势不含语言维度；动画榜单三档即排序，不重复显示排序项
-  if(tb.key!=='chart_anime')groups.push({key:'sort',title:t('排序'),multi:false,
+  // 定稿 v2 第三章：趋势不含语言维度；排序项统一显示（动画为热度/评分/新旧）
+  groups.push({key:'sort',title:t('排序'),multi:false,
     opts:(tb.kind==='chart'?CHART_SORTS:BOARD_SORTS).map(([v,l])=>[v,t(l)])});
   return groups;
 }
@@ -7291,7 +7285,7 @@ function bindChartPicker(root,tb){
   sel.onchange=()=>{ state.chartPick[tb.key]=sel.value; renderBoard(tb.key); };
 }
 // v1.1：竖版「热播 / 榜单」两个一级菜单各自的二级 Tab（电影 / 剧集 / 综艺）
-const HOT_SUBTABS=[['hot_movie','电影'],['hot_tv','剧集'],['hot_variety','综艺']];
+const HOT_SUBTABS=[['hot_movie','电影'],['hot_tv','剧集'],['hot_variety','综艺'],['hot_anime','动画']];
 const CHART_SUBTABS=[['chart_movie','电影榜'],['chart_tv','剧集榜'],['chart_variety','综艺榜']];
 async function renderBoard(key){
   setBoardFocus(key);

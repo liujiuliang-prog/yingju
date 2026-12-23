@@ -204,12 +204,8 @@ object FilterSpec {
         TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = listOf(
             "rank_variety_cn" to "国内口碑综艺榜", "rank_variety_world" to "国外口碑综艺榜",
         )),
-        // 后端 /v1/charts 无动画专属 key；动画榜单基于真实 /v1/hot?group=anime_hot 按三种排序呈现，
-        // 默认「热门动画榜」保证不空显，不编造榜单名。
-        TrendTab("chart_anime", "动画榜单", "chart", typeKey = "type_anime", picks = listOf(
-            "anime_hot" to "热门动画榜", "anime_rating" to "动画评分榜", "anime_year" to "动画新片榜",
-        )),
+        // 动画（anime）数据颗粒度粗：后端 /v1/charts 无动画榜单、/v1/filter/query 对 genres/score_min 无效；
+        // 按产品口径仅在「热播动画」提供「热度/评分/新旧」排序 + 地区筛选，不设伪榜单、不提供题材等无效筛选。
     )
     val CHART_MOVIE_KEYS = TREND_TABS.first { it.key == "chart_movie" }.picks.map { it.first }.toSet()
-    val ANIME_CHART_KEYS = TREND_TABS.first { it.key == "chart_anime" }.picks.map { it.first }.toSet()
 }

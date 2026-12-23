@@ -627,6 +627,8 @@ fun AccountHelpScreen(
 // ==================== 趋势（定稿 v2 第三章：热播 + 榜单，绝非筛选） ====================
 
 private val TREND_TYPES = listOf("type_movie", "type_series", "type_variety", "type_anime")
+// 动画无独立榜单数据（/v1/charts 无 anime key），不造伪榜单；榜单行只列电影/电视剧/综艺。
+private val TREND_CHART_TYPES = listOf("type_movie", "type_series", "type_variety")
 private fun trendTabKey(mode: String, typeKey: String): String {
     val t = when (typeKey) {
         "type_series" -> "tv"
@@ -641,7 +643,8 @@ private fun trendTabKey(mode: String, typeKey: String): String {
  * 趋势页（定稿 v2 第三章，替换 v1 T3/T5/T6）：
  * - 热播与榜单分开呈现，与「筛选」彻底分离；
  * - 大类型电影/电视剧/综艺/动画 + 国别（中文，不含语言维度）+ 排序 + 榜单；
- * - 每个大类型下有多个榜单，设缺省默认榜单，进入即出作品，不空显。
+ * - 电影/电视剧/综艺各设缺省默认榜单，进入即出作品；动画按产品口径仅「热度/评分/新旧」
+ *   排序 + 地区筛选（颗粒度粗， genres/score_min 无效，无独立榜单，不造伪榜单）。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -693,7 +696,7 @@ fun TrendScreen(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(opt("tab_chart"), color = TvSpec.Dim, fontSize = fs(18f))
-            TREND_TYPES.forEach { tk ->
+            TREND_CHART_TYPES.forEach { tk ->
                 Chip(opt(tk), selected = isChart && typeKey == tk, onClick = {
                     mode = "chart"; typeKey = tk; chartKey = ""; region = "all"
                 })
@@ -718,7 +721,7 @@ fun TrendScreen(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("sort_by"), color = TvSpec.Dim, fontSize = fs(18f))
-            val sorts = if (isChart && tab.typeKey != "type_anime") FilterSpec.CHART_SORTS else FilterSpec.BOARD_SORTS
+            val sorts = if (isChart) FilterSpec.CHART_SORTS else FilterSpec.BOARD_SORTS
             sorts.forEach { (labelKey, value) ->
                 Chip(opt(labelKey), selected = effSort == value, onClick = {
                     if (isChart) sortChart = value else sortHot = value
