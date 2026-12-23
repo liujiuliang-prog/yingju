@@ -1,0 +1,323 @@
+{
+ "meta": {
+  "total": 52,
+  "new_id": 43,
+  "alias_normalize": 9,
+  "unmatched": 13,
+  "source": "TMDB 包C person_id_fix.csv"
+ },
+ "aliases": {
+  "李世荣": {
+   "tmdb_person_id": 1257142,
+   "original_name": "李世荣",
+   "kind": "new_id",
+   "note": "C1: 精确命中本地TMDB缓存(姓名/别名)"
+  },
+  "科琳·雷德格雷夫": {
+   "tmdb_person_id": 13328,
+   "original_name": "Corin Redgrave",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Corin Redgrave)"
+  },
+  "塞缪尔·L·杰克逊": {
+   "tmdb_person_id": 2231,
+   "original_name": "Samuel L. Jackson",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Samuel L. Jackson)"
+  },
+  "蒂莫西·柴勒梅德": {
+   "tmdb_person_id": 1190668,
+   "original_name": "Timothée Chalamet",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Timothée Chalamet)"
+  },
+  "阿诺·施瓦辛格": {
+   "tmdb_person_id": 1100,
+   "original_name": "阿诺德·施瓦辛格",
+   "kind": "new_id",
+   "note": "C1: 高置信模糊匹配(候选首位 阿诺德·施瓦辛格, 相似度 0.92, 部门一致)"
+  },
+  "科林·费斯": {
+   "tmdb_person_id": 5472,
+   "original_name": "科林·费尔斯",
+   "kind": "alias_normalize",
+   "note": "C1: 高置信模糊匹配(候选首位 科林·费尔斯, 相似度 0.89, 部门一致)"
+  },
+  "路易·加瑞尔": {
+   "tmdb_person_id": 16269,
+   "original_name": "Louis Garrel",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Louis Garrel)"
+  },
+  "阿尔贝托·索迪": {
+   "tmdb_person_id": 45982,
+   "original_name": "阿尔贝托·索尔迪",
+   "kind": "new_id",
+   "note": "C1: 高置信模糊匹配(候选首位 阿尔贝托·索尔迪, 相似度 0.92, 部门一致)"
+  },
+  "卡卓尔": {
+   "tmdb_person_id": 55061,
+   "original_name": "Kajol",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Kajol)"
+  },
+  "杨丽花": {
+   "tmdb_person_id": 1907625,
+   "original_name": "Yang Li-Hua",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Yang Lihua)"
+  },
+  "李圣旻": {
+   "tmdb_person_id": 141548,
+   "original_name": "李星民",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(이성민)"
+  },
+  "李胜基": {
+   "tmdb_person_id": 1250842,
+   "original_name": "李升基",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(이승기)"
+  },
+  "崔西秀": {
+   "tmdb_person_id": 1447365,
+   "original_name": "崔嬉序",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(최희서)"
+  },
+  "刘海镇": {
+   "tmdb_person_id": 84996,
+   "original_name": "柳海真",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(유해진)"
+  },
+  "金香奇": {
+   "tmdb_person_id": 1128106,
+   "original_name": "金香起",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(김향기)"
+  },
+  "肖恩·潘": {
+   "tmdb_person_id": 2228,
+   "original_name": "Sean Penn",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Sean Penn)"
+  },
+  "阿尔伯特·布鲁克斯": {
+   "tmdb_person_id": 13,
+   "original_name": "Albert Brooks",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Albert Brooks)"
+  },
+  "朱莉娅·安": {
+   "tmdb_person_id": 5265536,
+   "original_name": "Julia Ann",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Julia Ann)"
+  },
+  "格蕾丝·摩尔": {
+   "tmdb_person_id": 591344,
+   "original_name": "Grace Moore",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Grace Moore)"
+  },
+  "拉斯·米科尔森": {
+   "tmdb_person_id": 71158,
+   "original_name": "Lars Mikkelsen",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Lars Mikkelsen)"
+  },
+  "奥勒·雷米克": {
+   "tmdb_person_id": 855,
+   "original_name": "Lee Remick",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Lee Remick)"
+  },
+  "樊尚·卡塞尔": {
+   "tmdb_person_id": 1925,
+   "original_name": "Vincent Cassel",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Vincent Cassel)"
+  },
+  "休·博内威利": {
+   "tmdb_person_id": 19923,
+   "original_name": "Hugh Bonneville",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Hugh Bonneville)"
+  },
+  "路易斯·托萨尔": {
+   "tmdb_person_id": 16867,
+   "original_name": "Luis Tosar",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Luis Tosar)"
+  },
+  "西蒙娜·西涅奥雷": {
+   "tmdb_person_id": 12266,
+   "original_name": "Simone Signoret",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Simone Signoret)"
+  },
+  "利诺·文图拉": {
+   "tmdb_person_id": 15397,
+   "original_name": "Lino Ventura",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Lino Ventura)"
+  },
+  "劳伦斯·奥利维尔": {
+   "tmdb_person_id": 3359,
+   "original_name": "Laurence Olivier",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Laurence Olivier)"
+  },
+  "玛丽·吉莲": {
+   "tmdb_person_id": 54227,
+   "original_name": "Marie Gillain",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Marie Gillain)"
+  },
+  "维吉妮·艾菲拉": {
+   "tmdb_person_id": 118178,
+   "original_name": "Virginie Efira",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Virginie Efira)"
+  },
+  "玛杜丽·迪克西特": {
+   "tmdb_person_id": 76232,
+   "original_name": "Madhuri Dixit",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Madhuri Dixit)"
+  },
+  "克里斯汀·韦格": {
+   "tmdb_person_id": 41091,
+   "original_name": "Kristen Wiig",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Kristen Wiig)"
+  },
+  "阿杰·德乌根": {
+   "tmdb_person_id": 42803,
+   "original_name": "Ajay Devgn",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Ajay Devgn)"
+  },
+  "卡特里娜·卡伊夫": {
+   "tmdb_person_id": 81869,
+   "original_name": "Katrina Kaif",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Katrina Kaif)"
+  },
+  "阿里·扎法尔": {
+   "tmdb_person_id": 127787,
+   "original_name": "Ali Zafar",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Ali Zafar)"
+  },
+  "阿布舍克·巴强": {
+   "tmdb_person_id": 35793,
+   "original_name": "Abhishek Bachchan",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Abhishek Bachchan)"
+  },
+  "迭戈·卡塔诺": {
+   "tmdb_person_id": 112129,
+   "original_name": "Diego Cataño",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Diego Cataño)"
+  },
+  "埃娃·隆戈里亚": {
+   "tmdb_person_id": 52605,
+   "original_name": "Eva Longoria",
+   "kind": "alias_normalize",
+   "note": "C1: /search/person 精确命中(Eva Longoria)"
+  },
+  "芭芭拉·莫里": {
+   "tmdb_person_id": 119817,
+   "original_name": "Bárbara Mori",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Bárbara Mori)"
+  },
+  "塞西莉亚·苏亚雷斯": {
+   "tmdb_person_id": 25911,
+   "original_name": "Cecilia Suárez",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Cecilia Suárez)"
+  },
+  "丹尼尔·吉梅内斯·卡乔": {
+   "tmdb_person_id": 1603,
+   "original_name": "Daniel Giménez Cacho",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Daniel Giménez Cacho)"
+  },
+  "路易斯·格内科": {
+   "tmdb_person_id": 936254,
+   "original_name": "Luis Gerardo Méndez",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Luis Gerardo Méndez)"
+  },
+  "吕克·雅克": {
+   "tmdb_person_id": 18525,
+   "original_name": "Luc Jacquet",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Luc Jacquet)"
+  },
+  "弗朗索瓦·欧容": {
+   "tmdb_person_id": 4387,
+   "original_name": "François Ozon",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(François Ozon)"
+  },
+  "彭力·云旦拿域安": {
+   "tmdb_person_id": 69991,
+   "original_name": "Pen-Ek Ratanaruang",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Pen-Ek Ratanaruang)"
+  },
+  "朱利安·施纳贝尔": {
+   "tmdb_person_id": 7482,
+   "original_name": "Julian Schnabel",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Julian Schnabel)"
+  },
+  "洪尚秀": {
+   "tmdb_person_id": 150975,
+   "original_name": "Hong Sang-soo",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Hong Sang-soo)"
+  },
+  "玛伦·阿德": {
+   "tmdb_person_id": 40476,
+   "original_name": "Maren Ade",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Maren Ade)"
+  },
+  "维尔纳·赫尔佐格": {
+   "tmdb_person_id": 6818,
+   "original_name": "Werner Herzog",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Werner Herzog)"
+  },
+  "若泽·帕迪利亚": {
+   "tmdb_person_id": 52576,
+   "original_name": "José Padilha",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(José Padilha)"
+  },
+  "诺亚·鲍姆巴赫": {
+   "tmdb_person_id": 5656,
+   "original_name": "Noah Baumbach",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Noah Baumbach)"
+  },
+  "克里斯托夫·奥诺雷": {
+   "tmdb_person_id": 76910,
+   "original_name": "Christophe Honoré",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Christophe Honoré)"
+  },
+  "布鲁诺·杜蒙": {
+   "tmdb_person_id": 95901,
+   "original_name": "Bruno Dumont",
+   "kind": "new_id",
+   "note": "C1: /search/person 精确命中(Bruno Dumont)"
+  }
+ }
+}
