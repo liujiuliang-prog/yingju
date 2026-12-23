@@ -134,7 +134,7 @@ fun MeSettingsDialog(
             // 账户相关（已登录）
             if (auth.isLoggedIn) {
                 Spacer(Modifier.height(4.dp))
-                Text(t("account_security"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                // T11：与界面语言/字号/背景并列为同一级菜单，不再单独分组
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MenuChip(t("change_password"), onClick = onChangePassword)
                     MenuChip(

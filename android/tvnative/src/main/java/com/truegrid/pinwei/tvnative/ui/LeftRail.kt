@@ -69,6 +69,8 @@ fun LeftRail(
     onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
     onAccount: () -> Unit,
+    onLanguage: () -> Unit,
+    onRailFocus: () -> Unit,
     railListRequester: FocusRequester,
     accountRequester: FocusRequester,
     contentRequester: FocusRequester? = null,
@@ -76,12 +78,13 @@ fun LeftRail(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .width(264.dp)
+            .width(208.dp)
             .background(TvSpec.Panel)
             .border(width = 1.dp, color = TvSpec.Border, shape = RoundedCornerShape(0.dp))
             .padding(horizontal = 18.dp, vertical = TvSpec.SafeVertical)
             .focusGroup()
-            .focusRestorer { railListRequester },
+            .focusRestorer { railListRequester }
+            .onFocusChanged { if (it.hasFocus) onRailFocus() },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // 品牌标识
@@ -105,6 +108,16 @@ fun LeftRail(
         }
 
         Spacer(Modifier.weight(1f))
+
+        // T4：左栏语言切换入口，与「我的」设置中心语言项一致
+        RailAccountButton(
+            primary = false,
+            icon = "文",
+            label = t("setting_language"),
+            sub = "",
+            onClick = onLanguage,
+            contentRequester = contentRequester,
+        )
 
         // 底部账户区
         AccountRailSection(
@@ -199,7 +212,7 @@ private fun AccountRailSection(
                 primary = false,
                 icon = "⌨",
                 label = t("password_login"),
-                sub = "键盘/鼠标输入账密",
+                sub = "",
                 onClick = onPasswordLogin,
                 contentRequester = contentRequester,
             )

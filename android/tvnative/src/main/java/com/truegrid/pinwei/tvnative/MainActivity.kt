@@ -307,6 +307,8 @@ private fun PinweiTvApp(
 
         is Screen.Info -> InfoScreen(
             kind = s.kind,
+            vm = inputVm,
+            auth = auth,
             onBack = { screen = Screen.Home },
         )
 

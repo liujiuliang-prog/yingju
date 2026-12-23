@@ -2285,7 +2285,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
         <div class="nav-sub hidden" id="trend-side"><div id="trend-tree"></div></div>
       </div>
       <div class="nav-group" data-group="discover">
-        <button class="nav-item focusable" data-nav="discover" data-nav-root="discover" aria-expanded="false"><span class="nav-ico">◇</span><span data-i18n="发现">发现</span><span class="nav-caret">›</span></button>
+        <button class="nav-item focusable" data-nav="discover" data-nav-root="discover" aria-expanded="false"><span class="nav-ico">◇</span><span data-i18n="筛选">筛选</span><span class="nav-caret">›</span></button>
         <div class="nav-sub hidden" id="discover-side">
           <div class="sp-head"><span data-i18n="筛选">筛选</span><button class="sp-toggle focusable" id="clear-filters-side" data-i18n="清空全部">清空全部</button><button class="sp-toggle focusable" id="open-filter" aria-expanded="false" data-i18n="筛选">筛选</button></div>
           <div id="filter-panel"></div>
@@ -2356,7 +2356,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 
   <nav class="bottom-tabs" id="bottom-tabs">
     <button class="focusable" data-nav="trend"><span class="bi">◈</span><span data-i18n="趋势">趋势</span></button>
-    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
+    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="筛选">筛选</span></button>
     <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
@@ -3839,7 +3839,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '发送临时密码': '发送临时密码',
         '用临时密码登录': '用临时密码登录',
         '返回登录': '返回登录',
-        '我提交的反馈': '我提交的反馈',
+        '我提交的反馈': '反馈和投诉', '反馈和投诉': '反馈和投诉',
         '帮助与关于': '帮助与关于',
         '账号管理': '账号管理',
         '登录以同步你的标记': '登录以同步你的标记',
@@ -3869,7 +3869,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '发送临时密码': '發送臨時密碼',
         '用临时密码登录': '用臨時密碼登入',
         '返回登录': '返回登入',
-        '我提交的反馈': '我提交的回饋',
+        '我提交的反馈': '回饋和投訴', '反馈和投诉': '回饋和投訴',
         '帮助与关于': '說明與關於',
         '账号管理': '帳號管理',
         '登录以同步你的标记': '登入以同步你的標記',
@@ -3899,7 +3899,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '发送临时密码': 'Send temporary code',
         '用临时密码登录': 'Sign in with code',
         '返回登录': 'Back to sign in',
-        '我提交的反馈': 'My feedback',
+        '我提交的反馈': 'Feedback & Complaints', '反馈和投诉': 'Feedback & Complaints',
         '帮助与关于': 'Help & about',
         '账号管理': 'Account',
         '登录以同步你的标记': 'Sign in to sync your marks',
@@ -3929,7 +3929,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '发送临时密码': '一時パスワードを送信',
         '用临时密码登录': '一時パスワードでログイン',
         '返回登录': 'ログインに戻る',
-        '我提交的反馈': '送信したフィードバック',
+        '我提交的反馈': 'フィードバック・ご意見', '反馈和投诉': 'フィードバック・ご意見',
         '帮助与关于': 'ヘルプと概要',
         '账号管理': 'アカウント管理',
         '登录以同步你的标记': 'ログインして記録を同期',
@@ -3959,7 +3959,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '发送临时密码': '임시 비밀번호 보내기',
         '用临时密码登录': '임시 비밀번호로 로그인',
         '返回登录': '로그인으로 돌아가기',
-        '我提交的反馈': '내가 보낸 의견',
+        '我提交的反馈': '피드백 및 신고', '反馈和投诉': '피드백 및 신고',
         '帮助与关于': '도움말 및 정보',
         '账号管理': '계정 관리',
         '登录以同步你的标记': '로그인해 기록을 동기화',
@@ -9669,7 +9669,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function _renderBoard() {
     _renderBoard = _asyncToGenerator(_regenerator().m(function _callee35(key) {
       var _state$chartMeta$ck3;
-      var tb, ck, isChart, root, isMobile, chartTitle, subTabs, curKey, pickerHTML, headHTML, seq, items, cnt, sub, metaCount, _state$chartMeta$ck4, n, bg;
+      var tb, ck, isChart, root, isMobile, chartTitle, subTabs, curKey, pickerHTML, headHTML, modeBarHTML, seq, items, cnt, sub, metaCount, _state$chartMeta$ck4, n, bg;
       return _regenerator().w(function (_context35) {
         while (1) switch (_context35.n) {
           case 0:
@@ -9685,13 +9685,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             pickerHTML = isChart ? isMobile ? chartPickerHTML(tb) : '' : hotFilterBarHTML();
             headHTML = isMobile ? "<div class=\"page-head\"><h1 class=\"keep\">".concat(esc(chartTitle), "</h1><div class=\"sub\"></div></div>") : "<div class=\"board-meta\"><span class=\"board-meta-count\" id=\"board-count\"></span></div>";
-            root.innerHTML = (isMobile ? "<div class=\"page-tabs mhome-tabs\" id=\"board-subtabs\">".concat(subTabs.map(function (_ref122) {
+            modeBarHTML = isMobile ? "<div class=\"page-tabs\" id=\"board-kind-tabs\"><button class=\"focusable ".concat(isChart ? '' : 'on', "\" data-bkind=\"hot\">").concat(t('热播'), "</button><button class=\"focusable ").concat(isChart ? 'on' : '', "\" data-bkind=\"chart\">").concat(t('榜单'), "</button></div>") : '';
+            root.innerHTML = modeBarHTML + (isMobile ? "<div class=\"page-tabs mhome-tabs\" id=\"board-subtabs\">".concat(subTabs.map(function (_ref122) {
               var _ref123 = _slicedToArray(_ref122, 2),
                 k = _ref123[0],
                 l = _ref123[1];
               return "<button class=\"focusable ".concat(k === curKey ? 'on' : '', "\" data-bsub=\"").concat(esc(k), "\">").concat(t(l), "</button>");
             }).join(''), "</div>") : '') + headHTML + pickerHTML + "".concat(isChart ? "<div class=\"chart-note\" id=\"chart-note\">".concat(esc(((_state$chartMeta$ck3 = state.chartMeta[ck]) === null || _state$chartMeta$ck3 === void 0 ? void 0 : _state$chartMeta$ck3.note) || ''), "</div>") : '', "\n    <div id=\"board-grid\"><div class=\"skeleton\"></div></div>");
             if (!isChart) bindHotFilterBar(root);else bindChartPicker(root, tb);
+            if (isMobile) $$('#board-kind-tabs [data-bkind]', root).forEach(function (b) {
+              return b.onclick = function () {
+                var kind = b.dataset.bkind;
+                state.navRoot = kind;
+                state.boardTab = kind === 'chart' ? 'chart_movie' : 'hot_movie';
+                renderBoard(state.boardTab);
+              };
+            });
             if (isMobile) $$('#board-subtabs [data-bsub]', root).forEach(function (b) {
               return b.onclick = function () {
                 var k = b.dataset.bsub;
@@ -9905,11 +9914,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         act: 'logout',
         label: t('退出登录'),
         danger: true
-      }]) + "</div>";
+      }]) + "".concat(row('me-helpentry', '?', t('帮助与关于')), "\n    ").concat(row('me-myfeedback', '✎', t('反馈和投诉')), "\n    ").concat(row('me-support-entry', '☕', don('support')), "\n  </div>");
     } else {
       cards += "<div class=\"me-card\">".concat(row('me-login-entry', '⇥', t('登录'))).concat(row('me-register-entry', '✎', t('注册'))).concat(row('me-lang-entry', '⌨', t('界面语言'), langNow), "</div>");
+      cards += "<div class=\"me-card\">\n    ".concat(row('me-helpentry', '?', t('帮助与关于')), "\n    ").concat(row('me-myfeedback', '✎', t('反馈和投诉')), "\n    ").concat(row('me-support-entry', '☕', don('support')), "\n  </div>");
     }
-    cards += "<div class=\"me-card\">\n    ".concat(row('me-helpentry', '?', t('帮助与关于')), "\n    ").concat(row('me-myfeedback', '✎', t('我提交的反馈')), "\n    ").concat(row('me-support-entry', '☕', don('support')), "\n  </div>");
     var _lv = localAppVersion();
     var _auto = getAutoUpdate();
     var fontNow = {
