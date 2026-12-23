@@ -1,0 +1,1871 @@
+{
+ "meta": {
+  "category": "其它男",
+  "version": "v0.3修正版",
+  "source": "第三方修订版（唯一权威基准，2026-12-23 用户上传）",
+  "total": 22,
+  "grade_counts": {
+   "S": 4,
+   "A": 11,
+   "B": 7
+  },
+  "match_type_counts": {
+   "EXACT": 28,
+   "NEAR": 47,
+   "STRONG": 15
+  },
+  "similarity_kinds": 67,
+  "similarity_range": [
+   0.455001,
+   0.980001
+  ],
+  "note": "平替结果/相似度/匹配类型/来源均取自 v0.3 修正版；v0.1/v0.2/无后缀版本已作废。合理空缺（出生年未知/偶像无TMDB条目/平替不足5个）保留为空，不编造。"
+ },
+ "items": [
+  {
+   "tmdb_person_id": "1253360",
+   "name": "佩德罗·帕斯卡",
+   "original_name": "Pedro Pascal",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "S",
+   "accolade_type": "Accolade_Award",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1975.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Melancholy",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Style_MicroExpr、Style_Natural、Func_Typecast",
+   "career_tier": "{\"grade\": \"S\", \"accolade_type\": \"Accolade_Award\"}",
+   "soft_tags_zh": "忧郁破碎、正统古典、清冷骨相、细腻微表情、生活流自然派、本色风格化、权威奖项派",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:1253360",
+   "tv_count": 2,
+   "works": "毒枭(Javier Peña)；曼达洛人(Din Djarin / The Mandalorian)",
+   "substitutes_top5": [
+    {
+     "name": "约翰·雷吉扎莫",
+     "tmdb_person_id": "",
+     "grade": "",
+     "score": 0.971201,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.665001,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.6649,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.6648,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.6647,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "564089",
+   "name": "Roberto Mateos",
+   "original_name": "Roberto Mateos",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1963.0",
+   "gen_zh": "1960后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、细腻微表情、生活流自然派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:564089",
+   "tv_count": 7,
+   "works": "Acorralada(Francisco \"Paco\" Vásquez)；Más Sabe el Diablo(León Beltrán)；¿Dónde está Elisa?(Bruno Cáceres)；Mi Corazón Insiste en Lola Volcán(Tiberio Guzmán / Carlos González)；Doña Bárbara(Lorenzo Barquero Luzardo)；Santa Diabla(Patricio Vidal)；枭龙：武士归来(Epigmenio Moncada)",
+   "substitutes_top5": [
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.9799,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.9798,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.9797,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "约翰·雷吉扎莫",
+     "tmdb_person_id": "",
+     "grade": "",
+     "score": 0.665001,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "1233733",
+   "name": "Jorge Luis Pila",
+   "original_name": "Jorge Luis Pila",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1972.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、细腻微表情、生活流自然派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:1233733",
+   "tv_count": 6,
+   "works": "Acorralada(Diego Suárez)；Más Sabe el Diablo(Jimmy Cardona)；¿Dónde está Elisa?(Cristóbal Rivas)；勇敢的心(Miguel Valdez)；Aurora(Lorenzo Lobos)；La Casa de al Lado(Matías Santamaría Hurtado)",
+   "substitutes_top5": [
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.9799,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.9798,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.9797,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "佩德罗·帕斯卡",
+     "tmdb_person_id": "1253360",
+     "grade": "S",
+     "score": 0.665001,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "1696351",
+   "name": "尼古拉斯·坎图",
+   "original_name": "Nicolas Cantu",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "2003.0",
+   "gen_zh": "2000后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "配音/声优",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Func_Typecast、Style_MicroExpr",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、本色风格化、细腻微表情、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:1696351",
+   "tv_count": 6,
+   "works": "骷髅岛(Charlie (voice))；甘宝编年史(Gumball Watterson (voice) (archival footage))；驱车向前(Marcel Crawford)；阿甘妙世界(Gumball Watterson (voice))；乐高星球大战：任我建历险记(Rowan Freemaker (voice))；行尸走肉：外面的世界(Elton Ortiz)",
+   "substitutes_top5": []
+  },
+  {
+   "tmdb_person_id": "1524594",
+   "name": "Mijail Mulkay",
+   "original_name": "Mijail Mulkay",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Character",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1974.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Character\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、细腻微表情、生活流自然派、金牌绿叶",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:1524594",
+   "tv_count": 5,
+   "works": "El Clon(Mohamed Hashim)；Celia(Tico)；Silvana Sin Lana(Dr. Leonidas Eagle Summers)；珍妮·里维拉：蝶变人生(Edgar)；贝蒂在纽约(Fernando Massú)",
+   "substitutes_top5": [
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.9799,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.9798,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.9797,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "佩德罗·帕斯卡",
+     "tmdb_person_id": "1253360",
+     "grade": "S",
+     "score": 0.665001,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "937009",
+   "name": "胡安·巴勃罗·拉巴",
+   "original_name": "Juan Pablo Raba",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Character",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1977.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Character\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、细腻微表情、生活流自然派、金牌绿叶",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:937009",
+   "tv_count": 5,
+   "works": "El Clon(Said Hashim)；幽灵之家(Tío Marcos)；达顿牧场(Joaquin)；海豹六队(Ricky 'Buddha' Ortiz)；郊狼(Juan Diego 'El Catrin' Zamora)",
+   "substitutes_top5": [
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.98,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.9799,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.9798,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "佩德罗·帕斯卡",
+     "tmdb_person_id": "1253360",
+     "grade": "S",
+     "score": 0.665,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "175615",
+   "name": "毛里西奥·奥克曼",
+   "original_name": "Mauricio Ochmann",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Character",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1977.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Rebel",
+   "visual_vibe_tags": "Visual_Classic、Visual_Cool",
+   "acting_style_tags": "Func_AntiHero、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Character\"}",
+   "soft_tags_zh": "桀骜反叛、正统古典、清冷骨相、边缘反派、细腻微表情、生活流自然派、金牌绿叶",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:175615",
+   "tv_count": 5,
+   "works": "Victoria(Jerónimo Acosta)；El Clon(Lucas Ferrer)；Victorinos(Victorino Mora Céspedes)；Dame Chocolate(Fabián Duque Del Castillo)；El Chema(José María 'Chema' Venegas85)",
+   "substitutes_top5": [
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.98,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.9799,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.9798,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "佩德罗·帕斯卡",
+     "tmdb_person_id": "1253360",
+     "grade": "S",
+     "score": 0.665,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "5723",
+   "name": "约翰·雷吉扎莫",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Character",
+   "source": "TV",
+   "role": "Actor",
+   "birth_year": "1960.0",
+   "gen_zh": "1960后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Melancholy",
+   "visual_vibe_tags": "Visual_Cool、Visual_Classic",
+   "acting_style_tags": "Style_MicroExpr、Style_Natural、Func_Typecast",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Character\"}",
+   "soft_tags_zh": "忧郁破碎、清冷骨相、正统古典、细腻微表情、生活流自然派、本色风格化、金牌绿叶",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:5723",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "佩德罗·帕斯卡",
+     "tmdb_person_id": "1253360",
+     "grade": "S",
+     "score": 0.9712,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "里卡多·达林",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.902,
+     "match_type": "EXACT",
+     "source": "电影",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.665,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.6262,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.6068,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "本色风格化",
+      "细腻微表情",
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "69310",
+   "name": "里卡多·达林",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1957.0",
+   "gen_zh": "1950后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Melancholy",
+   "visual_vibe_tags": "Visual_Cool、Visual_Classic",
+   "acting_style_tags": "Style_Natural、Style_Restrained、Func_Comedy",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "忧郁破碎、清冷骨相、正统古典、生活流自然派、内敛克制、喜剧担当、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:69310",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "约翰·雷吉扎莫",
+     "tmdb_person_id": "",
+     "grade": "",
+     "score": 0.902001,
+     "match_type": "EXACT",
+     "source": "TV",
+     "hit_tags": [
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Roberto Mateos",
+     "tmdb_person_id": "564089",
+     "grade": "A",
+     "score": 0.607501,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    },
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.5477,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "生活流自然派",
+      "正统古典",
+      "清冷骨相"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "52763",
+   "name": "阿米尔·汗",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "S",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1965.0",
+   "gen_zh": "1960后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧、喜剧/幽默",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Visual_Classic、Visual_Striking",
+   "acting_style_tags": "Func_Chameleon、Style_MicroExpr",
+   "career_tier": "{\"grade\": \"S\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、正统古典、浓颜辨识、剧抛脸千面、细腻微表情、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:52763",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "沙鲁克·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.930001,
+     "match_type": "EXACT",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.7019,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "阿克谢·库玛尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.65,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "拉吉尼坎特",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.552,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "迭戈·卢纳",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.5138,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "35742",
+   "name": "沙鲁克·汗",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "S",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1965.0",
+   "gen_zh": "1960后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "爱情/偶像、动作/武侠、剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Visual_Striking、Visual_Classic",
+   "acting_style_tags": "Func_Typecast、Style_Explosive",
+   "career_tier": "{\"grade\": \"S\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、浓颜辨识、正统古典、本色风格化、爆发力张力派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:35742",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "阿米尔·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.93,
+     "match_type": "EXACT",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "阿克谢·库玛尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.712501,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.6406,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "拉吉尼坎特",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.552,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    },
+    {
+     "name": "迭戈·卢纳",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.458801,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典",
+      "浓颜辨识"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "42802",
+   "name": "萨尔曼·汗",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1965.0",
+   "gen_zh": "1960后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Mature",
+   "visual_vibe_tags": "Visual_Soft、Vibe_Veteran_M",
+   "acting_style_tags": "Style_Natural、Style_MicroExpr、Func_Typecast",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "阅历厚重、淡颜邻家、熟男沉淀、生活流自然派、细腻微表情、本色风格化、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:42802",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "伊尔凡·可汗",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.815,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    },
+    {
+     "name": "维杰",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.7515,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    },
+    {
+     "name": "盖尔·加西亚·贝纳尔",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.514,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "258",
+   "name": "盖尔·加西亚·贝纳尔",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "S",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1978.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Mature",
+   "visual_vibe_tags": "Visual_Soft、Visual_Classic",
+   "acting_style_tags": "Style_Restrained、Style_Natural、Style_Explosive",
+   "career_tier": "{\"grade\": \"S\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "阅历厚重、淡颜邻家、正统古典、内敛克制、生活流自然派、爆发力张力派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:258",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "兰比尔·卡普尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.605,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "生活流自然派",
+      "内敛克制",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "伊尔凡·可汗",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.569301,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "生活流自然派",
+      "内敛克制",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "萨尔曼·汗",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.514001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "生活流自然派",
+      "内敛克制",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.455001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "生活流自然派",
+      "内敛克制",
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "8688",
+   "name": "迭戈·卢纳",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1979.0",
+   "gen_zh": "1970后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Visual_Rugged_M、Visual_Classic",
+   "acting_style_tags": "Func_AntiHero、Func_Chameleon、Style_Natural",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、粗犷糙汉、正统古典、边缘反派、剧抛脸千面、生活流自然派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:8688",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "Jorge Luis Pila",
+     "tmdb_person_id": "1233733",
+     "grade": "A",
+     "score": 0.655001,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "生活流自然派",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "Mijail Mulkay",
+     "tmdb_person_id": "1524594",
+     "grade": "A",
+     "score": 0.6549,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "生活流自然派",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "毛里西奥·奥克曼",
+     "tmdb_person_id": "175615",
+     "grade": "A",
+     "score": 0.6548,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "生活流自然派",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "胡安·巴勃罗·拉巴",
+     "tmdb_person_id": "937009",
+     "grade": "A",
+     "score": 0.6547,
+     "match_type": "NEAR",
+     "source": "TV",
+     "hit_tags": [
+      "边缘反派",
+      "生活流自然派",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.645001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "边缘反派",
+      "生活流自然派",
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "91555",
+   "name": "拉吉尼坎特",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1950.0",
+   "gen_zh": "1950后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Vibe_Scholarly_M、Vibe_Veteran_M",
+   "acting_style_tags": "Func_Typecast、Func_Action、Func_Chameleon",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、儒雅智性、熟男沉淀、本色风格化、动作打星、剧抛脸千面、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:91555",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "沙鲁克·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.552001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "本色风格化"
+     ]
+    },
+    {
+     "name": "阿米尔·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.5519,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "本色风格化"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "1123766",
+   "name": "维杰",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1978.0",
+   "gen_zh": "1970后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Mature",
+   "visual_vibe_tags": "Vibe_Veteran_M、Vibe_Youthful_M",
+   "acting_style_tags": "Style_MicroExpr、Func_Comedy、Style_Natural",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "阅历厚重、熟男沉淀、少年灵动、细腻微表情、喜剧担当、生活流自然派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:1123766",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "兰比尔·卡普尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.855001,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    },
+    {
+     "name": "伊尔凡·可汗",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.8145,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    },
+    {
+     "name": "萨尔曼·汗",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.751501,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "熟男沉淀"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "35070",
+   "name": "阿克谢·库玛尔",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1967.0",
+   "gen_zh": "1960后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Vibe_Veteran_M、Visual_Classic",
+   "acting_style_tags": "Style_Explosive、Func_Action、Func_Comedy",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、熟男沉淀、正统古典、爆发力张力派、动作打星、喜剧担当、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:35070",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.730001,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "沙鲁克·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.7125,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "阿米尔·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.650001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "伊尔凡·可汗",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.580001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "兰比尔·卡普尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.524,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "85034",
+   "name": "兰比尔·卡普尔",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1982.0",
+   "gen_zh": "1980后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Mature",
+   "visual_vibe_tags": "Vibe_Veteran_M、Visual_Classic",
+   "acting_style_tags": "Style_Restrained、Style_MicroExpr、Style_Natural",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "阅历厚重、熟男沉淀、正统古典、内敛克制、细腻微表情、生活流自然派、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:85034",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "伊尔凡·可汗",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.98,
+     "match_type": "EXACT",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "维杰",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.855,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "盖尔·加西亚·贝纳尔",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.605001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "阿克谢·库玛尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.524001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.505,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "85047",
+   "name": "纳瓦祖丁·席迪圭",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1974.0",
+   "gen_zh": "1970后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Visual_Soft、Visual_Classic",
+   "acting_style_tags": "Func_Chameleon、Style_Natural、Style_Restrained",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、淡颜邻家、正统古典、剧抛脸千面、生活流自然派、内敛克制、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:85047",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "阿克谢·库玛尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.73,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "阿米尔·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.701901,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "迭戈·卢纳",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.645,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "沙鲁克·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.640601,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    },
+    {
+     "name": "兰比尔·卡普尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.505001,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "76793",
+   "name": "伊尔凡·可汗",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "B",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1967.0",
+   "gen_zh": "1960后",
+   "country_code": "IN",
+   "country_zh": "印度",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Mature",
+   "visual_vibe_tags": "Vibe_Veteran_M、Visual_Classic",
+   "acting_style_tags": "Style_Natural、Style_MicroExpr、Style_Restrained",
+   "career_tier": "{\"grade\": \"B\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "阅历厚重、熟男沉淀、正统古典、生活流自然派、细腻微表情、内敛克制、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:76793",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "兰比尔·卡普尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.980001,
+     "match_type": "EXACT",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "萨尔曼·汗",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.815001,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "维杰",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.814501,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "阿克谢·库玛尔",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.58,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    },
+    {
+     "name": "盖尔·加西亚·贝纳尔",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.5693,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "细腻微表情",
+      "生活流自然派",
+      "内敛克制",
+      "熟男沉淀",
+      "正统古典"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "5046446",
+   "name": "阿方索·埃雷拉",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "",
+   "gen_zh": "",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Visual_Soft、Visual_Classic",
+   "acting_style_tags": "Style_Restrained、Func_Chameleon、Style_MicroExpr",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、淡颜邻家、正统古典、内敛克制、剧抛脸千面、细腻微表情、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:5046446",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "纳瓦祖丁·席迪圭",
+     "tmdb_person_id": "",
+     "grade": "B",
+     "score": 0.778201,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "内敛克制",
+      "正统古典",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "阿米尔·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.632501,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "内敛克制",
+      "正统古典",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "迭戈·卢纳",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.562,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "内敛克制",
+      "正统古典",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "欧亨尼奥·德贝兹",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.493,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "内敛克制",
+      "正统古典",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "沙鲁克·汗",
+     "tmdb_person_id": "",
+     "grade": "S",
+     "score": 0.479201,
+     "match_type": "NEAR",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "内敛克制",
+      "正统古典",
+      "淡颜邻家"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "239574",
+   "name": "欧亨尼奥·德贝兹",
+   "original_name": "",
+   "gender_cn": "男",
+   "category": "其它男",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "1961.0",
+   "gen_zh": "1960后",
+   "country_code": "LATAM",
+   "country_zh": "拉美",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Sunny",
+   "visual_vibe_tags": "Visual_Soft、Visual_Classic",
+   "acting_style_tags": "Func_Comedy、Style_MicroExpr、Func_Chameleon",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "明朗治愈、淡颜邻家、正统古典、喜剧担当、细腻微表情、剧抛脸千面、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:239574",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": []
+  }
+ ]
+}

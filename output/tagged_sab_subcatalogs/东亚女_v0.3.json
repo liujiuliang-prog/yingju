@@ -1,26 +1,25 @@
 {
  "meta": {
   "category": "东亚女",
-  "version": "v0.3",
-  "source": "第三方修订版（唯一权威基准）",
-  "total": 489,
+  "version": "v0.3修正版",
+  "source": "第三方修订版（唯一权威基准，2026-12-23 用户上传）",
+  "total": 490,
   "grade_counts": {
    "S": 194,
-   "A": 224,
+   "A": 225,
    "B": 71
-  },
-  "source_counts": {
-   "TV": 294,
-   "电影": 195
   },
   "match_type_counts": {
    "EXACT": 1360,
-   "STRONG": 1024,
-   "NEAR": 58,
-   "WEAK": 1,
-   "CROSS_ANCHOR": 2
+   "STRONG": 1026,
+   "NEAR": 58
   },
-  "note": "平替结果/相似度/匹配类型/来源均取自 v0.3 第三方修订版；v0.1、v0.2、无后缀版本因相似度为占位值、字段缺失、名单缺 237 人已作废"
+  "similarity_kinds": 362,
+  "similarity_range": [
+   0.4636,
+   0.980001
+  ],
+  "note": "平替结果/相似度/匹配类型/来源均取自 v0.3 修正版；v0.1/v0.2/无后缀版本已作废。合理空缺（出生年未知/偶像无TMDB条目/平替不足5个）保留为空，不编造。"
  },
  "items": [
   {
@@ -3034,7 +3033,7 @@
    ]
   },
   {
-   "tmdb_person_id": "1247885",
+   "tmdb_person_id": "",
    "name": "李世荣",
    "original_name": "이세영",
    "gender_cn": "女",
@@ -3043,8 +3042,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1992.0",
-   "gen_zh": "1990后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "KR",
    "country_zh": "韩国",
    "genres": "剧情/正剧",
@@ -3055,7 +3054,7 @@
    "soft_tags_zh": "浓烈张力、浓颜辨识、正统古典、细腻微表情、生活流自然派、本色风格化、权威奖项派",
    "tag_source": "unified_v3.0_revised",
    "tag_schema": "v3.0",
-   "entity_key": "tmdb:1247885",
+   "entity_key": "name:李世荣",
    "tv_count": 4,
    "works": "衣袖红镶边(Sung Deok-im)；再婚皇后(Rashta Isqua)；大长今(Young Geum-yeong)；花游记(Jung Se-ra / Richie / Zombie / Asanyeo)",
    "substitutes_top5": [
@@ -7588,8 +7587,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1971.0",
-   "gen_zh": "1970后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "JP",
    "country_zh": "日本",
    "genres": "剧情/正剧",
@@ -9799,8 +9798,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1981.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "JP",
    "country_zh": "日本",
    "genres": "剧情/正剧",
@@ -11324,8 +11323,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1981.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "CN",
    "country_zh": "中国内地",
    "genres": "剧情/正剧",
@@ -11736,8 +11735,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1985.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "CN",
    "country_zh": "中国内地",
    "genres": "剧情/正剧",
@@ -11839,8 +11838,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1972.0",
-   "gen_zh": "1970后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "CN",
    "country_zh": "中国内地",
    "genres": "剧情/正剧",
@@ -12251,8 +12250,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1979.0",
-   "gen_zh": "1970后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "HK",
    "country_zh": "中国香港",
    "genres": "剧情/正剧",
@@ -12751,8 +12750,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1981.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "HK",
    "country_zh": "中国香港",
    "genres": "剧情/正剧",
@@ -13050,8 +13049,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1987.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "HK",
    "country_zh": "中国香港",
    "genres": "剧情/正剧",
@@ -13942,8 +13941,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1979.0",
-   "gen_zh": "1970后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "HK",
    "country_zh": "中国香港",
    "genres": "剧情/正剧",
@@ -14143,8 +14142,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1950.0",
-   "gen_zh": "1950后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "HK",
    "country_zh": "中国香港",
    "genres": "剧情/正剧",
@@ -14736,8 +14735,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1964.0",
-   "gen_zh": "1960后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "TW",
    "country_zh": "中国台湾",
    "genres": "剧情/正剧",
@@ -15648,8 +15647,8 @@
    "accolade_type": "Accolade_Award",
    "source": "TV",
    "role": "Actor",
-   "birth_year": "1975.0",
-   "gen_zh": "1970后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "TW",
    "country_zh": "中国台湾",
    "genres": "剧情/正剧",
@@ -16057,7 +16056,7 @@
    "role": "Actor",
    "birth_year": "1976.0",
    "gen_zh": "1970后",
-   "country_code": "MY",
+   "country_code": "OTHER",
    "country_zh": "马来西亚",
    "genres": "战争/年代、综艺/主持",
    "emotional_anchor": "Anchor_Intense",
@@ -27838,19 +27837,6 @@
       "生活流自然派",
       "大地坚韧"
      ]
-    },
-    {
-     "name": "汪明荃",
-     "tmdb_person_id": "4958303",
-     "grade": "S",
-     "score": 0.4012,
-     "match_type": "WEAK",
-     "source": "TV",
-     "hit_tags": [
-      "小人物视角",
-      "生活流自然派",
-      "大地坚韧"
-     ]
     }
    ]
   },
@@ -37953,8 +37939,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1981.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "TW",
    "country_zh": "中国台湾",
    "genres": "剧情/正剧",
@@ -38046,8 +38032,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1983.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "TW",
    "country_zh": "中国台湾",
    "genres": "剧情/正剧",
@@ -38149,8 +38135,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1981.0",
-   "gen_zh": "1980后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "TW",
    "country_zh": "中国台湾",
    "genres": "剧情/正剧",
@@ -42476,83 +42462,7 @@
    "entity_key": "tmdb:20339",
    "tv_count": "",
    "works": "",
-   "substitutes_top5": [
-    {
-     "name": "叶德娴",
-     "tmdb_person_id": "",
-     "grade": "A",
-     "score": 0.895,
-     "match_type": "STRONG",
-     "source": "电影",
-     "hit_tags": [
-      "细腻微表情",
-      "生活流自然派",
-      "小人物视角",
-      "淡颜邻家",
-      "正统古典"
-     ]
-    },
-    {
-     "name": "芮秀贞",
-     "tmdb_person_id": "1351055",
-     "grade": "A",
-     "score": 0.88,
-     "match_type": "STRONG",
-     "source": "TV",
-     "hit_tags": [
-      "细腻微表情",
-      "生活流自然派",
-      "小人物视角",
-      "淡颜邻家",
-      "正统古典"
-     ]
-    },
-    {
-     "name": "松岛实",
-     "tmdb_person_id": "1238593",
-     "grade": "A",
-     "score": 0.865,
-     "match_type": "STRONG",
-     "source": "TV",
-     "hit_tags": [
-      "细腻微表情",
-      "生活流自然派",
-      "小人物视角",
-      "淡颜邻家",
-      "正统古典"
-     ]
-    },
-    {
-     "name": "田中裕子",
-     "tmdb_person_id": "",
-     "grade": "B",
-     "score": 0.85,
-     "match_type": "CROSS_ANCHOR",
-     "source": "电影",
-     "hit_tags": [
-      "细腻微表情",
-      "生活流自然派",
-      "小人物视角",
-      "淡颜邻家",
-      "正统古典"
-     ]
-    },
-    {
-     "name": "树木希林",
-     "tmdb_person_id": "",
-     "grade": "S",
-     "score": 0.835,
-     "match_type": "CROSS_ANCHOR",
-     "source": "电影",
-     "hit_tags": [
-      "细腻微表情",
-      "生活流自然派",
-      "小人物视角",
-      "淡颜邻家",
-      "正统古典"
-     ]
-    }
-   ]
+   "substitutes_top5": []
   },
   {
    "tmdb_person_id": "96564",
@@ -45471,8 +45381,8 @@
    "role": "Actor",
    "birth_year": "1941.0",
    "gen_zh": "1940后",
-   "country_code": "KR",
-   "country_zh": "韩国",
+   "country_code": "CN",
+   "country_zh": "中国内地",
    "genres": "剧情/正剧",
    "emotional_anchor": "Anchor_Intense",
    "visual_vibe_tags": "Visual_Soft、Visual_Classic",
@@ -46660,7 +46570,7 @@
    "accolade_type": "Accolade_Commercial",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1989.0",
+   "birth_year": "1981.0",
    "gen_zh": "1980后",
    "country_code": "KR",
    "country_zh": "韩国",
@@ -46739,6 +46649,104 @@
       "剧抛脸千面",
       "内敛克制",
       "冷艳锋利"
+     ]
+    }
+   ]
+  },
+  {
+   "tmdb_person_id": "6350431",
+   "name": "Krystal",
+   "original_name": "",
+   "gender_cn": "女",
+   "category": "东亚女",
+   "grade": "A",
+   "accolade_type": "Accolade_Commercial",
+   "source": "电影",
+   "role": "Actor",
+   "birth_year": "",
+   "gen_zh": "",
+   "country_code": "KR",
+   "country_zh": "韩国",
+   "genres": "剧情/正剧",
+   "emotional_anchor": "Anchor_Intense",
+   "visual_vibe_tags": "Vibe_Sensual_F、Visual_Soft",
+   "acting_style_tags": "Func_Chameleon、Style_Restrained、Style_MicroExpr",
+   "career_tier": "{\"grade\": \"A\", \"accolade_type\": \"Accolade_Commercial\"}",
+   "soft_tags_zh": "浓烈张力、冷艳锋利、淡颜邻家、剧抛脸千面、内敛克制、细腻微表情、商业号召力",
+   "tag_source": "unified_v3.0_revised",
+   "tag_schema": "v3.0",
+   "entity_key": "tmdb:6350431",
+   "tv_count": "",
+   "works": "",
+   "substitutes_top5": [
+    {
+     "name": "川口春奈",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.815001,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "细腻微表情",
+      "冷艳锋利",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "李嘉欣",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.8149,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "细腻微表情",
+      "冷艳锋利",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "二阶堂富美",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.8148,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "细腻微表情",
+      "冷艳锋利",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "廉晶雅",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.8147,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "细腻微表情",
+      "冷艳锋利",
+      "淡颜邻家"
+     ]
+    },
+    {
+     "name": "罗慧娟",
+     "tmdb_person_id": "",
+     "grade": "A",
+     "score": 0.8146,
+     "match_type": "STRONG",
+     "source": "电影",
+     "hit_tags": [
+      "剧抛脸千面",
+      "细腻微表情",
+      "冷艳锋利",
+      "淡颜邻家"
      ]
     }
    ]
@@ -47042,10 +47050,10 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1997.0",
-   "gen_zh": "1990后",
-   "country_code": "JP",
-   "country_zh": "日本",
+   "birth_year": "1940.0",
+   "gen_zh": "1940后",
+   "country_code": "KR",
+   "country_zh": "韩国",
    "genres": "剧情/正剧",
    "emotional_anchor": "Anchor_Melancholy",
    "visual_vibe_tags": "Vibe_Intellectual_F、Visual_Cool",
@@ -47615,8 +47623,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1991.0",
-   "gen_zh": "1990后",
+   "birth_year": "1987.0",
+   "gen_zh": "1980后",
    "country_code": "KR",
    "country_zh": "韩国",
    "genres": "剧情/正剧",
@@ -47708,8 +47716,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1994.0",
-   "gen_zh": "1990后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "KR",
    "country_zh": "韩国",
    "genres": "剧情/正剧",
@@ -47806,8 +47814,8 @@
    "accolade_type": "Accolade_Award",
    "source": "电影",
    "role": "Actor",
-   "birth_year": "1996.0",
-   "gen_zh": "1990后",
+   "birth_year": "",
+   "gen_zh": "",
    "country_code": "KR",
    "country_zh": "韩国",
    "genres": "剧情/正剧",
