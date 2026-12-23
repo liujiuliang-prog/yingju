@@ -1,0 +1,43 @@
+{
+  "stage": "E3+E4 确定性补全",
+  "finished_at": "2026-12-23 20:31:58",
+  "llm_calls": 0,
+  "tmdb_person_requests": 101,
+  "tmdb_profile_filled": 38,
+  "tmdb_profile_empty": 63,
+  "field_changes": {
+    "works": 78,
+    "tv_count": 77,
+    "birth_year": 8,
+    "gen_zh": 8,
+    "导演.birth_year": 243,
+    "导演.gen_zh": 243,
+    "导演.tv_count": 4
+  },
+  "files": {
+    "电视剧演员v0.3.csv": {
+      "bytes": 1874241,
+      "rows": 1614
+    },
+    "电影演员最终版.csv": {
+      "bytes": 986981,
+      "rows": 853
+    },
+    "演员总表.csv": {
+      "bytes": 2860883,
+      "rows": 2467
+    },
+    "电视导演.csv": {
+      "bytes": 293983,
+      "rows": 304
+    },
+    "电影导演.csv": {
+      "bytes": 193198,
+      "rows": 168
+    },
+    "导演总表.csv": {
+      "bytes": 460504,
+      "rows": 447
+    }
+  }
+}
