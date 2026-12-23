@@ -1,0 +1,50 @@
+{
+  "stage": "包E 导演 category 免费通道补全",
+  "finished_at": "2026-12-23 21:05:34",
+  "model": "glm-4-flash",
+  "backend": "zhipu",
+  "fallback_backends": [
+    "gemini (本沙箱地区受限)"
+  ],
+  "llm_calls": 8,
+  "batch_size": 15,
+  "max_field_chars": 200,
+  "vocab": [
+    "东亚男",
+    "东亚女",
+    "欧美男",
+    "欧美女",
+    "其它男"
+  ],
+  "target": 148,
+  "deterministic": 102,
+  "model_accepted": 26,
+  "cells_changed_total": 298,
+  "failed_batches": {},
+  "still_empty": [],
+  "status": "DONE",
+  "llm_rounds": 2,
+  "manual_review": 46,
+  "manual_filled_from_model_empty": 20,
+  "model_corrections": {
+    "卢卡斯·穆迪森": {
+      "from": "其它男",
+      "to": "欧美男",
+      "reason": "瑞典导演，biography_zh 明确"
+    },
+    "西奥·安哲罗普洛斯": {
+      "from": "",
+      "to": "欧美男",
+      "reason": "希腊导演，biography_zh 明确"
+    }
+  },
+  "still_unknown": [],
+  "category_distribution": {
+    "欧美男": 256,
+    "欧美女": 30,
+    "东亚男": 140,
+    "东亚女": 14,
+    "其它男": 7
+  },
+  "note": "46 条语义项由 glm-4-flash 批处理辅助 + 逐条人工复核裁定，依据 biography_zh/known_for 国籍线索与 v0.3 文化圈口径；其它女不新增进合集。"
+}
