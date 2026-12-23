@@ -1,0 +1,36 @@
+{
+  "log": {
+    "E1_drop_mistranslation_崔康熙": 2,
+    "E1_add_actor": 4,
+    "E1_add_director": 3,
+    "E2_profile_path_filled": 5045,
+    "E2_profile_known_for": 5063,
+    "E2_profile_also_known_as": 4635,
+    "E2_profile_biography_zh": 3994,
+    "E2_profile_birthday": 4435,
+    "E2_profile_place_of_birth": 4391,
+    "E2_profile_popularity": 5113,
+    "E1_subs_rewritten": 4854,
+    "E2_alias_id_filled": 104,
+    "E1_category_fixed": 1636,
+    "E1_group_fixed": 76,
+    "E1_subs_cleared": 367,
+    "E2_original_name_filled": 1604,
+    "E2_alias_normalize": 18
+  },
+  "details": {
+    "E1_mistranslation": [
+      "演员总表.csv: 崔康熙->崔江熙(109307)",
+      "电视剧演员v0.3.csv: 崔康熙->崔江熙(109307)"
+    ],
+    "E1_added_actors": [
+      "崔江熙",
+      "朴彩英"
+    ],
+    "E1_added_directors": [
+      "丹尼斯·维伦纽瓦",
+      "斯蒂芬·弗雷斯",
+      "科恩兄弟"
+    ]
+  }
+}
