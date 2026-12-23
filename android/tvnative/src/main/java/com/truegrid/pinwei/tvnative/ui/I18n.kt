@@ -1,6 +1,8 @@
 package com.truegrid.pinwei.tvnative.ui
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import java.util.Locale
 
 /**
@@ -63,7 +65,7 @@ enum class ThemeMode(val key: String, val labelZh: String) {
  */
 object I18n {
     private val zh = mapOf(
-        "app_name" to "品味", "tab_home" to "主页", "tab_trend" to "趋势", "tab_discover" to "发现",
+        "app_name" to "品味", "tab_home" to "主页", "tab_trend" to "趋势", "tab_discover" to "筛选",
         "tab_search" to "搜索", "tab_library" to "库", "tab_account" to "账户", "tab_help" to "帮助",
         "tab_account_help" to "账户与帮助", "personal_recommend" to "个性推荐",
         "row_movie" to "电影推荐", "row_series" to "电视剧推荐", "row_variety" to "综艺推荐",
@@ -89,7 +91,7 @@ object I18n {
         "exit_confirm_title" to "是否真的退出？", "yes" to "是", "no" to "否",
         "current_version" to "当前版本", "help_feedback" to "帮助与反馈", "about" to "关于我们",
         "app_download" to "应用下载", "app_update" to "应用升级", "language" to "界面语言",
-        "sponsor" to "赞助品味", "my_feedback" to "我提交的反馈", "back" to "返回",
+        "sponsor" to "赞助品味", "my_feedback" to "反馈和投诉", "back" to "返回",
         "overview" to "简介", "overview_expand" to "展开", "overview_collapse" to "收起",
         "cast" to "演职员", "director" to "导演", "actor" to "演员", "seasons" to "选集",
         "like" to "喜欢", "normal" to "一般般", "dislike" to "不喜欢", "watched" to "已观看",
@@ -118,7 +120,7 @@ object I18n {
     )
 
     private val hant = mapOf(
-        "app_name" to "品味", "tab_home" to "主頁", "tab_trend" to "趨勢", "tab_discover" to "發現",
+        "app_name" to "品味", "tab_home" to "主頁", "tab_trend" to "趨勢", "tab_discover" to "篩選",
         "tab_search" to "搜尋", "tab_library" to "庫", "tab_account" to "帳戶", "tab_help" to "幫助",
         "tab_account_help" to "帳戶與幫助", "personal_recommend" to "個性推薦",
         "row_movie" to "電影推薦", "row_series" to "電視劇推薦", "row_variety" to "綜藝推薦",
@@ -144,7 +146,7 @@ object I18n {
         "exit_confirm_title" to "是否真的退出？", "yes" to "是", "no" to "否",
         "current_version" to "目前版本", "help_feedback" to "幫助與回饋", "about" to "關於我們",
         "app_download" to "應用下載", "app_update" to "應用升級", "language" to "介面語言",
-        "sponsor" to "贊助品味", "my_feedback" to "我提交的回饋", "back" to "返回",
+        "sponsor" to "贊助品味", "my_feedback" to "回饋和投訴", "back" to "返回",
         "overview" to "簡介", "overview_expand" to "展開", "overview_collapse" to "收起",
         "cast" to "演職員", "director" to "導演", "actor" to "演員", "seasons" to "選集",
         "like" to "喜歡", "normal" to "普通", "dislike" to "不喜歡", "watched" to "已觀看",
@@ -173,7 +175,7 @@ object I18n {
     )
 
     private val en = mapOf(
-        "app_name" to "Pinwei", "tab_home" to "Home", "tab_trend" to "Trending", "tab_discover" to "Discover",
+        "app_name" to "Pinwei", "tab_home" to "Home", "tab_trend" to "Trending", "tab_discover" to "Filter",
         "tab_search" to "Search", "tab_library" to "Library", "tab_account" to "Account", "tab_help" to "Help",
         "tab_account_help" to "Account & Help", "personal_recommend" to "For You",
         "row_movie" to "Recommended Movies", "row_series" to "Recommended Series",
@@ -200,7 +202,7 @@ object I18n {
         "exit_confirm_title" to "Really exit?", "yes" to "Yes", "no" to "No",
         "current_version" to "Current version", "help_feedback" to "Help & Feedback", "about" to "About",
         "app_download" to "Download App", "app_update" to "Check Updates", "language" to "Display Language",
-        "sponsor" to "Support Pinwei", "my_feedback" to "My Feedback", "back" to "Back",
+        "sponsor" to "Support Pinwei", "my_feedback" to "Feedback & Complaints", "back" to "Back",
         "overview" to "Overview", "overview_expand" to "More", "overview_collapse" to "Less",
         "cast" to "Cast & Crew", "director" to "Director", "actor" to "Cast", "seasons" to "Episodes",
         "like" to "Like", "normal" to "Meh", "dislike" to "Dislike", "watched" to "Watched",
@@ -229,7 +231,7 @@ object I18n {
     )
 
     private val ja = mapOf(
-        "app_name" to "品味", "tab_home" to "ホーム", "tab_trend" to "トレンド", "tab_discover" to "見つける",
+        "app_name" to "品味", "tab_home" to "ホーム", "tab_trend" to "トレンド", "tab_discover" to "絞り込み",
         "tab_search" to "検索", "tab_library" to "ライブラリ", "tab_account" to "アカウント", "tab_help" to "ヘルプ",
         "tab_account_help" to "アカウントとヘルプ", "personal_recommend" to "おすすめ",
         "row_movie" to "映画のおすすめ", "row_series" to "ドラマのおすすめ", "row_variety" to "バラエティのおすすめ",
@@ -255,7 +257,7 @@ object I18n {
         "exit_confirm_title" to "本当に終了しますか？", "yes" to "はい", "no" to "いいえ",
         "current_version" to "現在のバージョン", "help_feedback" to "ヘルプとフィードバック", "about" to "このアプリについて",
         "app_download" to "アプリをダウンロード", "app_update" to "更新を確認", "language" to "表示言語",
-        "sponsor" to "応援する", "my_feedback" to "送信したフィードバック", "back" to "戻る",
+        "sponsor" to "応援する", "my_feedback" to "フィードバック・ご意見", "back" to "戻る",
         "overview" to "あらすじ", "overview_expand" to "展开", "overview_collapse" to "收起",
         "cast" to "出演・スタッフ", "director" to "監督", "actor" to "出演", "seasons" to "エピソード",
         "like" to "好き", "normal" to "普通", "dislike" to "嫌い", "watched" to "視聴済み",
@@ -284,7 +286,7 @@ object I18n {
     )
 
     private val ko = mapOf(
-        "app_name" to "품위", "tab_home" to "홈", "tab_trend" to "트렌드", "tab_discover" to "발견",
+        "app_name" to "품위", "tab_home" to "홈", "tab_trend" to "트렌드", "tab_discover" to "필터",
         "tab_search" to "검색", "tab_library" to "보관함", "tab_account" to "계정", "tab_help" to "도움말",
         "tab_account_help" to "계정 및 도움말", "personal_recommend" to "맞춤 추천",
         "row_movie" to "영화 추천", "row_series" to "드라마 추천", "row_variety" to "예능 추천",
@@ -310,7 +312,7 @@ object I18n {
         "exit_confirm_title" to "정말 종료할까요?", "yes" to "예", "no" to "아니요",
         "current_version" to "현재 버전", "help_feedback" to "도움말 및 피드백", "about" to "about",
         "app_download" to "앱 다운로드", "app_update" to "업데이트 확인", "language" to "표시 언어",
-        "sponsor" to "후원하기", "my_feedback" to "보낸 피드백", "back" to "뒤로",
+        "sponsor" to "후원하기", "my_feedback" to "피드백 및 신고", "back" to "뒤로",
         "overview" to "줄거리", "overview_expand" to "더 보기", "overview_collapse" to "접기",
         "cast" to "출연·제작", "director" to "감독", "actor" to "출연", "seasons" to "에피소드",
         "like" to "좋아요", "normal" to "보통", "dislike" to "싫어요", "watched" to "본 작품",
@@ -360,3 +362,124 @@ object I18n {
         UiLang.KO -> if (mode == ThemeMode.DARK) "어둡게" else "밝게"
     }
 }
+
+/**
+ * 筛选/榜单选项五语表（T3/T5/T7）：
+ * FilterSpec 存稳定 key，各页展示时经 opt() 解析为当前语言，中文下不含英文枚举值。
+ */
+object I18nOptions {
+    private val zh = mapOf(
+        "all" to "全部", "all_lang" to "全部语言", "any" to "不限",
+        "type_movie" to "电影", "type_series" to "电视剧", "type_variety" to "综艺", "type_anime" to "动画",
+        "sort_hot" to "热度", "sort_rating" to "评分", "sort_year" to "新旧", "sort_default" to "默认",
+        "region_huayu" to "华语区", "region_us" to "美加", "region_eu" to "欧洲", "region_jp" to "日本",
+        "region_kr" to "韩国", "region_other" to "其它", "region_gb" to "英国", "region_th" to "泰国",
+        "region_es" to "西班牙", "region_in" to "印度", "region_it" to "意大利",
+        "lang_zh" to "中文", "lang_ja" to "日语", "lang_ko" to "韩语", "lang_en" to "英语",
+        "lang_fr" to "法语", "lang_de" to "德语", "lang_es" to "西班牙语", "lang_ru" to "俄语",
+        "lang_hi" to "印地语", "lang_other" to "其它",
+        "dec_earlier" to "更早", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
+        "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
+        "score_6" to "6.0 分以上", "score_7" to "7.0 分以上", "score_8" to "8.0 分以上", "score_9" to "9.0 分以上",
+        "score_7plus" to "7 分以上", "score_8plus" to "8 分以上", "score_9plus" to "9 分以上",
+        "year_3y" to "近三年", "year_2y" to "近两年", "year_this" to "本年",
+        "genre_intersect" to "题材（交集）", "tab_hot" to "热播", "tab_chart" to "榜单",
+        "liked_actors" to "喜欢的明星", "liked_directors" to "喜欢的导演",
+        "hot_movies" to "热搜电影", "hot_series" to "热搜剧集", "hot_variety" to "热搜综艺", "hot_anime" to "热搜动画",
+        "qr_scan" to "扫一扫手机输入", "feedback_title" to "反馈和投诉", "feedback_hint" to "请填写反馈或投诉内容，提交时自动附带用户名",
+        "feedback_submit" to "提交反馈", "feedback_sent" to "已提交，感谢反馈", "no_source_data" to "暂无数据",
+    )
+    private val hant = mapOf(
+        "all" to "全部", "all_lang" to "全部語言", "any" to "不限",
+        "type_movie" to "電影", "type_series" to "電視劇", "type_variety" to "綜藝", "type_anime" to "動畫",
+        "sort_hot" to "熱度", "sort_rating" to "評分", "sort_year" to "新舊", "sort_default" to "預設",
+        "region_huayu" to "華語區", "region_us" to "美加", "region_eu" to "歐洲", "region_jp" to "日本",
+        "region_kr" to "韓國", "region_other" to "其它", "region_gb" to "英國", "region_th" to "泰國",
+        "region_es" to "西班牙", "region_in" to "印度", "region_it" to "意大利",
+        "lang_zh" to "中文", "lang_ja" to "日語", "lang_ko" to "韓語", "lang_en" to "英語",
+        "lang_fr" to "法語", "lang_de" to "德語", "lang_es" to "西班牙語", "lang_ru" to "俄語",
+        "lang_hi" to "印地語", "lang_other" to "其它",
+        "dec_earlier" to "更早", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
+        "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
+        "score_6" to "6.0 分以上", "score_7" to "7.0 分以上", "score_8" to "8.0 分以上", "score_9" to "9.0 分以上",
+        "score_7plus" to "7 分以上", "score_8plus" to "8 分以上", "score_9plus" to "9 分以上",
+        "year_3y" to "近三年", "year_2y" to "近兩年", "year_this" to "本年",
+        "genre_intersect" to "題材（交集）", "tab_hot" to "熱播", "tab_chart" to "榜單",
+        "liked_actors" to "喜歡的明星", "liked_directors" to "喜歡的導演",
+        "hot_movies" to "熱搜電影", "hot_series" to "熱搜劇集", "hot_variety" to "熱搜綜藝", "hot_anime" to "熱搜動畫",
+        "qr_scan" to "掃一掃手機輸入", "feedback_title" to "回饋和投訴", "feedback_hint" to "請填寫回饋或投訴內容，提交時自動附帶用戶名",
+        "feedback_submit" to "提交回饋", "feedback_sent" to "已提交，感謝回饋", "no_source_data" to "暫無資料",
+    )
+    private val en = mapOf(
+        "all" to "All", "all_lang" to "All Languages", "any" to "Any",
+        "type_movie" to "Movies", "type_series" to "Series", "type_variety" to "Variety", "type_anime" to "Anime",
+        "sort_hot" to "Popular", "sort_rating" to "Rating", "sort_year" to "Newest", "sort_default" to "Default",
+        "region_huayu" to "Chinese", "region_us" to "US & Canada", "region_eu" to "Europe", "region_jp" to "Japan",
+        "region_kr" to "Korea", "region_other" to "Other", "region_gb" to "UK", "region_th" to "Thailand",
+        "region_es" to "Spain", "region_in" to "India", "region_it" to "Italy",
+        "lang_zh" to "Chinese", "lang_ja" to "Japanese", "lang_ko" to "Korean", "lang_en" to "English",
+        "lang_fr" to "French", "lang_de" to "German", "lang_es" to "Spanish", "lang_ru" to "Russian",
+        "lang_hi" to "Hindi", "lang_other" to "Other",
+        "dec_earlier" to "Earlier", "dec_60" to "1960s", "dec_70" to "1970s", "dec_80" to "1980s",
+        "dec_90" to "1990s", "dec_2000" to "2000s", "dec_2010" to "2010s",
+        "score_6" to "6.0+", "score_7" to "7.0+", "score_8" to "8.0+", "score_9" to "9.0+",
+        "score_7plus" to "7+", "score_8plus" to "8+", "score_9plus" to "9+",
+        "year_3y" to "Last 3 yrs", "year_2y" to "Last 2 yrs", "year_this" to "This year",
+        "genre_intersect" to "Genre (all)", "tab_hot" to "Popular", "tab_chart" to "Charts",
+        "liked_actors" to "Favorite Actors", "liked_directors" to "Favorite Directors",
+        "hot_movies" to "Trending Movies", "hot_series" to "Trending Series", "hot_variety" to "Trending Variety", "hot_anime" to "Trending Anime",
+        "qr_scan" to "Scan to type on phone", "feedback_title" to "Feedback & Complaints", "feedback_hint" to "Write your feedback; your username is attached automatically",
+        "feedback_submit" to "Submit", "feedback_sent" to "Sent, thank you", "no_source_data" to "No data yet",
+    )
+    private val ja = mapOf(
+        "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし",
+        "type_movie" to "映画", "type_series" to "ドラマ", "type_variety" to "バラエティ", "type_anime" to "アニメ",
+        "sort_hot" to "人気", "sort_rating" to "評価", "sort_year" to "新しい順", "sort_default" to "デフォルト",
+        "region_huayu" to "華語圏", "region_us" to "米加", "region_eu" to "欧州", "region_jp" to "日本",
+        "region_kr" to "韓国", "region_other" to "その他", "region_gb" to "英国", "region_th" to "タイ",
+        "region_es" to "スペイン", "region_in" to "インド", "region_it" to "イタリア",
+        "lang_zh" to "中国語", "lang_ja" to "日本語", "lang_ko" to "韓国語", "lang_en" to "英語",
+        "lang_fr" to "フランス語", "lang_de" to "ドイツ語", "lang_es" to "スペイン語", "lang_ru" to "ロシア語",
+        "lang_hi" to "ヒンディー語", "lang_other" to "その他",
+        "dec_earlier" to "それ以前", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
+        "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
+        "score_6" to "6.0以上", "score_7" to "7.0以上", "score_8" to "8.0以上", "score_9" to "9.0以上",
+        "score_7plus" to "7以上", "score_8plus" to "8以上", "score_9plus" to "9以上",
+        "year_3y" to "直近3年", "year_2y" to "直近2年", "year_this" to "今年",
+        "genre_intersect" to "ジャンル（すべて）", "tab_hot" to "人気", "tab_chart" to "ランキング",
+        "liked_actors" to "好きな俳優", "liked_directors" to "好きな監督",
+        "hot_movies" to "人気映画", "hot_series" to "人気ドラマ", "hot_variety" to "人気バラエティ", "hot_anime" to "人気アニメ",
+        "qr_scan" to "スキャンして入力", "feedback_title" to "フィードバック・ご意見", "feedback_hint" to "ご意見をご記入ください。ユーザー名は自動で付与されます",
+        "feedback_submit" to "送信", "feedback_sent" to "送信しました", "no_source_data" to "データなし",
+    )
+    private val ko = mapOf(
+        "all" to "전체", "all_lang" to "전체 언어", "any" to "전체",
+        "type_movie" to "영화", "type_series" to "드라마", "type_variety" to "예능", "type_anime" to "애니",
+        "sort_hot" to "인기", "sort_rating" to "평점", "sort_year" to "최신순", "sort_default" to "기본",
+        "region_huayu" to "중화권", "region_us" to "미·캐", "region_eu" to "유럽", "region_jp" to "일본",
+        "region_kr" to "한국", "region_other" to "기타", "region_gb" to "영국", "region_th" to "태국",
+        "region_es" to "스페인", "region_in" to "인도", "region_it" to "이탈리아",
+        "lang_zh" to "중국어", "lang_ja" to "일본어", "lang_ko" to "한국어", "lang_en" to "영어",
+        "lang_fr" to "프랑스어", "lang_de" to "독일어", "lang_es" to "스페인어", "lang_ru" to "러시아어",
+        "lang_hi" to "힌디어", "lang_other" to "기타",
+        "dec_earlier" to "이전", "dec_60" to "60년대", "dec_70" to "70년대", "dec_80" to "80년대",
+        "dec_90" to "90년대", "dec_2000" to "2000년대", "dec_2010" to "2010년대",
+        "score_6" to "6.0 이상", "score_7" to "7.0 이상", "score_8" to "8.0 이상", "score_9" to "9.0 이상",
+        "score_7plus" to "7 이상", "score_8plus" to "8 이상", "score_9plus" to "9 이상",
+        "year_3y" to "최근 3년", "year_2y" to "최근 2년", "year_this" to "올해",
+        "genre_intersect" to "장르(모두)", "tab_hot" to "인기", "tab_chart" to "차트",
+        "liked_actors" to "좋아하는 배우", "liked_directors" to "좋아하는 감독",
+        "hot_movies" to "인기 영화", "hot_series" to "인기 드라마", "hot_variety" to "인기 예능", "hot_anime" to "인기 애니",
+        "qr_scan" to "스캔으로 입력", "feedback_title" to "피드백 및 신고", "feedback_hint" to "의견을 작성해 주세요. 사용자 이름은 자동으로 첨부됩니다",
+        "feedback_submit" to "전송", "feedback_sent" to "전송되었습니다", "no_source_data" to "데이터 없음",
+    )
+    private val tables = mapOf(
+        UiLang.ZH to zh, UiLang.HANT to hant, UiLang.EN to en, UiLang.JA to ja, UiLang.KO to ko
+    )
+    fun t(lang: UiLang, key: String): String = tables[lang]?.get(key) ?: zh[key] ?: key
+}
+
+/** 当前语言的选项文案 */
+@Composable
+@ReadOnlyComposable
+fun opt(key: String): String = I18nOptions.t(LocalUiLang.current, key)

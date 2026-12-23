@@ -151,6 +151,22 @@ object ApiClient {
         }
 
     /** BUG-006：影人「喜欢就点心」——写 user_taste_profile 的 actors/directors */
+    /** T11：反馈和投诉提交（与手机端同源 POST /v1/feedback/submit，自动附带 user_id） */
+    suspend fun submitFeedback(content: String, userId: String, page: String = "tv"): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                val body = JSONObject()
+                    .put("content", content)
+                    .put("user_id", userId)
+                    .put("anon_id", "")
+                    .put("page", page)
+                postJson("/v1/feedback/submit", body)
+                null
+            } catch (e: Exception) {
+                e.message ?: "提交失败，请稍后重试"
+            }
+        }
+
     suspend fun likePerson(token: String, name: String, role: String, like: Boolean): String? =
         withContext(Dispatchers.IO) {
             try {

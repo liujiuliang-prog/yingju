@@ -12,10 +12,10 @@ import org.json.JSONObject
 object FilterSpec {
 
     // ---------- 类型（网页版 defaultFilters / filterGroups：电影/电视剧/综艺，无「全部」、无动画） ----------
-    val TYPES = listOf("电影" to "movie", "电视剧" to "series", "综艺" to "variety")
+    val TYPES = listOf("type_movie" to "movie", "type_series" to "series", "type_variety" to "variety")
 
     // ---------- 排序（网页版 filterGroups：热度/评分/新旧；buildFilterBody：rating→score, year→year） ----------
-    val SORTS = listOf("热度" to "hot", "评分" to "rating", "新旧" to "year")
+    val SORTS = listOf("sort_hot" to "hot", "sort_rating" to "rating", "sort_year" to "year")
     fun sortParam(key: String): String = when (key) {
         "rating" -> "score"
         "year" -> "year"
@@ -24,8 +24,8 @@ object FilterSpec {
 
     // ---------- 地区矩阵（电影 6 组 / 剧集综艺 11 项） ----------
     val REGION_MATRIX_MOVIE = listOf(
-        "华语区" to "huayu", "美加" to "us", "欧洲" to "eu",
-        "日本" to "jp", "韩国" to "kr", "其它" to "other",
+        "region_huayu" to "huayu", "region_us" to "us", "region_eu" to "eu",
+        "region_jp" to "jp", "region_kr" to "kr", "region_other" to "other",
     )
     val REGION_EXPAND_MOVIE: Map<String, List<String>> = mapOf(
         "huayu" to listOf("cn", "hk", "tw"),
@@ -33,9 +33,9 @@ object FilterSpec {
         "other" to listOf("latam", "sea", "in", "other"),
     )
     val REGION_MATRIX_TV = listOf(
-        "华语区" to "huayu", "美加" to "us", "日本" to "jp", "韩国" to "kr",
-        "英国" to "gb", "泰国" to "th", "西班牙" to "es", "印度" to "in", "意大利" to "it",
-        "欧洲" to "eu", "其它" to "other",
+        "region_huayu" to "huayu", "region_us" to "us", "region_jp" to "jp", "region_kr" to "kr",
+        "region_gb" to "gb", "region_th" to "th", "region_es" to "es", "region_in" to "in", "region_it" to "it",
+        "region_eu" to "eu", "region_other" to "other",
     )
     val REGION_EXPAND_TV: Map<String, List<String>> = mapOf(
         "huayu" to listOf("cn", "hk", "tw"),
@@ -69,8 +69,8 @@ object FilterSpec {
 
     // ---------- 语言（10 项 → 14 桶码） ----------
     val LANG_OPTS = listOf(
-        "中文" to "zh", "日语" to "ja", "韩语" to "ko", "英语" to "en", "法语" to "fr",
-        "德语" to "de", "西班牙语" to "es", "俄语" to "ru", "印地语" to "hi", "其它" to "other",
+        "lang_zh" to "zh", "lang_ja" to "ja", "lang_ko" to "ko", "lang_en" to "en", "lang_fr" to "fr",
+        "lang_de" to "de", "lang_es" to "es", "lang_ru" to "ru", "lang_hi" to "hi", "lang_other" to "other",
     )
     val LANG_EXPAND = mapOf(
         "zh" to listOf("hans", "hant", "yue"),
@@ -113,11 +113,16 @@ object FilterSpec {
     // ---------- 年代离散档位（网页版 YEAR_STOPS：14 档） ----------
     data class YearStop(val lo: Int, val hi: Int, val label: String)
     val YEAR_STOPS = listOf(
-        YearStop(1900, 1959, "更早"), YearStop(1960, 1969, "60年代"), YearStop(1970, 1979, "70年代"),
-        YearStop(1980, 1989, "80年代"), YearStop(1990, 1999, "90年代"), YearStop(2000, 2009, "2000年代"),
-        YearStop(2010, 2019, "2010年代"), YearStop(2020, 2020, "2020"), YearStop(2021, 2021, "2021"),
+        YearStop(1900, 1959, "dec_earlier"), YearStop(1960, 1969, "dec_60"), YearStop(1970, 1979, "dec_70"),
+        YearStop(1980, 1989, "dec_80"), YearStop(1990, 1999, "dec_90"), YearStop(2000, 2009, "dec_2000"),
+        YearStop(2010, 2019, "dec_2010"), YearStop(2020, 2020, "2020"), YearStop(2021, 2021, "2021"),
         YearStop(2022, 2022, "2022"), YearStop(2023, 2023, "2023"), YearStop(2024, 2024, "2024"),
         YearStop(2025, 2025, "2025"), YearStop(2026, 2026, "2026"),
+    )
+
+    /** 分数离散档位（T7 定稿：不用滑块，遥控器 D-pad 精确可控），label 为 opt key */
+    val SCORE_STOPS = listOf(
+        "any" to 0.0, "score_6" to 6.0, "score_7" to 7.0, "score_8" to 8.0, "score_9" to 9.0,
     )
 
     /**
@@ -133,11 +138,12 @@ object FilterSpec {
         langTags: List<String> = emptyList(),
         offset: Int = 0,
         limit: Int = 60,
+        scoreMin: Double = 6.0,
     ): JSONObject = JSONObject().apply {
         put("limit", limit)
         put("offset", offset)
         put("sort", sortParam(sort))
-        put("score_min", 6.0)
+        put("score_min", scoreMin)
         put("score_max", 10)
         put("genre_mode", "and")
         put("country_mode", "or")
@@ -166,34 +172,35 @@ object FilterSpec {
     data class TrendTab(
         val key: String, val label: String, val kind: String,
         val group: String = "", val picks: List<Pair<String, String>> = emptyList(),
+        val typeKey: String = "",
     )
-    val BOARD_SORTS = listOf("热度" to "hot", "评分" to "rating", "新旧" to "year")
-    val CHART_SORTS = listOf("默认" to "default", "评分" to "rating", "热度" to "hot", "新旧" to "year")
-    val BOARD_SCORES = listOf("不限" to "0", "7+" to "7", "8+" to "8", "9+" to "9")
+    val BOARD_SORTS = listOf("sort_hot" to "hot", "sort_rating" to "rating", "sort_year" to "year")
+    val CHART_SORTS = listOf("sort_default" to "default", "sort_rating" to "rating", "sort_hot" to "hot", "sort_year" to "year")
+    val BOARD_SCORES = listOf("any" to "0", "score_7plus" to "7", "score_8plus" to "8", "score_9plus" to "9")
     val BOARD_YEARS: List<Pair<String, String>>
         get() {
             val y = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
-            return listOf("不限" to "0", "近三年" to (y - 2).toString(), "近两年" to (y - 1).toString(), "本年" to y.toString())
+            return listOf("any" to "0", "year_3y" to (y - 2).toString(), "year_2y" to (y - 1).toString(), "year_this" to y.toString())
         }
 
     val TREND_TABS = listOf(
-        TrendTab("hot_movie", "热播电影", "hot", "movie_hot"),
-        TrendTab("hot_tv", "热播电视剧", "hot", "series_hot"),
-        TrendTab("hot_variety", "热播综艺", "hot", "variety_hot"),
-        TrendTab("chart_movie", "电影榜单", "chart", picks = listOf(
+        TrendTab("hot_movie", "热播电影", "hot", "movie_hot", typeKey = "type_movie"),
+        TrendTab("hot_tv", "热播电视剧", "hot", "series_hot", typeKey = "type_series"),
+        TrendTab("hot_variety", "热播综艺", "hot", "variety_hot", typeKey = "type_variety"),
+        TrendTab("chart_movie", "电影榜单", "chart", typeKey = "type_movie", picks = listOf(
             "hot_movie" to "实时热门电影", "week_movie" to "一周口碑电影榜",
             "douban_top250" to "豆瓣电影Top250", "imdb_top200" to "IMDb Top200",
             "filmarks_trend_movie" to "Filmarks热门电影榜",
             "box_jp_movie" to "日本电影票房榜", "box_kr_movie" to "韩国电影票房榜",
         )),
-        TrendTab("chart_tv", "电视剧榜单", "chart", picks = listOf(
+        TrendTab("chart_tv", "电视剧榜单", "chart", typeKey = "type_series", picks = listOf(
             "hot_tv" to "实时热门电视", "rank_tv_cn" to "中文口碑剧集榜 · 豆瓣",
             "rank_tv_filmarks" to "Filmarks推荐电视剧榜",
             "classic_jp_tv" to "日本经典剧集榜", "classic_kr_tv" to "韩国经典剧集榜",
             "rank_tv_kr" to "韩国口碑剧集榜", "rank_tv_us" to "美国口碑剧集榜",
             "rank_tv_global" to "全球口碑剧集榜",
         )),
-        TrendTab("chart_variety", "综艺榜单", "chart", picks = listOf(
+        TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = listOf(
             "rank_variety_cn" to "国内口碑综艺榜", "rank_variety_world" to "国外口碑综艺榜",
         )),
     )

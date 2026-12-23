@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.truegrid.pinwei.tvnative.data.AuthState
+import com.truegrid.pinwei.tvnative.data.MainViewModel
 
 /** 账户与帮助栏目下的静态信息页类型（设计书 A30：帮助与账户并列，不设独立配置项） */
 enum class InfoKind {
@@ -46,7 +51,12 @@ enum class InfoKind {
  * 内容取自设计书 §12 与 A30，不编造功能；可键盘/遥控器滚动阅读。
  */
 @Composable
-fun InfoScreen(kind: InfoKind, onBack: () -> Unit) {
+fun InfoScreen(kind: InfoKind, vm: MainViewModel, auth: AuthState, onBack: () -> Unit) {
+    // T11：反馈和投诉改为带输入栏的页面，提交时自动附带用户名
+    if (kind == InfoKind.Feedback) {
+        FeedbackInputScreen(vm = vm, auth = auth, onBack = onBack)
+        return
+    }
     val (title, blocks) = when (kind) {
         InfoKind.TasteTest -> "偏好测试" to listOf(
             "口味测试" to "品味会根据你的标记和口味持续学习，越用越懂你。完整测试流程将在后续版本开放。",
@@ -76,11 +86,6 @@ fun InfoScreen(kind: InfoKind, onBack: () -> Unit) {
             "当前语言" to "品味提供 简体中文 / 繁體中文 / English / 日本語 / 한국어 五种界面语言。",
             "切换方式" to "首次进入默认跟随系统语言；点击左下角账户名称进「我的」设置，可随时强制切换语言、字号与背景色，选择后自动记住。",
             "内容语言" to "作品简介、演职员与片花/影评搜索关键词均按你选择的界面语言返回，缺失时回退其它语言。",
-        )
-        InfoKind.Feedback -> "我提交的反馈" to listOf(
-            "反馈入口" to "在手机端「我的 → 我提交的反馈」可留言，也可到官网 truegrid.cc.cd 的反馈入口提交。",
-            "都看什么" to "我们会阅读每一条反馈，用于改进筛选、推荐与交互。核心功能始终免费。",
-            "电视端提示" to "电视端暂不提供直接输入反馈的页面，请用手机端或官网提交。",
         )
         InfoKind.Sponsor -> "赞助品味" to listOf(
             "支持者账号" to "支持者账号与专属二维码即将开放，敬请期待。",
@@ -138,5 +143,65 @@ private fun InfoBlock(heading: String, body: String) {
         Text(heading, color = TvSpec.AccentLight, fontSize = fs(21f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(body, color = TvSpec.Text, fontSize = fs(18f), lineHeight = 28.sp)
+    }
+}
+
+/**
+ * T11「反馈和投诉」输入页：用户填写内容，提交时自动附带当前登录用户 id，
+ * 走与手机端同源的 POST /v1/feedback/submit。
+ */
+@Composable
+private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -> Unit) {
+    var content by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var sending by remember { mutableStateOf(false) }
+    val username = auth.user?.username ?: "游客"
+    val sentLabel = opt("feedback_sent")
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(TvSpec.Bg)
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+    ) {
+        Column(Modifier.fillMaxSize().focusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TvButton(t("back"), onClick = onBack)
+                Spacer(Modifier.width(20.dp))
+                Text(t("my_feedback"), color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
+            }
+            Text(opt("feedback_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+            Text("${t("account")}：$username", color = TvSpec.AccentLight, fontSize = fs(20f))
+            TextField(
+                value = content,
+                onValueChange = { content = it; status = null },
+                label = { Text(opt("feedback_title")) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = TvSpec.Card,
+                    unfocusedContainerColor = TvSpec.Card,
+                    focusedTextColor = TvSpec.Text,
+                    unfocusedTextColor = TvSpec.Text,
+                    focusedIndicatorColor = TvSpec.Accent,
+                    cursorColor = TvSpec.Accent,
+                ),
+            )
+            TvButton(
+                opt("feedback_submit"),
+                primary = true,
+                enabled = content.isNotBlank() && !sending,
+                onClick = {
+                    sending = true
+                    vm.submitFeedback(content) { err ->
+                        sending = false
+                        status = err ?: sentLabel
+                        if (err == null) content = ""
+                    }
+                },
+            )
+            if (status != null) {
+                Text(status!!, color = TvSpec.AccentLight, fontSize = fs(18f))
+            }
+        }
     }
 }

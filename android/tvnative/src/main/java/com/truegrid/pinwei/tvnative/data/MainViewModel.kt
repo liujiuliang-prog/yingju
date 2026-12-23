@@ -129,6 +129,25 @@ class MainViewModel : ViewModel() {
     val hotSearches: List<String> = listOf(
         "科幻", "悬疑", "喜剧", "动作", "爱情", "动画", "纪录片", "经典", "高分", "剧集",
     )
+
+    /** T9 热搜：按电影/剧集/综艺/动画分组的真实热播作品（不编造题材词，缺数据留空） */
+    data class HotSearchGroup(val labelKey: String, val items: List<WorkItem>)
+    private val _hotSearchGroups = MutableStateFlow<List<HotSearchGroup>>(emptyList())
+    val hotSearchGroups: StateFlow<List<HotSearchGroup>> = _hotSearchGroups
+    fun loadHotSearches() {
+        if (_hotSearchGroups.value.isNotEmpty()) return
+        viewModelScope.launch {
+            val defs = listOf(
+                "hot_movies" to "movie_hot", "hot_series" to "series_hot",
+                "hot_variety" to "variety_hot", "hot_anime" to "anime_hot",
+            )
+            val groups = defs.mapNotNull { (labelKey, group) ->
+                runCatching { ApiClient.hotBoard(group, sort = "hot").items.take(4) }
+                    .getOrNull()?.takeIf { it.isNotEmpty() }?.let { HotSearchGroup(labelKey, it) }
+            }
+            _hotSearchGroups.value = groups
+        }
+    }
     fun addSearchHistory(q: String) {
         val term = q.trim()
         if (term.isBlank()) return
@@ -576,6 +595,16 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** T11：提交反馈和投诉，自动附带当前登录用户 id（与手机端同源） */
+    fun submitFeedback(content: String, onResult: (String?) -> Unit) {
+        if (content.isBlank()) { onResult("请填写反馈内容"); return }
+        val uid = _auth.value.user?.userId ?: ""
+        viewModelScope.launch {
+            val err = ApiClient.submitFeedback(content, uid, page = "tv")
+            onResult(err)
+        }
+    }
+
     // ---------- 阶段 C：浏览类栏目加载 ----------
 
     /** 搜索：scope=all/movie/series/variety/anime，或人名（传 personMode=true） */
@@ -738,8 +767,8 @@ class MainViewModel : ViewModel() {
 
     private var trendSeq = 0
     val trendTabs: List<FilterSpec.TrendTab> get() = FilterSpec.TREND_TABS
-    val trendRegions: List<Pair<String, String>> get() = listOf("all" to "全部") + FilterSpec.REGION_MATRIX_MOVIE
-    val trendLangs: List<Pair<String, String>> get() = listOf("all" to "全部语言") + FilterSpec.LANG_OPTS
+    val trendRegions: List<Pair<String, String>> get() = listOf("all" to "all") + FilterSpec.REGION_MATRIX_MOVIE
+    val trendLangs: List<Pair<String, String>> get() = listOf("all" to "all_lang") + FilterSpec.LANG_OPTS
     val trendScores: List<Pair<String, String>> get() = FilterSpec.BOARD_SCORES
     val trendSortsHot: List<Pair<String, String>> get() = FilterSpec.BOARD_SORTS
     val trendSortsChart: List<Pair<String, String>> get() = FilterSpec.CHART_SORTS
