@@ -1,0 +1,11 @@
+{
+  "source": "TMDB API v3",
+  "collected_at": "2026-12-23T18:31:02",
+  "tmdb_api_version": "3",
+  "package": "C",
+  "rows": 918,
+  "c1_rows": 65,
+  "c1_matched": 52,
+  "c2_rows": 853,
+  "c2_original_name_filled": 802
+}

@@ -1,0 +1,10 @@
+{
+  "source": "TMDB API v3",
+  "collected_at": "2026-12-23T18:31:02",
+  "tmdb_api_version": "3",
+  "package": "D",
+  "rows": 2510,
+  "scope": "S/A 级且带 tmdb_person_id",
+  "known_for_filled": 2483,
+  "biography_filled": 1952
+}
