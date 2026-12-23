@@ -23,6 +23,7 @@
 | `tv_actor_seed_subcatalogs/` | S 级演员分类种子库（名单层，不含平替） | ✅ 有效 |
 | `actor_director_v1.0/` | **演员导演数据合集 v1.0**（演员 2466 + 导演 447，用户上传，先用） | ✅ 名单层有效；⛔ 内嵌 substitutes_top5 为旧口径，禁止消费 |
 | `tmdb_collect_ab_2026-12-23/` | **包 A+B TMDB 采集**（散人 commit `e39a10f`）+ 离线重建的 `tv_rec_graph.json` / `works_tv_with_images.json` / `person_images.json` | ✅ 已验收通过、可入库 |
+| `tmdb_collect_cd_2026-12-23/` | **包 C+D TMDB 采集**（散人 commit `b9f534a`）+ 离线重建的 `person_alias_to_id.json` / `person_original_name.json` / `person_profiles.json` | ✅ 已验收通过、可入库 |
 | `ultimate_影视影人总库.csv/.json` | 影视影人总库（2649 条，旧版参考） | ⚠ 待合集精修后正式替换 |
 | `tv_s_nominees_full.json` | 11 地区奖项入围名单（S 级口径，1020 人） | ✅ 有效 |
 | `_deprecated_v0.1-v0.2_平替表/` | **已作废**的平替表（相似度占位值、字段缺失、名单缩水） | ⛔ 只读留档 |
@@ -55,6 +56,9 @@
 
 ## 剩余待办（非平替表本身，后续任务）
 
+0. **散人补充任务（包 E）**：A/B/C/D 四包已全部验收入库；剩余最小必要集见
+   `tv_testdata/issue正文_散人补充任务_E包_2026-12-23.md`（E1 平替字段归零+补 5 人、
+   E2 回填已交付 C/D 产物、E3/E4 可选）。综艺 43 部已收齐、不做平替、无需补采。
 1. **演员导演合集 v1.0 精修**（用户决策：先拿来用，精修日后再说）：
    缺口清单见 `tv_testdata/issue正文_演员导演合集v1.0缺口清单_给散人_2026-12-23.md`。
    要点：内嵌 substitutes_top5 与 v0.3 不一致（2407/2408，禁止消费，平替一律走 v0.3 表）；
