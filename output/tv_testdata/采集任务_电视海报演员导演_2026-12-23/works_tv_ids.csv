@@ -1,0 +1,517 @@
+﻿tmdb_tv_id,type,title_cn,title_orig,year,countries
+72,series,Only Fools and Horses,Only Fools and Horses,1981,GB
+121,series,Doctor Who,Doctor Who,1963,GB
+141,series,Cheers,Cheers,1982,US
+225,series,Sharpe,Sharpe,1993,GB/PT/TR
+246,anime,Avatar: The Last Airbender,Avatar: The Last Airbender,2005,KR/MY/SG/US
+387,anime,SpongeBob SquarePants,SpongeBob SquarePants,1999,US
+433,series,Terminator: The Sarah Connor Chronicles,Terminator: The Sarah Connor Chronicles,2008,US
+456,anime,The Simpsons,The Simpsons,1989,US
+502,series,Sesame Street,Sesame Street,1969,US
+509,series,CHiPs,CHiPs,1977,US
+549,series,Law & Order,Law & Order,1990,US
+553,anime,Dungeons & Dragons,Dungeons & Dragons,1983,US
+655,series,Star Trek: The Next Generation,Star Trek: The Next Generation,1987,US
+734,series,"Magnum, P.I.","Magnum, P.I.",1980,US
+764,series,Midsomer Murders,Midsomer Murders,1997,GB
+797,variety,Have I Got News for You,Have I Got News for You,1990,GB
+902,anime,遊☆戯☆王デュエルモンスターズ,遊☆戯☆王デュエルモンスターズ,2000,JP
+960,variety,Knowing Me Knowing You with Alan Partridge,Knowing Me Knowing You with Alan Partridge,1994,GB
+1073,series,I'm Alan Partridge,I'm Alan Partridge,1997,GB
+1087,anime,serial experiments lain,serial experiments lain,1998,JP
+1215,series,Californication,Californication,2007,US
+1220,variety,The Graham Norton Show,The Graham Norton Show,2007,GB
+1274,series,Six Feet Under,Six Feet Under,2001,US
+1310,series,Sanctuary,Sanctuary,2008,CA/US
+1341,variety,Lola... Érase Una Vez,Lola... Érase Una Vez,2007,MX
+1396,series,Breaking Bad,Breaking Bad,2008,US
+1398,series,The Sopranos,The Sopranos,1999,US
+1402,series,The Walking Dead,The Walking Dead,2010,US
+1403,series,Marvel's Agents of S.H.I.E.L.D.,Marvel's Agents of S.H.I.E.L.D.,2013,US
+1408,series,House,House,2004,US
+1411,series,Person of Interest,Person of Interest,2011,US
+1413,series,American Horror Story,American Horror Story,2011,US
+1417,series,Glee,Glee,2009,US
+1421,series,Modern Family,Modern Family,2009,US
+1424,series,Orange Is the New Black,Orange Is the New Black,2013,US
+1429,anime,進撃の巨人,進撃の巨人,2013,JP
+1433,anime,American Dad!,American Dad!,2005,US
+1434,anime,Family Guy,Family Guy,1999,US
+1437,series,Firefly,Firefly,2002,US
+1457,series,Pride and Prejudice,Pride and Prejudice,1995,GB
+1463,series,"The Adventures of Brisco County, Jr.","The Adventures of Brisco County, Jr.",1993,US
+1475,series,The Dead Zone,The Dead Zone,2002,CA/US
+1549,variety,WWE Friday Night SmackDown,WWE Friday Night SmackDown,1999,US
+1554,variety,QI,QI,2003,GB
+1621,series,Boardwalk Empire,Boardwalk Empire,2010,US
+1622,series,Supernatural,Supernatural,2005,US
+1667,variety,Saturday Night Live,Saturday Night Live,1975,US
+1668,series,Friends,Friends,1994,US
+1693,series,The Bernie Mac Show,The Bernie Mac Show,2001,US
+1705,series,Fringe,Fringe,2008,US
+1712,series,The Munsters,The Munsters,1964,US
+1720,anime,Foster's Home for Imaginary Friends,Foster's Home for Imaginary Friends,2004,US
+1824,anime,Captain N: The Game Master,Captain N: The Game Master,1989,US
+1877,anime,Phineas and Ferb,Phineas and Ferb,2007,US
+1920,series,Twin Peaks,Twin Peaks,1990,US
+1966,series,Horizon,Horizon,1964,GB
+1972,series,Battlestar Galactica,Battlestar Galactica,2004,CA/GB/US
+1973,series,24,24,2001,US
+2025,series,"Beverly Hills, 90210","Beverly Hills, 90210",1990,US
+2072,series,The Bill,The Bill,1984,GB
+2118,anime,Jumanji,Jumanji,1996,US
+2171,series,Cold Case,Cold Case,2003,US
+2190,anime,South Park,South Park,1997,US
+2255,series,War of the Worlds,War of the Worlds,1988,CA/FR/GB/US
+2284,anime,Teenage Mutant Ninja Turtles,Teenage Mutant Ninja Turtles,2003,US
+2303,series,Hawaii Five-O,Hawaii Five-O,1969,US
+2316,series,The Office,The Office,2005,US
+2328,series,Power Rangers,Power Rangers,1993,JP/NZ/US
+2331,series,Phoenix Nights,Phoenix Nights,2001,GB
+2405,anime,Johnny Bravo,Johnny Bravo,1997,US
+2408,anime,The Wild Thornberrys,The Wild Thornberrys,1998,US
+2409,series,Sleeper Cell,Sleeper Cell,2005,MX/US
+2429,anime,Aaahh!!! Real Monsters,Aaahh!!! Real Monsters,1994,US
+2491,series,Max and Paddy's Road to Nowhere,Max and Paddy's Road to Nowhere,2004,GB
+2566,series,Dead Like Me,Dead Like Me,2003,US
+2567,anime,Hercules,Hercules,1998,US
+2617,series,Step by Step,Step by Step,1991,US
+2691,series,Two and a Half Men,Two and a Half Men,2003,US
+2734,series,Law & Order: Special Victims Unit,Law & Order: Special Victims Unit,1999,US
+2750,series,Silent Witness,Silent Witness,1996,GB
+2802,series,Waterloo Road,Waterloo Road,2006,GB
+2808,anime,Totally Spies !,Totally Spies !,2002,CA/FR
+2822,variety,Felicity,Felicity,1998,US
+2912,variety,Jeopardy!,Jeopardy!,1984,US
+2957,series,Fraggle Rock,Fraggle Rock,1983,CA/GB/US
+2979,anime,Cyberchase,Cyberchase,2002,CA/US
+2995,variety,MXC,MXC,2003,GB/JP/US
+3051,series,Lost in Space,Lost in Space,1965,US
+3097,anime,Iron Man,Iron Man,1994,US
+3269,series,Whose Line Is It Anyway?,Whose Line Is It Anyway?,1988,GB/US
+3303,anime,Space Ghost and Dino Boy,Space Ghost and Dino Boy,1966,US
+3498,series,Wizards of Waverly Place,Wizards of Waverly Place,2007,US
+3500,series,RBD: La Familia,RBD: La Familia,2007,MX
+3570,anime,美少女戦士セーラームーン,美少女戦士セーラームーン,1992,JP
+3744,anime,Buzz Lightyear of Star Command,Buzz Lightyear of Star Command,2000,US
+3811,series,Big Fat Quiz,Big Fat Quiz,2004,GB
+3897,series,El Pantera,El Pantera,2007,MX
+4087,series,The X-Files,The X-Files,1993,US
+4194,anime,Star Wars: The Clone Wars,Star Wars: The Clone Wars,2008,US
+4275,variety,Prisoner,Prisoner,1979,AU
+4288,anime,Beetlejuice,Beetlejuice,1989,CA/US
+4295,series,Time Trax,Time Trax,1993,AU/US
+4333,series,The Saint,The Saint,1962,GB
+4515,series,Lois & Clark: The New Adventures of Superman,Lois & Clark: The New Adventures of Superman,1993,US
+4556,series,Scrubs,Scrubs,2001,US
+4582,series,Ironside,Ironside,1967,US
+4604,series,Smallville,Smallville,2001,US
+4607,series,Lost,Lost,2004,US
+4630,anime,The Fairly OddParents,The Fairly OddParents,2001,CA/US
+4656,variety,Raw,Raw,1993,US
+4734,series,주몽 (Jumong),주몽 (Jumong),2006,KR
+4775,series,Would I Lie to You?,Would I Lie to You?,2007,GB
+5021,series,The Waltons,The Waltons,1972,US
+5172,anime,BraveStarr,BraveStarr,1987,US
+5375,series,Emergency!,Emergency!,1972,GB/US
+5522,variety,Doña Bárbara,Doña Bárbara,2008,US
+6056,series,The New Statesman,The New Statesman,1987,GB
+6357,series,The Twilight Zone,The Twilight Zone,1959,US
+6673,anime,The Marvelous Misadventures of Flapjack,The Marvelous Misadventures of Flapjack,2008,US
+7406,series,All Creatures Great and Small,All Creatures Great and Small,1978,GB
+7755,series,How Not to Live Your Life,How Not to Live Your Life,2008,GB
+7821,anime,El Chavo Animado,El Chavo Animado,2006,MX
+9160,anime,キャンディ・キャンディ,キャンディ・キャンディ,1976,JP/US
+9343,anime,妄想代理人,妄想代理人,2004,JP
+9980,anime,The New Woody Woodpecker Show,The New Woody Woodpecker Show,1999,US
+10309,series,McCloud,McCloud,1970,US
+10710,variety,Wheeler Dealers,Wheeler Dealers,2003,GB/US
+11235,anime,メダロット,メダロット,1999,JP
+12609,anime,ドラゴンボール,ドラゴンボール,1986,JP
+12614,variety,Clase 406,Clase 406,2002,MX
+12637,series,Rebelde,Rebelde,2004,MX
+12926,variety,Teresa,Teresa,2010,MX
+12961,variety,Rubí,Rubí,2004,MX
+13916,anime,DEATH NOTE,DEATH NOTE,2006,JP
+14012,series,슬픈 연가,슬픈 연가,2005,KR
+14658,variety,Survivor,Survivor,2000,FJ/US
+14853,variety,O Clone,O Clone,2001,BR/MA
+15149,variety,Mujer de Madera,Mujer de Madera,2004,MX
+15260,anime,Adventure Time,Adventure Time,2010,US
+15804,anime,Batman: The Brave and the Bold,Batman: The Brave and the Bold,2008,US
+17463,anime,Kid vs. Kat,Kid vs. Kat,2008,CA/US
+18341,variety,Sortilegio,Sortilegio,2009,MX
+18347,series,Community,Community,2009,US
+18350,series,Atrévete a Soñar,Atrévete a Soñar,2009,MX
+18604,series,三国,三国,2010,CN
+18689,variety,Camaleones,Camaleones,2009,MX
+18712,series,Historia de un crimen: la búsqueda,Historia de un crimen: la búsqueda,2020,MX
+19125,series,Mujeres asesinas,Mujeres asesinas,2008,MX
+19515,variety,Juana la virgen,Juana la virgen,2002,VE
+21731,anime,機動戦士ガンダム,機動戦士ガンダム,1979,JP
+21750,anime,東のエデン,東のエデン,2009,JP
+21771,series,선덕여왕,선덕여왕,2009,KR
+26340,anime,今、そこにいる僕,今、そこにいる僕,1999,JP
+27660,anime,銀河英雄伝説,銀河英雄伝説,1988,JP
+30669,anime,幽☆遊☆白書,幽☆遊☆白書,1992,JP/US
+30826,variety,La rosa de Guadalupe,La rosa de Guadalupe,2008,MX
+30920,variety,Russell Howard's Good News,Russell Howard's Good News,2009,GB
+30982,anime,ヒカルの碁,ヒカルの碁,2001,JP
+30991,anime,カウボーイビバップ,カウボーイビバップ,1998,JP
+31418,variety,Mar de Amor,Mar de Amor,2009,MX
+31424,series,추노,추노,2010,KR
+31586,series,La Reina del Sur,La Reina del Sur,2011,US
+31670,anime,エア・ギア,エア・ギア,2006,JP
+31679,anime,LAST EXILE,LAST EXILE,2003,JP
+31910,anime,ナルト 疾風伝,ナルト 疾風伝,2007,JP
+31917,series,Pretty Little Liars,Pretty Little Liars,2010,US
+31991,variety,WWE NXT,WWE NXT,2010,US
+32022,series,Being Human,Being Human,2011,CA/US
+32218,series,Soy tu dueña,Soy tu dueña,2010,MX/US
+32315,anime,Sym-Bionic Titan,Sym-Bionic Titan,2010,US
+32573,series,Strike Back,Strike Back,2010,DK/GB/US
+32604,variety,Relaciones Peligrosas,Relaciones Peligrosas,2012,US
+32726,anime,Bob's Burgers,Bob's Burgers,2011,US
+32910,anime,Transformers: Prime,Transformers: Prime,2010,JP/US
+33001,series,Haven,Haven,2010,CA/US
+33238,variety,런닝맨,런닝맨,2010,KR
+33273,series,Love/Hate,Love/Hate,2010,IE
+33565,series,Sunes jul,Sunes jul,1991,SE
+33761,variety,Triunfo del amor,Triunfo del amor,2010,GB/MX/US
+33829,series,Him & Her,Him & Her,2010,GB
+33907,series,Downton Abbey,Downton Abbey,2010,GB/US
+34105,anime,GOLDEN BOY さすらいのお勉強野郎,GOLDEN BOY さすらいのお勉強野郎,1995,JP
+34158,anime,魔法騎士レイアース,魔法騎士レイアース,1994,JP
+34163,anime,うる星やつら,うる星やつら,1981,JP
+34307,series,Shameless,Shameless,2011,US
+34531,series,The Kennedys,The Kennedys,2011,CA/US
+34867,anime,Creature Comforts,Creature Comforts,2003,GB
+35338,series,La que se avecina,La que se avecina,2007,ES
+35610,anime,犬夜叉,犬夜叉,2000,JP
+35790,anime,カードキャプターさくら,カードキャプターさくら,1998,JP
+37567,anime,Dr.スランプ アラレちゃん,Dr.スランプ アラレちゃん,1981,JP
+37585,anime,史上最強の弟子ケンイチ,史上最強の弟子ケンイチ,2006,JP
+37602,series,The Shadow Line,The Shadow Line,2011,GB
+37636,series,시크릿 가든,시크릿 가든,2010,KR
+37854,anime,ワンピース,ワンピース,1999,JP
+37863,anime,鋼の錬金術師,鋼の錬金術師,2003,JP
+38965,anime,Angelo la Débrouille,Angelo la Débrouille,2010,FR/GB
+38983,series,Emperatriz,Emperatriz,2011,MX
+39045,series,Alma de Hierro,Alma de Hierro,2008,MX
+39106,series,NTSF:SD:SUV::,NTSF:SD:SUV::,2011,US
+39218,anime,魔法少女まどか☆マギカ,魔法少女まどか☆マギカ,2011,JP
+39358,series,Revenge,Revenge,2011,FR/US
+40075,anime,Gravity Falls,Gravity Falls,2012,US
+40293,series,Da Vinci's Demons,Da Vinci's Demons,2013,US
+41727,series,Banshee,Banshee,2013,US
+42035,series,El barco,El barco,2011,ES
+42444,anime,聖闘士星矢,聖闘士星矢,1986,JP
+42821,anime,NHKにようこそ！,NHKにようこそ！,2006,JP
+42912,anime,イナズマイレブン,イナズマイレブン,2008,JP
+44006,series,Chicago Fire,Chicago Fire,2012,US
+44169,anime,Brickleberry,Brickleberry,2012,US
+44217,series,Vikings,Vikings,2013,CA/IE
+44242,series,Devious Maids,Devious Maids,2013,US
+44305,anime,DreamWorks Dragons,DreamWorks Dragons,2012,US
+44953,variety,El señor de los cielos,El señor de los cielos,2013,CO/MX/US
+45462,anime,ペットショップ・オブ・ホラーズ / ペットショップ オブ ホラーズ,ペットショップ・オブ・ホラーズ / ペットショップ オブ ホラーズ,1999,JP
+45783,anime,黒子のバスケ,黒子のバスケ,2012,JP
+45790,anime,ジョジョの奇妙な冒険,ジョジョの奇妙な冒険,2012,JP
+46080,anime,Маша и Медведь,Маша и Медведь,2009,RU
+46195,anime,化物語,化物語,2009,JP
+46298,anime,HUNTER×HUNTER,HUNTER×HUNTER,2011,JP
+46440,anime,百花繚乱,百花繚乱,2010,JP
+46533,series,The Americans,The Americans,2013,US
+46707,variety,WWE Main Event,WWE Main Event,2012,US
+46879,anime,Mickey Mouse,Mickey Mouse,2013,CA/US
+46881,series,Corona de lágrimas,Corona de lágrimas,2012,MX
+46922,anime,Ben 10: Omniverse,Ben 10: Omniverse,2012,US
+47480,anime,The Tom and Jerry Show,The Tom and Jerry Show,2014,US
+47640,series,The Strain,The Strain,2014,MX/US
+47665,series,Black Sails,Black Sails,2014,US/ZA
+48891,series,Brooklyn Nine-Nine,Brooklyn Nine-Nine,2013,US
+50878,series,甄嬛传,甄嬛传,2011,CN
+51078,series,Rita,Rita,2012,DK
+51817,anime,Teenage Mutant Ninja Turtles,Teenage Mutant Ninja Turtles,2012,US
+52268,series,Man Down,Man Down,2013,GB
+54650,series,Power,Power,2014,US
+55089,variety,Who Wants to Be a Millionaire?,Who Wants to Be a Millionaire?,1998,GB
+57243,series,Doctor Who,Doctor Who,2005,CA/GB
+57961,series,Mighty Med,Mighty Med,2013,ES/US
+58841,series,Chicago P.D.,Chicago P.D.,2014,US
+58956,series,Wolfblood,Wolfblood,2012,GB/US
+59186,variety,Impractical Jokers,Impractical Jokers,2011,US
+59427,anime,Marvel's Avengers,Marvel's Avengers,2013,GB/US
+60059,series,Better Call Saul,Better Call Saul,2015,US
+60554,anime,Star Wars Rebels,Star Wars Rebels,2014,GB/MY/US
+60572,anime,ポケットモンスター,ポケットモンスター,1997,JP
+60735,series,The Flash,The Flash,2014,US
+60797,series,Scorpion,Scorpion,2014,TR/US
+60811,anime,ピンポン THE ANIMATION,ピンポン THE ANIMATION,2014,JP
+60863,anime,ハイキュー!!,ハイキュー!!,2014,JP
+60930,series,Muhteşem Yüzyıl: Kösem,Muhteşem Yüzyıl: Kösem,2015,TR
+61123,series,The Honourable Woman,The Honourable Woman,2014,GB/US
+61175,anime,Steven Universe,Steven Universe,2013,US
+61222,anime,BoJack Horseman,BoJack Horseman,2014,US
+61259,anime,アルドノア・ゼロ,アルドノア・ゼロ,2014,JP
+61287,anime,精霊使いの剣舞,精霊使いの剣舞,2014,JP
+61379,anime,月刊少女野崎くん,月刊少女野崎くん,2014,JP
+61611,series,피노키오,피노키오,2014,KR
+61663,anime,四月は君の嘘,四月は君の嘘,2014,JP
+61664,series,Sense8,Sense8,2015,DE/GB/IN/IS/KE/KR/MX/US
+61833,variety,Expedition Unknown,Expedition Unknown,2015,US
+61859,series,The Night Manager,The Night Manager,2016,ES/GB/US
+62302,series,Los simuladores,Los simuladores,2008,ES/MX/US
+62505,series,Unforgotten,Unforgotten,2015,GB
+62560,series,Mr. Robot,Mr. Robot,2015,US
+62568,anime,山田くんと7人の魔女,山田くんと7人の魔女,2015,JP
+62650,series,Chicago Med,Chicago Med,2015,US
+62725,series,Bella and the Bulldogs,Bella and the Bulldogs,2015,US
+63090,anime,Transformers: Robots In Disguise,Transformers: Robots In Disguise,2015,US
+63145,anime,シャーロット,シャーロット,2015,JP
+63323,anime,下ネタという概念が存在しない退屈な世界,下ネタという概念が存在しない退屈な世界,2015,JP
+63333,series,The Last Kingdom,The Last Kingdom,2015,GB
+63441,series,A que no me dejas,A que no me dejas,2015,MX
+63767,series,그녀는 예뻤다,그녀는 예뻤다,2015,KR
+63913,series,Doctor Foster,Doctor Foster,2015,GB
+64163,anime,新妹魔王の契約者,新妹魔王の契約者,2015,JP
+64387,series,The Girlfriend Experience,The Girlfriend Experience,2016,US
+64492,anime,SHIROBAKO,SHIROBAKO,2014,JP
+64671,anime,学戦都市アスタリスク,学戦都市アスタリスク,2015,JP
+64840,series,시그널,시그널,2016,KR
+65701,series,Good Mythical Morning,Good Mythical Morning,2012,US
+65844,anime,この素晴らしい世界に祝福を！,この素晴らしい世界に祝福を！,2016,JP
+65930,anime,僕のヒーローアカデミア,僕のヒーローアカデミア,2016,JP
+65942,anime,Re:ゼロから始める異世界生活,Re:ゼロから始める異世界生活,2016,JP
+65944,anime,坂本ですが？,坂本ですが？,2016,JP
+66329,series,닥터스,닥터스,2016,KR
+66992,anime,タブー・タトゥー,タブー・タトゥー,2016,JP
+67070,series,Fleabag,Fleabag,2016,GB
+67178,series,Marvel's The Punisher,Marvel's The Punisher,2017,US
+67384,series,Goliath,Goliath,2016,US
+67557,variety,The Grand Tour,The Grand Tour,2016,GB
+68073,anime,The Loud House,The Loud House,2016,US
+68094,series,Belfer,Belfer,2016,PL
+68349,series,역도요정 김복주,역도요정 김복주,2016,KR
+68573,anime,まじっく快斗1412,まじっく快斗1412,2014,JP
+68837,anime,Justice League Action,Justice League Action,2016,DK/US
+68898,series,Crashing,Crashing,2017,US
+69225,anime,ACCA13区監察課,ACCA13区監察課,2017,JP
+69557,series,פאודה,פאודה,2015,IL/US
+69851,series,FEUD,FEUD,2017,US
+69919,anime,World of Winx,World of Winx,2016,IT
+69998,series,"Hugo Chávez, El Comandante","Hugo Chávez, El Comandante",2017,CO/US/VE
+70284,variety,Mama June: Family Crisis,Mama June: Family Crisis,2017,US
+70453,series,Sharp Objects,Sharp Objects,2018,CA/US
+70523,series,Dark,Dark,2017,DE
+70592,anime,Re:CREATORS,Re:CREATORS,2017,JP
+70613,series,Zone blanche,Zone blanche,2017,BE/FR
+70813,series,쌈 마이웨이,쌈 마이웨이,2017,KR/US
+71680,anime,Spirit: Riding Free,Spirit: Riding Free,2017,US
+72306,series,La piloto,La piloto,2017,MX/US
+72541,series,Inside the World's Toughest Prisons,Inside the World's Toughest Prisons,2016,GB
+72615,series,Alias Grace,Alias Grace,2017,CA/US
+72748,series,Strike,Strike,2017,GB/US
+73223,anime,ブラッククローバー,ブラッククローバー,2017,JP
+73964,variety,Mi gorda bella,Mi gorda bella,2002,VE
+74939,series,僕だけがいない街,僕だけがいない街,2017,JP
+75775,anime,伊藤潤二「コレクション」,伊藤潤二「コレクション」,2018,JP
+76178,variety,My Next Guest Needs No Introduction with David Letterman,My Next Guest Needs No Introduction with David Letterman,2018,US
+76479,series,The Boys,The Boys,2019,US
+76645,anime,愛・天地無用！,愛・天地無用！,2014,JP
+76662,series,나의 아저씨,나의 아저씨,2018,KR
+78102,anime,シュタインズ・ゲート ゼロ,シュタインズ・ゲート ゼロ,2018,JP
+79008,series,Luis Miguel: La Serie,Luis Miguel: La Serie,2018,MX
+79026,series,Hakan: Muhafız,Hakan: Muhafız,2018,TR
+79063,series,Cunk on...,Cunk on...,2018,GB
+79352,series,Sacred Games,Sacred Games,2018,IN
+79744,series,The Rookie,The Rookie,2018,CA/US
+80169,series,La casa de las flores,La casa de las flores,2018,MX
+80240,series,La Reina del Flow,La Reina del Flow,2018,CO/US
+80623,anime,バキ,バキ,2018,JP
+80737,series,내 아이디는 강남미인,내 아이디는 강남미인,2018,KR
+80748,series,FBI,FBI,2018,US
+80795,anime,ULTRAMAN,ULTRAMAN,2019,JP
+80919,series,서른이지만 열일곱입니다,서른이지만 열일곱입니다,2018,KR
+80968,series,Narcos: Mexico,Narcos: Mexico,2018,US
+81502,series,知否知否应是绿肥红瘦,知否知否应是绿肥红瘦,2018,CA/CN
+81519,series,Paramédicos,Paramédicos,2012,MX
+81723,series,The Gilded Age,The Gilded Age,2022,GB/US
+82456,anime,Hilda,Hilda,2018,CA/GB/US
+82578,series,No Good Nick,No Good Nick,2019,US
+82653,anime,Bless the Harts,Bless the Harts,2019,US
+82856,series,The Mandalorian,The Mandalorian,2019,US
+84452,series,Nicky Jam: El Ganador,Nicky Jam: El Ganador,2018,CO/MX
+84773,series,The Lord of the Rings: The Rings of Power,The Lord of the Rings: The Rings of Power,2022,US
+84910,variety,The Masked Singer,The Masked Singer,2019,KR/US
+84958,series,Loki,Loki,2021,US
+85052,series,Manhunt,Manhunt,2019,GB
+85405,series,왕이 된 남자,왕이 된 남자,2019,KR
+85552,series,Euphoria,Euphoria,2019,IL/US
+85937,anime,鬼滅の刃,鬼滅の刃,2019,JP
+86031,anime,Dr.STONE,Dr.STONE,2019,JP
+86850,series,Dracula,Dracula,2020,GB
+87058,variety,This Time with Alan Partridge,This Time with Alan Partridge,2019,GB
+87508,series,दिल्ली क्राइम,दिल्ली क्राइम,2019,CA/IN/US
+87731,series,Tales of the City,Tales of the City,2019,GB/US
+87784,series,Defending Jacob,Defending Jacob,2020,US
+87820,series,Historia De Un Crimen: Colosio,Historia De Un Crimen: Colosio,2019,MX
+88040,anime,ギヴン,ギヴン,2019,JP
+88052,series,Black Summer,Black Summer,2019,US
+88236,series,How to Sell Drugs Online (Fast),How to Sell Drugs Online (Fast),2019,DE
+88329,series,Hawkeye,Hawkeye,2021,US
+88512,series,Bonding,Bonding,2019,US
+88640,series,Looking for Alaska,Looking for Alaska,2019,US
+88803,anime,ヴィンランド・サガ,ヴィンランド・サガ,2019,JP
+89557,series,The Chef Show,The Chef Show,2019,US
+89641,series,좋아하면 울리는,좋아하면 울리는,2019,KR
+89905,series,Normal People,Normal People,2020,GB/IE
+90282,series,The Morning Show,The Morning Show,2019,US
+90677,anime,Fate/Grand Order -絶対魔獣戦線バビロニア-,Fate/Grand Order -絶対魔獣戦線バビロニア-,2019,JP
+91425,anime,Infinity Train,Infinity Train,2019,US
+91555,series,All Elite Wrestling: Dynamite,All Elite Wrestling: Dynamite,2019,US
+92137,series,ZeroZeroZero,ZeroZeroZero,2020,IT/MA/MX/SN/US
+92394,series,Por siempre Joan Sebastián,Por siempre Joan Sebastián,2016,MX/US
+92408,series,深夜食堂: Tokyo Stories,深夜食堂: Tokyo Stories,2016,JP
+92830,series,Obi-Wan Kenobi,Obi-Wan Kenobi,2022,US
+93260,anime,The Casagrandes,The Casagrandes,2019,ES/MX/US
+93292,anime,Duncanville,Duncanville,2020,US
+93297,series,Monarca,Monarca,2019,MX
+93405,series,오징어 게임,오징어 게임,2021,KR
+93688,anime,ランウェイで笑って,ランウェイで笑って,2020,JP
+94154,series,El Dragón: El regreso de un guerrero,El Dragón: El regreso de un guerrero,2019,MX/US
+94997,series,House of the Dragon,House of the Dragon,2022,US
+95396,series,Severance,Severance,2022,US
+95557,anime,INVINCIBLE,INVINCIBLE,2021,CA/US
+95594,anime,Fast & Furious Spy Racers,Fast & Furious Spy Racers,2019,US
+95599,anime,Kipo and the Age of Wonderbeasts,Kipo and the Age of Wonderbeasts,2020,US
+96164,series,부부의 세계,부부의 세계,2020,KR
+96481,series,Rise of Empires: Ottoman,Rise of Empires: Ottoman,2020,US
+96571,series,무브 투 헤븐: 나는 유품정리사입니다,무브 투 헤븐: 나는 유품정리사입니다,2021,KR
+96677,series,Lupin,Lupin,2021,FR
+97951,series,Mayor of Kingstown,Mayor of Kingstown,2021,US
+98387,variety,Rubí,Rubí,2020,ES/MX/US
+99047,series,청춘기록,청춘기록,2020,KR
+99048,series,스타트업,스타트업,2020,KR
+99466,anime,ヤリチン☆ビッチ部,ヤリチン☆ビッチ部,2018,JP
+99489,series,펜트하우스,펜트하우스,2020,KR
+99494,series,악의 꽃,악의 꽃,2020,KR/US
+99779,anime,NOBLESSE -ノブレス-,NOBLESSE -ノブレス-,2020,JP/KR/US
+100281,anime,憂国のモリアーティ,憂国のモリアーティ,2020,JP
+101918,series,Valeria,Valeria,2020,ES
+102272,series,Code 404,Code 404,2020,GB
+102903,series,Control Z,Control Z,2020,MX
+103540,series,Percy Jackson and the Olympians,Percy Jackson and the Olympians,2023,US
+103967,series,Como Tu No Hay 2,Como Tu No Hay 2,2020,MX/US
+105009,anime,東京リベンジャーズ,東京リベンジャーズ,2021,JP
+105177,series,Unsolved Mysteries,Unsolved Mysteries,2020,US
+105214,series,Oscuro deseo,Oscuro deseo,2020,MX
+105248,anime,Cyberpunk: Edgerunners,Cyberpunk: Edgerunners,2022,JP/PL/US
+105797,anime,Wizards: Tales of Arcadia,Wizards: Tales of Arcadia,2020,US
+105904,series,Alguien tiene que morir,Alguien tiene que morir,2020,ES/MX
+106379,series,Fallout,Fallout,2024,US
+107113,series,Only Murders in the Building,Only Murders in the Building,2021,US
+107365,series,Bel-Air,Bel-Air,2022,US
+108255,series,All Creatures Great & Small,All Creatures Great & Small,2020,GB
+110126,anime,Agent Elvis,Agent Elvis,2023,BR/US
+110356,series,마이 네임,마이 네임,2021,KR
+111141,series,Maid,Maid,2021,US
+111499,series,"De brutas, nada","De brutas, nada",2020,MX/US
+111803,series,The White Lotus,The White Lotus,2021,US
+111838,series,The Woman in the House Across the Street from the Girl in the Window,The Woman in the House Across the Street from the Girl in the Window,2022,US
+112470,variety,Ici tout commence,Ici tout commence,2020,FR
+112745,series,Bir Başkadır,Bir Başkadır,2020,TR
+112836,series,종이의 집: 공동경제구역,종이의 집: 공동경제구역,2022,KR
+113137,anime,カノジョも彼女,カノジョも彼女,2021,JP
+113240,series,런 온,런 온,2020,KR
+113678,series,Heaven's Gate: The Cult of Cults,Heaven's Gate: The Cult of Cults,2020,US
+113988,series,DAHMER - Monster: The Jeffrey Dahmer Story,DAHMER - Monster: The Jeffrey Dahmer Story,2022,US
+114925,series,Pam & Tommy,Pam & Tommy,2022,US
+115857,series,Madre solo hay dos,Madre solo hay dos,2021,MX/US
+116249,anime,Kid Cosmic,Kid Cosmic,2021,US
+116799,series,The Lincoln Lawyer,The Lincoln Lawyer,2022,US
+117023,series,Sky Rojo,Sky Rojo,2021,ES
+117488,series,Yellowjackets,Yellowjackets,2021,CA/US
+118821,anime,世界最高の暗殺者、異世界貴族に転生する,世界最高の暗殺者、異世界貴族に転生する,2021,JP
+119142,series,The Crime of the Century,The Crime of the Century,2021,US
+119495,anime,陰の実力者になりたくて！,陰の実力者になりたくて！,2022,JP
+120089,anime,SPY×FAMILY,SPY×FAMILY,2022,JP
+120168,series,¿Quién mató a Sara?,¿Quién mató a Sara?,2021,MX
+122196,series,The Staircase,The Staircase,2022,FR/US
+123249,anime,その着せ替え人形は恋をする,その着せ替え人形は恋をする,2022,JP
+123925,series,Anna,Anna,2021,FR/IT
+124331,anime,Rainbow High,Rainbow High,2020,US
+124396,anime,Sonny Boy,Sonny Boy,2021,JP
+124590,anime,ウチの弟マジでデカイんだけど見にこない?,ウチの弟マジでデカイんだけど見にこない?,2021,JP
+126027,series,Ghosts,Ghosts,2021,US
+126506,anime,Smiling Friends,Smiling Friends,2020,AU/US
+126698,series,너는 나의 봄,너는 나의 봄,2021,KR
+127235,series,Invasion,Invasion,2021,US
+127635,anime,Spidey and His Amazing Friends,Spidey and His Amazing Friends,2021,CA/US
+127651,series,마녀식당으로 오세요,마녀식당으로 오세요,2021,KR
+129096,series,우수무당 가두심,우수무당 가두심,2021,KR
+129479,series,원 더 우먼,원 더 우먼,2021,KR
+129675,series,Todo va a estar bien,Todo va a estar bien,2021,MX
+130853,series,Bad Monkey,Bad Monkey,2024,US
+131365,anime,治癒魔法の間違った使い方,治癒魔法の間違った使い方,2024,JP
+131378,anime,Adventure Time: Fionna and Cake,Adventure Time: Fionna and Cake,2023,US
+131927,series,Dexter: New Blood,Dexter: New Blood,2021,US
+132559,anime,The Croods: Family Tree,The Croods: Family Tree,2021,US
+132925,series,옷소매 붉은 끝동,옷소매 붉은 끝동,2021,KR
+133086,series,La venganza de las Juanas,La venganza de las Juanas,2021,MX
+133805,anime,オナホ教室 ～女子全員妊娠計画～ THE ANIMATION,オナホ教室 ～女子全員妊娠計画～ THE ANIMATION,2021,JP
+134667,anime,転生したら剣でした,転生したら剣でした,2022,CN/JP
+134949,series,Rebelde,Rebelde,2022,AR/MX
+135157,series,환혼,환혼,2022,KR
+135652,series,군검사 도베르만,군검사 도베르만,2022,KR
+136275,series,The Madame Blanc Mysteries,The Madame Blanc Mysteries,2021,GB
+136315,series,The Bear,The Bear,2022,US
+136369,series,내일,내일,2022,KR
+136644,series,왜 오수재인가,왜 오수재인가,2022,KR
+138116,anime,Villanos,Villanos,2021,MX
+138503,anime,Your Friendly Neighborhood Spider-Man,Your Friendly Neighborhood Spider-Man,2025,US
+138505,anime,Marvel Zombies,Marvel Zombies,2025,US
+138971,series,Billy the Kid,Billy the Kid,2022,GB/SE/US
+153217,anime,二十世紀電氣目録-ユーレカ・エヴリカ-,二十世紀電氣目録-ユーレカ・エヴリカ-,2026,JP
+153312,series,Tulsa King,Tulsa King,2022,US
+153519,series,Neymar: O Caos Perfeito,Neymar: O Caos Perfeito,2022,BR/US
+154117,series,Cecilia,Cecilia,2021,MX/US
+154385,series,BEEF,BEEF,2023,US
+154822,series,별들에게 물어봐,별들에게 물어봐,2025,KR
+154824,series,이번 생도 잘 부탁해,이번 생도 잘 부탁해,2023,KR
+155513,series,ทฤษฎีสีชมพู,ทฤษฎีสีชมพู,2022,TH
+155645,series,Señorita 89,Señorita 89,2022,MX/US
+156934,anime,Daniel Spellbound,Daniel Spellbound,2022,CA
+157732,series,Lawmen: Bass Reeves,Lawmen: Bass Reeves,2023,US
+157741,series,Landman,Landman,2024,US
+157950,series,NCIS: Sydney,NCIS: Sydney,2023,AU/GB
+158083,series,Painkiller,Painkiller,2023,US
+195053,anime,名探偵コナン ゼロの日常,名探偵コナン ゼロの日常,2022,JP
+195305,series,Familia de medianoche,Familia de medianoche,2024,MX/US
+195366,series,El último rey: El hijo del pueblo,El último rey: El hijo del pueblo,2022,MX
+195530,anime,Tekken: Bloodline,Tekken: Bloodline,2022,JP/US
+196944,anime,わたしの幸せな結婚,わたしの幸せな結婚,2023,JP
+196950,anime,とんがり帽子のアトリエ,とんがり帽子のアトリエ,2026,JP
+198178,series,Wonder Man,Wonder Man,2026,US
+200709,series,약한영웅,약한영웅,2022,KR
+200777,anime,冰剣の魔術師が世界を統べる,冰剣の魔術師が世界を統べる,2023,JP
+202297,series,Fire Country,Fire Country,2022,US
+202555,series,Daredevil: Born Again,Daredevil: Born Again,2025,US
+202577,series,Rabo de Peixe,Rabo de Peixe,2023,PT
+203164,series,힘쎈여자 강남순,힘쎈여자 강남순,2023,KR
+203616,series,Knokke off,Knokke off,2023,BE
+204255,series,Mezarlık,Mezarlık,2022,TR
+204284,series,The Rehearsal,The Rehearsal,2022,US
+204832,anime,マッシュル-MASHLE-,マッシュル-MASHLE-,2023,JP
+205783,anime,Bee and PuppyCat,Bee and PuppyCat,2022,JP/US
+206630,anime,佐々木とピーちゃん,佐々木とピーちゃん,2024,JP
+206709,series,Belascoarán,Belascoarán,2022,MX
+207347,anime,アオのハコ,アオのハコ,2024,JP
+207484,series,Outlander: Blood of My Blood,Outlander: Blood of My Blood,2025,GB/US
+207796,series,"El rey, Vicente Fernández","El rey, Vicente Fernández",2022,CO
+207836,series,House of Hammer,House of Hammer,2022,US
+207863,series,Mayfair Witches,Mayfair Witches,2023,US
+208493,anime,異世界でチート能力を手にした俺は、現実世界をも無双する ～レベルアップは人生を変えた～,異世界でチート能力を手にした俺は、現実世界をも無双する ～レベルアップは人生を変えた～,2023,JP
+208569,series,Will Trent,Will Trent,2023,US
+209110,series,자백의 대가,자백의 대가,2025,KR
+209437,series,Am I Being Unreasonable?,Am I Being Unreasonable?,2022,GB
