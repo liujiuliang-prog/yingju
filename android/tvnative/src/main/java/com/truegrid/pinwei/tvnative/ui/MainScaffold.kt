@@ -126,6 +126,7 @@ fun MainScaffold(
                 RailTab.Library -> LibraryScreen(
                     vm = vm, auth = auth, onOpenDetail = onOpenDetail,
                     onScanLogin = onScanLogin, onPasswordLogin = onPasswordLogin,
+                    onOpenPerson = onOpenPerson,
                     railRequester = railListRequester, contentRequester = contentRequester,
                 )
                 RailTab.AccountHelp -> AccountHelpScreen(

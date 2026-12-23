@@ -30,6 +30,10 @@ data class WorkItem(
     val slotKey: String?,
     /** 非数字 id（榜单项如 db1292052 / m1600421 / imdbtt0111161），数字 id 时为 null */
     val extId: String? = null,
+    /** 语言桶码（lang_tags，如 hans/ja/en），供个性化推荐三级算法做语言交集 */
+    val langTags: List<String>? = null,
+    /** 国家 ISO 码（countries，如 CN/JP/US），供个性化推荐三级算法做国家交集 */
+    val countryCodes: List<String>? = null,
 ) {
     /** 列表 key：兼容数字与字符串 id，避免榜单卡片 id 全为 0 导致 key 重复 */
     val itemKey: String get() = extId ?: id.toString()
@@ -308,6 +312,8 @@ data class ContentRow(
     val items: List<WorkItem>,
     val key: String = "",
     val offset: Int = 0,
+    /** 个性化推荐命中说明（如「按你的口味 · 喜欢影人」），空=通用热门 */
+    val subtitle: String = "",
 )
 
 // ==================== 阶段 B：账户与登录 ====================

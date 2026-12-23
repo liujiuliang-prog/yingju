@@ -1514,7 +1514,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
         <div class="nav-sub hidden" id="trend-side"><div id="trend-tree"></div></div>
       </div>
       <div class="nav-group" data-group="discover">
-        <button class="nav-item focusable" data-nav="discover" data-nav-root="discover" aria-expanded="false"><span class="nav-ico">◇</span><span data-i18n="发现">发现</span><span class="nav-caret">›</span></button>
+        <button class="nav-item focusable" data-nav="discover" data-nav-root="discover" aria-expanded="false"><span class="nav-ico">◇</span><span data-i18n="筛选">筛选</span><span class="nav-caret">›</span></button>
         <div class="nav-sub hidden" id="discover-side">
           <div class="sp-head"><span data-i18n="筛选">筛选</span><button class="sp-toggle focusable" id="clear-filters-side" data-i18n="清空全部">清空全部</button><button class="sp-toggle focusable" id="open-filter" aria-expanded="false" data-i18n="筛选">筛选</button></div>
           <div id="filter-panel"></div>
@@ -1585,7 +1585,7 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 
   <nav class="bottom-tabs" id="bottom-tabs">
     <button class="focusable" data-nav="trend"><span class="bi">◈</span><span data-i18n="趋势">趋势</span></button>
-    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="发现">发现</span></button>
+    <button class="focusable" data-nav="discover"><span class="bi">◇</span><span data-i18n="筛选">筛选</span></button>
     <button class="focusable" data-nav="home"><span class="bi">✦</span><span data-i18n="推荐">推荐</span></button>
     <button class="focusable" data-nav="library"><span class="bi">▣</span><span data-i18n="库">库</span></button>
     <button class="focusable" data-nav="settings"><span class="bi">☺</span><span data-i18n="我的">我的</span></button>
@@ -1721,7 +1721,7 @@ const I18N = {
     '搜索': '搜索',
     '主页': '主页',
     '趋势': '趋势',
-    '发现': '发现',
+    '发现': '筛选',
     '库': '库',
     '设置': '设置',
     '支持': '支持',
@@ -4033,7 +4033,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
   const V={
     zh:{'忘记密码？':'忘记密码？','用于找回密码':'用于找回密码','找回密码':'找回密码',
       '发送临时密码':'发送临时密码','用临时密码登录':'用临时密码登录','返回登录':'返回登录',
-      '我提交的反馈':'我提交的反馈','帮助与关于':'帮助与关于','账号管理':'账号管理',
+      '我提交的反馈':'反馈和投诉','帮助与关于':'帮助与关于','账号管理':'账号管理',
       '登录以同步你的标记':'登录以同步你的标记','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。',
       '临时登录密码':'临时登录密码','请输入有效的邮箱地址':'请输入有效的邮箱地址','请输入 6 位临时密码':'请输入 6 位临时密码',
       '发送中…':'发送中…','登录中…':'登录中…','内测模式：临时密码已自动填入':'内测模式：临时密码已自动填入',
@@ -4043,7 +4043,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '暂时无法加载，请稍后再试':'暂时无法加载，请稍后再试','登录失败':'登录失败','男生':'男生','女生':'女生'},
     hant:{'忘记密码？':'忘記密碼？','用于找回密码':'用於找回密碼','找回密码':'找回密碼',
       '发送临时密码':'發送臨時密碼','用临时密码登录':'用臨時密碼登入','返回登录':'返回登入',
-      '我提交的反馈':'我提交的回饋','帮助与关于':'說明與關於','账号管理':'帳號管理',
+      '我提交的反馈':'回饋和投訴','帮助与关于':'說明與關於','账号管理':'帳號管理',
       '登录以同步你的标记':'登入以同步你的標記','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'輸入註冊郵箱，我們會發送一個 10 分鐘內有效的臨時登入密碼。',
       '临时登录密码':'臨時登入密碼','请输入有效的邮箱地址':'請輸入有效的郵箱地址','请输入 6 位临时密码':'請輸入 6 位臨時密碼',
       '发送中…':'發送中…','登录中…':'登入中…','内测模式：临时密码已自动填入':'內測模式：臨時密碼已自動填入',
@@ -4053,7 +4053,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '暂时无法加载，请稍后再试':'暫時無法載入，請稍後再試','登录失败':'登入失敗','男生':'男生','女生':'女生'},
     en:{'忘记密码？':'Forgot password?','用于找回密码':'For password recovery','找回密码':'Recover password',
       '发送临时密码':'Send temporary code','用临时密码登录':'Sign in with code','返回登录':'Back to sign in',
-      '我提交的反馈':'My feedback','帮助与关于':'Help & about','账号管理':'Account',
+      '我提交的反馈':'Feedback & Complaints','帮助与关于':'Help & about','账号管理':'Account',
       '登录以同步你的标记':'Sign in to sync your marks','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'Enter your registered email; we will send a temporary code valid for 10 minutes.',
       '临时登录密码':'Temporary code','请输入有效的邮箱地址':'Enter a valid email','请输入 6 位临时密码':'Enter the 6-digit code',
       '发送中…':'Sending…','登录中…':'Signing in…','内测模式：临时密码已自动填入':'Beta: code filled in for you',
@@ -4073,7 +4073,7 @@ function at(s){ return (AUTH_TEXT[state.lang.code]||AUTH_TEXT.zh)[s] || (AUTH_TE
       '暂时无法加载，请稍后再试':'読み込めません。もう一度お試しください','登录失败':'ログイン失敗','男生':'男性','女生':'女性'},
     ko:{'忘记密码？':'비밀번호를 잊으셨나요?','用于找回密码':'비밀번호 찾기용','找回密码':'비밀번호 찾기',
       '发送临时密码':'임시 비밀번호 보내기','用临时密码登录':'임시 비밀번호로 로그인','返回登录':'로그인으로 돌아가기',
-      '我提交的反馈':'내가 보낸 의견','帮助与关于':'도움말 및 정보','账号管理':'계정 관리',
+      '我提交的反馈':'피드백 및 신고','帮助与关于':'도움말 및 정보','账号管理':'계정 관리',
       '登录以同步你的标记':'로그인해 기록을 동기화','输入注册邮箱，我们会发送一个 10 分钟内有效的临时登录密码。':'가입 이메일을 입력하세요. 10분간 유효한 임시 비밀번호를 보내드립니다.',
       '临时登录密码':'임시 비밀번호','请输入有效的邮箱地址':'유효한 이메일을 입력하세요','请输入 6 位临时密码':'6자리 코드를 입력하세요',
       '发送中…':'보내는 중…','登录中…':'로그인 중…','内测模式：临时密码已自动填入':'베타: 코드가 자동 입력되었습니다',
@@ -4548,7 +4548,7 @@ const ACC = {
 })();
 /* v1.65 「我的」卡片分组新增文案补入 I18N（含账号信息/头像设置等菜单树 t() 老孤儿，统一五语） */
 (function(){
-  var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "我提交的反馈", "帮助与关于": "帮助与关于", "支持我们": "支持我们", "登录后获取专属推荐": "登录后获取专属推荐", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "没有偏好记录，登录后将根据你的标记与口味为你推荐", "登录后查看你的标记": "登录后查看你的标记", "你的标记与口味档案登录后跨设备同步": "你的标记与口味档案登录后跨设备同步"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "我提交的回饋", "帮助与关于": "說明與關於", "支持我们": "支持我們", "登录后获取专属推荐": "登入後取得專屬推薦", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "沒有偏好記錄，登入後將根據你的標記與口味為你推薦", "登录后查看你的标记": "登入後查看你的標記", "你的标记与口味档案登录后跨设备同步": "你的標記與口味檔案登入後跨裝置同步"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "My feedback", "帮助与关于": "Help & about", "支持我们": "Support us", "登录后获取专属推荐": "Sign in for picks made for you", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "No taste history yet. Sign in and we will recommend based on your marks and taste.", "登录后查看你的标记": "Sign in to see your marks", "你的标记与口味档案登录后跨设备同步": "Your marks and taste profile sync across devices after sign-in"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "投稿したフィードバック", "帮助与关于": "ヘルプと概要", "支持我们": "応援する", "登录后获取专属推荐": "ログインでおすすめを取得", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "好みの記録がありません。ログインすると評価と趣味をもとにおすすめします。", "登录后查看你的标记": "ログインして評価を見る", "你的标记与口味档案登录后跨设备同步": "ログインすると評価と趣味プロフィールがデバイス間で同期されます"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "내 피드백", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기", "登录后获取专属推荐": "로그인하면 맞춤 추천을 받을 수 있어요", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "취향 기록이 없습니다. 로그인하면 기록과 취향을 바탕으로 추천해 드려요.", "登录后查看你的标记": "로그인하면 기록을 볼 수 있어요", "你的标记与口味档案登录后跨设备同步": "로그인하면 기록과 취향 프로필이 기기 간에 동기화됩니다"}};
+  var _P={"zh": {"我的库": "我的库", "当前版本": "当前版本", "已是最新版本": "已是最新版本", "头像设置": "头像设置", "账号信息": "账号信息", "关于我们": "关于我们", "免费版": "免费版", "偏好设置": "偏好设置", "修改密码": "修改密码", "我提交的反馈": "反馈和投诉", "帮助与关于": "帮助与关于", "支持我们": "支持我们", "登录后获取专属推荐": "登录后获取专属推荐", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "没有偏好记录，登录后将根据你的标记与口味为你推荐", "登录后查看你的标记": "登录后查看你的标记", "你的标记与口味档案登录后跨设备同步": "你的标记与口味档案登录后跨设备同步"}, "hant": {"我的库": "我的庫", "当前版本": "當前版本", "已是最新版本": "已是最新版本", "头像设置": "頭像設定", "账号信息": "帳號資訊", "关于我们": "關於我們", "免费版": "免費版", "偏好设置": "偏好設定", "修改密码": "修改密碼", "我提交的反馈": "回饋和投訴", "帮助与关于": "說明與關於", "支持我们": "支持我們", "登录后获取专属推荐": "登入後取得專屬推薦", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "沒有偏好記錄，登入後將根據你的標記與口味為你推薦", "登录后查看你的标记": "登入後查看你的標記", "你的标记与口味档案登录后跨设备同步": "你的標記與口味檔案登入後跨裝置同步"}, "en": {"我的库": "My library", "当前版本": "Current version", "已是最新版本": "Up to date", "头像设置": "Avatar", "账号信息": "Account info", "关于我们": "About us", "免费版": "Free", "偏好设置": "Preferences", "修改密码": "Change password", "我提交的反馈": "Feedback & Complaints", "帮助与关于": "Help & about", "支持我们": "Support us", "登录后获取专属推荐": "Sign in for picks made for you", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "No taste history yet. Sign in and we will recommend based on your marks and taste.", "登录后查看你的标记": "Sign in to see your marks", "你的标记与口味档案登录后跨设备同步": "Your marks and taste profile sync across devices after sign-in"}, "ja": {"我的库": "マイライブラリ", "当前版本": "現在のバージョン", "已是最新版本": "最新バージョンです", "头像设置": "アバター設定", "账号信息": "アカウント情報", "关于我们": "私たちについて", "免费版": "無料版", "偏好设置": "設定", "修改密码": "パスワード変更", "我提交的反馈": "フィードバック・ご意見", "帮助与关于": "ヘルプと概要", "支持我们": "応援する", "登录后获取专属推荐": "ログインでおすすめを取得", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "好みの記録がありません。ログインすると評価と趣味をもとにおすすめします。", "登录后查看你的标记": "ログインして評価を見る", "你的标记与口味档案登录后跨设备同步": "ログインすると評価と趣味プロフィールがデバイス間で同期されます"}, "ko": {"我的库": "내 라이브러리", "当前版本": "현재 버전", "已是最新版本": "최신 버전입니다", "头像设置": "프로필 사진", "账号信息": "계정 정보", "关于我们": "소개", "免费版": "무료 버전", "偏好设置": "설정", "修改密码": "비밀번호 변경", "我提交的反馈": "피드백 및 신고", "帮助与关于": "도움말 및 소개", "支持我们": "후원하기", "登录后获取专属推荐": "로그인하면 맞춤 추천을 받을 수 있어요", "没有偏好记录，登录后将根据你的标记与口味为你推荐": "취향 기록이 없습니다. 로그인하면 기록과 취향을 바탕으로 추천해 드려요.", "登录后查看你的标记": "로그인하면 기록을 볼 수 있어요", "你的标记与口味档案登录后跨设备同步": "로그인하면 기록과 취향 프로필이 기기 간에 동기화됩니다"}};
   Object.keys(_P).forEach(function(k){ I18N[k]=Object.assign({},I18N[k]||{},_P[k]); });
 })();
 /* v1.10 扫码连接手机：五语文案补丁（沿用孤儿 key 合并模式）。
@@ -4667,10 +4667,13 @@ const BOARD_TABS = [
   {key:'hot_movie', titleKey:'热播电影', kind:'hot', group:'movie_hot'},
   {key:'hot_tv', titleKey:'热播电视剧', kind:'hot', group:'series_hot'},
   {key:'hot_variety', titleKey:'热播综艺', kind:'hot', group:'variety_hot'},
+  {key:'hot_anime', titleKey:'热播动画', kind:'hot', group:'anime_hot'},
   {key:'chart_movie', titleKey:'电影榜单', kind:'chart'},
   {key:'chart_tv', titleKey:'电视剧榜单', kind:'chart'},
-  {key:'chart_variety', titleKey:'综艺榜单', kind:'chart'}
+  {key:'chart_variety', titleKey:'综艺榜单', kind:'chart'},
+  {key:'chart_anime', titleKey:'动画榜单', kind:'chart'}
 ];
+const ANIME_CHART_KEYS = new Set(['anime_hot','anime_rating','anime_year']);
 // 各榜单标签页内部的候选项；顺序即显示顺序，第一项为无语言上下文时的缺省。
 // v0.8.0 榜单下级按用户清单：电影＝实时热门/一周口碑/豆瓣Top250/IMDb Top200/Filmarks 热门(トレンド、おすすめ)；
 // 剧集＝实时热门电视 + 中日韩美各语言口碑榜（中文选豆瓣、日文选 Filmarksおすすめ）。
@@ -4686,7 +4689,9 @@ const CHART_PICKS = {
   chart_tv:[['hot_tv','实时热门电视'],['rank_tv_cn','中文口碑剧集榜 · 豆瓣'],['rank_tv_filmarks','Filmarks推荐电视剧榜'],
     ['classic_jp_tv','日本经典剧集榜'],['classic_kr_tv','韩国经典剧集榜'],
     ['rank_tv_kr','韩国口碑剧集榜'],['rank_tv_us','美国口碑剧集榜'],['rank_tv_global','全球口碑剧集榜']],
-  chart_variety:[['rank_variety_cn','国内口碑综艺榜'],['rank_variety_world','国外口碑综艺榜']]
+  chart_variety:[['rank_variety_cn','国内口碑综艺榜'],['rank_variety_world','国外口碑综艺榜']],
+  // 后端 /v1/charts 无动画专属 key；基于真实 /v1/hot?group=anime_hot 按三种排序呈现，默认首项不空显
+  chart_anime:[['anime_hot','热门动画榜'],['anime_rating','动画评分榜'],['anime_year','动画新片榜']]
 };
 const TV_CHART_KEYS = new Set(['hot_tv','rank_tv_cn','rank_tv_filmarks','classic_jp_tv','classic_kr_tv',
   'rank_tv_kr','rank_tv_us','rank_tv_global']);
@@ -4699,7 +4704,8 @@ const MOBILE_HOME_TABS = [
   ['recommend','推荐',['taste']],
   ['movie','电影',CHART_PICKS.chart_movie.map(x=>x[0])],
   ['tv','剧集',CHART_PICKS.chart_tv.map(x=>x[0])],
-  ['variety','综艺',CHART_PICKS.chart_variety.map(x=>x[0])]
+  ['variety','综艺',CHART_PICKS.chart_variety.map(x=>x[0])],
+  ['anime','动画',CHART_PICKS.chart_anime.map(x=>x[0])]
 ];
 const CHART_LABEL=(()=>{const m={taste:'猜你口味'};Object.values(CHART_PICKS).flat().forEach(([k,l])=>{m[k]=l;});return m;})();
 // v0.6.1 地区 6 组：华语统合大陆/港澳台及新马华语文化圈，规避区划争议；不单列港台为「国家」。
@@ -6602,6 +6608,13 @@ async function loadBoard(key){
         +'&yearFrom='+encodeURIComponent(f.yearFrom||'0')
         +'&sort='+encodeURIComponent(f.sort));
       items=(d.items||[]).map(normCard);
+    } else if(ANIME_CHART_KEYS.has(ckey)){
+      // 动画榜单：/v1/charts 无动画 key，基于真实 /v1/hot?group=anime_hot 按对应排序呈现
+      const asort=ckey==='anime_rating'?'rating':ckey==='anime_year'?'year':'hot';
+      const d=await api('/v1/hot?group=anime_hot&region=all&langTags=all&minScore=0&yearFrom=0&sort='+encodeURIComponent(asort));
+      items=(d.items||[]).map(normCard);
+      const ap=CHART_PICKS.chart_anime.find(([k])=>k===ckey);
+      state.chartMeta[ckey]={title:ap?ap[1]:'热门动画榜',count:items.length,note:'基于热门动画池排序',total:items.length};
     } else {
       // 榜单也支持排序：后端 /v1/charts 已接收 sort 并调用 _sort_items，前端必须下推。
       const d=await api('/v1/charts?key='+encodeURIComponent(ckey)+'&sort='+encodeURIComponent(bSort));
@@ -6667,11 +6680,10 @@ function boardFilterGroups(){
   }else{
     groups.push({key:'yearFrom',title:t('时间'),multi:false,opts:BOARD_YEARS.map(([v,l])=>[v,t(l)])});
     groups.push({key:'region',title:t('地区'),multi:false,opts:BOARD_REGIONS.map(([v,l])=>[v,t(l)])});
-    // 语言筛选与发现页共用 LANG_MATRIX：地区+语言交叉可精确定位（欧洲+法语≈法国等）。
-    groups.push({key:'langTags',title:t('语言'),multi:false,opts:RECO_LANG_OPTS.map(([v,l])=>[v,t(l)])});
     groups.push({key:'minScore',title:t('评分'),multi:false,opts:BOARD_SCORES.map(([v,l])=>[v,t(l)])});
   }
-  groups.push({key:'sort',title:t('排序'),multi:false,
+  // 定稿 v2 第三章：趋势不含语言维度；动画榜单三档即排序，不重复显示排序项
+  if(tb.key!=='chart_anime')groups.push({key:'sort',title:t('排序'),multi:false,
     opts:(tb.kind==='chart'?CHART_SORTS:BOARD_SORTS).map(([v,l])=>[v,t(l)])});
   return groups;
 }
@@ -7082,7 +7094,7 @@ function helpMenuNodes(){
     {id:'guide',label:'使用指南',act:()=>openHelpDoc('guide')},
     {id:'download',label:'App 下载',act:()=>openAppDownload()},
     {id:'feedback',label:'意见反馈',act:()=>openFeedback()},
-    {id:'myfeedback',label:'我提交的反馈',act:()=>openMyFeedback()},
+    {id:'myfeedback',label:'反馈和投诉',act:()=>openMyFeedback()},
     lang,
     {id:'support',label:don('support'),act:()=>openDonate()},
     {id:'aboutus',label:'关于我们',act:()=>openAbout()},
@@ -7998,6 +8010,7 @@ function renderFilterPanel(){
       ${acc('regions',t(gOf('regions').title),`<div class="acc-hint">${esc(t('交叉筛选提示'))}</div><div class="acc-row">${gOf('regions').opts.map(([v,label])=>pill('regions',v,label,(d.regions||[]).some(x=>filterEquals(x,v)))).join('')}</div>`,true)}
       ${acc('langTags',t(gOf('langTags').title),`<div class="fd-langmatrix">${LANG_MATRIX.map(g=>`<div class="fd-lg"><span class="fd-lg-name">${t(g.group)}</span><div class="acc-row">${g.items.map(([label,code])=>pill('langTags',code,t(label),(d.langTags||[]).some(x=>filterEquals(x,code)))).join('')}</div></div>`).join('')}</div>`,true)}
       ${acc('year',t('年代'),`<div class="fd-range"><div class="yr-slider" id="yr-slider"><div class="yr-track"></div><div class="yr-fill" id="yr-fill"></div><input type="range" id="year-lo" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[0]}" aria-label="${t('起始年代')}"><input type="range" id="year-hi" class="focusable" min="0" max="${YMAX_STOP}" step="1" value="${ysel[1]}" aria-label="${t('结束年代')}"></div><div class="yr-ticks"><span class="key" id="tick-lo"></span><span class="key" id="tick-hi"></span></div><div class="fd-range-val" id="year-range-label">${esc(yearRangeText(ysel))}</div></div>`)}
+      ${acc('rating',t('评分'),`<div class="fd-range"><div class="yr-slider" id="score-slider"><input type="range" id="score-range" class="focusable" min="0" max="9.5" step="0.5" value="${Number(d.rating||0)}" aria-label="${t('评分')}"></div><div class="fd-range-val" id="score-range-label">${esc(Number(d.rating||0)>0?Number(d.rating).toFixed(1)+' 分以上':t('不限'))}</div></div>`)}
       ${acc('sort',t('排序'),`<div class="acc-row">${gOf('sort').opts.map(([v,label])=>pill('sort',v,label,d.sort===v)).join('')}</div>`)}
     </div>`+
     `<div class="fd-foot"><span style="font-size:12px;color:var(--muted)">${t('共找到')} <b id="fd-count">—</b> ${t('部')}</span><button class="btn primary fd-ok focusable" id="fd-apply">${t('筛选')}</button></div>`;
@@ -8056,6 +8069,14 @@ function renderFilterPanel(){
     hi.oninput=()=>{ if(Number(hi.value)<Number(lo.value))hi.value=lo.value; syncYear(); };
     paintYear();
   }
+  // 定稿 v2 分端交互：网页版/手机版用滑块调分数（TV 端仍用离散档位）
+  const sr=$('#score-range');
+  if(sr)sr.oninput=()=>{
+    const v=Number(sr.value);
+    liveFilterTarget().rating=v;
+    const lab=$('#score-range-label'); if(lab)lab.textContent=v>0?v.toFixed(1)+' 分以上':t('不限');
+    afterFilterEdit();
+  };
   function updateAndHint(){
     const dd=liveFilterTarget();
     const names=(dd.genres||[]).map(x=>t(typeof x==='object'?(x.name||x.id):x));

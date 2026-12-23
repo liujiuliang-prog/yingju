@@ -187,6 +187,7 @@ object FilterSpec {
         TrendTab("hot_movie", "热播电影", "hot", "movie_hot", typeKey = "type_movie"),
         TrendTab("hot_tv", "热播电视剧", "hot", "series_hot", typeKey = "type_series"),
         TrendTab("hot_variety", "热播综艺", "hot", "variety_hot", typeKey = "type_variety"),
+        TrendTab("hot_anime", "热播动画", "hot", "anime_hot", typeKey = "type_anime"),
         TrendTab("chart_movie", "电影榜单", "chart", typeKey = "type_movie", picks = listOf(
             "hot_movie" to "实时热门电影", "week_movie" to "一周口碑电影榜",
             "douban_top250" to "豆瓣电影Top250", "imdb_top200" to "IMDb Top200",
@@ -203,6 +204,12 @@ object FilterSpec {
         TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = listOf(
             "rank_variety_cn" to "国内口碑综艺榜", "rank_variety_world" to "国外口碑综艺榜",
         )),
+        // 后端 /v1/charts 无动画专属 key；动画榜单基于真实 /v1/hot?group=anime_hot 按三种排序呈现，
+        // 默认「热门动画榜」保证不空显，不编造榜单名。
+        TrendTab("chart_anime", "动画榜单", "chart", typeKey = "type_anime", picks = listOf(
+            "anime_hot" to "热门动画榜", "anime_rating" to "动画评分榜", "anime_year" to "动画新片榜",
+        )),
     )
     val CHART_MOVIE_KEYS = TREND_TABS.first { it.key == "chart_movie" }.picks.map { it.first }.toSet()
+    val ANIME_CHART_KEYS = TREND_TABS.first { it.key == "chart_anime" }.picks.map { it.first }.toSet()
 }

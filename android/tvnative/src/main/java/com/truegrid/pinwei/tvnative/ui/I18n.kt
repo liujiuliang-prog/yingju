@@ -388,6 +388,7 @@ object I18nOptions {
         "hot_movies" to "热搜电影", "hot_series" to "热搜剧集", "hot_variety" to "热搜综艺", "hot_anime" to "热搜动画",
         "qr_scan" to "扫一扫手机输入", "feedback_title" to "反馈和投诉", "feedback_hint" to "请填写反馈或投诉内容，提交时自动附带用户名",
         "feedback_submit" to "提交反馈", "feedback_sent" to "已提交，感谢反馈", "no_source_data" to "暂无数据",
+        "no_liked_people" to "还没有喜欢的影人，可在作品详情页点心添加", "liked_people_hint" to "点击名字查看作品与简介",
     )
     private val hant = mapOf(
         "all" to "全部", "all_lang" to "全部語言", "any" to "不限",
@@ -409,6 +410,7 @@ object I18nOptions {
         "hot_movies" to "熱搜電影", "hot_series" to "熱搜劇集", "hot_variety" to "熱搜綜藝", "hot_anime" to "熱搜動畫",
         "qr_scan" to "掃一掃手機輸入", "feedback_title" to "回饋和投訴", "feedback_hint" to "請填寫回饋或投訴內容，提交時自動附帶用戶名",
         "feedback_submit" to "提交回饋", "feedback_sent" to "已提交，感謝回饋", "no_source_data" to "暫無資料",
+        "no_liked_people" to "還沒有喜歡的影人，可在作品詳情頁點心添加", "liked_people_hint" to "點名字查看作品與簡介",
     )
     private val en = mapOf(
         "all" to "All", "all_lang" to "All Languages", "any" to "Any",
@@ -430,6 +432,7 @@ object I18nOptions {
         "hot_movies" to "Trending Movies", "hot_series" to "Trending Series", "hot_variety" to "Trending Variety", "hot_anime" to "Trending Anime",
         "qr_scan" to "Scan to type on phone", "feedback_title" to "Feedback & Complaints", "feedback_hint" to "Write your feedback; your username is attached automatically",
         "feedback_submit" to "Submit", "feedback_sent" to "Sent, thank you", "no_source_data" to "No data yet",
+        "no_liked_people" to "No favorite actors or directors yet — tap the heart on a title page", "liked_people_hint" to "Tap a name to see works and bio",
     )
     private val ja = mapOf(
         "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし",
@@ -451,6 +454,7 @@ object I18nOptions {
         "hot_movies" to "人気映画", "hot_series" to "人気ドラマ", "hot_variety" to "人気バラエティ", "hot_anime" to "人気アニメ",
         "qr_scan" to "スキャンして入力", "feedback_title" to "フィードバック・ご意見", "feedback_hint" to "ご意見をご記入ください。ユーザー名は自動で付与されます",
         "feedback_submit" to "送信", "feedback_sent" to "送信しました", "no_source_data" to "データなし",
+        "no_liked_people" to "好きな俳優・監督はまだありません。作品詳細で♡を押してください", "liked_people_hint" to "名前を押すと作品と経歴を表示",
     )
     private val ko = mapOf(
         "all" to "전체", "all_lang" to "전체 언어", "any" to "전체",
@@ -472,6 +476,7 @@ object I18nOptions {
         "hot_movies" to "인기 영화", "hot_series" to "인기 드라마", "hot_variety" to "인기 예능", "hot_anime" to "인기 애니",
         "qr_scan" to "스캔으로 입력", "feedback_title" to "피드백 및 신고", "feedback_hint" to "의견을 작성해 주세요. 사용자 이름은 자동으로 첨부됩니다",
         "feedback_submit" to "전송", "feedback_sent" to "전송되었습니다", "no_source_data" to "데이터 없음",
+        "no_liked_people" to "좋아하는 배우·감독이 없습니다. 작품 상세에서 ♡를 눌러 주세요", "liked_people_hint" to "이름을 누르면 작품과 소개를 볼 수 있습니다",
     )
     private val tables = mapOf(
         UiLang.ZH to zh, UiLang.HANT to hant, UiLang.EN to en, UiLang.JA to ja, UiLang.KO to ko

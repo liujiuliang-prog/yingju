@@ -213,13 +213,23 @@ private fun PosterRow(
             modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = row.title,
-                color = TvSpec.Text,
-                fontSize = fs(24f),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Text(
+                    text = row.title,
+                    color = TvSpec.Text,
+                    fontSize = fs(24f),
+                    fontWeight = FontWeight.Bold,
+                )
+                if (row.subtitle.isNotBlank()) {
+                    Spacer(Modifier.size(14.dp))
+                    Text(
+                        text = row.subtitle,
+                        color = TvSpec.AccentLight,
+                        fontSize = fs(16f),
+                        maxLines = 1,
+                    )
+                }
+            }
             // FB-039/D1：换一批放在各栏目右侧，仅换该行
             RowSwitchButton(switching = switching, onClick = onSwitchRow)
         }

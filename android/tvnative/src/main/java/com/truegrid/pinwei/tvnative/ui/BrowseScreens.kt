@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.truegrid.pinwei.tvnative.data.AuthState
 import com.truegrid.pinwei.tvnative.data.FilterSpec
 import com.truegrid.pinwei.tvnative.data.MainViewModel
+import com.truegrid.pinwei.tvnative.data.TasteGraph
 import com.truegrid.pinwei.tvnative.data.WorkItem
 import org.json.JSONArray
 
@@ -486,8 +487,8 @@ private fun libTabLabel(key: String): String = when (key) {
 
 /**
  * 库页（设计书 §2.1 / A5；T10 增加喜欢的明星/喜欢的导演 + 分行）：
- * 后端 /v1/user/marks/full 一次返回作品 card + 三态标记 + 已观看，前端按 tab 精确过滤。
- * 喜欢的明星/导演入口待后端读取接口（#10 已问 liu），无源时显示空态注明、不编造。
+ * 后端 /v1/user/marks/full 返回作品 card + 三态标记 + 已观看；
+ * 喜欢的明星/导演来自 /v1/taste/profile 的 spoken_likes.actors / directors（真实数据，不编造）。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -497,10 +498,12 @@ fun LibraryScreen(
     onOpenDetail: (WorkItem) -> Unit,
     onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
+    onOpenPerson: (String, String) -> Unit = { _, _ -> },
     railRequester: FocusRequester? = null,
     contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
+    val likedPeople by vm.likedPeople.collectAsState()
     var tab by remember { mutableStateOf("all") }
     LaunchedEffect(auth.isLoggedIn) { vm.loadLibrary() }
 
@@ -540,7 +543,22 @@ fun LibraryScreen(
             if (browse.loading) {
                 BrowseStatus(true, null)
             } else if (tab == "liked_actors" || tab == "liked_directors") {
-                BrowseStatus(false, opt("no_source_data"))
+                val people = if (tab == "liked_actors") likedPeople.first else likedPeople.second
+                if (people.isEmpty()) {
+                    BrowseStatus(false, opt("no_liked_people"))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(opt("liked_people_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            people.forEach { name ->
+                                Chip(name, selected = false, onClick = {
+                                    val pid = TasteGraph.personId(name)
+                                    if (!pid.isNullOrBlank()) onOpenPerson(pid, name)
+                                })
+                            }
+                        }
+                    }
+                }
             } else if (filtered.isEmpty()) {
                 val hint = when (tab) {
                     "watched" -> t("lib_empty_watched")
@@ -606,13 +624,24 @@ fun AccountHelpScreen(
     }
 }
 
-// ==================== 趋势（T6：热播 + 榜单分离，移除筛选逻辑） ====================
+// ==================== 趋势（定稿 v2 第三章：热播 + 榜单，绝非筛选） ====================
+
+private val TREND_TYPES = listOf("type_movie", "type_series", "type_variety", "type_anime")
+private fun trendTabKey(mode: String, typeKey: String): String {
+    val t = when (typeKey) {
+        "type_series" -> "tv"
+        "type_variety" -> "variety"
+        "type_anime" -> "anime"
+        else -> "movie"
+    }
+    return "${mode}_$t"
+}
 
 /**
- * 趋势页（D2/FB-041/042；T6 更新）：
- * - 只承载「热播」与「榜单」两类内容，移除混入的筛选逻辑（筛选统一在「筛选」页）；
- * - 一级标签分列热播电影/剧集/综艺与电影/电视剧/综艺榜单，TV 左栏空间大可分开呈现；
- * - 榜单设初始值、进入即出作品；全量 i18n（T3）。
+ * 趋势页（定稿 v2 第三章，替换 v1 T3/T5/T6）：
+ * - 热播与榜单分开呈现，与「筛选」彻底分离；
+ * - 大类型电影/电视剧/综艺/动画 + 国别（中文，不含语言维度）+ 排序 + 榜单；
+ * - 每个大类型下有多个榜单，设缺省默认榜单，进入即出作品，不空显。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -624,20 +653,27 @@ fun TrendScreen(
 ) {
     val trend by vm.trend.collectAsState()
     val tabs = vm.trendTabs
-    var tabKey by remember { mutableStateOf(tabs.first().key) }
+    var mode by remember { mutableStateOf("hot") }        // hot / chart
+    var typeKey by remember { mutableStateOf("type_movie") }
+    var region by remember { mutableStateOf("all") }
+    var sortHot by remember { mutableStateOf("hot") }
+    var sortChart by remember { mutableStateOf("default") }
     var chartKey by remember { mutableStateOf("") }
+    val tabKey = trendTabKey(mode, typeKey)
     val tab = tabs.firstOrNull { it.key == tabKey } ?: tabs.first()
-    val isChart = tab.kind == "chart"
-    val effChart = if (isChart) chartKey.ifBlank { tab.picks.first().first } else ""
+    val isChart = mode == "chart"
+    val effChart = if (isChart) chartKey.ifBlank { tab.picks.firstOrNull()?.first.orEmpty() } else ""
+    val effSort = if (isChart) sortChart else sortHot
+    val regionOpts = vm.trendRegionsFor(typeKey)
 
-    fun submit() {
-        vm.loadTrend(tabKey, chartKey = effChart)
+    LaunchedEffect(tabKey, region, effSort, effChart) {
+        vm.loadTrend(tabKey, region = region, sort = effSort, chartKey = effChart)
     }
-    LaunchedEffect(tabKey, chartKey) { submit() }
 
     val firstLeft = Modifier
         .focusProperties { left = railRequester ?: FocusRequester.Cancel }
         .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+
     Column(
         Modifier
             .fillMaxSize()
@@ -645,20 +681,48 @@ fun TrendScreen(
             .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
             .verticalScroll(rememberScrollState()),
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            tabs.forEachIndexed { idx, tb ->
-                val label = opt(if (tb.kind == "chart") "tab_chart" else "tab_hot") + " " + opt(tb.typeKey)
-                Chip(label, selected = tb.key == tabKey,
-                    onClick = { tabKey = tb.key; chartKey = "" },
-                    modifier = if (idx == 0) firstLeft else Modifier)
+        // 热播 / 榜单分开呈现（TV 左栏空间大，两行独立）
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(opt("tab_hot"), color = TvSpec.Dim, fontSize = fs(18f))
+            TREND_TYPES.forEach { tk ->
+                Chip(opt(tk), selected = !isChart && typeKey == tk, onClick = {
+                    mode = "hot"; typeKey = tk; chartKey = ""; region = "all"
+                }, modifier = if (tk == TREND_TYPES.first()) firstLeft else Modifier)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        if (isChart) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(opt("tab_chart"), color = TvSpec.Dim, fontSize = fs(18f))
+            TREND_TYPES.forEach { tk ->
+                Chip(opt(tk), selected = isChart && typeKey == tk, onClick = {
+                    mode = "chart"; typeKey = tk; chartKey = ""; region = "all"
+                })
+            }
+        }
+        // 榜单具体项：每个大类型均有缺省值，默认选中首项
+        if (isChart && tab.picks.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 tab.picks.forEach { (key, label) ->
                     Chip(label, selected = key == effChart, onClick = { chartKey = key })
                 }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(t("region"), color = TvSpec.Dim, fontSize = fs(18f))
+            regionOpts.forEach { (key, labelKey) ->
+                Chip(opt(labelKey), selected = region == key, onClick = { region = key })
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(t("sort_by"), color = TvSpec.Dim, fontSize = fs(18f))
+            val sorts = if (isChart && tab.typeKey != "type_anime") FilterSpec.CHART_SORTS else FilterSpec.BOARD_SORTS
+            sorts.forEach { (labelKey, value) ->
+                Chip(opt(labelKey), selected = effSort == value, onClick = {
+                    if (isChart) sortChart = value else sortHot = value
+                })
             }
         }
         Spacer(Modifier.height(14.dp))

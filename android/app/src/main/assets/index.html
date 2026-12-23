@@ -2627,7 +2627,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       '搜索': '搜索',
       '主页': '主页',
       '趋势': '趋势',
-      '发现': '发现',
+      '发现': '筛选',
       '库': '库',
       '设置': '设置',
       '支持': '支持',
@@ -4633,7 +4633,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         "免费版": "免费版",
         "偏好设置": "偏好设置",
         "修改密码": "修改密码",
-        "我提交的反馈": "我提交的反馈",
+        "我提交的反馈": "反馈和投诉",
         "帮助与关于": "帮助与关于",
         "支持我们": "支持我们",
         "登录后获取专属推荐": "登录后获取专属推荐",
@@ -4651,7 +4651,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         "免费版": "免費版",
         "偏好设置": "偏好設定",
         "修改密码": "修改密碼",
-        "我提交的反馈": "我提交的回饋",
+        "我提交的反馈": "回饋和投訴",
         "帮助与关于": "說明與關於",
         "支持我们": "支持我們",
         "登录后获取专属推荐": "登入後取得專屬推薦",
@@ -4669,7 +4669,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         "免费版": "Free",
         "偏好设置": "Preferences",
         "修改密码": "Change password",
-        "我提交的反馈": "My feedback",
+        "我提交的反馈": "Feedback & Complaints",
         "帮助与关于": "Help & about",
         "支持我们": "Support us",
         "登录后获取专属推荐": "Sign in for picks made for you",
@@ -4687,7 +4687,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         "免费版": "無料版",
         "偏好设置": "設定",
         "修改密码": "パスワード変更",
-        "我提交的反馈": "投稿したフィードバック",
+        "我提交的反馈": "フィードバック・ご意見",
         "帮助与关于": "ヘルプと概要",
         "支持我们": "応援する",
         "登录后获取专属推荐": "ログインでおすすめを取得",
@@ -4705,7 +4705,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         "免费版": "무료 버전",
         "偏好设置": "설정",
         "修改密码": "비밀번호 변경",
-        "我提交的反馈": "내 피드백",
+        "我提交的反馈": "피드백 및 신고",
         "帮助与关于": "도움말 및 소개",
         "支持我们": "후원하기",
         "登录后获取专属推荐": "로그인하면 맞춤 추천을 받을 수 있어요",
@@ -4981,6 +4981,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     kind: 'hot',
     group: 'variety_hot'
   }, {
+    key: 'hot_anime',
+    titleKey: '热播动画',
+    kind: 'hot',
+    group: 'anime_hot'
+  }, {
     key: 'chart_movie',
     titleKey: '电影榜单',
     kind: 'chart'
@@ -4992,11 +4997,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     key: 'chart_variety',
     titleKey: '综艺榜单',
     kind: 'chart'
+  }, {
+    key: 'chart_anime',
+    titleKey: '动画榜单',
+    kind: 'chart'
   }];
+  var ANIME_CHART_KEYS = new Set(['anime_hot', 'anime_rating', 'anime_year']);
   var CHART_PICKS = {
     chart_movie: [['hot_movie', '实时热门电影'], ['week_movie', '一周口碑电影榜'], ['douban_top250', '豆瓣电影Top250'], ['imdb_top200', 'IMDb Top200'], ['filmarks_trend_movie', 'Filmarks热门电影榜'], ['box_jp_movie', '日本电影票房榜'], ['box_kr_movie', '韩国电影票房榜']],
     chart_tv: [['hot_tv', '实时热门电视'], ['rank_tv_cn', '中文口碑剧集榜 · 豆瓣'], ['rank_tv_filmarks', 'Filmarks推荐电视剧榜'], ['classic_jp_tv', '日本经典剧集榜'], ['classic_kr_tv', '韩国经典剧集榜'], ['rank_tv_kr', '韩国口碑剧集榜'], ['rank_tv_us', '美国口碑剧集榜'], ['rank_tv_global', '全球口碑剧集榜']],
-    chart_variety: [['rank_variety_cn', '国内口碑综艺榜'], ['rank_variety_world', '国外口碑综艺榜']]
+    chart_variety: [['rank_variety_cn', '国内口碑综艺榜'], ['rank_variety_world', '国外口碑综艺榜']],
+    chart_anime: [['anime_hot', '热门动画榜'], ['anime_rating', '动画评分榜'], ['anime_year', '动画新片榜']]
   };
   var TV_CHART_KEYS = new Set(['hot_tv', 'rank_tv_cn', 'rank_tv_filmarks', 'classic_jp_tv', 'classic_kr_tv', 'rank_tv_kr', 'rank_tv_us', 'rank_tv_global']);
   var TV_BOARD_KEYS = BOARD_TABS.map(function (x) {
@@ -5008,6 +5019,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   })], ['tv', '剧集', CHART_PICKS.chart_tv.map(function (x) {
     return x[0];
   })], ['variety', '综艺', CHART_PICKS.chart_variety.map(function (x) {
+    return x[0];
+  })], ['anime', '动画', CHART_PICKS.chart_anime.map(function (x) {
     return x[0];
   })]];
   var CHART_LABEL = function () {
@@ -8426,9 +8439,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             break;
           case 20:
             _context33.n = 21;
-            return api('/v1/charts?key=' + encodeURIComponent(ckey) + '&sort=' + encodeURIComponent(bSort));
+            return api(ANIME_CHART_KEYS.has(ckey) ? '/v1/hot?group=anime_hot&region=all&langTags=all&minScore=0&yearFrom=0&sort=' + encodeURIComponent(ckey === 'anime_rating' ? 'rating' : ckey === 'anime_year' ? 'year' : 'hot') : '/v1/charts?key=' + encodeURIComponent(ckey) + '&sort=' + encodeURIComponent(bSort));
           case 21:
             _d4 = _context33.v;
+            if (ANIME_CHART_KEYS.has(ckey)) {
+              items = (_d4.items || []).map(normCard);
+              var _ap = CHART_PICKS.chart_anime.find(function (x) {
+                return x[0] === ckey;
+              });
+              state.chartMeta[ckey] = {
+                title: _ap ? _ap[1] : '热门动画榜',
+                count: items.length,
+                note: '基于热门动画池排序',
+                total: items.length
+              };
+            } else {
             movieChart = CHART_PICKS.chart_movie.some(function (_ref118) {
               var _ref119 = _slicedToArray(_ref118, 1),
                 k = _ref119[0];
@@ -8445,6 +8470,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               note: _d4.note,
               total: items.length
             };
+            }
           case 22:
             _context33.n = 24;
             break;
@@ -8544,17 +8570,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         })
       });
       groups.push({
-        key: 'langTags',
-        title: t('语言'),
-        multi: false,
-        opts: RECO_LANG_OPTS.map(function (_ref27) {
-          var _ref28 = _slicedToArray(_ref27, 2),
-            v = _ref28[0],
-            l = _ref28[1];
-          return [v, t(l)];
-        })
-      });
-      groups.push({
         key: 'minScore',
         title: t('评分'),
         multi: false,
@@ -8566,17 +8581,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         })
       });
     }
-    groups.push({
-      key: 'sort',
-      title: t('排序'),
-      multi: false,
-      opts: (tb.kind === 'chart' ? CHART_SORTS : BOARD_SORTS).map(function (_ref31) {
-        var _ref32 = _slicedToArray(_ref31, 2),
-          v = _ref32[0],
-          l = _ref32[1];
-        return [v, t(l)];
-      })
-    });
+    // 定稿 v2 第三章：趋势不含语言维度；动画榜单三档即排序，不重复显示排序项
+    if (tb.key !== 'chart_anime') {
+      groups.push({
+        key: 'sort',
+        title: t('排序'),
+        multi: false,
+        opts: (tb.kind === 'chart' ? CHART_SORTS : BOARD_SORTS).map(function (_ref31) {
+          var _ref32 = _slicedToArray(_ref31, 2),
+            v = _ref32[0],
+            l = _ref32[1];
+          return [v, t(l)];
+        })
+      });
+    }
     return groups;
   }
   function boardFilterDefaults() {
@@ -11038,7 +11056,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           return filterEquals(x, code);
         }));
       }).join(''), "</div></div>");
-    }).join(''), "</div>"), true), "\n      ").concat(acc('year', t('年代'), "<div class=\"fd-range\"><div class=\"yr-slider\" id=\"yr-slider\"><div class=\"yr-track\"></div><div class=\"yr-fill\" id=\"yr-fill\"></div><input type=\"range\" id=\"year-lo\" class=\"focusable\" min=\"0\" max=\"".concat(YMAX_STOP, "\" step=\"1\" value=\"").concat(ysel[0], "\" aria-label=\"").concat(t('起始年代'), "\"><input type=\"range\" id=\"year-hi\" class=\"focusable\" min=\"0\" max=\"").concat(YMAX_STOP, "\" step=\"1\" value=\"").concat(ysel[1], "\" aria-label=\"").concat(t('结束年代'), "\"></div><div class=\"yr-ticks\"><span class=\"key\" id=\"tick-lo\"></span><span class=\"key\" id=\"tick-hi\"></span></div><div class=\"fd-range-val\" id=\"year-range-label\">").concat(esc(yearRangeText(ysel)), "</div></div>")), "\n      ").concat(acc('sort', t('排序'), "<div class=\"acc-row\">".concat(gOf('sort').opts.map(function (_ref80) {
+    }).join(''), "</div>"), true), "\n      ").concat(acc('year', t('年代'), "<div class=\"fd-range\"><div class=\"yr-slider\" id=\"yr-slider\"><div class=\"yr-track\"></div><div class=\"yr-fill\" id=\"yr-fill\"></div><input type=\"range\" id=\"year-lo\" class=\"focusable\" min=\"0\" max=\"".concat(YMAX_STOP, "\" step=\"1\" value=\"").concat(ysel[0], "\" aria-label=\"").concat(t('起始年代'), "\"><input type=\"range\" id=\"year-hi\" class=\"focusable\" min=\"0\" max=\"").concat(YMAX_STOP, "\" step=\"1\" value=\"").concat(ysel[1], "\" aria-label=\"").concat(t('结束年代'), "\"></div><div class=\"yr-ticks\"><span class=\"key\" id=\"tick-lo\"></span><span class=\"key\" id=\"tick-hi\"></span></div><div class=\"fd-range-val\" id=\"year-range-label\">").concat(esc(yearRangeText(ysel)), "</div></div>")), "\n      ").concat(acc('rating', t('评分'), "<div class=\"fd-range\"><div class=\"yr-slider\" id=\"score-slider\"><input type=\"range\" id=\"score-range\" class=\"focusable\" min=\"0\" max=\"9.5\" step=\"0.5\" value=\"".concat(Number(d.rating || 0), "\" aria-label=\"").concat(t('评分'), "\"></div><div class=\"fd-range-val\" id=\"score-range-label\">").concat(esc(Number(d.rating || 0) > 0 ? Number(d.rating).toFixed(1) + ' 分以上' : t('不限')), "</div></div>")), "\n      ").concat(acc('sort', t('排序'), "<div class=\"acc-row\">".concat(gOf('sort').opts.map(function (_ref80) {
       var _ref81 = _slicedToArray(_ref80, 2),
         v = _ref81[0],
         label = _ref81[1];
@@ -11154,6 +11172,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         syncYear();
       };
       paintYear();
+    }
+    // 定稿 v2 分端交互：手机版/网页版用滑块调分数（TV 端仍用离散档位）
+    var sr = $('#score-range');
+    if (sr) {
+      sr.oninput = function () {
+        var v = Number(sr.value);
+        liveFilterTarget().rating = v;
+        var lab = $('#score-range-label');
+        if (lab) lab.textContent = v > 0 ? v.toFixed(1) + ' 分以上' : t('不限');
+        afterFilterEdit();
+      };
     }
     function updateAndHint() {
       var dd = liveFilterTarget();

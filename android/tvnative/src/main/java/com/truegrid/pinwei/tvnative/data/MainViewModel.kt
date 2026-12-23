@@ -76,6 +76,12 @@ class MainViewModel : ViewModel() {
     private val _home = MutableStateFlow(HomeState())
     val home: StateFlow<HomeState> = _home
 
+    /** 用户口味档案（v2 个性化推荐 + T10 喜欢明星/导演共用），null=游客/未加载 */
+    private val _taste = MutableStateFlow<UserTaste?>(null)
+    val taste: StateFlow<UserTaste?> = _taste
+    private val _likedPeople = MutableStateFlow<Pair<List<String>, List<String>>>(emptyList<String>() to emptyList())
+    val likedPeople: StateFlow<Pair<List<String>, List<String>>> = _likedPeople
+
     // ---------- 阶段 C：搜索 / 发现 / 榜单 / 库共用 ----------
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
@@ -197,6 +203,7 @@ class MainViewModel : ViewModel() {
     /** 应用启动：注入 TokenStore 并尝试用本地 token 恢复登录态 */
     fun init(context: Context) {
         val store = TokenStore(context).also { tokenStore = it }
+        TasteGraph.load(context)
         store.ensureGuestId()
         _autoCheckUpdate.value = store.autoCheckUpdate
         _searchHistory.value = store.searchHistory
@@ -218,6 +225,7 @@ class MainViewModel : ViewModel() {
                 val user = ApiClient.session(cached)
                 if (user != null) {
                     _auth.value = AuthState(user = user, token = cached)
+                    runCatching { loadTaste() }
                 } else {
                     // token 失效，清本地，回落游客
                     store.clearLogin()
@@ -232,7 +240,9 @@ class MainViewModel : ViewModel() {
         val store = tokenStore ?: return
         if (result.ok && result.token != null && result.user != null) {
             store.saveLogin(result.token!!, result.user!!)
+            cachedPersonLevel = emptyMap()
             _auth.value = AuthState(user = result.user, token = result.token)
+            viewModelScope.launch { runCatching { loadTaste() } }
             stopPairPolling()
         } else {
             _auth.value = _auth.value.copy(error = result.error ?: "操作失败")
@@ -293,6 +303,9 @@ class MainViewModel : ViewModel() {
             val token = _auth.value.token
             if (token != null) ApiClient.logout(token)
             tokenStore?.clearLogin()
+            cachedPersonLevel = emptyMap()
+            _taste.value = null
+            _likedPeople.value = emptyList<String>() to emptyList()
             _auth.value = AuthState()
         }
     }
@@ -398,7 +411,9 @@ class MainViewModel : ViewModel() {
                         }.getOrNull()
                     if (user != null) {
                         store.saveLogin(token, user)
+                        cachedPersonLevel = emptyMap()
                         _auth.value = AuthState(user = user, token = token)
+                        viewModelScope.launch { runCatching { loadTaste() } }
                         _pair.value = PairState(code = code, success = true)
                         break   // 仅成功落库后才停
                     }
@@ -491,9 +506,10 @@ class MainViewModel : ViewModel() {
     }
 
     /**
-     * 首页推荐流（D1 拍板：四栏平铺，电影/电视剧/综艺/动画推荐，各栏独立换一批）。
-     * 四行统一走实测可用的 channel+sort 口径，保证名副其实（每栏只出对应类型），
-     * 用 offset 游标按栏目各自换批；并发拉取、单行失败静默跳过，绝不空着。
+     * 首页推荐流（定稿 v2 第二章：个性化三级算法为卖点，必须做）。
+     * 四栏平铺（电影/电视剧/综艺/动画），各栏独立换一批；
+     * 全局前置闸门剔除已看过/已收藏 → S/1/2/3 逐级计算 → 去重归位 → 逐级补足；
+     * 游客或无偏好时回落真实热门，绝不空显。
      */
     fun loadHome() {
         viewModelScope.launch {
@@ -503,16 +519,27 @@ class MainViewModel : ViewModel() {
             launch { ApiClient.appRoutingRules()?.let { _routingRules.value = it } }
             try {
                 withTimeout(30_000L) {
+                    val taste = runCatching { withTimeout(8_000L) { loadTaste() } }.getOrDefault(UserTaste())
+                    val pLevel = personLevel(taste)
+                    val extra = if (_auth.value.isLoggedIn) {
+                        runCatching { ApiClient.recommend(userId = _auth.value.user!!.userId, limit = 24).items }
+                            .getOrDefault(emptyList())
+                    } else emptyList()
                     val rows = HOME_ROW_DEFS.mapNotNull { (key, title, channel) ->
                         try {
                             withTimeout(12_000L) {
-                                val items = ApiClient.filterQuery(
-                                    org.json.JSONObject().apply {
-                                        put("channel", channel)
-                                        put("sort", "hot")
-                                    }
-                                ).items
-                                if (items.isNotEmpty()) ContentRow(title, items, key = key, offset = 0) else null
+                                val pool = fetchHomePool(channel, 0, extra)
+                                if (taste.hasSignals) {
+                                    val ranked = PersonalizedRanker.rank(pool, taste, pLevel, 24)
+                                    if (ranked.isNotEmpty()) {
+                                        val top = ranked.count { it.level <= 1 }
+                                        val sub = (if (taste.derived) "派生口味" else "按你的口味") + " · 优先匹配 $top 部"
+                                        ContentRow(title, ranked.map { it.work }, key = key, offset = 0, subtitle = sub)
+                                    } else null
+                                } else {
+                                    val items = pool.take(24)
+                                    if (items.isNotEmpty()) ContentRow(title, items, key = key, offset = 0) else null
+                                }
                             }
                         } catch (e: Exception) { null }
                     }
@@ -534,9 +561,74 @@ class MainViewModel : ViewModel() {
         Triple("anime", "动画推荐", "anime"),
     )
 
+    /** 加载用户显式画像 + 标记闸门 + 喜欢影人名单（T10 同源） */
+    private suspend fun loadTaste(): UserTaste {
+        val token = _auth.value.token
+        val uid = _auth.value.user?.userId
+        if (token == null || uid == null) {
+            _taste.value = null
+            _likedPeople.value = emptyList<String>() to emptyList()
+            return UserTaste()
+        }
+        val marks = ApiClient.marksFull(token, uid)
+        val profile = ApiClient.tasteProfile(token)
+        val up = ApiClient.userProfile(token)
+        val taste = UserTaste.build(profile, up, marks)
+        _taste.value = taste
+        fun names(key: String): List<String> {
+            val arr = profile?.optJSONObject("spoken_likes")?.optJSONArray(key) ?: return emptyList()
+            return (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val n = o.optString("name").ifBlank { o.optString("id") }
+                n.takeIf { it.isNotBlank() }
+            }
+        }
+        _likedPeople.value = names("actors") to names("directors")
+        return taste
+    }
+
+    private var cachedPersonLevel: Map<String, Int> = emptyMap()
+
+    /** 喜欢演员/导演及其平替的真实作品映射（1 级 / 3 级），最多 14 人，单人 2.5s 超时 */
+    private suspend fun personLevel(taste: UserTaste): Map<String, Int> {
+        if (!taste.hasSignals) return emptyMap()
+        if (cachedPersonLevel.isNotEmpty()) return cachedPersonLevel
+        val out = mutableMapOf<String, Int>()
+        val subs = TasteGraph.substituteActors(taste.likedActors, 6)
+        val targets = ((taste.likedActors.take(8) + taste.likedDirectors.take(8)).map { it to 1 }) +
+            subs.map { it to 3 }
+        targets.distinctBy { it.first }.take(14).forEach { (name, level) ->
+            val pid = TasteGraph.personId(name) ?: return@forEach
+            val d = runCatching { withTimeout(2_500L) { ApiClient.personDetail(pid) } }.getOrNull() ?: return@forEach
+            (d.movies + d.series + d.variety).forEach { w ->
+                listOf(w.itemKey, w.title).forEach { k ->
+                    if (k.isNotBlank() && level < (out[k] ?: 9)) out[k] = level
+                }
+            }
+        }
+        cachedPersonLevel = out
+        return out
+    }
+
+    private suspend fun fetchHomePool(
+        channel: String,
+        offset: Int,
+        extra: List<WorkItem> = emptyList(),
+    ): List<WorkItem> {
+        val r = ApiClient.filterQuery(
+            org.json.JSONObject().apply {
+                put("channel", channel)
+                put("sort", "hot")
+                put("offset", offset)
+                put("limit", 60)
+            }
+        ).items
+        return (r + extra).distinctBy { it.itemKey }
+    }
+
     /**
      * 按栏目换一批（FB-039/D1）：只有指定行用 offset 拉下一批，其它行保持不变。
-     * 到底后 offset 归零从头再来；单行失败静默回落，不影响其它栏目。
+     * 到底后 offset 归零从头再来；已登录时仍走三级算法排序，单行失败静默回落。
      */
     fun switchRow(key: String) {
         val cur = _home.value
@@ -548,14 +640,19 @@ class MainViewModel : ViewModel() {
             var newOffset = target.offset + 24
             try {
                 withTimeout(20_000L) {
-                    var items = fetchHomeRow(def.third, newOffset)
-                    if (items.isEmpty() && newOffset > 0) {
+                    val taste = _taste.value ?: UserTaste()
+                    val pLevel = personLevel(taste)
+                    var pool = fetchHomePool(def.third, newOffset)
+                    if (pool.isEmpty() && newOffset > 0) {
                         newOffset = 0 // 到底重头
-                        items = fetchHomeRow(def.third, newOffset)
+                        pool = fetchHomePool(def.third, 0)
                     }
+                    val items = if (taste.hasSignals) {
+                        PersonalizedRanker.rank(pool, taste, pLevel, 24).map { it.work }
+                    } else pool.take(24)
                     val updated = if (items.isNotEmpty()) {
                         cur.rows.map {
-                            if (it.key == key) it.copy(items = items, offset = newOffset) else it
+                            if (it.key == key) it.copy(items = items, offset = newOffset, subtitle = target.subtitle) else it
                         }
                     } else cur.rows
                     _home.value = HomeState(loading = false, rows = updated)
@@ -565,16 +662,6 @@ class MainViewModel : ViewModel() {
             }
         }
     }
-
-    private suspend fun fetchHomeRow(channel: String, offset: Int): List<WorkItem> =
-        ApiClient.filterQuery(
-            org.json.JSONObject().apply {
-                put("channel", channel)
-                put("sort", "hot")
-                put("offset", offset)
-                put("limit", 24)
-            }
-        ).items
 
     // ---------- BUG-006：影人喜欢 ----------
 
@@ -588,6 +675,8 @@ class MainViewModel : ViewModel() {
             val err = ApiClient.likePerson(token, name, role, !wasLiked)
             if (err == null) {
                 _likedCrew.value = if (wasLiked) _likedCrew.value - key else _likedCrew.value + key
+                cachedPersonLevel = emptyMap()
+                runCatching { loadTaste() }   // T10 喜欢明星/导演与首页三级算法同步刷新
                 onResult(if (wasLiked) "已取消喜欢：$name" else "已记录喜欢：$name")
             } else {
                 onResult(err)
@@ -708,10 +797,10 @@ class MainViewModel : ViewModel() {
     }
 
     /**
-     * 趋势页按「标签 + 榜单/筛选 + 排序」加载，严格委托 FilterSpec / ApiClient（对齐网页版 loadBoard）：
-     * - 热播类：movie_hot / series_hot / variety_hot，可下推时间/地区/语言/评分/排序（hot/rating/year）
-     * - 榜单类：电影/电视剧/综艺各自具体榜单，可下推排序（default/rating/hot/year）
-     * - 电影榜读取层归类保护：过滤 work_type != movie（动漫/剧集不混进电影榜，对齐网页版 v1.31）
+     * 趋势页（定稿 v2 第三章）：热播与榜单浏览，绝非筛选。
+     * - 大类型：电影 / 电视剧 / 综艺 / 动画；国别筛选保留（中文），不含语言维度；
+     * - 排序：热播 hot/rating/year，榜单 default/rating/hot/year；
+     * - 榜单：各大类型多个榜单，均设默认榜单避免空显示；动画榜基于 /v1/hot?group=anime_hot。
      */
     fun loadTrend(
         tabKey: String,
@@ -733,14 +822,21 @@ class MainViewModel : ViewModel() {
             _trend.value = TrendState(loading = true, title = title)
             try {
                 withTimeout(30_000L) {
-                    val r = if (tab.kind == "hot") {
-                        val reg = FilterSpec.recoRegionParam(region)
-                        val lang = FilterSpec.recoLangParam(langTags)
-                        ApiClient.hotBoard(tab.group, region = reg, langTags = lang,
-                            minScore = minScore, yearFrom = yearFrom, sort = effSort)
+                    val reg = FilterSpec.recoRegionParam(region, tab.typeKey)
+                    val r = if (tab.kind == "hot" || effChart in FilterSpec.ANIME_CHART_KEYS) {
+                        // v2 第三章：不含语言维度，langTags 固定 all
+                        val group = if (tab.kind == "hot") tab.group else "anime_hot"
+                        val animSort = when (effChart) {
+                            "anime_rating" -> "rating"
+                            "anime_year" -> "year"
+                            else -> effSort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot"
+                        }
+                        ApiClient.hotBoard(group, region = reg, langTags = "all",
+                            minScore = minScore, yearFrom = yearFrom,
+                            sort = if (effChart in FilterSpec.ANIME_CHART_KEYS) animSort else effSort)
                     } else {
                         val raw = ApiClient.chartDetail(effChart, sort = effSort)
-                        // 电影榜归类保护：只保留 workType == movie（与网页版 CHART_PICKS 读取层一致）
+                        // 电影榜归类保护：只保留 workType == movie
                         val items = if (effChart in FilterSpec.CHART_MOVIE_KEYS) {
                             raw.items.filter { it.workType.isNullOrBlank() || it.workType == "movie" }
                         } else raw.items
@@ -752,7 +848,7 @@ class MainViewModel : ViewModel() {
                         title = title,
                         works = r.items,
                         total = r.total,
-                        message = if (r.items.isEmpty()) "暂无内容，可换一个榜单或筛选条件" else null,
+                        message = if (r.items.isEmpty()) "暂无内容，可换一个榜单或地区" else null,
                     )
                 }
             } catch (e: TimeoutCancellationException) {
@@ -767,14 +863,17 @@ class MainViewModel : ViewModel() {
 
     private var trendSeq = 0
     val trendTabs: List<FilterSpec.TrendTab> get() = FilterSpec.TREND_TABS
+    fun trendRegionsFor(typeKey: String): List<Pair<String, String>> =
+        listOf("all" to "all") + FilterSpec.regionMatrixFor(typeKey.removePrefix("type_").let {
+            if (it == "series" || it == "variety") "series" else "movie"
+        })
     val trendRegions: List<Pair<String, String>> get() = listOf("all" to "all") + FilterSpec.REGION_MATRIX_MOVIE
-    val trendLangs: List<Pair<String, String>> get() = listOf("all" to "all_lang") + FilterSpec.LANG_OPTS
     val trendScores: List<Pair<String, String>> get() = FilterSpec.BOARD_SCORES
     val trendSortsHot: List<Pair<String, String>> get() = FilterSpec.BOARD_SORTS
     val trendSortsChart: List<Pair<String, String>> get() = FilterSpec.CHART_SORTS
     val trendYears: List<Pair<String, String>> get() = FilterSpec.BOARD_YEARS
 
-    /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。用 marksFull 一次拿作品+三态。 */
+    /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。同时刷新 T10 喜欢明星/导演与三级算法画像。 */
     fun loadLibrary() {
         val u = _auth.value.user
         val token = _auth.value.token
@@ -784,9 +883,10 @@ class MainViewModel : ViewModel() {
             try {
                 withTimeout(30_000L) {
                     val items = ApiClient.marksFull(token, u.userId)
+                    runCatching { loadTaste() }
                     _browse.value = BrowseState(
                         markedWorks = items,
-                        message = if (items.isEmpty()) "还没有标记，去发现页挑几部吧" else null,
+                        message = if (items.isEmpty()) "还没有标记，去筛选页挑几部吧" else null,
                     )
                 }
             } catch (e: Exception) {

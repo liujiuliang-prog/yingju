@@ -818,7 +818,36 @@ object ApiClient {
             region = o.optString("region").takeIf { it.isNotBlank() },
             slot = o.optString("slot").takeIf { it.isNotBlank() },
             slotKey = o.optString("slot_key").takeIf { it.isNotBlank() },
+            langTags = parseStrList(o.optJSONArray("lang_tags") ?: o.optJSONArray("langs")),
+            countryCodes = parseStrList(o.optJSONArray("countries")),
         )
+    }
+
+    private fun parseStrList(arr: JSONArray?): List<String>? {
+        if (arr == null) return null
+        val out = (0 until arr.length()).mapNotNull { i ->
+            arr.optString(i).takeIf { it.isNotBlank() }
+        }
+        return out.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * 用户口味档案（/v1/taste/profile）：spoken_likes + preferred_directions + excluded_ids。
+     * 与手机端同源；失败返回 null，端上降级为「派生偏好」，不编造显式档案。
+     */
+    suspend fun tasteProfile(token: String): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/taste/profile?token=${enc(token)}")
+            if (d.has("error")) null else d.optJSONObject("profile")
+        } catch (e: Exception) { null }
+    }
+
+    /** 用户资料补充（/v1/user/profile）：preferred_langs / preferred_regions */
+    suspend fun userProfile(token: String): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/user/profile?token=${enc(token)}")
+            if (d.has("error") || d.has("detail")) null else d
+        } catch (e: Exception) { null }
     }
 
     private fun parseVideos(arr: JSONArray?): List<VideoItem> {
