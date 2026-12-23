@@ -1,0 +1,10 @@
+{
+  "source": "TMDB API v3",
+  "collected_at": "2026-12-23T17:51:35",
+  "tmdb_api_version": "3",
+  "package": "A",
+  "rows": 4087,
+  "shows_covered": 516,
+  "errors": [],
+  "error_count": 0
+}

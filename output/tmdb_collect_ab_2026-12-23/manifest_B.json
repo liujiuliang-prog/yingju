@@ -1,0 +1,10 @@
+{
+  "source": "TMDB API v3",
+  "collected_at": "2026-12-23T17:51:35",
+  "tmdb_api_version": "3",
+  "package": "B",
+  "rows": 6295,
+  "tv_images_rows": 516,
+  "person_images_rows": 5779,
+  "person_errors": 0
+}
