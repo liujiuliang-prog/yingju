@@ -381,34 +381,29 @@ object ApiClient {
      */
     suspend fun search(q: String, scope: String = "all", lang: String = uiLang): SearchResult =
         withContext(Dispatchers.IO) {
-            try {
-                val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang")
-                val counts = mutableMapOf<String, Int>()
-                d.optJSONObject("counts")?.let { c ->
-                    c.keys().forEach { counts[it] = c.optInt(it) }
-                }
-                SearchResult(
-                    query = d.optString("query", q),
-                    exact = parseItems(d.optJSONArray("exact")),
-                    title = parseItems(d.optJSONArray("title")),
-                    related = parseItems(d.optJSONArray("related")),
-                    people = parsePersons(d.optJSONArray("people")),
-                    counts = counts,
-                    hasMore = d.optBoolean("has_more", false),
-                )
-            } catch (e: Exception) {
-                SearchResult(query = q)
+            // R52：异常上抛，不吞成空结果，由状态层区分「请求失败」与「真的没有结果」
+            val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang")
+            val counts = mutableMapOf<String, Int>()
+            d.optJSONObject("counts")?.let { c ->
+                c.keys().forEach { counts[it] = c.optInt(it) }
             }
+            SearchResult(
+                query = d.optString("query", q),
+                exact = parseItems(d.optJSONArray("exact")),
+                title = parseItems(d.optJSONArray("title")),
+                related = parseItems(d.optJSONArray("related")),
+                people = parsePersons(d.optJSONArray("people")),
+                counts = counts,
+                hasMore = d.optBoolean("has_more", false),
+            )
         }
 
     /** 人物搜索（/v1/person/search） */
     suspend fun searchPeople(q: String, lang: String = uiLang): List<PersonHit> =
         withContext(Dispatchers.IO) {
-            try {
-                val d = getJson("/v1/person/search?q=${enc(q)}&limit=20&lang=$lang")
-                val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
-                parsePersons(arr)
-            } catch (e: Exception) { emptyList() }
+            val d = getJson("/v1/person/search?q=${enc(q)}&limit=20&lang=$lang")
+            val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
+            parsePersons(arr)
         }
 
     private fun parsePersons(arr: JSONArray?): List<PersonHit> {

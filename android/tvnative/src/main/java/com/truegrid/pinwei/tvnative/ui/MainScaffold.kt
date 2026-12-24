@@ -46,10 +46,11 @@ import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
- * 主框架（R21 栏目对齐 + R20/R23 焦点链路重做）：
- * - 左栏 5 项（趋势/筛选/推荐/库/我的），与手机底栏项、文字、顺序、功能完全一致；
- * - 搜索功能收进内容区顶栏入口（始终存在、始终 attach contentRequester、可 D-pad 聚焦）；
- * - 左栏 → 顶栏搜索入口、顶栏 ← 左栏当前选中项，双向焦点闭环稳定无悬空 requester；
+ * 主框架（R21 栏目对齐 + R49 搜索进左栏 + R20/R23 焦点链路重做）：
+ * - 左栏 6 项（趋势/筛选/推荐/库/我的/搜索），前 5 项与手机底栏同序同名；
+ * - 搜索入口为左栏第 6 项，点击/焦点移入即打开搜索页；
+ * - 内容区顶栏仅保留二维码图标（始终 attach contentRequester、可 D-pad 聚焦）；
+ * - 左栏 → 顶栏二维码、顶栏 ← 左栏当前选中项，双向焦点闭环稳定无悬空 requester；
  * - 内容区各页最左元素 ← 回左栏，不使用 focusRestorer 抢占焦点目标。
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -61,7 +62,6 @@ fun MainScaffold(
     onOpenDetail: (WorkItem) -> Unit,
     onOpenPerson: (String, String) -> Unit,
     onOpenInfo: (InfoKind) -> Unit,
-    onOpenSearch: () -> Unit,
     onOpenRemoteInput: () -> Unit,
 ) {
     val auth by vm.auth.collectAsState()
@@ -83,7 +83,6 @@ fun MainScaffold(
             RailTopBar(
                 contentRequester = contentRequester,
                 railRequester = railRequester,
-                onOpenSearch = onOpenSearch,
                 onOpenRemoteInput = onOpenRemoteInput,
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -105,23 +104,28 @@ fun MainScaffold(
                         railRequester = railRequester,
                     )
                     RailTab.AccountHelp -> Column(Modifier.fillMaxSize()) {}
+                    RailTab.Search -> SearchScreen(
+                        vm = vm,
+                        onOpenDetail = onOpenDetail,
+                        onOpenPerson = onOpenPerson,
+                        onRemoteInput = onOpenRemoteInput,
+                        auth = auth,
+                        railRequester = railRequester,
+                    )
                 }
             }
         }
     }
 }
 
-/** 内容区顶栏：搜索入口 + 当前栏目名，与左栏形成确定性双向焦点闭环 */
+/** 内容区顶栏：仅保留二维码图标（R49 搜索已进左栏），始终 attach contentRequester 保证焦点闭环 */
 @Composable
 private fun RailTopBar(
     contentRequester: FocusRequester,
     railRequester: FocusRequester,
-    onOpenSearch: () -> Unit,
     onOpenRemoteInput: () -> Unit,
 ) {
-    var focused by remember { mutableStateOf(false) }
     var qrFocused by remember { mutableStateOf(false) }
-    val qrRequester = remember { FocusRequester() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -129,54 +133,26 @@ private fun RailTopBar(
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-                .border(
-                    width = if (focused) 2.dp else 1.dp,
-                    color = if (focused) TvSpec.AccentLight else TvSpec.Border,
-                    shape = RoundedCornerShape(999.dp),
-                )
-                .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
-                .focusProperties { left = railRequester; right = qrRequester }
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .testTag("topbar_search")
-                .focusRequester(contentRequester)
-                .onFocusChanged { focused = it.isFocused }
-                .clickable(onClick = onOpenSearch),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("⌕", color = if (focused) TvSpec.AccentLight else TvSpec.Accent, fontSize = fs(24f))
-            Spacer(Modifier.width(10.dp))
-            Text(
-                t("tab_search"),
-                color = if (focused) TvSpec.AccentLight else TvSpec.Dim,
-                fontSize = fs(18f),
-                fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        // §2：TV 搜索扫码入口右侧放二维码图标，点击再展开二维码（D-pad 可聚焦）
+        // §2 / R49：二维码图标常驻顶栏，点击展开手机写字板二维码（D-pad 可聚焦）
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .background(if (qrFocused) TvSpec.FocusBg else TvSpec.Card)
                 .border(
                     width = if (qrFocused) 2.dp else 1.dp,
-                    color = if (qrFocused) TvSpec.AccentLight else TvSpec.Border,
+                    color = if (qrFocused) TvSpec.FocusOutline else TvSpec.Border,
                     shape = RoundedCornerShape(12.dp),
                 )
                 .graphicsLayer { val s = if (qrFocused) 1.06f else 1f; scaleX = s; scaleY = s }
-                .focusProperties { left = contentRequester; right = FocusRequester.Cancel }
+                .focusProperties { left = railRequester; right = FocusRequester.Cancel }
                 .padding(10.dp)
                 .testTag("topbar_qr")
-                .focusRequester(qrRequester)
+                .focusRequester(contentRequester)
                 .onFocusChanged { qrFocused = it.isFocused }
                 .clickable(onClick = onOpenRemoteInput),
             contentAlignment = Alignment.Center,
         ) {
-            val qrColor = if (qrFocused) TvSpec.AccentLight else TvSpec.Accent
+            val qrColor = if (qrFocused) TvSpec.FocusText else TvSpec.Accent
             Canvas(Modifier.size(28.dp)) {
                 val c = qrColor
                 val st = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)

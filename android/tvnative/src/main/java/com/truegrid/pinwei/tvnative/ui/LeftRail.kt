@@ -46,9 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * 一级栏目（R21 定稿：向手机底栏对齐，项/文字/顺序/功能完全一致）。
- * 手机底栏：趋势 / 筛选 / 推荐 / 库 / 我的；TV 去掉独立「搜索」项，
- * 搜索功能收进内容区顶栏入口（见 MainScaffold.RailTopBar）。
+ * 一级栏目（R49 定稿：搜索入口从内容区顶栏移入左栏成为第 6 项，点击/焦点移入即打开搜索页）。
+ * 前 5 项仍与手机底栏同序同名：趋势 / 筛选 / 推荐 / 库 / 我的；第 6 项为搜索。
  */
 enum class RailTab(val labelKey: String, val glyph: String) {
     Trend("tab_trend", "trend"),
@@ -56,6 +55,7 @@ enum class RailTab(val labelKey: String, val glyph: String) {
     Recommend("tab_recommend", "home"),
     Library("tab_library", "library"),
     AccountHelp("tab_me", "me"),
+    Search("tab_search", "search"),
     ;
 
     @Composable
@@ -147,11 +147,11 @@ private fun RailNavItem(
     var mod = Modifier
         .width(96.dp)
         .clip(RoundedCornerShape(14.dp))
-        // R44：selected 降权——不再铺底卡片色，只用 1dp 细边；focused 才是唯一显著态（FocusBg + 2dp 金边 + 放大）
+        // R44/R57：selected 降权为轻量金色细边；focused 独享 2dp 细白/深墨描边 + 高亮加粗文字
         .background(if (focused) TvSpec.FocusBg else Color.Transparent)
         .border(
             width = if (focused) 2.dp else if (selected) 1.dp else 0.dp,
-            color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
+            color = if (focused) TvSpec.FocusOutline else TvSpec.Accent,
             shape = RoundedCornerShape(14.dp),
         )
         .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
@@ -178,10 +178,10 @@ private fun RailNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        RailGlyph(tab.glyph, if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim)
+        RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim)
         Text(
             tab.label(),
-            color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim,
+            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim,
             fontSize = fs(17f),
             fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,

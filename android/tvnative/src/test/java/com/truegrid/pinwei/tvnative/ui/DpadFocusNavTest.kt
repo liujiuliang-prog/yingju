@@ -74,7 +74,6 @@ class DpadFocusNavTest {
                     onOpenDetail = {},
                     onOpenPerson = { _, _ -> },
                     onOpenInfo = {},
-                    onOpenSearch = {},
                     onOpenRemoteInput = {},
                 )
             }
@@ -112,16 +111,12 @@ class DpadFocusNavTest {
     }
 
     @Test
-    fun dpadRightFromRailReachesSearchAndQrAndBack() {
+    fun dpadRightFromRailReachesQrAndBack() {
         setHome(seededVm())
         dpad(KeyEvent.KEYCODE_DPAD_LEFT) // 先回左栏（当前选中项）
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("topbar_search").assertIsFocused()
-        dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         rule.onNodeWithTag("topbar_qr").assertIsFocused()
-        dpad(KeyEvent.KEYCODE_DPAD_LEFT)
-        rule.onNodeWithTag("topbar_search").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
     }
@@ -134,13 +129,13 @@ class DpadFocusNavTest {
             rule.onNodeWithTag("rail_${tab.name}").performSemanticsAction(SemanticsActions.OnClick)
             rule.waitForIdle()
         }
-        // 回到推荐栏并真实聚焦，→ 应进顶栏搜索（左栏→内容区链路仍通）
+        // 回到推荐栏并真实聚焦，→ 应进顶栏二维码（左栏→内容区链路仍通）
         rule.onNodeWithTag("rail_Recommend").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("rail_Recommend").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("topbar_search").assertIsFocused()
+        rule.onNodeWithTag("topbar_qr").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
     }

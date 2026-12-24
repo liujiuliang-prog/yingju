@@ -62,6 +62,7 @@ fun PosterCard(
     testTag: String? = null,
     inputMode: TvInputMode = TvInputMode.Dpad,
     degradeLevel: ScrollDegradeLevel = ScrollDegradeLevel.NORMAL,
+    onFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     val anchorRequester = remember { FocusRequester() }
@@ -95,7 +96,10 @@ fun PosterCard(
             .focusRequester(anchorRequester)
             // R33：单一 focus target（由末尾 clickable 提供），不再叠加 .focusable(true)，
             // 保证 focusRequester/焦点态/clickable 指向同一个节点。
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
             .then(hoverModifier)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             // 设计书 A9：TalkBack 读片名 + 焦点态写入 semantics
@@ -111,8 +115,9 @@ fun PosterCard(
             }
             .clip(shape)
             .background(TvSpec.Panel)
+            // R57：高亮白色细外框（浅色主题为深墨细框），替代粗黄框；标题同步高亮加粗
             .then(
-                if (isVisuallyActive) Modifier.border(BorderStroke(3.dp, TvSpec.Accent), shape)
+                if (isVisuallyActive) Modifier.border(BorderStroke(2.dp, TvSpec.FocusOutline), shape)
                 else Modifier
             )
             // §10 点击锚定：点击前先同步系统焦点到本卡，返回时焦点落回刚点节目；
@@ -196,7 +201,7 @@ fun PosterCard(
         }
         Text(
             text = item.title,
-            color = if (isVisuallyActive) TvSpec.AccentLight else TvSpec.Text,
+            color = if (isVisuallyActive) TvSpec.FocusText else TvSpec.Text,
             // 母规范卡片标题 20–24sp；原 16sp 偏小（自查项 S1），统一到 20sp
             fontSize = fs(20f),
             fontWeight = if (isVisuallyActive) FontWeight.Bold else FontWeight.Medium,

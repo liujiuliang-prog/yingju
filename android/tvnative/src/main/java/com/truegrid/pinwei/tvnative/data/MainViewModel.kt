@@ -641,6 +641,15 @@ class MainViewModel : ViewModel() {
     @androidx.annotation.VisibleForTesting
     internal fun seedHomeForTest(state: HomeState) { _home.value = state }
 
+    @androidx.annotation.VisibleForTesting
+    internal fun seedRemoteQueryForTest(q: String?) { _remoteQuery.value = q }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun seedBrowseForTest(state: BrowseState) { _browse.value = state }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun seedHotSearchesForTest(groups: List<HotSearchGroup>) { _hotSearchGroups.value = groups }
+
     fun loadHome() {
         if (skipNetworkForTest) return
         val cur = _home.value
@@ -809,7 +818,8 @@ class MainViewModel : ViewModel() {
                     }
                 }
             } catch (e: Exception) {
-                _browse.value = BrowseState(message = e.message ?: "搜索失败，请重试")
+                // R52：区分「搜索请求失败」与「没有匹配结果」，提供重试入口
+                _browse.value = BrowseState(message = "搜索失败：${e.message ?: "请重试"}", failed = true)
             }
         }
     }

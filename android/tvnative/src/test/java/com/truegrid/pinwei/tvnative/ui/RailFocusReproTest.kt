@@ -15,10 +15,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * R20 / R23 / R21 回归自测：
- * - 点击左栏 5 项 + D-pad 全方向不抛异常（覆盖 FilterSpec 静态初始化与 FocusRequester 悬空两类崩溃）；
- * - 左栏项与手机底栏同序同名；
- * - 内容区顶栏搜索入口常驻可聚焦。
+ * R20 / R23 / R21 / R49 / R56 回归自测：
+ * - 点击左栏 6 项 + D-pad 全方向不抛异常（覆盖 FilterSpec 静态初始化与 FocusRequester 悬空两类崩溃）；
+ * - 前 5 项与手机底栏同序同名，第 6 项为搜索；
+ * - 内容区顶栏二维码入口常驻可聚焦。
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
@@ -35,15 +35,15 @@ class RailFocusReproTest {
     @Test
     fun railColumnsMatchMobileBottomTabs() {
         assertEquals(
-            listOf("趋势", "筛选", "推荐", "库", "我的"),
+            listOf("趋势", "筛选", "推荐", "库", "我的", "搜索"),
             RailTab.entries.map { I18n.t(UiLang.ZH, it.labelKey) },
         )
     }
 
     @Test
-    fun meTemplateHasFixedEightItemsInOrder() {
+    fun meTemplateHasFixedNineItemsInOrder() {
         assertEquals(
-            listOf("账号管理", "切换账号", "设置", "更新与下载", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
+            listOf("账号管理", "切换账号", "设置", "更新与下载", "应用说明", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
             MeSection.entries.map { I18n.t(UiLang.ZH, it.key) },
         )
     }
@@ -60,14 +60,12 @@ class RailFocusReproTest {
                     onOpenDetail = {},
                     onOpenPerson = { _, _ -> },
                     onOpenInfo = {},
-                    onOpenSearch = {},
                     onOpenRemoteInput = {},
                 )
             }
         }
         rule.waitForIdle()
-        // 顶栏搜索入口常驻（搜索功能保留且可 D-pad 聚焦）
-        rule.onNodeWithText(I18n.t(UiLang.ZH, "tab_search")).assertExists()
+        // 顶栏二维码入口常驻（R49 搜索已移入左栏）
         RailTab.entries.forEach { tab ->
             rule.onNodeWithText(I18n.t(UiLang.ZH, tab.labelKey)).performClick()
             rule.waitForIdle()

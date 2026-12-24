@@ -56,17 +56,17 @@ import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.TokenStore
 
 /**
- * 双端「我的」固定模板（第二轮规格第四节，TV 实现）：
- * ① 账号管理（账号信息轻量锚点 / 修改密码 / 修改头像）
- * ② 切换账号 → ③ 设置（字体大小 / 深浅色 / 语言切换）→ ④ 更新与下载（检查更新 / 下载应用）
- * ⑤ 使用帮助 → ⑥ 反馈/投诉（内容 + 联系方式，自动带用户名）→ ⑦ 打赏我们（占位）→ ⑧ 登出
- * 层级最多两级；「使用帮助」与「反馈/投诉」相邻；不含「我的库」、不含重复项。
+ * 双端「我的」固定模板（R56 定稿：新增「应用说明」置于「使用帮助」之上，共 9 项）：
+ * ① 账号管理 → ② 切换账号 → ③ 设置 → ④ 更新与下载 →
+ * ⑤ 应用说明 → ⑥ 使用帮助 → ⑦ 反馈/投诉 → ⑧ 打赏我们 → ⑨ 登出
+ * 层级最多两级；「应用说明」与「使用帮助」相邻；不含「我的库」、不含重复项。
  */
 enum class MeSection(val key: String) {
     Account("me_account_manage"),
     Switch("me_switch_account"),
     Settings("me_settings"),
     Update("me_update_download"),
+    AppIntro("me_app_intro"),
     Help("me_help"),
     Feedback("me_feedback"),
     Donate("me_donate"),
@@ -177,13 +177,17 @@ fun MeScreen(
                     .focusRestorer { subFirst },
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
+                // R55/R56：应用说明、使用帮助右侧直接渲染正文，不再重复标题与多余按钮
+                if (section != MeSection.AppIntro && section != MeSection.Help) {
+                    Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
+                }
                 when (section) {
                     MeSection.Account -> AccountSection(vm, auth, onChangePassword, subFirst, onScanLogin, onPasswordLogin)
                     MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subFirst)
                     MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subFirst)
                     MeSection.Update -> UpdateSection(vm, onOpenInfo, subFirst)
-                    MeSection.Help -> HelpSection(onOpenInfo, subFirst)
+                    MeSection.AppIntro -> AppIntroSection(subFirst)
+                    MeSection.Help -> HelpSection(subFirst)
                     MeSection.Feedback -> FeedbackSection(vm, auth, subFirst)
                     MeSection.Donate -> FocusableNotice(t("me_donate_placeholder"), subFirst)
                     MeSection.Logout -> LogoutSection(vm, auth, subFirst)
@@ -218,7 +222,7 @@ private fun MeMenuButton(
             // R44：selected 仅 1dp 细边 + 4dp 竖条轻标识；focused 独享 2dp 金边 + FocusBg
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.AccentLight else if (isSelected) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else if (isSelected) TvSpec.Accent else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .focusRequester(requester)
@@ -245,7 +249,7 @@ private fun MeMenuButton(
         Spacer(Modifier.width(12.dp))
         Text(
             label,
-            color = if (focused) TvSpec.AccentLight else if (isSelected) TvSpec.Accent else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else if (isSelected) TvSpec.AccentLight else TvSpec.Text,
             fontSize = fs(21f),
             fontWeight = if (isSelected || focused) FontWeight.Bold else FontWeight.Medium,
         )
@@ -263,7 +267,7 @@ private fun FocusableNotice(text: String, requester: FocusRequester) {
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(
                 if (focused) 2.dp else 1.dp,
-                if (focused) TvSpec.AccentLight else TvSpec.Border,
+                if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 RoundedCornerShape(10.dp),
             )
             .focusRequester(requester)
@@ -271,7 +275,8 @@ private fun FocusableNotice(text: String, requester: FocusRequester) {
             .focusable()
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        Text(text, color = if (focused) TvSpec.Text else TvSpec.Dim, fontSize = fs(18f))
+        Text(text, color = if (focused) TvSpec.FocusText else TvSpec.Dim, fontSize = fs(18f),
+            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
@@ -361,10 +366,12 @@ private fun SettingsSection(
     val langOptions = listOf<Pair<String?, String>>(null to t("follow_system")) + UiLang.entries.map { it.code to it.label }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         langOptions.forEachIndexed { idx, (code, label) ->
-            // 语言切换会整页重建文案，保留 OK 确认（R44 例外，已写入回执）；焦点环/选中态仍是统一视觉
+            // R44/R58 统一「移动焦点即确认」：语言选项亦移入即生效，不再保留 OK 例外；
+            // 五语选项按固定位置排列，语言重建后焦点仍留在原位置。
             TvButton(label, selected = langCode == code,
                 focusRequester = if (idx == 0) first else null,
-                onClick = { vm.setUiLang(code); vm.loadHome() })
+                onClick = { vm.setUiLang(code); vm.loadHome() },
+                onFocused = { if (langCode != code) { vm.setUiLang(code); vm.loadHome() } })
         }
     }
     Spacer(Modifier.height(10.dp))
@@ -427,10 +434,54 @@ private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, fir
     }
 }
 
+/** R56：应用说明——介绍产品定位、多源烂片口径、双端同源与遥控器交互 */
 @Composable
-private fun HelpSection(onOpenInfo: (InfoKind) -> Unit, first: FocusRequester) {
-    TvButton(t("me_help"), primary = true, focusRequester = first,
-        onClick = { onOpenInfo(InfoKind.HelpFeedback) })
+private fun AppIntroSection(first: FocusRequester) {
+    val blocks = listOf(
+        opt("app_intro_title") to opt("app_intro_p1"),
+        t("me_title") to opt("app_intro_p2"),
+        t("tab_search") to opt("app_intro_p3"),
+    )
+    InfoBlockList(blocks, first)
+}
+
+/** R55：使用帮助右侧即时渲染正文，不再重复标题与「使用帮助」按钮，也不再多按一次确认 */
+@Composable
+private fun HelpSection(first: FocusRequester) {
+    val lang = LocalUiLang.current
+    val blocks = infoBlocks(lang, InfoKind.HelpFeedback,
+        com.truegrid.pinwei.tvnative.BuildConfig.VERSION_NAME,
+        com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE)
+    InfoBlockList(blocks, first)
+}
+
+@Composable
+private fun InfoBlockList(blocks: List<Pair<String, String>>, first: FocusRequester) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        blocks.forEachIndexed { idx, (heading, body) ->
+            InfoBlockCard(heading, body, if (idx == 0) first else null)
+        }
+    }
+}
+
+@Composable
+private fun InfoBlockCard(heading: String, body: String, first: FocusRequester?) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .then(if (first != null) Modifier.focusRequester(first) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(heading, color = if (focused) TvSpec.FocusText else TvSpec.AccentLight,
+            fontSize = fs(20f), fontWeight = FontWeight.Bold)
+        Text(body, color = TvSpec.Text, fontSize = fs(17f))
+    }
 }
 
 @Composable

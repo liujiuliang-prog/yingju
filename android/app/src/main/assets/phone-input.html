@@ -114,63 +114,63 @@ var lang=(navigator.language||'zh').toLowerCase();
 var isTW=/zh-tw|zh-hk/.test(lang),isEN=/^en/.test(lang),isJA=/^ja/.test(lang),isKO=/^ko/.test(lang);
 var D={
  zh:{tag:'手机 · 电视同步',h1_login:'确认登录电视',p_login:'你的手机已登录，确认后即可把账号同步到这台电视。',
-   h1_input:'手机遥控搜片',p_input:'在手机输入片名，电视会实时跟着搜索，不用再用遥控器打字。',
+   h1_input:'手机写字板',p_input:'写好片名后点「发送」，文字会显示在电视的搜索栏里，再按 🔎 搜索。',
    codeLbl:'电视配对码',needCode:'配对码无效，请重新扫描电视上的二维码',
    connErr:'连接电视失败，请重试',expired:'配对码已过期，请让电视重新显示二维码',
    acctFmt:'已登录为',member:'会员',syncNow:'正在确认…',syncOk:'已同步到电视',syncFail:'同步失败，请重试',
    agree:'同意登录电视',logout:'退出登录',switchAcc:'请先登录手机版账号',
    needSame:'电视已登录账号',needSame2:'请先用同一账号登录手机，才能遥控搜片',
    mismatch:'手机账号与电视账号不一致，请切换到同一账号后重试',
-   kwLabel:'片名 / 演员 / 导演',ph:'输入片名、演员或导演',live:'边输入边同步（停 0.6 秒自动发）',
-   send:'发送',empty:'请输入要搜索的内容',sending:'发送中…',sent:'已同步到电视',sendFail:'发送失败，请重试',
+   kwLabel:'片名 / 演员 / 导演',ph:'输入片名、演员或导演',
+   send:'发送',empty:'请输入要搜索的内容',sending:'发送中…',sent:'已发送，请在电视上按 🔎 搜索',sendFail:'发送失败，请重试',
    loginDone:'登录成功',loginDoneP:'电视已登录你的账号，可以回到电视继续使用。',
    tip:'连接仅对这台电视有效，10 分钟内有效；只传输你确认的内容。'},
  tw:{tag:'手機 · 電視同步',h1_login:'確認登入電視',p_login:'你的手機已登入，確認後即可把帳號同步到這台電視。',
-   h1_input:'手機遙控搜片',p_input:'在手機輸入片名，電視會即時跟著搜尋，不用再用遙控器打字。',
+   h1_input:'手機寫字板',p_input:'寫好片名後點「傳送」，文字會顯示在電視的搜尋欄裡，再按 🔎 搜尋。',
    codeLbl:'電視配對碼',needCode:'配對碼無效，請重新掃描電視上的二維碼',
    connErr:'連接電視失敗，請重試',expired:'配對碼已過期，請讓電視重新顯示二維碼',
    acctFmt:'已登入為',member:'會員',syncNow:'正在確認…',syncOk:'已同步到電視',syncFail:'同步失敗，請重試',
    agree:'同意登入電視',logout:'登出',switchAcc:'請先登入手機版帳號',
    needSame:'電視已登入帳號',needSame2:'請先用同一帳號登入手機，才能遙控搜片',
    mismatch:'手機帳號與電視帳號不一致，請切換到同一帳號後重試',
-   kwLabel:'片名 / 演員 / 導演',ph:'輸入片名、演員或導演',live:'邊輸入邊同步（停 0.6 秒自動傳）',
-   send:'傳送',empty:'請輸入要搜尋的內容',sending:'傳送中…',sent:'已同步到電視',sendFail:'傳送失敗，請重試',
+   kwLabel:'片名 / 演員 / 導演',ph:'輸入片名、演員或導演',
+   send:'傳送',empty:'請輸入要搜尋的內容',sending:'傳送中…',sent:'已傳送，請在電視上按 🔎 搜尋',sendFail:'傳送失敗，請重試',
    loginDone:'登入成功',loginDoneP:'電視已登入你的帳號，可以回到電視繼續使用。',
    tip:'連接僅對這台電視有效，10 分鐘內有效；只傳輸你確認的內容。'},
  en:{tag:'Phone · TV sync',h1_login:'Sign in to your TV',p_login:'You are signed in on your phone. Confirm to sync your account to this TV.',
-   h1_input:'Search from your phone',p_input:'Type a title on your phone and the TV searches along — no remote typing needed.',
+   h1_input:'Phone notepad',p_input:'Type a title and tap Send. The text appears in the TV search bar; press 🔎 on the TV to search.',
    codeLbl:'TV pairing code',needCode:'Invalid code — please scan the TV QR code again',
    connErr:'Could not reach the TV, please retry',expired:'Code expired — ask the TV to show a new one',
    acctFmt:'Signed in as',member:'Member',syncNow:'Confirming…',syncOk:'Synced to TV',syncFail:'Sync failed, please retry',
    agree:'Allow TV sign-in',logout:'Sign out',switchAcc:'Sign in to the phone app first',
    needSame:'TV is signed in as',needSame2:'Sign in with the same account on your phone to search remotely',
    mismatch:'Phone and TV accounts differ — switch to the same account',
-   kwLabel:'Title / actor / director',ph:'Search a title, actor or director',live:'Send as you type (auto after 0.6s)',
-   send:'Send',empty:'Enter something to search',sending:'Sending…',sent:'Synced to TV',sendFail:'Send failed, please retry',
+   kwLabel:'Title / actor / director',ph:'Search a title, actor or director',
+   send:'Send',empty:'Enter something to search',sending:'Sending…',sent:'Sent — press 🔎 on the TV to search',sendFail:'Send failed, please retry',
    loginDone:'Signed in',loginDoneP:'Your TV now uses your account. You can go back to the TV.',
    tip:'Works only for this TV and lasts 10 minutes. Only what you confirm is sent.'},
  ja:{tag:'スマホ · テレビ同期',h1_login:'テレビにログイン',p_login:'スマホでログイン中です。確認するとアカウントがテレビに同期されます。',
-   h1_input:'スマホでリモート検索',p_input:'スマホで作品名を入力するとテレビがリアルタイムで検索します。リモ入力不要です。',
+   h1_input:'スマホ入力板',p_input:'作品名を入力して「送信」すると、テレビの検索欄に表示されます。テレビで 🔎 を押して検索してください。',
    codeLbl:'テレビのペアリングコード',needCode:'コードが無効です。テレビのQRをもう一度スキャンしてください',
    connErr:'テレビに接続できません。再試行してください',expired:'コードの有効期限切れ。テレビで再表示してください',
    acctFmt:'ログイン中',member:'会員',syncNow:'確認中…',syncOk:'テレビに同期しました',syncFail:'同期失敗。再試行してください',
    agree:'テレビへのログインを許可',logout:'ログアウト',switchAcc:'先にスマホ版へログインしてください',
    needSame:'テレビのログインアカウント',needSame2:'同じアカウントでスマホにログインするとリモート検索できます',
    mismatch:'スマホとテレビのアカウントが違います。同じアカウントに切り替えてください',
-   kwLabel:'作品名 / 俳優 / 監督',ph:'作品名、俳優、監督を入力',live:'入力しながら送信（0.6秒で自動）',
-   send:'送信',empty:'検索内容を入力してください',sending:'送信中…',sent:'テレビに同期しました',sendFail:'送信失敗。再試行してください',
+   kwLabel:'作品名 / 俳優 / 監督',ph:'作品名、俳優、監督を入力',
+   send:'送信',empty:'検索内容を入力してください',sending:'送信中…',sent:'送信しました。テレビで 🔎 を押してください',sendFail:'送信失敗。再試行してください',
    loginDone:'ログイン完了',loginDoneP:'テレビにアカウントが反映されました。テレビに戻ってください。',
    tip:'このテレビのみ有効で10分間持続します。確認した内容だけが送信されます。'},
  ko:{tag:'휴대폰 · TV 동기화',h1_login:'TV에 로그인',p_login:'휴대폰에 로그인되어 있어요. 확인하면 계정이 이 TV로 동기화됩니다.',
-   h1_input:'휴대폰으로 원격 검색',p_input:'휴대폰에 제목을 입력하면 TV가 실시간으로 검색해요. 리모컨 입력이 필요 없어요.',
+   h1_input:'휴대폰 입력판',p_input:'제목을 입력하고 「보내기」를 누르면 TV 검색창에 표시됩니다. TV에서 🔎 를 눌러 검색하세요.',
    codeLbl:'TV 페어링 코드',needCode:'코드가 유효하지 않아요. TV QR을 다시 스캔하세요',
    connErr:'TV에 연결할 수 없어요. 다시 시도하세요',expired:'코드가 만료됐어요. TV에서 다시 표시해 주세요',
    acctFmt:'로그인됨',member:'회원',syncNow:'확인 중…',syncOk:'TV에 동기화됨',syncFail:'동기화 실패. 다시 시도하세요',
    agree:'TV 로그인 허용',logout:'로그아웃',switchAcc:'먼저 휴대폰 앱에 로그인하세요',
    needSame:'TV 로그인 계정',needSame2:'같은 계정으로 휴대폰에 로그인하면 원격 검색할 수 있어요',
    mismatch:'휴대폰과 TV 계정이 달라요. 같은 계정으로 전환하세요',
-   kwLabel:'제목 / 배우 / 감독',ph:'제목, 배우 또는 감독 입력',live:'입력하며 전송 (0.6초 후 자동)',
-   send:'보내기',empty:'검색할 내용을 입력하세요',sending:'전송 중…',sent:'TV에 동기화됨',sendFail:'전송 실패. 다시 시도하세요',
+   kwLabel:'제목 / 배우 / 감독',ph:'제목, 배우 또는 감독 입력',
+   send:'보내기',empty:'검색할 내용을 입력하세요',sending:'전송 중…',sent:'전송됨 — TV에서 🔎 를 눌러 검색하세요',sendFail:'전송 실패. 다시 시도하세요',
    loginDone:'로그인 완료',loginDoneP:'TV에 계정이 반영됐어요. TV로 돌아가세요.',
    tip:'이 TV에만 10분간 유효하며, 확인한 내용만 전송됩니다.'}
 };
@@ -276,31 +276,38 @@ function renderInput(info){
     document.getElementById('goLogin').onclick=function(){location.href='/?mode=mobile';};
     return;
   }
-  // 同账号：显示输入框
-  inner+='<div class="card"><h2>'+SVG.search+esc(d.kwLabel)+'</h2>'+acctCard(true)+
+  // R48：同账号后只显示纯粹「写字板」（输入 + 发送），去掉登录态卡与自动同步开关
+  inner+='<div class="card"><h2>'+SVG.search+esc(d.kwLabel)+'</h2>'+
     '<label for="kw">'+esc(d.kwLabel)+'</label><input id="kw" class="field" type="text" autocomplete="off" maxlength="60" placeholder="'+esc(d.ph)+'">'+
-    '<label class="toggle"><input type="checkbox" id="live" checked><span>'+esc(d.live)+'</span></label>'+
     '<div class="msg" id="msg"></div><button class="btn" id="send" disabled>'+SVG.send+esc(d.send)+'</button></div>';
   app.innerHTML=head()+inner+footer();
-  var kw=document.getElementById('kw'),send=document.getElementById('send'),
-      live=document.getElementById('live'),msg=document.getElementById('msg'),timer=null;
-  function valid(){send.disabled=!(code&&kw.value.trim());}
-  function doSend(silent){
-    if(timer){clearTimeout(timer);timer=null;}
-    var v=kw.value.trim();if(!v){msg.className='msg err';msg.textContent=d.empty;return;}
-    send.disabled=true;
-    if(!silent){msg.className='msg';msg.innerHTML='<span class="spin"></span>'+esc(d.sending);}
-    push({text:v,account_id:myId}).then(function(r){
-      if(r.ok&&r.j.ok){msg.className='msg ok';msg.textContent='✓ '+d.sent;}
-      else if(r.j&&r.j.code==='ACCOUNT_MISMATCH'){msg.className='msg err';msg.textContent=d.mismatch;}
-      else{msg.className='msg err';msg.textContent=d.sendFail;}
-    }).catch(function(){msg.className='msg err';msg.textContent=d.sendFail;});
-    valid();
+  var kw=document.getElementById('kw'),send=document.getElementById('send'),msg=document.getElementById('msg'),sending=false;
+  function valid(){send.disabled=sending||!(code&&kw.value.trim());}
+  function failText(r){
+    if(!r)return d.sendFail;
+    var j=r.j||{},err=String(j.error||'');
+    if(j.code==='ACCOUNT_MISMATCH')return d.mismatch;
+    if(/配对码/.test(err))return d.expired;
+    if(/登录|账号/.test(err))return d.needSame2;
+    return err||d.sendFail;
   }
-  kw.addEventListener('input',function(){valid();if(live.checked&&code&&kw.value.trim()){
-    clearTimeout(timer);timer=setTimeout(function(){if(kw.value.trim())doSend(true);},600);}});
+  function doSend(){
+    if(sending)return;
+    var v=kw.value.trim();if(!v){msg.className='msg err';msg.textContent=d.empty;return;}
+    if(!code){msg.className='msg err';msg.textContent=d.expired;return;}
+    sending=true;send.disabled=true;
+    msg.className='msg';msg.innerHTML='<span class="spin"></span>'+esc(d.sending);
+    // 显式 type=search，确保后端写入 {t:'search',text}，TV 轮询后回填搜索栏
+    push({type:'search',text:v,account_id:myId}).then(function(r){
+      sending=false;
+      if(r.ok&&r.j.ok){msg.className='msg ok';msg.textContent='✓ '+d.sent;}
+      else{msg.className='msg err';msg.textContent=failText(r);}
+      valid();
+    }).catch(function(){sending=false;msg.className='msg err';msg.textContent=d.connErr;valid();});
+  }
+  kw.addEventListener('input',valid);
   kw.addEventListener('keydown',function(e){if(e.key==='Enter'&&!send.disabled){e.preventDefault();doSend();}});
-  send.onclick=function(){doSend();};
+  send.onclick=doSend;
   setTimeout(function(){try{kw.focus();}catch(_){}},250);
 }
 

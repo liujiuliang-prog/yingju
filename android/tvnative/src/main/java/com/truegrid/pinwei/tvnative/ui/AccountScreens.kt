@@ -83,22 +83,22 @@ internal fun TvButton(
     onFocused: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
-    // R44 统一视觉语法：focused 是唯一显著态（FocusBg + 2dp 金边 + 轻微放大）；
-    // primary / selected 均为轻量强调（不铺实心高亮），杜绝「第二焦点」观感。
+    // R44/R57 统一视觉语法：focused 是唯一显著态（细白/深墨描边 + 高亮加粗文字 + 轻微放大）；
+    // primary / selected 均为轻量强调（不铺实心高亮、不做粗黄框），杜绝「第二焦点」观感。
     val bg = when {
         !enabled -> TvSpec.Card
         focused -> TvSpec.FocusBg
-        primary -> TvSpec.Accent.copy(alpha = 0.16f)
+        primary -> TvSpec.Accent.copy(alpha = 0.12f)
         else -> TvSpec.Card
     }
     val fg = when {
         !enabled -> TvSpec.Dim
-        focused -> TvSpec.AccentLight
+        focused -> TvSpec.FocusText
         primary || selected -> TvSpec.AccentLight
         else -> TvSpec.Text
     }
     val borderColor = when {
-        focused && enabled -> TvSpec.AccentLight
+        focused && enabled -> TvSpec.FocusOutline
         primary && enabled -> TvSpec.Accent
         selected -> TvSpec.Accent
         else -> TvSpec.Border
@@ -265,9 +265,9 @@ fun RemoteInputPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("扫码利用手机输入", color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
+            Text("扫码用手机写字板输入", color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
             Text(
-                "用手机版品味扫一扫，扫下方二维码；登录同一账号后输入片名，电视实时跟着搜。",
+                "用手机版品味扫一扫，扫下方二维码；在手机上写好片名点「发送」，文字会回填到电视搜索栏，再按 🔎 搜索。",
                 color = TvSpec.Dim, fontSize = fs(18f),
             )
             when {

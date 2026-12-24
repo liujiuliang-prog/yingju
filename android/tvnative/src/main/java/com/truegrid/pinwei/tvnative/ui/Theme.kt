@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 /**
  * 10-foot UI 设计规范（品味 TV）：
  * - 远距离观看：正文 ≥ 18sp，标题 ≥ 28sp，卡片标题 ≥ 16sp
- * - 焦点态必须显著：缩放 1.08 + 金色发光边框 + 抬升
+ * - 焦点态必须显著且克制（R57）：细白/深墨描边 + 高亮加粗文字 + 轻微抬升，不用整圈粗黄框
  * - 安全区：左右 48dp、上下 27dp（1920×1080 的 5% overscan 内）
  * - 深色（默认）/ 浅色（柔和）主题 + 香槟金强调色
  *
@@ -37,6 +37,15 @@ data class TvPalette(
     val FocusBg: Color,
     val isDark: Boolean,
 ) {
+    /**
+     * R57 焦点视觉语法（参考 Stremio 的高亮 + 加粗 + 细白外框，不使用其品牌资产）：
+     * - 焦点描边：深色主题用亮白细边，浅色主题用深墨细边，保证 10-foot 对比度；
+     * - 焦点文字：深色主题纯白加粗、浅色主题深墨加粗；
+     * - 选中态仍用轻量金色标识（细边 / 小圆点 / 竖条），绝不与焦点抢戏。
+     */
+    val FocusOutline: Color get() = if (isDark) Color(0xFFF5F8FF) else Color(0xFF1B2430)
+    val FocusText: Color get() = if (isDark) Color(0xFFFFFFFF) else Color(0xFF0E1726)
+
     // 10-foot 尺寸常量（与主题无关）
     val SafeHorizontal = 48.dp
     val SafeVertical = 27.dp

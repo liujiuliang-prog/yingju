@@ -231,7 +231,6 @@ private fun PinweiTvApp(
                 screen = Screen.Person(id, name)
             },
             onOpenInfo = { kind -> screen = Screen.Info(kind) },
-            onOpenSearch = { screen = Screen.Search },
             onOpenRemoteInput = { screen = Screen.RemoteInput },
         )
 
@@ -255,7 +254,8 @@ private fun PinweiTvApp(
 
         Screen.RemoteInput -> RemoteInputPanel(
             vm = inputVm,
-            onGoSearch = { screen = Screen.Search },
+            // R49：手机写字板发完词后「去搜索」直达左栏搜索页
+            onGoSearch = { screen = Screen.Home; currentTab = RailTab.Search },
             onBack = { screen = Screen.Home },
         )
 

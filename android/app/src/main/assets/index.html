@@ -10125,7 +10125,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // ① 顶部轻量账号锚点（头像 + 昵称 + 账号，点此进账号管理）
     cards += "<div class=\"me-card me-user-card\">\n    <button class=\"me-urow focusable\" id=\"me-user-entry\"><span class=\"me-avatar\">" + av + "</span><span class=\"me-uname\"><b>" + esc(name) + "</b></span><span class=\"me-chev\">›</span></button>\n    <div class=\"me-divider\"></div>\n    <div class=\"me-userfoot\">" + (authed ? "<span class=\"me-tier\">" + esc(t('免费版')) + "</span><span class=\"me-tier-sub\">" + esc(t('标记与口味档案跨设备同步')) + "</span>" : "<span class=\"me-tier-sub\" style=\"flex:1\">" + esc(t('登录后标记不丢失')) + "</span>") + "<button class=\"me-pill focusable\" id=\"me-upgrade\">" + esc(authed ? t('账号管理') : t('登录')) + "</button></div>\n  </div>";
     // ① 账号管理 / ③ 设置 / ④ 更新与下载（仅这三组可展开，最多两级）
-    // §7 固定 8 项模板：① 账号管理 → ② 切换账号 → ③ 设置 → ④ 更新与下载 → ⑤ 使用帮助 → ⑥ 反馈/投诉 → ⑦ 打赏我们 → ⑧ 登出
+    // §7 固定 9 项模板（R56）：① 账号管理 → ② 切换账号 → ③ 设置 → ④ 更新与下载 → ⑤ 应用说明 → ⑥ 使用帮助 → ⑦ 反馈/投诉 → ⑧ 打赏我们 → ⑨ 登出
     cards += "<div class=\"me-card me-acc\" id=\"me-accordion\">" +
       grp('account', '◉', t('账号管理'), [
         { view: 'info', label: t('账号信息') },
@@ -10143,8 +10143,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         { act: 'check', label: t('检查更新') },
         { act: 'download', label: t('下载应用') }
       ]) + "</div>";
-    // ⑤ 使用帮助 / ⑥ 反馈/投诉 / ⑦ 打赏我们 / ⑧ 登出（平铺一级，帮助与反馈相邻）
+    // ⑤ 应用说明 / ⑥ 使用帮助 / ⑦ 反馈/投诉 / ⑧ 打赏我们 / ⑨ 登出（R56 双端 9 项同源）
     cards += "<div class=\"me-card\">" +
+      row('me-appintro-entry', 'ⓘ', t('应用介绍')) +
       row('me-helpentry', '?', t('使用帮助')) +
       row('me-myfeedback', '✎', t('反馈/投诉')) +
       row('me-support-entry', '☕', t('打赏我们')) +
@@ -10176,6 +10177,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     bind('me-user-entry', function () { return authed ? openAccGroup('account', 'info') : openAuthModal('login'); });
     bind('me-upgrade', function () { return authed ? openAccGroup('account', 'info') : openAuthModal('login'); });
     bind('me-switch-entry', openMeSwitchAccount);
+    bind('me-appintro-entry', openAppIntroSheet);
     bind('me-helpentry', openHelpSheet);
     bind('me-myfeedback', openFeedback);
     bind('me-support-entry', openDonatePlaceholder);
@@ -10247,6 +10249,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         });
       };
     });
+  }
+  function openAppIntroSheet() {
+    var ov = $('#user-sheet-overlay'), box = $('#user-sheet');
+    if (!ov || !box) return;
+    var cc = (state.lang && state.lang.code) || 'zh';
+    var txt = {
+      zh: ['多源交叉判断烂片：综合 TMDB、豆瓣、Filmarks、CGV 金蛋等评分与口碑，烂片不推荐、筛选不可见，但片名仍可直接搜索。',
+           '双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单；TV 端为遥控器优化，方向键移动焦点即生效，无需反复按 OK。',
+           '搜索与扫码：电视左栏进入搜索，可用手机当写字板发送片名，搜索栏右侧按 🔎 提交，结果自动按类型分类。'],
+      hant: ['多源交叉判斷爛片：綜合 TMDB、豆瓣、Filmarks、CGV 金蛋等評分與口碑，爛片不推薦、篩選不可見，但片名仍可直接搜尋。',
+             '雙端同源：手機與電視共用推薦、趨勢、篩選、庫與「我的」選單；TV 端為遙控器優化，方向鍵移動焦點即生效，無需反覆按 OK。',
+             '搜尋與掃碼：電視左欄進入搜尋，可用手機當寫字板傳送片名，搜尋欄右側按 🔎 提交，結果自動依類型分類。'],
+      en: ['Multi-source bad-film filtering across TMDB, Douban, Filmarks and CGV Golden Egg: low-rated titles are excluded from recommendations and filters, but can still be found by exact title search.',
+           'Same data on both ends: recommendations, trends, filters, library and Me menu stay aligned. On TV, moving the D-pad focus applies the choice immediately.',
+           'Search: open Search from the left rail, use your phone as a notepad via QR, press 🔎 to submit; results group by type automatically.'],
+      ja: ['TMDB・豆瓣・Filmarks・CGV 等多源で低評価作品を判定。おすすめと絞り込みには表示しませんが、タイトル検索は可能です。',
+           '端末間で同じデータ。TV は方向キーでフォーカスを動かすだけで即決定します。',
+           '検索は左バーから。QR でスマホを入力板として使い、🔎 で送信すると種類別に自動分類されます。'],
+      ko: ['TMDB·두반·Filmarks·CGV 등 여러 소스로 저평가작을 판별합니다. 추천과 필터에서는 숨기지만 제목 검색은 가능합니다.',
+           '양쪽 동일 데이터. TV는 방향키로 초점을 옮기면 즉시 적용됩니다.',
+           '검색은 왼쪽 바에서. QR로 휴대폰을 입력판으로 쓰고 🔎 로 제출하면 유형별로 자동 분류됩니다.']
+    }[cc] || null;
+    var paras = txt || ['多源交叉判断烂片：烂片不推荐、筛选不可见，但片名仍可直接搜索。','双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单；TV 端移动焦点即生效。','搜索与扫码：电视左栏进入搜索，手机写字板发送片名，🔎 提交后自动按类型分类。'];
+    box.innerHTML = "<div class=\"sheet-head\"><b>" + esc(t('应用介绍')) + "</b></div>" +
+      paras.map(function (p) { return "<div class=\"help-sheet-node\" style=\"padding:10px 14px;color:var(--text)\">" + esc(p) + "</div>"; }).join('');
+    ov.classList.add('on');
   }
   function openHelpSheet() {
     var ov = $('#user-sheet-overlay'),

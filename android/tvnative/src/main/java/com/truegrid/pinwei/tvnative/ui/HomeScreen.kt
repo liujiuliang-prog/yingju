@@ -202,7 +202,7 @@ private fun RecoChip(
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(
                 if (focused) 2.dp else 1.dp,
-                if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Border,
+                if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
                 shape,
             )
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
@@ -222,7 +222,7 @@ private fun RecoChip(
         }
         Text(
             label,
-            color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
         )
@@ -241,6 +241,8 @@ private fun PosterRow(
 ) {
     val listState = rememberLazyListState()
     val degradeLevel = rememberScrollDegrade(listState)
+    // R57：焦点所在行的栏目标题同步高亮加粗（参考 Stremio 三层联动）
+    var rowFocused by remember { mutableStateOf(false) }
 
     Column {
         Row(
@@ -250,7 +252,7 @@ private fun PosterRow(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Text(
                     text = row.title,
-                    color = TvSpec.Text,
+                    color = if (rowFocused) TvSpec.FocusText else TvSpec.Text,
                     fontSize = fs(24f),
                     fontWeight = FontWeight.Bold,
                 )
@@ -280,6 +282,7 @@ private fun PosterRow(
                     onClick = { onOpenDetail(item) },
                     inputMode = inputMode,
                     degradeLevel = degradeLevel,
+                    onFocusChanged = { rowFocused = it },
                     modifier = Modifier
                         .then(
                             if (item == row.items.first()) Modifier
@@ -307,7 +310,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
         Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Accent, RoundedCornerShape(999.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Accent, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
@@ -316,7 +319,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
     ) {
         Text(
             t("change_batch"),
-            color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
+            color = if (focused) TvSpec.FocusText else TvSpec.AccentLight,
             fontSize = fs(16f),
             fontWeight = FontWeight.Bold,
         )

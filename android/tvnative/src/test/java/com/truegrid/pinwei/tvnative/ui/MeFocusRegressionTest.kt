@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 /**
  * R39 / R41 焦点与视觉语义回归：
  * - 进入「我的」焦点锚定在「返回」，且全屏同一时刻只有一个焦点节点（无双焦点/伪焦点）；
- * - 方向键在 8 项一级菜单移动时「焦点移动即生效」，二级内容自动切到对应栏目，无需按 OK 确认；
+ * - 方向键在 9 项一级菜单移动时「焦点移动即生效」，二级内容自动切到对应栏目，无需按 OK 确认；
  * - 选中语义（selected）随所在栏目变化，仅一项为 true；
  *   R44 起二级选项按钮（语言/字号/主题等）也带 selected 语义，故此处按一级菜单范围断言。
  */
@@ -47,7 +47,7 @@ class MeFocusRegressionTest {
         labels(rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).fetchSemanticsNodes())
 
     private val menuLabels = setOf(
-        "返回", "账号管理", "切换账号", "设置", "更新与下载", "使用帮助", "反馈/投诉", "打赏我们", "登出",
+        "返回", "账号管理", "切换账号", "设置", "更新与下载", "应用说明", "使用帮助", "反馈/投诉", "打赏我们", "登出",
     )
 
     /** 只取一级菜单里的 selected（R44：字号/主题/语言等选项按钮也带 selected 语义） */

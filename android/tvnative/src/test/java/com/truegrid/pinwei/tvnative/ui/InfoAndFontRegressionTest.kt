@@ -43,17 +43,17 @@ class InfoAndFontRegressionTest {
 
     @Test
     fun helpCopyMatchesV3InAllFiveLanguages() {
-        val outdated = listOf("六个栏目", "左下角", "账户与帮助", "应用升级", "主页", "发现页", "OK 确认", "OK 確認")
+        val outdated = listOf("五个栏目", "五個欄目", "左下角", "账户与帮助", "应用升级", "主页", "发现页", "顶栏", "頂欄", "top bar")
         UiLang.entries.forEach { lang ->
-            val blocks = infoBlocks(lang, InfoKind.HelpFeedback, "2.36.0", 44)
+            val blocks = infoBlocks(lang, InfoKind.HelpFeedback, "2.37.0", 45)
             assertTrue("$lang help blocks too few", blocks.size >= 4)
             val all = blocks.joinToString("\n") { it.first + "：" + it.second }
             outdated.forEach { bad ->
                 assertFalse("$lang help copy still contains outdated「$bad」: $all", all.contains(bad))
             }
-            // 五个一级栏目（趋势 / 筛选 / 推荐 / 库 / 我的）按现行五语名与顺序出现在首块
+            // 六个一级栏目（趋势 / 筛选 / 推荐 / 库 / 我的 / 搜索）按现行五语名与顺序出现在首块
             val first = blocks.first().second
-            val tabKeys = listOf("trend_title", "tab_discover", "tab_recommend", "tab_library", "me_title")
+            val tabKeys = listOf("trend_title", "tab_discover", "tab_recommend", "tab_library", "me_title", "tab_search")
             var lastIdx = -1
             tabKeys.forEach { key ->
                 val label = I18n.t(lang, key)
@@ -61,14 +61,17 @@ class InfoAndFontRegressionTest {
                 assertTrue("$lang help first block missing column $key=$label: $first", idx > lastIdx)
                 lastIdx = idx
             }
-            // 搜索收进内容区顶栏 + 即时生效口径
-            assertTrue("$lang help must mention top-bar search: $first", first.contains("顶栏") || first.contains("頂欄") || first.contains("top bar") || first.contains("上部バー") || first.contains("상단 바"))
+            // R41/R58：移动焦点即生效，无需按 OK 确认（正向断言，兼容「无需再按 OK 确认」表述）
+            assertTrue("$lang help must state focus-move applies immediately: $first",
+                first.contains("移动焦点即生效") || first.contains("移動焦點即生效") ||
+                first.contains("moving focus is the confirmation") ||
+                first.contains("フォーカスを動かすだけで") || first.contains("초점을 옮기면"))
         }
     }
 
     @Test
     fun allInfoKindsHaveFiveLanguageCopyWithoutOutdatedWording() {
-        val outdated = listOf("六个栏目", "左下角", "账户与帮助", "应用升级", "主页", "发现页", "OK 确认", "OK 確認")
+        val outdated = listOf("五个栏目", "五個欄目", "左下角", "账户与帮助", "应用升级", "主页", "发现页")
         UiLang.entries.forEach { lang ->
             InfoKind.entries.forEach { kind ->
                 val title = infoTitle(lang, kind)

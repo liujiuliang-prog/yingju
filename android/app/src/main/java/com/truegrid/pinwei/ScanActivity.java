@@ -54,6 +54,10 @@ public class ScanActivity extends Activity {
     private static final int REQ_CAMERA = 31;
 
     private TextureView texture;
+    private FrameLayout previewBox;
+    private View frame;
+    private FrameLayout root;
+    private int camDisplayW = 0, camDisplayH = 0;   // 旋转 90° 后的实际显示宽高
     private Camera camera;
     private MultiFormatReader reader;
     private volatile boolean decoded = false;   // 识别成功后置位，防止重复回调
@@ -68,12 +72,17 @@ public class ScanActivity extends Activity {
         String lang = loadUiLang();
         cnLang = !lang.startsWith("en") && !lang.startsWith("ja") && !lang.startsWith("ko");
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
 
+        // R53：相机预览按传感器原始宽高比等比居中显示，杜绝满屏拉伸成长方形；
+        // 取景框与 previewBox 同尺寸，保证框与预览比例一致。
+        previewBox = new FrameLayout(this);
         texture = new TextureView(this);
-        root.addView(texture, new FrameLayout.LayoutParams(
+        previewBox.addView(texture, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(previewBox, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
 
         // 取景框遮罩（四角线）+ 顶部提示 + 底部取消，纯代码构建，无 layout 资源。
         TextView hint = new TextView(this);
@@ -104,7 +113,8 @@ public class ScanActivity extends Activity {
                 c.drawLine(r, b, r - corner, b, p); c.drawLine(r, b, r, b - corner, p);
             }
         };
-        root.addView(frame, new FrameLayout.LayoutParams(
+        this.frame = frame;
+        previewBox.addView(frame, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView cancel = new TextView(this);
@@ -138,7 +148,7 @@ public class ScanActivity extends Activity {
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
                     requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAMERA);
             }
-            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {}
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) { fitPreviewBox(); }
             @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) { stopCamera(); return true; }
             @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {}
         });
@@ -179,7 +189,13 @@ public class ScanActivity extends Activity {
             // 选一个接近正方、分辨率适中的预览尺寸，兼顾取景与解码速度。
             List<Camera.Size> sizes = params.getSupportedPreviewSizes();
             Camera.Size best = pickPreviewSize(sizes);
-            if (best != null) params.setPreviewSize(best.width, best.height);
+            if (best != null) {
+                params.setPreviewSize(best.width, best.height);
+                // setDisplayOrientation(90) 后，屏幕上的宽高相对于传感器互换
+                camDisplayW = best.height;
+                camDisplayH = best.width;
+                fitPreviewBox();
+            }
             params.setPreviewFormat(android.graphics.ImageFormat.NV21);
             List<String> focusModes = params.getSupportedFocusModes();
             if (focusModes != null && focusModes.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE))
@@ -199,6 +215,26 @@ public class ScanActivity extends Activity {
             Toast.makeText(this, cnLang ? "无法打开相机" : "Cannot open camera", Toast.LENGTH_LONG).show();
             finish();
         }
+    }
+
+    /** R53：按相机实际显示宽高比在根容器内居中适配，保持原始比例不变形。 */
+    private void fitPreviewBox() {
+        if (root == null || previewBox == null || camDisplayW <= 0 || camDisplayH <= 0) return;
+        int rw = root.getWidth(), rh = root.getHeight();
+        if (rw <= 0 || rh <= 0) {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            rw = dm.widthPixels; rh = dm.heightPixels;
+        }
+        float ratio = camDisplayW * 1f / camDisplayH;
+        int w, h;
+        if (rw * 1f / rh > ratio) {
+            h = rh; w = Math.round(rh * ratio);
+        } else {
+            w = rw; h = Math.round(rw / ratio);
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) previewBox.getLayoutParams();
+        if (lp != null && lp.width == w && lp.height == h) return;
+        previewBox.setLayoutParams(new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
     }
 
     private Camera.Size pickPreviewSize(List<Camera.Size> sizes) {
