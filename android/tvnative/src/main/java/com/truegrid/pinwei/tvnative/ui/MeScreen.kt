@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,9 @@ fun MeScreen(
     var section by remember { mutableStateOf(MeSection.Account) }
     val firstMain = remember { FocusRequester() }
     val subList = remember { FocusRequester() }
+    var backFocused by remember { mutableStateOf(false) }
+    // R33：进入「我的」即锚定首个可聚焦项（返回），避免覆盖层切换后焦点清空、D-pad 无响应
+    LaunchedEffect(Unit) { anchorFocus(firstMain, isFocused = { backFocused }) }
 
     Column(
         Modifier
@@ -99,7 +103,8 @@ fun MeScreen(
     ) {
         // 顶部轻量账号锚点（点击进账号管理）
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
-            TvButton(t("back"), onClick = onBack, focusRequester = firstMain)
+            TvButton(t("back"), onClick = onBack, focusRequester = firstMain,
+                onFocusChanged = { backFocused = it })
             Spacer(Modifier.width(20.dp))
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(TvSpec.Accent),
@@ -154,7 +159,7 @@ fun MeScreen(
             ) {
                 Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
                 when (section) {
-                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subList)
+                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subList, onScanLogin, onPasswordLogin)
                     MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subList)
                     MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subList)
                     MeSection.Update -> UpdateSection(vm, onOpenInfo, subList)
@@ -185,7 +190,6 @@ private fun MeMenuButton(
             .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .focusProperties { right = onRight }
             .padding(horizontal = 18.dp, vertical = 14.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
     ) {
@@ -204,6 +208,8 @@ private fun AccountSection(
     auth: AuthState,
     onChangePassword: () -> Unit,
     first: FocusRequester,
+    onScanLogin: () -> Unit,
+    onPasswordLogin: () -> Unit,
 ) {
     var notice by remember { mutableStateOf("") }
     val avatarPlaceholder = t("me_avatar_placeholder")
@@ -221,8 +227,16 @@ private fun AccountSection(
             )
         }
     }
+    if (!auth.isLoggedIn) {
+        // R35：游客态在「我的」一级页（账号管理）直接给出 D-pad 可聚焦的登录入口，
+        // 不再只能绕道「切换账号」二级菜单；栏目/导航口径不变（仍 5 栏、我的 8 项）。
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            TvButton(t("me_login_scan"), primary = true, focusRequester = first, onClick = onScanLogin)
+            TvButton(t("me_login_pwd"), onClick = onPasswordLogin)
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        TvButton(t("me_change_password"), primary = true, focusRequester = first,
+        TvButton(t("me_change_password"), primary = true, focusRequester = if (auth.isLoggedIn) first else null,
             enabled = auth.isLoggedIn, onClick = onChangePassword)
         TvButton(t("me_change_avatar"), onClick = { notice = avatarPlaceholder })
     }
@@ -254,7 +268,8 @@ private fun SwitchSection(
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        TvButton(t("me_login_other_scan"), onClick = onScanLogin)
+        // 游客态（无留底账户）时把二级页首个焦点锚定在扫码登录，保证 ←→ 焦点链不悬空
+        TvButton(t("me_login_other_scan"), focusRequester = if (saved.isEmpty()) first else null, onClick = onScanLogin)
         TvButton(t("me_login_other_pwd"), onClick = onPasswordLogin)
     }
     if (status.isNotBlank()) Text(status, color = TvSpec.AccentLight, fontSize = fs(18f))

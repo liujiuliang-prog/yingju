@@ -92,7 +92,8 @@ fun PosterCard(
         modifier = modifier
             .width(TvSpec.CardWidth)
             .focusRequester(anchorRequester)
-            .focusable(true)
+            // R33：单一 focus target（由末尾 clickable 提供），不再叠加 .focusable(true)，
+            // 保证 focusRequester/焦点态/clickable 指向同一个节点。
             .onFocusChanged { focused = it.isFocused }
             .then(hoverModifier)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)

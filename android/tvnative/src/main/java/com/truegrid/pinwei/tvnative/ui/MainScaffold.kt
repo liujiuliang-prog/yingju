@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truegrid.pinwei.tvnative.data.MainViewModel
@@ -120,6 +121,7 @@ private fun RailTopBar(
 ) {
     var focused by remember { mutableStateOf(false) }
     var qrFocused by remember { mutableStateOf(false) }
+    val qrRequester = remember { FocusRequester() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -137,10 +139,10 @@ private fun RailTopBar(
                     shape = RoundedCornerShape(999.dp),
                 )
                 .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
-                .focusProperties { left = railRequester }
+                .focusProperties { left = railRequester; right = qrRequester }
                 .padding(horizontal = 20.dp, vertical = 8.dp)
+                .testTag("topbar_search")
                 .focusRequester(contentRequester)
-                .focusable(true)
                 .onFocusChanged { focused = it.isFocused }
                 .clickable(onClick = onOpenSearch),
             verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +170,8 @@ private fun RailTopBar(
                 .graphicsLayer { val s = if (qrFocused) 1.06f else 1f; scaleX = s; scaleY = s }
                 .focusProperties { left = contentRequester }
                 .padding(10.dp)
-                .focusable(true)
+                .testTag("topbar_qr")
+                .focusRequester(qrRequester)
                 .onFocusChanged { qrFocused = it.isFocused }
                 .clickable(onClick = onOpenRemoteInput),
             contentAlignment = Alignment.Center,

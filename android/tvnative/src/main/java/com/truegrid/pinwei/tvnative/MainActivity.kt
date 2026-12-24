@@ -343,7 +343,8 @@ private fun PinweiTvApp(
 @Composable
 private fun ExitConfirmDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
     val yesRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { yesRequester.requestFocus() } }
+    // R33：对话框首帧可能尚未 attach/获焦，按帧重试锚定「是」
+    LaunchedEffect(Unit) { com.truegrid.pinwei.tvnative.ui.anchorFocus(yesRequester, attempts = 10) }
     Dialog(onDismissRequest = onCancel) {
         Column(
             modifier = Modifier
@@ -379,10 +380,11 @@ private fun ExitConfirmButton(
         .border(2.dp, if (focused) Color(0xFFF4D98A) else Color.Transparent, RoundedCornerShape(10.dp))
         .scale(if (focused) 1.06f else 1f)
         .padding(horizontal = 36.dp, vertical = 12.dp)
-        .focusable(true)
+    // R33：requester 必须在 clickable（唯一 focus target）之前
+    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    mod = mod
         .onFocusChanged { focused = it.isFocused }
         .clickable(onClick = onClick)
-    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
     Box(mod, contentAlignment = Alignment.Center) {
         val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current
         Text(text, color = if (primary) pal.OnAccent else pal.Text, fontSize = com.truegrid.pinwei.tvnative.ui.fs(22f), fontWeight = FontWeight.Bold)

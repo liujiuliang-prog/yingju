@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.snapshotFlow
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -22,6 +24,25 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+
+/**
+ * R33：首帧锚定焦点。节点 attach / 窗口获焦晚于首帧时单次 requestFocus 会静默失败（实测可见），
+ * 改为按帧重试到真正拿到焦点；[isFocused] 可传入焦点态回调以避免抢用户已移走的焦点。
+ */
+suspend fun anchorFocus(
+    requester: FocusRequester,
+    isFocused: () -> Boolean = { false },
+    attempts: Int = 20,
+    intervalMs: Long = 50L,
+) {
+    repeat(attempts) {
+        if (isFocused()) return
+        withFrameNanos { }
+        runCatching { requester.requestFocus() }
+        if (isFocused()) return
+        delay(intervalMs)
+    }
+}
 
 /** 主输入模式：遥控器方向键主导 / 鼠标飞鼠主导（页面级单一数据源） */
 enum class TvInputMode { Dpad, Pointer }

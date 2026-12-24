@@ -204,14 +204,12 @@ fun DetailScreen(
                             Button(
                                 onClick = onBack,
                                 colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
-                                modifier = Modifier.focusable(true),
                             ) { Text("返回", color = TvSpec.Text) }
                             // FB-052：仅把显示文案改为「选择平台播放」，功能不变（仍弹平台选择器，非 APP 内播放）
                             if (installedTargets.isNotEmpty()) {
                                 Button(
                                     onClick = { showPicker = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Accent),
-                                    modifier = Modifier.focusable(true),
                                 ) {
                                     Text(t("play_platform"), color = TvSpec.OnAccent, fontWeight = FontWeight.Bold)
                                 }
@@ -361,7 +359,6 @@ private fun ClipSearchCard(
             .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
             .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick)
             .padding(16.dp),
@@ -448,7 +445,6 @@ private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) TvSpec.Accent else TvSpec.Panel)
             .border(1.dp, if (focused || selected) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick),
     )
@@ -467,7 +463,6 @@ private fun EpisodeChip(text: String, onClick: () -> Unit) {
             .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
             .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick),
     )
@@ -557,7 +552,6 @@ private fun CrewCard(
                 modifier = Modifier
                     .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
-                    .focusable(true)
                     .onFocusChanged { focused = it.isFocused }
                     .clickableTV { onOpenPerson(m.id ?: "", m.name) },
             )
@@ -578,7 +572,6 @@ private fun CrewCard(
                 modifier = Modifier
                     .border(1.dp, if (hf || liked) TvSpec.Accent else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
                     .padding(horizontal = 6.dp)
-                    .focusable(true)
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {
                         onToggleCrewLike(m.name, role) { msg ->
@@ -613,7 +606,6 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
                 fontSize = fs(15f),
                 modifier = Modifier
                     .clickable { onToggle() }
-                    .focusable(true)
                     .padding(vertical = 4.dp),
             )
         }
@@ -770,7 +762,6 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(12.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick),
         verticalArrangement = Arrangement.Center,
@@ -835,7 +826,6 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(TvSpec.Panel)
             .padding(12.dp)
-            .focusable(true)
             .clickableTV(onPlay),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,

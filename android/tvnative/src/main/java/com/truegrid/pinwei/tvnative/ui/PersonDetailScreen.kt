@@ -186,7 +186,6 @@ private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(10.dp))
             .background(TvSpec.Panel, RoundedCornerShape(10.dp))
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .padding(8.dp),

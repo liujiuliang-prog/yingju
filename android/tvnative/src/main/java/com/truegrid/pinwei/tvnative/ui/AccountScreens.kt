@@ -72,6 +72,7 @@ internal fun TvButton(
     primary: Boolean = false,
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
+    onFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     val bg = when {
@@ -92,10 +93,11 @@ internal fun TvButton(
             shape = RoundedCornerShape(10.dp),
         )
         .padding(horizontal = 20.dp, vertical = 12.dp)
-        .focusable(enabled)
-        .onFocusChanged { focused = it.isFocused }
-        .clickable(enabled, onClick = onClick)
+    // R33：requester 置于 clickable（唯一 focus target）之前，才能被真正 attach
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    mod = mod
+        .onFocusChanged { focused = it.isFocused; onFocusChanged(it.isFocused) }
+        .clickable(enabled = enabled, onClick = onClick)
     Box(mod, contentAlignment = Alignment.Center) {
         Text(text, color = fg, fontSize = fs(20f), fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
     }
@@ -111,6 +113,9 @@ fun ScanLoginPanel(
     onBack: () -> Unit,
 ) {
     val pair by vm.pair.collectAsState()
+    val firstBtn = remember { FocusRequester() }
+    var firstBtnFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { anchorFocus(firstBtn, isFocused = { firstBtnFocused }) }
     val qrBitmap = remember(pair.code) {
         if (pair.code.isNotBlank()) {
             // R25：登录码显式带 type=login，手机页即使拿不到 /v1/pair/info 也能进入确认登录页。
@@ -182,7 +187,8 @@ fun ScanLoginPanel(
 
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TvButton("用账号密码登录", onClick = onSwitchToPassword)
+                TvButton("用账号密码登录", focusRequester = firstBtn,
+                    onFocusChanged = { firstBtnFocused = it }, onClick = onSwitchToPassword)
                 TvButton("返回", onClick = onBack)
             }
         }
@@ -200,6 +206,9 @@ fun RemoteInputPanel(
 ) {
     val pair by vm.pair.collectAsState()
     val auth by vm.auth.collectAsState()
+    val firstBtn = remember { FocusRequester() }
+    var firstBtnFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { anchorFocus(firstBtn, isFocused = { firstBtnFocused }) }
     // v2.16.0：把 TV 当前账号 user_id 编进二维码 owner 参数，手机扫码后本地即可做同账号校验，
     // 不依赖后端新接口（CI 部署不可用时也能工作）；后端 pair 会话同时绑定 owner_id 作双保险。
     val qrBitmap = remember(pair.code, auth.user?.userId) {
@@ -270,7 +279,8 @@ fun RemoteInputPanel(
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                TvButton("去搜索", primary = true, onClick = onGoSearch)
+                TvButton("去搜索", primary = true, focusRequester = firstBtn,
+                    onFocusChanged = { firstBtnFocused = it }, onClick = onGoSearch)
                 TvButton("返回", onClick = onBack)
             }
         }
@@ -497,7 +507,6 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable { onChange((index + 1) % SECURITY_QUESTIONS.size) },
         verticalAlignment = Alignment.CenterVertically,
@@ -600,7 +609,6 @@ private fun AccordionGroup(
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(14.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable { onToggle(if (isOpen) "" else key) },
     ) {

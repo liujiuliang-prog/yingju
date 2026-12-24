@@ -28,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
 import com.truegrid.pinwei.tvnative.data.ContentRow
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
@@ -71,11 +73,16 @@ fun RecommendScreen(
 
     LaunchedEffect(Unit) { vm.loadHome() }
 
-    // 首次拿到推荐数据时锚定一张真正可见的海报，避免"无焦点导致遥控器按键失效"
+    // R33：首次拿到推荐数据时锚定一张真正可见的海报。
+    // 首帧焦点节点可能尚未 attach / 窗口尚未获焦，单次 requestFocus 会静默失败 → 无焦点；
+    // 改为按帧重试直到首卡真正拿到焦点（anchored 由首卡 onFocusChanged 回写），最多约 1.2s。
     LaunchedEffect(state.rows.isNotEmpty()) {
-        if (state.rows.isNotEmpty() && !anchored) {
+        if (state.rows.isEmpty() || anchored) return@LaunchedEffect
+        repeat(20) {
+            withFrameNanos { }
             runCatching { firstPosterRequester.requestFocus() }
-            anchored = true
+            if (anchored) return@LaunchedEffect
+            delay(60)
         }
     }
 
@@ -103,6 +110,7 @@ fun RecommendScreen(
                 onOpenDetail = onOpenDetail,
                 onSelectKind = { vm.selectRecoKind(it) },
                 onNextBatch = { vm.nextRecoBatch() },
+                onFirstFocus = { anchored = true },
             )
         }
     }
@@ -117,6 +125,7 @@ private fun RecommendContent(
     onOpenDetail: (WorkItem) -> Unit,
     onSelectKind: (String) -> Unit,
     onNextBatch: () -> Unit,
+    onFirstFocus: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = Modifier
@@ -160,6 +169,7 @@ private fun RecommendContent(
                 railRequester = railRequester,
                 isLastRow = idx == state.rows.lastIndex,
                 onOpenDetail = onOpenDetail,
+                onFirstFocus = onFirstFocus,
             )
         }
         item { SpacerH(40.dp) }
@@ -181,7 +191,6 @@ private fun RecoChip(
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -203,6 +212,7 @@ private fun PosterRow(
     railRequester: FocusRequester?,
     isLastRow: Boolean,
     onOpenDetail: (WorkItem) -> Unit,
+    onFirstFocus: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val degradeLevel = rememberScrollDegrade(listState)
@@ -247,7 +257,9 @@ private fun PosterRow(
                     degradeLevel = degradeLevel,
                     modifier = Modifier
                         .then(
-                            if (item == row.items.first()) Modifier.focusRequester(firstItemRequester)
+                            if (item == row.items.first()) Modifier
+                                .focusRequester(firstItemRequester)
+                                .onFocusChanged { if (it.isFocused) onFirstFocus() }
                             else Modifier
                         )
                         .focusProperties {
@@ -273,7 +285,6 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
             .border(1.dp, TvSpec.Accent, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

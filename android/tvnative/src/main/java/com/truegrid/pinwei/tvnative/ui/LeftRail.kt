@@ -30,6 +30,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.focused
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -149,13 +152,16 @@ private fun RailNavItem(
             shape = RoundedCornerShape(14.dp),
         )
         .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
-        // focusProperties 必须位于 focusable 之前，作用于同一个 focus target
+    // R33：focusRequester 必须位于唯一 focus target（clickable）之前，否则 requester 悬空不生效
+    if (attachRequester != null) mod = mod.focusRequester(attachRequester)
+    mod = mod
+        // focusProperties / onFocusChanged 与 clickable 共用同一个 focus target
         .focusProperties { right = contentRequester }
         .padding(vertical = 10.dp, horizontal = 4.dp)
-        .focusable(true)
+        .testTag("rail_${tab.name}")
+        .semantics { focused = focused }
         .onFocusChanged { focused = it.isFocused }
         .clickable(onClick = onClick)
-    if (attachRequester != null) mod = mod.focusRequester(attachRequester)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,

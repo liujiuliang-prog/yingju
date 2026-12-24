@@ -212,27 +212,44 @@ object ApiClient {
     /** 电视轮询配对队列：手机授权后返回 login 消息（一次性消费） */
     suspend fun pairPoll(code: String): List<PairMessage> = withContext(Dispatchers.IO) {
         try {
-            val d = getJson("/v1/pair/poll?code=$code")
-            val arr = d.optJSONArray("msgs") ?: return@withContext emptyList()
-            (0 until arr.length()).mapNotNull { i ->
-                try {
-                    val o = arr.getJSONObject(i)
-                    when (o.optString("t")) {
-                        "login" -> PairMessage(
-                            type = "login",
-                            token = o.optString("token").takeIf { it.isNotBlank() },
-                            user = o.optJSONObject("user")?.let { parseUser(it) },
-                        )
-                        "search" -> PairMessage(type = "search", text = o.optString("text"))
-                        else -> null
-                    }
-                } catch (_: Exception) {
-                    null
-                }
-            }
+            parsePairMsgs(getJson("/v1/pair/poll?code=$code"))
         } catch (e: Exception) {
             emptyList()
         }
+    }
+
+    /**
+     * 解析 /v1/pair/poll 返回体（R34 单独抽出便于确定性单测）：
+     * 线上实测结构 {"text":"","msgs":[{"t":"login","token":"...","user":{...}}],"expired":false,...}。
+     * 兼容旧字段 text（无 msgs 时按 search 处理）。
+     */
+    internal fun parsePairMsgs(d: JSONObject): List<PairMessage> {
+        val out = ArrayList<PairMessage>()
+        val arr = d.optJSONArray("msgs")
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                try {
+                    val o = arr.getJSONObject(i)
+                    when (o.optString("t")) {
+                        "login" -> out.add(
+                            PairMessage(
+                                type = "login",
+                                token = o.optString("token").takeIf { it.isNotBlank() },
+                                user = o.optJSONObject("user")?.let { parseUser(it) },
+                            )
+                        )
+                        "search" -> out.add(PairMessage(type = "search", text = o.optString("text")))
+                    }
+                } catch (_: Exception) {
+                    // 单条坏数据隔离，不影响整批
+                }
+            }
+        }
+        if (out.isEmpty()) {
+            val legacy = d.optString("text")
+            if (legacy.isNotBlank()) out.add(PairMessage(type = "search", text = legacy))
+        }
+        return out
     }
 
     private fun parseUser(d: JSONObject): UserProfile? {

@@ -558,7 +558,15 @@ class MainViewModel : ViewModel() {
      * 端上只做排版渲染，不再另起 filter/query + 端上三级算法，杜绝双端漂移。
      * 相同条件（同为未登录 / 同一类型 / 同一换一批轮次 / 同一 exclude）下条目集合、顺序、数量一致。
      */
+    /** 单测/回归专用：关闭真实网络加载，允许注入首页数据（正式运行恒为 false / 不调用） */
+    @androidx.annotation.VisibleForTesting
+    internal var skipNetworkForTest: Boolean = false
+
+    @androidx.annotation.VisibleForTesting
+    internal fun seedHomeForTest(state: HomeState) { _home.value = state }
+
     fun loadHome() {
+        if (skipNetworkForTest) return
         val cur = _home.value
         val kind = cur.recoKind
         val batch = cur.recoBatch

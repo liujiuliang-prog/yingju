@@ -84,7 +84,6 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -465,7 +464,6 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .border(2.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .semantics { contentDescription = qrLabel },
