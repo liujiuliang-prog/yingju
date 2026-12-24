@@ -37,8 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -61,7 +61,7 @@ import com.truegrid.pinwei.tvnative.data.TokenStore
  * ⑤ 使用帮助 → ⑥ 反馈/投诉（内容 + 联系方式，自动带用户名）→ ⑦ 打赏我们（占位）→ ⑧ 登出
  * 层级最多两级；「使用帮助」与「反馈/投诉」相邻；不含「我的库」、不含重复项。
  */
-private enum class MeSection(val key: String) {
+enum class MeSection(val key: String) {
     Account("me_account_manage"),
     Switch("me_switch_account"),
     Settings("me_settings"),
@@ -182,7 +182,7 @@ private fun MeMenuButton(
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused || selected) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(10.dp))
-            .scale(if (focused) 1.03f else 1f)
+            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .focusProperties { right = onRight }
             .padding(horizontal = 18.dp, vertical = 14.dp)
             .focusable(true)

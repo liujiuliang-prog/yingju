@@ -43,8 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -82,7 +82,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier
             .clip(RoundedCornerShape(999.dp))
             .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
-            .scale(if (focused) 1.08f else 1f)
+            .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
@@ -463,7 +463,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(2.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(10.dp))
-            .scale(if (focused) 1.08f else 1f)
+            .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }

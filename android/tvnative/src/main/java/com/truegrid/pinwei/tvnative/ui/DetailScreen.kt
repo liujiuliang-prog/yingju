@@ -35,8 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -360,7 +360,7 @@ private fun ClipSearchCard(
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
             .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
-            .scale(if (focused) 1.03f else 1f)
+            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick)
@@ -761,7 +761,7 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
     Column(
         modifier = Modifier
             .size(width = 150.dp, height = 96.dp)
-            .scale(if (focused) 1.08f else 1f)
+            .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) TvSpec.Panel else TvSpec.Card)
             .border(

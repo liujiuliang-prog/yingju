@@ -41,6 +41,14 @@ class RailFocusReproTest {
     }
 
     @Test
+    fun meTemplateHasFixedEightItemsInOrder() {
+        assertEquals(
+            listOf("账号管理", "切换账号", "设置", "更新与下载", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
+            MeSection.entries.map { I18n.t(UiLang.ZH, it.key) },
+        )
+    }
+
+    @Test
     fun clickAllRailTabsAndDpadNeverCrash() {
         val vm = MainViewModel()
         rule.setContent {
@@ -53,6 +61,7 @@ class RailFocusReproTest {
                     onOpenPerson = { _, _ -> },
                     onOpenInfo = {},
                     onOpenSearch = {},
+                    onOpenRemoteInput = {},
                 )
             }
         }

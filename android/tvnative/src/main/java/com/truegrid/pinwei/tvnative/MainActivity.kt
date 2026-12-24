@@ -230,6 +230,7 @@ private fun PinweiTvApp(
             },
             onOpenInfo = { kind -> screen = Screen.Info(kind) },
             onOpenSearch = { screen = Screen.Search },
+            onOpenRemoteInput = { screen = Screen.RemoteInput },
         )
 
         Screen.Search -> SearchScreen(

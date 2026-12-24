@@ -29,8 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -137,7 +137,7 @@ private fun InfoBlock(heading: String, body: String) {
             .clip(RoundedCornerShape(12.dp))
             .background(TvSpec.Panel)
             .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(12.dp))
-            .scale(if (focused) 1.01f else 1f)
+            .graphicsLayer { val s = if (focused) 1.01f else 1f; scaleX = s; scaleY = s }
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .padding(18.dp),

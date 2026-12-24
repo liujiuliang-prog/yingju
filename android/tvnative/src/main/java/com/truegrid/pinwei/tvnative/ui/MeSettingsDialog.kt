@@ -31,8 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -201,7 +201,7 @@ private fun MenuChip(
             .clip(RoundedCornerShape(999.dp))
             .background(bg)
             .border(1.dp, if (focused || selected) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
-            .scale(if (focused) 1.05f else 1f)
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 10.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }

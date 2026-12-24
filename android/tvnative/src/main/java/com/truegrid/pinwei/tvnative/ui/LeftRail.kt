@@ -24,8 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -148,7 +148,7 @@ private fun RailNavItem(
             color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
             shape = RoundedCornerShape(14.dp),
         )
-        .scale(if (focused) 1.06f else 1f)
+        .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
         // focusProperties 必须位于 focusable 之前，作用于同一个 focus target
         .focusProperties { right = contentRequester }
         .padding(vertical = 10.dp, horizontal = 4.dp)

@@ -10108,12 +10108,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // ① 顶部轻量账号锚点（头像 + 昵称 + 账号，点此进账号管理）
     cards += "<div class=\"me-card me-user-card\">\n    <button class=\"me-urow focusable\" id=\"me-user-entry\"><span class=\"me-avatar\">" + av + "</span><span class=\"me-uname\"><b>" + esc(name) + "</b></span><span class=\"me-chev\">›</span></button>\n    <div class=\"me-divider\"></div>\n    <div class=\"me-userfoot\">" + (authed ? "<span class=\"me-tier\">" + esc(t('免费版')) + "</span><span class=\"me-tier-sub\">" + esc(t('标记与口味档案跨设备同步')) + "</span>" : "<span class=\"me-tier-sub\" style=\"flex:1\">" + esc(t('登录后标记不丢失')) + "</span>") + "<button class=\"me-pill focusable\" id=\"me-upgrade\">" + esc(authed ? t('账号管理') : t('登录')) + "</button></div>\n  </div>";
     // ① 账号管理 / ③ 设置 / ④ 更新与下载（仅这三组可展开，最多两级）
+    // §7 固定 8 项模板：① 账号管理 → ② 切换账号 → ③ 设置 → ④ 更新与下载 → ⑤ 使用帮助 → ⑥ 反馈/投诉 → ⑦ 打赏我们 → ⑧ 登出
     cards += "<div class=\"me-card me-acc\" id=\"me-accordion\">" +
       grp('account', '◉', t('账号管理'), [
         { view: 'info', label: t('账号信息') },
         { act: 'pw', label: t('修改密码') },
         { act: 'avatar', label: t('修改头像') }
-      ]) +
+      ]) + "</div>";
+    cards += "<div class=\"me-card\">" + row('me-switch-entry', '⇄', t('切换账号')) + "</div>";
+    cards += "<div class=\"me-card me-acc\" id=\"me-accordion-2\">" +
       grp('settings', '⚙', t('设置'), [
         { act: 'font', label: t('字体大小') },
         { act: 'theme', label: t('背景颜色') },
@@ -10123,9 +10126,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         { act: 'check', label: t('检查更新') },
         { act: 'download', label: t('下载应用') }
       ]) + "</div>";
-    // ② 切换账号 / ⑤ 使用帮助 / ⑥ 反馈/投诉 / ⑦ 打赏我们 / ⑧ 登出（平铺一级，帮助与反馈相邻）
+    // ⑤ 使用帮助 / ⑥ 反馈/投诉 / ⑦ 打赏我们 / ⑧ 登出（平铺一级，帮助与反馈相邻）
     cards += "<div class=\"me-card\">" +
-      row('me-switch-entry', '⇄', t('切换账号')) +
       row('me-helpentry', '?', t('使用帮助')) +
       row('me-myfeedback', '✎', t('反馈/投诉')) +
       row('me-support-entry', '☕', t('打赏我们')) +

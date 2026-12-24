@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,7 +51,7 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
  * - 视觉高亮归属由页面级 inputMode 裁决：Dpad→isFocused，Pointer→isHovered，杜绝双高亮
  * - 200ms 防抖升清：激活后才从 T1(w500) 升 T2(w780)，快速滑动降 T0(本地色块)
  * - 缩放走 graphicsLayer，热区与视觉对齐，不被邻卡裁切
- * - 点击前先 requestFocus 锚定，返回时焦点准确落回
+ * - §10 点击锚定：点击进详情前同步一次系统焦点到本卡，返回时焦点准确落回，且与系统焦点唯一不产生双焦点
  */
 @Composable
 fun PosterCard(
@@ -61,6 +63,7 @@ fun PosterCard(
     degradeLevel: ScrollDegradeLevel = ScrollDegradeLevel.NORMAL,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val anchorRequester = remember { FocusRequester() }
     val (hovered, hoverModifier) = rememberTvCardHoverState()
 
     // 单一激活源：按当前主输入模式决定谁高亮（方案核心）
@@ -88,6 +91,7 @@ fun PosterCard(
     Column(
         modifier = modifier
             .width(TvSpec.CardWidth)
+            .focusRequester(anchorRequester)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .then(hoverModifier)
@@ -109,8 +113,12 @@ fun PosterCard(
                 if (isVisuallyActive) Modifier.border(BorderStroke(3.dp, TvSpec.Accent), shape)
                 else Modifier
             )
-            // R23：鼠标点击不再手动 requestFocus，避免 Pointer hover 与系统焦点分裂成"真假两个焦点"
-            .clickable(enabled = true, onClick = onClick),
+            // §10 点击锚定：点击前先同步系统焦点到本卡，返回时焦点落回刚点节目；
+            // 每个 PosterCard 的 FocusRequester 只 attach 一次，不产生"真假双焦点"
+            .clickable(enabled = true, onClick = {
+                runCatching { anchorRequester.requestFocus() }
+                onClick()
+            }),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

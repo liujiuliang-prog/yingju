@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -34,8 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -90,7 +91,10 @@ fun RecommendScreen(
         when {
             state.loading -> LoadingState()
             state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
-            state.rows.isEmpty() -> EmptyState(onRetry = { vm.loadHome() })
+            state.rows.isEmpty() -> EmptyState(
+                onRetry = { vm.loadHome() },
+                onNextBatch = { vm.nextRecoBatch() },
+            )
             else -> RecommendContent(
                 state = state,
                 inputMode = inputMode,
@@ -136,8 +140,10 @@ private fun RecommendContent(
                             label = label,
                             selected = state.recoKind == key,
                             onClick = { onSelectKind(key) },
+                            // §10 首行 Up 显式路由到左栏，首元素 ← 回左栏
                             modifier = if (idx == 0) Modifier.focusProperties {
                                 left = railRequester ?: FocusRequester.Cancel
+                                up = railRequester ?: FocusRequester.Cancel
                             } else Modifier,
                         )
                     }
@@ -146,12 +152,13 @@ private fun RecommendContent(
                 SwitchBatchButton(onClick = onNextBatch)
             }
         }
-        items(state.rows, key = { row -> row.key.ifBlank { row.title } }) { row ->
+        itemsIndexed(state.rows, key = { _, row -> row.key.ifBlank { row.title } }) { idx, row ->
             PosterRow(
                 row = row,
                 inputMode = inputMode,
                 firstItemRequester = firstPosterRequester,
                 railRequester = railRequester,
+                isLastRow = idx == state.rows.lastIndex,
                 onOpenDetail = onOpenDetail,
             )
         }
@@ -172,7 +179,7 @@ private fun RecoChip(
             .clip(RoundedCornerShape(999.dp))
             .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
-            .scale(if (focused) 1.06f else 1f)
+            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
@@ -194,6 +201,7 @@ private fun PosterRow(
     inputMode: TvInputMode,
     firstItemRequester: FocusRequester,
     railRequester: FocusRequester?,
+    isLastRow: Boolean,
     onOpenDetail: (WorkItem) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -245,6 +253,8 @@ private fun PosterRow(
                         .focusProperties {
                             if (item == row.items.first()) left = railRequester ?: FocusRequester.Cancel
                             if (item == row.items.last()) right = FocusRequester.Cancel
+                            // §10 末行 Down 拦截防掉焦
+                            if (isLastRow) down = FocusRequester.Cancel
                         },
                     testTag = "poster_${row.title}_${item.id}",
                 )
@@ -261,7 +271,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
             .clip(RoundedCornerShape(999.dp))
             .background(if (focused) TvSpec.Accent else TvSpec.Card)
             .border(1.dp, TvSpec.Accent, RoundedCornerShape(999.dp))
-            .scale(if (focused) 1.05f else 1f)
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
@@ -283,7 +293,7 @@ private fun LoadingState() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
             SpacerH(16.dp)
-            Text(t("loading"), color = TvSpec.Dim, fontSize = fs(20f))
+            Text(t("loading_curated"), color = TvSpec.Dim, fontSize = fs(20f))
         }
     }
 }
@@ -303,12 +313,15 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
 
 /** 设计书 A7 空态：「暂无推荐内容」+ 重试入口，不空屏 */
 @Composable
-private fun EmptyState(onRetry: () -> Unit) {
+private fun EmptyState(onRetry: () -> Unit, onNextBatch: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t("empty_recommend"), color = TvSpec.Dim, fontSize = fs(24f))
             SpacerH(16.dp)
-            Button(onClick = onRetry) { Text(t("retry")) }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Button(onClick = onNextBatch) { Text(t("change_batch")) }
+                Button(onClick = onRetry) { Text(t("retry")) }
+            }
         }
     }
 }

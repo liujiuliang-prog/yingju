@@ -36,8 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -83,7 +83,7 @@ internal fun TvButton(
     }
     val fg = if (primary && enabled) TvSpec.OnAccent else if (focused) TvSpec.Text else TvSpec.Dim
     var mod = modifier
-        .scale(if (focused && enabled) 1.04f else 1f)
+        .graphicsLayer { val s = if (focused && enabled) 1.04f else 1f; scaleX = s; scaleY = s }
         .clip(RoundedCornerShape(10.dp))
         .background(bg)
         .border(
