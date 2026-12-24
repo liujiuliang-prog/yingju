@@ -232,7 +232,7 @@
 
 ## 12. 打包、签名与版本
 
-- **签名策略（当前测试阶段）**：debug/release 统一到同一签名配置；未注入正式密钥时回退**固定测试签名** `CN=Pinwei Fixed Test`（实测 SHA-256 `4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5`、SHA1 `ba:45:87:62:…`），不再使用 Gradle 默认 `CN=Android Debug`，保证测试包之间可 `adb install -r` 互相覆盖。
+- **签名策略（当前测试阶段）**：debug/release 统一到同一签名配置；未注入正式密钥时回退**固定测试签名** `CN=Pinwei Fixed Test`（`L=Shenzhen`，实测 X.509 证书 SHA-256 `bac171b5cd7decb850cb6f59bbf28b589b5be89a19006dea14c3ad1924e68f3c`、SHA1 `92:7a:0d:75:…`），不再使用 Gradle 默认 `CN=Android Debug`，保证同签名测试包之间可 `adb install -r` 互相覆盖。
 - **与线上正式版的关系**：线上正式签名 `CN=TrueGrid Pinwei`（指纹 `c4bc7e3e…`）与固定测试签名不一致，**测试包无法直接覆盖正式旧版**，需先卸载旧版再安装（页面已显著提示）。正式签名私钥只在 GitHub Actions Secrets（`ANDROID_SIGNING_B64` 等），本地无法读取；待正式密钥到位或 CI 恢复后出正式签名 release 包，方可直接覆盖升级、保留数据。
 - **versionCode 严格递进**：TV `v2.29.0` = code 37，手机 `v1.0.38` = code 40；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页。
 - **打包约定**：UTF-8 with BOM、正斜杠路径；一个 zip 附 manifest；缺失留空注明、不编造；图片只采 TMDB 相对路径字符串，不打包二进制、不下载图片。
