@@ -113,7 +113,8 @@ fun ScanLoginPanel(
     val pair by vm.pair.collectAsState()
     val qrBitmap = remember(pair.code) {
         if (pair.code.isNotBlank()) {
-            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}"
+            // R25：登录码显式带 type=login，手机页即使拿不到 /v1/pair/info 也能进入确认登录页。
+            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}&type=login"
             QrHelper.encode(url, 360)
         } else null
     }
@@ -165,13 +166,16 @@ fun ScanLoginPanel(
                             Text("二维码生成失败", color = Color.Black, fontSize = fs(20f))
                         }
                     }
-                    Text("配对码", color = TvSpec.Dim, fontSize = fs(18f))
-                    Text(
-                        pair.code.chunked(3).joinToString(" "),
-                        color = TvSpec.AccentLight,
-                        fontSize = fs(30f),
-                        fontWeight = FontWeight.Bold,
-                    )
+                    // 配对码显示口径（用户已定）：测试版保留，正式版隐藏；开关见 BuildConfig.SHOW_PAIR_CODE。
+                    if (com.truegrid.pinwei.tvnative.BuildConfig.SHOW_PAIR_CODE) {
+                        Text("配对码", color = TvSpec.Dim, fontSize = fs(18f))
+                        Text(
+                            pair.code.chunked(3).joinToString(" "),
+                            color = TvSpec.AccentLight,
+                            fontSize = fs(30f),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     Text("手机未装 App？也可用浏览器扫码登录", color = TvSpec.Dim, fontSize = fs(18f))
                 }
             }
@@ -201,7 +205,7 @@ fun RemoteInputPanel(
     val qrBitmap = remember(pair.code, auth.user?.userId) {
         if (pair.code.isNotBlank()) {
             val owner = auth.user?.userId?.let { java.net.URLEncoder.encode(it, "UTF-8") } ?: ""
-            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}&owner=$owner"
+            val url = "https://truegrid.cc.cd/phone-input.html?code=${pair.code}&owner=$owner&type=input"
             QrHelper.encode(url, 360)
         } else null
     }
@@ -250,11 +254,13 @@ fun RemoteInputPanel(
                             Text("二维码生成失败", color = Color.Black, fontSize = fs(18f))
                         }
                     }
-                    Text("配对码", color = TvSpec.Dim, fontSize = fs(16f))
-                    Text(
-                        pair.code.chunked(3).joinToString(" "),
-                        color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold,
-                    )
+                    if (com.truegrid.pinwei.tvnative.BuildConfig.SHOW_PAIR_CODE) {
+                        Text("配对码", color = TvSpec.Dim, fontSize = fs(16f))
+                        Text(
+                            pair.code.chunked(3).joinToString(" "),
+                            color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold,
+                        )
+                    }
                     Text(
                         if (pair.statusMsg.isNotBlank()) pair.statusMsg else "等待手机连接…（10 分钟内有效）",
                         color = if (pair.statusMsg.isNotBlank()) TvSpec.AccentLight else TvSpec.Dim,

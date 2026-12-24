@@ -1874,7 +1874,11 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .detail-info{display:flex;flex-direction:column}
 .mobile .detail-headline{order:1}
 .mobile .detail-tags{order:2}
-.mobile .actions{order:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.mobile .detail-synopsis{order:3}
+.mobile .reason{order:4}
+.mobile .detail-crew{order:5}
+.mobile .detail-videos{order:6}
+.mobile .actions{order:7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
 .mobile .actions .action-btn{min-height:44px;font-size:14px;padding:0 4px;border-radius:11px}
 .mobile .actions [data-act="watched"]{grid-column:1 / span 2}
 .mobile .actions .watch-options{grid-column:1 / -1;margin:0}
@@ -1887,19 +1891,21 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile .actions .watch-options .action-btn.watch:first-of-type{background:var(--accent);color:#161206;border-color:var(--accent);font-weight:800}
 .mobile .actions .watch-options .action-btn.watch .plat{opacity:.75;font-size:10px;margin-left:5px}
 .mobile .actions .copy-search{display:none}
-/* v1.56 BUG-016：简介顺延(order4)，题材已提前到 order2，与横版 DOM 顺序一致 */
-.mobile .detail-synopsis{order:4}
-.mobile .reason{order:5}
-.mobile .detail-crew{order:6}
+/* R29 竖版详情顺序：头图/片名/评分/类型 → 简介+演职员 → 片花/影评 → 评分与选择平台播放（底部） */
 .mobile .episode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mobile .episode-chip{font-size:11px;padding:8px 3px}
-.mobile .detail-videos{order:7}
-/* 主演/导演：竖版改成横滑头像卡（设计书 §3.2 信息区） */
 .mobile .crew-rows{flex-direction:row;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .mobile .crew-rows::-webkit-scrollbar{display:none}
 .mobile .crew-rows .crew-row{flex:0 0 auto;flex-direction:column;align-items:center;gap:3px;width:70px;min-height:0;padding:6px 2px;position:relative}
 .mobile .crew-rows .crew-av{width:56px;height:56px}
 .mobile .crew-rows .crew-name{font-size:11px;font-weight:600;max-width:70px;text-align:center;padding:0}
+/* R26 库页「喜欢的演员」：自适应卡片 + 姓名换行完整显示，不再被省略号截断 */
+.lib-person-rows .crew-row{width:112px}
+.lib-person-rows .crew-name{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.25}
+.mobile .lib-person-rows{flex-wrap:wrap;overflow:visible;gap:10px 8px}
+.mobile .lib-person-rows .crew-row{width:calc(25% - 6px);min-width:76px;flex:0 0 auto}
+.mobile .lib-person-rows .crew-name{font-size:11px;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.25}
+.lib-person-rows .crew-role-tag{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 心形改成头像右上角小圆标，不再把纵向卡片撑出第二行 */
 .mobile .crew-rows .crew-heart{position:absolute;right:4px;top:2px;width:22px;height:22px;padding:0;margin:0;font-size:13px;display:grid;place-items:center;border-radius:50%;background:rgba(8,11,16,.72);backdrop-filter:blur(2px)}
 .mobile .detail-crew .line{display:block;margin-bottom:12px}
@@ -1956,6 +1962,7 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 /* 去哪看：本机已装应用卡（真实图标/名称）——v1.0.12 */
 .launch-hint{color:var(--dim);font-size:12px;line-height:1.6;margin:-4px 0 12px}
 .launch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.clip-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .launch-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;transition:transform .12s,border-color .12s;min-width:0}
 .launch-card:active,.launch-card:focus-visible{transform:scale(1.04);border-color:var(--accent);outline:none}
 .launch-card .lic{width:42px;height:42px;border-radius:10px;object-fit:contain;background:#0f1216;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--accent)}
@@ -4929,30 +4936,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         '去哪看': '去哪看',
         '其它分享方式': '其它分享方式',
         '正在打开应用搜索': '正在打开应用搜索',
+        '选择平台': '选择平台',
+        '搜索关键词': '搜索关键词',
         '用本机已装应用直接搜这部片，不用复制粘贴': '用本机已装应用直接搜这部片，不用复制粘贴'
       },
       hant: {
         '去哪看': '去哪看',
         '其它分享方式': '其他分享方式',
         '正在打开应用搜索': '正在開啟應用搜尋',
+        '选择平台': '選擇平台',
+        '搜索关键词': '搜尋關鍵詞',
         '用本机已装应用直接搜这部片，不用复制粘贴': '用本機已裝應用直接搜這部片，不用複製貼上'
       },
       en: {
         '去哪看': 'Where to watch',
         '其它分享方式': 'Other share options',
         '正在打开应用搜索': 'Opening app search',
+        '选择平台': 'Choose platform',
+        '搜索关键词': 'Search keywords',
         '用本机已装应用直接搜这部片，不用复制粘贴': 'Search this title in your installed apps — no copy & paste needed'
       },
       ja: {
         '去哪看': 'どこで見る',
         '其它分享方式': 'その他の共有方法',
         '正在打开应用搜索': 'アプリ検索を開いています',
+        '选择平台': '配信先を選択',
+        '搜索关键词': '検索キーワード',
         '用本机已装应用直接搜这部片，不用复制粘贴': 'インストール済みアプリでこの作品を直接検索。コピー＆ペースト不要'
       },
       ko: {
         '去哪看': '어디서 볼까요',
         '其它分享方式': '기타 공유 방법',
         '正在打开应用搜索': '앱 검색 열기',
+        '选择平台': '플랫폼 선택',
+        '搜索关键词': '검색어',
         '用本机已装应用直接搜这部片，不用复制粘贴': '설치된 앱에서 이 작품을 바로 검색하세요. 복사·붙여넣기 불필요'
       }
     };
@@ -11509,7 +11526,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 if (state.filters.regions.length) suggestions.push('regions');
                 if (state.filters.langTags.length) suggestions.push('langTags');
                 extra.insertAdjacentHTML('beforeend', "<div class=\"chips\" style=\"margin-top:14px\"><span style=\"color:var(--dim);font-size:12px\">".concat(t('建议放宽这些条件'), "\uFF1A</span>").concat(suggestions.map(function (k) {
-                  return "<button class=\"chip focusable\" data-relax=\"".concat(k, "\">\u2212 ").concat(esc(t(k === 'regions' ? '国家/地区' : k)), "</button>");
+                  return "<button class=\"chip focusable\" data-relax=\"".concat(k, "\">\u2212 ").concat(esc(t(k === 'regions' ? '国家/地区' : k === 'genres' ? '题材' : k === 'yearBands' ? '年代' : k === 'langTags' ? '语言' : k)), "</button>");
                 }).join(''), "</div>"));
                 $$('[data-relax]', extra).forEach(function (b) {
                   return b.onclick = function () {
@@ -11837,9 +11854,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       pairPollTimer = null;
     }
   }
-  function phoneInputURL(code) {
+  function phoneInputURL(code, kind) {
     var base = (location.origin || '') + location.pathname.replace(/[^/]*$/, '');
-    return base + 'phone-input.html?code=' + encodeURIComponent(code);
+    return base + 'phone-input.html?code=' + encodeURIComponent(code) + '&type=' + (kind === 'login' ? 'login' : 'input');
   }
   function applyRemoteLogin(_x15) {
     return _applyRemoteLogin.apply(this, arguments);
@@ -11915,8 +11932,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             return _context48.a(2);
           case 5:
             pairSessionCode = code;
-            url = phoneInputURL(code);
             isLogin = kind === 'login';
+            url = phoneInputURL(code, isLogin ? 'login' : 'input');
             openModal("<div class=\"pair-modal\">\n    <h3>".concat(esc(atc('扫电视二维码')), "</h3>\n    <p class=\"pm-sub\">").concat(esc(atc('请用手机扫描电视屏幕上的二维码。扫码后可在手机上登录账号，或直接输入文字，电视会实时同步。')), "</p>\n    <div class=\"pair-qr\" id=\"pair-qr\"></div>\n    <div class=\"pair-code\">").concat(esc(code), "</div>\n    <div class=\"pair-state\" id=\"pair-state\">").concat(esc(atc('等待手机扫码…（10 分钟内有效）')), "</div>\n    <div class=\"pair-row\"><button class=\"btn\" id=\"pair-cancel\">").concat(esc(atc('关闭')), "</button></div>\n    ").concat(isLogin ? "<button class=\"link-btn\" id=\"pair-pw\" style=\"width:100%;text-align:center;margin-top:12px\">".concat(esc(atc('改用账号密码登录')), "</button>") : '', "\n  </div>"));
             try {
               qrBox = $('#pair-qr');
@@ -13995,17 +14012,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function isMainlandUser() {
     return getUserRegion() === 'CN';
   }
-  function clipSearchUrl(c, kind) {
-    var q = encodeURIComponent;
+  function clipKindWord(kind, code) {
+    code = code || state.lang.code;
+    var isClip = kind === '片花' || kind === 'clip';
+    if (code === 'hant') return isClip ? '預告' : '影評';
+    if (code === 'en') return isClip ? 'trailer' : 'review';
+    if (code === 'ja') return isClip ? '予告' : 'レビュー';
+    if (code === 'ko') return isClip ? '예고편' : '리뷰';
+    return isClip ? '片花' : '影评';
+  }
+  function clipBothWord(code) {
+    code = code || state.lang.code;
+    if (code === 'hant') return '預告 影評';
+    if (code === 'en') return 'trailer review';
+    if (code === 'ja') return '予告 レビュー';
+    if (code === 'ko') return '예고편 리뷰';
+    return '片花 影评';
+  }
+  function clipTitleFor(c) {
     var code = state.lang.code;
-    var title = code === 'zh' || code === 'hant' ? c.title || c.original_title || '' : c.original_title || c.title || '';
-    var kw = title + ' ' + t(kind);
-    if (isMainlandUser()) {
-      return 'https://search.bilibili.com/video?keyword=' + q(kw) + '&order=totalrank&duration=2';
-    }
+    return code === 'zh' || code === 'hant' ? c.title || c.original_title || '' : c.original_title || c.title || '';
+  }
+  function clipKeyword(c, kind) {
+    return (String(clipTitleFor(c) || '').trim() + ' ' + clipKindWord(kind)).trim();
+  }
+  function clipSearchUrlFor(c, kind, platform) {
+    var q = encodeURIComponent;
+    var kw = clipKeyword(c, kind);
+    if (platform === 'bilibili') return 'https://search.bilibili.com/video?keyword=' + q(kw) + '&order=totalrank&duration=2';
     return 'https://www.youtube.com/results?search_query=' + q(kw);
   }
-  function findClipTarget(c, kind) {
+  function clipSearchUrl(c, kind) {
+    return clipSearchUrlFor(c, kind, isMainlandUser() ? 'bilibili' : 'youtube');
+  }
+  function findClipTarget(c, kind, platform) {
     var bridge = window.PinweiBridge;
     if (!bridge || typeof bridge.getLaunchTargets !== 'function' || typeof bridge.launchTarget !== 'function') return null;
     var targets = [];
@@ -14014,7 +14054,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     } catch (e) {
       return null;
     }
-    var wantBili = isMainlandUser();
+    var wantBili = platform ? platform === 'bilibili' : isMainlandUser();
     var hit = targets.find(function (tg) {
       var label = String(tg.label || '').toLowerCase();
       var pkg = String(tg.pkg || '').toLowerCase();
@@ -14023,12 +14063,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     });
     return hit || null;
   }
-  function openClipSearch(c, kind) {
+  function launchClipPlatform(c, kind, platform) {
     var bridge = window.PinweiBridge;
-    var code = state.lang.code;
-    var title = code === 'zh' || code === 'hant' ? c.title || c.original_title || '' : c.original_title || c.title || '';
-    var kw = title + ' ' + t(kind);
-    var target = findClipTarget(c, kind);
+    var kw = clipKeyword(c, kind);
+    var target = findClipTarget(c, kind, platform);
     if (target) {
       try {
         if (bridge.launchTarget(target.pkg, kw, target.action)) {
@@ -14036,13 +14074,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           track('share_launch', backendWorkId(c) || 0, 'detail', {
             pkg: target.pkg,
             keyword: kw,
-            clip: kind
+            clip: kind,
+            platform: platform
           });
           return;
         }
       } catch (e) {}
     }
-    var url = clipSearchUrl(c, kind);
+    var url = clipSearchUrlFor(c, kind, platform);
     if (bridge && typeof bridge.openUrl === 'function') {
       try {
         bridge.openUrl(url);
@@ -14051,24 +14090,48 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     window.open(url, '_blank', 'noopener,noreferrer');
   }
+  function openClipSearch(c, kind) {
+    openClipPlatformPicker(c, kind);
+  }
+  function openClipPlatformPicker(c, kind) {
+    var kw = clipKeyword(c, kind);
+    openModal("<h3>" + esc(t(kind) + ' · ' + t('选择平台')) + "</h3>\n    <p class=\"launch-hint\">" + esc(t('搜索关键词')) + "：" + esc(kw) + "</p>\n    <div class=\"launch-grid clip-platform-grid\">\n      <button class=\"launch-card focusable\" data-clip-plat=\"youtube\"><span class=\"lic\">\u25b6</span><span class=\"llb\">YouTube</span></button>\n      <button class=\"launch-card focusable\" data-clip-plat=\"bilibili\"><span class=\"lic\">b</span><span class=\"llb\">哔哩哔哩</span></button>\n    </div>\n    <div class=\"launch-foot\">\n      <button class=\"action-btn focusable\" id=\"clip-other\">" + esc(t('其它分享方式')) + "</button>\n      <button class=\"action-btn focusable\" id=\"clip-copy\">\u29c9 " + esc(t('复制搜索词')) + "</button>\n    </div>");
+    var box = $('#modal-box');
+    $$('[data-clip-plat]', box).forEach(function (b) {
+      b.onclick = function () {
+        closeOverlays();
+        launchClipPlatform(c, kind, b.dataset.clipPlat);
+      };
+    });
+    var other = $('#clip-other');
+    if (other) other.onclick = function () {
+      closeOverlays();
+      legacyShare(c, kw, window.PinweiBridge);
+    };
+    var cp = $('#clip-copy');
+    if (cp) cp.onclick = function () {
+      closeOverlays();
+      copySearchKeyword(c);
+    };
+    var first = $('[data-clip-plat]', box);
+    if (first) try {
+      first.focus();
+    } catch (e) {}
+  }
   function videoSearchLinks(c) {
     var q = encodeURIComponent,
-      title = c.original_title || c.title || '',
+      title = clipTitleFor(c),
       cn = c.title || title;
+    var kw = (String(title || '').trim() + ' ' + clipBothWord()).trim();
     var links = [];
-    if (isMainlandUser()) {
-      links.push({
-        label: t('哔哩哔哩片花影评'),
-        href: 'https://search.bilibili.com/video?keyword=' + q(cn + ' 片花 影评') + '&order=totalrank&duration=2'
-      });
-    } else {
-      var kw = title + ' trailer review';
-      if (state.lang.code === 'ja') kw = title + ' 予告 レビュー';else if (state.lang.code === 'ko') kw = title + ' 예고편 리뷰';else if (state.lang.code === 'hant') kw = title + ' 預告 影評';
-      links.push({
-        label: t('YouTube 片花影评'),
-        href: 'https://www.youtube.com/results?search_query=' + q(kw)
-      });
-    }
+    links.push({
+      label: t('YouTube 片花影评'),
+      href: 'https://www.youtube.com/results?search_query=' + q(kw)
+    });
+    links.push({
+      label: t('哔哩哔哩片花影评'),
+      href: 'https://search.bilibili.com/video?keyword=' + q(kw) + '&order=totalrank&duration=2'
+    });
     links.push({
       label: t('豆瓣影片页'),
       href: 'https://search.douban.com/movie/subject_search?search_text=' + q(cn)
@@ -14136,7 +14199,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             render = function render(el, list, emptyKey, kind) {
               if (!el) return;
               var cap = t(kind) + ' · ' + t('搜索更多');
-              el.innerHTML = "<div class=\"vcard vsearch focusable\" role=\"button\" tabindex=\"0\" title=\"".concat(esc(cap), "\"><span class=\"vsrc\">").concat(isMainlandUser() ? 'Bilibili' : 'YouTube', "</span><div class=\"vplay\">\u2315</div><div class=\"vcap\">").concat(esc(cap), "</div></div>");
+              el.innerHTML = "<div class=\"vcard vsearch focusable\" role=\"button\" tabindex=\"0\" title=\"".concat(esc(cap), "\"><span class=\"vsrc\">").concat(esc(t('选择平台')), "</span><div class=\"vplay\">\u2315</div><div class=\"vcap\">").concat(esc(cap), "</div></div>");
               $$('.vcard', el).forEach(function (card) {
                 card.onclick = function () {
                   return openClipSearch(d, kind);

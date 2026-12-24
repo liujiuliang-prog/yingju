@@ -248,7 +248,10 @@ function renderLogin(){
       if(r.ok&&r.j.ok){
         msg.className='msg ok';msg.textContent='✓ '+d.syncOk;
         app.innerHTML=stateHTML(true,d.loginDone,d.loginDoneP);
-      }else{msg.className='msg err';msg.textContent=d.syncFail;btn.disabled=false;}
+      }else{
+        var bad=r&&(r.status===400||r.status===404||r.status===410)&&r.j&&/配对码/.test(String(r.j.error||''));
+        msg.className='msg err';msg.textContent=bad?d.needCode:d.syncFail;btn.disabled=false;
+      }
     }).catch(function(){msg.className='msg err';msg.textContent=d.syncFail;btn.disabled=false;});
   };
 }
@@ -301,7 +304,8 @@ function renderInput(info){
   setTimeout(function(){try{kw.focus();}catch(_){}},250);
 }
 
-// 启动：先查会话类型；URL 带 owner= 时视为远程录入码（二维码直带 owner，兼容后端未部署）
+// 启动：先查会话类型；R25：线上可能尚未部署 /v1/pair/info（返回 404 detail not found），
+// 此时按二维码参数兜底；旧版电视登录码只有 code，按登录码渲染，不再误报「配对码无效」。
 var urlOwner=qs.get('owner')||'';
 var urlType=qs.get('type')||'';
 function boot(){
@@ -309,23 +313,24 @@ function boot(){
     app.innerHTML=head()+'<div class="state"><div class="ic err">'+SVG.xBig+'</div><h3>'+esc(d.expired)+'</h3><p>'+esc(d.needCode)+'</p></div>'+footer();
     return;
   }
-  // 无后端 info 接口也能判定：URL 带 owner 或 type=input → 远程录入；type=login → 登录码
-  var localGuess=urlOwner?('input'):(urlType==='login'?'login':'');
+  // URL 带 owner 或 type=input → 远程录入；type=login → 登录码
+  var localGuess=urlOwner?('input'):(urlType==='login'?'login':(urlType==='input'?'input':''));
+  function fallback(){
+    if(localGuess==='input')renderInput({owner_id:urlOwner});
+    else renderLogin(); // 无 type/owner 的旧登录码（仅 code）+ info 不可用时按登录兜底
+  }
   api('/v1/pair/info?code='+encodeURIComponent(code)).then(function(r){
-    if(r.ok&&r.j.ok){
+    if(r.ok&&r.j&&r.j.ok){
       var type=r.j.type||localGuess||'login';
       var owner=r.j.owner_id||urlOwner;
       if(type==='login')renderLogin(); else renderInput({owner_id:owner});
+    }else if(r.j&&r.j.expired===true&&!/not found/i.test(String(r.j.detail||''))){
+      // 接口正常返回「不存在/已过期」→ 明确报过期/无效；接口未部署的 404 detail 不算
+      app.innerHTML=head()+stateHTML(false,d.expired,d.needCode);
     }else{
-      if(localGuess==='input')renderInput({owner_id:urlOwner});
-      else if(localGuess==='login')renderLogin();
-      else app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);
+      fallback();
     }
-  }).catch(function(){
-    if(localGuess==='input')renderInput({owner_id:urlOwner});
-    else if(localGuess==='login')renderLogin();
-    else app.innerHTML=head()+stateHTML(false,d.needCode,d.connErr);
-  });
+  }).catch(function(){ fallback(); });
 }
 boot();
 })();
