@@ -1043,9 +1043,9 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .mobile.subpage .top-title{padding-left:6px}
 .top-search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#12161B;padding:0 38px 0 15px;outline:none}
 .top-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,161,92,.12)}
-.top-search .go{position:absolute;right:6px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dim)}
-/* 022：搜索栏最右端扫码按钮（登录后+有相机可见）。通用取景框SVG，主题色。 */
-.top-search .m-scan-btn{position:absolute;right:36px;top:5px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--accent2);cursor:pointer;outline:none}
+/* P6：扫一扫与搜索位置互换——搜索在左、扫一扫在最右 */
+.top-search .go{position:absolute;right:36px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+.top-search .m-scan-btn{position:absolute;right:6px;top:5px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--accent2);cursor:pointer;outline:none}
 .top-search .m-scan-btn:focus{border:2px solid var(--accent);color:var(--accent)}
 .top-search .m-scan-btn.hidden{display:none}
 /* 有扫码按钮时，输入文字右内边距加大，避免压到扫码/搜索图标 */
@@ -1973,11 +1973,11 @@ body.search-mode .app.tv .top-search{display:flex;flex:1;max-width:none}
 .modal-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px;color:var(--dim);font-weight:700}
 .modal-field input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:15px;font-weight:600;outline:none}
 .modal-field input:focus{border-color:var(--accent)}
-/* v1.56 BUG-018：密码框「显示密码」眼睛按钮 */
-.pw-wrap{position:relative;display:flex;align-items:center}
-.pw-wrap input{width:100%;padding-right:46px}
-.pw-eye{position:absolute;right:6px;border:0;background:transparent;color:var(--dim2);font-size:16px;line-height:1;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;outline:none;border-radius:8px}
-.pw-eye:hover{color:var(--accent2);background:var(--navon)}
+/* P2/R6：密码显示/隐藏改为密码框下方一行文字（常见样式），去掉右侧图标 */
+.pw-wrap{display:flex;flex-direction:column;align-items:stretch}
+.pw-wrap input{width:100%;padding-right:12px}
+.pw-eye{border:0;background:transparent;color:var(--accent2,#C6A15C);font-size:13px;font-weight:700;line-height:1.4;text-align:left;padding:6px 2px 0;cursor:pointer;outline:none;border-radius:6px}
+.pw-eye:hover,.pw-eye:focus{color:var(--accent);text-decoration:underline}
 .modal-field .field-tip{font-size:11px;font-weight:400;line-height:1.5;color:var(--dim);opacity:.85;margin-top:-2px}
 .pw-keep-tip{font-size:12px;line-height:1.55;color:#e8a33d;background:rgba(232,163,61,.09);border:1px solid rgba(232,163,61,.28);border-radius:8px;padding:8px 10px;margin:2px 0 4px}
 .pw-keep-tip strong{font-weight:700}
@@ -2206,6 +2206,30 @@ html.tv .app:not(.tv):not(.mobile){grid-template-columns:156px minmax(0,1fr)}
 }
 .app.tv .nav-sub .sp-head{font-size:13px}
 .app.tv .nav-sub .nav-item{font-size:14px}
+/* P3/R11：全页统一按钮体系——明确底色/描边/圆角/按压态，与普通文本一目了然区分 */
+.btn,.ac-btn,.curated-refresh,.curated-test,.me-pill,.modal-tabs button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  border-radius:10px;padding:10px 18px;min-height:40px;
+  font-size:14px;font-weight:800;line-height:1.2;cursor:pointer;
+  box-shadow:0 1px 0 rgba(0,0,0,.18);
+  transition:background .14s,border-color .14s,transform .10s,box-shadow .14s;
+}
+.btn:hover,.ac-btn:hover,.curated-refresh:hover,.curated-test:hover,.me-pill:hover,.modal-tabs button:hover{
+  border-color:var(--accent);background:rgba(198,161,92,.16);transform:translateY(-1px);
+}
+.btn:active,.ac-btn:active,.curated-refresh:active,.curated-test:active,.me-pill:active,.modal-tabs button:active{
+  transform:translateY(1px) scale(.98);box-shadow:none;
+}
+.btn.primary,.ac-btn.primary,.me-pill.primary,.curated-refresh{
+  background:linear-gradient(180deg,var(--accent2,#D8B46A),var(--accent,#C6A15C));
+  border-color:var(--accent);color:#161206;box-shadow:0 2px 8px rgba(198,161,92,.24);
+}
+.btn.primary:hover,.ac-btn.primary:hover,.me-pill.primary:hover,.curated-refresh:hover{
+  background:linear-gradient(180deg,var(--accent,#C6A15C),var(--accent2,#D8B46A));
+  border-color:var(--accent2);color:#161206;transform:translateY(-1px);
+}
+.btn:disabled,.ac-btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
 </style>
 </head>
 <body><div id="pw-diag" style="display:none;position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:18px/1.45 monospace;padding:14px;max-width:100vw;max-height:100vh;overflow:auto;border:3px solid #0f0">
@@ -4622,6 +4646,134 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     });
   })();
   (function () {
+    var _P3 = {
+      "zh": {
+        "修改头像": "修改头像",
+        "打赏我们": "打赏我们",
+        "反馈/投诉": "反馈/投诉",
+        "投诉反馈内容": "投诉反馈内容",
+        "联系方式（手机号或邮箱）": "联系方式（手机号或邮箱）",
+        "提交时自动附带用户名": "提交时自动附带用户名",
+        "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机": "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机",
+        "修改头像功能筹备中，敬请期待": "修改头像功能筹备中，敬请期待",
+        "打赏功能筹备中，支付渠道与合规口径确认后再开放": "打赏功能筹备中，支付渠道与合规口径确认后再开放",
+        "设置": "设置",
+        "更新与下载": "更新与下载",
+        "语言切换": "语言切换",
+        "使用帮助": "使用帮助",
+        "登录其他账号": "登录其他账号",
+        "暂无本机留底账户": "暂无本机留底账户",
+        "已切换至": "已切换至",
+        "本地内容聚合，非现成榜单": "本地内容聚合，非现成榜单",
+        "账号管理": "账号管理",
+        "切换账号": "切换账号",
+        "登出": "登出",
+        "检查更新": "检查更新",
+        "下载应用": "下载应用",
+      },
+      "hant": {
+        "修改头像": "修改頭像",
+        "打赏我们": "打賞我們",
+        "反馈/投诉": "回饋／投訴",
+        "投诉反馈内容": "投訴回饋內容",
+        "联系方式（手机号或邮箱）": "聯絡方式（手機號或電子郵件）",
+        "提交时自动附带用户名": "提交時自動附帶用戶名",
+        "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机": "本機留底帳號名與安全憑據，點選即靜默登入；密碼不明文存本機",
+        "修改头像功能筹备中，敬请期待": "修改頭像功能籌備中，敬請期待",
+        "打赏功能筹备中，支付渠道与合规口径确认后再开放": "打賞功能籌備中，支付渠道與合規口徑確認後再開放",
+        "设置": "設定",
+        "更新与下载": "更新與下載",
+        "语言切换": "語言切換",
+        "使用帮助": "使用說明",
+        "登录其他账号": "登入其他帳號",
+        "暂无本机留底账户": "暫無本機留底帳號",
+        "已切换至": "已切換至",
+        "本地内容聚合，非现成榜单": "本地內容聚合，非現成榜單",
+        "账号管理": "帳號管理",
+        "切换账号": "切換帳號",
+        "登出": "登出",
+        "检查更新": "檢查更新",
+        "下载应用": "下載應用",
+      },
+      "en": {
+        "修改头像": "Change Avatar",
+        "打赏我们": "Support Us",
+        "反馈/投诉": "Feedback / Complaints",
+        "投诉反馈内容": "Feedback or complaint",
+        "联系方式（手机号或邮箱）": "Contact (phone or email)",
+        "提交时自动附带用户名": "Your username is attached automatically",
+        "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机": "Saved account names and protected credentials on this device; tap to sign in silently. Passwords are never stored in plain text",
+        "修改头像功能筹备中，敬请期待": "Avatar change is coming soon",
+        "打赏功能筹备中，支付渠道与合规口径确认后再开放": "Support features are coming soon; payment channels are pending compliance review",
+        "设置": "Settings",
+        "更新与下载": "Updates & Downloads",
+        "语言切换": "Language",
+        "使用帮助": "Help",
+        "登录其他账号": "Sign in another account",
+        "暂无本机留底账户": "No saved accounts on this device",
+        "已切换至": "Switched to",
+        "本地内容聚合，非现成榜单": "Local content aggregation, not a preset chart",
+        "账号管理": "Account Management",
+        "切换账号": "Switch Account",
+        "登出": "Sign Out",
+        "检查更新": "Check for Updates",
+        "下载应用": "Download App",
+      },
+      "ja": {
+        "修改头像": "アイコン変更",
+        "打赏我们": "応援する",
+        "反馈/投诉": "フィードバック・ご意見",
+        "投诉反馈内容": "ご意見・ご報告内容",
+        "联系方式（手机号或邮箱）": "連絡先（電話番号またはメール）",
+        "提交时自动附带用户名": "送信時にユーザー名が自動付与されます",
+        "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机": "端末にはアカウント名と保護された認証情報のみ保存し、パスワードは平文保存しません",
+        "修改头像功能筹备中，敬请期待": "アイコン変更機能は準備中です",
+        "打赏功能筹备中，支付渠道与合规口径确认后再开放": "投げ銭機能は準備中です。決済手段とコンプライアンス確認後に開放します",
+        "设置": "設定",
+        "更新与下载": "更新とダウンロード",
+        "语言切换": "言語切替",
+        "使用帮助": "ヘルプ",
+        "登录其他账号": "別アカウントでログイン",
+        "暂无本机留底账户": "保存済みアカウントなし",
+        "已切换至": "切替完了：",
+        "本地内容聚合，非现成榜单": "ローカル作品の集計（既成ランキングではありません）",
+        "账号管理": "アカウント管理",
+        "切换账号": "アカウント切替",
+        "登出": "ログアウト",
+        "检查更新": "更新を確認",
+        "下载应用": "アプリをダウンロード",
+      },
+      "ko": {
+        "修改头像": "프로필 이미지 변경",
+        "打赏我们": "후원하기",
+        "反馈/投诉": "피드백 및 신고",
+        "投诉反馈内容": "신고·피드백 내용",
+        "联系方式（手机号或邮箱）": "연락처(휴대전화 또는 이메일)",
+        "提交时自动附带用户名": "제출 시 사용자 이름이 자동으로 첨부됩니다",
+        "本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机": "기기에 계정명과 보호된 인증 정보만 저장하며 비밀번호는 평문 저장하지 않습니다",
+        "修改头像功能筹备中，敬请期待": "프로필 이미지 변경 기능은 준비 중입니다",
+        "打赏功能筹备中，支付渠道与合规口径确认后再开放": "후원 기능은 준비 중이며 결제 채널 및 규정 확인 후 개방됩니다",
+        "设置": "설정",
+        "更新与下载": "업데이트 및 다운로드",
+        "语言切换": "언어 전환",
+        "使用帮助": "사용 도움말",
+        "登录其他账号": "다른 계정 로그인",
+        "暂无本机留底账户": "저장된 계정 없음",
+        "已切换至": "전환 완료:",
+        "本地内容聚合，非现成榜单": "현지 작품 집계(기성 차트 아님)",
+        "账号管理": "계정 관리",
+        "切换账号": "계정 전환",
+        "登出": "로그아웃",
+        "检查更新": "업데이트 확인",
+        "下载应用": "앱 다운로드",
+      }
+    };
+    Object.keys(_P3).forEach(function (k) {
+      I18N[k] = Object.assign({}, I18N[k] || {}, _P3[k]);
+      ACC[k] = Object.assign({}, ACC[k] || {}, _P3[k]);
+    });
+  })();
+  (function () {
     var _P = {
       "zh": {
         "我的库": "我的库",
@@ -5003,8 +5155,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var CHART_PICKS = {
     chart_movie: [['hot_movie', '实时热门电影'], ['week_movie', '一周口碑电影榜'], ['douban_top250', '豆瓣电影Top250'], ['imdb_top200', 'IMDb Top200'], ['filmarks_trend_movie', 'Filmarks热门电影榜'], ['box_jp_movie', '日本电影票房榜'], ['box_kr_movie', '韩国电影票房榜']],
     chart_tv: [['hot_tv', '实时热门电视'], ['rank_tv_cn', '中文口碑剧集榜 · 豆瓣'], ['rank_tv_filmarks', 'Filmarks推荐电视剧榜'], ['classic_jp_tv', '日本经典剧集榜'], ['classic_kr_tv', '韩国经典剧集榜'], ['rank_tv_kr', '韩国口碑剧集榜'], ['rank_tv_us', '美国口碑剧集榜'], ['rank_tv_global', '全球口碑剧集榜']],
-    chart_variety: [['rank_variety_cn', '国内口碑综艺榜'], ['rank_variety_world', '国外口碑综艺榜']]
+    chart_variety: [['rank_variety_cn', '中国口碑综艺榜'], ['rank_variety_world', '国外口碑综艺榜']]
   };
+  // T2：综艺「国内 = IP 所在国」（不考虑 VPN）。有对应榜单用榜，无则 TMDB origin_country 聚合兜底不空显。
+  var IP_COUNTRY_NAMES = { CN: '中国', HK: '中国香港', MO: '中国澳门', TW: '中国台湾', US: '美国', JP: '日本', KR: '韩国', GB: '英国', FR: '法国', DE: '德国', ES: '西班牙', IT: '意大利', IN: '印度', TH: '泰国', CA: '加拿大', AU: '澳大利亚', BR: '巴西', MX: '墨西哥', SG: '新加坡', MY: '马来西亚', ID: '印度尼西亚', PH: '菲律宾', VN: '越南', RU: '俄罗斯' };
+  function varietyChartPicks(cc) {
+    var c = String(cc || 'CN').toUpperCase().slice(0, 2);
+    var name = IP_COUNTRY_NAMES[c] || '当地';
+    var domestic = c === 'CN' ? ['rank_variety_cn', '中国口碑综艺榜'] : c === 'US' ? ['rank_tv_us', '美国口碑剧集榜'] : c === 'JP' ? ['classic_jp_tv', '日本经典剧集榜'] : c === 'KR' ? ['rank_tv_kr', '韩国口碑剧集榜'] : ['ip_variety_' + c, name + '热播综艺（本地内容聚合）'];
+    return [domestic, ['rank_variety_world', '国外口碑综艺榜'], ['rank_variety', '综艺口碑榜'], ['hot_variety', '实时热门综艺']];
+  }
   var TV_CHART_KEYS = new Set(['hot_tv', 'rank_tv_cn', 'rank_tv_filmarks', 'classic_jp_tv', 'classic_kr_tv', 'rank_tv_kr', 'rank_tv_us', 'rank_tv_global']);
   var TV_BOARD_KEYS = BOARD_TABS.map(function (x) {
     return x.key;
@@ -5748,6 +5908,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       } catch (e) {}
       try {
         localStorage.setItem('yj_auth_user', JSON.stringify(state.auth.user || {}));
+      } catch (e) {}
+      // 切换账号：留底账户名 + Android Keystore 加密的 session token（绝不明文存密码）
+      try {
+        if (state.auth.token && state.auth.user && window.PinweiBridge && typeof PinweiBridge.saveAccountCredential === 'function') {
+          PinweiBridge.saveAccountCredential(String(state.auth.user.username || state.auth.user.nickname || ''), state.auth.token);
+        }
       } catch (e) {}
     }
     updateAuthUI();
@@ -7916,7 +8082,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }).join('');
     bindCards(grid, 'taste');
     var foot = grid.parentElement && grid.parentElement.querySelector('.curated-foot');
-    if (foot) foot.innerHTML = "<button class=\"curated-refresh focusable\" data-curated-refresh type=\"button\">\u21BB ".concat(t(kind === 'tv' ? '换一批电视剧' : '换一批电影'), "</button>");
+    if (foot) foot.innerHTML = "<button class=\"curated-refresh focusable\" data-curated-refresh type=\"button\">\u21BB ".concat(t('换一批'), "</button>");
   }
   var _reflowSeq = 0;
   function reflowCuratedAfterMark(card) {
@@ -8433,9 +8599,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             break;
           case 20:
             _context33.n = 21;
-            return api('/v1/charts?key=' + encodeURIComponent(ckey) + '&sort=' + encodeURIComponent(bSort));
+            return ckey.indexOf('ip_variety_') === 0 ? post('/v1/filter/query', {
+              channel: 'variety',
+              regions: [ckey.slice(11).toLowerCase()],
+              sort: bSort === 'rating' ? 'rating' : 'hot',
+              limit: 60
+            }) : api('/v1/charts?key=' + encodeURIComponent(ckey) + '&sort=' + encodeURIComponent(bSort));
           case 21:
             _d4 = _context33.v;
+            if (ckey.indexOf('ip_variety_') === 0) {
+              items = (_d4.items || []).map(normCard);
+              state.chartMeta[ckey] = {
+                title: boardOptLabel('chart', ckey),
+                count: items.length,
+                note: t('本地内容聚合，非现成榜单'),
+                total: items.length
+              };
+              _context33.n = 22;
+              break;
+            }
             movieChart = CHART_PICKS.chart_movie.some(function (_ref118) {
               var _ref119 = _slicedToArray(_ref118, 1),
                 k = _ref119[0];
@@ -9513,6 +9695,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }).join(''), "</div>\n  </div>");
   }
   function recoFilterBarHTML() {
+    // P4/P7：推荐页不套筛选控件、删除与「开始测试」重复的「再次测试偏好」；推荐按权重 S→1→2→3 排序
+    return '';
     var sel = function sel(arr, v) {
       return arr.map(function (_ref55) {
         var _ref56 = _slicedToArray(_ref55, 2),
@@ -9705,17 +9889,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             if (!isChart) bindHotFilterBar(root);else bindChartPicker(root, tb);
             if (isMobile) $$('#board-kind-tabs [data-bkind]', root).forEach(function (b) {
               return b.onclick = function () {
+                // P1/R7：热播↔榜单状态与种类独立，切换不重置回电影
                 var kind = b.dataset.bkind;
+                var prevTab = state.boardTab || '';
+                var curType = prevTab.split('_')[1] || 'movie';
+                if (!state.chartChosen) state.chartBoard = 'chart_' + curType;
+                if (!state.hotChosen) state.hotBoard = 'hot_' + curType;
+                var target = kind === 'chart' ? (state.chartBoard || 'chart_' + curType) : (state.hotBoard || 'hot_' + curType);
                 state.navRoot = kind;
-                state.boardTab = kind === 'chart' ? 'chart_movie' : 'hot_movie';
-                renderBoard(state.boardTab);
+                state.boardTab = target;
+                renderBoard(target);
               };
             });
             if (isMobile) $$('#board-subtabs [data-bsub]', root).forEach(function (b) {
               return b.onclick = function () {
                 var k = b.dataset.bsub;
                 if (k === state.boardTab) return;
-                if (state.navRoot === 'chart') state.chartBoard = k;else state.hotBoard = k;
+                if (state.navRoot === 'chart') {
+                  state.chartBoard = k;
+                  state.chartChosen = true;
+                } else {
+                  state.hotBoard = k;
+                  state.hotChosen = true;
+                }
                 state.boardTab = k;
                 renderBoard(k);
               };
@@ -9876,118 +10072,54 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return ['info', 'avatar', 'prefs'].indexOf(s.view) >= 0;
     });
   }
+  // 第二轮规格第四节：双端「我的」固定模板（顺序/内容/层级一致，最多两级，无「我的库」）
   function renderMeMobile(root) {
     var authed = isAuthed();
-    var name = authed ? state.auth.user.nickname || state.auth.user.username || '' : t('未登录');
-    var sub = authed ? t('标记与口味档案跨设备同步') : t('登录后标记不丢失');
+    var name = authed ? (state.auth.user.nickname || state.auth.user.username || '') : t('未登录');
     var av = authed ? avatarHTML(50) : '◎';
-    var marked = Object.keys(state.marks || {}).length;
-    var row = function row(id, ico, label, val) {
-      return "<button class=\"me-row focusable\" ".concat(id ? "id=\"".concat(id, "\"") : '', "><span class=\"me-rico\">").concat(ico, "</span><span class=\"me-rlabel\">").concat(esc(label), "</span>").concat(val != null ? "<span class=\"me-rval\">".concat(esc(val), "</span>") : '', "<span class=\"me-chev\">\u203A</span></button>");
+    var open = state.acOpenGroup || '';
+    var row = function row(id, ico, label, val, danger) {
+      return "<button class=\"me-row focusable" + (danger ? ' danger' : '') + "\" " + (id ? "id=\"" + id + "\"" : '') + "><span class=\"me-rico\">" + ico + "</span><span class=\"me-rlabel\">" + esc(label) + "</span>" + (val != null ? "<span class=\"me-rval\">" + esc(val) + "</span>" : '') + "<span class=\"me-chev\">›</span></button>";
     };
-    var langNow = (LANGS.find(function (l) {
-      return l.code === state.lang.code;
-    }) || {}).label || '';
+    var grp = function grp(key, ico, label, subs) {
+      var isOpen = open === key;
+      return "<div class=\"me-acc-group " + (isOpen ? 'open' : '') + "\" data-acc-group=\"" + key + "\">\n        <button class=\"me-acc-head focusable " + (isOpen ? 'on' : '') + "\" data-acc-toggle=\"" + key + "\"><span class=\"me-rico\">" + ico + "</span><span class=\"me-acc-label\">" + esc(label) + "</span><span class=\"me-acc-arrow\">›</span></button>\n        <div class=\"me-acc-panel\">" + subs.map(function (sb) {
+        return "<button class=\"me-acc-sub focusable " + (sb.view && sb.view === state.acView ? 'on' : '') + "\" data-acc-sub=\"" + esc(sb.act || sb.view) + "\"><span class=\"me-acc-dot\"></span><span class=\"me-acc-sublabel\">" + esc(sb.label) + "</span><span class=\"me-acc-chev\">›</span></button>";
+      }).join('') + "\n          " + (s_hasPanel(subs) ? "<div class=\"me-acc-body\"><div class=\"ac-card\"><div class=\"skeleton\" style=\"height:90px\"></div></div></div>" : '') + "\n        </div>\n      </div>";
+    };
     var cards = '';
-    cards += "<div class=\"me-card me-user-card\">\n    <button class=\"me-urow focusable\" id=\"me-user-entry\"><span class=\"me-avatar\">".concat(av, "</span><span class=\"me-uname\"><b>").concat(esc(name), "</b></span><span class=\"me-chev\">\u203A</span></button>\n    <div class=\"me-divider\"></div>\n    <div class=\"me-userfoot\">").concat(authed ? "<span class=\"me-tier\">".concat(esc(t('免费版')), "</span><span class=\"me-tier-sub\">").concat(esc(t('标记与口味档案跨设备同步')), "</span>") : "<span class=\"me-tier-sub\" style=\"flex:1\">".concat(esc(t('登录后标记不丢失')), "</span>"), "<button class=\"me-pill focusable\" id=\"me-upgrade\">").concat(esc(authed ? t('账号管理') : t('登录')), "</button></div>\n  </div>");
-    cards += "<div class=\"me-card\">".concat(row('me-marks-entry', '◈', t('我的库'), String(marked)), "</div>");
-    if (authed) {
-      var open = state.acOpenGroup || '';
-      var grp = function grp(key, ico, label, subs) {
-        var isOpen = open === key;
-        return "<div class=\"me-acc-group ".concat(isOpen ? 'open' : '', "\" data-acc-group=\"").concat(key, "\">\n        <button class=\"me-acc-head focusable ").concat(isOpen ? 'on' : '', "\" data-acc-toggle=\"").concat(key, "\"><span class=\"me-rico\">").concat(ico, "</span><span class=\"me-acc-label\">").concat(esc(label), "</span><span class=\"me-acc-arrow\">\u203A</span></button>\n        <div class=\"me-acc-panel\">").concat(subs.map(function (s) {
-          return "<button class=\"me-acc-sub focusable ".concat(s.view && s.view === state.acView ? 'on' : '', "\" data-acc-sub=\"").concat(esc(s.view || s.act), "\" ").concat(s.danger ? 'data-acc-danger="1"' : '', "><span class=\"me-acc-dot\"></span><span class=\"me-acc-sublabel\">").concat(esc(s.label), "</span><span class=\"me-acc-chev\">\u203A</span></button>");
-        }).join(''), "\n          ").concat(s_hasPanel(subs) ? "<div class=\"me-acc-body\"><div class=\"ac-card\"><div class=\"skeleton\" style=\"height:90px\"></div></div></div>" : '', "\n        </div>\n      </div>");
-      };
-      cards += "<div class=\"me-card me-acc\" id=\"me-accordion\">" + grp('profile', '◉', t('我的资料'), [{
-        view: 'info',
-        label: t('账号信息')
-      }, {
-        view: 'avatar',
-        label: t('头像设置')
-      }, {
-        view: 'lang',
-        label: t('界面语言')
-      }]) + grp('favorites', '♥', t('我喜欢的'), [{
-        view: 'prefs',
-        label: t('偏好设置')
-      }, {
-        act: 'taste',
-        label: t('口味测试')
-      }]) + grp('security', '⚿', t('账号安全'), [{
-        act: 'pw',
-        label: t('修改密码')
-      }, {
-        act: 'switch',
-        label: t('切换账号')
-      }, {
-        act: 'logout',
-        label: t('退出登录'),
-        danger: true
-      }]) + "".concat(row('me-helpentry', '?', t('帮助与关于')), "\n    ").concat(row('me-myfeedback', '✎', t('反馈和投诉')), "\n    ").concat(row('me-support-entry', '☕', don('support')), "\n  </div>");
-    } else {
-      cards += "<div class=\"me-card\">".concat(row('me-login-entry', '⇥', t('登录'))).concat(row('me-register-entry', '✎', t('注册'))).concat(row('me-lang-entry', '⌨', t('界面语言'), langNow), "</div>");
-      cards += "<div class=\"me-card\">\n    ".concat(row('me-helpentry', '?', t('帮助与关于')), "\n    ").concat(row('me-myfeedback', '✎', t('反馈和投诉')), "\n    ").concat(row('me-support-entry', '☕', don('support')), "\n  </div>");
-    }
-    var _lv = localAppVersion();
-    var _auto = getAutoUpdate();
-    var fontNow = {
-      standard: t('标准'),
-      large: t('大'),
-      xlarge: t('特大')
-    }[getFontSize()] || t('标准');
-    var themeNow = getThemeMode() === 'light' ? t('浅色') : t('深色');
-    cards += "<div class=\"me-card\">".concat(row('me-about-entry', 'ⓘ', t('关于我们'))) + "".concat(row('me-check-update', '↻', ut().title)) + "".concat(row('me-auto-update', '⚙', ut().auto, getAutoUpdate() ? ut().autoOn : ut().autoOff)) + "".concat(row('me-font-size', 'Aa', t('字体大小'), fontNow)) + "".concat(row('me-theme-mode', '◐', t('背景颜色'), themeNow)) + "<div class=\"me-version-row\"><span class=\"me-rico\">\u232C</span><span class=\"me-rlabel\">".concat(esc(t('当前版本')), "</span><span class=\"me-rval\">").concat(esc(_lv.name), "</span></div></div>");
-    root.innerHTML = "<div class=\"me-page-title\">".concat(esc(t('我的')), "</div>").concat(cards);
+    // ① 顶部轻量账号锚点（头像 + 昵称 + 账号，点此进账号管理）
+    cards += "<div class=\"me-card me-user-card\">\n    <button class=\"me-urow focusable\" id=\"me-user-entry\"><span class=\"me-avatar\">" + av + "</span><span class=\"me-uname\"><b>" + esc(name) + "</b></span><span class=\"me-chev\">›</span></button>\n    <div class=\"me-divider\"></div>\n    <div class=\"me-userfoot\">" + (authed ? "<span class=\"me-tier\">" + esc(t('免费版')) + "</span><span class=\"me-tier-sub\">" + esc(t('标记与口味档案跨设备同步')) + "</span>" : "<span class=\"me-tier-sub\" style=\"flex:1\">" + esc(t('登录后标记不丢失')) + "</span>") + "<button class=\"me-pill focusable\" id=\"me-upgrade\">" + esc(authed ? t('账号管理') : t('登录')) + "</button></div>\n  </div>";
+    // ① 账号管理 / ③ 设置 / ④ 更新与下载（仅这三组可展开，最多两级）
+    cards += "<div class=\"me-card me-acc\" id=\"me-accordion\">" +
+      grp('account', '◉', t('账号管理'), [
+        { view: 'info', label: t('账号信息') },
+        { act: 'pw', label: t('修改密码') },
+        { act: 'avatar', label: t('修改头像') }
+      ]) +
+      grp('settings', '⚙', t('设置'), [
+        { act: 'font', label: t('字体大小') },
+        { act: 'theme', label: t('背景颜色') },
+        { act: 'lang', label: t('语言切换') }
+      ]) +
+      grp('update', '↻', t('更新与下载'), [
+        { act: 'check', label: t('检查更新') },
+        { act: 'download', label: t('下载应用') }
+      ]) + "</div>";
+    // ② 切换账号 / ⑤ 使用帮助 / ⑥ 反馈/投诉 / ⑦ 打赏我们 / ⑧ 登出（平铺一级，帮助与反馈相邻）
+    cards += "<div class=\"me-card\">" +
+      row('me-switch-entry', '⇄', t('切换账号')) +
+      row('me-helpentry', '?', t('使用帮助')) +
+      row('me-myfeedback', '✎', t('反馈/投诉')) +
+      row('me-support-entry', '☕', t('打赏我们')) +
+      (authed ? row('me-logout', '⇥', t('登出'), null, true) : '') + "</div>";
+    cards += "<div class=\"me-card\"><div class=\"me-version-row\"><span class=\"me-rico\">⌘</span><span class=\"me-rlabel\">" + esc(t('当前版本')) + "</span><span class=\"me-rval\">" + esc(localAppVersion().name) + "</span></div></div>";
+    root.innerHTML = "<div class=\"me-page-title\">" + esc(t('我的')) + "</div>" + cards;
+
     var bind = function bind(id, fn) {
       var el = $('#' + id, root);
       if (el) el.onclick = fn;
     };
-    var goAc = function goAc(view) {
-      state.acView = view;
-      if (state.page === 'settings') renderSettings();else goto('settings');
-    };
-    bind('me-user-entry', function () {
-      return authed ? openAccGroup('profile', 'info') : openAuthModal('login');
-    });
-    bind('me-upgrade', function () {
-      return authed ? openAccGroup('profile', 'info') : openAuthModal('login');
-    });
-    bind('me-marks-entry', function () {
-      return goto('library');
-    });
-    bind('me-login-entry', function () {
-      return openAuthModal('login');
-    });
-    bind('me-register-entry', function () {
-      return openAuthModal('register');
-    });
-    bind('me-helpentry', function () {
-      return openHelpSheet();
-    });
-    bind('me-myfeedback', function () {
-      return openMyFeedback();
-    });
-    bind('me-support-entry', function () {
-      return openDonate();
-    });
-    bind('me-about-entry', function () {
-      return openAbout();
-    });
-    bind('me-check-update', function () {
-      return checkAppUpdate();
-    });
-    bind('me-auto-update', function () {
-      var on = !getAutoUpdate();
-      setAutoUpdate(on);
-      renderMeMobile(root);
-    });
-    bind('me-font-size', function () {
-      return openAppearanceSheet('font');
-    });
-    bind('me-theme-mode', function () {
-      return openAppearanceSheet('theme');
-    });
     function openAccGroup(key, view) {
       state.acOpenGroup = key;
       root.querySelectorAll('.me-acc-group').forEach(function (g) {
@@ -9995,11 +10127,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         g.classList.toggle('open', on);
         var head = g.querySelector('.me-acc-head');
         if (head) head.classList.toggle('on', on);
-        if (on && view && ['info', 'avatar', 'prefs'].indexOf(view) >= 0) {
-          state.acView = view;
-          root.querySelectorAll('[data-acc-sub]').forEach(function (s) {
-            return s.classList.toggle('on', s.dataset.accSub === view);
-          });
+        if (on && view === 'info') {
+          state.acView = 'info';
           var panel = g.querySelector('.me-acc-body');
           if (panel) {
             panel.innerHTML = '<div class="ac-card"><div class="skeleton" style="height:90px"></div></div>';
@@ -10008,63 +10137,80 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
     }
+    bind('me-user-entry', function () { return authed ? openAccGroup('account', 'info') : openAuthModal('login'); });
+    bind('me-upgrade', function () { return authed ? openAccGroup('account', 'info') : openAuthModal('login'); });
+    bind('me-switch-entry', openMeSwitchAccount);
+    bind('me-helpentry', openHelpSheet);
+    bind('me-myfeedback', openFeedback);
+    bind('me-support-entry', openDonatePlaceholder);
+    bind('me-logout', logoutAccount);
     root.querySelectorAll('[data-acc-toggle]').forEach(function (h) {
       return h.onclick = function () {
         var key = h.dataset.accToggle;
         if (state.acOpenGroup === key) {
           state.acOpenGroup = '';
-          var _g2 = h.closest('.me-acc-group');
-          _g2.classList.remove('open');
+          var g = h.closest('.me-acc-group');
+          g.classList.remove('open');
           h.classList.remove('on');
           return;
         }
-        var g = h.closest('.me-acc-group');
-        var first = g.querySelector('[data-acc-sub]');
-        var v = first && ['info', 'avatar', 'prefs'].indexOf(first.dataset.accSub) >= 0 ? first.dataset.accSub : null;
-        openAccGroup(key, v);
+        openAccGroup(key, key === 'account' ? 'info' : null);
       };
     });
     root.querySelectorAll('[data-acc-sub]').forEach(function (b) {
       return b.onclick = function () {
-        var key = b.closest('.me-acc-group').dataset.accGroup;
         var k = b.dataset.accSub;
-        if (k === 'lang') {
-          openLangSheet();
-          return;
-        }
-        if (k === 'pw') {
-          openChangePassword();
-          return;
-        }
-        if (k === 'switch') {
-          switchAccount();
-          return;
-        }
-        if (k === 'logout') {
-          logoutAccount();
-          return;
-        }
-        if (k === 'taste') {
-          if (!isAuthed()) {
-            openAuthModal();
-            return;
-          }
-          location.href = 'taste-test.html?from=account';
-          return;
-        }
-        openAccGroup(key, k);
+        if (k === 'info') return openAccGroup('account', 'info');
+        if (k === 'pw') return openChangePassword();
+        if (k === 'avatar') return toast(atc('修改头像功能筹备中，敬请期待'));
+        if (k === 'font') return openAppearanceSheet('font');
+        if (k === 'theme') return openAppearanceSheet('theme');
+        if (k === 'lang') return openLangSheet();
+        if (k === 'check') return checkAppUpdate();
+        if (k === 'download') return openAppDownload();
       };
     });
-    if (authed && state.acOpenGroup) {
-      var g = root.querySelector('.me-acc-group[data-acc-group="' + state.acOpenGroup + '"]');
+    if (authed && state.acOpenGroup === 'account') {
+      var g = root.querySelector('.me-acc-group[data-acc-group="account"]');
       if (g) {
-        var cur = state.acView;
-        if (cur && ['info', 'avatar', 'prefs'].indexOf(cur) >= 0) {
-          var panel = g.querySelector('.me-acc-body');
-          if (panel) renderAccountTab(panel);
-        }
+        var panel = g.querySelector('.me-acc-body');
+        if (panel) renderAccountTab(panel);
       }
     }
+  }
+  function openDonatePlaceholder() {
+    openModal("<h3>" + esc(t('打赏我们')) + "</h3><p style=\"color:var(--muted);font-size:13px;line-height:1.6\">" + esc(atc('打赏功能筹备中，支付渠道与合规口径确认后再开放')) + "</p><div style=\"display:flex;justify-content:flex-end\"><button class=\"btn primary focusable\" id=\"don-ph-close\">" + esc(t('知道了')) + "</button></div>");
+    var b = $('#don-ph-close');
+    if (b) b.onclick = closeOverlays;
+  }
+  function openMeSwitchAccount() {
+    var list = [];
+    if (window.PinweiBridge && typeof PinweiBridge.getAccountCredentials === 'function') {
+      try { list = JSON.parse(PinweiBridge.getAccountCredentials() || '[]') || []; } catch (e) { list = []; }
+    }
+    var cur = isAuthed() ? (state.auth.user.username || '') : '';
+    var rows = list.map(function (x) {
+      return "<button class=\"sheet-item focusable\" data-switch-user=\"" + esc(x.username) + "\">" + esc(x.username) + (x.username === cur ? ' · 当前' : '') + "</button>";
+    }).join('');
+    openModal("<h3>" + esc(t('切换账号')) + "</h3><p style=\"color:var(--muted);font-size:12px;line-height:1.6\">" + esc(atc('本机留底账户名与安全凭据，点选即静默登录；密码不明文存本机')) + "</p>" + (rows || '<div class="ac-sub">' + esc(atc('暂无本机留底账户')) + '</div>') + "<div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\"><button class=\"btn focusable\" id=\"sw-other\">" + esc(t('登录其他账号')) + "</button><button class=\"btn focusable\" id=\"sw-close\">" + esc(t('取消')) + "</button></div>");
+    var o = $('#sw-other'), c = $('#sw-close');
+    if (o) o.onclick = function () { closeOverlays(); switchAccount(); };
+    if (c) c.onclick = closeOverlays;
+    $$('[data-switch-user]').forEach(function (btn) {
+      return btn.onclick = function () {
+        var target = list.find(function (x) { return x.username === btn.dataset.switchUser; });
+        if (!target) return;
+        api('/v1/auth/session?token=' + encodeURIComponent(target.token)).then(function (u) {
+          if (!u) { toast(atc('该账号凭据已失效，请重新登录')); return; }
+          clearAuth();
+          state.auth = { token: target.token, user: u };
+          try { localStorage.setItem('yj_auth', JSON.stringify(state.auth)); } catch (e) {}
+          closeOverlays();
+          if (state.page === 'settings') renderMeMobile($('#page-settings')); else goto('home');
+          toast(atc('已切换至') + ' ' + target.username);
+        });
+      };
+    });
   }
   function openHelpSheet() {
     var ov = $('#user-sheet-overlay'),
@@ -12794,7 +12940,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     return _context52.f(4);
                   case 5:
                     cc = String((d === null || d === void 0 ? void 0 : d.country) || '').toUpperCase();
-                    if (cc) state.geoCountry = cc;
+                    if (cc) {
+                      state.geoCountry = cc;
+                      // T2：综艺「国内」按 IP 国动态展开，并更新榜单标题映射
+                      var vp = varietyChartPicks(cc);
+                      CHART_PICKS.chart_variety = vp;
+                      MOBILE_HOME_TABS.forEach(function (t) { if (t[0] === 'variety') t[2] = vp.map(function (x) { return x[0]; }); });
+                      vp.forEach(function (pair) { CHART_LABEL[pair[0]] = pair[1]; });
+                      if (state.page === 'board') renderBoard(state.boardTab);
+                    }
                     _context52.n = 7;
                     break;
                   case 6:
@@ -14145,7 +14299,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       btn.type = 'button';
       btn.className = 'pw-eye focusable';
       btn.setAttribute('aria-label', atc('显示密码'));
-      btn.textContent = '◉';
+      btn.textContent = atc('显示密码');
       btn.title = atc('显示密码');
       wrap.appendChild(btn);
     });
@@ -14157,13 +14311,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!inp) return;
     var show = inp.type === 'password';
     inp.type = show ? 'text' : 'password';
-    btn.textContent = show ? '◌' : '◉';
-    btn.setAttribute('aria-label', atc(show ? '隐藏密码' : '显示密码'));
+    var label = atc(show ? '隐藏密码' : '显示密码');
+    btn.textContent = label;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
   });
   function openFeedback() {
     var box = $('#modal-box');
     if (!box) return;
-    box.innerHTML = "<div class=\"guide-card\" style=\"max-width:520px\">\n    <h2>".concat(esc(t('意见反馈')), "</h2>\n    <p style=\"color:var(--muted);font-size:13px;margin:0 0 10px\">").concat(esc(t('把问题或建议告诉我们')), "</p>\n    <textarea id=\"fb-text\" rows=\"5\" maxlength=\"2000\" placeholder=\"").concat(esc(t('请输入你的想法…')), "\"\n      style=\"width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:14px;resize:vertical;outline:none\"></textarea>\n    <div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\">\n      <button class=\"btn\" id=\"fb-cancel\">").concat(esc(t('取消')), "</button>\n      <button class=\"btn primary focusable\" id=\"fb-send\">").concat(esc(t('提交反馈')), "</button>\n    </div></div>");
+    var uname = isAuthed() ? ((state.auth.user && (state.auth.user.nickname || state.auth.user.username)) || '') : t('未登录');
+    box.innerHTML = "<div class=\"guide-card\" style=\"max-width:520px\">\n    <h2>".concat(esc(t('反馈/投诉')), "</h2>\n    <p style=\"color:var(--accent2,#C6A15C);font-size:12px;margin:0 0 10px\">").concat(esc(t('提交时自动附带用户名')), "：").concat(esc(uname), "</p>\n    <div style=\"font-size:13px;color:var(--dim);font-weight:700;margin-bottom:6px\">").concat(esc(t('投诉反馈内容')), "</div>\n    <textarea id=\"fb-text\" rows=\"5\" maxlength=\"2000\" placeholder=\"").concat(esc(t('请输入你的想法…')), "\"\n      style=\"width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:14px;resize:vertical;outline:none\"></textarea>\n    <div style=\"font-size:13px;color:var(--dim);font-weight:700;margin:10px 0 6px\">").concat(esc(t('联系方式（手机号或邮箱）')), "</div>\n    <input id=\"fb-contact\" type=\"text\" maxlength=\"100\" placeholder=\"").concat(esc(t('联系方式（手机号或邮箱）')), "\"\n      style=\"width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:14px;outline:none\">\n    <div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\">\n      <button class=\"btn\" id=\"fb-cancel\">").concat(esc(t('取消')), "</button>\n      <button class=\"btn primary focusable\" id=\"fb-send\">").concat(esc(t('提交反馈')), "</button>\n    </div></div>");
     $('#modal-overlay').classList.add('on');
     var ta = $('#fb-text');
     setTimeout(function () {
@@ -14179,6 +14336,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case 0:
             content = (ta.value || '').trim();
             if (!(content.length < 1)) {
+              var contactEl = $('#fb-contact');
+              var contact = contactEl ? (contactEl.value || '').trim() : '';
+              if (contact) content = content + '\n联系方式：' + contact;
               _context11.n = 1;
               break;
             }

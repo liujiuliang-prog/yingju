@@ -57,7 +57,7 @@ import com.truegrid.pinwei.tvnative.ui.DetailScreen
 import com.truegrid.pinwei.tvnative.ui.InfoScreen
 import com.truegrid.pinwei.tvnative.ui.InfoKind
 import com.truegrid.pinwei.tvnative.ui.MainScaffold
-import com.truegrid.pinwei.tvnative.ui.MeSettingsDialog
+import com.truegrid.pinwei.tvnative.ui.MeScreen
 import com.truegrid.pinwei.tvnative.ui.PersonDetailScreen
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
 import com.truegrid.pinwei.tvnative.ui.RailTab
@@ -164,7 +164,7 @@ private fun PinweiTvApp(
     androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
         if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
             screen = Screen.Home
-            currentTab = RailTab.AccountHelp
+            currentTab = RailTab.Home
         }
     }
 
@@ -214,7 +214,12 @@ private fun PinweiTvApp(
         Screen.Home -> MainScaffold(
             vm = inputVm,
             currentTab = currentTab,
-            onTab = { currentTab = it },
+            onTab = { tab ->
+                if (tab == RailTab.AccountHelp) {
+                    currentTab = RailTab.Home
+                    screen = Screen.Account
+                } else currentTab = tab
+            },
             onOpenDetail = { screen = Screen.Detail(it) },
             onOpenPerson = { id, name ->
                 inputVm.loadPerson(id)
@@ -224,7 +229,7 @@ private fun PinweiTvApp(
             onScanLogin = { screen = Screen.ScanLogin },
             onRemoteInput = { screen = Screen.RemoteInput },
             onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
-            onAccount = { screen = Screen.Account },
+            onOpenMe = { screen = Screen.Account },
         )
 
         Screen.ScanLogin -> ScanLoginPanel(
@@ -250,13 +255,15 @@ private fun PinweiTvApp(
         )
 
         Screen.Account -> {
-            // FB-057/FB-058：账户相关与设置统一为「我的」弹出菜单，游客态也可进设置
-            MeSettingsDialog(
+            // 第二轮规格第四节：双端「我的」固定模板（游客态也可进设置）
+            MeScreen(
                 vm = inputVm,
                 auth = auth,
-                autoCheck = autoCheck,
-                onDismiss = { screen = Screen.Home },
+                onBack = { screen = Screen.Home },
                 onChangePassword = { screen = Screen.ChangePassword },
+                onOpenInfo = { screen = Screen.Info(it) },
+                onScanLogin = { screen = Screen.ScanLogin },
+                onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
             )
         }
 

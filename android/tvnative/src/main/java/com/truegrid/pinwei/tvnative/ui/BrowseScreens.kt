@@ -251,6 +251,7 @@ fun DiscoverScreen(
             Spacer(Modifier.width(12.dp))
             Chip(if (showMore) t("less_filter") else t("more_filter"), selected = showMore, onClick = { showMore = !showMore })
         }
+        val isAnime = type == "anime"
         if (showMore) {
             Spacer(Modifier.height(10.dp))
             Text(t("region"), color = TvSpec.Dim, fontSize = fs(18f))
@@ -261,6 +262,8 @@ fun DiscoverScreen(
                         onClick = { selectedRegions = if (key in selectedRegions) selectedRegions - key else selectedRegions + key })
                 }
             }
+            // 动画颗粒度粗：仅地区筛选 + 热度/评分/新旧排序，不提供题材/语言/年代/分数等无效维度
+            if (!isAnime) {
             Spacer(Modifier.height(10.dp))
             Text(t("language_filter"), color = TvSpec.Dim, fontSize = fs(18f))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -293,6 +296,7 @@ fun DiscoverScreen(
                     Chip(opt(labelKey), selected = scoreMin == min, onClick = { scoreMin = min })
                 }
             }
+            }
         }
         Spacer(Modifier.height(16.dp))
         if (browse.loading || browse.message != null) {
@@ -307,7 +311,7 @@ fun DiscoverScreen(
 
 private val SEARCH_SCOPES = listOf(
     "all" to "all", "movie" to "type_movie", "series" to "type_series",
-    "variety" to "type_variety", "person" to "scope_person",
+    "variety" to "type_variety", "anime" to "type_anime", "person" to "scope_person",
 )
 
 /**
@@ -665,7 +669,8 @@ fun TrendScreen(
     val tabKey = trendTabKey(mode, typeKey)
     val tab = tabs.firstOrNull { it.key == tabKey } ?: tabs.first()
     val isChart = mode == "chart"
-    val effChart = if (isChart) chartKey.ifBlank { tab.picks.firstOrNull()?.first.orEmpty() } else ""
+    val picks = vm.trendPicksFor(tabKey)
+    val effChart = if (isChart) chartKey.ifBlank { picks.firstOrNull()?.first.orEmpty() } else ""
     val effSort = if (isChart) sortChart else sortHot
     val regionOpts = vm.trendRegionsFor(typeKey)
 
@@ -702,11 +707,11 @@ fun TrendScreen(
                 })
             }
         }
-        // 榜单具体项：每个大类型均有缺省值，默认选中首项
-        if (isChart && tab.picks.isNotEmpty()) {
+        // 榜单具体项：每个大类型均有缺省值，默认选中首项（综艺按 IP 国动态）
+        if (isChart && picks.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                tab.picks.forEach { (key, label) ->
+                picks.forEach { (key, label) ->
                     Chip(label, selected = key == effChart, onClick = { chartKey = key })
                 }
             }
@@ -736,7 +741,7 @@ fun TrendScreen(
         } else {
             Column {
                 val heading = if (isChart) {
-                    opt("tab_chart") + " · " + (tab.picks.firstOrNull { it.first == effChart }?.second ?: opt(tab.typeKey))
+                    opt("tab_chart") + " · " + (picks.firstOrNull { it.first == effChart }?.second ?: opt(tab.typeKey))
                 } else {
                     opt("tab_hot") + " " + opt(tab.typeKey)
                 }

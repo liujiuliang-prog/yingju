@@ -1,0 +1,375 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.truegrid.pinwei.tvnative.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.truegrid.pinwei.tvnative.data.AuthState
+import com.truegrid.pinwei.tvnative.data.MainViewModel
+import com.truegrid.pinwei.tvnative.data.TokenStore
+
+/**
+ * 双端「我的」固定模板（第二轮规格第四节，TV 实现）：
+ * ① 账号管理（账号信息轻量锚点 / 修改密码 / 修改头像）
+ * ② 切换账号 → ③ 设置（字体大小 / 深浅色 / 语言切换）→ ④ 更新与下载（检查更新 / 下载应用）
+ * ⑤ 使用帮助 → ⑥ 反馈/投诉（内容 + 联系方式，自动带用户名）→ ⑦ 打赏我们（占位）→ ⑧ 登出
+ * 层级最多两级；「使用帮助」与「反馈/投诉」相邻；不含「我的库」、不含重复项。
+ */
+private enum class MeSection(val key: String) {
+    Account("me_account_manage"),
+    Switch("me_switch_account"),
+    Settings("me_settings"),
+    Update("me_update_download"),
+    Help("me_help"),
+    Feedback("me_feedback"),
+    Donate("me_donate"),
+    Logout("me_logout"),
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MeScreen(
+    vm: MainViewModel,
+    auth: AuthState,
+    onBack: () -> Unit,
+    onChangePassword: () -> Unit,
+    onOpenInfo: (InfoKind) -> Unit,
+    onScanLogin: () -> Unit,
+    onPasswordLogin: () -> Unit,
+) {
+    val langCode by vm.uiLangCode.collectAsState()
+    val fontSizeKey by vm.fontSizeKey.collectAsState()
+    val themeKey by vm.themeModeKey.collectAsState()
+    val savedAccounts by vm.savedAccounts.collectAsState()
+    var section by remember { mutableStateOf(MeSection.Account) }
+    val firstMain = remember { FocusRequester() }
+    val subList = remember { FocusRequester() }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(TvSpec.Bg)
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+    ) {
+        // 顶部轻量账号锚点（点击进账号管理）
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
+            TvButton(t("back"), onClick = onBack, focusRequester = firstMain)
+            Spacer(Modifier.width(20.dp))
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(TvSpec.Accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("☺", color = TvSpec.OnAccent, fontSize = fs(26f))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.clickable { section = MeSection.Account }) {
+                Text(t("me_title"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                Text(
+                    if (auth.isLoggedIn && auth.user != null) auth.user!!.username else t("guest"),
+                    color = TvSpec.Text, fontSize = fs(18f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            // 一级菜单：固定 8 项与顺序
+            Column(
+                Modifier
+                    .width(320.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .focusGroup()
+                    .focusRestorer { firstMain },
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MeSection.entries.forEach { item ->
+                    MeMenuButton(
+                        label = t(item.key),
+                        selected = section == item,
+                        onClick = { section = item },
+                        onRight = subList,
+                    )
+                }
+            }
+
+            // 二级内容区
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(TvSpec.Panel)
+                    .border(1.dp, TvSpec.Border, RoundedCornerShape(16.dp))
+                    .padding(28.dp)
+                    .verticalScroll(rememberScrollState())
+                    .focusGroup()
+                    .focusRestorer { subList },
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
+                when (section) {
+                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subList)
+                    MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subList)
+                    MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subList)
+                    MeSection.Update -> UpdateSection(vm, onOpenInfo, subList)
+                    MeSection.Help -> HelpSection(onOpenInfo, subList)
+                    MeSection.Feedback -> FeedbackSection(vm, auth, subList)
+                    MeSection.Donate -> Text(t("me_donate_placeholder"), color = TvSpec.Text, fontSize = fs(20f))
+                    MeSection.Logout -> LogoutSection(vm, auth, subList)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MeMenuButton(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onRight: FocusRequester,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused || selected) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(10.dp))
+            .scale(if (focused) 1.03f else 1f)
+            .focusProperties { right = onRight }
+            .padding(horizontal = 18.dp, vertical = 14.dp)
+            .focusable(true)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick),
+    ) {
+        Text(
+            label,
+            color = if (selected) TvSpec.OnAccent else TvSpec.Text,
+            fontSize = fs(21f),
+            fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
+private fun AccountSection(
+    vm: MainViewModel,
+    auth: AuthState,
+    onChangePassword: () -> Unit,
+    first: FocusRequester,
+) {
+    var notice by remember { mutableStateOf("") }
+    val avatarPlaceholder = t("me_avatar_placeholder")
+    Text(t("me_account_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(TvSpec.Border), contentAlignment = Alignment.Center) {
+            Text("☺", color = TvSpec.OnAccent, fontSize = fs(32f))
+        }
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(if (auth.isLoggedIn) auth.user?.username.orEmpty() else t("guest"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+            Text(
+                if (auth.isLoggedIn) "ID：${auth.user?.userId.orEmpty()}" else t("login_to_sync"),
+                color = TvSpec.Dim, fontSize = fs(16f),
+            )
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        TvButton(t("me_change_password"), primary = true, focusRequester = first,
+            enabled = auth.isLoggedIn, onClick = onChangePassword)
+        TvButton(t("me_change_avatar"), onClick = { notice = avatarPlaceholder })
+    }
+    if (notice.isNotBlank()) Text(notice, color = TvSpec.AccentLight, fontSize = fs(18f))
+}
+
+@Composable
+private fun SwitchSection(
+    vm: MainViewModel,
+    auth: AuthState,
+    saved: List<TokenStore.SavedAccount>,
+    onScanLogin: () -> Unit,
+    onPasswordLogin: () -> Unit,
+    first: FocusRequester,
+) {
+    Text(t("me_switch_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+    var status by remember { mutableStateOf("") }
+    saved.forEachIndexed { idx, acc ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TvButton(
+                acc.username + (if (auth.user?.username == acc.username) " · 当前" else ""),
+                primary = auth.user?.username == acc.username,
+                focusRequester = if (idx == 0) first else null,
+                onClick = {
+                    vm.switchSavedAccount(acc) { err -> status = err ?: "已切换至 ${acc.username}" }
+                },
+            )
+            TvButton(t("me_remove_account"), onClick = { vm.removeSavedAccount(acc) })
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        TvButton(t("me_login_other_scan"), onClick = onScanLogin)
+        TvButton(t("me_login_other_pwd"), onClick = onPasswordLogin)
+    }
+    if (status.isNotBlank()) Text(status, color = TvSpec.AccentLight, fontSize = fs(18f))
+}
+
+@Composable
+private fun SettingsSection(
+    vm: MainViewModel,
+    langCode: String?,
+    fontSizeKey: String,
+    themeKey: String,
+    first: FocusRequester,
+) {
+    val lang = UiLang.fromCode(langCode) ?: UiLang.detectSystemLang()
+    Text(t("me_language"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+    val langOptions = listOf<Pair<String?, String>>(null to t("follow_system")) + UiLang.entries.map { it.code to it.label }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        langOptions.forEachIndexed { idx, (code, label) ->
+            TvButton(label, primary = langCode == code,
+                focusRequester = if (idx == 0) first else null,
+                onClick = { vm.setUiLang(code); vm.loadHome() })
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Text(t("me_font_size"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FontSize.entries.forEach { f ->
+            TvButton(I18n.fontSizeLabel(lang, f), primary = fontSizeKey == f.key,
+                onClick = { vm.setFontSize(f.key) })
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Text(t("me_theme"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ThemeMode.entries.forEach { m ->
+            TvButton(I18n.themeLabel(lang, m), primary = themeKey == m.key,
+                onClick = { vm.setThemeMode(m.key) })
+        }
+    }
+}
+
+@Composable
+private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, first: FocusRequester) {
+    Text(
+        "${t("current_version")}：v${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_NAME} (${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE})",
+        color = TvSpec.Dim, fontSize = fs(18f),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        TvButton(t("me_check_update"), primary = true, focusRequester = first,
+            onClick = { vm.checkUpdate(auto = false) })
+        TvButton(t("me_download_app"), onClick = { onOpenInfo(InfoKind.AppDownload) })
+    }
+}
+
+@Composable
+private fun HelpSection(onOpenInfo: (InfoKind) -> Unit, first: FocusRequester) {
+    TvButton(t("me_help"), primary = true, focusRequester = first,
+        onClick = { onOpenInfo(InfoKind.HelpFeedback) })
+}
+
+@Composable
+private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequester) {
+    var content by remember { mutableStateOf("") }
+    var contact by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    val username = auth.user?.username ?: t("guest")
+    val sentLabel = opt("feedback_sent")
+    Text("${t("me_feedback_auto_user")}：$username", color = TvSpec.AccentLight, fontSize = fs(18f))
+    TextField(
+        value = content, onValueChange = { content = it; status = "" },
+        label = { Text(t("me_feedback_content")) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
+            focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
+            focusedIndicatorColor = TvSpec.Accent, cursorColor = TvSpec.Accent,
+        ),
+    )
+    TextField(
+        value = contact, onValueChange = { contact = it; status = "" },
+        label = { Text(t("me_feedback_contact")) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
+            focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
+            focusedIndicatorColor = TvSpec.Accent, cursorColor = TvSpec.Accent,
+        ),
+    )
+    TvButton(t("feedback_submit"), primary = true, focusRequester = first,
+        enabled = content.isNotBlank() && !sending,
+        onClick = {
+            sending = true
+            vm.submitFeedback(content, contact) { err ->
+                sending = false
+                status = err ?: sentLabel
+                if (err == null) { content = ""; contact = "" }
+            }
+        })
+    if (status.isNotBlank()) Text(status, color = TvSpec.AccentLight, fontSize = fs(18f))
+}
+
+@Composable
+private fun LogoutSection(vm: MainViewModel, auth: AuthState, first: FocusRequester) {
+    var confirm by remember { mutableStateOf(false) }
+    Text(t("me_logout_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+    if (!auth.isLoggedIn) {
+        Text(t("login_to_sync"), color = TvSpec.Text, fontSize = fs(20f))
+    } else {
+        TvButton(
+            if (confirm) t("me_logout_confirm") else t("me_logout"),
+            primary = true, focusRequester = first,
+            onClick = {
+                if (confirm) { vm.logout(); confirm = false } else confirm = true
+            },
+        )
+    }
+}

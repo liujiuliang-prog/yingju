@@ -14,6 +14,9 @@ def cfgKeystore = System.getenv('SIGNING_KEYSTORE')
 def cfgStorePass = System.getenv('SIGNING_PASSWORD') ?: 'android'
 def cfgKeyAlias = System.getenv('SIGNING_ALIAS') ?: 'androiddebugkey'
 def cfgKeyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: cfgStorePass
+// 全局口径第 2 条：未注入正式签名时回退固定测试签名（全程不变，测试包之间可覆盖安装）
+def fixedTestKeystore = '/opt/pinwei-signing/pinwei-fixed-test.jks'
+def effectiveKeystore = cfgKeystore ?: (new File(fixedTestKeystore).exists() ? fixedTestKeystore : null)
 
 android {
     // AGP 8 起 namespace 独立于 manifest 的 package，二者保持一致。
@@ -34,8 +37,8 @@ android {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 39
-        versionName '1.0.37'
+        versionCode 40
+        versionName '1.0.38'
         // 方向默认竖屏（phone 继承，tv/tvx5 flavor 覆盖为 landscape）。
         // 放 defaultConfig 保证所有变体都有这两个 key，避免跨维度 flavor 整体赋值互相覆盖。
         // launcherActivity：tvx5 变体切到 X5 内核版 Activity，其余变体用系统 WebView 版。
@@ -110,17 +113,22 @@ android {
 
     signingConfigs {
         release {
-            storeFile file(cfgKeystore)
-            storePassword cfgStorePass
-            keyAlias cfgKeyAlias
-            keyPassword cfgKeyPass
+            if (effectiveKeystore) {
+                storeFile file(effectiveKeystore)
+                storePassword cfgStorePass
+                keyAlias cfgKeyAlias
+                keyPassword cfgKeyPass
+            }
         }
     }
 
     buildTypes {
+        debug {
+            if (effectiveKeystore) signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (effectiveKeystore) signingConfig signingConfigs.release
         }
     }
 

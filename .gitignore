@@ -87,3 +87,6 @@ push_to_github.bat
 # 大体积生成物（刻板印象平替中间产物，结果已随 face_substitutes.json/csv 入库）
 yingju-demo/output/avatars/
 yingju-demo/output/face_embeddings.json
+
+# Kotlin 编译缓存
+android/.kotlin/

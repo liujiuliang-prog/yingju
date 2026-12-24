@@ -11,8 +11,8 @@ import org.json.JSONObject
  */
 object FilterSpec {
 
-    // ---------- 类型（网页版 defaultFilters / filterGroups：电影/电视剧/综艺，无「全部」、无动画） ----------
-    val TYPES = listOf("type_movie" to "movie", "type_series" to "series", "type_variety" to "variety")
+    // ---------- 类型（T1 定稿：各大类型入口一致含动画） ----------
+    val TYPES = listOf("type_movie" to "movie", "type_series" to "series", "type_variety" to "variety", "type_anime" to "anime")
 
     // ---------- 排序（网页版 filterGroups：热度/评分/新旧；buildFilterBody：rating→score, year→year） ----------
     val SORTS = listOf("sort_hot" to "hot", "sort_rating" to "rating", "sort_year" to "year")
@@ -46,11 +46,27 @@ object FilterSpec {
         "other" to listOf("latam", "sea", "other"),
     )
 
-    fun regionMatrixFor(type: String) =
-        if (type == "series" || type == "variety") REGION_MATRIX_TV else REGION_MATRIX_MOVIE
+    /** 动画颗粒度粗：仅地区筛选（热度/评分/新旧排序），不提供题材/语言/年代/分数 */
+    val ANIME_REGIONS = listOf(
+        "region_huayu" to "huayu", "region_jp" to "jp", "region_us" to "us",
+        "region_kr" to "kr", "region_other" to "other",
+    )
+    val ANIME_REGION_EXPAND = mapOf(
+        "huayu" to listOf("cn", "hk", "tw"), "jp" to listOf("jp"), "us" to listOf("us"),
+        "kr" to listOf("kr"), "other" to listOf("other"),
+    )
 
-    fun regionExpandFor(type: String): Map<String, List<String>> =
-        if (type == "series" || type == "variety") REGION_EXPAND_TV else REGION_EXPAND_MOVIE
+    fun regionMatrixFor(type: String) = when (type) {
+        "anime" -> ANIME_REGIONS
+        "series", "variety" -> REGION_MATRIX_TV
+        else -> REGION_MATRIX_MOVIE
+    }
+
+    fun regionExpandFor(type: String): Map<String, List<String>> = when (type) {
+        "anime" -> ANIME_REGION_EXPAND
+        "series", "variety" -> REGION_EXPAND_TV
+        else -> REGION_EXPAND_MOVIE
+    }
 
     /** 前端 key → 后端桶码串（all 保持不变） */
     fun recoRegionParam(key: String, type: String = "movie"): String =
@@ -140,6 +156,17 @@ object FilterSpec {
         limit: Int = 60,
         scoreMin: Double = 6.0,
     ): JSONObject = JSONObject().apply {
+        // 动画：实测 genres/score_min 等参数无效，仅 channel=anime + regions + sort(hot/rating/year) 生效
+        if (type == "anime") {
+            put("channel", "anime")
+            put("limit", limit)
+            put("offset", offset)
+            put("sort", sort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot")
+            if (regions.isNotEmpty()) {
+                put("regions", JSONArray().apply { expandRegionKeys(regions, type).forEach { put(it) } })
+            }
+            return@apply
+        }
         put("limit", limit)
         put("offset", offset)
         put("sort", sortParam(sort))
@@ -201,11 +228,46 @@ object FilterSpec {
             "rank_tv_kr" to "韩国口碑剧集榜", "rank_tv_us" to "美国口碑剧集榜",
             "rank_tv_global" to "全球口碑剧集榜",
         )),
-        TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = listOf(
-            "rank_variety_cn" to "国内口碑综艺榜", "rank_variety_world" to "国外口碑综艺榜",
-        )),
+        TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = varietyChartPicks("CN")),
         // 动画（anime）数据颗粒度粗：后端 /v1/charts 无动画榜单、/v1/filter/query 对 genres/score_min 无效；
         // 按产品口径仅在「热播动画」提供「热度/评分/新旧」排序 + 地区筛选，不设伪榜单、不提供题材等无效筛选。
     )
     val CHART_MOVIE_KEYS = TREND_TABS.first { it.key == "chart_movie" }.picks.map { it.first }.toSet()
+
+    // ---------- T2：综艺「国内 = IP 所在国」（不考虑 VPN/代理） ----------
+    val IP_COUNTRY_NAMES = mapOf(
+        "CN" to "中国", "HK" to "中国香港", "MO" to "中国澳门", "TW" to "中国台湾",
+        "US" to "美国", "JP" to "日本", "KR" to "韩国", "GB" to "英国", "FR" to "法国",
+        "DE" to "德国", "ES" to "西班牙", "IT" to "意大利", "IN" to "印度", "TH" to "泰国",
+        "CA" to "加拿大", "AU" to "澳大利亚", "BR" to "巴西", "MX" to "墨西哥", "SG" to "新加坡",
+        "MY" to "马来西亚", "ID" to "印度尼西亚", "PH" to "菲律宾", "VN" to "越南", "RU" to "俄罗斯",
+    )
+
+    fun ipCountryName(code: String): String = IP_COUNTRY_NAMES[code.uppercase()] ?: "当地"
+
+    /**
+     * T2 定稿：综艺榜单「国内」改为 IP 所在国（相对词按 IP 动态解释），不考虑 VPN。
+     * - 有对应现成榜单的国家（中/美/日/韩）显示「XX国口碑综艺/剧集」，美国沿用现清晰口径；
+     * - 无对应榜单的国家，用 origin_country=IP国 从 TMDB 聚合本地作品、按热度/评分排「XX国热播综艺（本地内容聚合）」兜底不空显。
+     */
+    fun varietyChartPicks(ipCountry: String): List<Pair<String, String>> {
+        val cc = ipCountry.uppercase().take(2)
+        val name = ipCountryName(cc)
+        val domestic = when (cc) {
+            "CN" -> "rank_variety_cn" to "中国口碑综艺榜"
+            "US" -> "rank_tv_us" to "美国口碑剧集榜"
+            "JP" -> "classic_jp_tv" to "日本经典剧集榜"
+            "KR" -> "rank_tv_kr" to "韩国口碑剧集榜"
+            else -> "ip_variety_$cc" to "${name}热播综艺（本地内容聚合）"
+        }
+        return listOf(
+            domestic,
+            "rank_variety_world" to "国外口碑综艺榜",
+            "rank_variety" to "综艺口碑榜",
+            "hot_variety" to "实时热门综艺",
+        )
+    }
+
+    fun isIpFallbackChart(key: String): Boolean = key.startsWith("ip_variety_")
+    fun ipFallbackCountry(key: String): String = key.removePrefix("ip_variety_")
 }

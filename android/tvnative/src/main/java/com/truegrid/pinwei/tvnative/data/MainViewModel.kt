@@ -185,6 +185,10 @@ class MainViewModel : ViewModel() {
     private val _themeModeKey = MutableStateFlow("dark")
     val themeModeKey: StateFlow<String> = _themeModeKey
 
+    /** 本机留底账户（切换账号用，Keystore 加密凭据，绝不明文存密码） */
+    private val _savedAccounts = MutableStateFlow<List<TokenStore.SavedAccount>>(emptyList())
+    val savedAccounts: StateFlow<List<TokenStore.SavedAccount>> = _savedAccounts
+
     fun setUiLang(code: String?) { _uiLangCode.value = code; tokenStore?.uiLangCode = code; applyApiLang(code) }
     fun setFontSize(key: String) { _fontSizeKey.value = key; tokenStore?.fontSizeKey = key }
     fun setThemeMode(key: String) { _themeModeKey.value = key; tokenStore?.themeModeKey = key }
@@ -210,6 +214,7 @@ class MainViewModel : ViewModel() {
         _uiLangCode.value = store.uiLangCode
         _fontSizeKey.value = store.fontSizeKey
         _themeModeKey.value = store.themeModeKey
+        _savedAccounts.value = store.savedAccounts
         applyApiLang(store.uiLangCode)
         // 自动检查更新（默认开）：启动 1.5s 后错峰检查，避免和首页请求抢带宽
         if (store.autoCheckUpdate) {
@@ -240,6 +245,7 @@ class MainViewModel : ViewModel() {
         val store = tokenStore ?: return
         if (result.ok && result.token != null && result.user != null) {
             store.saveLogin(result.token!!, result.user!!)
+            _savedAccounts.value = store.savedAccounts
             cachedPersonLevel = emptyMap()
             _auth.value = AuthState(user = result.user, token = result.token)
             viewModelScope.launch { runCatching { loadTaste() } }
@@ -308,6 +314,32 @@ class MainViewModel : ViewModel() {
             _likedPeople.value = emptyList<String>() to emptyList()
             _auth.value = AuthState()
         }
+    }
+
+    /** 切换账号：用本机留底的安全凭据静默验票登录另一账号（与「登出」语义分清，绝不明文存密码） */
+    fun switchSavedAccount(account: TokenStore.SavedAccount, onResult: (String?) -> Unit) {
+        val store = tokenStore ?: return onResult("本地存储不可用")
+        viewModelScope.launch {
+            _auth.value = AuthState(loading = true)
+            val user = ApiClient.session(account.token)
+            if (user != null) {
+                store.saveLogin(account.token, user)
+                _savedAccounts.value = store.savedAccounts
+                cachedPersonLevel = emptyMap()
+                _auth.value = AuthState(user = user, token = account.token)
+                runCatching { loadTaste() }
+                onResult(null)
+            } else {
+                _auth.value = AuthState()
+                onResult("该账号凭据已失效，请重新登录")
+            }
+        }
+    }
+
+    fun removeSavedAccount(account: TokenStore.SavedAccount) {
+        val store = tokenStore ?: return
+        store.savedAccounts = store.savedAccounts.filterNot { it.username == account.username && it.userId == account.userId }
+        _savedAccounts.value = store.savedAccounts
     }
 
     /**
@@ -411,6 +443,7 @@ class MainViewModel : ViewModel() {
                         }.getOrNull()
                     if (user != null) {
                         store.saveLogin(token, user)
+                        _savedAccounts.value = store.savedAccounts
                         cachedPersonLevel = emptyMap()
                         _auth.value = AuthState(user = user, token = token)
                         viewModelScope.launch { runCatching { loadTaste() } }
@@ -685,11 +718,11 @@ class MainViewModel : ViewModel() {
     }
 
     /** T11：提交反馈和投诉，自动附带当前登录用户 id（与手机端同源） */
-    fun submitFeedback(content: String, onResult: (String?) -> Unit) {
+    fun submitFeedback(content: String, contact: String = "", onResult: (String?) -> Unit) {
         if (content.isBlank()) { onResult("请填写反馈内容"); return }
         val uid = _auth.value.user?.userId ?: ""
         viewModelScope.launch {
-            val err = ApiClient.submitFeedback(content, uid, page = "tv")
+            val err = ApiClient.submitFeedback(content, uid, contact = contact, page = "tv")
             onResult(err)
         }
     }
@@ -812,7 +845,11 @@ class MainViewModel : ViewModel() {
         sort: String = "",
         chartKey: String = "",
     ) {
-        val tab = FilterSpec.TREND_TABS.firstOrNull { it.key == tabKey } ?: FilterSpec.TREND_TABS.first()
+        val baseTab = FilterSpec.TREND_TABS.firstOrNull { it.key == tabKey } ?: FilterSpec.TREND_TABS.first()
+        // T2：综艺「国内」= IP 所在国，不再写死「国内口碑综艺榜」
+        val tab = if (baseTab.key == "chart_variety") {
+            baseTab.copy(picks = FilterSpec.varietyChartPicks(_geo.value.country.orEmpty()))
+        } else baseTab
         val effSort = sort.ifBlank { if (tab.kind == "chart") "default" else "hot" }
         val effChart = if (tab.kind == "chart") chartKey.ifBlank { tab.picks.first().first } else ""
         val title = if (tab.kind == "chart") {
@@ -829,6 +866,16 @@ class MainViewModel : ViewModel() {
                         val sortHot = effSort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot"
                         ApiClient.hotBoard(tab.group, region = reg, langTags = "all",
                             minScore = "0", yearFrom = "0", sort = sortHot)
+                    } else if (FilterSpec.isIpFallbackChart(effChart)) {
+                        // T2 兜底：该国无现成综艺/剧集榜 → 用 origin_country=IP国 聚合 TMDB 本地作品，按热度/评分排
+                        val cc = FilterSpec.ipFallbackCountry(effChart).lowercase()
+                        val body = org.json.JSONObject().apply {
+                            put("channel", "variety")
+                            put("regions", org.json.JSONArray().put(cc))
+                            put("sort", effSort.takeIf { it == "rating" } ?: "hot")
+                            put("limit", 60)
+                        }
+                        ApiClient.filterQuery(body)
                     } else {
                         val raw = ApiClient.chartDetail(effChart, sort = effSort)
                         // 电影榜归类保护：只保留 workType == movie
@@ -858,6 +905,10 @@ class MainViewModel : ViewModel() {
 
     private var trendSeq = 0
     val trendTabs: List<FilterSpec.TrendTab> get() = FilterSpec.TREND_TABS
+    /** T2：综艺榜单按 IP 国动态生成，其余沿用静态清单 */
+    fun trendPicksFor(tabKey: String): List<Pair<String, String>> =
+        if (tabKey == "chart_variety") FilterSpec.varietyChartPicks(_geo.value.country.orEmpty())
+        else FilterSpec.TREND_TABS.firstOrNull { it.key == tabKey }?.picks.orEmpty()
     fun trendRegionsFor(typeKey: String): List<Pair<String, String>> =
         listOf("all" to "all") + FilterSpec.regionMatrixFor(typeKey.removePrefix("type_").let {
             if (it == "series" || it == "variety") "series" else "movie"

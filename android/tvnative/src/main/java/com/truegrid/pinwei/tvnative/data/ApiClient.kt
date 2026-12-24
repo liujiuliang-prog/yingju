@@ -152,11 +152,18 @@ object ApiClient {
 
     /** BUG-006：影人「喜欢就点心」——写 user_taste_profile 的 actors/directors */
     /** T11：反馈和投诉提交（与手机端同源 POST /v1/feedback/submit，自动附带 user_id） */
-    suspend fun submitFeedback(content: String, userId: String, page: String = "tv"): String? =
+    suspend fun submitFeedback(
+        content: String,
+        userId: String,
+        contact: String = "",
+        page: String = "tv",
+    ): String? =
         withContext(Dispatchers.IO) {
             try {
+                // 后端 user_feedback 表暂无独立 contact 列，联系方式并入正文末尾随内容落库（不改表结构）
+                val fullContent = if (contact.isNotBlank()) "$content\n联系方式：$contact" else content
                 val body = JSONObject()
-                    .put("content", content)
+                    .put("content", fullContent)
                     .put("user_id", userId)
                     .put("anon_id", "")
                     .put("page", page)

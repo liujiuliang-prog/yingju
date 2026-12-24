@@ -9,6 +9,9 @@ def cfgKeystore = System.getenv('SIGNING_KEYSTORE')
 def cfgStorePass = System.getenv('SIGNING_PASSWORD') ?: 'android'
 def cfgKeyAlias = System.getenv('SIGNING_ALIAS') ?: 'androiddebugkey'
 def cfgKeyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: cfgStorePass
+// 全局口径第 2 条：未注入正式签名时回退固定测试签名（全程不变，测试包之间可覆盖安装）
+def fixedTestKeystore = '/opt/pinwei-signing/pinwei-fixed-test.jks'
+def effectiveKeystore = cfgKeystore ?: (new File(fixedTestKeystore).exists() ? fixedTestKeystore : null)
 
 android {
     namespace 'com.truegrid.pinwei.tvnative'
@@ -19,14 +22,14 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 36
-        versionName '2.28.1'
+        versionCode 37
+        versionName '2.29.0'
     }
 
     signingConfigs {
         release {
-            if (cfgKeystore) {
-                storeFile file(cfgKeystore)
+            if (effectiveKeystore) {
+                storeFile file(effectiveKeystore)
                 storePassword cfgStorePass
                 keyAlias cfgKeyAlias
                 keyPassword cfgKeyPass
@@ -35,9 +38,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (effectiveKeystore) signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled false
-            if (cfgKeystore) signingConfig signingConfigs.release
+            if (effectiveKeystore) signingConfig signingConfigs.release
         }
     }
 

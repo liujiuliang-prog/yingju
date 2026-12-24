@@ -2,6 +2,17 @@ package com.truegrid.pinwei.tvnative.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
  * 登录态本地持久化（阶段 B）。
@@ -52,14 +63,89 @@ class TokenStore(context: Context) {
             }
         }
 
+    /** 本机留底账户（切换账号用）：仅存账户名 + Android Keystore 加密的 session token，绝不存明文密码 */
+    data class SavedAccount(val username: String, val userId: String, val token: String)
+
     fun saveLogin(token: String, user: UserProfile) {
         sp.edit().putString(KEY_TOKEN, token).apply()
         this.user = user
+        rememberAccount(user, token)
     }
 
+    /** 登出：只清除当前登录态，保留本机留底账户名与凭据，供「切换账号」静默登录 */
     fun clearLogin() {
         sp.edit().remove(KEY_TOKEN).apply()
         this.user = null
+    }
+
+    fun rememberAccount(user: UserProfile, token: String) {
+        if (token.isBlank() || user.username.isBlank()) return
+        val list = savedAccounts.filterNot { it.userId == user.userId && it.username == user.username } +
+            SavedAccount(user.username, user.userId, token)
+        savedAccounts = list.take(8)
+    }
+
+    var savedAccounts: List<SavedAccount>
+        get() {
+            val raw = sp.getString(KEY_SAVED_ACCOUNTS, null) ?: return emptyList()
+            val plain = decrypt(raw) ?: return emptyList()
+            return runCatching {
+                val arr = JSONArray(plain)
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    val u = o.optString("username")
+                    val id = o.optString("user_id")
+                    val tk = o.optString("token")
+                    if (u.isBlank() || tk.isBlank()) null else SavedAccount(u, id, tk)
+                }
+            }.getOrDefault(emptyList())
+        }
+        set(value) {
+            val arr = JSONArray()
+            value.forEach { arr.put(JSONObject().put("username", it.username).put("user_id", it.userId).put("token", it.token)) }
+            val plain = arr.toString()
+            val cipher = encrypt(plain)
+            if (cipher != null) sp.edit().putString(KEY_SAVED_ACCOUNTS, cipher).apply()
+            else sp.edit().remove(KEY_SAVED_ACCOUNTS).apply() // 无安全存储能力时不落盘凭据
+        }
+
+    /** Android Keystore AES/GCM 加密，仅 API 23+；低版本不落盘任何凭据 */
+    private fun key(): SecretKey? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
+        return runCatching {
+            val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            ks.getKey(KEYSTORE_ALIAS, null) as? SecretKey ?: run {
+                val kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+                kg.init(KeyGenParameterSpec.Builder(
+                    KEYSTORE_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+                ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .build())
+                kg.generateKey()
+            }
+        }.getOrNull()
+    }
+
+    private fun encrypt(plain: String): String? {
+        val k = key() ?: return null
+        return runCatching {
+            val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, k) }
+            val blob = c.iv + c.doFinal(plain.toByteArray(Charsets.UTF_8))
+            Base64.encodeToString(blob, Base64.NO_WRAP)
+        }.getOrNull()
+    }
+
+    private fun decrypt(cipherText: String): String? {
+        val k = key() ?: return null
+        return runCatching {
+            val blob = Base64.decode(cipherText, Base64.NO_WRAP)
+            val iv = blob.copyOfRange(0, 12)
+            val c = Cipher.getInstance("AES/GCM/NoPadding").apply {
+                init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, iv))
+            }
+            String(c.doFinal(blob, 12, blob.size - 12), Charsets.UTF_8)
+        }.getOrNull()
     }
 
     /** 确保有稳定 guestId（游客标记/匿名事件合并用） */
@@ -123,5 +209,7 @@ class TokenStore(context: Context) {
         private const val KEY_UI_LANG = "ui_lang"
         private const val KEY_FONT_SIZE = "font_size"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_SAVED_ACCOUNTS = "saved_accounts_enc"
+        private const val KEYSTORE_ALIAS = "pinwei_saved_accounts_v1"
     }
 }

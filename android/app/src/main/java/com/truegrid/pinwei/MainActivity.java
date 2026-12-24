@@ -9,6 +9,9 @@ import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -37,6 +40,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -245,6 +255,114 @@ public class MainActivity extends Activity {
      * 返回 boolean 给网页，便于 UI 反馈。所有调用都在 UI 线程执行。
      */
     public class PinweiBridge {
+        /**
+         * 切换账号：本机留底账户名 + Android Keystore AES/GCM 加密的 session token。
+         * 绝不明文存密码；API 23 以下或无安全存储能力时不落盘凭据。
+         */
+        @android.webkit.JavascriptInterface
+        public boolean saveAccountCredential(final String username, final String token) {
+            if (username == null || token == null || username.trim().isEmpty() || token.trim().isEmpty()) return false;
+            try {
+                SharedPreferences sp = getSharedPreferences("pinwei_auth", MODE_PRIVATE);
+                JSONArray arr = new JSONArray(sp.getString("saved_accounts_enc", "[]"));
+                JSONArray next = new JSONArray();
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    if (!username.equals(o.optString("username"))) next.put(o);
+                }
+                next.put(new JSONObject().put("username", username).put("token", token));
+                String enc = encryptAccounts(next.toString());
+                if (enc == null) return false;
+                sp.edit().putString("saved_accounts_enc", enc).apply();
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, "saveAccountCredential failed", e);
+                return false;
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getAccountCredentials() {
+            try {
+                SharedPreferences sp = getSharedPreferences("pinwei_auth", MODE_PRIVATE);
+                String plain = decryptAccounts(sp.getString("saved_accounts_enc", ""));
+                return plain == null ? "[]" : plain;
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        public boolean removeAccountCredential(final String username) {
+            if (username == null) return false;
+            try {
+                SharedPreferences sp = getSharedPreferences("pinwei_auth", MODE_PRIVATE);
+                String plain = decryptAccounts(sp.getString("saved_accounts_enc", ""));
+                if (plain == null) return false;
+                JSONArray arr = new JSONArray(plain), next = new JSONArray();
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    if (!username.equals(o.optString("username"))) next.put(o);
+                }
+                String enc = encryptAccounts(next.toString());
+                if (enc == null) return false;
+                sp.edit().putString("saved_accounts_enc", enc).apply();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private SecretKey accountKey() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null;
+            try {
+                KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+                ks.load(null);
+                SecretKey k = (SecretKey) ks.getKey("pinwei_phone_accounts_v1", null);
+                if (k != null) return k;
+                KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+                kg.init(new KeyGenParameterSpec.Builder("pinwei_phone_accounts_v1",
+                        KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .build());
+                return kg.generateKey();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        private String encryptAccounts(String plain) {
+            SecretKey k = accountKey();
+            if (k == null) return null;
+            try {
+                Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(Cipher.ENCRYPT_MODE, k);
+                byte[] iv = c.getIV();
+                byte[] cipher = c.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+                byte[] blob = new byte[iv.length + cipher.length];
+                System.arraycopy(iv, 0, blob, 0, iv.length);
+                System.arraycopy(cipher, 0, blob, iv.length, cipher.length);
+                return Base64.encodeToString(blob, Base64.NO_WRAP);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        private String decryptAccounts(String enc) {
+            SecretKey k = accountKey();
+            if (k == null || enc == null || enc.isEmpty()) return null;
+            try {
+                byte[] blob = Base64.decode(enc, Base64.NO_WRAP);
+                if (blob.length <= 12) return null;
+                Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(Cipher.DECRYPT_MODE, k, new GCMParameterSpec(128, blob, 0, 12));
+                return new String(c.doFinal(blob, 12, blob.length - 12), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
         /** 024：片花/影评搜索页用系统浏览器(Custom Tabs)打开，返回键回本应用。 */
         @android.webkit.JavascriptInterface
         public boolean openUrl(final String url) {
