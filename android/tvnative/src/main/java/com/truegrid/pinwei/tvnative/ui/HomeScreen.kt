@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -44,6 +45,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -149,6 +152,7 @@ private fun RecommendContent(
                             label = label,
                             selected = state.recoKind == key,
                             onClick = { onSelectKind(key) },
+                            onFocused = { if (state.recoKind != key) onSelectKind(key) },
                             // §10 首行 Up 显式路由到左栏，首元素 ← 回左栏
                             modifier = if (idx == 0) Modifier.focusProperties {
                                 left = railRequester ?: FocusRequester.Cancel
@@ -176,28 +180,49 @@ private fun RecommendContent(
     }
 }
 
+/**
+ * R44：选项按钮统一视觉语法——
+ * - focused：全屏唯一焦点环（2dp 金边 + FocusBg + 轻微放大）；
+ * - selected：降权为轻量标识（1dp 细边 + 小圆点 + 淡金文字），绝不做实心高亮，避免与焦点抢戏；
+ * - 焦点移入即确立选中（onFocused），无需再按 OK。
+ */
 @Composable
 private fun RecoChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onFocused: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
-    Box(
+    val shape = RoundedCornerShape(999.dp)
+    Row(
         modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
+            .clip(shape)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Border,
+                shape,
+            )
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
-            .onFocusChanged { focused = it.isFocused }
+            .semantics { this.selected = selected }
+            .onFocusChanged {
+                val was = focused
+                focused = it.isFocused
+                if (it.isFocused && !was) onFocused?.invoke()
+            }
             .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (selected) {
+            Box(Modifier.size(7.dp).clip(RoundedCornerShape(999.dp)).background(TvSpec.Accent))
+            Spacer(Modifier.width(7.dp))
+        }
         Text(
             label,
-            color = if (selected) TvSpec.OnAccent else TvSpec.Text,
+            color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
         )
@@ -281,8 +306,8 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (focused) TvSpec.Accent else TvSpec.Card)
-            .border(1.dp, TvSpec.Accent, RoundedCornerShape(999.dp))
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Accent, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
@@ -291,7 +316,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
     ) {
         Text(
             t("change_batch"),
-            color = if (focused) TvSpec.OnAccent else TvSpec.Accent,
+            color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
             fontSize = fs(16f),
             fontWeight = FontWeight.Bold,
         )

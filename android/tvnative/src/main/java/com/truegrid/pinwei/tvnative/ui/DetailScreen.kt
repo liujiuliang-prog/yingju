@@ -412,6 +412,8 @@ private fun SeasonEpisodeBlock(
                     text = "第${s.number}季",
                     selected = s.number == selectedSeason,
                     onClick = { selectedSeason = s.number },
+                    // R44：焦点移到哪一季即切到该季剧集，无需再按 OK
+                    onFocused = { if (s.number != selectedSeason) selectedSeason = s.number },
                 )
             }
         }
@@ -433,19 +435,28 @@ private fun SeasonEpisodeBlock(
 }
 
 @Composable
-private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit, onFocused: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     Text(
         text,
-        color = if (selected) TvSpec.OnAccent else if (focused) TvSpec.AccentLight else TvSpec.Text,
+        color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Text,
         fontSize = fs(15f),
-        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) TvSpec.Accent else TvSpec.Panel)
-            .border(1.dp, if (focused || selected) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+            // R44：selected 降权为 1dp 细边 + 淡金文字（不再整块实心黄底），focused 才是 2dp 金边 + FocusBg
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Panel)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f),
+                shape = RoundedCornerShape(18.dp),
+            )
             .padding(horizontal = 14.dp, vertical = 6.dp)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                val was = focused
+                focused = it.isFocused
+                if (it.isFocused && !was) onFocused()
+            }
             .clickableTV(onClick),
     )
 }

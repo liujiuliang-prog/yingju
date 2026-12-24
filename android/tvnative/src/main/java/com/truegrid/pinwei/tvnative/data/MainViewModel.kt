@@ -1,14 +1,17 @@
 package com.truegrid.pinwei.tvnative.data
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truegrid.pinwei.tvnative.platform.AppRoutingRules
 import com.truegrid.pinwei.tvnative.platform.DefaultAppRules
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
@@ -36,6 +39,7 @@ data class BrowseState(
     val markedWorks: List<MarkedWork> = emptyList(),   // 库页：作品 + 标记态
     val total: Int = 0,
     val message: String? = null,   // 空态提示，如「榜单数据准备中」
+    val failed: Boolean = false,   // R47：请求失败（区别于「真的没数据」），可重试
 ) {
     val isEmpty get() = works.isEmpty() && people.isEmpty() && charts.isEmpty() && hotGroups.isEmpty() && markedWorks.isEmpty()
 }
@@ -48,6 +52,7 @@ data class TrendState(
     val total: Int = 0,
     val note: String = "",
     val message: String? = null,
+    val failed: Boolean = false,   // R47：请求失败（区别于「真的没数据」），可重试
 )
 
 /** 人物详情加载状态（独立 flow，避免污染浏览类 browse） */
@@ -68,12 +73,18 @@ data class PairState(
     val statusMsg: String = "",   // 远程录入：最近一次同步的搜词提示
 )
 
-/** APP 版本更新状态：info=null 表示未检查/无结果；checking 用于 UI 转圈 */
+/** APP 版本更新状态：info=null 表示无可用更新；checking 用于 UI 转圈 */
 data class UpdateState(
     val checking: Boolean = false,
     val info: AppUpdateInfo? = null,
     val dismissed: Boolean = false,   // 用户关闭了非强制更新弹窗
+    val error: String? = null,        // R42：手动检查失败原因（大白话，不静默）
+    val checkedOnce: Boolean = false, // 至少完成过一次手动/自动检查
+    val upToDate: Boolean = false,    // 最近一次检查结果：已是最新（无需更新）
 )
+
+/** R38：扫码登录轮询间隔。首轮立即查询，之后每 800ms 一次（原固定 1.5s 首等导致体感延迟） */
+internal const val PAIR_POLL_INTERVAL_MS = 800L
 
 class MainViewModel : ViewModel() {
     private val _home = MutableStateFlow(HomeState())
@@ -98,6 +109,7 @@ class MainViewModel : ViewModel() {
     val genreOptions: StateFlow<Map<String, List<FilterSpec.GenreOption>>> = _genreOptions
 
     fun ensureGenreOptions(channel: String) {
+        if (skipNetworkForTest) return
         if (_genreOptions.value.containsKey(channel)) return
         viewModelScope.launch {
             val opts = ApiClient.worksOptions(channel)
@@ -308,6 +320,8 @@ class MainViewModel : ViewModel() {
     }
 
     fun logout() {
+        stopPairPolling()
+        _pair.value = PairState()
         viewModelScope.launch {
             val token = _auth.value.token
             if (token != null) ApiClient.logout(token)
@@ -354,7 +368,7 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch {
             _pair.value = PairState(loading = true)
             try {
-                val info = ApiClient.pairCreate("login")
+                val info = createPair("login")
                 if (info.code.isBlank()) {
                     _pair.value = PairState(error = "获取二维码失败，请重试")
                     return@launch
@@ -378,7 +392,7 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch {
             _pair.value = PairState(loading = true)
             try {
-                val info = ApiClient.pairCreate("input", ownerId = uid)
+                val info = createPair("input", ownerId = uid)
                 if (info.code.isBlank()) {
                     _pair.value = PairState(error = "获取二维码失败，请重试")
                     return@launch
@@ -400,7 +414,7 @@ class MainViewModel : ViewModel() {
             var lastStatus = ""
             while (isActive && attempts < maxAttempts && !_pair.value.expired) {
                 delay(1200)
-                val msgs = ApiClient.pairPoll(code)
+                val msgs = pollPair(code)
                 msgs.filter { it.type == "search" && !it.text.isNullOrBlank() }.forEach { m ->
                     _remoteQuery.value = m.text
                     lastStatus = "已同步：${m.text}"
@@ -422,46 +436,73 @@ class MainViewModel : ViewModel() {
         pollJob?.cancel()
         pollJob = viewModelScope.launch {
             var attempts = 0
-            val maxAttempts = 400   // 1.5s * 400 = 10 分钟（与后端 PAIR_TTL 一致）
+            val maxAttempts = ((10 * 60 * 1000L) / PAIR_POLL_INTERVAL_MS).toInt()  // ~10 分钟，与 PAIR_TTL 一致
             while (isActive && attempts < maxAttempts && !_auth.value.isLoggedIn) {
-                delay(1500)
-                val msgs = ApiClient.pairPoll(code)
+                // R38：首轮立即查询，不再固定空等 1.5s；之后按 PAIR_POLL_INTERVAL_MS 轮询
+                val msgs = pollPair(code)
                 val login = msgs.firstOrNull { it.type == "login" && !it.token.isNullOrBlank() }
                 if (login != null) {
                     val token = login.token!!
                     val store = tokenStore
                     if (store == null) {
-                        // tokenStore 未就绪：不放弃，下一轮再试
+                        // tokenStore 未就绪：不放弃，等待下一轮再试
                         attempts++
+                        delay(PAIR_POLL_INTERVAL_MS)
                         continue
                     }
-                    // 兜底：user 缺失时用 token 向后端 session 取；仍失败用最小资料，保证能落地
+                    // 登录态立即生效：user 缺失时先用留底/占位资料，后台再用 token 补全（不阻塞 UI）
                     val user = login.user
-                        ?: ApiClient.session(token)
-                        ?: runCatching {
-                            com.truegrid.pinwei.tvnative.data.UserProfile(
-                                userId = "",
-                                username = "品味用户",
-                            )
-                        }.getOrNull()
-                    if (user != null) {
-                        store.saveLogin(token, user)
-                        _savedAccounts.value = store.savedAccounts
-                        cachedPersonLevel = emptyMap()
-                        _auth.value = AuthState(user = user, token = token)
-                        viewModelScope.launch { runCatching { loadTaste() } }
-                        _pair.value = PairState(code = code, success = true)
-                        break   // 仅成功落库后才停
+                        ?: store.savedAccounts.firstOrNull { it.token == token }
+                            ?.let { UserProfile(userId = it.userId, username = it.username) }
+                        ?: UserProfile(userId = "", username = "品味用户")
+                    cachedPersonLevel = emptyMap()
+                    _auth.value = AuthState(user = user, token = token)
+                    _pair.value = PairState(code = code, success = true)
+                    // 落盘涉及 Android Keystore 加解密，放 IO 线程，避免低端盒子卡住主线程导致状态刷新迟滞
+                    viewModelScope.launch {
+                        val saved = withContext(Dispatchers.IO) {
+                            store.saveLogin(token, user)
+                            store.savedAccounts
+                        }
+                        _savedAccounts.value = saved
+                        if (login.user == null) {
+                            val real = fetchSession(token)
+                            if (real != null && _auth.value.token == token) {
+                                val saved2 = withContext(Dispatchers.IO) {
+                                    store.saveLogin(token, real)
+                                    store.savedAccounts
+                                }
+                                _savedAccounts.value = saved2
+                                _auth.value = _auth.value.copy(user = real)
+                            }
+                        }
                     }
-                    // user==null 极端情况：继续轮询，不 break
+                    viewModelScope.launch { runCatching { loadTaste() } }
+                    break   // 登录态已确立，停止轮询
                 }
                 attempts++
+                if (isActive && attempts < maxAttempts) delay(PAIR_POLL_INTERVAL_MS)
             }
             if (!_auth.value.isLoggedIn && !_pair.value.success) {
                 _pair.value = _pair.value.copy(expired = true)
             }
         }
     }
+
+    /** 离开扫码登录页：取消轮询并清掉旧配对码，避免下次进入残留 success/过期态 */
+    fun cancelPairLogin() {
+        stopPairPolling()
+        _pair.value = PairState()
+    }
+
+    private suspend fun createPair(type: String, ownerId: String = ""): PairCodeInfo =
+        pairCreateForTest?.invoke(type, ownerId) ?: ApiClient.pairCreate(type, ownerId)
+
+    private suspend fun pollPair(code: String): List<PairMessage> =
+        pairPollForTest?.invoke(code) ?: ApiClient.pairPoll(code)
+
+    private suspend fun fetchSession(token: String): UserProfile? =
+        sessionForTest?.invoke(token) ?: ApiClient.session(token)
 
     fun stopPairPolling() {
         pollJob?.cancel()
@@ -483,38 +524,48 @@ class MainViewModel : ViewModel() {
      * 手动点击（auto=false）则无视节流，每次真查。强制更新永远弹。
      */
     fun checkUpdate(auto: Boolean = false) {
-        val store = tokenStore ?: return
-        if (auto && !store.autoCheckUpdate) return
+        val store = tokenStore
+        if (auto && (store == null || !store.autoCheckUpdate)) return
         val now = System.currentTimeMillis()
-        if (auto && now - store.lastUpdateCheckMs < 6 * 60 * 60 * 1000L) return
+        if (auto && store != null && now - store.lastUpdateCheckMs < 6 * 60 * 60 * 1000L) return
+        if (_update.value.checking) return
+        _update.value = _update.value.copy(checking = true, error = null)
         viewModelScope.launch {
-            _update.value = _update.value.copy(checking = true)
             try {
-                val info = ApiClient.appVersion(
+                val info = updateFetchForTest?.invoke(now) ?: ApiClient.appVersion(
                     currentCode = com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE,
                     platform = "tv",
                 )
-                store.lastUpdateCheckMs = now
+                if (!info.fromServer) {
+                    // R42：服务端不可达/未部署时不再静默当成"无更新"；手动检查给明确失败反馈
+                    _update.value = if (auto) UpdateState(checking = false)
+                    else UpdateState(checking = false, error = info.error ?: "更新服务暂不可用，请稍后重试")
+                    return@launch
+                }
+                store?.lastUpdateCheckMs = now
                 // 非强制 + 用户已忽略该版本 → 不弹
-                val suppressed = !info.isForced && info.latestCode == store.ignoredVersionCode
+                val suppressed = !info.isForced && info.latestCode == store?.ignoredVersionCode
+                val need = info.needUpdate && !suppressed
                 _update.value = UpdateState(
                     checking = false,
-                    info = info.takeIf { it.needUpdate && !suppressed },
+                    info = info.takeIf { need },
                     dismissed = false,
+                    checkedOnce = true,
+                    upToDate = !need,
                 )
             } catch (e: Exception) {
-                _update.value = UpdateState(checking = false)
+                _update.value = if (auto) UpdateState(checking = false)
+                else UpdateState(checking = false, error = "检查更新失败：${e.message ?: "请稍后重试"}")
             }
         }
     }
 
-    /** 关闭非强制更新弹窗：本次会话不再弹，并记录忽略版本（下次不再自动弹） */
     fun dismissUpdate() {
         val info = _update.value.info
         if (info != null && !info.isForced) {
             tokenStore?.ignoredVersionCode = info.latestCode
         }
-        _update.value = _update.value.copy(dismissed = true, info = null)
+        _update.value = _update.value.copy(dismissed = true)
     }
 
     /** 账户设置里切换自动检查更新 */
@@ -545,9 +596,17 @@ class MainViewModel : ViewModel() {
     /** 本机会话内已推荐 id（与手机 state.curatedSeen 同口径，换批时累积、作为 exclude 传入） */
     private val curatedSeen = mutableMapOf<String, MutableList<Int>>()
 
+    private fun recoSeenKey(kind: String): String = when (kind) {
+        "tv" -> "tv"
+        "variety" -> "variety"
+        "anime" -> "anime"
+        else -> "movie"
+    }
+
     private fun recoExclude(kind: String): List<Int> {
-        val seenKey = if (kind == "tv") "tv" else "movie"
-        val seen = curatedSeen[seenKey].orEmpty()
+        // R47：按推荐类别各自记账（综艺/动画不再错用电影已看列表，避免串类误排除）；
+        // 只对本类别自己的已看 + 用户标记做 exclude，最多 300 个，换批时随 batch 前进不受影响。
+        val seen = curatedSeen[recoSeenKey(kind)].orEmpty()
         val marked = _browse.value.markedWorks.mapNotNull { it.work.itemKey.toLongOrNull() }
             .map { kotlin.math.abs(it).toInt() }
         return (seen + marked).distinct().takeLast(300)
@@ -559,8 +618,25 @@ class MainViewModel : ViewModel() {
      * 相同条件（同为未登录 / 同一类型 / 同一换一批轮次 / 同一 exclude）下条目集合、顺序、数量一致。
      */
     /** 单测/回归专用：关闭真实网络加载，允许注入首页数据（正式运行恒为 false / 不调用） */
-    @androidx.annotation.VisibleForTesting
+    @VisibleForTesting
     internal var skipNetworkForTest: Boolean = false
+
+    /** 单测/回归专用：注入配对与更新请求，离线验证 R38/R42（正式运行恒为 null） */
+    @VisibleForTesting
+    internal var pairCreateForTest: (suspend (String, String) -> PairCodeInfo)? = null
+    @VisibleForTesting
+    internal var pairPollForTest: (suspend (String) -> List<PairMessage>)? = null
+    @VisibleForTesting
+    internal var sessionForTest: (suspend (String) -> UserProfile?)? = null
+    @VisibleForTesting
+    internal var updateFetchForTest: (suspend (Long) -> AppUpdateInfo)? = null
+
+    /** 单测/回归专用：注入推荐拉取（R47：区分真没数据 / 请求失败） */
+    @VisibleForTesting
+    internal var curatedForTest: (suspend (kind: String, batch: Int, userId: String, lang: String, exclude: List<Int>) -> ApiClient.CuratedResult)? = null
+
+    @VisibleForTesting
+    internal fun seedUpdateForTest(state: UpdateState) { _update.value = state }
 
     @androidx.annotation.VisibleForTesting
     internal fun seedHomeForTest(state: HomeState) { _home.value = state }
@@ -578,17 +654,19 @@ class MainViewModel : ViewModel() {
             try {
                 withTimeout(25_000L) {
                     val uid = if (_auth.value.isLoggedIn) _auth.value.user!!.userId else "guest"
-                    val res = ApiClient.curatedRecommend(
-                        kind = kind, batch = batch, userId = uid,
-                        lang = ApiClient.uiLang, exclude = recoExclude(kind),
-                    )
+                    val excl = recoExclude(kind)
+                    val res = curatedForTest?.invoke(kind, batch, uid, ApiClient.uiLang, excl)
+                        ?: ApiClient.curatedRecommend(
+                            kind = kind, batch = batch, userId = uid,
+                            lang = ApiClient.uiLang, exclude = excl,
+                        )
                     val title = when (kind) {
                         "tv" -> "我猜你喜欢的电视剧"
                         "variety" -> "我猜你喜欢的综艺"
                         "anime" -> "我猜你喜欢的动画"
                         else -> "我猜你喜欢的电影"
                     }
-                    val seenKey = if (kind == "tv") "tv" else "movie"
+                    val seenKey = recoSeenKey(kind)
                     val list = curatedSeen.getOrPut(seenKey) { mutableListOf() }
                     list.addAll(res.items.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
                     while (list.size > 200) list.removeAt(0)
@@ -603,7 +681,8 @@ class MainViewModel : ViewModel() {
             } catch (e: TimeoutCancellationException) {
                 _home.value = cur.copy(loading = false, error = "连接超时，请检查网络后重试")
             } catch (e: Exception) {
-                _home.value = cur.copy(loading = false, error = e.message ?: "加载失败")
+                // R47：请求失败走错误态（含重试），不再与「暂无推荐内容」混淆
+                _home.value = cur.copy(loading = false, error = "推荐加载失败：${e.message ?: "请稍后重试"}")
             }
         }
     }
@@ -740,6 +819,7 @@ class MainViewModel : ViewModel() {
 
     /** 发现筛选：filters 为维度条件（由 FilterSpec.buildDiscoverBody 统一组装） */
     fun doFilter(filters: org.json.JSONObject) {
+        if (skipNetworkForTest) return
         val seq = ++filterSeq
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
@@ -754,7 +834,9 @@ class MainViewModel : ViewModel() {
                 }
             } catch (e: Exception) {
                 if (seq != filterSeq) return@launch
-                _browse.value = BrowseState(message = e.message ?: "筛选失败，请重试")
+                _browse.value = BrowseState(
+                    message = "筛选加载失败：${e.message ?: "请稍后重试"}", failed = true,
+                )
             }
         }
     }
@@ -806,7 +888,7 @@ class MainViewModel : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
-                _browse.value = BrowseState(message = "榜单加载失败，请重试")
+                _browse.value = BrowseState(message = "榜单加载失败，请重试", failed = true)
             }
         }
     }
@@ -827,6 +909,7 @@ class MainViewModel : ViewModel() {
         sort: String = "",
         chartKey: String = "",
     ) {
+        if (skipNetworkForTest) return
         val baseTab = FilterSpec.TREND_TABS.firstOrNull { it.key == tabKey } ?: FilterSpec.TREND_TABS.first()
         // T2：综艺「国内」= IP 所在国，不再写死「国内口碑综艺榜」
         val tab = if (baseTab.key == "chart_variety") {
@@ -877,10 +960,14 @@ class MainViewModel : ViewModel() {
                 }
             } catch (e: TimeoutCancellationException) {
                 if (seq != trendSeq) return@launch
-                _trend.value = TrendState(loading = false, title = title, message = "连接超时，请检查网络后重试")
+                _trend.value = TrendState(
+                    loading = false, title = title, message = "连接超时，请检查网络后重试", failed = true,
+                )
             } catch (e: Exception) {
                 if (seq != trendSeq) return@launch
-                _trend.value = TrendState(loading = false, title = title, message = e.message ?: "加载失败")
+                _trend.value = TrendState(
+                    loading = false, title = title, message = "加载失败：${e.message ?: "请稍后重试"}", failed = true,
+                )
             }
         }
     }

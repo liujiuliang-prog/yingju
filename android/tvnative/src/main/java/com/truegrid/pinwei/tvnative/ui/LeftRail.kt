@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.focused
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -124,6 +125,7 @@ fun LeftRail(
                     tab = tab,
                     selected = selected,
                     onClick = { onTab(tab) },
+                    onFocused = { if (!selected) onTab(tab) },
                     attachRequester = if (selected) railRequester else null,
                     contentRequester = contentRequester,
                 )
@@ -137,15 +139,16 @@ private fun RailNavItem(
     tab: RailTab,
     selected: Boolean,
     onClick: () -> Unit,
+    onFocused: () -> Unit,
     attachRequester: FocusRequester?,
     contentRequester: FocusRequester,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val active = selected || focused
     var mod = Modifier
         .width(96.dp)
         .clip(RoundedCornerShape(14.dp))
-        .background(if (focused) TvSpec.FocusBg else if (selected) TvSpec.Card else Color.Transparent)
+        // R44：selected 降权——不再铺底卡片色，只用 1dp 细边；focused 才是唯一显著态（FocusBg + 2dp 金边 + 放大）
+        .background(if (focused) TvSpec.FocusBg else Color.Transparent)
         .border(
             width = if (focused) 2.dp else if (selected) 1.dp else 0.dp,
             color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
@@ -159,20 +162,28 @@ private fun RailNavItem(
         .focusProperties { right = contentRequester }
         .padding(vertical = 10.dp, horizontal = 4.dp)
         .testTag("rail_${tab.name}")
-        .semantics { focused = focused }
-        .onFocusChanged { focused = it.isFocused }
+        .semantics {
+            focused = focused
+            this.selected = selected
+        }
+        .onFocusChanged {
+            val was = focused
+            focused = it.isFocused
+            // R44：焦点移动到哪个栏目即切换对应内容，无需再按 OK
+            if (it.isFocused && !was) onFocused()
+        }
         .clickable(onClick = onClick)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        RailGlyph(tab.glyph, if (active) TvSpec.Accent else TvSpec.Dim)
+        RailGlyph(tab.glyph, if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim)
         Text(
             tab.label(),
-            color = if (active) TvSpec.AccentLight else TvSpec.Dim,
+            color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim,
             fontSize = fs(17f),
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,

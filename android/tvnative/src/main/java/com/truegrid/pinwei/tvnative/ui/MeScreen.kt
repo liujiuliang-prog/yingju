@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,16 +37,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +73,12 @@ enum class MeSection(val key: String) {
     Logout("me_logout"),
 }
 
+/**
+ * R40：字号三档选项自身的预览字号（基准 20sp × 档位倍率）。
+ * 直接以 sp 传入按钮，不套全局 LocalFontScale，保证「标准 < 大 < 特大」稳定呈现。
+ */
+internal fun fontSizeOptionSp(f: FontSize): Float = 20f * f.scale
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MeScreen(
@@ -89,11 +95,12 @@ fun MeScreen(
     val themeKey by vm.themeModeKey.collectAsState()
     val savedAccounts by vm.savedAccounts.collectAsState()
     var section by remember { mutableStateOf(MeSection.Account) }
-    val firstMain = remember { FocusRequester() }
-    val subList = remember { FocusRequester() }
+    val backReq = remember { FocusRequester() }
+    val menuRequesters = remember { MeSection.entries.map { FocusRequester() } }
+    val subFirst = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }
-    // R33：进入「我的」即锚定首个可聚焦项（返回），避免覆盖层切换后焦点清空、D-pad 无响应
-    LaunchedEffect(Unit) { anchorFocus(firstMain, isFocused = { backFocused }) }
+    // R33/R39：进入「我的」即锚定返回按钮；D-pad 上/下链路显式闭环（返回 ⇄ 一级菜单）
+    LaunchedEffect(Unit) { anchorFocus(backReq, isFocused = { backFocused }) }
 
     Column(
         Modifier
@@ -101,19 +108,29 @@ fun MeScreen(
             .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
-        // 顶部轻量账号锚点（点击进账号管理）
+        // 顶部轻量账号锚点（仅展示，不可聚焦，避免出现无焦点环的隐形焦点站）
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
-            TvButton(t("back"), onClick = onBack, focusRequester = firstMain,
-                onFocusChanged = { backFocused = it })
+            TvButton(
+                t("back"),
+                onClick = onBack,
+                focusRequester = backReq,
+                onFocusChanged = { backFocused = it },
+                modifier = Modifier.focusProperties { down = menuRequesters.first() },
+            )
             Spacer(Modifier.width(20.dp))
+            // R41：装饰头像改为中性底色 + 细边，不再用强调色实心黄块，避免被误认成焦点
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(TvSpec.Accent),
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(TvSpec.Panel)
+                    .border(1.dp, TvSpec.Border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("☺", color = TvSpec.OnAccent, fontSize = fs(26f))
+                Text("☺", color = TvSpec.AccentLight, fontSize = fs(24f))
             }
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.clickable { section = MeSection.Account }) {
+            Column {
                 Text(t("me_title"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 Text(
                     if (auth.isLoggedIn && auth.user != null) auth.user!!.username else t("guest"),
@@ -123,22 +140,25 @@ fun MeScreen(
         }
 
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            // 一级菜单：固定 8 项与顺序
+            // 一级菜单：固定 8 项与顺序；焦点移动即切换二级内容（R41）
             Column(
                 Modifier
                     .width(320.dp)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .focusGroup()
-                    .focusRestorer { firstMain },
+                    .focusRestorer { menuRequesters.first() },
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MeSection.entries.forEach { item ->
+                MeSection.entries.forEachIndexed { idx, item ->
                     MeMenuButton(
                         label = t(item.key),
-                        selected = section == item,
+                        isSelected = section == item,
                         onClick = { section = item },
-                        onRight = subList,
+                        onFocused = { if (section != item) section = item },
+                        requester = menuRequesters[idx],
+                        upRequester = if (idx == 0) backReq else menuRequesters[idx - 1],
+                        onRight = subFirst,
                     )
                 }
             }
@@ -154,51 +174,104 @@ fun MeScreen(
                     .padding(28.dp)
                     .verticalScroll(rememberScrollState())
                     .focusGroup()
-                    .focusRestorer { subList },
+                    .focusRestorer { subFirst },
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
                 when (section) {
-                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subList, onScanLogin, onPasswordLogin)
-                    MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subList)
-                    MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subList)
-                    MeSection.Update -> UpdateSection(vm, onOpenInfo, subList)
-                    MeSection.Help -> HelpSection(onOpenInfo, subList)
-                    MeSection.Feedback -> FeedbackSection(vm, auth, subList)
-                    MeSection.Donate -> Text(t("me_donate_placeholder"), color = TvSpec.Text, fontSize = fs(20f))
-                    MeSection.Logout -> LogoutSection(vm, auth, subList)
+                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subFirst, onScanLogin, onPasswordLogin)
+                    MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subFirst)
+                    MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subFirst)
+                    MeSection.Update -> UpdateSection(vm, onOpenInfo, subFirst)
+                    MeSection.Help -> HelpSection(onOpenInfo, subFirst)
+                    MeSection.Feedback -> FeedbackSection(vm, auth, subFirst)
+                    MeSection.Donate -> FocusableNotice(t("me_donate_placeholder"), subFirst)
+                    MeSection.Logout -> LogoutSection(vm, auth, subFirst)
                 }
             }
         }
     }
 }
 
+/**
+ * R39/R41：一级菜单项视觉语义拆分：
+ * - 选中态（当前所在栏目）：细金色竖条 + 浅金文字 + 1dp 细边，不做整块黄底；
+ * - 焦点态（遥控器当前所在）：统一金边 2dp + FocusBg + 轻微放大，全屏只此一处「焦点环」。
+ */
 @Composable
 private fun MeMenuButton(
     label: String,
-    selected: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
+    onFocused: () -> Unit,
+    requester: FocusRequester,
+    upRequester: FocusRequester,
     onRight: FocusRequester,
 ) {
+    var focused by remember { mutableStateOf(false) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            // R44：selected 仅 1dp 细边 + 4dp 竖条轻标识；focused 独享 2dp 金边 + FocusBg
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.AccentLight else if (isSelected) TvSpec.Accent else TvSpec.Border,
+                shape = RoundedCornerShape(10.dp),
+            )
+            .focusRequester(requester)
+            .focusProperties {
+                up = upRequester
+                right = onRight
+            }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .semantics { this.selected = isSelected }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .width(4.dp)
+                .height(22.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(if (isSelected) TvSpec.Accent else Color.Transparent),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            label,
+            color = if (focused) TvSpec.AccentLight else if (isSelected) TvSpec.Accent else TvSpec.Text,
+            fontSize = fs(21f),
+            fontWeight = if (isSelected || focused) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+/** 无动作信息块（打赏占位 / 游客登出提示）：可聚焦阅读并承接二级区锚点，确保每栏都有焦点落点 */
+@Composable
+private fun FocusableNotice(text: String, requester: FocusRequester) {
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused || selected) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
-            .focusProperties { right = onRight }
-            .padding(horizontal = 18.dp, vertical = 14.dp)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                if (focused) TvSpec.AccentLight else TvSpec.Border,
+                RoundedCornerShape(10.dp),
+            )
+            .focusRequester(requester)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
+            .focusable()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        Text(
-            label,
-            color = if (selected) TvSpec.OnAccent else TvSpec.Text,
-            fontSize = fs(21f),
-            fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
-        )
+        Text(text, color = if (focused) TvSpec.Text else TvSpec.Dim, fontSize = fs(18f))
     }
 }
 
@@ -288,31 +361,43 @@ private fun SettingsSection(
     val langOptions = listOf<Pair<String?, String>>(null to t("follow_system")) + UiLang.entries.map { it.code to it.label }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         langOptions.forEachIndexed { idx, (code, label) ->
-            TvButton(label, primary = langCode == code,
+            // 语言切换会整页重建文案，保留 OK 确认（R44 例外，已写入回执）；焦点环/选中态仍是统一视觉
+            TvButton(label, selected = langCode == code,
                 focusRequester = if (idx == 0) first else null,
                 onClick = { vm.setUiLang(code); vm.loadHome() })
         }
     }
     Spacer(Modifier.height(10.dp))
     Text(t("me_font_size"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FontSize.entries.forEach { f ->
-            TvButton(I18n.fontSizeLabel(lang, f), primary = fontSizeKey == f.key,
-                onClick = { vm.setFontSize(f.key) })
+            // R40：选项文字按各自档位倍率固定渲染（20sp × scale），不套全局字号，直观展示 标准 < 大 < 特大
+            TvButton(
+                I18n.fontSizeLabel(lang, f),
+                selected = fontSizeKey == f.key,
+                labelSize = fontSizeOptionSp(f).sp,
+                onClick = { vm.setFontSize(f.key) },
+                // R44：字号档位焦点移入即生效预览，无需 OK
+                onFocused = { if (fontSizeKey != f.key) vm.setFontSize(f.key) },
+            )
         }
     }
     Spacer(Modifier.height(10.dp))
     Text(t("me_theme"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ThemeMode.entries.forEach { m ->
-            TvButton(I18n.themeLabel(lang, m), primary = themeKey == m.key,
-                onClick = { vm.setThemeMode(m.key) })
+            TvButton(I18n.themeLabel(lang, m), selected = themeKey == m.key,
+                onClick = { vm.setThemeMode(m.key) },
+                // R44：主题档位焦点移入即生效
+                onFocused = { if (themeKey != m.key) vm.setThemeMode(m.key) },
+            )
         }
     }
 }
 
 @Composable
 private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, first: FocusRequester) {
+    val update by vm.update.collectAsState()
     Text(
         "${t("current_version")}：v${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_NAME} (${com.truegrid.pinwei.tvnative.BuildConfig.VERSION_CODE})",
         color = TvSpec.Dim, fontSize = fs(18f),
@@ -321,6 +406,24 @@ private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, fir
         TvButton(t("me_check_update"), primary = true, focusRequester = first,
             onClick = { vm.checkUpdate(auto = false) })
         TvButton(t("me_download_app"), onClick = { onOpenInfo(InfoKind.AppDownload) })
+    }
+    // R42：检查更新必须有可见结果（检查中 / 已是最新 / 发现新版本 / 失败原因），不再静默
+    val status: String? = when {
+        update.checking -> t("update_checking")
+        update.error != null -> "${t("update_check_failed")}：${update.error}"
+        update.info != null -> {
+            val v = update.info!!.latestVersion.ifBlank { update.info!!.latestCode.toString() }
+            "${t("update_found_new")} v$v"
+        }
+        update.checkedOnce && update.upToDate -> t("update_already_latest")
+        else -> null
+    }
+    if (status != null) {
+        Text(
+            status,
+            color = if (update.error != null) Color(0xFFE88B8B) else TvSpec.AccentLight,
+            fontSize = fs(19f),
+        )
     }
 }
 
@@ -342,7 +445,8 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
     TextField(
         value = content, onValueChange = { content = it; status = "" },
         label = { Text(t("me_feedback_content")) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
+        // 二级区首焦点落在内容输入框（提交按钮在内容为空时禁用，不能作为焦点锚点）
+        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp).focusRequester(first),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
             focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
@@ -359,7 +463,7 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
             focusedIndicatorColor = TvSpec.Accent, cursorColor = TvSpec.Accent,
         ),
     )
-    TvButton(t("feedback_submit"), primary = true, focusRequester = first,
+    TvButton(t("feedback_submit"), primary = true,
         enabled = content.isNotBlank() && !sending,
         onClick = {
             sending = true
@@ -377,7 +481,7 @@ private fun LogoutSection(vm: MainViewModel, auth: AuthState, first: FocusReques
     var confirm by remember { mutableStateOf(false) }
     Text(t("me_logout_hint"), color = TvSpec.Dim, fontSize = fs(18f))
     if (!auth.isLoggedIn) {
-        Text(t("login_to_sync"), color = TvSpec.Text, fontSize = fs(20f))
+        FocusableNotice(t("login_to_sync"), first)
     } else {
         TvButton(
             if (confirm) t("me_logout_confirm") else t("me_logout"),

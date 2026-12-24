@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
@@ -73,33 +75,66 @@ internal fun TvButton(
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
     onFocusChanged: (Boolean) -> Unit = {},
+    // R40：允许指定固定字号（如字号档位预览），默认走全局 fs(20f)
+    labelSize: androidx.compose.ui.unit.TextUnit? = null,
+    // R44：选项类按钮（字号/主题等）的选中态，降权为小圆点 + 淡色文字
+    selected: Boolean = false,
+    // R44：焦点移入即生效（选项类按钮免按 OK）
+    onFocused: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
+    // R44 统一视觉语法：focused 是唯一显著态（FocusBg + 2dp 金边 + 轻微放大）；
+    // primary / selected 均为轻量强调（不铺实心高亮），杜绝「第二焦点」观感。
     val bg = when {
         !enabled -> TvSpec.Card
-        primary && focused -> TvSpec.AccentLight
-        primary -> TvSpec.Accent
-        focused -> TvSpec.Panel
+        focused -> TvSpec.FocusBg
+        primary -> TvSpec.Accent.copy(alpha = 0.16f)
         else -> TvSpec.Card
     }
-    val fg = if (primary && enabled) TvSpec.OnAccent else if (focused) TvSpec.Text else TvSpec.Dim
+    val fg = when {
+        !enabled -> TvSpec.Dim
+        focused -> TvSpec.AccentLight
+        primary || selected -> TvSpec.AccentLight
+        else -> TvSpec.Text
+    }
+    val borderColor = when {
+        focused && enabled -> TvSpec.AccentLight
+        primary && enabled -> TvSpec.Accent
+        selected -> TvSpec.Accent
+        else -> TvSpec.Border
+    }
     var mod = modifier
         .graphicsLayer { val s = if (focused && enabled) 1.04f else 1f; scaleX = s; scaleY = s }
         .clip(RoundedCornerShape(10.dp))
         .background(bg)
         .border(
-            width = if (focused) 2.dp else 1.dp,
-            color = if (focused) TvSpec.Accent else TvSpec.Border,
+            width = if (focused && enabled) 2.dp else 1.dp,
+            color = borderColor,
             shape = RoundedCornerShape(10.dp),
         )
         .padding(horizontal = 20.dp, vertical = 12.dp)
     // R33：requester 置于 clickable（唯一 focus target）之前，才能被真正 attach
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
     mod = mod
-        .onFocusChanged { focused = it.isFocused; onFocusChanged(it.isFocused) }
+        .semantics { this.selected = selected }
+        .onFocusChanged {
+            val was = focused
+            focused = it.isFocused
+            onFocusChanged(it.isFocused)
+            if (it.isFocused && !was) onFocused?.invoke()
+        }
         .clickable(enabled = enabled, onClick = onClick)
-    Box(mod, contentAlignment = Alignment.Center) {
-        Text(text, color = fg, fontSize = fs(20f), fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium)
+    Row(mod, verticalAlignment = Alignment.CenterVertically) {
+        if (selected) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(TvSpec.Accent),
+            )
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(text, color = fg, fontSize = labelSize ?: fs(20f), fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium)
     }
 }
 

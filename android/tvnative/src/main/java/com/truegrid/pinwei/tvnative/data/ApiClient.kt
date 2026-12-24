@@ -17,6 +17,13 @@ import java.util.concurrent.TimeUnit
 object ApiClient {
     private const val BASE = "https://api.truegrid.cc.cd"
 
+    /** 网页同源地址：后端 /v1/filter/query 等接口对无 Origin/Referer 的请求返回 403（R47） */
+    private const val WEB_ORIGIN = "https://truegrid.cc.cd"
+
+    /** 运行期基址（单测可指向本地回环服务，正式运行恒为 BASE） */
+    @Volatile
+    internal var baseUrl: String = BASE
+
     /** 当前界面语言（FB-054/058）：由 ViewModel 按用户选择/系统语言设置，驱动后端 lang 参数 */
     @Volatile var uiLang: String = "zh"
 
@@ -31,8 +38,10 @@ object ApiClient {
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
     private suspend fun getJson(path: String): JSONObject = withContext(Dispatchers.IO) {
         val req = Request.Builder()
-            .url(BASE + path)
+            .url(baseUrl + path)
             .header("User-Agent", "PinweiAndroid-TV/2.0")
+            .header("Origin", WEB_ORIGIN)
+            .header("Referer", "$WEB_ORIGIN/")
             .build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw RuntimeException("HTTP ${resp.code} for $path")
@@ -44,8 +53,10 @@ object ApiClient {
     /** 通用 POST（JSON body），返回 JSONObject；HTTP 非 2xx 时抛 ApiException 带后端 error 文案 */
     private suspend fun postJson(path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
         val req = Request.Builder()
-            .url(BASE + path)
+            .url(baseUrl + path)
             .header("User-Agent", "PinweiAndroid-TV/2.0")
+            .header("Origin", WEB_ORIGIN)
+            .header("Referer", "$WEB_ORIGIN/")
             .post(body.toString().toRequestBody(JSON_MEDIA))
             .build()
         client.newCall(req).execute().use { resp ->
@@ -294,40 +305,38 @@ object ApiClient {
         lang: String = uiLang,
         exclude: List<Int> = emptyList(),
     ): CuratedResult = withContext(Dispatchers.IO) {
-        try {
-            val u = if (userId.isBlank()) "guest" else userId
-            val ex = exclude.map { kotlin.math.abs(it) }.distinct().joinToString(",")
-            if (kind == "movie" || kind == "tv") {
-                val path = (if (kind == "tv") "/v1/recommend/tv/curated" else "/v1/recommend/curated") +
-                    "?user_id=${enc(u)}&lang=${enc(lang)}&batch_seed=$batch&region=all&langTags=all" +
-                    (if (ex.isNotBlank()) "&exclude=${enc(ex)}" else "")
-                val d = getJson(path)
-                val counts = mutableMapOf<String, Int>()
-                d.optJSONObject("meta")?.optJSONObject("bucket_counts")?.let { c ->
-                    c.keys().forEach { counts[it] = c.optInt(it) }
-                }
-                CuratedResult(parseItems(d.optJSONArray("items")), counts)
-            } else {
-                val channel = if (kind == "anime") "anime" else "variety"
-                val body = JSONObject().apply {
-                    put("lang", lang)
-                    put("channel", channel)
-                    put("sort", "hot")
-                    put("offset", batch * 24)
-                    put("limit", 60)
-                }
-                val d = postJson("/v1/filter/query", body)
-                val exSet = exclude.map { kotlin.math.abs(it.toLong()) }.toSet()
-                val items = parseItems(d.optJSONArray("items"))
-                    .filter { w ->
-                        val n = w.itemKey.toLongOrNull()
-                        n == null || kotlin.math.abs(n) !in exSet
-                    }
-                    .take(24)
-                CuratedResult(items)
+        // R47：不再吞异常——网络 / 403 / 5xx 必须上抛给 loadHome 走「加载失败 + 重试」错误态，
+        // 只有后端明确返回空 items 才算「暂无推荐内容」，杜绝把请求失败伪装成空态。
+        val u = if (userId.isBlank()) "guest" else userId
+        val ex = exclude.map { kotlin.math.abs(it) }.distinct().joinToString(",")
+        if (kind == "movie" || kind == "tv") {
+            val path = (if (kind == "tv") "/v1/recommend/tv/curated" else "/v1/recommend/curated") +
+                "?user_id=${enc(u)}&lang=${enc(lang)}&batch_seed=$batch&region=all&langTags=all" +
+                (if (ex.isNotBlank()) "&exclude=${enc(ex)}" else "")
+            val d = getJson(path)
+            val counts = mutableMapOf<String, Int>()
+            d.optJSONObject("meta")?.optJSONObject("bucket_counts")?.let { c ->
+                c.keys().forEach { counts[it] = c.optInt(it) }
             }
-        } catch (e: Exception) {
-            CuratedResult()
+            CuratedResult(parseItems(d.optJSONArray("items")), counts)
+        } else {
+            val channel = if (kind == "anime") "anime" else "variety"
+            val body = JSONObject().apply {
+                put("lang", lang)
+                put("channel", channel)
+                put("sort", "hot")
+                put("offset", batch * 24)
+                put("limit", 60)
+            }
+            val d = postJson("/v1/filter/query", body)
+            val exSet = exclude.map { kotlin.math.abs(it.toLong()) }.toSet()
+            val items = parseItems(d.optJSONArray("items"))
+                .filter { w ->
+                    val n = w.itemKey.toLongOrNull()
+                    n == null || kotlin.math.abs(n) !in exSet
+                }
+                .take(24)
+            CuratedResult(items)
         }
     }
 
@@ -423,20 +432,20 @@ object ApiClient {
     /** 发现筛选（/v1/filter/query POST）：body 为筛选条件 JSON，返回 items+total */
     suspend fun filterQuery(filters: JSONObject, lang: String = uiLang): FilterResult =
         withContext(Dispatchers.IO) {
-            try {
-                val body = JSONObject().apply {
-                    put("lang", lang)
-                    put("limit", 60)
-                    put("offset", 0)
-                    // 合并调用方传入的筛选维度
-                    filters.keys().forEach { put(it, filters.opt(it)) }
-                }
-                val d = postJson("/v1/filter/query", body)
-                FilterResult(
-                    items = parseItems(d.optJSONArray("items")),
-                    total = d.optInt("total", 0),
-                )
-            } catch (e: Exception) { FilterResult() }
+            // R47：403 / 网络失败必须上抛（上层 doFilter / loadTrend 已各自捕获并显示错误态），
+            // 不能静默返回空列表让「筛选失败」显示成「没有找到符合条件的作品」。
+            val body = JSONObject().apply {
+                put("lang", lang)
+                put("limit", 60)
+                put("offset", 0)
+                // 合并调用方传入的筛选维度
+                filters.keys().forEach { put(it, filters.opt(it)) }
+            }
+            val d = postJson("/v1/filter/query", body)
+            FilterResult(
+                items = parseItems(d.optJSONArray("items")),
+                total = d.optInt("total", 0),
+            )
         }
 
     /** 榜单元数据（/v1/charts）：{charts: {key: {title,count}}} */
@@ -821,6 +830,13 @@ object ApiClient {
                 // 内置兜底：与 version.json 的 tv 条目一致。后端 Worker 尚未部署 /v1/app/version 时启用。
                 val fb = FALLBACK_UPDATE[platform] ?: FALLBACK_UPDATE["tv"]!!
                 val need = currentCode < fb.first
+                val reason = when (e) {
+                    is java.net.SocketTimeoutException -> "连不上更新服务器，网络超时了，请检查网络后重试"
+                    is java.net.UnknownHostException -> "连不上更新服务器，请检查家里的网络或 DNS"
+                    is java.io.IOException -> "网络连接中断，请检查网络后重试"
+                    is ApiException -> "更新服务暂不可用（${e.serverMessage}）"
+                    else -> "更新服务暂不可用，请稍后重试"
+                }
                 AppUpdateInfo(
                     platform = platform,
                     currentCode = currentCode,
@@ -833,6 +849,7 @@ object ApiClient {
                     downloadUrl = "https://truegrid.cc.cd/",
                     notes = "新增检查更新、强制升级、自动更新开关；扫码登录与账户分级菜单。",
                     fromServer = false,
+                    error = reason,
                 )
             }
         }

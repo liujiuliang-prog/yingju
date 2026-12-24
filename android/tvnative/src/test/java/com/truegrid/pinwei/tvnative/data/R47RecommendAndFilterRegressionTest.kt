@@ -1,0 +1,291 @@
+package com.truegrid.pinwei.tvnative.data
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.BufferedInputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+
+/**
+ * R47 回归：
+ * 1. 所有请求带网页同源 Origin/Referer（后端 /v1/filter/query 无 Origin 实测 403）；
+ * 2. 推荐 / 筛选失败不再被静默吞成空列表，必须上抛给状态层走「错误 + 重试」；
+ * 3. 推荐四类 × 游客/登录态均有数据时不为空；各类别 exclude 不串类；
+ * 4. 推荐失败时 HomeState.error 非空、rows 为空（与「真的没数据」的空态区分）。
+ *
+ * 离线桩：用 java.net.ServerSocket 手写极简 HTTP/1.1 服务（Robolectric 单测 classpath 无 JDK HttpServer）。
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class R47RecommendAndFilterRegressionTest {
+    private val dispatcher = StandardTestDispatcher()
+    private var oldBase = ""
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        oldBase = ApiClient.baseUrl
+    }
+
+    @After
+    fun tearDown() {
+        ApiClient.baseUrl = oldBase
+        Dispatchers.resetMain()
+    }
+
+    /** 极简本地 HTTP 桩：只支持非 chunked 请求体与 Content-Length 响应，够 OkHttp 单次 JSON 调用 */
+    private class MiniHttpServer(
+        private val handler: (method: String, path: String, headers: Map<String, String>, body: String) -> Pair<Int, String>,
+    ) {
+        private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        private val pool = Executors.newCachedThreadPool()
+        @Volatile private var running = true
+        val port: Int get() = server.localPort
+
+        fun start() {
+            pool.execute {
+                while (running) {
+                    val sock = try { server.accept() } catch (e: Exception) { break }
+                    pool.execute { handle(sock) }
+                }
+            }
+        }
+
+        fun stop() {
+            running = false
+            runCatching { server.close() }
+            pool.shutdownNow()
+        }
+
+        private fun readLine(input: BufferedInputStream): String? {
+            val sb = StringBuilder()
+            while (true) {
+                val b = input.read()
+                if (b == -1) return if (sb.isEmpty()) null else sb.toString()
+                if (b == '\n'.code) return sb.toString().trimEnd('\r')
+                sb.append(b.toChar())
+            }
+        }
+
+        private fun handle(sock: Socket) {
+            sock.use { s ->
+                runCatching {
+                    s.soTimeout = 5000
+                    val input = BufferedInputStream(s.getInputStream())
+                    val out = s.getOutputStream()
+                    val reqLine = readLine(input) ?: return
+                    val parts = reqLine.split(" ")
+                    val method = parts.getOrElse(0) { "" }
+                    val path = parts.getOrElse(1) { "/" }.substringBefore("?")
+                    val headers = mutableMapOf<String, String>()
+                    while (true) {
+                        val line = readLine(input) ?: break
+                        if (line.isEmpty()) break
+                        val idx = line.indexOf(':')
+                        if (idx > 0) headers[line.substring(0, idx).trim().lowercase()] = line.substring(idx + 1).trim()
+                    }
+                    val len = headers["content-length"]?.toIntOrNull() ?: 0
+                    val bodyBytes = ByteArray(len)
+                    var read = 0
+                    while (read < len) {
+                        val n = input.read(bodyBytes, read, len - read)
+                        if (n <= 0) break
+                        read += n
+                    }
+                    val (code, body) = handler(method, path, headers, String(bodyBytes))
+                    val bytes = body.toByteArray(Charsets.UTF_8)
+                    val reason = if (code in 200..299) "OK" else if (code == 403) "Forbidden" else "Error"
+                    val head = "HTTP/1.1 $code $reason\r\n" +
+                        "Content-Type: application/json; charset=utf-8\r\n" +
+                        "Content-Length: ${bytes.size}\r\n" +
+                        "Connection: close\r\n\r\n"
+                    out.write(head.toByteArray(Charsets.US_ASCII))
+                    out.write(bytes)
+                    out.flush()
+                }
+            }
+        }
+    }
+
+    private fun itemsJson(count: Int, start: Int = 1): String {
+        val arr = JSONArray()
+        for (i in start until start + count) {
+            arr.put(JSONObject().put("id", i).put("title", "作品$i").put("work_type", "movie"))
+        }
+        return JSONObject().put("items", arr).put("total", count).toString()
+    }
+
+    @Test
+    fun requestsCarryWebOriginAndFilterQueryPropagates403() = runBlocking {
+        val seen = CopyOnWriteArrayList<String>()
+        val server = MiniHttpServer { method, path, headers, _ ->
+            val origin = headers["origin"]
+            val referer = headers["referer"]
+            seen.add("$method $path Origin=$origin Referer=$referer")
+            val ok = origin == "https://truegrid.cc.cd" && referer == "https://truegrid.cc.cd/"
+            when {
+                path == "/v1/recommend/curated" && ok -> 200 to itemsJson(2)
+                path == "/v1/filter/query" && ok -> 200 to itemsJson(2)
+                else -> 403 to JSONObject().put("error", "forbidden").toString()
+            }
+        }
+        server.start()
+        try {
+            ApiClient.baseUrl = "http://127.0.0.1:${server.port}"
+            val rec = ApiClient.curatedRecommend(kind = "movie", userId = "guest", lang = "zh")
+            assertEquals(2, rec.items.size)
+            val filt = ApiClient.filterQuery(JSONObject().put("channel", "movie"))
+            assertEquals(2, filt.items.size)
+            assertTrue(
+                "请求必须携带网页同源 Origin/Referer：$seen",
+                seen.any { it.contains("Origin=https://truegrid.cc.cd") && it.contains("Referer=https://truegrid.cc.cd/") },
+            )
+        } finally {
+            server.stop()
+        }
+
+        // 模拟后端 403（无 Origin 时真实返回）：必须抛错，不能被吞成空结果
+        val deny = MiniHttpServer { _, _, _, _ ->
+            403 to JSONObject().put("error", "origin required").toString()
+        }
+        deny.start()
+        try {
+            ApiClient.baseUrl = "http://127.0.0.1:${deny.port}"
+            var recoErr: Throwable? = null
+            try {
+                ApiClient.curatedRecommend(kind = "variety", userId = "guest", lang = "zh")
+            } catch (e: Throwable) {
+                recoErr = e
+            }
+            assertNotNull("variety 推荐 403 必须上抛而非返回空批次", recoErr)
+            var filterErr: Throwable? = null
+            try {
+                ApiClient.filterQuery(JSONObject().put("channel", "anime"))
+            } catch (e: Throwable) {
+                filterErr = e
+            }
+            assertNotNull("筛选 403 必须上抛而非返回空列表", filterErr)
+        } finally {
+            deny.stop()
+        }
+    }
+
+    @Test
+    fun varietyAndAnimeRecommendUseFilterQueryAndExcludeClientSide() = runBlocking {
+        val server = MiniHttpServer { _, _, _, _ -> 200 to itemsJson(60) }
+        server.start()
+        try {
+            ApiClient.baseUrl = "http://127.0.0.1:${server.port}"
+            for (kind in listOf("variety", "anime")) {
+                val r = ApiClient.curatedRecommend(kind = kind, batch = 0, userId = "guest", lang = "zh", exclude = listOf(1, 2, 3))
+                assertEquals("$kind 应取满一批 24 部", 24, r.items.size)
+                assertEquals("$kind 应排除 exclude 中的 1/2/3，首项为 4", 4L, r.items.first().id)
+            }
+        } finally {
+            server.stop()
+        }
+    }
+
+    private fun freshVm(): MainViewModel {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val vm = MainViewModel()
+        vm.updateFetchForTest = { AppUpdateInfo(fromServer = false) }
+        vm.init(ctx)
+        vm.setUiLang("zh")
+        return vm
+    }
+
+    private fun sampleBatch(): ApiClient.CuratedResult =
+        ApiClient.CuratedResult(items = (1..24).map {
+            WorkItem(
+                id = it.toLong(), title = "作品$it", poster = null, workType = "movie",
+                year = 2024, douban = null, voteAvg = null, scoreSrc = null, genres = null,
+                reason = null, runtime = null, region = null, slot = null, slotKey = null,
+            )
+        })
+
+    @Test
+    fun homeLoadsFourKindsForGuestAndLoginWithNonEmptyRows() = runTest(dispatcher.scheduler) {
+        // 防止任何未注入的 ApiClient 调用（geo / routing / taste）打到线上：本地桩回空 JSON
+        val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+        suspend fun assertAllKinds(loggedIn: Boolean) {
+            val vm = freshVm()
+            if (loggedIn) {
+                vm.pairCreateForTest = { _, _ -> PairCodeInfo(code = "c-r47", expiresIn = 600) }
+                vm.pairPollForTest = { _ ->
+                    listOf(PairMessage(type = "login", token = "tok-r47", user = UserProfile(userId = "u-r47", username = "观影者")))
+                }
+                vm.startPairLogin()
+                runCurrent()
+                assertTrue("登录态应已建立", vm.auth.value.isLoggedIn)
+            }
+            val calls = mutableListOf<Triple<String, String, List<Int>>>()
+            vm.curatedForTest = { kind, _, userId, _, exclude ->
+                calls.add(Triple(kind, userId, exclude))
+                sampleBatch()
+            }
+            // 初始 HomeState.loading 默认 true（loadHome 完成前的占位），先落到空闲再去加载
+            vm.seedHomeForTest(vm.home.value.copy(loading = false))
+            for ((kind, _) in MainViewModel.RECO_KINDS) {
+                if (vm.home.value.recoKind == kind) vm.loadHome() else vm.selectRecoKind(kind)
+                runCurrent()
+                val st = vm.home.value
+                assertNull("${if (loggedIn) "登录" else "游客"}/$kind 不应报错：${st.error}", st.error)
+                assertTrue("${if (loggedIn) "登录" else "游客"}/$kind 应有数据行", st.rows.isNotEmpty())
+                assertTrue("${if (loggedIn) "登录" else "游客"}/$kind 首行应非空", st.rows.first().items.isNotEmpty())
+            }
+            // 四类都请求到，且游客 guest / 登录 uid 正确
+            assertEquals(4, calls.map { it.first }.distinct().size)
+            val expectedUser = if (loggedIn) "u-r47" else "guest"
+            assertTrue(calls.all { it.second == expectedUser })
+            // 类别切到综艺时，首批 exclude 不应混入电影的已看 id（不串类）
+            val varietyFirst = calls.firstOrNull { it.first == "variety" }
+            assertTrue("综艺首批 exclude 不应串入电影已看：$varietyFirst", varietyFirst != null && varietyFirst.third.isEmpty())
+        }
+        assertAllKinds(loggedIn = false)
+        assertAllKinds(loggedIn = true)
+        } finally {
+            stub.stop()
+        }
+    }
+
+    @Test
+    fun homeLoadFailureSurfacesErrorInsteadOfEmptyState() = runTest(dispatcher.scheduler) {
+        val vm = freshVm()
+        vm.seedHomeForTest(vm.home.value.copy(loading = false))
+        vm.curatedForTest = { _, _, _, _, _ -> throw RuntimeException("HTTP 403 for /v1/filter/query") }
+        vm.selectRecoKind("variety")
+        runCurrent()
+        val st = vm.home.value
+        assertTrue("推荐失败必须有错误态：${st.error}", st.error != null && st.error!!.contains("加载失败"))
+        assertTrue("失败时不应伪装成有数据", st.rows.isEmpty())
+        assertTrue(!st.loading)
+    }
+}

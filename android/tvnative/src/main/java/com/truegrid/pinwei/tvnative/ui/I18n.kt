@@ -135,6 +135,7 @@ object I18n {
         "no_player" to "本机没有可用播放器", "confirm" to "确认", "cancel" to "取消",
         "lang_zh" to "中文", "lang_trad" to "繁體中文", "lang_en" to "English", "lang_ja" to "日本語", "lang_ko" to "한국어",
         "sort_by" to "排序",
+        "filter_type" to "类型", "done" to "完成",
         "more_filter" to "更多筛选",
         "less_filter" to "收起筛选",
         "region" to "地区",
@@ -154,6 +155,12 @@ object I18n {
         "expand_v" to "展开 ▾",
         "collapse_u" to "收起 ▴",
         "follow_system" to "跟随系统",
+        "update_checking" to "检查中…", "update_check_failed" to "检查更新失败",
+        "update_found_new" to "发现新版本", "update_already_latest" to "已是最新版本",
+        "download_open_page" to "打开下载页", "download_copy_link" to "复制下载地址",
+        "download_copied" to "已复制下载地址",
+        "download_no_browser" to "本机没有可用浏览器，请用手机扫码下载",
+        "download_scan_hint" to "用手机扫一扫，打开下载页", "download_qr_desc" to "下载二维码",
     )
 
     private val hant = mapOf(
@@ -227,6 +234,7 @@ object I18n {
         "no_player" to "本機沒有可用播放器", "confirm" to "確認", "cancel" to "取消",
         "lang_zh" to "中文", "lang_trad" to "繁體中文", "lang_en" to "English", "lang_ja" to "日本語", "lang_ko" to "한국어",
         "sort_by" to "排序",
+        "filter_type" to "類型", "done" to "完成",
         "more_filter" to "更多篩選",
         "less_filter" to "收起篩選",
         "region" to "地區",
@@ -246,6 +254,12 @@ object I18n {
         "expand_v" to "展開 ▾",
         "collapse_u" to "收起 ▴",
         "follow_system" to "跟隨系統",
+        "update_checking" to "檢查中…", "update_check_failed" to "檢查更新失敗",
+        "update_found_new" to "發現新版本", "update_already_latest" to "已是最新版本",
+        "download_open_page" to "開啟下載頁", "download_copy_link" to "複製下載連結",
+        "download_copied" to "已複製下載連結",
+        "download_no_browser" to "本機沒有可用瀏覽器，請用手機掃碼下載",
+        "download_scan_hint" to "用手機掃一掃，開啟下載頁", "download_qr_desc" to "下載二維碼",
     )
 
     private val en = mapOf(
@@ -320,6 +334,7 @@ object I18n {
         "no_player" to "No player available on this device", "confirm" to "OK", "cancel" to "Cancel",
         "lang_zh" to "中文", "lang_trad" to "繁體中文", "lang_en" to "English", "lang_ja" to "日本語", "lang_ko" to "한국어",
         "sort_by" to "Sort",
+        "filter_type" to "Type", "done" to "Done",
         "more_filter" to "More Filters",
         "less_filter" to "Fewer Filters",
         "region" to "Region",
@@ -339,6 +354,12 @@ object I18n {
         "expand_v" to "Expand ▾",
         "collapse_u" to "Collapse ▴",
         "follow_system" to "Follow system",
+        "update_checking" to "Checking…", "update_check_failed" to "Update check failed",
+        "update_found_new" to "New version available", "update_already_latest" to "You are up to date",
+        "download_open_page" to "Open Download Page", "download_copy_link" to "Copy Download Link",
+        "download_copied" to "Download link copied",
+        "download_no_browser" to "No browser on this device — scan the QR code with your phone",
+        "download_scan_hint" to "Scan with your phone to open the download page", "download_qr_desc" to "Download QR code",
     )
 
     private val ja = mapOf(
@@ -412,6 +433,7 @@ object I18n {
         "no_player" to "再生アプリがありません", "confirm" to "確認", "cancel" to "キャンセル",
         "lang_zh" to "中文", "lang_trad" to "繁體中文", "lang_en" to "English", "lang_ja" to "日本語", "lang_ko" to "한국어",
         "sort_by" to "並び替え",
+        "filter_type" to "タイプ", "done" to "完了",
         "more_filter" to "詳細絞り込み",
         "less_filter" to "絞り込みを閉じる",
         "region" to "地域",
@@ -431,6 +453,12 @@ object I18n {
         "expand_v" to "展開 ▾",
         "collapse_u" to "閉じる ▴",
         "follow_system" to "システムに従う",
+        "update_checking" to "確認中…", "update_check_failed" to "更新確認に失敗しました",
+        "update_found_new" to "新しいバージョンがあります", "update_already_latest" to "最新バージョンです",
+        "download_open_page" to "ダウンロードページを開く", "download_copy_link" to "ダウンロードリンクをコピー",
+        "download_copied" to "ダウンロードリンクをコピーしました",
+        "download_no_browser" to "この端末にブラウザがありません。スマホでスキャンしてください",
+        "download_scan_hint" to "スマホでスキャンしてダウンロードページへ", "download_qr_desc" to "ダウンロード QR コード",
     )
 
     private val ko = mapOf(
@@ -504,6 +532,7 @@ object I18n {
         "no_player" to "재생 앱이 없습니다", "confirm" to "확인", "cancel" to "취소",
         "lang_zh" to "中文", "lang_trad" to "繁體中文", "lang_en" to "English", "lang_ja" to "日本語", "lang_ko" to "한국어",
         "sort_by" to "정렬",
+        "filter_type" to "유형", "done" to "완료",
         "more_filter" to "상세 필터",
         "less_filter" to "필터 접기",
         "region" to "지역",
@@ -523,6 +552,12 @@ object I18n {
         "expand_v" to "펼치기 ▾",
         "collapse_u" to "접기 ▴",
         "follow_system" to "시스템 설정",
+        "update_checking" to "확인 중…", "update_check_failed" to "업데이트 확인 실패",
+        "update_found_new" to "새 버전이 있습니다", "update_already_latest" to "최신 버전입니다",
+        "download_open_page" to "다운로드 페이지 열기", "download_copy_link" to "다운로드 링크 복사",
+        "download_copied" to "다운로드 링크를 복사했습니다",
+        "download_no_browser" to "이 기기에 브라우저가 없습니다. 휴대폰으로 스캔하세요",
+        "download_scan_hint" to "휴대폰으로 스캔해 다운로드 페이지 열기", "download_qr_desc" to "다운로드 QR 코드",
     )
 
     private val tables = mapOf(

@@ -249,7 +249,8 @@ private fun PinweiTvApp(
         Screen.ScanLogin -> ScanLoginPanel(
             vm = inputVm,
             onSwitchToPassword = { screen = Screen.AuthForm(isRegister = false) },
-            onBack = { screen = Screen.Home },
+            // R38：离开扫码页即停止旧码轮询并清态，避免下次进入残留过期码/旧成功态
+            onBack = { inputVm.cancelPairLogin(); screen = Screen.Home },
         )
 
         Screen.RemoteInput -> RemoteInputPanel(

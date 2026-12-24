@@ -404,6 +404,8 @@ data class AppUpdateInfo(
     val notes: String = "",
     val updated: String = "",
     val fromServer: Boolean = true,
+    /** 服务端不可达/兜底时记录原因（R42：手动检查必须给可见反馈，不静默） */
+    val error: String? = null,
 ) {
     /** 是否强制：服务端 force 或低于最低支持版本 */
     val isForced: Boolean get() = force || (minCode > 0 && currentCode < minCode)
