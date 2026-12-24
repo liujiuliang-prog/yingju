@@ -15,6 +15,14 @@ import coil.memory.MemoryCache
  * 图片分档（T0/T1/T2）由 PosterCard 按 w342/w500/w780 换档实现，配合此处缓存上限。
  */
 class PinweiTvApp : Application(), ImageLoaderFactory {
+    companion object {
+        /** 1G/低内存盒（memoryClass <= 128MB）：T2 压至 T1 档，避免解码大图 OOM（§9.2） */
+        fun isLowMemoryDevice(context: Context): Boolean {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            return (am?.memoryClass ?: 32) <= 128
+        }
+    }
+
     override fun newImageLoader(): ImageLoader {
         val am = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
         val memoryClassMb = am?.memoryClass ?: 32

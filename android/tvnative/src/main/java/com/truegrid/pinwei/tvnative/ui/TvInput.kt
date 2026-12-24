@@ -203,10 +203,15 @@ fun Modifier.draggableRow(state: LazyListState): Modifier {
     }
 }
 
-/** 按 Tier 把 TMDB w342 换成 w500/w780；T0 返回 null（不发网络请求，本地色块占位） */
-fun posterUrlForTier(base: String?, tier: PosterTier): String? {
+/** 按 Tier 把 TMDB w342 换成 w500/w780；T0 返回 null（不发网络请求，本地色块占位）。
+ *  低内存设备（§9.2）把 T2 压至 w500、T1 压至 w342。 */
+fun posterUrlForTier(base: String?, tier: PosterTier, lowMemory: Boolean = false): String? {
     if (base.isNullOrBlank()) return null
     if (tier == PosterTier.T0) return null
-    val size = if (tier == PosterTier.T2) "w780" else "w500"
+    val size = when {
+        lowMemory && tier == PosterTier.T1 -> "w342"
+        lowMemory || tier == PosterTier.T1 -> "w500"
+        else -> "w780"
+    }
     return base.replace(Regex("/t/p/w\\d+/"), "/t/p/$size/")
 }

@@ -57,7 +57,7 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
  * 推荐页（R21 栏目向手机对齐「推荐」；R24 内容与手机同源；R23 焦点链路重做）：
  * - 数据由 MainViewModel 调与手机完全相同的 /v1/recommend/<kind>/curated 与 filter/query 推出；
  * - 四类切换（电影/电视剧/综艺/动画）与「换一批」与手机端同口径；
- * - 不用 focusRestorer / focusProperties.exit，避免未 attach 的 FocusRequester 导致焦点搜索异常；
+ * - 行级 focusRestorer（§10），首卡显式 ← 回左栏，首行 Up 路由左栏、末行 Down 拦截；
  * - 首张海报按 ← 显式回左栏，内容区顶栏由 MainScaffold 常驻管理。
  */
 @Composable

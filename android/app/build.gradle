@@ -37,8 +37,8 @@ android {
         applicationId 'com.truegrid.pinwei'
         minSdk 21          // 覆盖老手机与多数 Android TV 盒子（Android 5.0+）
         targetSdk 34
-        versionCode 43
-        versionName '1.0.41'
+        versionCode 44
+        versionName '1.0.42'
         // 方向默认竖屏（phone 继承，tv/tvx5 flavor 覆盖为 landscape）。
         // 放 defaultConfig 保证所有变体都有这两个 key，避免跨维度 flavor 整体赋值互相覆盖。
         // launcherActivity：tvx5 变体切到 X5 内核版 Activity，其余变体用系统 WebView 版。

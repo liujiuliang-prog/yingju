@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.truegrid.pinwei.tvnative.PinweiTvApp
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
@@ -86,7 +87,7 @@ fun PosterCard(
         label = "cardScale",
     )
     val shape = RoundedCornerShape(10.dp)
-    val imageUrl = posterUrlForTier(item.poster, tier)
+    val imageUrl = posterUrlForTier(item.poster, tier, PinweiTvApp.isLowMemoryDevice(context))
 
     Column(
         modifier = modifier

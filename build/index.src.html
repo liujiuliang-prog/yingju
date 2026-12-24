@@ -6889,6 +6889,8 @@ function mobileMenuRootNodes(root){
       {id:'all',label:'全部',act:()=>{goto('search');setTimeout(()=>$('#q-top')?.focus(),80);}},
       {id:'movie',label:'电影',act:()=>{state.searchScope='movie';goto('search');renderSearchSide();}},
       {id:'tv',label:'电视剧',act:()=>{state.searchScope='tv';goto('search');renderSearchSide();}},
+      {id:'variety',label:'综艺',act:()=>{state.searchScope='variety';goto('search');renderSearchSide();}},
+      {id:'anime',label:'动画',act:()=>{state.searchScope='anime';goto('search');renderSearchSide();}},
       {id:'person',label:'人名搜索',act:()=>{state.searchScope='person';goto('search');renderSearchSide();}}
     ];
   }
@@ -7178,7 +7180,7 @@ function renderAccountTree(){
 // 搜索左栏：范围（全部/电影/电视剧/人名）+ 输入框；右侧只显示结果。
 function renderSearchSide(){
   const seg=$('#search-scope'); if(!seg)return;
-  const scopes=[['all','全部'],['movie','电影'],['tv','电视剧'],['person','人名搜索']];
+  const scopes=[['all','全部'],['movie','电影'],['tv','电视剧'],['variety','综艺'],['anime','动画'],['person','人名搜索']];
   seg.innerHTML=scopes.map(([v,l])=>`<button class="focusable ${state.searchScope===v?'on':''}" data-search-scope="${v}">${esc(t(l))}</button>`).join('');
   $$('[data-search-scope]',seg).forEach(b=>b.onclick=()=>{
     state.searchScope=b.dataset.searchScope;
@@ -7199,6 +7201,8 @@ function recoKindPrimaryHTML(){
   </div>`;
 }
 function recoFilterBarHTML(){
+  // §3.1：推荐页不套筛选控件、删除「再次测试偏好」；与 Android 资产同步
+  return '';
   const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t(l))}</option>`).join('');
   return `<div class="reco-tools" id="reco-tools">
     <div class="reco-filters">
@@ -7217,8 +7221,8 @@ function bindRecoTools(scope){
   // v1.20：可传入限定范围（横版传 #tv-reco-kind）；默认竖版。
   // v1.0.27（021）：竖版电影/电视剧切换已提升为页面顶部 .reco-kind-primary，
   // 与筛选条 #reco-tools 分离——绑定范围取 #page-home 全页，确保一级切换按钮可点。
-  const box=scope||$('#page-home'); if(!box||box._bound)return;
-  box._bound=true;
+  const box=scope||$('#page-home'); if(!box)return;
+  // §3.1/R22：每次重渲染重写 innerHTML，必须重新绑定类型切换，不能用 _bound 守卫跳过
   $$('[data-reco-kind]',box).forEach(b=>b.onclick=()=>{
     const k=b.dataset.recoKind; if(k===state.recKind)return;
     state.recKind=k; resetCurated(); renderHome();
@@ -8367,9 +8371,9 @@ async function doSearch(q){
   box.innerHTML=`<div class="skeleton" style="height:180px"></div>`;
   try{
     // 人物搜索独立轻量接口，与作品搜索并行；任一失败不影响另一路。
-    const needWorks=scope==='all'||scope==='movie'||scope==='tv';
+    const needWorks=scope==='all'||scope==='movie'||scope==='tv'||scope==='variety'||scope==='anime';
     const needPeople=scope==='all'||scope==='person';
-    const apiScope=scope==='movie'?'movie':scope==='tv'?'tv':'all';
+    const apiScope=(scope==='movie'||scope==='tv'||scope==='variety'||scope==='anime')?scope:'all';
     const [d,pd,dz]=await Promise.all([
       needWorks?api('/v1/search?scope='+apiScope+'&q='+encodeURIComponent(q)+'&limit=24').then(asObj).catch(()=>({exact:[],title:[],people:[]})):Promise.resolve({exact:[],title:[],people:[]}),
       needPeople?api('/v1/person/search?q='+encodeURIComponent(q)+'&limit=10&lang='+encodeURIComponent(state.lang.api||state.lang.code)).then(asObj).catch(()=>({persons:[]})):Promise.resolve({persons:[]}),

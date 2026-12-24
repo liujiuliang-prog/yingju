@@ -9700,7 +9700,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function renderSearchSide() {
     var seg = $('#search-scope');
     if (!seg) return;
-    var scopes = [['all', '全部'], ['movie', '电影'], ['tv', '电视剧'], ['person', '人名搜索']];
+    var scopes = [['all', '全部'], ['movie', '电影'], ['tv', '电视剧'], ['variety', '综艺'], ['anime', '动画'], ['person', '人名搜索']];
     seg.innerHTML = scopes.map(function (_ref51) {
       var _ref52 = _slicedToArray(_ref51, 2),
         v = _ref52[0],
@@ -12124,9 +12124,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             scope = state.searchScope || 'all';
             box.innerHTML = "<div class=\"skeleton\" style=\"height:180px\"></div>";
             _context50.p = 3;
-            needWorks = scope === 'all' || scope === 'movie' || scope === 'tv';
+            needWorks = scope === 'all' || scope === 'movie' || scope === 'tv' || scope === 'variety' || scope === 'anime';
             needPeople = scope === 'all' || scope === 'person';
-            apiScope = scope === 'movie' ? 'movie' : scope === 'tv' ? 'tv' : 'all';
+            apiScope = scope === 'movie' || scope === 'tv' || scope === 'variety' || scope === 'anime' ? scope : 'all';
             _context50.n = 4;
             return Promise.all([needWorks ? api('/v1/search?scope=' + apiScope + '&q=' + encodeURIComponent(q) + '&limit=24').then(asObj).catch(function () {
               return {
