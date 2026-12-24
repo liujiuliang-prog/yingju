@@ -65,6 +65,7 @@ import com.truegrid.pinwei.tvnative.ui.SearchScreen
 import com.truegrid.pinwei.tvnative.ui.RemoteInputPanel
 import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
+import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
 import com.truegrid.pinwei.tvnative.ui.UpdateDialog
 
 class MainActivity : ComponentActivity() {
@@ -120,7 +121,8 @@ class MainActivity : ComponentActivity() {
      * 仅保留 ACTION_DOWN 的默认分发，不拦截任何按键。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        return super.dispatchKeyEvent(event)
+        // 参照 Freshtube：在 Activity 入口统一归一非标遥控器键码，再交给焦点树
+        return super.dispatchKeyEvent(translateRemoteKey(event))
     }
 }
 

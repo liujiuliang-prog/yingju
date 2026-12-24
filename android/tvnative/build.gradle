@@ -22,8 +22,8 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 42
-        versionName '2.34.0'
+        versionCode 43
+        versionName '2.35.0'
         // 配对码显示口径（用户已定）：测试版显示，正式版改为 false 隐藏。
         buildConfigField "boolean", "SHOW_PAIR_CODE", "true"
     }

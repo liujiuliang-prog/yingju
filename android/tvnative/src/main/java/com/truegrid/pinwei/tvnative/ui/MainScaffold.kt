@@ -168,7 +168,7 @@ private fun RailTopBar(
                     shape = RoundedCornerShape(12.dp),
                 )
                 .graphicsLayer { val s = if (qrFocused) 1.06f else 1f; scaleX = s; scaleY = s }
-                .focusProperties { left = contentRequester }
+                .focusProperties { left = contentRequester; right = FocusRequester.Cancel }
                 .padding(10.dp)
                 .testTag("topbar_qr")
                 .focusRequester(qrRequester)

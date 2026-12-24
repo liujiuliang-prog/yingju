@@ -213,4 +213,19 @@ class DpadFocusNavTest {
         rule.onNodeWithTag("poster_我猜你喜欢的电影_2").assertIsFocused()
         rule.onNodeWithTag("poster_我猜你喜欢的电影_1").assertIsNotFocused()
     }
+
+    @Test
+    fun remoteKeyTranslatorNormalizesNonStandardRemoteButtons() {
+        fun ev(code: Int) = KeyEvent(KeyEvent.ACTION_DOWN, code)
+        assertEquals(KeyEvent.KEYCODE_BACK, translateRemoteKey(ev(KeyEvent.KEYCODE_BUTTON_B)).keyCode)
+        assertEquals(KeyEvent.KEYCODE_BACK, translateRemoteKey(ev(KeyEvent.KEYCODE_ESCAPE)).keyCode)
+        assertEquals(KeyEvent.KEYCODE_DPAD_CENTER, translateRemoteKey(ev(KeyEvent.KEYCODE_BUTTON_A)).keyCode)
+        assertEquals(KeyEvent.KEYCODE_DPAD_CENTER, translateRemoteKey(ev(KeyEvent.KEYCODE_BUTTON_C)).keyCode)
+        // 标准键码与 ENTER 保持原样（Freshtube 实测：强转 ENTER 会误弹键盘导致 OK 失效）
+        assertEquals(KeyEvent.KEYCODE_ENTER, translateRemoteKey(ev(KeyEvent.KEYCODE_ENTER)).keyCode)
+        assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, translateRemoteKey(ev(KeyEvent.KEYCODE_DPAD_RIGHT)).keyCode)
+        // 非按下/抬起事件（如长按重复之外）原样透传
+        val move = KeyEvent(KeyEvent.ACTION_MULTIPLE, KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals(KeyEvent.KEYCODE_BUTTON_A, translateRemoteKey(move).keyCode)
+    }
 }

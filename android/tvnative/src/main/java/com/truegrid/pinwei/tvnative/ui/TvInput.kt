@@ -53,6 +53,28 @@ enum class PosterTier { T0, T1, T2 }
 /** 滚动降级档：正常 / 降档 / 快速滑动 */
 enum class ScrollDegradeLevel { NORMAL, REDUCED, FAST_FLING }
 
+/**
+ * 参照 Freshtube GlobalKeyTranslator 的确定性按键归一（只补键码兼容，不吞任何事件）：
+ * - Shield / 部分国产 USB 遥控器 / 手柄：BUTTON_B / ESCAPE → BACK；
+ * - BUTTON_A / BUTTON_C → DPAD_CENTER（OK）。
+ * 故意不映射 ENTER：Freshtube 实测部分盒子（如 G20s）把 ENTER 强转 DPAD_CENTER
+ * 会导致输入框误弹键盘、OK 失效；ENTER 已包含在 DpadKeyCodes 中可直接工作。
+ * minSdk 21 无 KeyEvent.changeKeyCode，按全参数构造等价事件。
+ */
+fun translateRemoteKey(event: AndroidKeyEvent): AndroidKeyEvent {
+    if (event.action != AndroidKeyEvent.ACTION_DOWN && event.action != AndroidKeyEvent.ACTION_UP) return event
+    val mapped = when (event.keyCode) {
+        AndroidKeyEvent.KEYCODE_BUTTON_B, AndroidKeyEvent.KEYCODE_ESCAPE -> AndroidKeyEvent.KEYCODE_BACK
+        AndroidKeyEvent.KEYCODE_BUTTON_A, AndroidKeyEvent.KEYCODE_BUTTON_C -> AndroidKeyEvent.KEYCODE_DPAD_CENTER
+        else -> return event
+    }
+    return AndroidKeyEvent(
+        event.downTime, event.eventTime, event.action, mapped,
+        event.repeatCount, event.metaState, event.deviceId,
+        event.scanCode, event.flags, event.source,
+    )
+}
+
 /** 只认方向键+OK 为 Dpad 输入；音量键等不切模式，避免误伤（方案补充点2） */
 private val DpadKeyCodes = setOf(
     AndroidKeyEvent.KEYCODE_DPAD_UP,
