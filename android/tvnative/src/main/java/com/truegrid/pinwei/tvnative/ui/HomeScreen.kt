@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -222,7 +223,10 @@ private fun PosterRow(
             }
         }
         LazyRow(
-            modifier = Modifier.fillMaxWidth().draggableRow(listState),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRestorer { firstItemRequester }
+                .draggableRow(listState),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
             contentPadding = PaddingValues(vertical = 8.dp),

@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -131,8 +132,11 @@ private fun ResultLine(
     railRequester: FocusRequester?,
 ) {
     val listState = rememberLazyListState()
+    val firstRequester = remember { FocusRequester() }
     LazyRow(
-        modifier = Modifier.draggableRow(listState),
+        modifier = Modifier
+            .focusRestorer { firstRequester }
+            .draggableRow(listState),
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
         contentPadding = PaddingValues(vertical = 8.dp),
@@ -143,6 +147,7 @@ private fun ResultLine(
                 onClick = { onOpenDetail(item) },
                 inputMode = TvInputMode.Dpad,
                 modifier = Modifier
+                    .then(if (item == items.first()) Modifier.focusRequester(firstRequester) else Modifier)
                     .then(if (item == items.first() && railRequester != null) {
                         Modifier.focusProperties { left = railRequester }
                     } else Modifier),
