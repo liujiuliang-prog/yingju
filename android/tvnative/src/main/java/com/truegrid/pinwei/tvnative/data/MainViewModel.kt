@@ -15,12 +15,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-/** 首页 UI 状态（设计书 §11.1：主页＝纯推荐流；四栏平铺、各栏独立换批） */
+/** 首页 UI 状态（R24/R22：与手机版同源推荐，四类齐全、同口径换批） */
 data class HomeState(
     val loading: Boolean = true,
     val rows: List<ContentRow> = emptyList(),
     val error: String? = null,
     val switchingKey: String = "",    // 正在换批的栏目 key（空=未在换批）
+    val recoKind: String = "movie",   // movie / tv / variety / anime，与手机 RECO_KINDS 一致
+    val recoBatch: Int = 0,           // 与手机 state.curatedBatch 一致
+    val bucketCounts: Map<String, Int> = emptyMap(),
 )
 
 /** 浏览类栏目（搜索/发现/榜单/库）共用状态 */
@@ -538,61 +541,85 @@ class MainViewModel : ViewModel() {
         if (_inputMode.value != mode) _inputMode.value = mode
     }
 
+    /** 与手机版同源的推荐类别（R22：电影/电视剧/综艺/动画四类齐全，可自由来回切换） */
+    /** 本机会话内已推荐 id（与手机 state.curatedSeen 同口径，换批时累积、作为 exclude 传入） */
+    private val curatedSeen = mutableMapOf<String, MutableList<Int>>()
+
+    private fun recoExclude(kind: String): List<Int> {
+        val seenKey = if (kind == "tv") "tv" else "movie"
+        val seen = curatedSeen[seenKey].orEmpty()
+        val marked = _browse.value.markedWorks.mapNotNull { it.work.itemKey.toLongOrNull() }
+            .map { kotlin.math.abs(it).toInt() }
+        return (seen + marked).distinct().takeLast(300)
+    }
+
     /**
-     * 首页推荐流（定稿 v2 第二章：个性化三级算法为卖点，必须做）。
-     * 四栏平铺（电影/电视剧/综艺/动画），各栏独立换一批；
-     * 全局前置闸门剔除已看过/已收藏 → S/1/2/3 逐级计算 → 去重归位 → 逐级补足；
-     * 游客或无偏好时回落真实热门，绝不空显。
+     * R24 内容同源一致：TV 端推荐直接调用与手机版完全相同的后端接口与参数，
+     * 端上只做排版渲染，不再另起 filter/query + 端上三级算法，杜绝双端漂移。
+     * 相同条件（同为未登录 / 同一类型 / 同一换一批轮次 / 同一 exclude）下条目集合、顺序、数量一致。
      */
     fun loadHome() {
+        val cur = _home.value
+        val kind = cur.recoKind
+        val batch = cur.recoBatch
         viewModelScope.launch {
-            _home.value = HomeState(loading = true)
+            _home.value = cur.copy(loading = true, error = null, switchingKey = "")
             // IP 归属 / 唤起规则表并行加载（失败有兜底，不阻塞推荐流）
             launch { _geo.value = ApiClient.geo() }
             launch { ApiClient.appRoutingRules()?.let { _routingRules.value = it } }
             try {
-                withTimeout(30_000L) {
-                    val taste = runCatching { withTimeout(8_000L) { loadTaste() } }.getOrDefault(UserTaste())
-                    val pLevel = personLevel(taste)
-                    val extra = if (_auth.value.isLoggedIn) {
-                        runCatching { ApiClient.recommend(userId = _auth.value.user!!.userId, limit = 24).items }
-                            .getOrDefault(emptyList())
-                    } else emptyList()
-                    val rows = HOME_ROW_DEFS.mapNotNull { (key, title, channel) ->
-                        try {
-                            withTimeout(12_000L) {
-                                val pool = fetchHomePool(channel, 0, extra)
-                                if (taste.hasSignals) {
-                                    val ranked = PersonalizedRanker.rank(pool, taste, pLevel, 24)
-                                    if (ranked.isNotEmpty()) {
-                                        val top = ranked.count { it.level <= 1 }
-                                        val sub = (if (taste.derived) "派生口味" else "按你的口味") + " · 优先匹配 $top 部"
-                                        ContentRow(title, ranked.map { it.work }, key = key, offset = 0, subtitle = sub)
-                                    } else null
-                                } else {
-                                    val items = pool.take(24)
-                                    if (items.isNotEmpty()) ContentRow(title, items, key = key, offset = 0) else null
-                                }
-                            }
-                        } catch (e: Exception) { null }
+                withTimeout(25_000L) {
+                    val uid = if (_auth.value.isLoggedIn) _auth.value.user!!.userId else "guest"
+                    val res = ApiClient.curatedRecommend(
+                        kind = kind, batch = batch, userId = uid,
+                        lang = ApiClient.uiLang, exclude = recoExclude(kind),
+                    )
+                    val title = when (kind) {
+                        "tv" -> "我猜你喜欢的电视剧"
+                        "variety" -> "我猜你喜欢的综艺"
+                        "anime" -> "我猜你喜欢的动画"
+                        else -> "我猜你喜欢的电影"
                     }
-                    _home.value = HomeState(loading = false, rows = rows)
+                    val seenKey = if (kind == "tv") "tv" else "movie"
+                    val list = curatedSeen.getOrPut(seenKey) { mutableListOf() }
+                    list.addAll(res.items.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
+                    while (list.size > 200) list.removeAt(0)
+                    val rows = if (res.items.isNotEmpty()) {
+                        listOf(ContentRow(title = title, items = res.items, key = "reco_$kind", offset = batch))
+                    } else emptyList()
+                    _home.value = HomeState(
+                        loading = false, rows = rows, recoKind = kind,
+                        recoBatch = batch, bucketCounts = res.bucketCounts,
+                    )
                 }
             } catch (e: TimeoutCancellationException) {
-                _home.value = HomeState(loading = false, error = "连接超时，请检查网络后重试")
+                _home.value = cur.copy(loading = false, error = "连接超时，请检查网络后重试")
             } catch (e: Exception) {
-                _home.value = HomeState(loading = false, error = e.message ?: "加载失败")
+                _home.value = cur.copy(loading = false, error = e.message ?: "加载失败")
             }
         }
     }
 
-    /** 四栏定义（FB-040 改名 + D1 口径）：key / 显示标题 / 后端 channel */
-    private val HOME_ROW_DEFS = listOf(
-        Triple("movie", "电影推荐", "movie"),
-        Triple("series", "电视剧推荐", "series"),
-        Triple("variety", "综艺推荐", "variety"),
-        Triple("anime", "动画推荐", "anime"),
-    )
+    /** 切换推荐类别（电影/电视剧/综艺/动画），重置批次与手机端一致 */
+    fun selectRecoKind(kind: String) {
+        if (kind !in RECO_KINDS.map { it.first }) return
+        val cur = _home.value
+        if (cur.recoKind == kind) return
+        _home.value = cur.copy(recoKind = kind, recoBatch = 0, rows = emptyList(), error = null)
+        loadHome()
+    }
+
+    /** 换一批：batch_seed 递进，与手机端 state.curatedBatch 同口径 */
+    fun nextRecoBatch() {
+        val cur = _home.value
+        if (cur.loading) return
+        _home.value = cur.copy(recoBatch = cur.recoBatch + 1, error = null)
+        loadHome()
+    }
+
+    /** 兼容原「换一批」入口 */
+    fun switchRow(key: String) = nextRecoBatch()
+
 
     /** 加载用户显式画像 + 标记闸门 + 喜欢影人名单（T10 同源） */
     private suspend fun loadTaste(): UserTaste {
@@ -641,59 +668,6 @@ class MainViewModel : ViewModel() {
         }
         cachedPersonLevel = out
         return out
-    }
-
-    private suspend fun fetchHomePool(
-        channel: String,
-        offset: Int,
-        extra: List<WorkItem> = emptyList(),
-    ): List<WorkItem> {
-        val r = ApiClient.filterQuery(
-            org.json.JSONObject().apply {
-                put("channel", channel)
-                put("sort", "hot")
-                put("offset", offset)
-                put("limit", 60)
-            }
-        ).items
-        return (r + extra).distinctBy { it.itemKey }
-    }
-
-    /**
-     * 按栏目换一批（FB-039/D1）：只有指定行用 offset 拉下一批，其它行保持不变。
-     * 到底后 offset 归零从头再来；已登录时仍走三级算法排序，单行失败静默回落。
-     */
-    fun switchRow(key: String) {
-        val cur = _home.value
-        if (cur.switchingKey.isNotBlank() || cur.loading) return
-        val target = cur.rows.firstOrNull { it.key == key } ?: return
-        val def = HOME_ROW_DEFS.firstOrNull { it.first == key } ?: return
-        viewModelScope.launch {
-            _home.value = cur.copy(switchingKey = key)
-            var newOffset = target.offset + 24
-            try {
-                withTimeout(20_000L) {
-                    val taste = _taste.value ?: UserTaste()
-                    val pLevel = personLevel(taste)
-                    var pool = fetchHomePool(def.third, newOffset)
-                    if (pool.isEmpty() && newOffset > 0) {
-                        newOffset = 0 // 到底重头
-                        pool = fetchHomePool(def.third, 0)
-                    }
-                    val items = if (taste.hasSignals) {
-                        PersonalizedRanker.rank(pool, taste, pLevel, 24).map { it.work }
-                    } else pool.take(24)
-                    val updated = if (items.isNotEmpty()) {
-                        cur.rows.map {
-                            if (it.key == key) it.copy(items = items, offset = newOffset, subtitle = target.subtitle) else it
-                        }
-                    } else cur.rows
-                    _home.value = HomeState(loading = false, rows = updated)
-                }
-            } catch (e: Exception) {
-                _home.value = cur.copy(switchingKey = "")
-            }
-        }
     }
 
     // ---------- BUG-006：影人喜欢 ----------
@@ -964,5 +938,9 @@ class MainViewModel : ViewModel() {
         pollJob?.cancel()
         remoteJob?.cancel()
         super.onCleared()
+    }
+    companion object {
+        /** 与手机版 RECO_KINDS 完全一致的四类推荐 */
+        val RECO_KINDS = listOf("movie" to "电影", "tv" to "电视剧", "variety" to "综艺", "anime" to "动画")
     }
 }

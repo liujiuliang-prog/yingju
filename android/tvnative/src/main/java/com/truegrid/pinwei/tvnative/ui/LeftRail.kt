@@ -6,10 +6,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +29,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -44,20 +40,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.truegrid.pinwei.tvnative.data.AuthState
 
 /**
- * 左边栏导航项（R19：极窄图标+文字栏，栏目沿用现有六项）。
- * AccountHelp 收敛为「我的」，与双端「我的」固定模板一致。
+ * 一级栏目（R21 定稿：向手机底栏对齐，项/文字/顺序/功能完全一致）。
+ * 手机底栏：趋势 / 筛选 / 推荐 / 库 / 我的；TV 去掉独立「搜索」项，
+ * 搜索功能收进内容区顶栏入口（见 MainScaffold.RailTopBar）。
  */
 enum class RailTab(val labelKey: String, val glyph: String) {
-    Home("tab_home", "home"),
     Trend("tab_trend", "trend"),
     Discover("tab_discover", "filter"),
-    Search("tab_search", "search"),
+    Recommend("tab_recommend", "home"),
     Library("tab_library", "library"),
     AccountHelp("tab_me", "me"),
-
     ;
 
     @Composable
@@ -65,26 +59,21 @@ enum class RailTab(val labelKey: String, val glyph: String) {
 }
 
 /**
- * R19：TV 左栏参考 Stremio 极窄竖栏重构（10-foot 转译）：
- * - 宽 112dp（1920×1080 基准含 5% overscan；规范 96–120dp）
- * - 顶部品牌菱形 logo + 小字；每项图标 36dp 在上 + 文字 17sp 在下，垂直居中
- * - 项间距均匀（28dp），选中/焦点态图标高亮（品牌蓝）+ 文字高亮 + 清晰焦点环
- * - 背景与内容区融合、无粗竖线；不隐藏、不设语言入口（语言归「我的→设置」）
+ * R19 极窄图标+文字栏（112dp）+ R20/R23 焦点链路重做：
+ * - 不再使用 focusGroup + focusRestorer 包裹整个 Column（它会把容器变成 focus target，
+ *   与子项焦点竞争、在鼠标点击 focus+click 并发时造成焦点节点异常与"真假双焦点"）；
+ * - railRequester 只 attach 到「当前选中项」，保证恰好 attach 一次，
+ *   内容区按 ← 回到左栏时焦点稳定落在当前栏目；
+ * - 每项按 → 显式交给内容区顶栏 contentRequester（始终已 attach），形成稳定双向闭环；
+ * - 登录入口收进「我的」页（MeScreen.SwitchSection），左栏不再放重复账户按钮。
  */
 @Composable
 fun LeftRail(
     currentTab: RailTab,
-    auth: AuthState,
     onTab: (RailTab) -> Unit,
-    onScanLogin: () -> Unit,
-    onPasswordLogin: () -> Unit,
-    onAccount: () -> Unit,
-    onRailFocus: () -> Unit,
-    railListRequester: FocusRequester,
-    accountRequester: FocusRequester,
-    contentRequester: FocusRequester? = null,
+    railRequester: FocusRequester,
+    contentRequester: FocusRequester,
 ) {
-    // DrawScope 内不可调用 @Composable 的 TvSpec 属性，先在外层解析
     val accent = TvSpec.Accent
     val accentLight = TvSpec.AccentLight
     val bg = TvSpec.Bg
@@ -93,10 +82,7 @@ fun LeftRail(
             .fillMaxHeight()
             .width(112.dp)
             .background(bg)
-            .padding(vertical = TvSpec.SafeVertical, horizontal = 8.dp)
-            .focusGroup()
-            .focusRestorer { railListRequester }
-            .onFocusChanged { if (it.hasFocus) onRailFocus() },
+            .padding(vertical = TvSpec.SafeVertical, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
@@ -124,33 +110,22 @@ fun LeftRail(
             )
         }
 
-        // 导航项：图标在上 + 文字在下
+        // 导航项：图标在上 + 文字在下，与手机底栏同序同名
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            RailTab.entries.forEachIndexed { index, tab ->
+            RailTab.entries.forEach { tab ->
+                val selected = currentTab == tab
                 RailNavItem(
                     tab = tab,
-                    selected = currentTab == tab,
+                    selected = selected,
                     onClick = { onTab(tab) },
-                    focusRequester = if (index == 0) railListRequester else null,
+                    attachRequester = if (selected) railRequester else null,
                     contentRequester = contentRequester,
                 )
             }
         }
-
-        Spacer(Modifier.weight(1f))
-
-        // 底部账户区：极窄图标+文字，不展示长账号名
-        RailAccountButton(
-            icon = if (auth.isLoggedIn) "me" else "login",
-            label = if (auth.isLoggedIn) t("tab_me") else t("scan_login_short"),
-            selected = false,
-            onClick = if (auth.isLoggedIn) onAccount else onScanLogin,
-            focusRequester = accountRequester,
-            contentRequester = contentRequester,
-        )
     }
 }
 
@@ -159,28 +134,28 @@ private fun RailNavItem(
     tab: RailTab,
     selected: Boolean,
     onClick: () -> Unit,
-    focusRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
+    attachRequester: FocusRequester?,
+    contentRequester: FocusRequester,
 ) {
     var focused by remember { mutableStateOf(false) }
     val active = selected || focused
     var mod = Modifier
         .width(96.dp)
         .clip(RoundedCornerShape(14.dp))
-        .background(if (focused) TvSpec.FocusBg else Color.Transparent)
+        .background(if (focused) TvSpec.FocusBg else if (selected) TvSpec.Card else Color.Transparent)
         .border(
-            width = if (focused) 2.dp else 0.dp,
-            color = TvSpec.AccentLight,
+            width = if (focused) 2.dp else if (selected) 1.dp else 0.dp,
+            color = if (focused) TvSpec.AccentLight else TvSpec.Accent,
             shape = RoundedCornerShape(14.dp),
         )
         .scale(if (focused) 1.06f else 1f)
-        // 显式跨栏：左边栏按 → 直接把焦点交给内容区首元素，形成稳定双向焦点闭环
-        .focusProperties { right = contentRequester ?: FocusRequester.Default }
+        // focusProperties 必须位于 focusable 之前，作用于同一个 focus target
+        .focusProperties { right = contentRequester }
         .padding(vertical = 10.dp, horizontal = 4.dp)
         .focusable(true)
         .onFocusChanged { focused = it.isFocused }
         .clickable(onClick = onClick)
-    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    if (attachRequester != null) mod = mod.focusRequester(attachRequester)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -191,47 +166,6 @@ private fun RailNavItem(
             tab.label(),
             color = if (active) TvSpec.AccentLight else TvSpec.Dim,
             fontSize = fs(17f),
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun RailAccountButton(
-    icon: String,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    focusRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val active = selected || focused
-    var mod = Modifier
-        .width(96.dp)
-        .clip(RoundedCornerShape(14.dp))
-        .background(if (focused) TvSpec.FocusBg else Color.Transparent)
-        .border(if (focused) 2.dp else 0.dp, TvSpec.AccentLight, RoundedCornerShape(14.dp))
-        .scale(if (focused) 1.06f else 1f)
-        .focusProperties { right = contentRequester ?: FocusRequester.Default }
-        .padding(vertical = 10.dp, horizontal = 4.dp)
-        .focusable(true)
-        .onFocusChanged { focused = it.isFocused }
-        .clickable(onClick = onClick)
-    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
-    Column(
-        modifier = mod,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        RailGlyph(icon, if (active) TvSpec.Accent else TvSpec.Dim)
-        Text(
-            label,
-            color = if (active) TvSpec.AccentLight else TvSpec.Dim,
-            fontSize = fs(16f),
             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -1,11 +1,10 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -37,53 +36,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.truegrid.pinwei.tvnative.data.ContentRow
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
 /**
- * 首页：多行横向海报墙 + TV 焦点系统（按《新架构注意事项》）
- * - 首次进入锚定首张海报，避免"无焦点导致遥控器按键失效"
- * - 每行 focusRestorer() 记忆上下切行前的位置，切回不回第 1 张
- * - 边缘防丢失：首行 Up→顶栏，末行 Down→Cancel，左右到头→Cancel
- * - 顶栏独立 focusGroup，与海报墙用 FocusRequester 显式衔接
+ * 推荐页（R21 栏目向手机对齐「推荐」；R24 内容与手机同源；R23 焦点链路重做）：
+ * - 数据由 MainViewModel 调与手机完全相同的 /v1/recommend/<kind>/curated 与 filter/query 推出；
+ * - 四类切换（电影/电视剧/综艺/动画）与「换一批」与手机端同口径；
+ * - 不用 focusRestorer / focusProperties.exit，避免未 attach 的 FocusRequester 导致焦点搜索异常；
+ * - 首张海报按 ← 显式回左栏，内容区顶栏由 MainScaffold 常驻管理。
  */
 @Composable
-fun HomeScreen(
+fun RecommendScreen(
     vm: MainViewModel = viewModel(),
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val state by vm.home.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
-    val wallRequester = remember { FocusRequester() }
     val firstPosterRequester = remember { FocusRequester() }
-    val topBarRequester = contentRequester ?: remember { FocusRequester() }
+    var anchored by remember { mutableStateOf(false) }
 
-    // 首次进入首页触发数据加载。HomeState 默认 loading=true，
-    // 若不显式调用 loadHome()，状态永远停在 loading，表现为「正在加载精选…」无限转圈。
-    // Unit 作为 key：HomeScreen 每次重新进入组合（如从详情页返回）才触发一次，加载/重组不重复。
-    LaunchedEffect(Unit) {
-        vm.loadHome()
-    }
+    LaunchedEffect(Unit) { vm.loadHome() }
 
-    // 从详情页返回时，若焦点节点被销毁，延迟一帧重新锚定，避免"焦点隐身"
+    // 首次拿到推荐数据时锚定一张真正可见的海报，避免"无焦点导致遥控器按键失效"
     LaunchedEffect(state.rows.isNotEmpty()) {
-        if (state.rows.isNotEmpty()) {
+        if (state.rows.isNotEmpty() && !anchored) {
             runCatching { firstPosterRequester.requestFocus() }
+            anchored = true
         }
     }
 
@@ -91,7 +81,6 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
-            // 根节点仲裁：方向键切 Dpad / 鼠标移动滚轮切 Pointer（单一激活源）
             .tvInputModeArbitrator(
                 onDpad = { vm.setInputMode(TvInputMode.Dpad) },
                 onPointer = { vm.setInputMode(TvInputMode.Pointer) },
@@ -101,58 +90,68 @@ fun HomeScreen(
             state.loading -> LoadingState()
             state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
             state.rows.isEmpty() -> EmptyState(onRetry = { vm.loadHome() })
-            else -> HomeContent(
-                rows = state.rows,
+            else -> RecommendContent(
+                state = state,
                 inputMode = inputMode,
-                switchingKey = state.switchingKey,
-                wallRequester = wallRequester,
                 firstPosterRequester = firstPosterRequester,
-                topBarRequester = topBarRequester,
                 railRequester = railRequester,
                 onOpenDetail = onOpenDetail,
-                onSwitchRow = { key -> vm.switchRow(key) },
+                onSelectKind = { vm.selectRecoKind(it) },
+                onNextBatch = { vm.nextRecoBatch() },
             )
         }
     }
 }
 
 @Composable
-private fun HomeContent(
-    rows: List<ContentRow>,
+private fun RecommendContent(
+    state: com.truegrid.pinwei.tvnative.data.HomeState,
     inputMode: TvInputMode,
-    switchingKey: String,
-    wallRequester: FocusRequester,
     firstPosterRequester: FocusRequester,
-    topBarRequester: FocusRequester,
     railRequester: FocusRequester?,
     onOpenDetail: (WorkItem) -> Unit,
-    onSwitchRow: (String) -> Unit,
+    onSelectKind: (String) -> Unit,
+    onNextBatch: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .focusRequester(wallRequester)
-            .focusGroup(),
-        contentPadding = PaddingValues(
-            horizontal = TvSpec.SafeHorizontal,
-            vertical = TvSpec.SafeVertical,
-        ),
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
-        item { TopBar(topBarRequester, railRequester) }
-        items(rows, key = { row -> row.key.ifBlank { row.title } }) { row ->
-            val index = rows.indexOf(row)
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(t("reco_kind"), color = TvSpec.Dim, fontSize = fs(18f))
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, label) ->
+                        RecoChip(
+                            label = label,
+                            selected = state.recoKind == key,
+                            onClick = { onSelectKind(key) },
+                            modifier = if (idx == 0) Modifier.focusProperties {
+                                left = railRequester ?: FocusRequester.Cancel
+                            } else Modifier,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                SwitchBatchButton(onClick = onNextBatch)
+            }
+        }
+        items(state.rows, key = { row -> row.key.ifBlank { row.title } }) { row ->
             PosterRow(
                 row = row,
-                isFirstRow = index == 0,
-                isLastRow = index == rows.lastIndex,
                 inputMode = inputMode,
-                switching = switchingKey == row.key,
-                topBarRequester = topBarRequester,
-                firstItemRequester = if (index == 0) firstPosterRequester else remember { FocusRequester() },
+                firstItemRequester = firstPosterRequester,
                 railRequester = railRequester,
                 onOpenDetail = onOpenDetail,
-                onSwitchRow = { onSwitchRow(row.key) },
             )
         }
         item { SpacerH(40.dp) }
@@ -160,53 +159,44 @@ private fun HomeContent(
 }
 
 @Composable
-private fun TopBar(requester: FocusRequester, railRequester: FocusRequester?) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp)
-            .focusRequester(requester)
+private fun RecoChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) TvSpec.Accent else if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.AccentLight else TvSpec.Border, RoundedCornerShape(999.dp))
+            .scale(if (focused) 1.06f else 1f)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
             .focusable(true)
-            // D6：顶栏按 ← 进入左侧栏
-            .focusProperties { left = railRequester ?: FocusRequester.Cancel },
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        // FB-055：全部精简，顶部不再重复显示栏目语义（「品味」品牌已在左边栏，此处仅保留焦点锚点）
-        Box(Modifier.size(12.dp).background(TvSpec.Accent, CircleShape))
+        Text(
+            label,
+            color = if (selected) TvSpec.OnAccent else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
+        )
     }
 }
 
 @Composable
 private fun PosterRow(
     row: ContentRow,
-    isFirstRow: Boolean,
-    isLastRow: Boolean,
     inputMode: TvInputMode,
-    switching: Boolean,
-    topBarRequester: FocusRequester,
     firstItemRequester: FocusRequester,
     railRequester: FocusRequester?,
     onOpenDetail: (WorkItem) -> Unit,
-    onSwitchRow: () -> Unit,
 ) {
-    // 行级滚动降级检测：高速滑动时该行卡片降 T0、暂停大图解码
     val listState = rememberLazyListState()
     val degradeLevel = rememberScrollDegrade(listState)
-
-    // 行级焦点记忆 + 上下边缘防丢失
-    val rowModifier = Modifier
-        .fillMaxWidth()
-        .focusRestorer { firstItemRequester }
-        .focusProperties {
-            exit = { direction ->
-                when (direction) {
-                    FocusDirection.Up -> if (isFirstRow) topBarRequester else FocusRequester.Default
-                    FocusDirection.Down -> if (isLastRow) FocusRequester.Cancel else FocusRequester.Default
-                    else -> FocusRequester.Default
-                }
-            }
-        }
 
     Column {
         Row(
@@ -230,11 +220,9 @@ private fun PosterRow(
                     )
                 }
             }
-            // FB-039/D1：换一批放在各栏目右侧，仅换该行
-            RowSwitchButton(switching = switching, onClick = onSwitchRow)
         }
         LazyRow(
-            modifier = rowModifier.draggableRow(listState),
+            modifier = Modifier.fillMaxWidth().draggableRow(listState),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
             contentPadding = PaddingValues(vertical = 8.dp),
@@ -251,7 +239,6 @@ private fun PosterRow(
                             else Modifier
                         )
                         .focusProperties {
-                            // D6：最左海报按 ← 进入左侧栏；其余左右到头 Cancel
                             if (item == row.items.first()) left = railRequester ?: FocusRequester.Cancel
                             if (item == row.items.last()) right = FocusRequester.Cancel
                         },
@@ -263,22 +250,22 @@ private fun PosterRow(
 }
 
 @Composable
-private fun RowSwitchButton(switching: Boolean, onClick: () -> Unit) {
+private fun SwitchBatchButton(onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(999.dp))
             .background(if (focused) TvSpec.Accent else TvSpec.Card)
-            .border(1.dp, TvSpec.Accent, androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+            .border(1.dp, TvSpec.Accent, RoundedCornerShape(999.dp))
             .scale(if (focused) 1.05f else 1f)
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(enabled = !switching, onClick = onClick),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (switching) t("changing") else t("change_batch"),
+            t("change_batch"),
             color = if (focused) TvSpec.OnAccent else TvSpec.Accent,
             fontSize = fs(16f),
             fontWeight = FontWeight.Bold,

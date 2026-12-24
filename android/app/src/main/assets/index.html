@@ -7822,6 +7822,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (ex.length) qs += '&exclude=' + encodeURIComponent(ex.join(','));
     return {
       qs: qs,
+      exSet: ex,
       path: kind === 'tv' ? '/v1/recommend/tv/curated' : '/v1/recommend/curated'
     };
   }
@@ -7915,8 +7916,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   case 0:
                     _context26.p = 0;
                     _q = curatedQuery(kind);
+                    if (kind === 'variety' || kind === 'anime') {
+                      // R24：后端无 variety/anime curated 接口，双端统一走同一份 /v1/filter/query 口径
+                      _context26.n = 7;
+                      return api('/v1/filter/query', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ lang: state.lang.api, channel: kind, sort: 'hot', offset: (state.curatedBatch || 0) * 24, limit: 60 })
+                      });
+                    }
                     _context26.n = 1;
                     return api(_q.path + '?' + _q.qs);
+                  case 7:
+                    if (!_d || !Array.isArray(_d.items)) return _context26.a(2, null);
+                    _items = dedupeMarkedKeepFallback(_d.items.map(normCard)).filter(function (c) {
+                      var id = Math.abs(backendWorkId(c));
+                      return !(id > 0 && (_q.exSet || []).indexOf(id) >= 0);
+                    }).slice(0, 24);
+                    return _context26.a(2, applyCurated(sig, _items, _d.meta, kind));
                   case 1:
                     _d = _context26.v;
                     if (!(gen !== _curatedGen)) {
@@ -7947,7 +7964,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   case 6:
                     return _context26.a(2);
                 }
-              }, _callee26, null, [[0, 4, 5, 6]]);
+              }, _callee26, null, [[0, 4, 5, 6, 7]]);
             }))();
             return _context27.a(2, _curatedInflight);
         }
@@ -8043,7 +8060,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var n = function n(k, d) {
       return counts[k] != null ? counts[k] : d;
     };
-    return "<div class=\"section-head curated-head\">\n    <h2>".concat(t(state.recKind === 'tv' ? '我猜你喜欢的电视剧' : '我猜你喜欢的电影'), " <span class=\"curated-count\">").concat(sum || 24, " ").concat(t('部'), "</span></h2>\n    <button class=\"curated-test focusable\" id=\"curated-test\" type=\"button\" aria-label=\"").concat(atc('开始测试'), "\">\u2726 ").concat(atc('开始测试'), "</button>\n    <button class=\"curated-refresh focusable\" id=\"curated-refresh\" data-curated-refresh type=\"button\" aria-label=\"").concat(t('换一批'), "\">\u21BB ").concat(t('换一批'), "</button>\n  </div>\n  <div class=\"curated-legend\">\n    <span><i class=\"lg hard\"></i>").concat(t('硬偏好'), " ").concat(n('hard', 12), "</span>\n    <span><i class=\"lg person\"></i>").concat(t('影人作品'), " ").concat(n('person', 6), "</span>\n    <span><i class=\"lg sub\"></i>").concat(t('平替出演'), " ").concat(n('substitute', 3), "</span>\n    <span><i class=\"lg adv\"></i>").concat(t('大冒险'), " ").concat(n('adventure', 3), "</span>\n  </div>\n  ").concat(window.YJ_SHOW_GUIDE !== false ? "<p class=\"curated-guide\">".concat(esc(t('推荐指南-正文')), "</p>") : '');
+    return "<div class=\"section-head curated-head\">\n    <h2>".concat(t(({ movie: '我猜你喜欢的电影', tv: '我猜你喜欢的电视剧', variety: '我猜你喜欢的综艺', anime: '我猜你喜欢的动画' })[state.recKind] || '我猜你喜欢的电影'), " <span class=\"curated-count\">").concat(sum || 24, " ").concat(t('部'), "</span></h2>\n    <button class=\"curated-test focusable\" id=\"curated-test\" type=\"button\" aria-label=\"").concat(atc('开始测试'), "\">\u2726 ").concat(atc('开始测试'), "</button>\n    <button class=\"curated-refresh focusable\" id=\"curated-refresh\" data-curated-refresh type=\"button\" aria-label=\"").concat(t('换一批'), "\">\u21BB ").concat(t('换一批'), "</button>\n  </div>\n  <div class=\"curated-legend\">\n    <span><i class=\"lg hard\"></i>").concat(t('硬偏好'), " ").concat(n('hard', 12), "</span>\n    <span><i class=\"lg person\"></i>").concat(t('影人作品'), " ").concat(n('person', 6), "</span>\n    <span><i class=\"lg sub\"></i>").concat(t('平替出演'), " ").concat(n('substitute', 3), "</span>\n    <span><i class=\"lg adv\"></i>").concat(t('大冒险'), " ").concat(n('adventure', 3), "</span>\n  </div>\n  ").concat(window.YJ_SHOW_GUIDE !== false ? "<p class=\"curated-guide\">".concat(esc(t('推荐指南-正文')), "</p>") : '');
   }
   function bindCuratedRefresh(grid, kind) {
     var btns = [$('#curated-refresh')].concat(_toConsumableArray(grid.parentElement ? Array.from(grid.parentElement.querySelectorAll('[data-curated-refresh]')) : [])).filter(Boolean);
@@ -9683,7 +9700,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
     });
   }
-  var RECO_KINDS = [['movie', '电影'], ['tv', '电视剧']];
+  var RECO_KINDS = [['movie', '电影'], ['tv', '电视剧'], ['variety', '综艺'], ['anime', '动画']];
   var RECO_REGIONS = RECO_REGION_OPTS;
   var RECO_SORTS = [['curated', '智能排序'], ['rating', '评分'], ['hot', '热度'], ['year', '新旧']];
   function recoKindPrimaryHTML() {
@@ -9719,8 +9736,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function bindRecoTools(scope) {
     var box = scope || $('#page-home');
-    if (!box || box._bound) return;
-    box._bound = true;
+    if (!box) return;
+    // R22：每次 renderHome 重写 innerHTML 后必须重新绑定，不能用 _bound 守卫跳过
     $$('[data-reco-kind]', box).forEach(function (b) {
       return b.onclick = function () {
         var k = b.dataset.recoKind;

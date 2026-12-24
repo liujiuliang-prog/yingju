@@ -257,6 +257,63 @@ object ApiClient {
         parseItems(d.optJSONArray("items"))
     }
 
+    data class CuratedResult(
+        val items: List<WorkItem> = emptyList(),
+        val bucketCounts: Map<String, Int> = emptyMap(),
+    )
+
+    /**
+     * R24/R22 双端同源推荐：与手机版 index.html 的 curatedQuery/fetchCurated 完全同口径。
+     * - movie / tv：GET /v1/recommend/curated 或 /v1/recommend/tv/curated，
+     *   user_id / lang / batch_seed / region / langTags / exclude 参数一一对应；
+     * - variety / anime：后端无 curated 榜，双端统一 POST /v1/filter/query
+     *   {channel, sort:"hot", offset:batch*24, limit:60} + 同口径 exclude 过滤取前 24。
+     * 不写生产 KV，仅只读现有接口。
+     */
+    suspend fun curatedRecommend(
+        kind: String,
+        batch: Int = 0,
+        userId: String = "guest",
+        lang: String = uiLang,
+        exclude: List<Int> = emptyList(),
+    ): CuratedResult = withContext(Dispatchers.IO) {
+        try {
+            val u = if (userId.isBlank()) "guest" else userId
+            val ex = exclude.map { kotlin.math.abs(it) }.distinct().joinToString(",")
+            if (kind == "movie" || kind == "tv") {
+                val path = (if (kind == "tv") "/v1/recommend/tv/curated" else "/v1/recommend/curated") +
+                    "?user_id=${enc(u)}&lang=${enc(lang)}&batch_seed=$batch&region=all&langTags=all" +
+                    (if (ex.isNotBlank()) "&exclude=${enc(ex)}" else "")
+                val d = getJson(path)
+                val counts = mutableMapOf<String, Int>()
+                d.optJSONObject("meta")?.optJSONObject("bucket_counts")?.let { c ->
+                    c.keys().forEach { counts[it] = c.optInt(it) }
+                }
+                CuratedResult(parseItems(d.optJSONArray("items")), counts)
+            } else {
+                val channel = if (kind == "anime") "anime" else "variety"
+                val body = JSONObject().apply {
+                    put("lang", lang)
+                    put("channel", channel)
+                    put("sort", "hot")
+                    put("offset", batch * 24)
+                    put("limit", 60)
+                }
+                val d = postJson("/v1/filter/query", body)
+                val exSet = exclude.map { kotlin.math.abs(it.toLong()) }.toSet()
+                val items = parseItems(d.optJSONArray("items"))
+                    .filter { w ->
+                        val n = w.itemKey.toLongOrNull()
+                        n == null || kotlin.math.abs(n) !in exSet
+                    }
+                    .take(24)
+                CuratedResult(items)
+            }
+        } catch (e: Exception) {
+            CuratedResult()
+        }
+    }
+
     /**
      * 首页个性化推荐流（设计书 §11.1）：/v1/recommend，游标换批。
      * cursor 为空取第一批；换批传上批 next_cursor。登录用户传 user_id，游客 guest。

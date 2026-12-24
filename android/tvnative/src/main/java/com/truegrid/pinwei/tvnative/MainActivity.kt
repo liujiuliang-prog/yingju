@@ -61,6 +61,7 @@ import com.truegrid.pinwei.tvnative.ui.MeScreen
 import com.truegrid.pinwei.tvnative.ui.PersonDetailScreen
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
 import com.truegrid.pinwei.tvnative.ui.RailTab
+import com.truegrid.pinwei.tvnative.ui.SearchScreen
 import com.truegrid.pinwei.tvnative.ui.RemoteInputPanel
 import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
@@ -131,6 +132,7 @@ class MainActivity : ComponentActivity() {
  */
 private sealed interface Screen {
     data object Home : Screen
+    data object Search : Screen
     data object ScanLogin : Screen
     data object RemoteInput : Screen
     data class AuthForm(val isRegister: Boolean) : Screen
@@ -151,7 +153,7 @@ private fun PinweiTvApp(
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var confirmExit by remember { mutableStateOf(false) }
-    var currentTab by remember { mutableStateOf(RailTab.Home) }
+    var currentTab by remember { mutableStateOf(RailTab.Recommend) }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
     val routingRules by inputVm.routingRules.collectAsState()
@@ -164,7 +166,7 @@ private fun PinweiTvApp(
     androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
         if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
             screen = Screen.Home
-            currentTab = RailTab.Home
+            currentTab = RailTab.Recommend
         }
     }
 
@@ -176,6 +178,7 @@ private fun PinweiTvApp(
             is Screen.Person -> Screen.Home
             is Screen.Info -> Screen.Home
             is Screen.ChangePassword -> Screen.Account
+            is Screen.Search -> Screen.Home
             is Screen.Account, is Screen.ScanLogin, is Screen.RemoteInput, is Screen.AuthForm -> Screen.Home
             Screen.Home -> Screen.Home
         }
@@ -216,7 +219,7 @@ private fun PinweiTvApp(
             currentTab = currentTab,
             onTab = { tab ->
                 if (tab == RailTab.AccountHelp) {
-                    currentTab = RailTab.Home
+                    currentTab = RailTab.Recommend
                     screen = Screen.Account
                 } else currentTab = tab
             },
@@ -226,10 +229,18 @@ private fun PinweiTvApp(
                 screen = Screen.Person(id, name)
             },
             onOpenInfo = { kind -> screen = Screen.Info(kind) },
-            onScanLogin = { screen = Screen.ScanLogin },
+            onOpenSearch = { screen = Screen.Search },
+        )
+
+        Screen.Search -> SearchScreen(
+            vm = inputVm,
+            onOpenDetail = { screen = Screen.Detail(it) },
+            onOpenPerson = { id, name ->
+                inputVm.loadPerson(id)
+                screen = Screen.Person(id, name)
+            },
             onRemoteInput = { screen = Screen.RemoteInput },
-            onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
-            onOpenMe = { screen = Screen.Account },
+            auth = auth,
         )
 
         Screen.ScanLogin -> ScanLoginPanel(
@@ -240,10 +251,7 @@ private fun PinweiTvApp(
 
         Screen.RemoteInput -> RemoteInputPanel(
             vm = inputVm,
-            onGoSearch = {
-                currentTab = RailTab.Search
-                screen = Screen.Home
-            },
+            onGoSearch = { screen = Screen.Search },
             onBack = { screen = Screen.Home },
         )
 

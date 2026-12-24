@@ -22,8 +22,8 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 37
-        versionName '2.29.0'
+        versionCode 38
+        versionName '2.30.0'
     }
 
     signingConfigs {
@@ -50,6 +50,10 @@ android {
     buildFeatures {
         compose true
         buildConfig true
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
     }
 
     compileOptions {
@@ -99,4 +103,11 @@ dependencies {
     implementation 'androidx.media3:media3-session:1.5.1'
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+
+    // 本地焦点回归自测（JVM Robolectric，不进 APK）
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
 }
+

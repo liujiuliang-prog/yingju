@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -104,7 +103,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier
 
 /**
  * T8/T10 海报结果区：按可用宽度自适应每行 4~6 部、分行显示，不塞成一行。
- * 左栏隐藏后内容区变宽，列数自动增加；每行独立 focusRestorer 记忆列位置，
+ * 左栏收窄后内容区变宽，列数自动增加；每行最左卡按 ← 回左栏，
  * 最左列按 ← 回到左栏（T1 双向焦点）。
  */
 @Composable
@@ -132,11 +131,8 @@ private fun ResultLine(
     railRequester: FocusRequester?,
 ) {
     val listState = rememberLazyListState()
-    val firstRequester = remember { FocusRequester() }
     LazyRow(
-        modifier = Modifier
-            .draggableRow(listState)
-            .focusRestorer { firstRequester },
+        modifier = Modifier.draggableRow(listState),
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
         contentPadding = PaddingValues(vertical = 8.dp),
@@ -147,7 +143,6 @@ private fun ResultLine(
                 onClick = { onOpenDetail(item) },
                 inputMode = TvInputMode.Dpad,
                 modifier = Modifier
-                    .then(if (item == items.first()) Modifier.focusRequester(firstRequester) else Modifier)
                     .then(if (item == items.first() && railRequester != null) {
                         Modifier.focusProperties { left = railRequester }
                     } else Modifier),
@@ -185,7 +180,6 @@ fun DiscoverScreen(
     vm: MainViewModel,
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     val genreOptions by vm.genreOptions.collectAsState()
@@ -238,7 +232,6 @@ fun DiscoverScreen(
                     selectedYears = emptySet()
                 }, modifier = if (idx == 0) Modifier
                     .focusProperties { left = railRequester ?: FocusRequester.Cancel }
-                    .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                 else Modifier)
             }
         }
@@ -326,7 +319,6 @@ fun SearchScreen(
     onRemoteInput: () -> Unit,
     auth: AuthState,
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     val history by vm.searchHistory.collectAsState()
@@ -334,7 +326,6 @@ fun SearchScreen(
     var query by remember { mutableStateOf("") }
     var scope by remember { mutableStateOf("all") }
     val firstLeft = Modifier.focusProperties { left = railRequester ?: FocusRequester.Cancel }
-    val contentFocus = if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier
 
     LaunchedEffect(Unit) { vm.loadHotSearches() }
 
@@ -367,7 +358,7 @@ fun SearchScreen(
             onValueChange = { query = it },
             label = { Text(t("search_placeholder")) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().then(firstLeft).then(contentFocus),
+            modifier = Modifier.fillMaxWidth().then(firstLeft),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = TvSpec.Card,
                 unfocusedContainerColor = TvSpec.Card,
@@ -504,7 +495,6 @@ fun LibraryScreen(
     onPasswordLogin: () -> Unit,
     onOpenPerson: (String, String) -> Unit = { _, _ -> },
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
@@ -529,7 +519,6 @@ fun LibraryScreen(
     ) {
         val firstLeft = Modifier
             .focusProperties { left = railRequester ?: FocusRequester.Cancel }
-            .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
         if (!auth.isLoggedIn) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().then(firstLeft)) {
                 Text(t("login_sync_hint"), color = TvSpec.Dim, fontSize = fs(20f))
@@ -594,11 +583,9 @@ fun AccountHelpScreen(
     onAccount: () -> Unit,
     onOpenInfo: (InfoKind) -> Unit,
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val firstLeft = Modifier
         .focusProperties { left = railRequester ?: FocusRequester.Cancel }
-        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
 
     Column(
         Modifier
@@ -656,7 +643,6 @@ fun TrendScreen(
     vm: MainViewModel,
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
-    contentRequester: FocusRequester? = null,
 ) {
     val trend by vm.trend.collectAsState()
     val tabs = vm.trendTabs
@@ -680,7 +666,6 @@ fun TrendScreen(
 
     val firstLeft = Modifier
         .focusProperties { left = railRequester ?: FocusRequester.Cancel }
-        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
 
     Column(
         Modifier

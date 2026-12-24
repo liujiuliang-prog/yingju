@@ -25,9 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -64,7 +62,6 @@ fun PosterCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val (hovered, hoverModifier) = rememberTvCardHoverState()
-    val focusRequester = remember { FocusRequester() }
 
     // 单一激活源：按当前主输入模式决定谁高亮（方案核心）
     val isVisuallyActive = when (inputMode) {
@@ -91,7 +88,6 @@ fun PosterCard(
     Column(
         modifier = modifier
             .width(TvSpec.CardWidth)
-            .focusRequester(focusRequester)
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .then(hoverModifier)
@@ -113,14 +109,8 @@ fun PosterCard(
                 if (isVisuallyActive) Modifier.border(BorderStroke(3.dp, TvSpec.Accent), shape)
                 else Modifier
             )
-            .clickable(
-                enabled = true,
-                onClick = {
-                    // 点击同步焦点锚点：鼠标点击进详情前先锚定，返回时焦点落回刚点的节目
-                    runCatching { focusRequester.requestFocus() }
-                    onClick()
-                },
-            ),
+            // R23：鼠标点击不再手动 requestFocus，避免 Pointer hover 与系统焦点分裂成"真假两个焦点"
+            .clickable(enabled = true, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

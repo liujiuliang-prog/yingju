@@ -210,30 +210,6 @@ object FilterSpec {
             return listOf("any" to "0", "year_3y" to (y - 2).toString(), "year_2y" to (y - 1).toString(), "year_this" to y.toString())
         }
 
-    val TREND_TABS = listOf(
-        TrendTab("hot_movie", "热播电影", "hot", "movie_hot", typeKey = "type_movie"),
-        TrendTab("hot_tv", "热播电视剧", "hot", "series_hot", typeKey = "type_series"),
-        TrendTab("hot_variety", "热播综艺", "hot", "variety_hot", typeKey = "type_variety"),
-        TrendTab("hot_anime", "热播动画", "hot", "anime_hot", typeKey = "type_anime"),
-        TrendTab("chart_movie", "电影榜单", "chart", typeKey = "type_movie", picks = listOf(
-            "hot_movie" to "实时热门电影", "week_movie" to "一周口碑电影榜",
-            "douban_top250" to "豆瓣电影Top250", "imdb_top200" to "IMDb Top200",
-            "filmarks_trend_movie" to "Filmarks热门电影榜",
-            "box_jp_movie" to "日本电影票房榜", "box_kr_movie" to "韩国电影票房榜",
-        )),
-        TrendTab("chart_tv", "电视剧榜单", "chart", typeKey = "type_series", picks = listOf(
-            "hot_tv" to "实时热门电视", "rank_tv_cn" to "中文口碑剧集榜 · 豆瓣",
-            "rank_tv_filmarks" to "Filmarks推荐电视剧榜",
-            "classic_jp_tv" to "日本经典剧集榜", "classic_kr_tv" to "韩国经典剧集榜",
-            "rank_tv_kr" to "韩国口碑剧集榜", "rank_tv_us" to "美国口碑剧集榜",
-            "rank_tv_global" to "全球口碑剧集榜",
-        )),
-        TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = varietyChartPicks("CN")),
-        // 动画（anime）数据颗粒度粗：后端 /v1/charts 无动画榜单、/v1/filter/query 对 genres/score_min 无效；
-        // 按产品口径仅在「热播动画」提供「热度/评分/新旧」排序 + 地区筛选，不设伪榜单、不提供题材等无效筛选。
-    )
-    val CHART_MOVIE_KEYS = TREND_TABS.first { it.key == "chart_movie" }.picks.map { it.first }.toSet()
-
     // ---------- T2：综艺「国内 = IP 所在国」（不考虑 VPN/代理） ----------
     val IP_COUNTRY_NAMES = mapOf(
         "CN" to "中国", "HK" to "中国香港", "MO" to "中国澳门", "TW" to "中国台湾",
@@ -267,6 +243,31 @@ object FilterSpec {
             "hot_variety" to "实时热门综艺",
         )
     }
+
+
+    val TREND_TABS = listOf(
+        TrendTab("hot_movie", "热播电影", "hot", "movie_hot", typeKey = "type_movie"),
+        TrendTab("hot_tv", "热播电视剧", "hot", "series_hot", typeKey = "type_series"),
+        TrendTab("hot_variety", "热播综艺", "hot", "variety_hot", typeKey = "type_variety"),
+        TrendTab("hot_anime", "热播动画", "hot", "anime_hot", typeKey = "type_anime"),
+        TrendTab("chart_movie", "电影榜单", "chart", typeKey = "type_movie", picks = listOf(
+            "hot_movie" to "实时热门电影", "week_movie" to "一周口碑电影榜",
+            "douban_top250" to "豆瓣电影Top250", "imdb_top200" to "IMDb Top200",
+            "filmarks_trend_movie" to "Filmarks热门电影榜",
+            "box_jp_movie" to "日本电影票房榜", "box_kr_movie" to "韩国电影票房榜",
+        )),
+        TrendTab("chart_tv", "电视剧榜单", "chart", typeKey = "type_series", picks = listOf(
+            "hot_tv" to "实时热门电视", "rank_tv_cn" to "中文口碑剧集榜 · 豆瓣",
+            "rank_tv_filmarks" to "Filmarks推荐电视剧榜",
+            "classic_jp_tv" to "日本经典剧集榜", "classic_kr_tv" to "韩国经典剧集榜",
+            "rank_tv_kr" to "韩国口碑剧集榜", "rank_tv_us" to "美国口碑剧集榜",
+            "rank_tv_global" to "全球口碑剧集榜",
+        )),
+        TrendTab("chart_variety", "综艺榜单", "chart", typeKey = "type_variety", picks = varietyChartPicks("CN")),
+        // 动画（anime）数据颗粒度粗：后端 /v1/charts 无动画榜单、/v1/filter/query 对 genres/score_min 无效；
+        // 按产品口径仅在「热播动画」提供「热度/评分/新旧」排序 + 地区筛选，不设伪榜单、不提供题材等无效筛选。
+    )
+    val CHART_MOVIE_KEYS = TREND_TABS.first { it.key == "chart_movie" }.picks.map { it.first }.toSet()
 
     fun isIpFallbackChart(key: String): Boolean = key.startsWith("ip_variety_")
     fun ipFallbackCountry(key: String): String = key.removePrefix("ip_variety_")
