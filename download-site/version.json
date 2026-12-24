@@ -1,34 +1,34 @@
 {
   "schema": 2,
-  "updated": "2026-12-23",
-  "version": "1.0.34",
-  "versionCode": 36,
-  "phoneApk": "/apk/pinwei-v1.0.34-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.26.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.26.0.apk",
+  "updated": "2026-12-24",
+  "version": "1.0.37",
+  "versionCode": 39,
+  "phoneApk": "/apk/pinwei-v1.0.37-phone.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.28.1.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.28.1.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
-  "apk": "/apk/pinwei-v1.0.34-phone.apk",
-  "notes": "TV v2.26.0 / 手机 v1.0.34 显示可读性修复：按真机截图问题整改——右侧筛选选项字号整体放大（TV 胶囊 16sp→20sp、设置弹层 18sp→22sp，手机「我的」右侧当前选项 13px→15px、弹层选项 15px→17px）；语言/地区/题材/年代等筛选行可换行且长文案最多两行，右侧额外留 64dp 安全边距，最后一个选项不再顶到屏幕右缘被裁；发现页与趋势页整页纵向滚动，选项换行增高不再把结果行顶出屏幕。显示内容之间的逻辑关系仍严格对齐网页版 FilterSpec，未做任何口径改动。",
+  "apk": "/apk/pinwei-v1.0.37-phone.apk",
+  "notes": "TV v2.28.1 / 手机 v1.0.37 真机测试包（定稿v2功能实现）：① 个性化推荐三级算法（全局已看过滤→S全交集置顶→1级类型∩语言∩国家/喜欢演员/喜欢导演→2级类型部分交集→3级演员平替，逐级补足去重）；② 趋势改为热播+榜单，绝非筛选，大类型+国别+排序+榜单（含默认榜单），动画收敛为热度/评分/新旧排序+地区筛选；③ 发现改名筛选、补分数区间、年代多选（TV离散档位/网页手机滑块）；④ 焦点左右切换、i18n全量中文、左栏语言按钮、结果分行、扫码图标、热搜改影片类型、库加喜欢明星/导演、帮助改反馈投诉、我的与TV对齐。临时签名debug包，仅真机回归测试用。",
   "apps": {
     "phone": {
-      "latest_code": 36,
-      "latest_version": "1.0.34",
+      "latest_code": 39,
+      "latest_version": "1.0.37",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-v1.0.34-phone.apk",
+      "apk_url": "/apk/pinwei-v1.0.37-phone.apk",
       "download_url": "/",
-      "notes": "v1.0.34（显示可读性）：「我的」右侧当前选项（语言/字体大小/背景颜色）字号 13px→15px 并允许换行；语言/字号/主题弹层选项 15px→17px 且可换行；榜单筛选胶囊与标签字号微调。逻辑口径不变。",
-      "updated": "2026-12-23"
+      "notes": "v1.0.37：个性化推荐三级算法、趋势补榜单与动画、底部栏改筛选、我的合并帮助与账户管理、分数/年代滑块、i18n全量中文。临时签名测试包。",
+      "updated": "2026-12-24"
     },
     "tv": {
-      "latest_code": 33,
-      "latest_version": "2.26.0",
+      "latest_code": 36,
+      "latest_version": "2.28.1",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.26.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.28.1.apk",
       "download_url": "/",
-      "notes": "v2.26.0（显示可读性，按真机截图）：① 右侧筛选选项胶囊字号 16sp→20sp，「我的」设置弹层选项 18sp→22sp、标题 22sp→24sp，10-foot 远距离可读；② 语言/地区/题材/年代筛选行可换行、长文案最多两行，右侧额外留 64dp 安全边距，最后一个选项不再顶到屏幕右缘；③ 发现页与趋势页整页纵向滚动，选项换行增高不再把结果行顶出屏幕；④ 显示逻辑关系仍严格对齐网页版 FilterSpec，未改口径。",
-      "updated": "2026-12-23"
+      "notes": "v2.28.1：个性化推荐三级算法（卖点）、趋势热播+榜单分离、发现改筛选补分数区间年代多选、焦点左右切换、i18n全量中文、左栏语言按钮、结果分行、库加喜欢明星/导演、帮助改反馈投诉。临时签名测试包。",
+      "updated": "2026-12-24"
     },
     "tvx5": {
       "latest_code": 13,
