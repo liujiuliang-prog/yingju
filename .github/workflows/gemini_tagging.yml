@@ -1,0 +1,191 @@
+name: 影视荐 · Gemini 免费 key 补标（受控，key 走 Secret）
+
+# ============================================================
+# 2026-12-25 新增：GLM 免费额度耗尽后的零成本替代通道。
+#
+# 原理：yingju-m1/pipeline/glm_sample_review.py / glm_gap_retry.py 用的都是
+#      OpenAI 兼容的 chat/completions 接口（只认 LLM_BASE_URL / LLM_MODEL /
+#      LLM_API_KEY 三个配置源），Gemini 官方提供同名兼容端点：
+#          https://generativelanguage.googleapis.com/v1beta/openai
+#      所以本 workflow **不复制任何脚本**，只换 base_url 与 model，
+#      复用现成脚本 + 同一套硬校验 + 同一套产物命名与入库门禁。
+#
+# 与 glm_tagging.yml 完全一致的红线（不可越过）：
+#   1) key 只从 secret 读取，禁止 echo/打印/写进任何文件；
+#   2) 只产出审阅 CSV + raw jsonl，绝不 INSERT/UPDATE/DELETE 生产 tag 表；
+#   3) 不触发 daily-build / 不碰线上 KV；
+#   4) 入库决策权在 liu，本 workflow 不入库；
+#   5) 产物提交前必须过 validate_review_tags.py 硬校验，校验不过 → job 失败 → 不提交。
+#
+# 产物命名带 gmi_ 前缀，与 GLM 通道的 glm_ 前缀并存不冲突，
+# 便于区分两个通道的审阅批次，也便于入库决策时按通道追溯。
+#
+# 【区域限制提醒】谷歌 Gemini API 官方服务不含中国大陆/香港/澳门。
+#   本 workflow 全部在 GitHub Actions runner（美国节点）执行 → 不受影响。
+#   若某天需要在受限环境本地跑，请改用 OpenRouter 免费档或第三方中转，
+#   只需改本 workflow 的 LLM_BASE_URL / LLM_MODEL 两行。
+# ============================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式（sample=样本审阅；full=全量分批；gap=按缺失清单定向补跑；gap-retry=内容审核失败片单片脱敏重试）'
+        required: true
+        default: 'sample'
+        type: choice
+        options:
+          - sample   # 默认先小样本验证通道可用性（推荐首次使用走这个）
+          - full     # 全量分批产出，靠 offset 推进
+          - gap      # 按缺失 tmdb_id 清单定向补跑
+          - gap-retry # contentFilter 失败片：单片请求+简介脱敏兜底
+      limit:
+        description: '每批数量'
+        required: false
+        default: '200'
+        type: string
+      offset:
+        description: '全量分批游标：从第几部缺口开始（0/200/400...）'
+        required: false
+        default: '0'
+        type: string
+      batch:
+        description: '批次标签（如 g01、g02），用于产物命名与追溯；留空则用 offset'
+        required: false
+        default: ''
+        type: string
+      model:
+        description: 'Gemini 模型（免费档：4-hydrogen / 3.8-flash / 3.6-flash / 3.5-flash-lite / 3.1-flash-lite / 3-flash-preview）'
+        required: false
+        default: 'gemini-3.5-flash-lite'
+        type: string
+
+concurrency:
+  group: gemini-tagging
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Actions 配额自检
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 60 --priority normal
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 恢复电影库（Actions Cache 优先，仓库引导包兜底）
+        uses: actions/cache/restore@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-gemini
+          restore-keys: |
+            mirror-db-
+
+      - name: 解压电影库
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if [ -f yingju-m1/data/mirror.db.gz ]; then
+            echo "已从 Actions Cache 恢复电影库"
+          else
+            echo "缓存未命中，使用仓库初始引导包"
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+          ls -lh yingju-m1/data/mirror.db
+
+      # ============================================================
+      # Gemini OpenAI 兼容端点：只改 base_url + model，其余交给现成脚本。
+      # key 走 secrets.GEMINI_API_KEY，绝不落到文件里。
+      # ============================================================
+      - name: 运行 Gemini 打标（只读产出审阅表，不写生产库）
+        env:
+          LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+          LLM_MODEL: ${{ inputs.model }}
+          LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
+          MODE_IN: ${{ inputs.mode }}
+        run: |
+          set -e
+          cd yingju-m1/pipeline
+          TAG="${BATCH:-o${OFFSET}}"
+          GAP_ARG=""
+          if [ "$MODE_IN" = "gap" ] || [ "$MODE_IN" = "gap-retry" ]; then
+            IDS_PATH="../data/review/glm_gap_missing_ids.csv"
+            if [ ! -f "$IDS_PATH" ]; then
+              echo "::error::缺失清单不存在：$IDS_PATH"; exit 1
+            fi
+            GAP_ARG="--ids-file $IDS_PATH"
+          fi
+          OUT_CSV="../data/review/gmi_${TAG}_n${LIMIT_N}.csv"
+          OUT_RAW="../data/review/gmi_${TAG}_n${LIMIT_N}_raw.jsonl"
+          if [ "$MODE_IN" = "gap-retry" ]; then
+            python3 -u glm_gap_retry.py \
+              --ids-file "$IDS_PATH" \
+              --out "$OUT_CSV" --raw "$OUT_RAW"
+          else
+            python3 -u glm_sample_review.py \
+              --limit "$LIMIT_N" \
+              --offset "$OFFSET" \
+              $GAP_ARG \
+              --out "$OUT_CSV" \
+              --raw "$OUT_RAW"
+          fi
+
+      # 硬校验内嵌在提交之前（bot 的 GITHUB_TOKEN push 不触发其他 workflow，
+      # 独立校验 workflow 对本产物是静默失效的）→ 校验不过则 job 失败、不提交。
+      - name: 硬校验审阅产物（失败即卡死，不提交）
+        env:
+          BATCH: ${{ inputs.batch }}
+          OFFSET: ${{ inputs.offset }}
+          LIMIT_N: ${{ inputs.limit }}
+        run: |
+          set -e
+          cd yingju-m1/pipeline
+          TAG="${BATCH:-o${OFFSET}}"
+          CSV="../data/review/gmi_${TAG}_n${LIMIT_N}.csv"
+          RAW="../data/review/gmi_${TAG}_n${LIMIT_N}_raw.jsonl"
+          if [ ! -f "$CSV" ]; then
+            echo "::error::产物不存在：$CSV，拒绝提交"
+            exit 1
+          fi
+          args=(--csv "$CSV" --source ai_tagging.py --profile auto)
+          if [ -f "$RAW" ]; then args+=(--raw "$RAW"); fi
+          echo "===== 内嵌硬校验: $CSV ====="
+          python3 validate_review_tags.py "${args[@]}"
+
+      - name: 提交审阅产物（仅 data/review/）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yingju-m1/data/review/
+          if ! git diff --cached --quiet; then
+            git commit -m "data: Gemini 补标审阅产物（受控 workflow，key 走 secret）"
+            git pull --rebase origin main || { echo "rebase 失败，产物保留在本地"; exit 1; }
+            git push
+          else
+            echo "无新产物可提交"
+          fi
+
+      - name: 汇总
+        run: |
+          echo "### Gemini 补标产物已生成（未入库，等 liu 审阅）" >> $GITHUB_STEP_SUMMARY
