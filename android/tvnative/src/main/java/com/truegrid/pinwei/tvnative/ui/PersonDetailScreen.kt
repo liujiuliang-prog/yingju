@@ -187,7 +187,7 @@ private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
             .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(10.dp))
             .background(TvSpec.Panel, RoundedCornerShape(10.dp))
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
+            .clickableTvRequester(onClick = onClick)
             .padding(8.dp),
     ) {
         Box(

@@ -112,7 +112,7 @@ private fun Chip(
                 focused = it.isFocused
                 if (it.isFocused && !was) onFocused?.invoke()
             }
-            .clickable(onClick = onClick),
+            .clickableTvRequester(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
@@ -462,8 +462,8 @@ fun SearchScreen(
     val qrRequester = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
     val firstLeft = Modifier.focusProperties {
-        left = railRequester ?: FocusRequester.Cancel
-        up = railRequester ?: FocusRequester.Cancel
+        left = railRequester.orCancel()
+        up = railRequester.orCancel()
     }
 
     // B4/R76：总开关在 ViewModel（默认 false）；后台就绪并由 liu 通知后打开，届时按 ready 字段渲染
@@ -544,12 +544,12 @@ fun SearchScreen(
                         .focusRequester(displayRequester)
                         .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                         .focusProperties {
-                            left = railRequester ?: FocusRequester.Cancel
-                            up = railRequester ?: FocusRequester.Cancel
-                            down = if (auth.isLoggedIn) qrRequester else FocusRequester.Cancel
+                            left = railRequester.orCancel()
+                            up = railRequester.orCancel()
+                            down = if (auth.isLoggedIn) qrRequester.orCancel() else FocusRequester.Cancel
                         }
                         .onFocusChanged { fieldFocused = it.isFocused }
-                        .clickable { editing = true }
+                        .clickableTvRequester { editing = true }
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -581,8 +581,8 @@ fun SearchScreen(
                     modifier = Modifier
                         .focusRequester(qrRequester)
                         .focusProperties {
-                            left = railRequester ?: FocusRequester.Cancel
-                            up = if (editing) FocusRequester.Cancel else displayRequester
+                            left = railRequester.orCancel()
+                            up = if (editing) FocusRequester.Cancel else displayRequester.orCancel()
                             down = FocusRequester.Cancel
                         },
                 )
@@ -681,7 +681,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
+            .clickableTvRequester(onClick = onClick)
             .semantics { contentDescription = qrLabel },
         contentAlignment = Alignment.Center,
     ) {
@@ -742,7 +742,7 @@ fun LibraryScreen(
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
         val firstLeft = Modifier
-            .focusProperties { left = railRequester ?: FocusRequester.Cancel; up = railRequester ?: FocusRequester.Cancel }
+            .focusProperties { left = railRequester.orCancel(); up = railRequester.orCancel() }
         if (!auth.isLoggedIn) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -764,7 +764,7 @@ fun LibraryScreen(
                             firstLeft
                                 .focusRequester(firstContent)
                                 .focusProperties {
-                                    down = if (filtered.isNotEmpty()) firstPosterRequester else FocusRequester.Cancel
+                                    down = if (filtered.isNotEmpty()) firstPosterRequester.orCancel() else FocusRequester.Cancel
                                 }
                         } else Modifier,
                         // R44：焦点移到哪个库分类即切到哪个分类
@@ -836,7 +836,7 @@ private fun PersonChip(name: String, onClick: () -> Unit) {
             )
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
+            .clickableTvRequester(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -884,7 +884,7 @@ fun AccountHelpScreen(
     railRequester: FocusRequester? = null,
 ) {
     val firstLeft = Modifier
-        .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+        .focusProperties { left = railRequester.orCancel() }
 
     Column(
         Modifier

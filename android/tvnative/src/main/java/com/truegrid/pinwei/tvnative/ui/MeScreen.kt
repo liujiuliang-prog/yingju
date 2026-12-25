@@ -115,7 +115,7 @@ fun MeScreen(
                 onClick = onBack,
                 focusRequester = backReq,
                 onFocusChanged = { backFocused = it },
-                modifier = Modifier.focusProperties { down = menuRequesters.first() },
+                modifier = Modifier.focusProperties { down = menuRequesters.first().orCancel() },
             )
             Spacer(Modifier.width(20.dp))
             // R41：装饰头像改为中性底色 + 细边，不再用强调色实心黄块，避免被误认成焦点
@@ -227,15 +227,15 @@ private fun MeMenuButton(
             )
             .focusRequester(requester)
             .focusProperties {
-                up = upRequester
-                right = onRight
+                up = upRequester.orCancel()
+                right = onRight.orCancel()
             }
             .onFocusChanged {
                 focused = it.isFocused
                 if (it.isFocused) onFocused()
             }
             .semantics { this.selected = isSelected }
-            .clickable(onClick = onClick)
+            .clickableTvRequester(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -45,6 +47,7 @@ fun MainScaffold(
     val auth by vm.auth.collectAsState()
     val railRequester = remember { FocusRequester() }
     val contentRequester = remember { FocusRequester() }
+    val railFocused = remember { mutableStateOf(false) }
 
     Row(Modifier.fillMaxSize().background(TvSpec.Bg)) {
         Box(Modifier.width(112.dp).fillMaxHeight()) {
@@ -53,6 +56,7 @@ fun MainScaffold(
                 onTab = onTab,
                 railRequester = railRequester,
                 contentRequester = contentRequester,
+                onRailFocusChanged = { railFocused.value = it },
             )
         }
 
@@ -62,6 +66,7 @@ fun MainScaffold(
                     vm = vm, onOpenDetail = onOpenDetail,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
+                    railFocused = railFocused,
                 )
                 RailTab.Trend -> TrendScreen(
                     vm = vm, onOpenDetail = onOpenDetail,

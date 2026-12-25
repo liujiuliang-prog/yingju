@@ -212,16 +212,18 @@
 | 行级记忆 | 每行 `focusRestorer`，上下切行再切回，恢复到离开时的海报；用 `item.id` 不用下标 |
 | 边界不循环 | 到边不跳转、不循环；相邻元素在视野内可见，暗示可继续 |
 | 首行 Up / 末行 Down | 首行 Up 显式路由到左栏，末行 Down 拦截防掉焦；左右到头 Cancel |
-| 鼠标语义（R62） | **鼠标移动只移光标、不抢焦点**；点左键时才把系统焦点定到光标处（点击锚定），与遥控器「移动即确认」两套语义分开实现；**Hover 零视觉激活**，不产生卡片级浮起/微亮，全屏只保留一个焦点环 |
+| 鼠标语义（R62 + R80） | **鼠标移动只移光标、不抢焦点**；点左键时才把系统焦点定到光标处（点击锚定），与遥控器「移动即确认」两套语义分开实现；**Hover 零视觉激活**（不产生卡片级浮起/微亮/微阴影，无焦点环、无放大），全屏只保留一个焦点环 |
 | 返回键（R64） | 分层返回：筛选选项展开→先收起菜单并还焦点给汇总胶囊→二级/覆盖层→回上级→首页才弹退出确认；鼠标右键走同一 `KEYCODE_BACK` 路径 |
 | 双模零冲突 | 遥控器与鼠标共用唯一系统焦点：鼠标只移动光标，点左键才定焦点；再按方向键从该锚点继续导航 |
-| 飞鼠 Deadzone 防抖（R80） | 有效位移（连续 >8px 或 100ms 内累计 >8px）才切 Pointer 模式，飞鼠静置 1–3px 微抖不打断遥控器；滚轮豁免阈值。与 120ms hover 收起、200ms 升清、260ms 降级滞后为不同环节，互不替代 |
+| 输入模式互斥（R80 + 规范 3.1） | 全局 `InputMode`（`DPAD_MODE` / `MOUSE_MODE`）由 `MainActivity.dispatchKeyEvent` 统一仲裁：任意方向键/OK/返回/标准键盘按下即切 `DPAD_MODE` 并清 Hover、隐藏鼠标光标（API 30+ `PointerIcon.TYPE_NULL`），音量/媒体系统键不切模式；鼠标有效位移或滚轮切 `MOUSE_MODE`，原焦点保持不动 |
+| 飞鼠 Deadzone 防抖（R80 + 规范 3.2） | 有效位移（连续 >8px 或 100ms 内累计 >8px）才切 Pointer 模式，飞鼠静置 1–3px 微抖不打断遥控器；滚轮豁免阈值；切入 `DPAD_MODE` 时重置累计基准。与 120ms hover 收起、200ms 升清、260ms 降级滞后为不同环节，互不替代 |
 | 输入模式切换副作用（R80） | 切 Dpad：清零残留 hover 视觉态、停 hover 反馈，仅留唯一系统焦点；切 Pointer：原系统焦点保持不动，直到左键点击才迁移锚点。飞鼠光标由固件绘制，APP 不绘制自绘光标、不调用 `requestFocus()` |
-| 弹窗焦点闭环（R80） | 弹窗/浮层打开即把唯一焦点强制移入默认按钮（退出确认默认「是」），屏蔽底层 D-pad 与 hover 防穿透；关闭后精准恢复到打开前的触发控件，不丢焦、不回弹左上角。适用退出确认、搜索输入法、反馈/投诉、筛选菜单展开、详情页/播放页覆盖层 |
+| 全控件点击锚定（R80 + 铁律二） | 统一 `clickableTvRequester`：左键点击未聚焦控件时同一次点击内先 `requestFocus()` 再执行 `onClick`，覆盖左栏、筛选胶囊/选项、海报、按钮、详情页与设置页全部可点控件；Hover 绝不调 `requestFocus()` |
+| 弹窗焦点闭环（R80 + 规范 3.3） | 弹窗/浮层打开即把唯一焦点强制移入默认按钮（退出确认默认「是」），屏蔽底层 d-pad 与 hover 防穿透；关闭后按帧重试精准还焦给打开前的触发控件，不丢焦、不回弹左上角。适用退出确认、搜索输入法、反馈/投诉、筛选菜单展开、详情页/播放页覆盖层 |
 | BACK 键归位（R80） | 返回键（含非标键归一后）触发只切 Dpad 模式、不消费事件，与分层返回并存；按返回退出浮层后不因飞鼠微抖回弹 Pointer |
 
-- 左栏左栏项 `focusable` + `.clickable(onClick)` 组合须保证鼠标点击与 D-pad 焦点不冲突、不抛异常。
-- `FocusRequester` 每个只 attach 一次，避免手动 `focusRequester()` 与系统焦点态不同步导致双焦点。
+- 左栏各项 `focusable` + `clickableTvRequester` 组合须保证鼠标点击与 D-pad 焦点不冲突、不抛异常。
+- `FocusRequester` 每个只 attach 一次，显式焦点链用 `.orCancel()` 兜底避免加载/空态下 requester 悬空抛 `FocusRequester is not initialized`；内容页首帧锚定须带 `railFocused` 守卫，避免抢走用户正在操作的左栏焦点。
 - 点击锚定须覆盖全部可点控件（海报卡、左栏项、筛选胶囊、搜索结果）：左键点击在同一次点击中完成「迁移唯一 Focus + 执行 Click 回调」，不出现「点一下对焦、点两下触发」。
 - 「移动即确认」与「OK 触发」分层：导航/选择类（左栏、推荐类别、库分类、字号/语言、紧凑筛选与更多筛选）焦点移入即生效；动作类（进详情、提交、确认弹窗、唤出搜索输入法）才由 OK 或左键触发，不得混同。
 - 验收断言：任何路径下输入模式只有一个值、至多一张卡视觉激活（双入口写入同一幂等方法）；异步数据刷新、「换一批」、切榜后当前唯一焦点稳固不漂移。
@@ -249,7 +251,7 @@
 
 - **签名策略（当前测试阶段）**：debug/release 统一到同一签名配置；未注入正式密钥时回退**固定测试签名** `CN=Pinwei Fixed Test, OU=Pinwei, O=TrueGrid, L=Shenzhen, ST=Guangdong, C=CN`（实测 X.509 证书 SHA-256 `4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5`，keystore `/opt/pinwei-signing/pinwei-fixed-test.jks`，alias `androiddebugkey`），不再使用 Gradle 默认 `CN=Android Debug`，保证同签名测试包之间可 `adb install -r` 互相覆盖。v2.36.0 曾误用 `L=Beijing` / `34:43:CF…` 证书，需先卸载再装本版。
 - **与线上正式版的关系**：线上正式签名 `CN=TrueGrid Pinwei`（指纹 `c4bc7e3e…`）与固定测试签名不一致，**测试包无法直接覆盖正式旧版**，需先卸载旧版再安装（页面已显著提示）。正式签名私钥只在 GitHub Actions Secrets（`ANDROID_SIGNING_B64` 等），本地无法读取；待正式密钥到位或 CI 恢复后出正式签名 release 包，方可直接覆盖升级、保留数据。
-- **versionCode 严格递进**：TV `v2.38.0` = code 46，手机 `v1.0.44` = code 46；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
+- **versionCode 严格递进**：TV `v2.40.0` = code 48，手机 `v1.0.46` = code 48（v2.39.0/47 已被 B4 热搜四组与 R52 链路占用并发布至下载页；本轮合并两线后递进到 48，保留 v2.39.0 已发布包与校验值不动）；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
 - **打包约定**：UTF-8 with BOM、正斜杠路径；一个 zip 附 manifest；缺失留空注明、不编造；图片只采 TMDB 相对路径字符串，不打包二进制、不下载图片。
 
 ---
@@ -278,3 +280,5 @@
 **修复顺序**：先 R20、R23（P0 阻塞，页面无法测试），同步落地栏目对齐（R21/R70）与内容同源一致（R24/R22）。TV 保持横屏 10-foot 原生布局，不强求与手机显示方式一致。
 
 **R59–R77 归属边界（2026-12-25 大调整）**：端上已按 6 项拍板口径完成 R61–R77 的客户端部分；筛选/推荐/趋势算法与数据全部由后端生成（`/v1/filter/query`、`/v1/recommend/<kind>/curated`、`/v1/hot`），端上仅组装参数与呈现。R59「一勾语言即空」实测双端 `LANG_EXPAND` 与 `buildFilterBody` 完全同源，指向后端/数据侧 `lang_tags` 匹配；R77 503 为后端 Worker CPU 限额下真实返回（TV `ApiClient` 已带 `Origin/Referer: https://truegrid.cc.cd`，并新增 5xx 自动重试一次），来源放行与 CPU 负载归属后端/部署侧；R76 热搜按「语言 × 区域」备榜归属后端/数据线，前台暂隐藏并预留就绪开关。
+
+**R78–R84 / 输入防冲突规范闭环（2026-12-25）**：针对「遥控器 ↔ 菜单栏 ↔ 海报区」实证发现的切回推荐页首帧抢焦、以及《TV 端应用输入交互与焦点管理规范》3.1/3.2/3.3 缺口，端上补齐全局输入模式仲裁（含光标隐藏与 Hover 清除）、飞鼠 8px/100ms Deadzone、全控件 `clickableTvRequester` 点击锚定、弹窗焦点锁定与精准还焦、显式焦点链 `.orCancel()` 兜底与推荐页加载/空态 `contentRequester` 常驻 attach；新增 `RailContentRoundTripTest` 与 `InputModeAndFocusAnchorTest` 共 9 条 D-pad/输入模式/弹窗回归；与远端并行落地的 B4 热搜四组 / R52 搜索链路修复合并后，TV 全量 69 条通过，出 `v2.40.0(48) / v1.0.46(48)`，`hotSearchEnabled` 保持 `false` 等线上验收通知。仍待真机复测确认，签名方案 A/B 待 PM 拍板，后端/数据线分工不变。

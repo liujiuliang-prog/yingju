@@ -157,13 +157,13 @@ internal fun CompactFilterBar(
                         .then(if (idx == 0 && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                         .focusProperties {
                             if (idx == 0) {
-                                left = railRequester ?: FocusRequester.Cancel
-                                up = railRequester ?: FocusRequester.Cancel
+                                left = railRequester.orCancel()
+                                up = railRequester.orCancel()
                             }
                             down = if (isExpanded && optionRequesters.isNotEmpty()) {
-                                optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)]
-                            } else if (posterReady && posterRequester != null) {
-                                posterRequester
+                                optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].orCancel()
+                            } else if (posterReady) {
+                                posterRequester.orCancel()
                             } else {
                                 FocusRequester.Cancel
                             }
@@ -181,7 +181,7 @@ internal fun CompactFilterBar(
                             }
                         }
                         .semantics { selected = isExpanded }
-                        .clickable {
+                        .clickableTvRequester {
                             if (expandedKey == dim.key) collapse(toSummary = false)
                             else {
                                 expandedKey = onActiveKey(dim.key)
@@ -240,9 +240,9 @@ internal fun CompactFilterBar(
                             .testTag("filter_${active.key}_opt_${opt.value}")
                             .focusRequester(optionRequesters[optIdx])
                             .focusProperties {
-                                left = summaryRequesters[activeIdx]
-                                up = summaryRequesters[activeIdx]
-                                down = if (posterReady && posterRequester != null) posterRequester else FocusRequester.Cancel
+                                left = summaryRequesters[activeIdx].orCancel()
+                                up = summaryRequesters[activeIdx].orCancel()
+                                down = if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel
                                 if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
                             }
                             .onFocusChanged {
@@ -254,7 +254,7 @@ internal fun CompactFilterBar(
                                 }
                             }
                             .semantics { selected = isSel }
-                            .clickable { active.onPick(opt.value) }
+                            .clickableTvRequester { active.onPick(opt.value) }
                             .padding(horizontal = 14.dp, vertical = 7.dp),
                         contentAlignment = Alignment.Center,
                     ) {

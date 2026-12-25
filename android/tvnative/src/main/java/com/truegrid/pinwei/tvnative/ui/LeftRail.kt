@@ -77,6 +77,8 @@ fun LeftRail(
     onTab: (RailTab) -> Unit,
     railRequester: FocusRequester,
     contentRequester: FocusRequester,
+    /** 左栏焦点归属回调：内容页首帧锚定据此避免抢走用户正在操作的左栏焦点 */
+    onRailFocusChanged: (Boolean) -> Unit = {},
 ) {
     val accent = TvSpec.Accent
     val accentLight = TvSpec.AccentLight
@@ -128,6 +130,7 @@ fun LeftRail(
                     onFocused = { if (!selected) onTab(tab) },
                     attachRequester = if (selected) railRequester else null,
                     contentRequester = contentRequester,
+                    onRailFocusChanged = onRailFocusChanged,
                 )
             }
         }
@@ -142,6 +145,7 @@ private fun RailNavItem(
     onFocused: () -> Unit,
     attachRequester: FocusRequester?,
     contentRequester: FocusRequester,
+    onRailFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     var mod = Modifier
@@ -159,7 +163,7 @@ private fun RailNavItem(
     if (attachRequester != null) mod = mod.focusRequester(attachRequester)
     mod = mod
         // 仅当前选中项显式指向内容区入口，避免非选中项（如切换瞬间）引用未 attach 的 requester
-        .focusProperties { if (attachRequester != null) right = contentRequester }
+        .focusProperties { if (attachRequester != null) right = contentRequester.orCancel() }
         .padding(vertical = 10.dp, horizontal = 4.dp)
         .testTag("rail_${tab.name}")
         .semantics {
@@ -169,10 +173,11 @@ private fun RailNavItem(
         .onFocusChanged {
             val was = focused
             focused = it.isFocused
+            onRailFocusChanged(it.isFocused)
             // R44：焦点移动到哪个栏目即切换对应内容，无需再按 OK
             if (it.isFocused && !was) onFocused()
         }
-        .clickable(onClick = onClick)
+        .clickableTvRequester(onClick = onClick)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,

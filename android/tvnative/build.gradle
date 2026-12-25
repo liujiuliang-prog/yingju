@@ -22,8 +22,8 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 47
-        versionName '2.39.0'
+        versionCode 49
+        versionName '2.41.0'
         // 配对码显示口径（用户已定）：测试版显示，正式版改为 false 隐藏。
         buildConfigField "boolean", "SHOW_PAIR_CODE", "true"
     }
@@ -86,6 +86,7 @@ dependencies {
     // 活动与 Compose 桥接
     implementation 'androidx.activity:activity-compose:1.9.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.3'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2'
 
     // ---- 图片加载 ----

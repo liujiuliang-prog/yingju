@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,10 +70,14 @@ fun RecommendScreen(
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
     contentRequester: FocusRequester? = null,
+    /** 左栏是否持有焦点：避免切回推荐页时首帧锚定抢走用户正在操作的左栏焦点 */
+    railFocused: State<Boolean> = mutableStateOf(false),
 ) {
     val state by vm.home.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
     val firstPosterRequester = remember { FocusRequester() }
+    val fallbackContentReq = remember { FocusRequester() }
+    val firstContentReq = contentRequester ?: fallbackContentReq
     var anchored by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { vm.loadHome() }
@@ -83,6 +88,8 @@ fun RecommendScreen(
     LaunchedEffect(state.rows.isNotEmpty()) {
         if (state.rows.isEmpty() || anchored) return@LaunchedEffect
         repeat(20) {
+            // 用户正在左栏选菜单时不抢焦；冷启动（左栏无焦点）仍锚定首卡
+            if (railFocused.value) return@LaunchedEffect
             withFrameNanos { }
             runCatching { firstPosterRequester.requestFocus() }
             if (anchored) return@LaunchedEffect
@@ -93,20 +100,10 @@ fun RecommendScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(TvSpec.Bg)
-            .tvInputModeArbitrator(
-                onDpad = { vm.setInputMode(TvInputMode.Dpad) },
-                onPointer = { vm.setInputMode(TvInputMode.Pointer) },
-            ),
+            .background(TvSpec.Bg),
     ) {
         when {
-            state.loading -> LoadingState()
-            state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
-            state.rows.isEmpty() -> EmptyState(
-                onRetry = { vm.loadHome() },
-                onNextBatch = { vm.nextRecoBatch() },
-            )
-            else -> RecommendContent(
+            state.rows.isNotEmpty() -> RecommendContent(
                 state = state,
                 inputMode = inputMode,
                 firstPosterRequester = firstPosterRequester,
@@ -117,6 +114,22 @@ fun RecommendScreen(
                 onNextBatch = { vm.nextRecoBatch() },
                 onFirstFocus = { anchored = true },
             )
+            // 加载/空态/错误态同样 attach contentRequester，保证左栏按 → 永不悬空崩溃
+            else -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .focusRequester(firstContentReq)
+                    .focusable(),
+            ) {
+                when {
+                    state.loading -> LoadingState()
+                    state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
+                    else -> EmptyState(
+                        onRetry = { vm.loadHome() },
+                        onNextBatch = { vm.nextRecoBatch() },
+                    )
+                }
+            }
         }
     }
 }
@@ -163,9 +176,9 @@ private fun RecommendContent(
                             modifier = if (idx == 0) Modifier
                                 .focusRequester(firstContentReq)
                                 .focusProperties {
-                                    left = railRequester ?: FocusRequester.Cancel
-                                    up = railRequester ?: FocusRequester.Cancel
-                                    down = firstPosterRequester
+                                    left = railRequester.orCancel()
+                                    up = railRequester.orCancel()
+                                    down = firstPosterRequester.orCancel()
                                 } else Modifier,
                         )
                     }
@@ -233,7 +246,7 @@ private fun RecoChip(
                 focused = it.isFocused
                 if (it.isFocused && !was) onFocused?.invoke()
             }
-            .clickable(onClick = onClick),
+            .clickableTvRequester(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
@@ -260,7 +273,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
+            .clickableTvRequester(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
