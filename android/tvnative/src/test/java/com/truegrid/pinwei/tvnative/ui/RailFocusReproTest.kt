@@ -43,7 +43,7 @@ class RailFocusReproTest {
     @Test
     fun meTemplateHasFixedNineItemsInOrder() {
         assertEquals(
-            listOf("账号管理", "切换账号", "设置", "更新与下载", "应用说明", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
+            listOf("账号管理", "切换账号", "设置", "更新与下载", "应用简介", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
             MeSection.entries.map { I18n.t(UiLang.ZH, it.key) },
         )
     }

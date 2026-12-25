@@ -99,8 +99,9 @@ class DpadFocusNavTest {
         rule.onNodeWithTag("poster_我猜你喜欢的电影_1").assertIsNotFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("poster_我猜你喜欢的电影_1").assertIsFocused()
-        // ↓ 跨行到下一行同列（测试环境 2 列，第 3 部在第二行首列）
-        dpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        // R20：海报网格固定 6 列 → 第 1~6 部在同一行，→→ 到第 3 部
+        dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         rule.onNodeWithTag("poster_我猜你喜欢的电影_3").assertIsFocused()
     }
 

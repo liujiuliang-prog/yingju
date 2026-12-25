@@ -47,7 +47,7 @@ class MeFocusRegressionTest {
         labels(rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).fetchSemanticsNodes())
 
     private val menuLabels = setOf(
-        "返回", "账号管理", "切换账号", "设置", "更新与下载", "应用说明", "使用帮助", "反馈/投诉", "打赏我们", "登出",
+        "返回", "账号管理", "切换账号", "设置", "更新与下载", "应用简介", "使用帮助", "反馈/投诉", "打赏我们", "登出",
     )
 
     /** 只取一级菜单里的 selected（R44：字号/主题/语言等选项按钮也带 selected 语义） */

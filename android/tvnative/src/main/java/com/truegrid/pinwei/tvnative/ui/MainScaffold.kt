@@ -43,6 +43,8 @@ fun MainScaffold(
     onOpenPerson: (String, String) -> Unit,
     onOpenInfo: (InfoKind) -> Unit,
     onOpenRemoteInput: () -> Unit,
+    /** R24：搜索页游客态二维码入口 → 扫码登录 */
+    onScanLogin: () -> Unit = {},
 ) {
     val auth by vm.auth.collectAsState()
     val railRequester = remember { FocusRequester() }
@@ -50,7 +52,8 @@ fun MainScaffold(
     val railFocused = remember { mutableStateOf(false) }
 
     Row(Modifier.fillMaxSize().background(TvSpec.Bg)) {
-        Box(Modifier.width(112.dp).fillMaxHeight()) {
+        // R30：左栏宽 112→104dp（仍在 3.0 规范 96–120dp 内）
+        Box(Modifier.width(104.dp).fillMaxHeight()) {
             LeftRail(
                 currentTab = currentTab,
                 onTab = onTab,
@@ -80,7 +83,7 @@ fun MainScaffold(
                 )
                 RailTab.Library -> LibraryScreen(
                     vm = vm, auth = auth, onOpenDetail = onOpenDetail,
-                    onScanLogin = {}, onPasswordLogin = {},
+                    onScanLogin = onScanLogin, onPasswordLogin = {},
                     onOpenPerson = onOpenPerson,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
@@ -99,6 +102,7 @@ fun MainScaffold(
                     auth = auth,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
+                    onScanLogin = onScanLogin,
                 )
             }
         }

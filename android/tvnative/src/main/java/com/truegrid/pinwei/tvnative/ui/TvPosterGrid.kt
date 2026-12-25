@@ -29,12 +29,18 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
  * @param contentRequester 由主框架传入，attach 到首张海报，保证左栏按 → 直达海报区（R61）
  * @param firstRowUp 首行按 ↑ 的落点（通常为上方紧凑筛选栏的最后焦点项）
  */
-/** R68：按可用宽度算整数列数，保证每行等分铺满、不露半张与黑边 */
+/** R68/R20：固定每行 6 列（1920×1080 与 1280×720 均整行 6 张），仍 weight(1f) 等分铺满 */
 internal fun posterGridColumns(
     usable: androidx.compose.ui.unit.Dp,
     minCardWidth: androidx.compose.ui.unit.Dp = 96.dp,
     cardSpacing: androidx.compose.ui.unit.Dp = 12.dp,
-): Int = ((usable + cardSpacing) / (minCardWidth + cardSpacing)).toInt().coerceIn(2, 12)
+): Int {
+    if (usable <= 0.dp) return 2
+    return FIXED_GRID_COLUMNS
+}
+
+/** R20：海报网格固定列数 */
+internal const val FIXED_GRID_COLUMNS = 6
 
 @Composable
 internal fun TvPosterGrid(

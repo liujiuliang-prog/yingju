@@ -209,6 +209,12 @@ private fun PinweiTvAppContent(
     val update by inputVm.update.collectAsState()
     val autoCheck by inputVm.autoCheckUpdate.collectAsState()
     val likedCrew by inputVm.likedCrew.collectAsState()
+    val myMarks by inputVm.myMarks.collectAsState()
+
+    // R27：进入详情页时按需加载我的标记（仅当已登录且本地为空）
+    androidx.compose.runtime.LaunchedEffect(screen, auth.isLoggedIn) {
+        if (screen is Screen.Detail && auth.isLoggedIn) inputVm.ensureMarksLoaded()
+    }
 
     // 登录后自动关闭账户覆盖层回首页
     androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
@@ -284,6 +290,7 @@ private fun PinweiTvAppContent(
             },
             onOpenInfo = { kind -> screen = Screen.Info(kind) },
             onOpenRemoteInput = { screen = Screen.RemoteInput },
+            onScanLogin = { screen = Screen.ScanLogin },
         )
 
         Screen.Search -> SearchScreen(
@@ -295,6 +302,7 @@ private fun PinweiTvAppContent(
             },
             onRemoteInput = { screen = Screen.RemoteInput },
             auth = auth,
+            onScanLogin = { screen = Screen.ScanLogin },
         )
 
         Screen.ScanLogin -> ScanLoginPanel(
@@ -341,6 +349,12 @@ private fun PinweiTvAppContent(
             isMainland = isMainland,
             routingRules = routingRules,
             likedCrew = likedCrew,
+            // R27：进入详情即确保我的标记已加载（不覆盖搜索/筛选状态），双胶囊读 marksFull 回显
+            mark = myMarks[s.item.itemKey],
+            isLoggedIn = auth.isLoggedIn,
+            onSubmitMark = { rating, clearRating, watched, cb ->
+                inputVm.submitMark(s.item, rating, clearRating, watched, cb)
+            },
             onToggleCrewLike = { name, role, cb -> inputVm.toggleCrewLike(name, role, cb) },
             // FB-031：点演职员名字打开人物详情（只有带 person id 的名字才可点开）
             onOpenPerson = { id, name ->

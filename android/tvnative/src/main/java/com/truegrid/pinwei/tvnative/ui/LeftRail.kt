@@ -86,15 +86,16 @@ fun LeftRail(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .width(112.dp)
+            .width(104.dp)
             .background(bg)
             .padding(vertical = TvSpec.SafeVertical, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(28.dp),
+        // R30：品牌区与导航间距 28→12dp，压缩纵向占用以适配 5% overscan 安全高
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // 顶部品牌标识：菱形 logo + 小字（与 Stremio 样式呼应，不使用其品牌资产）
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.size(36.dp)) {
+            Canvas(Modifier.size(28.dp)) {
                 val p = Path().apply {
                     moveTo(size.width / 2, 2f)
                     lineTo(size.width - 2f, size.height / 2)
@@ -105,7 +106,7 @@ fun LeftRail(
                 drawPath(p, accent)
                 drawPath(p, bg, style = Stroke(width = 3.dp.toPx()))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 t("app_name"),
                 color = accentLight,
@@ -119,7 +120,8 @@ fun LeftRail(
         // 导航项：图标在上 + 文字在下，与手机底栏同序同名
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            // R30：项间距 12→4dp
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             RailTab.entries.forEach { tab ->
                 val selected = currentTab == tab
@@ -149,14 +151,16 @@ private fun RailNavItem(
 ) {
     var focused by remember { mutableStateOf(false) }
     var mod = Modifier
-        .width(96.dp)
-        .clip(RoundedCornerShape(14.dp))
-        // R44/R57：selected 降权为轻量金色细边；focused 独享 2dp 细白/深墨描边 + 高亮加粗文字
+        .width(88.dp)
+        // R30：取消 selected 常驻 1dp 金框；clip/background/border 仅作用于 focused 项（唯一 2dp 焦点环）
+        .then(if (focused) Modifier.clip(RoundedCornerShape(14.dp)) else Modifier)
         .background(if (focused) TvSpec.FocusBg else Color.Transparent)
-        .border(
-            width = if (focused) 2.dp else if (selected) 1.dp else 0.dp,
-            color = if (focused) TvSpec.FocusOutline else TvSpec.Accent,
-            shape = RoundedCornerShape(14.dp),
+        .then(
+            if (focused) Modifier.border(
+                width = 2.dp,
+                color = TvSpec.FocusOutline,
+                shape = RoundedCornerShape(14.dp),
+            ) else Modifier
         )
         .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
     // R33：focusRequester 必须位于唯一 focus target（clickable）之前，否则 requester 悬空不生效
@@ -164,7 +168,7 @@ private fun RailNavItem(
     mod = mod
         // 仅当前选中项显式指向内容区入口，避免非选中项（如切换瞬间）引用未 attach 的 requester
         .focusProperties { if (attachRequester != null) right = contentRequester.orCancel() }
-        .padding(vertical = 10.dp, horizontal = 4.dp)
+        .padding(vertical = 4.dp, horizontal = 4.dp)
         .testTag("rail_${tab.name}")
         .semantics {
             focused = focused
@@ -181,7 +185,7 @@ private fun RailNavItem(
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim)
         Text(
@@ -199,8 +203,8 @@ private fun RailNavItem(
 /** 极简线性图标（36dp，描边 3dp），避免引入 icons-extended 依赖，风格统一、无版权素材 */
 @Composable
 private fun RailGlyph(kind: String, color: Color) {
-    Canvas(Modifier.size(36.dp)) {
-        val stroke = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+    Canvas(Modifier.size(30.dp)) {
+        val stroke = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
         val w = size.width
         val h = size.height
         fun line(x1: Float, y1: Float, x2: Float, y2: Float) =

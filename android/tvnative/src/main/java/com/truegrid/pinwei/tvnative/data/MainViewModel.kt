@@ -101,6 +101,10 @@ class MainViewModel : ViewModel() {
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
 
+    /** R27：我的作品标记（/v1/user/marks/full，key = 作品 itemKey），供详情页双胶囊回显 */
+    private val _myMarks = MutableStateFlow<Map<String, MarkedWork>>(emptyMap())
+    val myMarks: StateFlow<Map<String, MarkedWork>> = _myMarks
+
     // 趋势页（二级菜单栏选栏目，独立 flow 避免污染 browse）
     private val _trend = MutableStateFlow(TrendState())
     val trend: StateFlow<TrendState> = _trend
@@ -690,6 +694,15 @@ class MainViewModel : ViewModel() {
     @androidx.annotation.VisibleForTesting
     internal fun seedHotSearchForTest(state: HotSearchState) { _hotSearchState.value = state }
 
+    @androidx.annotation.VisibleForTesting
+    internal fun seedMarksForTest(items: List<MarkedWork>) {
+        _myMarks.value = items.associateBy { it.work.itemKey }
+    }
+
+    /** 单测专用：注入标记写入（返回写入后的完整标记列表；null=失败） */
+    @androidx.annotation.VisibleForTesting
+    internal var markWriterForTest: (suspend (movieId: Long, rating: String?, clearRating: Boolean, watched: Boolean?) -> List<MarkedWork>?)? = null
+
     fun loadHome() {
         if (skipNetworkForTest) return
         val cur = _home.value
@@ -709,12 +722,11 @@ class MainViewModel : ViewModel() {
                             kind = kind, batch = batch, userId = uid,
                             lang = ApiClient.uiLang, exclude = excl,
                         )
-                    val title = when (kind) {
-                        "tv" -> "我猜你喜欢的电视剧"
-                        "variety" -> "我猜你喜欢的综艺"
-                        "anime" -> "我猜你喜欢的动画"
-                        else -> "我猜你喜欢的电影"
-                    }
+                    // R23：栏目标题走五语词表（zh 保持「我猜你喜欢的X」，与手机端译文一致）
+                    val title = com.truegrid.pinwei.tvnative.ui.I18n.t(
+                        com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(ApiClient.uiLang),
+                        when (kind) { "tv" -> "guess_series"; "variety" -> "guess_variety"; "anime" -> "guess_anime"; else -> "guess_movie" },
+                    )
                     val seenKey = recoSeenKey(kind)
                     val list = curatedSeen.getOrPut(seenKey) { mutableListOf() }
                     list.addAll(res.items.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
@@ -759,14 +771,18 @@ class MainViewModel : ViewModel() {
 
     /** 加载用户显式画像 + 标记闸门 + 喜欢影人名单（T10 同源） */
     private suspend fun loadTaste(): UserTaste {
+        if (skipNetworkForTest) return UserTaste()
         val token = _auth.value.token
         val uid = _auth.value.user?.userId
         if (token == null || uid == null) {
             _taste.value = null
             _likedPeople.value = emptyList<String>() to emptyList()
+            _myMarks.value = emptyMap()
             return UserTaste()
         }
         val marks = ApiClient.marksFull(token, uid)
+        // R27：详情页评价/观看胶囊回显数据源（与库页同源）
+        _myMarks.value = marks.associateBy { it.work.itemKey }
         val profile = ApiClient.tasteProfile(token)
         val up = ApiClient.userProfile(token)
         val taste = UserTaste.build(profile, up, marks)
@@ -967,9 +983,14 @@ class MainViewModel : ViewModel() {
         } else baseTab
         val effSort = sort.ifBlank { if (tab.kind == "chart") "default" else "hot" }
         val effChart = if (tab.kind == "chart") chartKey.ifBlank { tab.picks.first().first } else ""
+        // R23：趋势页标题（热播 tab 名 / 榜单名）按当前界面语言渲染
+        val uiLang = com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(ApiClient.uiLang)
         val title = if (tab.kind == "chart") {
-            tab.picks.firstOrNull { it.first == effChart }?.second ?: tab.label
-        } else tab.label
+            FilterSpec.chartLabel(
+                uiLang, effChart,
+                tab.picks.firstOrNull { it.first == effChart }?.second ?: tab.label,
+            )
+        } else FilterSpec.trendTabLabel(uiLang, tab.key, tab.label)
         val seq = ++trendSeq
         viewModelScope.launch {
             _trend.value = TrendState(loading = true, title = title)
@@ -1038,6 +1059,45 @@ class MainViewModel : ViewModel() {
     val trendSortsChart: List<Pair<String, String>> get() = FilterSpec.CHART_SORTS
     val trendYears: List<Pair<String, String>> get() = FilterSpec.BOARD_YEARS
 
+    /** R27：详情页进入时确保标记已加载（未登录或已加载则跳过，不覆盖浏览/搜索状态） */
+    fun ensureMarksLoaded() {
+        if (skipNetworkForTest) return
+        val token = _auth.value.token
+        val uid = _auth.value.user?.userId
+        if (token.isNullOrBlank() || uid.isNullOrBlank()) return
+        if (_myMarks.value.isNotEmpty()) return
+        viewModelScope.launch { runCatching { loadTaste() } }
+    }
+
+    /**
+     * R27：提交作品标记（评价 / 观看状态两维度独立，互不干扰）。
+     * rating: "like" / "dislike" / "so-so"，clearRating=true 取消评价；watched: true / false。
+     * 成功即时刷新 myMarks 与库页 markedWorks，并刷新口味画像（推荐随之更新）；未登录回调提示登录。
+     */
+    fun submitMark(
+        work: WorkItem,
+        rating: String? = null,
+        clearRating: Boolean = false,
+        watched: Boolean? = null,
+        onResult: (String?) -> Unit = {},
+    ) {
+        val token = _auth.value.token
+        val uid = _auth.value.user?.userId
+        if (token.isNullOrBlank() || uid.isNullOrBlank()) { onResult("请先登录后再评价"); return }
+        viewModelScope.launch {
+            val updated = markWriterForTest?.invoke(work.id, rating, clearRating, watched)
+                ?: ApiClient.setMarkFull(token, uid, work.id, rating, clearRating, watched)
+            if (updated == null) { onResult("操作失败"); return@launch }
+            _myMarks.value = updated.associateBy { it.work.itemKey }
+            // 库页同源数据即时对齐（含后端未回传 card 时的兜底由后端保证）
+            _browse.value = _browse.value.copy(markedWorks = updated)
+            cachedPersonLevel = emptyMap()
+            // 先回执关闭弹窗/还焦，口味档案在后台静默刷新（不阻塞交互）
+            onResult(null)
+            runCatching { loadTaste() }
+        }
+    }
+
     /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。同时刷新 T10 喜欢明星/导演与三级算法画像。 */
     fun loadLibrary() {
         if (skipNetworkForTest) return
@@ -1049,6 +1109,7 @@ class MainViewModel : ViewModel() {
             try {
                 withTimeout(30_000L) {
                     val items = ApiClient.marksFull(token, u.userId)
+                    _myMarks.value = items.associateBy { it.work.itemKey }
                     runCatching { loadTaste() }
                     _browse.value = BrowseState(
                         markedWorks = items,
@@ -1088,5 +1149,13 @@ class MainViewModel : ViewModel() {
     companion object {
         /** 与手机版 RECO_KINDS 完全一致的四类推荐 */
         val RECO_KINDS = listOf("movie" to "电影", "tv" to "电视剧", "variety" to "综艺", "anime" to "动画")
+
+        /** R23：推荐类型胶囊五语词条 key（复用 I18nOptions type_*） */
+        fun recoKindLabelKey(kind: String): String = when (kind) {
+            "tv" -> "type_series"
+            "variety" -> "type_variety"
+            "anime" -> "type_anime"
+            else -> "type_movie"
+        }
     }
 }

@@ -147,6 +147,7 @@ fun ScanLoginPanel(
     onSwitchToPassword: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val lang = LocalUiLang.current
     val pair by vm.pair.collectAsState()
     val firstBtn = remember { FocusRequester() }
     var firstBtnFocused by remember { mutableStateOf(false) }
@@ -172,21 +173,21 @@ fun ScanLoginPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("扫码登录", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
-            Text("用手机扫下方二维码，账号即同步到电视", color = TvSpec.Dim, fontSize = fs(20f))
+            Text(t("scan_login"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+            Text(t("scan_login_sub"), color = TvSpec.Dim, fontSize = fs(20f))
 
             when {
                 pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
                 pair.error != null -> {
-                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = fs(20f))
-                    TvButton("重试", onClick = { vm.refreshPairCode() })
+                    Text(I18n.localizeMessage(lang, pair.error!!), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    TvButton(t("retry"), onClick = { vm.refreshPairCode() })
                 }
                 pair.success -> {
-                    Text("登录成功", color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                    Text(t("login_success"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 }
                 pair.expired -> {
-                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = fs(20f))
-                    TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
+                    Text(t("qr_expired"), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    TvButton(t("qr_refresh"), onClick = { vm.refreshPairCode() })
                 }
                 else -> {
                     Box(
@@ -198,17 +199,17 @@ fun ScanLoginPanel(
                         if (qrBitmap != null) {
                             Image(
                                 bitmap = qrBitmap,
-                                contentDescription = "登录二维码",
+                                contentDescription = t("qr_desc_login"),
                                 modifier = Modifier.size(240.dp),
                                 contentScale = ContentScale.Fit,
                             )
                         } else {
-                            Text("二维码生成失败", color = Color.Black, fontSize = fs(20f))
+                            Text(t("qr_failed"), color = Color.Black, fontSize = fs(20f))
                         }
                     }
                     // 配对码显示口径（用户已定）：测试版保留，正式版隐藏；开关见 BuildConfig.SHOW_PAIR_CODE。
                     if (com.truegrid.pinwei.tvnative.BuildConfig.SHOW_PAIR_CODE) {
-                        Text("配对码", color = TvSpec.Dim, fontSize = fs(18f))
+                        Text(t("pair_code"), color = TvSpec.Dim, fontSize = fs(18f))
                         Text(
                             pair.code.chunked(3).joinToString(" "),
                             color = TvSpec.AccentLight,
@@ -216,15 +217,15 @@ fun ScanLoginPanel(
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Text("手机未装 App？也可用浏览器扫码登录", color = TvSpec.Dim, fontSize = fs(18f))
+                    Text(t("browser_qr_hint"), color = TvSpec.Dim, fontSize = fs(18f))
                 }
             }
 
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TvButton("用账号密码登录", focusRequester = firstBtn,
+                TvButton(t("login_with_password"), focusRequester = firstBtn,
                     onFocusChanged = { firstBtnFocused = it }, onClick = onSwitchToPassword)
-                TvButton("返回", onClick = onBack)
+                TvButton(t("back"), onClick = onBack)
             }
         }
     }
@@ -239,6 +240,7 @@ fun RemoteInputPanel(
     onGoSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val lang = LocalUiLang.current
     val pair by vm.pair.collectAsState()
     val auth by vm.auth.collectAsState()
     val firstBtn = remember { FocusRequester() }
@@ -265,20 +267,20 @@ fun RemoteInputPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("扫码用手机写字板输入", color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
+            Text(t("remote_input_title"), color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
             Text(
-                "用手机版品味扫一扫，扫下方二维码；在手机上写好片名点「发送」，文字会回填到电视搜索栏，再按 🔎 搜索。",
+                t("remote_input_hint"),
                 color = TvSpec.Dim, fontSize = fs(18f),
             )
             when {
                 pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
                 pair.error != null -> {
-                    Text(pair.error!!, color = Color(0xFFE88B8B), fontSize = fs(18f))
-                    TvButton("重试", onClick = { vm.refreshPairCode() })
+                    Text(I18n.localizeMessage(lang, pair.error!!), color = Color(0xFFE88B8B), fontSize = fs(18f))
+                    TvButton(t("retry"), onClick = { vm.refreshPairCode() })
                 }
                 pair.expired -> {
-                    Text("二维码已过期", color = Color(0xFFE88B8B), fontSize = fs(20f))
-                    TvButton("重新获取二维码", onClick = { vm.refreshPairCode() })
+                    Text(t("qr_expired"), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    TvButton(t("qr_refresh"), onClick = { vm.refreshPairCode() })
                 }
                 else -> {
                     Box(
@@ -290,23 +292,23 @@ fun RemoteInputPanel(
                         if (qrBitmap != null) {
                             Image(
                                 bitmap = qrBitmap,
-                                contentDescription = "远程录入二维码",
+                                contentDescription = t("qr_desc_remote"),
                                 modifier = Modifier.size(240.dp),
                                 contentScale = ContentScale.Fit,
                             )
                         } else {
-                            Text("二维码生成失败", color = Color.Black, fontSize = fs(18f))
+                            Text(t("qr_failed"), color = Color.Black, fontSize = fs(18f))
                         }
                     }
                     if (com.truegrid.pinwei.tvnative.BuildConfig.SHOW_PAIR_CODE) {
-                        Text("配对码", color = TvSpec.Dim, fontSize = fs(16f))
+                        Text(t("pair_code"), color = TvSpec.Dim, fontSize = fs(16f))
                         Text(
                             pair.code.chunked(3).joinToString(" "),
                             color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold,
                         )
                     }
                     Text(
-                        if (pair.statusMsg.isNotBlank()) pair.statusMsg else "等待手机连接…（10 分钟内有效）",
+                        if (pair.statusMsg.isNotBlank()) I18n.localizeMessage(lang, pair.statusMsg) else t("remote_waiting"),
                         color = if (pair.statusMsg.isNotBlank()) TvSpec.AccentLight else TvSpec.Dim,
                         fontSize = fs(18f),
                     )
@@ -314,9 +316,9 @@ fun RemoteInputPanel(
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                TvButton("去搜索", primary = true, focusRequester = firstBtn,
+                TvButton(t("go_search"), primary = true, focusRequester = firstBtn,
                     onFocusChanged = { firstBtnFocused = it }, onClick = onGoSearch)
-                TvButton("返回", onClick = onBack)
+                TvButton(t("back"), onClick = onBack)
             }
         }
     }
@@ -332,6 +334,7 @@ fun AuthFormScreen(
     isMainland: Boolean,
     onBack: () -> Unit,
 ) {
+    val lang = LocalUiLang.current
     val auth by vm.auth.collectAsState()
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -345,11 +348,11 @@ fun AuthFormScreen(
     LaunchedEffect(Unit) { delay(120); runCatching { firstField.requestFocus() } }
 
     fun validate(): String? = when {
-        username.trim().length !in 2..64 -> "账号需 2-64 位"
-        password.length !in 6..12 -> "密码需 6-12 位"
-        !password.all { it.isLetterOrDigit() } -> "密码仅限字母和数字"
-        isRegister && password != password2 -> "两次密码不一致"
-        isRegister && email.isNotBlank() && !email.contains("@") -> "邮箱格式不正确"
+        username.trim().length !in 2..64 -> I18n.t(lang, "err_username_len")
+        password.length !in 6..12 -> I18n.t(lang, "err_password_len")
+        !password.all { it.isLetterOrDigit() } -> I18n.t(lang, "err_password_alnum")
+        isRegister && password != password2 -> I18n.t(lang, "err_password_mismatch")
+        isRegister && email.isNotBlank() && !email.contains("@") -> I18n.t(lang, "err_email_format")
         else -> null
     }
 
@@ -381,10 +384,10 @@ fun AuthFormScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                if (isRegister) "注册账号" else "账号登录",
+                if (isRegister) t("register_account") else t("login_account"),
                 color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold,
             )
-            Text("方向键移动焦点，或直接键盘输入；密码 6-12 位字母数字", color = TvSpec.Dim, fontSize = fs(18f))
+            Text(t("login_form_hint"), color = TvSpec.Dim, fontSize = fs(18f))
             Spacer(Modifier.height(16.dp))
 
             Box(
@@ -395,21 +398,21 @@ fun AuthFormScreen(
                     .padding(24.dp)
             ) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    item { TvField("账号", username, { username = it }, firstField, placeholder = "用户名或邮箱") }
-                    item { TvField("密码", password, { password = it }, placeholder = "6-12 位字母数字", password = true) }
+                    item { TvField(t("field_account"), username, { username = it }, firstField, placeholder = t("field_account_ph")) }
+                    item { TvField(t("field_password"), password, { password = it }, placeholder = t("field_password_ph"), password = true) }
                     if (isRegister) {
-                        item { TvField("确认密码", password2, { password2 = it }, placeholder = "再输一次密码", password = true) }
-                        item { TvField("邮箱（选填）", email, { email = it }, placeholder = "用于找回密码", keyboardType = KeyboardType.Email) }
-                        item { SecurityQuestionPicker(secIndex) { secIndex = it } }
-                        item { TvField("密保答案（选填）", secAnswer, { secAnswer = it }, placeholder = "与上方问题配套") }
+                        item { TvField(t("field_password2"), password2, { password2 = it }, placeholder = t("field_password2_ph"), password = true) }
+                        item { TvField(t("field_email"), email, { email = it }, placeholder = t("field_email_ph"), keyboardType = KeyboardType.Email) }
+                        item { SecurityQuestionPicker(secIndex, onChange = { secIndex = it }) }
+                        item { TvField(t("field_sec_answer"), secAnswer, { secAnswer = it }, placeholder = t("field_sec_answer_ph")) }
                     }
                     item {
                         val err = localError ?: auth.error
                         if (err != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(err, color = Color(0xFFE88B8B), fontSize = fs(18f))
+                                Text(I18n.localizeMessage(lang, err), color = Color(0xFFE88B8B), fontSize = fs(18f))
                                 // 030：明确告诉用户"改好网络后再按登录即可重试"，且文案已是中文大白话
-                                Text("改好后再按一次「${if (isRegister) "注册并登录" else "登录"}」即可重试",
+                                Text(I18n.t(lang, "retry_after_fix").replace("%s", if (isRegister) t("register_and_login") else t("scan_login_short")),
                                     color = TvSpec.Dim, fontSize = fs(14f))
                             }
                         }
@@ -417,10 +420,10 @@ fun AuthFormScreen(
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                             TvButton(
-                                if (auth.loading) "请稍候…" else if (isRegister) "注册并登录" else "登录",
+                                if (auth.loading) t("please_wait") else if (isRegister) t("register_and_login") else t("scan_login_short"),
                                 primary = true, enabled = !auth.loading, onClick = { submit() },
                             )
-                            TvButton("返回", onClick = onBack)
+                            TvButton(t("back"), onClick = onBack)
                         }
                     }
                 }
@@ -548,10 +551,10 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Text("密保问题（选填）", color = TvSpec.Dim, fontSize = fs(16f))
-            Text(q.label, color = TvSpec.Text, fontSize = fs(20f))
+            Text(t("field_sec_question"), color = TvSpec.Dim, fontSize = fs(16f))
+            Text(t("sq_${q.key}").takeIf { it != "sq_${q.key}" } ?: q.label, color = TvSpec.Text, fontSize = fs(20f))
         }
-        Text("切换 ▸", color = TvSpec.Accent, fontSize = fs(18f))
+        Text(t("switch_option"), color = TvSpec.Accent, fontSize = fs(18f))
     }
 }
 
@@ -580,45 +583,45 @@ fun AccountMenuScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("账号管理", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+            Text(t("account_manage_title"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
             // FB-047/FB-006：只显示账号名，不显示内部 id / 会员号
             Text(user.username, color = TvSpec.AccentLight, fontSize = fs(20f))
 
             Box(Modifier.width(760.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(20.dp)) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
-                        AccordionGroup("我的资料", "profile", expanded, { expanded = it }) {
-                            InfoRow("账号", user.username)
-                            InfoRow("邮箱", user.email.ifBlank { "未设置" })
+                        AccordionGroup(t("my_profile"), "profile", expanded, { expanded = it }) {
+                            InfoRow(t("account"), user.username)
+                            InfoRow(t("email"), user.email.ifBlank { t("not_set") })
                         }
                     }
                     item {
-                        AccordionGroup("偏好设置", "prefs", expanded, { expanded = it }) {
-                            InfoRow("口味测试", if (user.calibrated) "已完成" else "未完成")
-                            Text("（口味测试入口后续版本开放）", color = TvSpec.Dim, fontSize = fs(16f))
+                        AccordionGroup(t("prefs"), "prefs", expanded, { expanded = it }) {
+                            InfoRow(t("taste_test"), if (user.calibrated) t("completed") else t("not_completed"))
+                            Text(t("taste_test_soon"), color = TvSpec.Dim, fontSize = fs(16f))
                             Spacer(Modifier.height(10.dp))
-                            InfoRow("自动检查更新", if (autoCheck) "已开启" else "已关闭")
+                            InfoRow(t("auto_check_update"), if (autoCheck) t("on_state") else t("off_state"))
                             TvButton(
-                                if (autoCheck) "关闭自动检查更新" else "开启自动检查更新",
+                                if (autoCheck) t("disable_auto_update") else t("enable_auto_update"),
                                 onClick = onToggleAutoCheck,
                             )
                             Spacer(Modifier.height(8.dp))
-                            TvButton("立即检查更新", onClick = onCheckUpdate)
+                            TvButton(t("check_update_now"), onClick = onCheckUpdate)
                         }
                     }
                     item {
-                        AccordionGroup("账号安全", "security", expanded, { expanded = it }) {
-                            TvButton("修改密码", onClick = onChangePassword)
+                        AccordionGroup(t("account_security"), "security", expanded, { expanded = it }) {
+                            TvButton(t("change_password"), onClick = onChangePassword)
                             Spacer(Modifier.height(8.dp))
                             TvButton(
-                                if (confirmLogout) "确认退出？再按一次" else "退出登录",
+                                if (confirmLogout) t("confirm_logout_again") else t("logout"),
                                 onClick = { if (confirmLogout) vm.logout() else confirmLogout = true },
                             )
                         }
                     }
                 }
             }
-            TvButton("返回", onClick = onBack)
+            TvButton(t("back"), onClick = onBack)
         }
     }
 }
@@ -649,7 +652,7 @@ private fun AccordionGroup(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-            Text(if (isOpen) "收起 ▴" else "展开 ▾", color = TvSpec.Dim, fontSize = fs(18f))
+            Text(if (isOpen) t("collapse_label") else t("expand_label"), color = TvSpec.Dim, fontSize = fs(18f))
         }
         if (isOpen) {
             Spacer(Modifier.height(12.dp))
@@ -677,6 +680,7 @@ fun ChangePasswordScreen(
     vm: MainViewModel,
     onDone: () -> Unit,
 ) {
+    val lang = LocalUiLang.current
     var oldPw by remember { mutableStateOf("") }
     var newPw by remember { mutableStateOf("") }
     var newPw2 by remember { mutableStateOf("") }
@@ -687,14 +691,14 @@ fun ChangePasswordScreen(
 
     fun submit() {
         when {
-            oldPw.isBlank() || newPw.isBlank() -> { msg = "请填写完整"; return }
-            newPw.length !in 6..12 || !newPw.all { it.isLetterOrDigit() } -> { msg = "新密码需 6-12 位字母数字"; return }
-            newPw != newPw2 -> { msg = "两次新密码不一致"; return }
+            oldPw.isBlank() || newPw.isBlank() -> { msg = I18n.t(lang, "err_fill_all"); return }
+            newPw.length !in 6..12 || !newPw.all { it.isLetterOrDigit() } -> { msg = I18n.t(lang, "err_new_password"); return }
+            newPw != newPw2 -> { msg = I18n.t(lang, "err_new_password_mismatch"); return }
         }
         busy = true
         vm.changePassword(oldPw, newPw) { error ->
             busy = false
-            if (error == null) { msg = "修改成功"; onDone() } else msg = error
+            if (error == null) { msg = I18n.t(lang, "change_success"); onDone() } else msg = I18n.localizeMessage(lang, error)
         }
     }
 
@@ -707,15 +711,15 @@ fun ChangePasswordScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("修改密码", color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+            Text(t("change_password"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
             Box(Modifier.width(680.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    TvField("当前密码", oldPw, { oldPw = it }, firstField, password = true)
-                    TvField("新密码", newPw, { newPw = it }, password = true)
-                    TvField("确认新密码", newPw2, { newPw2 = it }, password = true)
+                    TvField(t("field_old_password"), oldPw, { oldPw = it }, firstField, password = true)
+                    TvField(t("field_new_password"), newPw, { newPw = it }, password = true)
+                    TvField(t("field_new_password2"), newPw2, { newPw2 = it }, password = true)
                     if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = fs(18f))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        TvButton(if (busy) "提交中…" else "确认修改", primary = true, enabled = !busy, onClick = { submit() })
+                        TvButton(if (busy) t("submitting") else t("confirm_change"), primary = true, enabled = !busy, onClick = { submit() })
                         TvButton("返回", onClick = onDone)
                     }
                 }

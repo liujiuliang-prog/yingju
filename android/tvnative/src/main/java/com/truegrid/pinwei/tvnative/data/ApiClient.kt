@@ -503,10 +503,13 @@ object ApiClient {
     suspend fun hotGroups(): List<HotGroup> = withContext(Dispatchers.IO) {
         try {
             val d = getJson("/v1/hot")
+            // R23：热播分组名按当前界面语言渲染
+            val lang = com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(uiLang)
+            fun tr(k: String) = com.truegrid.pinwei.tvnative.ui.I18n.t(lang, k)
             val titles = mapOf(
-                "movie_hot" to "热播电影", "series_hot" to "热播剧集", "variety_hot" to "热播综艺",
-                "movie_rank" to "电影口碑榜", "series_rank" to "剧集口碑榜", "variety_rank" to "综艺口碑榜",
-                "anime_hot" to "热门动画", "filmarks_hot" to "Filmarks 热门",
+                "movie_hot" to tr("tr_hot_movie"), "series_hot" to tr("tr_hot_tv"), "variety_hot" to tr("tr_hot_variety"),
+                "movie_rank" to tr("ch_movie_rank"), "series_rank" to tr("ch_series_rank"), "variety_rank" to tr("ch_variety_rank"),
+                "anime_hot" to tr("tr_hot_anime"), "filmarks_hot" to tr("ch_filmarks_hot"),
             )
             val out = mutableListOf<HotGroup>()
             d.optJSONObject("groups")?.let { g ->
@@ -697,26 +700,62 @@ object ApiClient {
     suspend fun marksFull(token: String, userId: String): List<MarkedWork> = withContext(Dispatchers.IO) {
         try {
             val d = getJson("/v1/user/marks/full?user_id=${enc(userId)}&token=${enc(token)}")
-            val arr = d.optJSONArray("items") ?: return@withContext emptyList()
-            (0 until arr.length()).mapNotNull { i ->
-                try {
-                    val o = arr.getJSONObject(i)
-                    val card = o.optJSONObject("card")
-                    val work = if (card != null) {
-                        // card 是 brief，id 用 movie_id 兜底（剧集 card 可能缺 id）
-                        parseOne(card).copy(id = card.optLong("id", o.optLong("movie_id", 0)))
-                    } else {
-                        // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）
-                        parseOne(o).copy(title = "作品 #${o.optLong("movie_id", 0)}")
-                    }
-                    MarkedWork(
-                        work = work,
-                        state = o.optString("state").takeIf { it.isNotBlank() },
-                        watched = o.optBoolean("watched"),
-                    )
-                } catch (e: Exception) { null }
-            }
+            parseMarksFull(d)
         } catch (e: Exception) { emptyList() }
+    }
+
+    /**
+     * R27：写作品标记（POST /v1/user/marks/full，后端 set_mark_full 零改动）。
+     * 两维度独立提交——rating 与 watched 只传需要改的那一个，避免误清另一个维度：
+     * - rating：`like`→want_watch / `dislike`→not_watch / `so-so`→neutral；clearRating=true 时传空串取消评价；
+     * - watched：true/false 独立写 user_watched；
+     * - 二者都为 null 时不提交（直接返回 null）。
+     * 成功返回后端回传的完整标记列表（供 UI 即时回显与跨端刷新），失败返回 null。
+     */
+    suspend fun setMarkFull(
+        token: String,
+        userId: String?,
+        movieId: Long,
+        rating: String? = null,
+        clearRating: Boolean = false,
+        watched: Boolean? = null,
+    ): List<MarkedWork>? = withContext(Dispatchers.IO) {
+        if (rating == null && !clearRating && watched == null) return@withContext null
+        try {
+            val body = JSONObject().apply {
+                put("token", token)
+                if (!userId.isNullOrBlank()) put("user_id", userId)
+                put("movie_id", movieId)
+                put("scene", "detail")
+                if (clearRating) put("rating", "") else if (rating != null) put("rating", rating)
+                if (watched != null) put("watched", watched)
+            }
+            val d = postJson("/v1/user/marks/full", body)
+            parseMarksFull(d)
+        } catch (e: Exception) { null }
+    }
+
+    /** 解析 /v1/user/marks/full 返回 {items:[{movie_id,state,watched,scene,card}]} */
+    private fun parseMarksFull(d: JSONObject): List<MarkedWork> {
+        val arr = d.optJSONArray("items") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            try {
+                val o = arr.getJSONObject(i)
+                val card = o.optJSONObject("card")
+                val work = if (card != null) {
+                    // card 是 brief，id 用 movie_id 兜底（剧集 card 可能缺 id）
+                    parseOne(card).copy(id = card.optLong("id", o.optLong("movie_id", 0)))
+                } else {
+                    // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）
+                    parseOne(o).copy(title = "作品 #${o.optLong("movie_id", 0)}")
+                }
+                MarkedWork(
+                    work = work,
+                    state = o.optString("state").takeIf { it.isNotBlank() },
+                    watched = o.optBoolean("watched"),
+                )
+            } catch (e: Exception) { null }
+        }
     }
 
     /** 兼容旧调用：仅取作品列表（不含标记态）。新代码应优先用 marksFull。 */

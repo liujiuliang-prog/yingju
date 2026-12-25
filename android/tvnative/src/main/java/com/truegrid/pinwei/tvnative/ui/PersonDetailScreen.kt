@@ -71,16 +71,16 @@ fun PersonDetailScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(12.dp))
-                    Text("正在加载人物资料…", color = TvSpec.Dim, fontSize = fs(18f))
+                    Text(t("person_loading"), color = TvSpec.Dim, fontSize = fs(18f))
                 }
             }
             state.error != null || state.detail == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("人物信息暂不可用", color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                    Text(t("person_unavailable"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
-                    Text(state.error ?: "", color = TvSpec.Dim, fontSize = fs(16f))
+                    Text(I18n.localizeMessage(LocalUiLang.current, state.error), color = TvSpec.Dim, fontSize = fs(16f))
                     Spacer(Modifier.height(16.dp))
-                    TvButton("返回", onClick = onBack)
+                    TvButton(t("back"), onClick = onBack)
                 }
             }
             else -> PersonContent(detail = state.detail!!, fallbackName = fallbackName, onOpenWork = onOpenWork, onBack = onBack)
@@ -98,7 +98,7 @@ private fun PersonContent(
     Column(Modifier.fillMaxSize()) {
         // 顶部：返回 + 姓名
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TvButton("返回", onClick = onBack)
+            TvButton(t("back"), onClick = onBack)
             Spacer(Modifier.width(20.dp))
             Text(detail.name.ifBlank { fallbackName }, color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
         }
@@ -121,7 +121,7 @@ private fun PersonContent(
             Column(Modifier.weight(1f)) {
                 val meta = buildList {
                     detail.knownFor?.let { add(it) }
-                    detail.birthday?.let { add("生于 $it") }
+                    detail.birthday?.let { add(t("person_born").replace("%s", it)) }
                     detail.placeOfBirth?.let { add(it) }
                 }.joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = TvSpec.AccentLight, fontSize = fs(18f))
@@ -137,7 +137,7 @@ private fun PersonContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                 } else {
-                    Text("暂无人物简介", color = TvSpec.Dim, fontSize = fs(17f))
+                    Text(t("person_no_bio"), color = TvSpec.Dim, fontSize = fs(17f))
                 }
             }
         }
@@ -146,13 +146,13 @@ private fun PersonContent(
 
         // 代表作三行
         val rows = listOf(
-            "电影作品" to detail.movies,
-            "剧集作品" to detail.series,
-            "综艺 / 动画" to detail.variety,
+            t("person_works_movie") to detail.movies,
+            t("person_works_series") to detail.series,
+            t("person_works_variety") to detail.variety,
         ).filter { it.second.isNotEmpty() }
 
         if (rows.isEmpty()) {
-            Text("暂无代表作信息", color = TvSpec.Dim, fontSize = fs(20f))
+            Text(t("person_no_works"), color = TvSpec.Dim, fontSize = fs(20f))
         } else {
             androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier.fillMaxSize().focusGroup(),
@@ -211,7 +211,7 @@ private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         Text(work.title, color = TvSpec.Text, fontSize = fs(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val sub = listOfNotNull(work.year?.toString(), work.scoreText.takeIf { it.isNotBlank() }).joinToString(" · ")
+        val sub = listOfNotNull(work.year?.toString(), work.scoreTextFor(LocalUiLang.current).takeIf { it.isNotBlank() }).joinToString(" · ")
         if (sub.isNotBlank()) Text(sub, color = TvSpec.Dim, fontSize = fs(13f), maxLines = 1)
     }
 }

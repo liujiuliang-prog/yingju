@@ -116,7 +116,7 @@ class R48ToR58RegressionTest {
     fun meMenuHasAppIntroAboveHelpAndHelpHtmlRendersDirectly() {
         val vm = vm()
         assertEquals(
-            listOf("账号管理", "切换账号", "设置", "更新与下载", "应用说明", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
+            listOf("账号管理", "切换账号", "设置", "更新与下载", "应用简介", "使用帮助", "反馈/投诉", "打赏我们", "登出"),
             MeSection.entries.map { I18n.t(UiLang.ZH, it.key) },
         )
         rule.setContent {
@@ -131,8 +131,8 @@ class R48ToR58RegressionTest {
         rule.waitForIdle()
         rule.onAllNodesWithText("使用帮助").assertCountEquals(1)
         rule.onNodeWithText("遥控器方向键移动焦点即生效、无需再按 OK 确认", substring = true).assertExists()
-        // R56：应用说明即时展示正文
-        rule.onNodeWithText("应用说明").performSemanticsAction(SemanticsActions.RequestFocus)
+        // R56：应用简介即时展示正文
+        rule.onNodeWithText("应用简介").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithText("多源交叉判断烂片", substring = true).assertExists()
     }
