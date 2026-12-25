@@ -5489,6 +5489,200 @@ async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, ye
               "groups": {k: len(v) for k, v in groups.items()}})
 
 
+# ------------------------------------------------------------------ B4 搜索热搜
+# 数据来源：KV key `hot_search`（由 yingju-m1/pipeline/build_hot_search.py 产出）。
+# 规格：#8 8055297252 / 8055380512（数据侧）、#10 8055315263 / 8055384320（端上契约）。
+# 口径：区域 11 桶 × 用户语言 6 档；四组（movie/series/variety/anime）各前 10 名；
+#       某组无数据 → 该组不写；整体缺数据 → 200 + ready:false，绝不 5xx。
+# 说明：热搜 = 用作品标题充当热搜词条（无第三方搜索词榜，仅 TMDB 区域热度数据）。
+
+# 区域桶（11 码）中文显示名：后端下发，端上不维护 region↔文案映射，杜绝 label 写反。
+HOT_SEARCH_REGION_LABEL = {
+    "cn": "中国内地", "hk": "中国香港", "tw": "中国台湾", "jp": "日本",
+    "kr": "韩国", "us": "美国", "eu": "欧洲", "latam": "拉丁美洲",
+    "sea": "东南亚", "in": "印度", "other": "其他区域",
+}
+HOT_SEARCH_LANGS = ("zh", "zh-Hant", "zh-HK", "ja", "ko", "en")
+HOT_SEARCH_GROUPS = ("movie", "series", "variety", "anime")
+# 前端 key → 区域桶（快照按 11 桶建格；huayu 优先取 cn，其次 hk/tw）
+_HOT_SEARCH_REGION_ALIAS = {"huayu": ("cn", "hk", "tw"),
+                             "other": ("other", "latam", "sea", "in")}
+# CF-IPCountry → 区域桶（服务端判定，前端不可伪造）
+_HOT_SEARCH_CC_DIRECT = {"CN": "cn", "HK": "hk", "TW": "tw", "JP": "jp",
+                          "KR": "kr", "US": "us", "IN": "in"}
+_HOT_SEARCH_CC_EU = {"GB", "IE", "FR", "DE", "IT", "ES", "NL", "BE", "AT", "CH",
+                     "SE", "NO", "DK", "FI", "PL", "CZ", "GR", "HU", "RO", "PT"}
+_HOT_SEARCH_CC_LATAM = {"BR", "MX", "AR", "CL", "CO", "PE", "VE", "EC", "UY", "BO", "PY"}
+_HOT_SEARCH_CC_SEA = {"ID", "TH", "PH", "VN", "MY", "SG", "KH", "LA", "MM", "BN"}
+
+
+def _hot_search_region_key(raw):
+    """region 参数（11 桶码或前端 key）→ 规范区域桶；空/未知 → ""。"""
+    r = str(raw or "").strip().lower()
+    if not r or r == "all":
+        return ""
+    if r in HOT_SEARCH_REGION_LABEL:
+        return r
+    return ""
+
+
+def _hot_search_lang_key(raw):
+    """用户语言 → 快照语言键（6 档白名单）；空/未知 → ""。"""
+    l = str(raw or "").strip().lower().replace("_", "-")
+    if l in ("zh", "zh-cn", "cn", "chs", "zh-hans"):
+        return "zh"
+    if l in ("zh-hant", "hant", "zh-tw", "tw", "zh-hant-tw"):
+        return "zh-Hant"
+    if l in ("zh-hk", "hk", "zh-hant-hk"):
+        return "zh-HK"
+    if l in ("ja", "ja-jp", "jp", "jpn"):
+        return "ja"
+    if l in ("ko", "ko-kr", "kr", "kor"):
+        return "ko"
+    if l in ("en", "en-us", "eng"):
+        return "en"
+    return ""
+
+
+def _hot_search_region_from_cc(cc):
+    """CF-IPCountry → 区域桶；无法判定 → ""。"""
+    c = str(cc or "").strip().upper()
+    if not c or c in ("XX", "T1", "ZZ"):
+        return ""
+    if c in _HOT_SEARCH_CC_DIRECT:
+        return _HOT_SEARCH_CC_DIRECT[c]
+    if c in _HOT_SEARCH_CC_EU:
+        return "eu"
+    if c in _HOT_SEARCH_CC_LATAM:
+        return "latam"
+    if c in _HOT_SEARCH_CC_SEA:
+        return "sea"
+    return "other"
+
+
+def _hot_search_cell(data, region, lang, group):
+    """取快照格子；兼容 '|' / ':' / '/' 三种分隔写法（以产出方实际 key 为准）。"""
+    cells = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(cells, dict):
+        return None
+    for sep in ("|", ":", "/"):
+        c = cells.get("%s%s%s%s%s" % (region, sep, lang, sep, group))
+        if isinstance(c, dict):
+            return c
+    for k, v in cells.items():
+        parts = str(k).replace(":", "|").replace("/", "|").split("|")
+        if len(parts) == 3 and parts[0] == region and parts[1] == lang and parts[2] == group:
+            return v if isinstance(v, dict) else None
+    return None
+
+
+def _hot_search_item(x):
+    """条目归一：id 正负号沿用既有惯例（movie 正数，其余负数）。"""
+    wt = str(x.get("work_type") or "").strip()
+    try:
+        tid = int(x.get("tmdb_id") or 0)
+    except Exception:
+        tid = 0
+    try:
+        wid = int(x.get("id") or 0)
+    except Exception:
+        wid = 0
+    if not wid and tid:
+        wid = tid if wt == "movie" else -tid
+    title = str(x.get("title") or x.get("keyword") or "")
+    try:
+        rank = int(x.get("rank") or 0)
+    except Exception:
+        rank = 0
+    return {"keyword": str(x.get("keyword") or title), "title": title,
+            "title_orig": str(x.get("title_orig") or ""),
+            "work_type": wt, "tmdb_id": tid, "id": wid, "rank": rank,
+            "score": x.get("score") or 0, "source": str(x.get("source") or ""),
+            "poster": str(x.get("poster") or "")}
+
+
+async def hot_search_list(env, lang="", region="", limit=10, token="", cc="", accept_lang=""):
+    """B4 搜索热搜：GET /v1/hot/search?lang=&region=&limit=10。
+
+    区域优先级：显式参数 → 登录画像 preferred_regions[0] → CF-IPCountry → cn。
+    语言优先级：显式参数 → 登录画像 ui_lang → Accept-Language → zh。
+    缺数据一律 200 + ready:false（不抛异常、不 5xx）。
+    """
+    try:
+        lim = int(limit or 10)
+    except Exception:
+        lim = 10
+    lim = max(1, min(lim, 10))
+
+    try:
+        d = await kv_json(env, "hot_search")
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+
+    prof_region, prof_lang = "", ""
+    if token:
+        try:
+            u = await session_user(env, token)
+            if u:
+                t = await taste_of(env, u["id"])
+                regs = t.get("preferred_regions") or []
+                if regs:
+                    prof_region = _hot_search_region_key(regs[0])
+                prof_lang = _hot_search_lang_key(t.get("ui_lang") or "")
+        except Exception:
+            prof_region, prof_lang = "", ""
+
+    lb = (_hot_search_lang_key(lang) or prof_lang
+          or _hot_search_lang_key(accept_lang) or "zh")
+    rb = (_hot_search_region_key(region) or prof_region
+          or _hot_search_region_from_cc(cc) or "cn")
+
+    groups = {}
+    for grp in HOT_SEARCH_GROUPS:
+        cell = None
+        for cand in _HOT_SEARCH_REGION_ALIAS.get(region, ()) or ():
+            cell = _hot_search_cell(d, cand, lb, grp)
+            if cell:
+                break
+        if not cell:
+            cell = _hot_search_cell(d, rb, lb, grp)
+        if not cell:
+            continue
+        items = []
+        for x in (cell.get("items") or [])[:lim]:
+            if not isinstance(x, dict):
+                continue
+            it = _hot_search_item(x)
+            if it["title"] or it["keyword"]:
+                items.append(it)
+        if not items:
+            continue
+        items.sort(key=lambda i: i["rank"] or 0)
+        groups[grp] = {"total": len(items), "items": items}
+
+    stale = 0
+    ds = str(d.get("date") or "")
+    m = re.match(r"\d{4}-\d{2}-\d{2}", ds)
+    if m:
+        try:
+            ts = _time.mktime(_time.strptime(m.group(0), "%Y-%m-%d"))
+            stale = max(0, int((_time.time() - ts) / 86400))
+        except Exception:
+            stale = 0
+
+    resp = {"ready": bool(groups), "date": ds, "lang": lb, "region": rb,
+            "region_label": HOT_SEARCH_REGION_LABEL.get(rb, "其他区域"),
+            "stale_days": stale, "groups": groups}
+    if not region and not lang:
+        # 探活：不带参数时附能力清单（regions / langs / groups 清单）
+        resp["regions"] = list(HOT_SEARCH_REGION_LABEL.keys())
+        resp["langs"] = list(HOT_SEARCH_LANGS)
+        resp["groups_available"] = list(HOT_SEARCH_GROUPS)
+    return J(resp)
+
+
 async def charts_list(env, key="", sort=""):
     """具名榜单（设计书 §4 / works_master 产出）。key 缺省返回全部榜单字典。"""
     d = await kv_json(env, "charts")
@@ -7222,6 +7416,17 @@ class Default(WorkerEntrypoint):
             return await hot_list(env, g("group", ""), g("lang", "zh"),
                                   g("region", ""), g("sort", ""), g("minScore", "0"),
                                   g("yearFrom", "0"), g("langTags", "") or "")
+        if path == "/v1/hot/search":
+            # B4 搜索热搜：token 可放 Authorization 头或 ?token=（用于读登录画像的区域/语言偏好）
+            _tok = ""
+            _ah = str(request.headers.get("Authorization") or "")
+            if _ah.lower().startswith("bearer "):
+                _tok = _ah[7:].strip()
+            elif g("token"):
+                _tok = str(g("token"))
+            return await hot_search_list(env, g("lang", ""), g("region", ""),
+                                         g("limit", "10") or "10", _tok, _cc,
+                                         str(request.headers.get("Accept-Language") or ""))
         if path == "/v1/charts":
             return await charts_list(env, g("key", ""), g("sort", ""))
         if path == "/v1/works/master":

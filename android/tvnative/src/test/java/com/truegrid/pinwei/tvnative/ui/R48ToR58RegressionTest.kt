@@ -49,9 +49,6 @@ class R48ToR58RegressionTest {
     fun searchEmptyStateShowsHistoryOnlyAndHidesHotAndQrBelowBar() {
         val vm = vm()
         vm.addSearchHistory("测试片A")
-        vm.seedHotSearchesForTest(
-            (1..14).map { MainViewModel.HotSearchGroup("hot_movies", listOf(work(it.toLong(), "热搜$it", "movie"))) }
-        )
         rule.setContent {
             PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
                 SearchScreen(vm = vm, onOpenDetail = {}, onOpenPerson = { _, _ -> },

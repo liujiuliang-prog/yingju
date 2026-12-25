@@ -1,0 +1,141 @@
+{
+  "file": "C:\\Users\\wo92\\WorkBuddy\\2026-11-20-11-43-49\\yingju\\yingju-demo\\cloud\\snapshot\\hot_search.json",
+  "size_mib": 0.684,
+  "under_25mib": true,
+  "date": "2026-12-25 12:14",
+  "ready": true,
+  "version": 1,
+  "regions": 11,
+  "langs": 6,
+  "groups": [
+    "movie",
+    "series",
+    "variety",
+    "anime"
+  ],
+  "expected_cells": 264,
+  "actual_cells": 264,
+  "items_per_cell_distribution": {
+    "10": 175,
+    "5": 20,
+    "6": 18,
+    "4": 16,
+    "9": 5,
+    "7": 12,
+    "1": 18
+  },
+  "source_distribution": {
+    "region": 1160,
+    "global": 1009,
+    "relaxed": 110
+  },
+  "probe_5_curl_cells": {
+    "zh|cn": {
+      "movie": 10,
+      "series": 10,
+      "variety": 10,
+      "anime": 10
+    },
+    "en|jp": {
+      "movie": 10,
+      "series": 10,
+      "variety": 10,
+      "anime": 10
+    },
+    "zh-Hant|tw": {
+      "movie": 10,
+      "series": 10,
+      "variety": 4,
+      "anime": 4
+    },
+    "zh|in": {
+      "movie": 10,
+      "series": 10,
+      "variety": 10,
+      "anime": 10
+    }
+  },
+  "region_lang_samples": {
+    "cn|zh|movie": {
+      "total": 10,
+      "titles": [
+        "火遮眼",
+        "捕风追影",
+        "欢迎来龙餐馆"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    },
+    "cn|en|movie": {
+      "total": 10,
+      "titles": [
+        "The Furious",
+        "The Shadow's Edge",
+        "Once Upon a Time in the Middle East"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    },
+    "cn|ja|movie": {
+      "total": 10,
+      "titles": [
+        "フュリアス 怒りの頂上決戦",
+        "シャドウズ・エッジ",
+        "歓迎来龍餐館／龍飯店へようこそ"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    },
+    "jp|en|movie": {
+      "total": 10,
+      "titles": [
+        "Street Fighter",
+        "Godzilla Minus Zero",
+        "Demon Slayer: Kimetsu no Yaiba Infinity Castle"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    },
+    "tw|zh-Hant|movie": {
+      "total": 10,
+      "titles": [
+        "功夫",
+        "地母",
+        "陽光女子合唱團"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    },
+    "in|zh|movie": {
+      "total": 10,
+      "titles": [
+        "国王",
+        "罗摩衍那：传奇崛起",
+        "O.M：鼹鼠行动"
+      ],
+      "countries": [
+        [],
+        [],
+        []
+      ]
+    }
+  },
+  "issues": [],
+  "issue_count": 0,
+  "pass": true
+}

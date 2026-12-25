@@ -55,7 +55,7 @@
 | **筛选** | 条件组合筛选（原「发现」） | 多条件组合筛电影/电视剧 + 演员/导演关联作品；中文标签统一「筛选」 |
 | **推荐** | 首页默认落点、核心卖点 | 个性化推荐，按推荐权重排序；缺省显示电影推荐 24 部，可切换类型 |
 | **库** | 用户收藏与喜欢 | 喜欢的作品、喜欢的明星、喜欢的导演；内容分行显示 |
-| **我的** | 账户与设置 | 固定 8 项模板（见第 7 章） |
+| **我的** | 账户与设置 | 固定 9 项模板（见第 7 章） |
 
 **搜索功能（R70/R72/R73/R76 定稿）**：手机端顶栏常驻搜索与扫码入口；**TV 端搜索作为左栏第 4 项**（推荐之后、库之前，顺序：趋势 / 筛选 / 推荐 / 搜索 / 库 / 我的；按端适配，手机底栏仍 5 项）。**取消 TV 内容区常驻顶栏**；已登录态二维码仅出现在搜索页搜索栏下方（不占顶端一行）。焦点移入搜索框**仅高亮、不弹输入法**，按 OK 才进入编辑态唤出系统输入法。搜索栏右侧内嵌 🔎 提交按钮，不设手动 scope 行，结果自动按类型分类；请求失败如实报错可重试（5xx 自动重试一次）。
 
@@ -243,7 +243,7 @@
 
 - **签名策略（当前测试阶段）**：debug/release 统一到同一签名配置；未注入正式密钥时回退**固定测试签名** `CN=Pinwei Fixed Test, OU=Pinwei, O=TrueGrid, L=Shenzhen, ST=Guangdong, C=CN`（实测 X.509 证书 SHA-256 `4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5`，keystore `/opt/pinwei-signing/pinwei-fixed-test.jks`，alias `androiddebugkey`），不再使用 Gradle 默认 `CN=Android Debug`，保证同签名测试包之间可 `adb install -r` 互相覆盖。v2.36.0 曾误用 `L=Beijing` / `34:43:CF…` 证书，需先卸载再装本版。
 - **与线上正式版的关系**：线上正式签名 `CN=TrueGrid Pinwei`（指纹 `c4bc7e3e…`）与固定测试签名不一致，**测试包无法直接覆盖正式旧版**，需先卸载旧版再安装（页面已显著提示）。正式签名私钥只在 GitHub Actions Secrets（`ANDROID_SIGNING_B64` 等），本地无法读取；待正式密钥到位或 CI 恢复后出正式签名 release 包，方可直接覆盖升级、保留数据。
-- **versionCode 严格递进**：TV `v2.39.0` = code 47，手机 `v1.0.45` = code 47；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
+- **versionCode 严格递进**：TV `v2.40.0` = code 48，手机 `v1.0.46` = code 48（v2.39.0/47 已被 B4 热搜四组与 R52 链路占用并发布至下载页；本轮合并两线后递进到 48，保留 v2.39.0 已发布包与校验值不动）；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
 - **打包约定**：UTF-8 with BOM、正斜杠路径；一个 zip 附 manifest；缺失留空注明、不编造；图片只采 TMDB 相对路径字符串，不打包二进制、不下载图片。
 
 ---
@@ -273,4 +273,4 @@
 
 **R59–R77 归属边界（2026-12-25 大调整）**：端上已按 6 项拍板口径完成 R61–R77 的客户端部分；筛选/推荐/趋势算法与数据全部由后端生成（`/v1/filter/query`、`/v1/recommend/<kind>/curated`、`/v1/hot`），端上仅组装参数与呈现。R59「一勾语言即空」实测双端 `LANG_EXPAND` 与 `buildFilterBody` 完全同源，指向后端/数据侧 `lang_tags` 匹配；R77 503 为后端 Worker CPU 限额下真实返回（TV `ApiClient` 已带 `Origin/Referer: https://truegrid.cc.cd`，并新增 5xx 自动重试一次），来源放行与 CPU 负载归属后端/部署侧；R76 热搜按「语言 × 区域」备榜归属后端/数据线，前台暂隐藏并预留就绪开关。
 
-**R78–R84 / 输入防冲突规范闭环（2026-12-25）**：针对「遥控器 ↔ 菜单栏 ↔ 海报区」实证发现的切回推荐页首帧抢焦、以及《TV 端应用输入交互与焦点管理规范》3.1/3.2/3.3 缺口，端上补齐全局输入模式仲裁（含光标隐藏与 Hover 清除）、飞鼠 8px/100ms Deadzone、全控件 `clickableTvRequester` 点击锚定、弹窗焦点锁定与精准还焦、显式焦点链 `.orCancel()` 兜底与推荐页加载/空态 `contentRequester` 常驻 attach；新增 `RailContentRoundTripTest` 与 `InputModeAndFocusAnchorTest` 共 9 条 D-pad/输入模式/弹窗回归，全量 61 条通过。仍待真机复测确认，后端/数据线分工不变。
+**R78–R84 / 输入防冲突规范闭环（2026-12-25）**：针对「遥控器 ↔ 菜单栏 ↔ 海报区」实证发现的切回推荐页首帧抢焦、以及《TV 端应用输入交互与焦点管理规范》3.1/3.2/3.3 缺口，端上补齐全局输入模式仲裁（含光标隐藏与 Hover 清除）、飞鼠 8px/100ms Deadzone、全控件 `clickableTvRequester` 点击锚定、弹窗焦点锁定与精准还焦、显式焦点链 `.orCancel()` 兜底与推荐页加载/空态 `contentRequester` 常驻 attach；新增 `RailContentRoundTripTest` 与 `InputModeAndFocusAnchorTest` 共 9 条 D-pad/输入模式/弹窗回归；与远端并行落地的 B4 热搜四组 / R52 搜索链路修复合并后，TV 全量 69 条通过，出 `v2.40.0(48) / v1.0.46(48)`，`hotSearchEnabled` 保持 `false` 等线上验收通知。仍待真机复测确认，签名方案 A/B 待 PM 拍板，后端/数据线分工不变。

@@ -142,32 +142,49 @@ class MainViewModel : ViewModel() {
     val remoteQuery: StateFlow<String?> = _remoteQuery
     fun consumeRemoteQuery() { _remoteQuery.value = null }
 
-    /**
-     * 搜索页三部分之一（FB-044/D3）：搜索历史（本地持久化，最多 10 条，最新在前）。
-     * 热搜初始值使用静态种子热榜（冷启动即有，避免空等；后续可接后端聚合真实搜索词）。
-     */
+    /** 搜索页搜索历史（本地持久化，最多 10 条，最新在前）；热搜由 /v1/hot/search 提供，不再使用静态种子 */
     private val _searchHistory = MutableStateFlow<List<String>>(emptyList())
     val searchHistory: StateFlow<List<String>> = _searchHistory
-    val hotSearches: List<String> = listOf(
-        "科幻", "悬疑", "喜剧", "动作", "爱情", "动画", "纪录片", "经典", "高分", "剧集",
+
+    /**
+     * B4 / R76 热搜前台总开关：后台交付并通过验收、liu 通知后再打开。
+     * 关闭时不发请求、不渲染热搜区，只显示搜索历史；打开后由后端 ready 字段决定是否渲染。
+     */
+    var hotSearchEnabled: Boolean = false
+
+    data class HotSearchState(
+        val ready: Boolean = false,
+        val loading: Boolean = false,
+        val failed: Boolean = false,
+        val message: String? = null,
+        val regionLabel: String? = null,
+        val sections: List<HotSearchSection> = emptyList(),
     )
 
-    /** T9 热搜：按电影/剧集/综艺/动画分组的真实热播作品（不编造题材词，缺数据留空） */
-    data class HotSearchGroup(val labelKey: String, val items: List<WorkItem>)
-    private val _hotSearchGroups = MutableStateFlow<List<HotSearchGroup>>(emptyList())
-    val hotSearchGroups: StateFlow<List<HotSearchGroup>> = _hotSearchGroups
-    fun loadHotSearches() {
-        if (_hotSearchGroups.value.isNotEmpty()) return
+    private val _hotSearchState = MutableStateFlow(HotSearchState())
+    val hotSearchState: StateFlow<HotSearchState> = _hotSearchState
+
+    /** 加载热搜：ready:false 或空组 → 整块不渲染；ready:true 但请求失败 → 红字 + 重试 */
+    fun loadHotSearch(force: Boolean = false) {
+        if (!hotSearchEnabled) return
+        val cur = _hotSearchState.value
+        if (!force && (cur.loading || cur.ready)) return
         viewModelScope.launch {
-            val defs = listOf(
-                "hot_movies" to "movie_hot", "hot_series" to "series_hot",
-                "hot_variety" to "variety_hot", "hot_anime" to "anime_hot",
-            )
-            val groups = defs.mapNotNull { (labelKey, group) ->
-                runCatching { ApiClient.hotBoard(group, sort = "hot").items.take(4) }
-                    .getOrNull()?.takeIf { it.isNotEmpty() }?.let { HotSearchGroup(labelKey, it) }
+            _hotSearchState.value = cur.copy(loading = true, failed = false, message = null)
+            try {
+                val data = ApiClient.hotSearch()
+                val sections = ApiClient.hotSearchSections(data)
+                _hotSearchState.value = HotSearchState(
+                    ready = data.ready && sections.isNotEmpty(),
+                    regionLabel = data.regionLabel.ifBlank { null },
+                    sections = sections,
+                )
+            } catch (e: Exception) {
+                _hotSearchState.value = HotSearchState(
+                    failed = true,
+                    message = "热搜加载失败：${e.message ?: "请稍后重试"}",
+                )
             }
-            _hotSearchGroups.value = groups
         }
     }
     fun addSearchHistory(q: String) {
@@ -671,7 +688,7 @@ class MainViewModel : ViewModel() {
     }
 
     @androidx.annotation.VisibleForTesting
-    internal fun seedHotSearchesForTest(groups: List<HotSearchGroup>) { _hotSearchGroups.value = groups }
+    internal fun seedHotSearchForTest(state: HotSearchState) { _hotSearchState.value = state }
 
     fun loadHome() {
         if (skipNetworkForTest) return
