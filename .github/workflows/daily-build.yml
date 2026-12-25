@@ -17,6 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ============================================================
+      # 配额闸门（2026-12-25 liu 实测后新增）
+      # 本 job 是全仓最耗的（12 月实测 809 分钟 / 19 次，单次 37~55 分钟）。
+      # GitHub Free 私有库每月 2,000 分钟，超额无付款方式时 GitHub 拦停全仓
+      # 所有 job（steps=0）。本步在配额不足时主动跳过，避免继续烧额度，
+      # 并把当月用量明细写入 Step Summary。
+      # ============================================================
+      - name: Actions 配额自检
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

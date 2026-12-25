@@ -8,6 +8,16 @@ on:
       - 'yingju-demo/cloud/**'
       - '.github/workflows/deploy-worker.yml'
 
+# ============================================================
+# 2026-12-25 liu 实测后新增（省 Actions 额度）：
+# 本 workflow 12 月触发 86 次、实耗 86 分钟（每次至少 1 分钟向上取整）。
+# 加 concurrency 取消旧 run，并做变更检测：worker 源码与快照都没有实质
+# 变化时跳过部署。
+# ============================================================
+concurrency:
+  group: yingju-deploy-worker
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -15,7 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 检查 Worker 源码是否有实质变化
+        id: diff
+        run: |
+          # 只关心 worker 入口与快照，其余（文档、脚本）不影响部署产物
+          CHANGED=$(git diff --name-only HEAD^ HEAD 2>/dev/null | grep -E '^yingju-demo/cloud/(src/.*\.py|snapshot/.*\.json)$' || true)
+          if [ -n "$CHANGED" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Worker 产物有变化，继续部署："
+            echo "$CHANGED"
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "Worker 入口与快照均无变化，跳过部署（节省额度）"
+          fi
+
       - name: 部署原生 Python Worker
+        if: steps.diff.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

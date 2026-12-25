@@ -10,6 +10,22 @@ on:
       - 'functions/**'
       - '.github/workflows/deploy-pages.yml'
 
+# ============================================================
+# 2026-12-25 liu 实测后新增（省 Actions 额度）：
+# 本 workflow 12 月被 push 触发 128 次、实耗 128 分钟，每次都完整跑
+# 「装 Node → npm install Babel → 转译 ES5 → 部署 Pages」，
+# 但绝大多数 push（改文档、改流水线、改 APP 源码）根本不影响网页产物。
+#
+# 1) concurrency + cancel-in-progress：连续多次 push 时只保留最新一次，
+#    旧的直接取消，避免排队空耗。
+# 2) 产物无变化则跳过部署：比对 build/index.src.html 与
+#    yingju-demo/static/index.html 的哈希，一致说明网页源码没变，
+#    直接跳过（这是最常见的 push 场景）。
+# ============================================================
+concurrency:
+  group: yingju-deploy-pages
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -17,17 +33,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 检查网页产物是否真的变化（无变化则跳过部署）
+        id: diff
+        run: |
+          SRC=build/index.src.html
+          OUT=yingju-demo/static/index.html
+          if [ ! -f "$SRC" ] || [ ! -f "$OUT" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "文件缺失，按需部署"
+            exit 0
+          fi
+          a=$(sha256sum "$SRC" | cut -d' ' -f1)
+          b=$(sha256sum "$OUT" | cut -d' ' -f1)
+          if [ "$a" = "$b" ]; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "网页源码与部署版一致，跳过部署（节省额度）"
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "网页源码有变化，继续部署"
+          fi
+
       - name: 安装 Node 与 Babel
+        if: steps.diff.outputs.changed == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: 安装 ES5 降级依赖
+        if: steps.diff.outputs.changed == 'true'
         run: npm install --no-save --registry=https://registry.npmjs.org @babel/core@8 @babel/preset-env@8 regenerator-runtime
 
       - name: 从源码生成 ES5 部署版
         # 国产电视阉割 WebView 只认 ES5，必须把 async/箭头/const 全部转掉再上线。
         # 源码 build/index.src.html 保持 ES6 可维护，部署版 static/index.html 始终由此生成。
+        if: steps.diff.outputs.changed == 'true'
         run: |
           export NODE_PATH="$(npm root -g)"
           NODE_PATH="$NODE_PATH" node build/build_es5.js build/index.src.html yingju-demo/static/index.html
@@ -37,6 +76,7 @@ jobs:
           echo "regenerator内联: $(grep -c 'regenerator-runtime inline' yingju-demo/static/index.html)"
 
       - name: 部署静态页面到 Cloudflare Pages
+        if: steps.diff.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

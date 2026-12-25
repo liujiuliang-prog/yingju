@@ -7,17 +7,30 @@ on:
   issue_comment:
     types: [created]
 
+# ============================================================
+# 2026-12-25 liu 实测修正（省 Actions 额度）：
+# 本 workflow 12 月被触发 307 次，实耗 316 分钟 —— 但其中 306 次是
+# **job 级 if 判定不通过而被 skipped 的空跑**：GitHub 会为每次
+# issue_comment 事件分配 runner（无论 if 是否通过），于是"1 分钟/次"
+# 的向上取整把额度白烧掉了。
+#
+# 修法：把三重过滤条件从 job 级 `if` 提升到 **workflow 级**，
+# 让不匹配的评论在**分配 runner 之前**就被 GitHub 直接丢弃，
+# 从 307 次 runner 分配降到只有真正命中 /check 指令的次数。
+# 过滤条件与原先完全一致，行为无变化：
+#   仅 Issue #3 / 仅散人账号 / 正文以 /check 开头。
+# ============================================================
+if: >-
+  github.event.issue.number == 3 &&
+  github.event.comment.user.login == 'liujiuliang-prog' &&
+  startsWith(github.event.comment.body, '/check')
+
 permissions:
   contents: read
   issues: write
 
 jobs:
   delayed-check:
-    # 三重过滤：仅 Issue #3 / 仅散人账号 / 正文以 /check 开头，避免误触发或刷屏
-    if: >-
-      github.event.issue.number == 3 &&
-      github.event.comment.user.login == 'liujiuliang-prog' &&
-      startsWith(github.event.comment.body, '/check')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

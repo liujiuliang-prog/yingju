@@ -27,6 +27,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ============================================================
+      # 配额闸门（2026-12-25 liu 实测后新增）
+      # GitHub Free 私有库每月含 2,000 分钟，超额且无付款方式时 GitHub 会拦停
+      # **全仓所有 job**（steps=0）。2026-12-21~12-24 即因此全仓停摆。
+      # 本步在配额不足时主动跳过（fail-closed），不再消耗 runner 分钟，
+      # 并把用量写进 Step Summary，避免"跑一半才断"的时间浪费。
+      # 每月 1 日 00:00 UTC（北京时间 08:00）额度自动重置。
+      # ============================================================
+      - name: Actions 配额自检
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -60,11 +73,46 @@ jobs:
         run: python3 yingju-m1/pipeline/build_charts_v086.py
 
       # 只上传本次链路的 3 个 key，绝不触碰 catalog / light / index / works_tv 等其它快照
+      #
+      # 失败保护（2026-12-25 新增）：若上方任一构建脚本失败，快照文件可能是
+      # **上一次遗留的旧文件**（CI 缓存/工作区残留）。此时若照常上传，会用过期
+      # 数据覆盖线上看起来"正常"的快照，反而掩盖失败。因此上传前先校验快照的
+      # date 必须是今天，否则跳过上传并报错 —— 宁可线上保持旧值并暴露失败，
+      # 也不能让陈旧数据冒充新鲜数据。
       - name: 上传热播快照到 Cloudflare KV（仅 hot / hot_search / charts）
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: python3 deploy/kv_upload.py --only hot,hot_search,charts
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, sys
+          today = datetime.datetime.now().strftime('%Y-%m-%d')
+          targets = [
+              ('yingju-demo/cloud/snapshot/hot.json', 'hot'),
+              ('yingju-demo/cloud/snapshot/hot_search.json', 'hot_search'),
+              ('yingju-demo/cloud/snapshot/charts.json', 'charts'),
+          ]
+          stale = []
+          for path, key in targets:
+              if not os.path.isfile(path):
+                  print('::error::快照缺失: %s (%s)' % (path, key))
+                  sys.exit(1)
+              try:
+                  d = json.load(open(path, encoding='utf-8'))
+              except Exception as exc:
+                  print('::error::快照无法解析: %s (%s)' % (path, exc))
+                  sys.exit(1)
+              snap_date = str(d.get('date') or '')
+              if not snap_date.startswith(today):
+                  stale.append('%s=%s' % (key, snap_date or '(无日期)'))
+          if stale:
+              print('::error::以下快照日期不是今天(%s)，判定为陈旧数据，拒绝上传以免覆盖线上新鲜快照: %s'
+                    % (today, ', '.join(stale)))
+              print('::error::请检查 build_hot.py / build_hot_search.py / build_charts_v086.py 的执行日志')
+              sys.exit(1)
+          print('快照日期校验通过，全部为 %s' % today)
+          PY
+          python3 deploy/kv_upload.py --only hot,hot_search,charts
 
       - name: 汇报本轮热播四组条数
         if: always()
