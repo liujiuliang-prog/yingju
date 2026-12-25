@@ -123,7 +123,7 @@ internal fun TvButton(
             onFocusChanged(it.isFocused)
             if (it.isFocused && !was) onFocused?.invoke()
         }
-        .clickable(enabled = enabled, onClick = onClick)
+        .clickableTvRequester(enabled = enabled, onClick = onClick)
     Row(mod, verticalAlignment = Alignment.CenterVertically) {
         if (selected) {
             Box(
@@ -477,7 +477,7 @@ private fun TvField(
                         revealed = reveal,
                         color = TvSpec.AccentLight,
                         modifier = Modifier
-                            .clickable { reveal = !reveal }
+                            .clickableTvRequester { reveal = !reveal }
                             .padding(horizontal = 8.dp),
                     )
                 }
@@ -543,7 +543,7 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
             )
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickable { onChange((index + 1) % SECURITY_QUESTIONS.size) },
+            .clickableTvRequester { onChange((index + 1) % SECURITY_QUESTIONS.size) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -645,7 +645,7 @@ private fun AccordionGroup(
             )
             .padding(14.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickable { onToggle(if (isOpen) "" else key) },
+            .clickableTvRequester { onToggle(if (isOpen) "" else key) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)

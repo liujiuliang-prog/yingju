@@ -651,7 +651,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
                 color = TvSpec.Accent,
                 fontSize = fs(15f),
                 modifier = Modifier
-                    .clickable { onToggle() }
+                    .clickableTvRequester { onToggle() }
                     .padding(vertical = 4.dp),
             )
         }
@@ -897,5 +897,7 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
     }
 }
 
+/** 铁律二：点击同一次完成焦点锚定 + 业务响应，Hover 不抢焦 */
+@Composable
 private fun Modifier.clickableTV(onClick: () -> Unit): Modifier =
-    this.clickable(enabled = true, onClick = onClick)
+    this.clickableTvRequester(enabled = true, onClick = onClick)

@@ -87,24 +87,24 @@ internal fun TvPosterGrid(
                                 .then(if (isFirst && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                                 .focusProperties {
                                     left = if (c == 0) {
-                                        railRequester ?: FocusRequester.Cancel
+                                        railRequester.orCancel()
                                     } else {
-                                        gridRequesters[r][c - 1]
+                                        gridRequesters[r][c - 1].orCancel()
                                     }
                                     right = if (c == line.lastIndex) {
                                         FocusRequester.Cancel
                                     } else {
-                                        gridRequesters[r][c + 1]
+                                        gridRequesters[r][c + 1].orCancel()
                                     }
                                     up = if (r == 0) {
-                                        firstRowUp ?: FocusRequester.Cancel
+                                        firstRowUp.orCancel()
                                     } else {
-                                        prevRow?.get(c.coerceAtMost(prevRow.lastIndex)) ?: FocusRequester.Cancel
+                                        prevRow?.get(c.coerceAtMost(prevRow.lastIndex)).orCancel()
                                     }
                                     down = if (r == lines.lastIndex) {
-                                        lastRowDown ?: FocusRequester.Cancel
+                                        lastRowDown.orCancel()
                                     } else {
-                                        nextRow?.get(c.coerceAtMost(nextRow.lastIndex)) ?: FocusRequester.Cancel
+                                        nextRow?.get(c.coerceAtMost(nextRow.lastIndex)).orCancel()
                                     }
                                 },
                             onFocusChanged = { if (it && isFirst) onFirstFocus() },

@@ -25,10 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -68,11 +67,26 @@ fun PosterCard(
     cardWidth: Dp = TvSpec.CardWidth,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val anchorRequester = remember { FocusRequester() }
+    var hovered by remember { mutableStateOf(false) }
 
-    // R62：鼠标移动只移光标、不抢焦点；点左键时 clickable 内 requestFocus 才定焦点。
-    // 因此高亮唯一来源是系统焦点，与遥控器「移动即焦点」两套语义彻底分开。
+    // R62 + 规范 3.1：鼠标移动只移光标、不抢焦点；仅 MOUSE_MODE 才允许轻量 Hover 反馈，
+    // 切入 DPAD_MODE 立即清空 Hover 态，界面仅保留唯一的系统 Focus 强高亮。
+    val hoverWatcher = Modifier.pointerInput(inputMode) {
+        if (inputMode == TvInputMode.Pointer) {
+            awaitPointerEventScope {
+                while (true) {
+                    when (awaitPointerEvent().type) {
+                        PointerEventType.Enter -> hovered = true
+                        PointerEventType.Exit -> hovered = false
+                    }
+                }
+            }
+        } else {
+            hovered = false
+        }
+    }
     val isVisuallyActive = focused
+    val isLightHover = hovered && inputMode == TvInputMode.Pointer && !focused
     val tier = rememberDebouncedCardActivation(isVisuallyActive, degradeLevel)
 
     // 设计书 A9：系统开启「减弱动效」时缩放动画时长归零
@@ -94,8 +108,7 @@ fun PosterCard(
     Column(
         modifier = modifier
             .width(cardWidth)
-            .focusRequester(anchorRequester)
-            // R33：单一 focus target（由末尾 clickable 提供），不再叠加 .focusable(true)，
+            // R33：单一 focus target（由末尾 clickableTvRequester 提供），不再叠加 .focusable(true)，
             // 保证 focusRequester/焦点态/clickable 指向同一个节点。
             .onFocusChanged {
                 focused = it.isFocused
@@ -109,23 +122,20 @@ fun PosterCard(
                 scaleX = scale
                 scaleY = scale
                 // 设计书 A8：焦点态金边 + 阴影（仅激活卡片，远距离一眼可辨）
-                shadowElevation = if (isVisuallyActive) 12.dp.toPx() else 0f
+                shadowElevation = if (isVisuallyActive) 12.dp.toPx() else if (isLightHover) 4.dp.toPx() else 0f
                 ambientShadowColor = Color(0x80000000)
                 spotShadowColor = Color(0x80000000)
             }
             .clip(shape)
-            .background(TvSpec.Panel)
+            .background(if (isLightHover) TvSpec.FocusBg else TvSpec.Panel)
             // R57：高亮白色细外框（浅色主题为深墨细框），替代粗黄框；标题同步高亮加粗
             .then(
                 if (isVisuallyActive) Modifier.border(BorderStroke(2.dp, TvSpec.FocusOutline), shape)
                 else Modifier
             )
-            // §10 点击锚定：点击前先同步系统焦点到本卡，返回时焦点落回刚点节目；
-            // 每个 PosterCard 的 FocusRequester 只 attach 一次，不产生"真假双焦点"
-            .clickable(enabled = true, onClick = {
-                runCatching { anchorRequester.requestFocus() }
-                onClick()
-            }),
+            // §10 + 铁律二：点击前先同步系统焦点到本卡，再执行 onClick；Hover 不抢焦
+            .clickableTvRequester(enabled = true, onClick = onClick)
+            .then(hoverWatcher),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

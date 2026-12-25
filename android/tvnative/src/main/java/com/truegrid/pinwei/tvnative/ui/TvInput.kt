@@ -2,9 +2,11 @@
 
 package com.truegrid.pinwei.tvnative.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.snapshotFlow
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -21,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -75,36 +80,155 @@ fun translateRemoteKey(event: AndroidKeyEvent): AndroidKeyEvent {
     )
 }
 
-/** 只认方向键+OK 为 Dpad 输入；音量键等不切模式，避免误伤（方案补充点2） */
-private val DpadKeyCodes = setOf(
-    AndroidKeyEvent.KEYCODE_DPAD_UP,
-    AndroidKeyEvent.KEYCODE_DPAD_DOWN,
-    AndroidKeyEvent.KEYCODE_DPAD_LEFT,
-    AndroidKeyEvent.KEYCODE_DPAD_RIGHT,
-    AndroidKeyEvent.KEYCODE_DPAD_CENTER,
-    AndroidKeyEvent.KEYCODE_ENTER,
+/**
+ * 规范 3.1：除音量/电源/媒体等系统按键外，方向键、OK、返回键及标准键盘按键
+ * 一律视为 DPAD_MODE 输入（最近输入优先）。纯函数便于 JVM 单测。
+ */
+private val SystemOnlyKeyCodes = setOf(
+    AndroidKeyEvent.KEYCODE_UNKNOWN,
+    AndroidKeyEvent.KEYCODE_VOLUME_UP,
+    AndroidKeyEvent.KEYCODE_VOLUME_DOWN,
+    AndroidKeyEvent.KEYCODE_VOLUME_MUTE,
+    AndroidKeyEvent.KEYCODE_MUTE,
+    AndroidKeyEvent.KEYCODE_POWER,
+    AndroidKeyEvent.KEYCODE_HEADSETHOOK,
+    AndroidKeyEvent.KEYCODE_MEDIA_PLAY,
+    AndroidKeyEvent.KEYCODE_MEDIA_PAUSE,
+    AndroidKeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+    AndroidKeyEvent.KEYCODE_MEDIA_STOP,
+    AndroidKeyEvent.KEYCODE_MEDIA_NEXT,
+    AndroidKeyEvent.KEYCODE_MEDIA_PREVIOUS,
+    AndroidKeyEvent.KEYCODE_MEDIA_REWIND,
+    AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+    AndroidKeyEvent.KEYCODE_CAMERA,
+    AndroidKeyEvent.KEYCODE_FOCUS,
 )
 
+fun isDpadInputKey(keyCode: Int): Boolean = keyCode !in SystemOnlyKeyCodes
+
 /**
- * 页面根节点仲裁器：方向键切 Dpad，鼠标移动/滚轮切 Pointer。
- * 返回 false 不拦截按键，继续分发给焦点树（方案 §二.1 + 我的补充点2/3）。
+ * 规范 3.2 飞鼠 Deadzone 防抖（无 Android 依赖，便于单测）：
+ * 静置/手持的 1~3px 传感器微抖不得打断遥控器操作；仅当相对锚点位移 >= [thresholdPx]
+ * （连续位移或 [windowMs] 内累计位移）才判定为有效鼠标移动。
+ */
+internal class PointerDeadzone(
+    private val thresholdPx: Float = 8f,
+    private val windowMs: Long = 100L,
+) {
+    private var anchorX = Float.NaN
+    private var anchorY = Float.NaN
+    private var anchorTime = 0L
+
+    fun onPointerMove(x: Float, y: Float, nowMs: Long): Boolean {
+        if (anchorX.isNaN()) {
+            anchorX = x
+            anchorY = y
+            anchorTime = nowMs
+            return false
+        }
+        // 超过时间窗口 → 以当前点为新锚点重新累计，防止慢速漂移跨窗口误触发
+        if (nowMs - anchorTime >= windowMs) {
+            anchorX = x
+            anchorY = y
+            anchorTime = nowMs
+            return false
+        }
+        val dx = x - anchorX
+        val dy = y - anchorY
+        if (sqrt(dx * dx + dy * dy) >= thresholdPx) {
+            reset()
+            return true
+        }
+        return false
+    }
+
+    fun reset() {
+        anchorX = Float.NaN
+        anchorY = Float.NaN
+        anchorTime = 0L
+    }
+}
+
+/**
+ * 规范 3.3 焦点记忆：记录弹窗打开前最后持有系统焦点的控件 requester，
+ * 弹窗关闭后按该 requester 精准还焦，杜绝焦点丢失或重置回左上角。
+ */
+internal class TvFocusAnchorStore {
+    private var lastAnchor: FocusRequester? = null
+    private var dialogAnchor: FocusRequester? = null
+    var dialogOpen: Boolean = false
+        private set
+
+    fun rememberAnchor(requester: FocusRequester) {
+        if (!dialogOpen) lastAnchor = requester
+    }
+
+    fun openDialog() {
+        if (!dialogOpen) {
+            dialogAnchor = lastAnchor
+            dialogOpen = true
+        }
+    }
+
+    fun closeDialog(): FocusRequester? {
+        val target = dialogAnchor
+        dialogAnchor = null
+        dialogOpen = false
+        return target
+    }
+}
+
+internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
+
+/** 显式焦点链空值兜底：可空 requester 一律降级为 Cancel，避免写入 null */
+internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester.Cancel
+
+/**
+ * 铁律二 / 自检 2、3：通用点击锚定（全局唯一焦点状态机）。
+ * 鼠标左键点击未聚焦控件时，在同一次点击内先 requestFocus() 再触发 onClick，
+ * 使系统唯一焦点与点击目标同步；之后方向键从该控件继续寻址。
+ * Hover 绝不调用本方法，因此不会产生双焦点。
+ */
+@Composable
+fun Modifier.clickableTvRequester(
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+): Modifier {
+    val requester = remember { FocusRequester() }
+    val anchorStore = LocalTvFocusAnchor.current
+    return this
+        .focusRequester(requester)
+        .onFocusChanged { if (it.isFocused) anchorStore.rememberAnchor(requester) }
+        .clickable(enabled = enabled) {
+            runCatching { requester.requestFocus() }
+            onClick()
+        }
+}
+
+/**
+ * 根节点仲裁器：方向键/键盘切 Dpad，鼠标有效位移/滚轮切 Pointer。
+ * 返回 false 不拦截按键，继续分发给焦点树（规范 3.1 / 3.2）。
  */
 fun Modifier.tvInputModeArbitrator(
     onDpad: () -> Unit,
-    onPointer: () -> Unit,
+    onPointerMove: (Float, Float) -> Unit,
+    onPointerScroll: () -> Unit,
 ): Modifier = this
     .onPreviewKeyEvent { keyEvent ->
-        // 读 Compose KeyEvent 的原生底层事件，绕开不同版本扩展属性的桥接差异
         val native = keyEvent.nativeKeyEvent
-        if (native.action == AndroidKeyEvent.ACTION_DOWN && native.keyCode in DpadKeyCodes) onDpad()
+        if (native.action == AndroidKeyEvent.ACTION_DOWN && isDpadInputKey(native.keyCode)) onDpad()
         false
     }
     .pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
-                if (event.type == PointerEventType.Move || event.type == PointerEventType.Scroll) {
-                    onPointer()
+                when (event.type) {
+                    PointerEventType.Move -> {
+                        val p = event.changes.firstOrNull()?.position
+                        if (p != null) onPointerMove(p.x, p.y)
+                    }
+                    PointerEventType.Scroll -> onPointerScroll()
                 }
             }
         }

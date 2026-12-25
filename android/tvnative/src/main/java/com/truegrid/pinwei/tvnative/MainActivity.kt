@@ -1,8 +1,10 @@
 package com.truegrid.pinwei.tvnative
 
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.PointerIcon
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -16,12 +18,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
@@ -64,9 +69,17 @@ import com.truegrid.pinwei.tvnative.ui.RailTab
 import com.truegrid.pinwei.tvnative.ui.SearchScreen
 import com.truegrid.pinwei.tvnative.ui.RemoteInputPanel
 import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
+import com.truegrid.pinwei.tvnative.ui.LocalTvFocusAnchor
+import com.truegrid.pinwei.tvnative.ui.TvFocusAnchorStore
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
+import com.truegrid.pinwei.tvnative.ui.anchorFocus
+import com.truegrid.pinwei.tvnative.ui.clickableTvRequester
+import com.truegrid.pinwei.tvnative.ui.isDpadInputKey
 import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
+import com.truegrid.pinwei.tvnative.ui.tvInputModeArbitrator
 import com.truegrid.pinwei.tvnative.ui.UpdateDialog
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     // 与 HomeScreen 内 viewModel() 同为 Activity scope，拿到同一实例
@@ -80,6 +93,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 阶段 B：注入 TokenStore 并用本地 token 恢复登录态（异步验票）
         inputVm.init(applicationContext)
+        // 规范 3.1：DPAD_MODE 隐藏鼠标光标（API 30+），MOUSE_MODE 恢复；低版本靠清 Hover 态实现
+        lifecycleScope.launch {
+            inputVm.inputMode.collect { mode ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val type = if (mode == TvInputMode.Dpad) PointerIcon.TYPE_NULL else PointerIcon.TYPE_ARROW
+                    window.decorView.pointerIcon = PointerIcon.getSystemIcon(this@MainActivity, type)
+                }
+            }
+        }
         setContent {
             val langCode by inputVm.uiLangCode.collectAsState()
             val fontSizeKey by inputVm.fontSizeKey.collectAsState()
@@ -100,29 +122,35 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * 飞鼠 hover 兜底：国产 2.4G 飞鼠多走 View 层 ACTION_HOVER_MOVE / ACTION_SCROLL，
-     * Compose 的 pointerInput Enter/Exit 未必收到 → 在此切 Pointer 模式，
-     * 保证卡片 hover 高亮归属正确（方案补充点1）。
-     * 注：这里只切模式，不消费事件（返回 super），不影响焦点树与点击。
+     * 规范 3.1 / 3.2：国产 2.4G 飞鼠多走 View 层 ACTION_HOVER_MOVE / ACTION_SCROLL，
+     * Compose 的 pointerInput Enter/Exit 未必收到 → 在此做 Deadzone 过滤后切 Pointer 模式。
+     * 飞鼠静置 1~3px 微抖不打断遥控器；滚轮是明确指针输入，直接切 Pointer。
+     * 只切模式，不消费事件（返回 super），不影响焦点树与点击。
      */
     override fun onGenericMotionEvent(event: MotionEvent?): Boolean {
         if (event != null) {
-            val isHover = event.action == MotionEvent.ACTION_HOVER_MOVE ||
-                event.action == MotionEvent.ACTION_HOVER_ENTER
-            val isScroll = event.action == MotionEvent.ACTION_SCROLL
-            if (isHover || isScroll) inputVm.setInputMode(TvInputMode.Pointer)
+            when (event.action) {
+                MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER ->
+                    inputVm.reportPointerMove(event.x, event.y)
+                MotionEvent.ACTION_SCROLL -> inputVm.setInputMode(TvInputMode.Pointer)
+            }
         }
         return super.onGenericMotionEvent(event)
     }
 
     /**
-     * D7/FB-050：鼠标与遥控器统一退出口径——不再在 Activity 层吞掉鼠标右键，
+     * D7/FB-050 + 规范 3.1：鼠标与遥控器统一退出口径——不在 Activity 层吞掉鼠标右键，
      * 两条路径都交给 Compose BackHandler 弹「是否真的退出」确认框（默认「是」）。
-     * 仅保留 ACTION_DOWN 的默认分发，不拦截任何按键。
+     * 全局输入仲裁：任意方向键/OK/返回/标准键盘按下即切 DPAD_MODE，覆盖所有页面，
+     * 并清残留 Hover 态与飞鼠位移累计；音量/媒体等系统键不切模式。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // 参照 Freshtube：在 Activity 入口统一归一非标遥控器键码，再交给焦点树
-        return super.dispatchKeyEvent(translateRemoteKey(event))
+        val mapped = translateRemoteKey(event)
+        if (mapped.action == KeyEvent.ACTION_DOWN && isDpadInputKey(mapped.keyCode)) {
+            inputVm.setInputMode(TvInputMode.Dpad)
+        }
+        return super.dispatchKeyEvent(mapped)
     }
 }
 
@@ -152,6 +180,24 @@ private fun PinweiTvApp(
     onRootChanged: (Boolean) -> Unit,
     onExit: () -> Unit,
 ) {
+    val focusAnchorStore = remember { TvFocusAnchorStore() }
+    CompositionLocalProvider(LocalTvFocusAnchor provides focusAnchorStore) {
+        PinweiTvAppContent(
+            inputVm = inputVm,
+            onRootChanged = onRootChanged,
+            onExit = onExit,
+            focusAnchorStore = focusAnchorStore,
+        )
+    }
+}
+
+@Composable
+private fun PinweiTvAppContent(
+    inputVm: MainViewModel,
+    onRootChanged: (Boolean) -> Unit,
+    onExit: () -> Unit,
+    focusAnchorStore: TvFocusAnchorStore,
+) {
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var confirmExit by remember { mutableStateOf(false) }
@@ -172,8 +218,11 @@ private fun PinweiTvApp(
         }
     }
 
+    val updateActive = update.info != null && !update.dismissed
+    val dialogActive = confirmExit || updateActive
+
     // 返回键：覆盖层逐层回首页；Home 层弹「是否真的退出」确认框（鼠标与遥控器统一，默认「是」）
-    BackHandler(enabled = screen !is Screen.Home && !confirmExit) {
+    BackHandler(enabled = screen !is Screen.Home && !confirmExit && !updateActive) {
         screen = when (screen) {
             is Screen.Player -> Screen.Detail((screen as Screen.Player).from)
             is Screen.Detail -> Screen.Home
@@ -185,7 +234,7 @@ private fun PinweiTvApp(
             Screen.Home -> Screen.Home
         }
     }
-    BackHandler(enabled = screen is Screen.Home && !confirmExit) {
+    BackHandler(enabled = screen is Screen.Home && !confirmExit && !updateActive) {
         confirmExit = true
     }
     // 确认框弹出时再按返回键=取消，避免直接闪退
@@ -193,28 +242,31 @@ private fun PinweiTvApp(
         confirmExit = false
     }
 
-    // 全局更新弹窗：覆盖任意页面。强制更新不可跳过（UpdateDialog 内部拦截返回键）。
-    if (update.info != null && !update.dismissed) {
-        confirmExit = false
-        onRootChanged(false)   // 更新弹窗期间禁止误退
-        UpdateDialog(
-            info = update.info!!,
-            onDismiss = { inputVm.dismissUpdate() },
-        )
-        return
+    // 规范 3.3：打开弹窗时记住触发控件；关闭后按帧重试精准还焦，避免焦点丢失或回到左上角
+    LaunchedEffect(dialogActive) {
+        if (dialogActive) {
+            focusAnchorStore.openDialog()
+        } else {
+            focusAnchorStore.closeDialog()?.let { anchor ->
+                anchorFocus(anchor, attempts = 10, intervalMs = 40L)
+            }
+        }
     }
 
-    // D7/FB-050：退出确认框，默认焦点在「是」，再按 OK 才退出
-    if (confirmExit) {
-        onRootChanged(false)
-        ExitConfirmDialog(
-            onConfirm = onExit,
-            onCancel = { confirmExit = false },
-        )
-    } else {
-        onRootChanged(screen is Screen.Home)
-    }
-
+    Box(
+        Modifier
+            .fillMaxSize()
+            // 规范 3.1：全局输入仲裁由 Activity 统一驱动，根容器只做 deadzone 过滤兜底，覆盖所有页面
+            .tvInputModeArbitrator(
+                onDpad = { inputVm.setInputMode(TvInputMode.Dpad) },
+                onPointerMove = { x, y -> inputVm.reportPointerMove(x, y) },
+                onPointerScroll = { inputVm.setInputMode(TvInputMode.Pointer) },
+            )
+            // 规范 3.3 焦点锁定：弹窗期间屏蔽底层方向键/确认键（返回键留给 BackHandler 取消弹窗）
+            .onPreviewKeyEvent { ev ->
+                dialogActive && ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
+            },
+    ) {
     when (val s = screen) {
         Screen.Home -> MainScaffold(
             vm = inputVm,
@@ -340,6 +392,25 @@ private fun PinweiTvApp(
             }
         }
     }
+    }
+
+    // 全局更新弹窗 / 退出确认框：以覆盖层呈现，底层页面保持组合以支持弹窗关闭后精准还焦
+    if (updateActive) {
+        confirmExit = false
+        onRootChanged(false)   // 更新弹窗期间禁止误退
+        UpdateDialog(
+            info = update.info!!,
+            onDismiss = { inputVm.dismissUpdate() },
+        )
+    } else if (confirmExit) {
+        onRootChanged(false)
+        ExitConfirmDialog(
+            onConfirm = onExit,
+            onCancel = { confirmExit = false },
+        )
+    } else {
+        onRootChanged(screen is Screen.Home)
+    }
 }
 
 /** D7/FB-050：退出确认弹窗，默认焦点在「是」，再按 OK 才真正退出 */
@@ -387,7 +458,7 @@ private fun ExitConfirmButton(
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
     mod = mod
         .onFocusChanged { focused = it.isFocused }
-        .clickable(onClick = onClick)
+        .clickableTvRequester(onClick = onClick)
     Box(mod, contentAlignment = Alignment.Center) {
         val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current
         Text(text, color = if (primary) pal.OnAccent else pal.Text, fontSize = com.truegrid.pinwei.tvnative.ui.fs(22f), fontWeight = FontWeight.Bold)

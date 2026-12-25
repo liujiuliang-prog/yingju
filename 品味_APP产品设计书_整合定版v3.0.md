@@ -209,12 +209,16 @@
 | 行级记忆 | 每行 `focusRestorer`，上下切行再切回，恢复到离开时的海报；用 `item.id` 不用下标 |
 | 边界不循环 | 到边不跳转、不循环；相邻元素在视野内可见，暗示可继续 |
 | 首行 Up / 末行 Down | 首行 Up 显式路由到左栏，末行 Down 拦截防掉焦；左右到头 Cancel |
-| 鼠标语义（R62） | **鼠标移动只移光标、不抢焦点**；点左键时才把系统焦点定到光标处（点击锚定），与遥控器「移动即确认」两套语义分开实现 |
+| 鼠标语义（R62） | **鼠标移动只移光标、不抢焦点**；仅 `MOUSE_MODE` 下允许轻量 Hover 反馈（微阴影/微亮背景，无焦点环、无放大）；点左键时才把系统焦点定到光标处（点击锚定），与遥控器「移动即确认」两套语义分开实现 |
 | 返回键（R64） | 分层返回：筛选选项展开→先收起菜单并还焦点给汇总胶囊→二级/覆盖层→回上级→首页才弹退出确认；鼠标右键走同一 `KEYCODE_BACK` 路径 |
 | 双模零冲突 | 遥控器与鼠标共用唯一系统焦点：鼠标只移动光标，点左键才定焦点；再按方向键从该锚点继续导航 |
+| 输入模式互斥（规范 3.1） | 全局 `InputMode`（`DPAD_MODE` / `MOUSE_MODE`）由 `MainActivity.dispatchKeyEvent` 统一仲裁：任意方向键/OK/返回/标准键盘按下即切 `DPAD_MODE` 并清 Hover、隐藏鼠标光标（API 30+ `PointerIcon.TYPE_NULL`），音量/媒体系统键不切模式；鼠标有效位移或滚轮切 `MOUSE_MODE`，原焦点保持不动 |
+| 飞鼠 Deadzone（规范 3.2） | 1~3px 传感器微抖不得打断遥控器：连续位移或 100ms 窗口内累计位移 ≥ 8px 才判为有效移动并切 `MOUSE_MODE`；切入 `DPAD_MODE` 重置累计基准 |
+| 全控件点击锚定（铁律二） | 统一 `clickableTvRequester`：左键点击未聚焦控件时同一次点击内先 `requestFocus()` 再执行 `onClick`，覆盖左栏、筛选胶囊/选项、海报、按钮、详情页与设置页全部可点控件；Hover 绝不调 `requestFocus()` |
+| 弹窗焦点闭环（规范 3.3） | `ExitConfirmDialog` / `UpdateDialog` 打开时快照触发控件锚点、焦点锁入弹窗默认按钮并屏蔽底层 D-Pad 与 Hover；关闭后按帧重试精准还焦给触发控件，不丢焦、不回左上角 |
 
-- 左栏左栏项 `focusable` + `.clickable(onClick)` 组合须保证鼠标点击与 D-pad 焦点不冲突、不抛异常。
-- `FocusRequester` 每个只 attach 一次，避免手动 `focusRequester()` 与系统焦点态不同步导致双焦点。
+- 左栏各项 `focusable` + `clickableTvRequester` 组合须保证鼠标点击与 D-pad 焦点不冲突、不抛异常。
+- `FocusRequester` 每个只 attach 一次，显式焦点链用 `.orCancel()` 兜底避免加载/空态下 requester 悬空抛 `FocusRequester is not initialized`；内容页首帧锚定须带 `railFocused` 守卫，避免抢走用户正在操作的左栏焦点。
 
 ---
 
@@ -239,7 +243,7 @@
 
 - **签名策略（当前测试阶段）**：debug/release 统一到同一签名配置；未注入正式密钥时回退**固定测试签名** `CN=Pinwei Fixed Test, OU=Pinwei, O=TrueGrid, L=Shenzhen, ST=Guangdong, C=CN`（实测 X.509 证书 SHA-256 `4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5`，keystore `/opt/pinwei-signing/pinwei-fixed-test.jks`，alias `androiddebugkey`），不再使用 Gradle 默认 `CN=Android Debug`，保证同签名测试包之间可 `adb install -r` 互相覆盖。v2.36.0 曾误用 `L=Beijing` / `34:43:CF…` 证书，需先卸载再装本版。
 - **与线上正式版的关系**：线上正式签名 `CN=TrueGrid Pinwei`（指纹 `c4bc7e3e…`）与固定测试签名不一致，**测试包无法直接覆盖正式旧版**，需先卸载旧版再安装（页面已显著提示）。正式签名私钥只在 GitHub Actions Secrets（`ANDROID_SIGNING_B64` 等），本地无法读取；待正式密钥到位或 CI 恢复后出正式签名 release 包，方可直接覆盖升级、保留数据。
-- **versionCode 严格递进**：TV `v2.38.0` = code 46，手机 `v1.0.44` = code 46；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
+- **versionCode 严格递进**：TV `v2.39.0` = code 47，手机 `v1.0.45` = code 47；新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
 - **打包约定**：UTF-8 with BOM、正斜杠路径；一个 zip 附 manifest；缺失留空注明、不编造；图片只采 TMDB 相对路径字符串，不打包二进制、不下载图片。
 
 ---
@@ -268,3 +272,5 @@
 **修复顺序**：先 R20、R23（P0 阻塞，页面无法测试），同步落地栏目对齐（R21/R70）与内容同源一致（R24/R22）。TV 保持横屏 10-foot 原生布局，不强求与手机显示方式一致。
 
 **R59–R77 归属边界（2026-12-25 大调整）**：端上已按 6 项拍板口径完成 R61–R77 的客户端部分；筛选/推荐/趋势算法与数据全部由后端生成（`/v1/filter/query`、`/v1/recommend/<kind>/curated`、`/v1/hot`），端上仅组装参数与呈现。R59「一勾语言即空」实测双端 `LANG_EXPAND` 与 `buildFilterBody` 完全同源，指向后端/数据侧 `lang_tags` 匹配；R77 503 为后端 Worker CPU 限额下真实返回（TV `ApiClient` 已带 `Origin/Referer: https://truegrid.cc.cd`，并新增 5xx 自动重试一次），来源放行与 CPU 负载归属后端/部署侧；R76 热搜按「语言 × 区域」备榜归属后端/数据线，前台暂隐藏并预留就绪开关。
+
+**R78–R84 / 输入防冲突规范闭环（2026-12-25）**：针对「遥控器 ↔ 菜单栏 ↔ 海报区」实证发现的切回推荐页首帧抢焦、以及《TV 端应用输入交互与焦点管理规范》3.1/3.2/3.3 缺口，端上补齐全局输入模式仲裁（含光标隐藏与 Hover 清除）、飞鼠 8px/100ms Deadzone、全控件 `clickableTvRequester` 点击锚定、弹窗焦点锁定与精准还焦、显式焦点链 `.orCancel()` 兜底与推荐页加载/空态 `contentRequester` 常驻 attach；新增 `RailContentRoundTripTest` 与 `InputModeAndFocusAnchorTest` 共 9 条 D-pad/输入模式/弹窗回归，全量 61 条通过。仍待真机复测确认，后端/数据线分工不变。

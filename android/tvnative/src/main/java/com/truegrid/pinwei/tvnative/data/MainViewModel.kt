@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truegrid.pinwei.tvnative.platform.AppRoutingRules
 import com.truegrid.pinwei.tvnative.platform.DefaultAppRules
+import com.truegrid.pinwei.tvnative.ui.PointerDeadzone
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -587,9 +588,20 @@ class MainViewModel : ViewModel() {
     private val _routingRules = MutableStateFlow(DefaultAppRules.rules)
     val routingRules: StateFlow<AppRoutingRules> = _routingRules
 
-    /** 由根节点仲裁器 / Activity 层 hover 兜底调用；去重避免无谓重组 */
+    /** 规范 3.2：飞鼠位移防抖，所有输入入口共用同一累计基准 */
+    private val pointerDeadzone = PointerDeadzone()
+
+    /** 由 Activity 全局仲裁器 / 根节点仲裁器调用；切入 Dpad 时清 Hover 与微抖累计 */
     fun setInputMode(mode: TvInputMode) {
+        if (mode == TvInputMode.Dpad) pointerDeadzone.reset()
         if (_inputMode.value != mode) _inputMode.value = mode
+    }
+
+    /** 规范 3.2：仅有效位移才切入 MOUSE_MODE；返回是否真正切换 */
+    fun reportPointerMove(x: Float, y: Float, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (!pointerDeadzone.onPointerMove(x, y, nowMs)) return false
+        setInputMode(TvInputMode.Pointer)
+        return true
     }
 
     /** 与手机版同源的推荐类别（R22：电影/电视剧/综艺/动画四类齐全，可自由来回切换） */
@@ -646,6 +658,12 @@ class MainViewModel : ViewModel() {
 
     @androidx.annotation.VisibleForTesting
     internal fun seedBrowseForTest(state: BrowseState) { _browse.value = state }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun seedTrendForTest(state: TrendState) { _trend.value = state }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun seedAuthForTest(state: AuthState) { _auth.value = state }
 
     @androidx.annotation.VisibleForTesting
     internal fun seedLikedPeopleForTest(actors: List<String>, directors: List<String> = emptyList()) {
@@ -1005,6 +1023,7 @@ class MainViewModel : ViewModel() {
 
     /** 库：加载用户标记（游客态显示登录引导，由 UI 层判断）。同时刷新 T10 喜欢明星/导演与三级算法画像。 */
     fun loadLibrary() {
+        if (skipNetworkForTest) return
         val u = _auth.value.user
         val token = _auth.value.token
         if (u == null || token == null) { _browse.value = BrowseState(message = "登录后查看你的标记与口味档案"); return }
