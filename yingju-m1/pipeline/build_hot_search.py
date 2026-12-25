@@ -8,6 +8,22 @@
 - 区域相关条目优先（最多 6 条），其余用全球 trending 补足到 10；source 记 region / global，放宽门槛标 relaxed。
 - 热搜词条 = 作品标题（无第三方搜索词榜）；带 work_type / tmdb_id 可跳详情。
 - 复用 build_hot.py 的公开函数与常量，不改 build_hot.py、不改 hot.json。
+
+译名兜底（2026-12-25 PM 拍板，取代此前「译名→opencc繁简→英文→简中→原名」五级链路）：
+  有该语区正式译名  → 主标题 = 译名，副标题 = 产地原名
+  无该语区正式译名  → 主标题 = 英文名，副标题 = 产地原名（英文名与原名相同则只显示一行）
+  连英文名都没有    → 只用产地原名（无国际化的作品，不强行翻译）
+  繁中残留简体      → 仅当作品原名语言为中文时才用 opencc s2twp 转繁（绝不误伤日文原名）
+
+判定「有无正式译名」（零额外请求，全部读列表响应自带字段）：
+  ① title != original_title → 该语区确有 TMDB 译文，算「有正式译名」
+  ② title == original_title 时再看 original_language：
+     - 产地语言与该语区同族（中文片在 zh / zh-Hant / zh-HK、日片在 ja、韩剧在 ko）
+       → 产地原名本身就是该语区的正式名称，仍算「有正式译名」，直接用原名
+       （否则中文用户会看到《哪吒》被换成英文名，反而更差）
+     - 产地语言不同族（日片在 zh、韩剧在 en）→ 该语区确实没有正式译名 → 走英文名兜底
+英文名获取：先白嫖 en 语区格子已带回的 en-US 标题（零请求），再对仍缺失的唯一
+(类型, tmdb_id) 批量查 /{movie|tv}/{id}?language=en-US（每日约 20~80 次）。
 """
 import json
 import os
@@ -33,6 +49,84 @@ ANIME_GENRE = 16
 REGIONS = ["cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in", "other"]
 LANGS = ["zh", "zh-Hant", "zh-HK", "ja", "ko", "en"]
 GROUPS = ["movie", "series", "variety", "anime"]
+
+# ===== 译名兜底（2026-12-25 PM 拍板）=====
+# 规则（取代此前「译名→opencc繁简→英文→简中→原名」五级链路，简化为一条）：
+#   有该语区正式译名 → 主标题 = 译名，副标题 = 产地原名
+#   无该语区正式译名 → 主标题 = 英文名，副标题 = 产地原名（英文名与原名相同则只显示一行）
+#   连英文名都没有    → 只用产地原名（无国际化的作品，不强行翻译）
+# 「有没有正式译名」判定：TMDB 按 language= 返回的 title 若等于 original_title，
+#   即为该语区回落原名 → 视为无正式译名（零额外请求，直接读列表响应）。
+# 「繁中残留简体」修正：仅当该语区确有译名（title != original_title）且译名本身是简体时
+#   才用 opencc s2twp 转繁；产地原名绝不转换（避免把日文原名写成「怪獣８號」）。
+TRAD_LANGS = {"zh-Hant", "zh-HK"}
+
+# 分组 -> TMDB 媒体类型（movie 与 tv 的 id 空间独立，英文名查询必须分开去重）
+MEDIA_TYPE = {"movie": "movie", "series": "tv", "variety": "tv", "anime": "tv"}
+
+# 用户语言 -> 语言族（用于判断「产地原名是否本身就是该语区的正式名称」）
+LOCALE_FAMILY = {"zh": "zh", "zh-Hant": "zh", "zh-HK": "zh",
+                  "ja": "ja", "ko": "ko", "en": "en"}
+
+_CN = {}
+
+
+def _cc(kind):
+    """opencc 转换器惰性初始化（s2twp=简→繁台用词；t2s=繁→简，用于判别是否含繁体字）。"""
+    if kind not in _CN:
+        try:
+            from opencc import OpenCC
+            _CN[kind] = OpenCC(kind)
+        except Exception:
+            _CN[kind] = None
+    return _CN[kind]
+
+
+def _has_han(s):
+    return any("一" <= c <= "鿿" for c in s)
+
+
+def _has_kana(s):
+    return any("぀" <= c <= "ヿ" or "゠" <= c <= "ゟ" for c in s)
+
+
+def _has_hangul(s):
+    return any("가" <= c <= "힯" or "ᄀ" <= c <= "ᇿ" for c in s)
+
+
+def zh_hant_fix(title, orig, lang, orig_lang=""):
+    """繁体语区把简体残留转繁体。
+
+    保护顺序（宁可漏转，不可写错片名）：
+      ① 只在 zh-Hant / zh-HK 语区生效
+      ② 不含日文假名、不含韩文谚文 → 日文/韩文字符串一律不动
+      ③ t2s 检测：串里已含繁体字则原样返回（不会把「雲初令」再转）
+      ④ 产地语言判定：非中文产地（日/韩/西）一律不转；
+         产地语言缺失时，只在「标题 != 原名」（是独立译名）时才转
+         → 日文原名「怪獣８号」「家族計画」永远不会被写成「怪獣８號」「家族計畫」
+
+    注意：产地原名（orig）也可能被转（中文片在繁中语区回落简体原名时需要转繁）。
+    主标题与副标题用同一套规则转换，保证「主标题只是原名的繁简变体」时两者完全一致，
+    端上判断 title == title_orig 即只显示一行，不会出现「後會友期 / 后会友期」这种双行冗余。
+    """
+    if lang not in TRAD_LANGS or not title:
+        return title
+    if not _has_han(title):
+        return title
+    if _has_kana(title) or _has_hangul(title):
+        return title
+    t2s = _cc("t2s")
+    if t2s is not None and t2s.convert(title) != title:
+        return title          # 已含繁体字 → 不动
+    if orig_lang:
+        if orig_lang != "zh":
+            return title      # 非中文产地 → 不动（保护日文/韩文原名）
+    elif title == orig:
+        return title          # 产地语言未知且就是原名 → 不动
+    s2twp = _cc("s2twp")
+    if s2twp is None:
+        return title
+    return s2twp.convert(title)
 
 # 区域桶 -> TMDB with_origin_country（照抄 liu 规格）
 REGION_COUNTRY = {
@@ -125,27 +219,83 @@ def group_filter(group, x):
     return True
 
 
-def to_row_hot_search(x, group, lang, rank, source, relaxed, order):
-    """只取本次 TMDB 按 language= 返回的译名，不查本地片库（避免覆盖多语言标题）。"""
+def _titles_of(x, group):
+    """取该语区译名与产地原名。"""
+    if group == "movie":
+        loc = x.get("title") or ""
+        orig = x.get("original_title") or ""
+    else:
+        loc = x.get("name") or ""
+        orig = x.get("original_name") or ""
+    return loc.strip(), orig.strip()
+
+
+def _same_family(orig_lang, lang):
+    """产地语言与该语区是否同族（同族 → 产地原名本身就是该语区的正式名称）。"""
+    if not orig_lang:
+        return False
+    fam = LOCALE_FAMILY.get(lang, lang.lower())
+    return orig_lang.strip().lower() == fam
+
+
+def resolve_titles(x, group, lang, en_title=""):
+    """按 PM 拍板口径产出 (主标题, 副标题/产地原名)。
+
+    决策树：
+      ① 该语区有正式译名（TMDB 返回的译名 != 产地原名）
+           → 主标题 = 该语区译名（繁中语区按需转繁），副标题 = 产地原名
+      ② 无正式译名，但产地语言与该语区同族（中文片在 zh、日片在 ja）
+           → 主标题 = 产地原名（它本身就是该语区的正式名称，不做英文兜底）
+      ③ 无正式译名且不同族
+           → 主标题 = 英文名（TMDB en-US）；英文名缺失或等于产地原名
+             → 主标题 = 产地原名（非国际化作品，不强行翻译）
+
+    副标题恒为产地原名，且只在「与主标题不同」时才有展示价值。
+    """
+    loc, orig = _titles_of(x, group)
+    orig_lang = (x.get("original_language") or "").strip().lower()
+
+    if loc and loc != orig:
+        main = loc                                    # ① 有该语区正式译名
+    elif _same_family(orig_lang, lang):
+        main = orig                                   # ② 原名即该语区正式名称
+    else:
+        en = (en_title or "").strip()
+        main = en if (en and en != orig) else orig     # ③ 英文兜底
+
+    if not main:
+        main = orig
+    if not orig:
+        return main, orig
+
+    # 繁简：主副标题用同一套规则，保证「主标题只是原名的繁简变体」时两者一致 → 端上单行显示
+    main = zh_hant_fix(main, orig, lang, orig_lang)
+    sub = zh_hant_fix(orig, orig, lang, orig_lang)
+    return main, sub
+
+
+def to_row_hot_search(x, group, lang, rank, source, relaxed, order, en_title=""):
+    """产出一条热搜条目。title = 主标题（显示用），title_orig = 产地原名（副标题/搜索词）。"""
     tid = int(x.get("id") or 0)
     if not tid:
         return None
-    title = (x.get("title") if group == "movie" else x.get("name")) or \
-            x.get("original_title") or x.get("original_name") or ""
-    orig = x.get("original_title") or x.get("original_name") or ""
+    orig = _titles_of(x, group)[1]
     if not orig:
         return None
     score = round(float(x.get("vote_average") or 0), 1)
     threshold = RELAXED_SCORE if relaxed else MIN_SCORE
     if score < threshold:
         return None
+    title, sub = resolve_titles(x, group, lang, en_title)
+    if not title:
+        return None
     pp = x.get("poster_path")
     gids = set(x.get("genre_ids") or [])
     src = source + ("+relaxed" if relaxed else "")
     return {
-        "keyword": title,
-        "title": title,
-        "title_orig": orig,
+        "keyword": orig,          # 搜索兜底词用产地原名（TMDB 对 original_title 索引匹配率最高）
+        "title": title,           # 主标题 = 译名 / 英文名 / 产地原名
+        "title_orig": sub,        # 副标题 = 产地原名（与主标题相同时端上只显示一行）
         "work_type": group,
         "tmdb_id": tid,
         "id": tid if group == "movie" else -tid,
@@ -160,8 +310,37 @@ def to_row_hot_search(x, group, lang, rank, source, relaxed, order):
     }
 
 
+def _fetch_en_title(media_type, tid):
+    """查 TMDB en-US 名。无英文译名时 TMDB 回落原名，返回值即原名（调用方据此判定无效）。"""
+    path = "movie" if media_type == "movie" else "tv"
+    url = "https://api.themoviedb.org/3/%s/%s" % (path, tid)
+    cache_key = ("en", path, tid)
+    if cache_key in _CACHE:
+        return _CACHE[cache_key]
+    name = ""
+    for attempt in range(3):
+        try:
+            r = _SESSION.get(url, params={"api_key": _KEY, "language": "en-US"},
+                             headers=BH.UA, timeout=25)
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(min(2 ** attempt, 8))
+                continue
+            r.raise_for_status()
+            j = r.json() or {}
+            name = (j.get("title") if path == "movie" else j.get("name")) or ""
+            name = name.strip()
+            break
+        except Exception:
+            if attempt == 2:
+                name = ""
+                break
+            time.sleep(min(2 ** attempt, 8))
+    _CACHE[cache_key] = name
+    return name
+
+
 def collect_cell(region, lang, group):
-    """产出 (region, lang, group) 一个格子的前 10 条；失败返回空列表。"""
+    """产出 (region, lang, group) 一个格子的前 10 条候选（不做标题决策，留待统一兜底）。"""
     dpath, tpath, date_field, date_min, extra = GROUP_SPEC[group]
     tmdb_lang = LANG_TMDB[lang]
     base = {"language": tmdb_lang, "sort_by": "popularity.desc", date_field: date_min}
@@ -206,19 +385,17 @@ def collect_cell(region, lang, group):
             if len(picked) >= LIMIT:
                 break
 
-    # 按来源顺序去重并定 rank
+    # 按来源顺序去重（候选阶段不定标题，标题兜底在 main 统一做）
     items, seen = [], set()
     for x, source, relaxed in picked:
         tid = int(x.get("id") or 0)
         if tid in seen:
             continue
-        row = to_row_hot_search(x, group, lang, len(items) + 1, source, relaxed, len(seen))
-        if row:
-            items.append(row)
-            seen.add(tid)
+        items.append((x, source, relaxed))
+        seen.add(tid)
         if len(items) >= LIMIT:
             break
-    return [{k: v for k, v in it.items() if not k.startswith("_")} for it in items]
+    return items
 
 
 def main():
@@ -228,7 +405,7 @@ def main():
         raise SystemExit("缺少 TMDB_API_KEY（yingju-m1/config.env）")
     t0 = time.time()
     tasks = [(r, l, g) for r in REGIONS for l in LANGS for g in GROUPS]
-    cells = {}
+    raw_cells = {}
     done = 0
     with ThreadPoolExecutor(max_workers=5) as ex:
         futs = {ex.submit(collect_cell, r, l, g): (r, l, g) for r, l, g in tasks}
@@ -240,12 +417,56 @@ def main():
                 print(f"  [WARN] {r}|{l}|{g} 失败：{e}", flush=True)
                 items = []
             if items:
-                cells[f"{r}|{l}|{g}"] = {
-                    "region": r, "lang": l, "group": g, "total": len(items), "items": items,
-                }
+                raw_cells[f"{r}|{l}|{g}"] = (r, l, g, items)
             done += 1
             if done % 60 == 0 or done == len(tasks):
-                print(f"  [{done}/{len(tasks)}] 非空格 {len(cells)} | 请求缓存 {len(_CACHE)} | {time.time()-t0:.1f}s", flush=True)
+                print(f"  [{done}/{len(tasks)}] 非空格 {len(raw_cells)} | 请求缓存 {len(_CACHE)} | {time.time()-t0:.1f}s", flush=True)
+
+    # ===== 英文名兜底：白嫖 en 语区格子已带回的 en-US 名，再补查缺失的 =====
+    en_map = {}
+    need = set()
+    for key, (r, l, g, items) in raw_cells.items():
+        mt = MEDIA_TYPE[g]
+        for x, _src, _rel in items:
+            tid = int(x.get("id") or 0)
+            if not tid:
+                continue
+            loc, orig = _titles_of(x, g)
+            if l == "en" and loc:
+                en_map[(mt, tid)] = loc          # en-US 查询结果，零额外请求
+            if loc and loc != orig:
+                continue                          # ① 已有该语区正式译名 → 不需要英文
+            if _same_family((x.get("original_language") or ""), l):
+                continue                          # ② 原名即该语区正式名称 → 不需要英文
+            need.add((mt, tid))                   # ③ 需要英文兜底
+    missing = sorted(k for k in need if k not in en_map)
+    if missing:
+        print(f"  英文兜底补查 {len(missing)} 个（去重后）…", flush=True)
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = {ex.submit(_fetch_en_title, mt, tid): (mt, tid) for mt, tid in missing}
+            for fut in as_completed(futs):
+                k = futs[fut]
+                try:
+                    en_map[k] = fut.result()
+                except Exception:
+                    en_map[k] = ""
+    print(f"  英文名缓存 {len(en_map)} 条 | 补查请求 {len(missing)} 次", flush=True)
+
+    # ===== 生成最终快照 =====
+    cells = {}
+    for key, (r, l, g, items) in raw_cells.items():
+        mt = MEDIA_TYPE[g]
+        rows = []
+        for x, source, relaxed in items:
+            tid = int(x.get("id") or 0)
+            en_title = en_map.get((mt, tid), "")
+            row = to_row_hot_search(x, g, l, len(rows) + 1, source, relaxed, len(rows), en_title)
+            if row:
+                rows.append({k: v for k, v in row.items() if not k.startswith("_")})
+        if rows:
+            cells[key] = {
+                "region": r, "lang": l, "group": g, "total": len(rows), "items": rows,
+            }
 
     out = {
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),

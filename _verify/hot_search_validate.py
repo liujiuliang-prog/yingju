@@ -14,6 +14,8 @@ issues = []
 totals = Counter()
 sources = Counter()
 region_lang_samples = {}
+dual_lang = 0        # title != keyword（英文兜底 / 双语显示条目数）
+single_line = 0      # title == title_orig（端上只显示一行的条目数）
 
 for key, cell in data.items():
     r, l, g = key.split("|")
@@ -28,8 +30,17 @@ for key, cell in data.items():
             issues.append(f"{key}: empty title_orig at {i}")
         if not (it.get("title") or "").strip():
             issues.append(f"{key}: empty title at {i}")
+        if not (it.get("keyword") or "").strip():
+            issues.append(f"{key}: empty keyword at {i}")
+        # 2026-12-25 PM 拍板「英文+原文兜底」后：
+        #   title     = 显示主标题（该语区译名 / 英文名 / 产地原名）
+        #   keyword   = 产地原名（TMDB 对 original_title 索引匹配率最高，用于搜索兜底）
+        #   title_orig= 产地原名（副标题；与 title 相同时端上只显示一行）
+        # 故 title 与 keyword 不再要求相等，二者不等属正常双语情形，仅统计不报错。
         if it.get("keyword") != it.get("title"):
-            issues.append(f"{key}: keyword != title at {i}")
+            dual_lang += 1
+        if it.get("title") == it.get("title_orig"):
+            single_line += 1
         tid = it.get("tmdb_id") or 0
         wid = it.get("id") or 0
         if g == "movie" and wid != tid:
@@ -67,6 +78,8 @@ report = {
     "actual_cells": len(data),
     "items_per_cell_distribution": dict(totals),
     "source_distribution": dict(sources),
+    "dual_lang_items": dual_lang,
+    "single_line_items": single_line,
     "probe_5_curl_cells": probe,
     "region_lang_samples": region_lang_samples,
     "issues": issues[:30],
