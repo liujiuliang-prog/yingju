@@ -165,9 +165,31 @@ fun DetailScreen(
                             )
                         }
                     }
-                    // 信息
-                    Column {
-                        Text(item.title, color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
+                    // 信息（weight(1f) 限定宽度，长片名不撑破海报行）
+                    Column(Modifier.weight(1f)) {
+                        // 译名/英文兜底主标题：限 2 行，超长无空格串插入零宽空格允许折行
+                        Text(
+                            text = softWrapLongRuns(item.title),
+                            color = TvSpec.Text,
+                            fontSize = fs(32f),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = true,
+                        )
+                        // 双语显示：原名仅当非空且 != 主标题时显示，相同时只显示一行
+                        // 副标题取现有 fs(16f) 档（与 metaLine/推荐理由同档，不自造字号）
+                        if (titleOrig != null && titleOrig != item.title) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = softWrapLongRuns(titleOrig),
+                                color = TvSpec.Dim,
+                                fontSize = fs(16f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                softWrap = true,
+                            )
+                        }
                         Spacer(Modifier.height(8.dp))
                         if (item.scoreTextFor(LocalUiLang.current).isNotBlank()) {
                             Text(item.scoreTextFor(LocalUiLang.current), color = TvSpec.AccentLight, fontSize = fs(20f), fontWeight = FontWeight.Bold)
@@ -1185,4 +1207,42 @@ private fun MarkCapsule(
         Spacer(Modifier.width(6.dp))
         Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(16f))
     }
+}
+
+/**
+ * 长片名折行保护（B4 翻译口径对应）：Compose Text 默认 softWrap 不会在超长无空格串内部断行，
+ * 连续拉丁/数字/韩文串会撑破信息区。对连续不可自然断行的字符每 maxRun 个插入零宽空格 U+200B，
+ * 提供额外折行点；空白与中日文汉字/假名/全角标点本身可自然断行，计数清零。
+ * 仅用于显示，不改变数据层的 title / titleOrig 与搜索词。
+ */
+internal fun isTitleNaturallyBreakable(cp: Int): Boolean =
+    Character.isWhitespace(cp) ||
+        cp in 0x4E00..0x9FFF || // CJK 统一汉字
+        cp in 0x3400..0x4DBF || // CJK 扩展 A
+        cp in 0x3000..0x303F || // CJK 标点/空格
+        cp in 0x3040..0x30FF || // 日文平假名/片假名
+        cp in 0xFF00..0xFFEF    // 全角字符
+
+internal fun softWrapLongRuns(text: String, maxRun: Int = 24): String {
+    val sb = StringBuilder(text.length + 8)
+    var run = 0
+    var changed = false
+    var i = 0
+    while (i < text.length) {
+        val cp = text.codePointAt(i)
+        val chars = Character.charCount(cp)
+        sb.append(text, i, i + chars)
+        if (isTitleNaturallyBreakable(cp)) {
+            run = 0
+        } else {
+            run++
+            if (run >= maxRun) {
+                sb.append('\u200B')
+                run = 0
+                changed = true
+            }
+        }
+        i += chars
+    }
+    return if (changed) sb.toString() else text
 }
