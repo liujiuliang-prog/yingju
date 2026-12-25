@@ -90,7 +90,18 @@ def _month_start() -> str:
 def _run_minutes(run_id: int) -> int:
     """单个 run 的计费分钟：job 级向上取整到整分钟，最少 1 分钟。
 
-    未分配 runner 的 job（被配额拦停 / 排队取消）不计费。
+    **未分配 runner 的 job 不计费** —— 用 `runner_id` 是否为空判定。
+    2026-12-25 实测确认三种「有 started_at 但没 runner」的情形：
+
+      * job 级 `if` 判否被跳过 → runner_id=None，started_at == completed_at
+        （同一秒），官方文档明确这种 job 在分配 runner 前就被跳过，
+        **不消耗 runner minutes**；
+      * 被配额门拦停（steps=0）→ 未分配 runner，同样不计费；
+      * 排队中被取消 → 未分配 runner，同样不计费。
+
+    历史教训：此前本脚本只用「有 started_at 且有 completed_at」判定，
+    把上述第一类也算成了 1 分钟/次，导致 12 月账目**高估约 317 分钟**
+    （并据此做出了「空跑白烧」的误判，进而用无效的 workflow 级 if 去修）。
     """
     try:
         jobs = _get(f"{API}/repos/{REPO}/actions/runs/{run_id}/jobs").get("jobs", [])
@@ -102,6 +113,8 @@ def _run_minutes(run_id: int) -> int:
         completed = job.get("completed_at")
         if not started or not completed:
             continue
+        if not job.get("runner_id"):
+            continue  # 未分配 runner → 不计费（2026-12-25 实测口径）
         try:
             a = dt.datetime.fromisoformat(started.replace("Z", "+00:00"))
             b = dt.datetime.fromisoformat(completed.replace("Z", "+00:00"))

@@ -65,6 +65,8 @@ jobs:
       issues: write    # 批次完成/熔断告警：允许向 Issue #3 发评论即时通报
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # rebase 需要完整历史，避免浅克隆导致 pull --rebase 失败
 
       # ============================================================
       # Actions 配额自检（私有库 2,000 分钟/月，按仓库属主计费）
@@ -73,11 +75,8 @@ jobs:
       # ============================================================
       - name: Actions 配额自检
         env:
-          GITHUB_TOKEN: ${ secrets.GITHUB_TOKEN }
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 60 --priority normal
-
-        with:
-          fetch-depth: 0   # rebase 需要完整历史，避免浅克隆导致 pull --rebase 失败
 
       - name: Setup Python
         uses: actions/setup-python@v5

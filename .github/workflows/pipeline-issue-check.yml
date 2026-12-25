@@ -9,21 +9,30 @@ on:
 
 # ============================================================
 # 2026-12-25 liu 实测修正（省 Actions 额度）：
-# 本 workflow 12 月被触发 307 次，实耗 316 分钟 —— 但其中 306 次是
-# **job 级 if 判定不通过而被 skipped 的空跑**：GitHub 会为每次
-# issue_comment 事件分配 runner（无论 if 是否通过），于是"1 分钟/次"
-# 的向上取整把额度白烧掉了。
 #
-# 修法：把三重过滤条件从 job 级 `if` 提升到 **workflow 级**，
-# 让不匹配的评论在**分配 runner 之前**就被 GitHub 直接丢弃，
-# 从 307 次 runner 分配降到只有真正命中 /check 指令的次数。
-# 过滤条件与原先完全一致，行为无变化：
-#   仅 Issue #3 / 仅散人账号 / 正文以 /check 开头。
+# 【历史结论纠错】此前（eb4de56）把三重过滤条件从 job 级 `if` 提升到
+# **workflow 级顶层 `if`**，声称「job 级 if 跳过的空跑仍会分配 runner、
+# 白烧 1 分钟/次，12 月烧了 317 分钟」。**该结论经 12-25 18:40 复核实测
+# 证伪，且那个改法本身是无效的**：
+#
+#   1) GitHub **不支持 workflow 根级别的顶层 `if`**（官方 JSON Schema
+#      明确不允许 `if` 作为 workflow 顶层键）。eb4de56 推上去后，
+#      本 workflow 从 12-25 09:42 起**完全失效** —— GitHub 侧报
+#      "Invalid workflow file"，run 的 name 回退成文件路径、jobs=0、
+#      conclusion=failure。/check 复核功能从此静默失效。
+#   2) 被 job 级 `if` 判否的 job，**根本没有分配 runner**：
+#      实测 runner_id=None、started_at == completed_at（同一秒），
+#      因此**不计费**。官方文档同口径：「Job 级 if 为 false 时，job 会在
+#      分配 runner 之前被跳过，不消耗该 job 的 runner minutes」。
+#
+# 所以「空跑白烧 317 分钟」是**误判**，真正的消耗来自真正执行的任务。
+# 现在恢复为官方支持的 **job 级 `if`** 写法（保留全部三重过滤条件，
+# 行为与 919ce40 原始版本一致），并显式说明计费口径。
+#
+# 为什么仍值得保留 job 级 if：虽然它**不省分钟**（因为压根没起 runner），
+# 但它避免了「run 被创建 → 排队 → 分配 runner → 才判否」这条路径，
+# 让 Actions 列表里只有真正命中 /check 的 run，日志干净、不误导人。
 # ============================================================
-if: >-
-  github.event.issue.number == 3 &&
-  github.event.comment.user.login == 'liujiuliang-prog' &&
-  startsWith(github.event.comment.body, '/check')
 
 permissions:
   contents: read
@@ -31,6 +40,12 @@ permissions:
 
 jobs:
   delayed-check:
+    # job 级 if：GitHub 在**分配 runner 之前**求值，判否则整个 job 跳过，
+    # 不产生 runner 用量（实测 runner_id=None，started==completed）。
+    if: >-
+      github.event.issue.number == 3 &&
+      github.event.comment.user.login == 'liujiuliang-prog' &&
+      startsWith(github.event.comment.body, '/check')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

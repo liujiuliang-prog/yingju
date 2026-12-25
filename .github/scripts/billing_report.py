@@ -117,7 +117,19 @@ def _estimate_minutes(run: dict) -> int:
 def _exact_minutes(run_id: int) -> int:
     """job 级精确计费：每个 job 向上取整到整分钟。
 
-    未分配 runner 的 job（被配额门拦停 / 排队取消）不计费。
+    **未分配 runner 的 job 不计费** —— 用 `runner_id` 是否为空判定。
+    2026-12-25 实测确认：
+
+      * job 级 `if` 判否被跳过 → runner_id=None，started_at == completed_at
+        （同一秒）→ 官方文档明确这种 job 在分配 runner 前就被跳过，
+        **不消耗 runner minutes**；
+      * 被配额门拦停（steps=0，7 秒即失败）→ runner_id=0、runner_name 为空
+        → 同样**没有真正分配 runner**，不计费；
+      * 排队中被取消 → runner_id=0 → 同样不计费。
+
+    历史教训：此前只用「有 started_at 且有 completed_at」判定，把上述两类
+    都算成了 1 分钟/次，导致 12 月账目**高估约 485 分钟**（2,403 → 1,918），
+    并据此做出了「停摆期也在烧额度、空跑白烧 317 分钟」的双重误判。
     """
     try:
         jobs = _get(f"{API}/repos/{REPO}/actions/runs/{run_id}/jobs").get("jobs", [])
@@ -128,6 +140,8 @@ def _exact_minutes(run_id: int) -> int:
         started, completed = job.get("started_at"), job.get("completed_at")
         if not started or not completed:
             continue
+        if not job.get("runner_id"):
+            continue  # 未分配 runner → 不计费（2026-12-25 实测口径）
         try:
             a = dt.datetime.fromisoformat(started.replace("Z", "+00:00"))
             b = dt.datetime.fromisoformat(completed.replace("Z", "+00:00"))
