@@ -293,7 +293,7 @@ def to_row_hot_search(x, group, lang, rank, source, relaxed, order, en_title="")
     gids = set(x.get("genre_ids") or [])
     src = source + ("+relaxed" if relaxed else "")
     return {
-        "keyword": orig,          # 搜索兜底词用产地原名（TMDB 对 original_title 索引匹配率最高）
+        "keyword": sub,            # 搜索兜底词 = 产地原名（与 title_orig 同值；TMDB 对 original_title 索引匹配率最高）
         "title": title,           # 主标题 = 译名 / 英文名 / 产地原名
         "title_orig": sub,        # 副标题 = 产地原名（与主标题相同时端上只显示一行）
         "work_type": group,
