@@ -54,6 +54,19 @@ KR_BOX = [
 
 
 def load_works():
+    """读取本地片库白名单（works_master.json）。
+
+    2026-12-25：该文件不在 git 里（.gitignore 排除整个 cloud/snapshot/），
+    只在生产 KV 中存在，由 daily-hot.yml 前置的 `deploy/kv_download.py
+    works_master` 拉回本地。缺失时必须**显式失败**而不是静默产出空榜 ——
+    空榜会被上传并覆盖线上正常数据。
+    """
+    if not os.path.isfile(WORKS):
+        raise SystemExit(
+            "缺少片库主数据 %s：请先执行 `python3 deploy/kv_download.py works_master` "
+            "从生产 KV 拉取（榜单依赖它做「本地已收录」校验与排序，缺失时拒绝产出）。"
+            % WORKS
+        )
     return json.load(open(WORKS, encoding="utf-8"))["items"]
 
 

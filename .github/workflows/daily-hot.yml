@@ -72,6 +72,19 @@ jobs:
         run: python3 yingju-m1/pipeline/build_hot_search.py
 
       # v0.8.6：Filmarks 推荐双榜 / 日韩电影票房榜 / 日韩经典剧集榜
+      #
+      # 依赖 works_master.json 作为「本地片库白名单」（只展示本站已收录条目）。
+      # 该文件从未进 git（.gitignore 排除整个 cloud/snapshot/），也不是
+      # daily-build 的产出物 —— 只在生产 KV 里有完整的一份（25,424 条）。
+      # 2026-12-25 实测：缺少它会让 build_charts_v086.py 抛 FileNotFoundError，
+      # 榜单快照无法重建 → 上传步骤的日期校验把陈旧 charts.json 挡下 → 日更失败。
+      # 故在重建前从生产 KV 拉回本地作为只读白名单。
+      - name: 拉取 works_master 白名单（榜单重建前置）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 deploy/kv_download.py works_master
+
       - name: 重建专题榜单快照（Filmarks / 日韩票房 / 日韩经典剧集）
         continue-on-error: true
         run: python3 yingju-m1/pipeline/build_charts_v086.py
