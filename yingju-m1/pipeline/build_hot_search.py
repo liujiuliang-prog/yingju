@@ -68,6 +68,23 @@ MEDIA_TYPE = {"movie": "movie", "series": "tv", "variety": "tv", "anime": "tv"}
 LOCALE_FAMILY = {"zh": "zh", "zh-Hant": "zh", "zh-HK": "zh",
                   "ja": "ja", "ko": "ko", "en": "en"}
 
+# TMDB 的 original_language 字段对中文作品**同时使用 zh 与 cn 两种取值**
+# （实测：火遮眼/捕风追影 = zh，夜王/巨塔之后/误判 = cn），故语言族判定需归一化。
+ORIG_LANG_ALIAS = {
+    "zh": "zh", "cn": "zh", "zh-cn": "zh", "zh-tw": "zh", "zh-hk": "zh", "cmn": "zh",
+    "ja": "ja", "jpn": "ja",
+    "ko": "ko", "kor": "ko",
+    "en": "en",
+}
+
+
+def _orig_family(orig_lang):
+    """产地语言 -> 语言族（归一化 zh/cn 两种中文取值；无法识别返回空串）。"""
+    if not orig_lang:
+        return ""
+    return ORIG_LANG_ALIAS.get(orig_lang.strip().lower(), "")
+
+
 _CN = {}
 
 
@@ -119,7 +136,7 @@ def zh_hant_fix(title, orig, lang, orig_lang=""):
     if t2s is not None and t2s.convert(title) != title:
         return title          # 已含繁体字 → 不动
     if orig_lang:
-        if orig_lang != "zh":
+        if _orig_family(orig_lang) != "zh":
             return title      # 非中文产地 → 不动（保护日文/韩文原名）
     elif title == orig:
         return title          # 产地语言未知且就是原名 → 不动
@@ -232,17 +249,36 @@ def _titles_of(x, group):
 
 def _same_family(orig_lang, lang):
     """产地语言与该语区是否同族（同族 → 产地原名本身就是该语区的正式名称）。"""
-    if not orig_lang:
-        return False
     fam = LOCALE_FAMILY.get(lang, lang.lower())
-    return orig_lang.strip().lower() == fam
+    return _orig_family(orig_lang) == fam
+
+
+def _matches_locale_script(text, lang):
+    """标题的文字体系是否与该语区相符（用于识别 TMDB 的**英文回落**）。
+
+    2026-12-25 实测坑：TMDB **列表接口**（discover/trending）在该语区没有译名时，
+    `title` 会回落成**英文名**（而**详情接口**回落的是产地原名）——两者不一致。
+    于是中文片在中文区会被误判成「有该语区正式译名」，主标题被换成英文名。
+
+    判别：中文语区里一个不含汉字的标题，必是英文回落而非中文译名。
+    同理 ja 看假名/汉字、ko 看谚文。
+    """
+    if not text:
+        return False
+    if lang in ("zh", "zh-Hant", "zh-HK"):
+        return _has_han(text)
+    if lang == "ja":
+        return _has_han(text) or _has_kana(text)
+    if lang == "ko":
+        return _has_hangul(text)
+    return True            # en：拉丁文即可
 
 
 def resolve_titles(x, group, lang, en_title=""):
     """按 PM 拍板口径产出 (主标题, 副标题/产地原名)。
 
     决策树：
-      ① 该语区有正式译名（TMDB 返回的译名 != 产地原名）
+      ① 该语区有正式译名（TMDB 返回的译名 != 产地原名，且文字体系与该语区相符）
            → 主标题 = 该语区译名（繁中语区按需转繁），副标题 = 产地原名
       ② 无正式译名，但产地语言与该语区同族（中文片在 zh、日片在 ja）
            → 主标题 = 产地原名（它本身就是该语区的正式名称，不做英文兜底）
@@ -254,10 +290,16 @@ def resolve_titles(x, group, lang, en_title=""):
     """
     loc, orig = _titles_of(x, group)
     orig_lang = (x.get("original_language") or "").strip().lower()
+    same_fam = _same_family(orig_lang, lang)
 
     if loc and loc != orig:
-        main = loc                                    # ① 有该语区正式译名
-    elif _same_family(orig_lang, lang):
+        if same_fam and not _matches_locale_script(loc, lang):
+            # TMDB 该语区无译名、回落成了英文名；而产地原名本身就是该语区的正式名称
+            # → 用产地原名，不要英文（中文片在中文区显示英文名是错的）
+            main = orig
+        else:
+            main = loc                                # ① 有该语区正式译名
+    elif same_fam:
         main = orig                                   # ② 原名即该语区正式名称
     else:
         en = (en_title or "").strip()
