@@ -23,11 +23,15 @@ jobs:
       # GitHub Free 私有库每月 2,000 分钟，超额无付款方式时 GitHub 拦停全仓
       # 所有 job（steps=0）。本步在配额不足时主动跳过，避免继续烧额度，
       # 并把当月用量明细写入 Step Summary。
+      #
+      # 本链路为 **normal** 优先级、保留线 300 分钟：额度紧张时先让位给
+      # daily-hot（热播链路，critical 优先级），因为热播是用户可见的产品功能，
+      # 而影视库日更可延后到次日。
       # ============================================================
       - name: Actions 配额自检
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300 --priority normal
 
       - name: Setup Python
         uses: actions/setup-python@v5

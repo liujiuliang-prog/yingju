@@ -31,14 +31,18 @@ jobs:
       # 配额闸门（2026-12-25 liu 实测后新增）
       # GitHub Free 私有库每月含 2,000 分钟，超额且无付款方式时 GitHub 会拦停
       # **全仓所有 job**（steps=0）。2026-12-21~12-24 即因此全仓停摆。
-      # 本步在配额不足时主动跳过（fail-closed），不再消耗 runner 分钟，
-      # 并把用量写进 Step Summary，避免"跑一半才断"的时间浪费。
+      #
+      # 本链路标记为 **critical**：热播日更是产品可见功能（用户直接看到「热播」
+      # 四个字），优先级高于影视库日更，因此保留线用 0 —— 即使额度已耗尽也放行
+      # （本链路本身只要约 3~5 分钟），把最后的额度留给它。
+      # daily-build 为 normal 优先级、保留线 300 分钟，额度紧张时先让位给热播。
+      #
       # 每月 1 日 00:00 UTC（北京时间 08:00）额度自动重置。
       # ============================================================
       - name: Actions 配额自检
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 300 --priority critical --reserve-critical 0
 
       - name: Setup Python
         uses: actions/setup-python@v5

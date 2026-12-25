@@ -184,7 +184,24 @@ def main() -> int:
         default=300,
         help="保留分钟：剩余低于此值即拦停，避免把额度烧到 0",
     )
+    parser.add_argument(
+        "--priority",
+        choices=("critical", "normal"),
+        default="normal",
+        help=(
+            "critical：关键链路（如热播日更），保留线用 --reserve-critical，"
+            "额度再紧也尽量放行；normal：普通链路，额度紧张即拦停"
+        ),
+    )
+    parser.add_argument(
+        "--reserve-critical",
+        type=int,
+        default=0,
+        help="critical 优先级使用的保留线（默认 0，即额度耗尽也放行）",
+    )
     args = parser.parse_args()
+
+    reserve = args.reserve_critical if args.priority == "critical" else args.reserve
 
     try:
         used, per_wf = collect_usage(args.limit)
@@ -209,7 +226,8 @@ def main() -> int:
             with open(summary, "a", encoding="utf-8") as fh:
                 fh.write("### Actions 配额自检\n\n")
                 fh.write(f"- 当月已用：**{used} / {args.limit}** 分钟\n")
-                fh.write(f"- 剩余：**{remaining}** 分钟（保留线 {args.reserve}）\n")
+                fh.write(f"- 剩余：**{remaining}** 分钟（保留线 {reserve}）\n")
+                fh.write(f"- 链路优先级：**{args.priority}**\n")
                 if top:
                     fh.write("- Top 消耗：\n")
                     for k, v in top:
@@ -218,9 +236,19 @@ def main() -> int:
         except Exception:
             pass
 
-    if remaining < args.reserve:
+    # critical 链路（reserve-critical = 0）：只要额度还有剩余就放行；
+    # 已彻底超限（remaining <= 0）时，GitHub 本身会拦停该 job（steps=0），
+    # 我们不必再加一层判断 —— 让 GitHub 的原生行为生效即可。
+    if remaining <= 0:
         print(
-            f"::error::月度 Actions 配额不足（剩余 {remaining} < 保留线 {args.reserve}），"
+            f"::error::月度 Actions 配额已耗尽（剩余 {remaining}），本次 run 无法启动。"
+            "配额将于每月 1 日 00:00 UTC（北京时间 08:00）自动重置，无需付费。"
+        )
+        return 1
+
+    if remaining < reserve:
+        print(
+            f"::error::月度 Actions 配额不足（剩余 {remaining} < 保留线 {reserve}），"
             "本次 run 主动跳过以免烧穿额度。配额将于每月 1 日 00:00 UTC 自动重置；"
             "如需立即恢复，请在 GitHub 账号 Billing 页面提高 spending limit。"
         )
