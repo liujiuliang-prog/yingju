@@ -21,6 +21,14 @@ object ApiClient {
     /** 网页同源地址：后端 /v1/filter/query 等接口对无 Origin/Referer 的请求返回 403（R47） */
     private const val WEB_ORIGIN = "https://truegrid.cc.cd"
 
+    /**
+     * 显式浏览器型 UA（#10 8065290922 / liu 建议）：
+     * Cloudflare bot fight mode 对 Python-urllib 等已知爬虫 UA 返回 403，
+     * 统一显式设置浏览器型 UA，防止规则收紧后误伤 okhttp / 自定义 UA。
+     */
+    private const val UA =
+        "Mozilla/5.0 (Linux; Android 14; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
     /** 运行期基址（单测可指向本地回环服务，正式运行恒为 BASE） */
     @Volatile
     internal var baseUrl: String = BASE
@@ -32,6 +40,9 @@ object ApiClient {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("User-Agent", UA).build())
+        }
         .build()
 
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
@@ -53,7 +64,6 @@ object ApiClient {
         withContext(Dispatchers.IO) {
             val req = Request.Builder()
                 .url(baseUrl + path)
-                .header("User-Agent", "PinweiAndroid-TV/2.0")
                 .header("Origin", WEB_ORIGIN)
                 .header("Referer", "$WEB_ORIGIN/")
                 .build()
@@ -73,7 +83,6 @@ object ApiClient {
         withContext(Dispatchers.IO) {
             val req = Request.Builder()
                 .url(baseUrl + path)
-                .header("User-Agent", "PinweiAndroid-TV/2.0")
                 .header("Origin", WEB_ORIGIN)
                 .header("Referer", "$WEB_ORIGIN/")
                 .post(body.toString().toRequestBody(JSON_MEDIA))
