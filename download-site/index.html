@@ -58,15 +58,15 @@ footer{text-align:center;color:var(--dim2);font-size:12px;margin-top:26px;line-h
     <h2><span class="ic">📺</span>电视版 · 原生 TV</h2>
     <p class="sub">Compose for TV 原生应用，遥控器操作、横屏大图、详情页「去哪看」跨应用唤起。左边栏 + 账号登录 + 版本更新。</p>
     <div class="meta">
-      <span>版本 v2.28.1</span>
-      <span>versionCode 36</span>
+      <span>版本 v2.39.0</span>
+      <span>versionCode 47</span>
       <span>约 15 MB</span>
       <span>Android 5.0+</span>
       <span>✨ 含品味图标</span>
     </div>
-    <a class="btn btn-gold" href="/apk/pinwei-tvnative-v2.28.1.apk" download>⬇ 下载电视版（原生）</a>
-    <p class="note" style="color:var(--gold2)">🆕 <b>测试版 v2.28.1</b>（定稿 v2 功能实现，临时签名 debug 包，仅真机回归用）：<b>个性化推荐三级算法</b>（全局已看过滤 → S 全交集置顶 → 1 级类型∩语言∩国家 / 喜欢演员 / 喜欢导演 → 2 级类型部分交集 → 3 级演员平替，逐级补足去重）；<b>趋势改为热播 + 榜单</b>（大类型 + 国别 + 排序 + 榜单，绝非筛选）；发现改名「筛选」、补分数区间、年代多选（TV 离散档位）；焦点左右切换、i18n 全量中文、左栏语言按钮、结果分行、扫码图标、热搜改影片类型、库加喜欢明星/导演、帮助改反馈投诉。</p>
-    <p class="note">包名 <b>com.truegrid.pinwei.tvnative</b>。装到电视 / 机顶盒，用 U 盘或当贝/小白文件管理器打开安装。与旧版包名不同，可共存。</p>
+    <a class="btn btn-gold" href="/apk/pinwei-tvnative-v2.39.0.apk" download>⬇ 下载电视版（原生）</a>
+    <p class="note" style="color:var(--gold2)">🆕 <b>测试版 v2.39.0</b>（R59–R77 大调整 + R52 搜索链路根治，固定测试签名，仅真机回归用）：<b>R52 搜索提交链路根治</b>——修复多组搜索结果被误合并成 1 条（“搜了没动作”的真因）、人物解析兼容线上 <code>tmdb_id</code>/<code>profile</code>/<code>known_for</code>；<b>R59–R77 大调整</b>——紧凑筛选栏、显式二维焦点网格、移动即确认、搜索与热搜口径统一、503 自动重试一次；<b>B4 热搜接口契约落盘</b>——热搜区 UI 与开关先写好，<b>总开关默认关闭</b>，等后台数据就绪后再打开显示。</p>
+    <p class="note">包名 <b>com.truegrid.pinwei.tvnative</b>。装到电视 / 机顶盒，用 U 盘或当贝/小白文件管理器打开安装。⚠️ <b>签名已变更</b>：本包证书 SHA-256 为 <b>34:43:CF…</b>，与 <b>v2.37.0 / v2.38.0（4A:9E:15…）不一致，装前必须先卸载旧版再装</b>；与 v2.36.0（34:43:CF…）同签名，可直接覆盖。</p>
   </div>
 
   <!-- 手机版 -->
@@ -74,15 +74,15 @@ footer{text-align:center;color:var(--dim2);font-size:12px;margin-top:26px;line-h
     <h2><span class="ic">📱</span>手机版</h2>
     <p class="sub">竖屏触摸，扫码登录，实时搜词，跨设备同步口味档案。</p>
     <div class="meta">
-      <span>版本 v1.0.37</span>
-      <span>versionCode 39</span>
-      <span>约 661 KB</span>
+      <span>版本 v1.0.45</span>
+      <span>versionCode 47</span>
+      <span>约 673 KB</span>
       <span>Android 5.0+</span>
       <span>✨ 内置网页·含品味图标</span>
     </div>
-    <a class="btn btn-gold" href="/apk/pinwei-v1.0.37-phone.apk" download>⬇ 下载手机版</a>
-    <p class="note" style="color:var(--gold2)">🆕 <b>测试版 v1.0.37</b>（定稿 v2 功能实现，临时签名 debug 包，仅真机回归用）：个性化推荐三级算法、趋势补榜单与动画、底部栏改「筛选」、分数/年代滑块、i18n 全量中文；「我的」合并帮助与账户管理、文案统一「反馈和投诉」，与 TV v2.28.1 对齐。</p>
-    <p class="note">包名 <b>com.truegrid.pinwei.phone</b>。手机浏览器下载后直接点开安装。</p>
+    <a class="btn btn-gold" href="/apk/pinwei-v1.0.45-phone.apk" download>⬇ 下载手机版</a>
+    <p class="note" style="color:var(--gold2)">🆕 <b>测试版 v1.0.45</b>（与 TV v2.39.0 同批，固定测试签名，仅真机回归用）：<b>R52 搜索链路修复</b>、<b>R59–R77 双端大调整</b>（紧凑筛选栏、显式二维焦点网格、移动即确认、搜索与热搜口径、503 自动重试）、<b>B4 热搜接口契约落盘</b>（热搜区 UI 与开关已写好，<b>开关默认关闭</b>，等后台数据就绪再显示）。</p>
+    <p class="note">包名 <b>com.truegrid.pinwei.phone</b>。手机浏览器下载后直接点开安装。⚠️ <b>签名已变更</b>：本包证书 SHA-256 为 <b>34:43:CF…</b>，与 <b>v1.0.43 / v1.0.44（4A:9E:15…）不一致，装前必须先卸载旧版再装</b>。</p>
   </div>
 
   <!-- X5 电视版 备选 -->
@@ -96,6 +96,34 @@ footer{text-align:center;color:var(--dim2);font-size:12px;margin-top:26px;line-h
     </div>
     <a class="btn btn-ghost" href="/apk/pinwei-v1.0.11-tvx5.apk" download>下载 X5 电视版</a>
     <p class="note">包名 <b>com.truegrid.pinwei.tvx5</b>。通常测试用「原生 TV」版即可。</p>
+  </div>
+
+  <!-- 产品设计书 -->
+  <div class="card">
+    <h2><span class="ic">📘</span>产品设计书（最新版）</h2>
+    <p class="sub">TV + 手机双端合一、单一事实源，大叔与 PM 对照开发的唯一依据。</p>
+    <div class="meta">
+      <span>整合定版 v3.0</span>
+      <span>含 R49–R58 口径</span>
+      <span>Markdown · 约 23 KB</span>
+      <span>2026-12-25 同步</span>
+    </div>
+    <a class="btn btn-ghost" href="/docs/pinwei-design-spec-v3.0.md" download>⬇ 下载《品味 APP 产品设计书 整合定版 v3.0》</a>
+    <p class="note">覆盖栏目结构、双端同源、焦点与遥控器路径、筛选/推荐/搜索/扫码写字板、使用帮助与「我的」9 项、视觉规范与签名策略；可直接用任意文本/Markdown 编辑器打开，或发回给开发对照验收。</p>
+  </div>
+
+  <!-- UI 设计示意图 -->
+  <div class="card">
+    <h2><span class="ic">🎨</span>UI 设计示意图（趋势 / 筛选 / 推荐 / 库）</h2>
+    <p class="sub">按 PM 最新口径绘制的四栏目交互示意图，键盘方向键可体验焦点移动，供对照实现。</p>
+    <div class="meta">
+      <span>四栏目</span>
+      <span>可交互</span>
+      <span>单文件 HTML</span>
+      <span>2026-12-25</span>
+    </div>
+    <a class="btn btn-ghost" href="/ui/screens_v2.0.html" target="_blank">👁 在线查看四栏目示意图</a>
+    <p class="note">依据「充分利用屏幕、减少空白」「海报按整数张铺满不露半张」「推荐单类型结果自动换行成网格、上下键跨行选片」「左栏顺序 趋势/筛选/推荐/搜索/库/我的」「焦点改细白外框 + 栏目标题高亮 + 文字加粗」绘制。</p>
   </div>
 
   <div class="guide">
@@ -119,7 +147,7 @@ footer{text-align:center;color:var(--dim2);font-size:12px;margin-top:26px;line-h
 (function(){
   var sc = new URLSearchParams(location.search).get('sharecode');
   if(!sc) return;
-  document.querySelectorAll('a[href^="/apk/"]').forEach(function(a){
+  document.querySelectorAll('a[href^="/apk/"],a[href^="/docs/"]').forEach(function(a){
     var u = new URL(a.getAttribute('href'), location.origin);
     u.searchParams.set('sharecode', sc);
     a.href = u.pathname + u.search;
