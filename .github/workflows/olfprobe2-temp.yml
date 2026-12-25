@@ -1,0 +1,26 @@
+name: olf-probe2-temp
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe tv ids
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, requests
+          # 只探 tv（movie/tv id 空间独立，之前混探导致错配）
+          for tid in [275844,277412,283770,295597,923667,1128650,1602727,289083]:
+              r=requests.get(f'https://api.themoviedb.org/3/tv/{tid}',
+                  params={'api_key':os.environ['TMDB_API_KEY'],'language':'zh-CN'}, timeout=20)
+              if r.status_code!=200:
+                  r=requests.get(f'https://api.themoviedb.org/3/movie/{tid}',
+                      params={'api_key':os.environ['TMDB_API_KEY'],'language':'zh-CN'}, timeout=20)
+              if r.status_code==200:
+                  j=r.json()
+                  print(f"TVPROBE {tid} ol={j.get('original_language')} orig={j.get('original_title') or j.get('original_name')} zhCN={j.get('title') or j.get('name')}")
+          PY
