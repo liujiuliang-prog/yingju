@@ -612,8 +612,8 @@ fun SearchScreen(
                         }
                     }
                 }
-                // B4/R75/R76：开关打开且后端 ready=true 时按「热搜电影 / 热搜电视剧 / 热搜综艺」三组展示；
-                // 动画条目并入「热搜电视剧」标注「动画」；region_label 由后端下发，端上不再维护映射。
+                // B4/R76：开关打开且后端 ready=true 时按「热搜电影 / 热搜电视剧 / 热搜综艺 / 热搜动画片」四组展示；
+                // 动画片独立成组，某组空则不渲染；region_label 由后端下发，端上不再维护映射。
                 if (vm.hotSearchEnabled) {
                     if (hotState.failed || hotState.loading) {
                         BrowseStatus(hotState.loading, hotState.message, hotState.failed) {
@@ -629,8 +629,7 @@ fun SearchScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 sec.items.forEach { w ->
-                                    val label = if (w.isAnime) "${w.title} · ${opt("anime_tag")}" else w.title
-                                    Chip(label, selected = false, onClick = {
+                                    Chip(w.title, selected = false, onClick = {
                                         if (w.canOpenDetail) onOpenDetail(w.toWorkItem()) else runSearch(w.keyword)
                                     })
                                 }

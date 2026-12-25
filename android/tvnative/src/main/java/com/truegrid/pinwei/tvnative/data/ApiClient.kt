@@ -626,8 +626,9 @@ object ApiClient {
     }
 
     /**
-     * 后台四组 → 前台三组（R75）：movie / series+anime（标注「动画」）/ variety。
-     * 每组最多前十，按 rank 排序并按 (work_type, tmdb_id) / keyword 去重；ready=false 时返回空。
+     * 后台四组 → 前台四组（PM 12:02 最终拍板 / #10 8055384320 / 8056475733）：
+     * movie / series / variety / anime 各自独立成组，各最多前十，按 rank 排序并按 (work_type, tmdb_id) / keyword 去重；
+     * 某组无数据 → 该组不返回、前台整组不渲染；ready=false 时返回空。
      */
     internal fun hotSearchSections(data: HotSearchData): List<HotSearchSection> {
         if (!data.ready) return emptyList()
@@ -637,15 +638,16 @@ object ApiClient {
             seen.add(key)
         }
         val out = mutableListOf<HotSearchSection>()
-        val movie = dedup(data.groups["movie"].orEmpty().sortedBy { it.rank }.take(10))
-        val series = data.groups["series"].orEmpty().sortedBy { it.rank }.take(10)
-        val anime = data.groups["anime"].orEmpty().sortedBy { it.rank }.take(10)
-            .map { it.copy(isAnime = true) }
-        val drama = dedup(series + anime)
-        val variety = dedup(data.groups["variety"].orEmpty().sortedBy { it.rank }.take(10))
-        if (movie.isNotEmpty()) out.add(HotSearchSection("hot_search_movie", movie))
-        if (drama.isNotEmpty()) out.add(HotSearchSection("hot_search_series", drama))
-        if (variety.isNotEmpty()) out.add(HotSearchSection("hot_search_variety", variety))
+        val defs = listOf(
+            "movie" to "hot_search_movie",
+            "series" to "hot_search_series",
+            "variety" to "hot_search_variety",
+            "anime" to "hot_search_anime",
+        )
+        for ((group, labelKey) in defs) {
+            val items = dedup(data.groups[group].orEmpty().sortedBy { it.rank }.take(10))
+            if (items.isNotEmpty()) out.add(HotSearchSection(labelKey, items))
+        }
         return out
     }
 

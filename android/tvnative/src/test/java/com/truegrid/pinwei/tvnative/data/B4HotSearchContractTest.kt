@@ -15,7 +15,7 @@ import java.net.ServerSocket
  * B4 热搜接口契约确定性回归（#10 8055315263）：
  * - GET /v1/hot/search?lang=&region=&limit=10，limit 上限 10；
  * - 200 + ready:false / groups:{} → 整块不渲染；
- * - 前三组口径，anime 并入「热搜电视剧」并标注「动画」，region_label 由后端下发；
+ * - 四组口径（PM 12:02 定稿）：movie / series / variety / anime 各自独立成组，空组不渲染，region_label 由后端下发；
  * - 503 沿用 ApiClient R77 自动重试一次，持续失败如实报错。
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,6 +53,22 @@ class B4HotSearchContractTest {
     }
 
     @Test
+    fun missingOrEmptyAnimeGroupNeverRenders() {
+        val noAnimeKey = ApiClient.parseHotSearch(JSONObject("""
+            {"ready":true,"groups":{"movie":{"total":1,"items":[
+              {"keyword":"星际穿越","title":"星际穿越","work_type":"movie","tmdb_id":157336,"id":157336,"rank":1}]}}}
+        """.trimIndent()))
+        assertEquals(listOf("hot_search_movie"), ApiClient.hotSearchSections(noAnimeKey).map { it.labelKey })
+
+        val emptyAnime = ApiClient.parseHotSearch(JSONObject("""
+            {"ready":true,"groups":{"movie":{"total":1,"items":[
+              {"keyword":"星际穿越","title":"星际穿越","work_type":"movie","tmdb_id":157336,"id":157336,"rank":1}]},
+              "anime":{"total":0,"items":[]}}}
+        """.trimIndent()))
+        assertEquals(listOf("hot_search_movie"), ApiClient.hotSearchSections(emptyAnime).map { it.labelKey })
+    }
+
+    @Test
     fun parseHotSearchKeepsBackendRegionLabelAndIdConvention() {
         val d = ApiClient.parseHotSearch(readyPayload())
         assertTrue(d.ready)
@@ -68,16 +84,17 @@ class B4HotSearchContractTest {
     }
 
     @Test
-    fun sectionsMergeAnimeIntoSeriesAndCapTen() {
+    fun sectionsKeepFourIndependentGroupsAndCapTen() {
         val d = ApiClient.parseHotSearch(readyPayload())
         val secs = ApiClient.hotSearchSections(d)
-        assertEquals(listOf("hot_search_movie", "hot_search_series", "hot_search_variety"), secs.map { it.labelKey })
-        val drama = secs[1].items
-        assertEquals(2, drama.size)
-        assertEquals("庆余年", drama[0].title)
-        assertFalse(drama[0].isAnime)
-        assertEquals("千与千寻", drama[1].title)
-        assertTrue(drama[1].isAnime)
+        assertEquals(
+            listOf("hot_search_movie", "hot_search_series", "hot_search_variety", "hot_search_anime"),
+            secs.map { it.labelKey },
+        )
+        assertEquals("庆余年", secs[1].items.single().title)
+        assertFalse(secs[1].items.single().isAnime)
+        assertEquals("千与千寻", secs[3].items.single().title)
+        assertTrue(secs[3].items.single().isAnime)
 
         // 单组超过 10 条时只取 rank 前十
         val many = JSONObject("""{"ready":true,"groups":{"movie":{"total":12,"items":[]}}}""")
