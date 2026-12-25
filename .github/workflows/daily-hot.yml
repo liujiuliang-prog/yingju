@@ -1,0 +1,88 @@
+name: 影视荐 · 每日热播 / 热搜快照（独立链路）
+
+# 独立于「每日电影库增量构建」的原因（2026-12-25 liu 实测定位）：
+# 原 daily-build.yml 是单条大 job 串 20+ 步，任一步失败后其步骤全被 GitHub 标记 skipped，
+# 导致第 16 步「每日热播 + 榜单快照」与第 21 步「上传快照到 Cloudflare KV」从未执行 ——
+# 线上 hot.json 停在 2026-12-08 10:47，与该断点完全吻合。
+# 本 workflow 只做「热播 + 热搜 + 榜单」三件事，**不依赖影视库增量链路**：
+# 影视库失败不再连坐热播；热播失败也不影响影视库日更。
+#
+# 口径不变：热播仍由 build_hot.py 实时抓 TMDB trending/week + 四语区 popularity + Filmarks，
+# 不读本地影视库热度值（load_local 仅用于中文名/统一评分补全）。
+
+on:
+  schedule:
+    # UTC 16:10 = 北京时间次日 00:10（比电影库日更晚 10 分钟，错开避免同一分钟抢配额）
+    - cron: '10 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: yingju-hot
+  cancel-in-progress: false
+
+jobs:
+  hot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 安装依赖
+        run: pip install requests opencc-python-reimplemented
+
+      - name: 写入 TMDB 凭证
+        run: |
+          echo "TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}" > yingju-m1/config.env
+          chmod 600 yingju-m1/config.env
+
+      # build_hot.py 会读 snapshot/light.json 与 snapshot/works_tv.json 补中文名与统一评分；
+      # 两者缺失时自动跳过该部分（不报错），仅评分来源回退 TMDB。故本 job 不依赖电影库产物。
+      - name: 每日热播 + 榜单快照（豆瓣 / Filmarks）
+        continue-on-error: true
+        run: python3 yingju-m1/pipeline/build_hot.py
+
+      # B4 搜索热搜（区域桶 × 用户语言 × 四组），与 build_hot.py 复用同一批公开函数
+      - name: 构建搜索热搜快照（区域 × 语言）
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python3 yingju-m1/pipeline/build_hot_search.py
+
+      # v0.8.6：Filmarks 推荐双榜 / 日韩电影票房榜 / 日韩经典剧集榜
+      - name: 重建专题榜单快照（Filmarks / 日韩票房 / 日韩经典剧集）
+        continue-on-error: true
+        run: python3 yingju-m1/pipeline/build_charts_v086.py
+
+      # 只上传本次链路的 3 个 key，绝不触碰 catalog / light / index / works_tv 等其它快照
+      - name: 上传热播快照到 Cloudflare KV（仅 hot / hot_search / charts）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 deploy/kv_upload.py --only hot,hot_search,charts
+
+      - name: 汇报本轮热播四组条数
+        if: always()
+        run: |
+          python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import json, os
+          p = 'yingju-demo/cloud/snapshot/hot.json'
+          if not os.path.isfile(p):
+              print('- 热播快照未产出（脚本失败，见上方日志）')
+          else:
+              d = json.load(open(p, encoding='utf-8'))
+              g = d.get('groups') or {}
+              print('- 热播快照日期：%s' % d.get('date'))
+              for k in ('movie_hot', 'series_hot', 'variety_hot', 'anime_hot'):
+                  print('  - %s: %d 部' % (k, len(g.get(k) or [])))
+          q = 'yingju-demo/cloud/snapshot/hot_search.json'
+          if os.path.isfile(q):
+              s = json.load(open(q, encoding='utf-8'))
+              print('- 热搜快照：%s，%d 格，ready=%s' % (
+                  s.get('date'), len(s.get('cells') or {}), s.get('ready')))
+          PY

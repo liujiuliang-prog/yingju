@@ -141,14 +141,10 @@ jobs:
         run: |
           python3 yingju-m1/pipeline/build_wall_stills.py
 
-      - name: 每日热播 + 榜单快照（豆瓣 / Filmarks）
-        continue-on-error: true
-        run: python3 yingju-m1/pipeline/build_hot.py
-
-      # v0.8.6：Filmarks 推荐双榜 / 日韩电影票房榜 / 日韩经典剧集榜，随每日构建自动重建 charts.json
-      - name: 重建专题榜单快照（Filmarks / 日韩票房 / 日韩经典剧集）
-        continue-on-error: true
-        run: python3 yingju-m1/pipeline/build_charts_v086.py
+      # 2026-12-25 起：每日热播 + 榜单快照 + B4 热搜已拆到独立 workflow「daily-hot.yml」。
+      # 原因：原为单条大 job 串 20+ 步，任一步失败后其步骤全被 GitHub 标记 skipped，
+      # 导致第 16 步「每日热播」从未执行（线上 hot.json 停在 2026-12-08 10:47）。
+      # 拆分后影视库失败不再连坐热播，两条链路互不影响。
 
       # v1.3：推荐漏斗序列快照随每日 light 快照重建，避免线上推荐走全库扫描触发 CPU 超限
       - name: 重建推荐漏斗序列快照（5 语）
