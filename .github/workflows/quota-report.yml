@@ -1,0 +1,98 @@
+name: 影视荐 · Actions 配额分账报告
+
+# ============================================================
+# 用途：把「这个月 Actions 额度被谁用掉了」摊开给所有人看。
+#
+# 背景（2026-12-25 实测）：本仓库是**私有库**，Actions 分钟数按
+# **仓库属主**计费 —— 无论是大叔（端上）、散人（数据）、还是属主本人
+# 点的 workflow，分钟数都记在**同一个**账户的同一份 2,000 分钟/月额度上。
+# 官方原文：Usage is charged to the repository owner, not the person
+# who triggered the workflow runs.
+#
+# 所以「谁烧的」这件事必须**可见**，否则就会出现：
+#   某人连续触发 50 次重任务 → 额度耗尽 → 全仓停摆，
+#   而其他人的日更（热播/影视库）跟着一起停，且事先没人知道是谁点的。
+#
+# 本 workflow 每月 1 日（额度重置后）自动出一份分账表，贴到 Issue #3，
+# 三方都能看到自己这个月的消耗。手动触发可随时查当月实时账。
+# ============================================================
+on:
+  schedule:
+    # UTC 1 日 01:00 = 北京时间每月 1 日 09:00（额度已在 08:00 重置，
+    # 错开 08:00~09:00 的日更高峰）
+    - cron: '0 1 1 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: '统计月份 YYYY-MM，留空 = 当前自然月'
+        required: false
+        default: ''
+      exact:
+        description: '精确模式（逐 run 拉 jobs，数百次 API 调用）'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+concurrency:
+  group: actions-quota-report
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 统计当月用量分账
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ inputs.month }}
+          EXACT: ${{ inputs.exact }}
+        run: |
+          ARGS=""
+          if [ -n "$MONTH" ]; then ARGS="--month $MONTH"; fi
+          if [ "$EXACT" = "true" ]; then ARGS="$ARGS --exact"; fi
+          python3 .github/scripts/billing_report.py $ARGS --output quota-report.md
+          echo "---- 报告预览（前 60 行）----"
+          head -60 quota-report.md
+
+      - name: 写入 Step Summary
+        run: cat quota-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 贴到 Issue（每月账单公示）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT: quota-report.md
+        run: |
+          # 贴到 Issue #3（项目主 Issue），用固定 marker 去重，避免每月刷屏。
+          BODY=$(cat "$REPORT")
+          MARKER="<!-- actions-quota-report -->"
+          {
+            echo "$MARKER"
+            echo "### Actions 配额分账（$(date -u +%Y-%m)）"
+            echo ""
+            echo "$BODY"
+          } > /tmp/body.md
+          # 先查是否已有同 marker 的评论
+          EXIST=$(gh api "repos/$GITHUB_REPOSITORY/issues/3/comments" --paginate \
+                    --jq "[.[] | select(.body | contains(\"$MARKER\"))] | last | .id" 2>/dev/null || echo "")
+          if [ -n "$EXIST" ] && [ "$EXIST" != "null" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$EXIST" \
+              -f body="$(cat /tmp/body.md)" > /dev/null
+            echo "已更新既有账单评论：$EXIST"
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/3/comments" \
+              -f body="$(cat /tmp/body.md)" > /dev/null
+            echo "已发布新的账单评论"
+          fi

@@ -19,6 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ============================================================
+      # Actions 配额自检（私有库 2,000 分钟/月，按仓库属主计费）
+      # 手动触发的高耗链路：额度不足时快速失败并说明原因，
+      # 而不是跑满后被账单门拦停（等于白烧 runner 分钟）。
+      # ============================================================
+      - name: Actions 配额自检
+        env:
+          GITHUB_TOKEN: ${ secrets.GITHUB_TOKEN }
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 60 --priority normal
+
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

@@ -13,12 +13,25 @@ on:
       - 'android/gradle/wrapper/**'
       - '.github/workflows/build-tvnative.yml'
 
+concurrency:
+  group: build-tvnative
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
+      # ============================================================
+      # Actions 配额自检（私有库 2,000 分钟/月，按仓库属主计费）
+      # 额度紧张时快速失败，避免跑满 40 分钟后被账单门拦停（等于白烧）。
+      # ============================================================
+      - name: Actions 配额自检
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/billing_guard.py --limit 2000 --reserve 60 --priority normal
 
       - name: 设置 JDK 17
         uses: actions/setup-java@v4
