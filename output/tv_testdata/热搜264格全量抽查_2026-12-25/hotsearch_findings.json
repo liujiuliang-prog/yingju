@@ -1,0 +1,217 @@
+{
+ "simp_residual": [
+  {
+   "region": "cn",
+   "group": "series",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "cn",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "cn",
+   "group": "variety",
+   "tmdb": 317948,
+   "title": "乘风破浪的姐姐 第七季"
+  },
+  {
+   "region": "cn",
+   "group": "anime",
+   "tmdb": 329606,
+   "title": "凡人百世书"
+  },
+  {
+   "region": "tw",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "hk",
+   "group": "series",
+   "tmdb": 275844,
+   "title": "巨塔之后"
+  },
+  {
+   "region": "hk",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "jp",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "kr",
+   "group": "series",
+   "tmdb": 279246,
+   "title": "再婚皇后"
+  },
+  {
+   "region": "kr",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "in",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "us",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "uk",
+   "group": "series",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "uk",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "uk",
+   "group": "variety",
+   "tmdb": 317948,
+   "title": "乘风破浪的姐姐 第七季"
+  },
+  {
+   "region": "uk",
+   "group": "anime",
+   "tmdb": 329606,
+   "title": "凡人百世书"
+  },
+  {
+   "region": "fr",
+   "group": "series",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "fr",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "fr",
+   "group": "variety",
+   "tmdb": 317948,
+   "title": "乘风破浪的姐姐 第七季"
+  },
+  {
+   "region": "fr",
+   "group": "anime",
+   "tmdb": 329606,
+   "title": "凡人百世书"
+  },
+  {
+   "region": "de",
+   "group": "series",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "de",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "de",
+   "group": "variety",
+   "tmdb": 317948,
+   "title": "乘风破浪的姐姐 第七季"
+  },
+  {
+   "region": "de",
+   "group": "anime",
+   "tmdb": 329606,
+   "title": "凡人百世书"
+  },
+  {
+   "region": "sg",
+   "group": "series",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "sg",
+   "group": "variety",
+   "tmdb": 338938,
+   "title": "后会友期"
+  },
+  {
+   "region": "sg",
+   "group": "variety",
+   "tmdb": 317948,
+   "title": "乘风破浪的姐姐 第七季"
+  },
+  {
+   "region": "sg",
+   "group": "anime",
+   "tmdb": 329606,
+   "title": "凡人百世书"
+  }
+ ],
+ "no_poster": [
+  {
+   "region": "in",
+   "lang": "zh",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  },
+  {
+   "region": "in",
+   "lang": "zh-Hant",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  },
+  {
+   "region": "in",
+   "lang": "en",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  },
+  {
+   "region": "in",
+   "lang": "ja",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  },
+  {
+   "region": "in",
+   "lang": "ko",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  },
+  {
+   "region": "in",
+   "lang": "es",
+   "group": "anime",
+   "tmdb": 252163,
+   "title": "EpicToonix"
+  }
+ ],
+ "fallback_by_lang": {}
+}
