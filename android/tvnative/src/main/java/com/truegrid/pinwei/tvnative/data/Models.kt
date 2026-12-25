@@ -135,9 +135,9 @@ data class SearchResult(
     val counts: Map<String, Int> = emptyMap(),
     val hasMore: Boolean = false,
 ) {
-    /** 合并作品结果（精确+标题+相关，去重），供"全部"tab 展示 */
+    /** 合并作品结果（精确+标题+相关，去重），供"全部"tab 展示；R52：按 (id, extId) 去重，保留字符串 id 榜单项 */
     val works: List<WorkItem>
-        get() = (exact + title + related).distinctBy { it.id }
+        get() = (exact + title + related).distinctBy { Pair(it.id, it.extId) }
 }
 
 /** 人物搜索命中（/v1/person/search） */
@@ -146,6 +146,60 @@ data class PersonHit(
     val name: String,
     val image: String? = null,
     val knownFor: String? = null,
+)
+
+/** B4 热搜条目（GET /v1/hot/search）：id 沿用 movie 正数 / 其余负数，tmdb_id 恒为正数 */
+data class HotSearchItem(
+    val keyword: String,
+    val title: String,
+    val titleOrig: String? = null,
+    val workType: String? = null,
+    val tmdbId: Long = 0,
+    val id: Long = 0,
+    val rank: Int = 0,
+    val score: Double? = null,
+    val source: String? = null,
+    val poster: String? = null,
+    /** 动画条目并入「热搜电视剧」组时标注「动画」 */
+    val isAnime: Boolean = false,
+) {
+    /** 有 work_type + tmdb_id 时跳详情页，否则以 keyword 执行搜索 */
+    val canOpenDetail: Boolean get() = !workType.isNullOrBlank() && tmdbId > 0
+
+    fun toWorkItem(): WorkItem = WorkItem(
+        id = tmdbId,
+        title = title,
+        titleOrig = titleOrig,
+        poster = poster,
+        workType = workType,
+        year = null,
+        douban = null,
+        voteAvg = score,
+        scoreSrc = null,
+        genres = null,
+        reason = null,
+        runtime = null,
+        region = null,
+        slot = null,
+        slotKey = null,
+    )
+}
+
+/** B4 热搜响应（region_label 由后端下发，端上不维护 region↔文案映射） */
+data class HotSearchData(
+    val ready: Boolean = false,
+    val date: String = "",
+    val lang: String = "zh",
+    val region: String = "",
+    val regionLabel: String = "",
+    val staleDays: Int = 0,
+    val groups: Map<String, List<HotSearchItem>> = emptyMap(),
+)
+
+/** 前台三组口径（R75）：热搜电影 / 热搜电视剧（含动画标注）/ 热搜综艺 */
+data class HotSearchSection(
+    val labelKey: String,
+    val items: List<HotSearchItem>,
 )
 
 /**

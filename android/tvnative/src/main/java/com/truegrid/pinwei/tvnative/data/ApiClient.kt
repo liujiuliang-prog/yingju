@@ -427,19 +427,34 @@ object ApiClient {
             parsePersons(arr)
         }
 
-    private fun parsePersons(arr: JSONArray?): List<PersonHit> {
+    /** R52：兼收线上 /v1/person/search 结构（tmdb_id / profile / known_for[]） */
+    internal fun parsePersons(arr: JSONArray?): List<PersonHit> {
         if (arr == null) return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
             try {
                 val o = arr.getJSONObject(i)
-                val id = o.optString("id").ifBlank { o.optString("person_id") }
+                val rawId = o.opt("id") ?: o.opt("tmdb_id") ?: o.opt("person_id")
+                val id = (rawId as? Number)?.toString()
+                    ?: o.optString("id").ifBlank { o.optString("tmdb_id") }.ifBlank { o.optString("person_id") }
                 val name = o.optString("name").ifBlank { o.optString("title") }
                 if (id.isBlank() || name.isBlank()) return@mapNotNull null
+                val rawKnownFor = o.opt("known_for")
+                val knownFor = when (rawKnownFor) {
+                    is JSONArray -> (0 until rawKnownFor.length()).mapNotNull { j ->
+                        when (val v = rawKnownFor.opt(j)) {
+                            is String -> v.takeIf { it.isNotBlank() }
+                            is JSONObject -> v.optString("title").ifBlank { v.optString("name") }.takeIf { it.isNotBlank() }
+                            else -> null
+                        }
+                    }.joinToString("、")
+                    else -> o.optString("known_for").ifBlank { o.optString("department") }
+                }
                 PersonHit(
                     id = id,
                     name = name,
-                    image = o.optString("image").ifBlank { o.optString("profile_path") }.takeIf { it.isNotBlank() },
-                    knownFor = o.optString("known_for").ifBlank { o.optString("department") }.takeIf { it.isNotBlank() },
+                    image = o.optString("image").ifBlank { o.optString("profile") }
+                        .ifBlank { o.optString("profile_path") }.takeIf { it.isNotBlank() },
+                    knownFor = knownFor.takeIf { it.isNotBlank() },
                 )
             } catch (e: Exception) { null }
         }
@@ -533,6 +548,117 @@ object ApiClient {
             val d = getJson("/v1/hot?$q")
             FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("total", 0))
         } catch (e: Exception) { FilterResult() }
+    }
+
+    // ---------- B4 热搜（GET /v1/hot/search，契约见 #10 8055315263） ----------
+
+    /** 用户语言 → 热搜 lang（zh / zh-Hant / zh-HK / ja / ko / en，未知回落 zh） */
+    internal fun normalizeHotSearchLang(raw: String?): String = when (raw?.lowercase()) {
+        "zh-hant", "hant" -> "zh-Hant"
+        "zh-hk", "hk" -> "zh-HK"
+        "ja" -> "ja"
+        "ko" -> "ko"
+        "en" -> "en"
+        else -> "zh"
+    }
+
+    /** 用户所在区域 → 11 区域桶（或前端 key）；非法值回落 cn */
+    internal fun normalizeHotSearchRegion(raw: String?): String {
+        val allowed = setOf("cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in", "other", "huayu")
+        return raw?.lowercase()?.takeIf { it in allowed } ?: "cn"
+    }
+
+    /** 以系统地区推导用户所在区域桶，供热搜 region 参数使用（TV 端暂无独立区域设置） */
+    internal fun hotSearchRegionFromLocale(): String = when (java.util.Locale.getDefault().country.uppercase()) {
+        "CN" -> "cn"
+        "HK" -> "hk"
+        "TW" -> "tw"
+        "JP" -> "jp"
+        "KR" -> "kr"
+        "US", "CA" -> "us"
+        "IN" -> "in"
+        "BR", "MX", "AR", "CL", "CO", "PE" -> "latam"
+        "SG", "MY", "TH", "VN", "PH", "ID" -> "sea"
+        "GB", "FR", "DE", "IT", "ES", "NL", "SE", "NO", "DK", "FI", "PL", "CH", "AT", "BE", "IE", "PT", "RU" -> "eu"
+        else -> "other"
+    }
+
+    /** 解析 /v1/hot/search 响应；ready:false / groups 缺失时返回 ready=false 空组，绝不抛异常 */
+    internal fun parseHotSearch(d: JSONObject): HotSearchData {
+        val groups = mutableMapOf<String, List<HotSearchItem>>()
+        d.optJSONObject("groups")?.let { g ->
+            g.keys().forEach { key ->
+                val arr = g.optJSONObject(key)?.optJSONArray("items") ?: return@forEach
+                val items = (0 until arr.length()).mapNotNull { i ->
+                    try {
+                        val o = arr.getJSONObject(i)
+                        val title = o.optString("title").ifBlank { o.optString("keyword") }
+                        val keyword = o.optString("keyword").ifBlank { title }
+                        if (title.isBlank() && keyword.isBlank()) return@mapNotNull null
+                        val wt = o.optString("work_type").ifBlank { null }
+                        HotSearchItem(
+                            keyword = keyword,
+                            title = title,
+                            titleOrig = o.optString("title_orig").ifBlank { o.optString("original_title") }.ifBlank { null },
+                            workType = wt,
+                            tmdbId = o.optLong("tmdb_id", 0),
+                            id = o.optLong("id", 0),
+                            rank = o.optInt("rank", 0),
+                            score = o.optDouble("score", Double.NaN).takeIf { !it.isNaN() && it > 0 },
+                            source = o.optString("source").ifBlank { null },
+                            poster = o.optString("poster").takeIf { it.isNotBlank() },
+                            isAnime = key == "anime" || wt == "anime",
+                        )
+                    } catch (e: Exception) { null }
+                }
+                if (items.isNotEmpty()) groups[key] = items
+            }
+        }
+        return HotSearchData(
+            ready = d.optBoolean("ready", false),
+            date = d.optString("date"),
+            lang = d.optString("lang", "zh"),
+            region = d.optString("region"),
+            regionLabel = d.optString("region_label"),
+            staleDays = d.optInt("stale_days", 0),
+            groups = groups,
+        )
+    }
+
+    /**
+     * 后台四组 → 前台三组（R75）：movie / series+anime（标注「动画」）/ variety。
+     * 每组最多前十，按 rank 排序并按 (work_type, tmdb_id) / keyword 去重；ready=false 时返回空。
+     */
+    internal fun hotSearchSections(data: HotSearchData): List<HotSearchSection> {
+        if (!data.ready) return emptyList()
+        val seen = mutableSetOf<String>()
+        fun dedup(items: List<HotSearchItem>) = items.filter { item ->
+            val key = if (item.tmdbId > 0) "t:${item.tmdbId}:${item.workType}" else "k:${item.keyword}"
+            seen.add(key)
+        }
+        val out = mutableListOf<HotSearchSection>()
+        val movie = dedup(data.groups["movie"].orEmpty().sortedBy { it.rank }.take(10))
+        val series = data.groups["series"].orEmpty().sortedBy { it.rank }.take(10)
+        val anime = data.groups["anime"].orEmpty().sortedBy { it.rank }.take(10)
+            .map { it.copy(isAnime = true) }
+        val drama = dedup(series + anime)
+        val variety = dedup(data.groups["variety"].orEmpty().sortedBy { it.rank }.take(10))
+        if (movie.isNotEmpty()) out.add(HotSearchSection("hot_search_movie", movie))
+        if (drama.isNotEmpty()) out.add(HotSearchSection("hot_search_series", drama))
+        if (variety.isNotEmpty()) out.add(HotSearchSection("hot_search_variety", variety))
+        return out
+    }
+
+    /** B4 新接口：GET /v1/hot/search?lang=&region=&limit=10；limit 上限 10；503 由 getJson 自动重试一次 */
+    suspend fun hotSearch(
+        lang: String = uiLang,
+        region: String = hotSearchRegionFromLocale(),
+        limit: Int = 10,
+    ): HotSearchData = withContext(Dispatchers.IO) {
+        val l = normalizeHotSearchLang(lang)
+        val r = normalizeHotSearchRegion(region)
+        val lim = limit.coerceIn(1, 10)
+        parseHotSearch(getJson("/v1/hot/search?lang=${enc(l)}&region=${enc(r)}&limit=$lim"))
     }
 
     /** 剧集/综艺题材选项（/v1/works/options?channel=，返回 genre id + 名称） */

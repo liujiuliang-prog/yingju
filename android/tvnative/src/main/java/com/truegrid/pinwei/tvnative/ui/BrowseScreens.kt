@@ -434,7 +434,8 @@ internal fun classifySearchWorks(works: List<WorkItem>): List<SearchResultSectio
  * - R73：焦点移到搜索框**仅高亮、不弹系统输入法**，按 OK 才进入输入态唤出输入法；
  * - 搜索栏右侧内嵌 🔎 提交按钮，支持输入法搜索键；
  * - R72：已登录态二维码只显示在搜索页搜索栏下方，不占顶端一行；
- * - R76：热搜暂隐藏（后台按「语言 × 区域」备好前十榜后再开放），空查询显示搜索历史；
+ * - R76/B4：热搜总开关 hotSearchEnabled 默认关闭，后台交付并通过验收后再打开；
+ *   打开后按 GET /v1/hot/search 的 ready 字段决定是否渲染三组热搜，ready:false 仅显示搜索历史；
  * - R48：手机写字板文字回填搜索栏，由用户按 🔎 提交；
  * - R51/R52：统一 scope=all 请求，结果按类型自动分类，检索失败明确报错可重试。
  */
@@ -451,7 +452,7 @@ fun SearchScreen(
 ) {
     val browse by vm.browse.collectAsState()
     val history by vm.searchHistory.collectAsState()
-    val hotGroups by vm.hotSearchGroups.collectAsState()
+    val hotState by vm.hotSearchState.collectAsState()
     var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
     val displayRequester = remember { FocusRequester() }
@@ -465,8 +466,8 @@ fun SearchScreen(
         up = railRequester ?: FocusRequester.Cancel
     }
 
-    // R76：热搜暂隐藏；后端按「语言 × 区域」备好前十榜后再打开此开关
-    val hotSearchReady = false
+    // B4/R76：总开关在 ViewModel（默认 false）；后台就绪并由 liu 通知后打开，届时按 ready 字段渲染
+    LaunchedEffect(vm.hotSearchEnabled) { vm.loadHotSearch() }
 
     fun runSearch(q: String) {
         if (q.isBlank()) return
@@ -611,15 +612,30 @@ fun SearchScreen(
                         }
                     }
                 }
-                // R75/R76：后台就绪后在此按「热搜电影 / 热搜电视剧 / 热搜综艺」三组分别展示，
-                // 每组取用户所在区域前十、用用户语言显示标题（一律用「区域」口径）。
-                if (hotSearchReady && hotGroups.isNotEmpty()) {
-                    hotGroups.forEach { g ->
-                        SectionTitle(opt(g.labelKey))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            g.items.take(10).forEach { w ->
-                                Chip(w.title, selected = false, onClick = { onOpenDetail(w) })
+                // B4/R75/R76：开关打开且后端 ready=true 时按「热搜电影 / 热搜电视剧 / 热搜综艺」三组展示；
+                // 动画条目并入「热搜电视剧」标注「动画」；region_label 由后端下发，端上不再维护映射。
+                if (vm.hotSearchEnabled) {
+                    if (hotState.failed || hotState.loading) {
+                        BrowseStatus(hotState.loading, hotState.message, hotState.failed) {
+                            vm.loadHotSearch(force = true)
+                        }
+                    } else if (hotState.ready && hotState.sections.isNotEmpty()) {
+                        val regionText = hotState.regionLabel?.let { " · $it" } ?: ""
+                        hotState.sections.forEach { sec ->
+                            SectionTitle(opt(sec.labelKey) + regionText)
+                            Spacer(Modifier.height(8.dp))
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                sec.items.forEach { w ->
+                                    val label = if (w.isAnime) "${w.title} · ${opt("anime_tag")}" else w.title
+                                    Chip(label, selected = false, onClick = {
+                                        if (w.canOpenDetail) onOpenDetail(w.toWorkItem()) else runSearch(w.keyword)
+                                    })
+                                }
                             }
+                            Spacer(Modifier.height(14.dp))
                         }
                     }
                 }
