@@ -90,3 +90,7 @@ yingju-demo/output/face_embeddings.json
 
 # Kotlin 编译缓存
 android/.kotlin/
+
+# 第三方 npm 依赖（误提交，公开库下不应随仓库分发；
+# workflow 一律用 npm install -g 现装，不依赖仓库内 node_modules）
+node_modules/

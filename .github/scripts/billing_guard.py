@@ -11,20 +11,25 @@ increased）。这会让整个仓库的 CI 集体停摆 —— 2026-12-21~12-24 
 daily-build / daily-hot / build-android 全部 steps=0，一天都不产出。
 
 本脚本在每个高耗 workflow 的**第一步**执行：
-  1) 通过 GitHub API 统计当月已消耗的计费分钟（job 级，向上取整到整分钟，
-     与 GitHub 官方计费口径一致）；
-  2) 与阈值比较，剩余不足则打印明确告警并以非零码退出 —— 让这次 run 快速失败，
+  1) 先判断仓库可见性 —— **公开库的标准 runner 分钟永久免费**
+     （GitHub 官方：standard GitHub-hosted runners in public repositories
+     remain free and do not reduce the included compute usage），
+     此时本脚本**直接放行**，不做任何额度判断；
+  2) 私有库才通过 GitHub API 统计当月已消耗的计费分钟（job 级，向上取整到
+     整分钟，与 GitHub 官方计费口径一致）；
+  3) 与阈值比较，剩余不足则打印明确告警并以非零码退出 —— 让这次 run 快速失败，
      **不再消耗 runner 分钟**，也避免"跑了一半才断"造成的时间浪费；
-  3) 已消耗过多时，把用量明细写进 Step Summary，便于事后复盘。
+  4) 已消耗过多时，把用量明细写进 Step Summary，便于事后复盘。
 
 用法
 ----
     python3 .github/scripts/billing_guard.py            # 默认阈值 300 分钟
     python3 .github/scripts/billing_guard.py --reserve 600 --limit 2000
+    python3 .github/scripts/billing_guard.py --force    # 忽略公开库判定，强制按额度检查
 
 退出码
 ------
-    0  配额充足，放行
+    0  配额充足（或公开库免计费），放行
     1  配额不足或 API 不可用（fail-closed：宁可停下也不烧额度）
 
 注意
@@ -85,6 +90,33 @@ def _get(url: str, retries: int = 3):
 def _month_start() -> str:
     now = dt.datetime.now(dt.timezone.utc)
     return now.strftime("%Y-%m-01T00:00:00Z")
+
+
+def repo_is_public() -> bool | None:
+    """判断仓库是否公开。公开库的标准 runner 分钟永久免费。
+
+    GitHub 官方（Actions billing）：
+      > The use of standard GitHub-hosted runners is free: In public repositories
+      > ... Standard GitHub-hosted runners in public repositories [remain free
+      > independently and do not reduce the included compute usage]
+
+    2026-12-25 实测：仓库 visibility 已由 private 改为 public
+    （PATCH /repos/{REPO} {"private": false} → 200，读回 visibility=public）。
+    此时若仍按"Free 私有库 2,000 分钟"去判断，会在 12-26~12-31 把
+    daily-build / daily-hot 全部误杀 —— 但它们其实一分钟都不消耗额度。
+
+    返回 None 表示无法判定（API 故障），此时按"仍在计费"的保守假设处理。
+    """
+    try:
+        data = _get(f"{API}/repos/{REPO}")
+    except Exception:
+        return None
+    visibility = (data.get("visibility") or "").lower()
+    if visibility:
+        return visibility == "public"
+    if "private" in data:
+        return not data["private"]
+    return None
 
 
 def _run_minutes(run_id: int) -> int:
@@ -212,9 +244,46 @@ def main() -> int:
         default=0,
         help="critical 优先级使用的保留线（默认 0，即额度耗尽也放行）",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="忽略公开库免计费判定，强制按额度检查（调试用）",
+    )
     args = parser.parse_args()
 
     reserve = args.reserve_critical if args.priority == "critical" else args.reserve
+
+    # ------------------------------------------------------------------
+    # 公开库免计费：标准 runner 分钟在公开库永久免费，不消耗任何额度。
+    # 必须放在最前面判断，否则会按"私有库 2,000 分钟"误杀正常日更。
+    # ------------------------------------------------------------------
+    if not args.force:
+        public = repo_is_public()
+        if public is True:
+            print(
+                "::notice::仓库为公开库（visibility=public）：标准 GitHub-hosted "
+                "runner 分钟永久免费，不消耗 Actions 额度 —— 配额闸门直接放行。"
+            )
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                try:
+                    with open(summary, "a", encoding="utf-8") as fh:
+                        fh.write(
+                            "### Actions 配额自检\n\n"
+                            "- 仓库可见性：**public**\n"
+                            "- 标准 runner 分钟在公开库**永久免费**，不计入任何额度\n"
+                            "- 本次：**放行**（无需额度检查）\n\n"
+                        )
+                except Exception:
+                    pass
+            return 0
+        if public is None:
+            print(
+                "::warning::无法读取仓库可见性，按私有库保守口径继续检查额度"
+                "（若仓库已公开，此判断不影响实际扣费）"
+            )
+        else:
+            print("::notice::仓库为私有库，继续按额度口径检查")
 
     try:
         used, per_wf = collect_usage(args.limit)

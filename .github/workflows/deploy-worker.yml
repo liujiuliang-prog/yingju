@@ -24,19 +24,57 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 变更检测需要比较 push 前的 tip 与当前 HEAD，
+          # 浅克隆(默认 depth=1)拿不到 before 所在提交 → 必须拉全历史
+          fetch-depth: 0
 
       - name: 检查 Worker 源码是否有实质变化
         id: diff
+        env:
+          # push 事件的 before = 推送前 main 的 tip；手动触发时为空
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          # 只关心 worker 入口与快照，其余（文档、脚本）不影响部署产物
-          CHANGED=$(git diff --name-only HEAD^ HEAD 2>/dev/null | grep -E '^yingju-demo/cloud/(src/.*\.py|snapshot/.*\.json)$' || true)
+          # ---------------------------------------------------------------
+          # 2026-12-25 修正（此前版本用 `git diff HEAD^ HEAD`，有严重缺陷）：
+          #   HEAD^ 对 **merge commit** 只指向第一父提交，而本仓库的改动
+          #   常经由 merge 进入主线。实测 12-25 的热搜路由提交 7ceb0c8
+          #   已被并入主线，`git diff HEAD^ HEAD` 完全看不到它 →
+          #   变更检测误判"无变化" → 部署步骤被 skipped →
+          #   线上 /v1/hot/search 一直 404（KV 数据却是最新的）。
+          #
+          # 正确口径：比较 **push 前的 tip（before）** 与 **当前 HEAD**，
+          # 覆盖 merge 带入的全部真实变更。
+          # ---------------------------------------------------------------
+          set -euo pipefail
+          BEFORE="${BEFORE_SHA:-}"
+          # before 为空（全零或缺失）= 首次推送或手动触发 → 一律按需部署
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "无 before 基线（首次推送或手动触发），按需部署"
+            exit 0
+          fi
+
+          # 浅克隆默认只有 1 个提交，需要补齐 before 所在的提交才能 diff
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=50 origin "${BEFORE}" 2>/dev/null || \
+              git fetch --no-tags --unshallow origin 2>/dev/null || true
+          fi
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "无法取得 before 基线 ${BEFORE:0:8}，按需部署（宁多勿漏）"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only "${BEFORE}" HEAD 2>/dev/null \
+            | grep -E '^yingju-demo/cloud/(src/.*\.py|snapshot/.*\.json)$' || true)
           if [ -n "$CHANGED" ]; then
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Worker 产物有变化，继续部署："
             echo "$CHANGED"
           else
             echo "changed=false" >> $GITHUB_OUTPUT
-            echo "Worker 入口与快照均无变化，跳过部署（节省额度）"
+            echo "Worker 入口与快照均无变化，跳过部署"
           fi
 
       - name: 部署原生 Python Worker
