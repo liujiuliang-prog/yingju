@@ -34,6 +34,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -62,16 +65,19 @@ internal data class FilterDimension(
 )
 
 /**
- * R67/R63/R64：紧凑遥控器筛选栏（趋势页 / 筛选页共用，取代 R58 常驻双栏）。
+ * R67/R63/R64/R21：紧凑遥控器筛选栏（趋势页 / 筛选页共用，取代 R58 常驻双栏）。
  *
  * - 默认只占**一行紧凑胶囊**（「类型：电影 / 排序：热度 / 地区：全部 / 更多筛选」），
  *   海报区拿回绝大部分屏幕，不再占大半屏；
- * - 焦点移入某个汇总胶囊 → **就地展开该维度的紧凑选项行**，焦点自动落在该维度已选项
+ * - 焦点移入某个汇总胶囊 → 展开该维度的紧凑选项行，焦点自动落在该维度已选项
  *   （首落点不误触发变更），之后方向键移动焦点即生效（单选切值、多选增删、全部清空）；
  * - 实时生效 + 120ms 防抖，无「确定」按钮（R63）；
  * - 展开态按返回键 / 鼠标右键 → **先收起筛选选项并还焦点给汇总胶囊**（R64 分层返回），
  *   不直接弹「是否退出应用」；再按一次才走页面级返回；
  * - ← 回汇总胶囊，↓ 直接进海报区首卡，↑ 回左栏，形成完整焦点闭环（R61/R71）。
+ * - R21：`dropdownMode = true`（仅趋势页）时选项以**浮层下拉**覆盖下方海报区（不重排海报网格），
+ *   焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad），移动即确认并自动收起、
+ *   精准还焦触发胶囊；Back / 鼠标右键先收起下拉。`dropdownMode = false`（筛选页）行为保持原样。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,6 +90,8 @@ internal fun CompactFilterBar(
     posterReady: Boolean = false,
     /** 返回实际要展开的维度 key；「更多筛选」返回展开后的首个维度 key（如 lang） */
     onActiveKey: (String) -> String = { it },
+    /** R21：趋势页下拉模式（浮层覆盖海报区 + Focus Trap + 移动即确认收起）；筛选页保持就地展开 */
+    dropdownMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (dimensions.isEmpty()) return
@@ -102,11 +110,18 @@ internal fun CompactFilterBar(
     }
     var enterOptionGuard by remember { mutableStateOf(false) }
     var pendingFocusOption by remember { mutableStateOf(false) }
+    var summaryHeightPx by remember { mutableStateOf(0) }
+    // R21：下拉确认收起后，等重排完成再把焦点还到触发胶囊（维度可能因 onPick 增删）
+    var pendingReturnKey by remember { mutableStateOf<String?>(null) }
 
     fun collapse(toSummary: Boolean = true) {
+        val triggerKey = active?.key
         expandedKey = null
         justCollapsed = true
-        if (toSummary) runCatching { summaryRequesters[activeIdx].requestFocus() }
+        if (toSummary) {
+            if (dropdownMode) pendingReturnKey = triggerKey
+            else runCatching { summaryRequesters[activeIdx].requestFocus() }
+        }
     }
 
     // R64：筛选展开态拦截返回键（鼠标右键同为 KEYCODE_BACK），先关菜单不退出应用
@@ -122,7 +137,17 @@ internal fun CompactFilterBar(
         }
     }
 
-    Column(
+    // R21：下拉收起后精准还焦触发胶囊（dimensions 重排后按 key 重新定位 requester）
+    LaunchedEffect(dimKeySig, pendingReturnKey, expandedKey) {
+        val k = pendingReturnKey
+        if (k != null && expandedKey == null) {
+            pendingReturnKey = null
+            val idx = dimensions.indexOfFirst { it.key == k }
+            if (idx >= 0) runCatching { summaryRequesters[idx].requestFocus() }
+        }
+    }
+
+    Box(
         modifier
             .fillMaxWidth()
             // R64：同时拦截 Compose 层返回键（遥控器/鼠标右键），先收起筛选菜单再交给 Activity 的 BackHandler
@@ -133,143 +158,219 @@ internal fun CompactFilterBar(
                 } else false
             },
     ) {
-        // 紧凑一行汇总：焦点移入即就地展开，不占屏
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            dimensions.forEachIndexed { idx, dim ->
-                val isExpanded = dim.key == expandedKey
-                var hasFocus by remember(dim.key) { mutableStateOf(false) }
-                val shape = RoundedCornerShape(999.dp)
-                Row(
-                    Modifier
-                        .widthIn(max = 260.dp)
-                        .clip(shape)
-                        .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
-                        .border(
-                            width = if (hasFocus) 2.dp else 1.dp,
-                            color = if (hasFocus) TvSpec.FocusOutline else if (isExpanded) TvSpec.Accent else TvSpec.Border,
-                            shape = shape,
-                        )
-                        .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
-                        .focusRequester(summaryRequesters[idx])
-                        .then(if (idx == 0 && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
-                        .focusProperties {
-                            if (idx == 0) {
-                                left = railRequester.orCancel()
-                                up = railRequester.orCancel()
-                            }
-                            down = if (isExpanded && optionRequesters.isNotEmpty()) {
-                                optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].orCancel()
-                            } else if (posterReady) {
-                                posterRequester.orCancel()
-                            } else {
-                                FocusRequester.Cancel
-                            }
-                        }
-                        .onFocusChanged {
-                            val was = hasFocus
-                            hasFocus = it.isFocused
-                            if (it.isFocused && !was) {
-                                if (justCollapsed) {
-                                    justCollapsed = false
-                                } else if (expandedKey != dim.key) {
-                                    expandedKey = onActiveKey(dim.key)
-                                    pendingFocusOption = true
-                                }
-                            }
-                        }
-                        .semantics { selected = isExpanded }
-                        .clickableTvRequester {
-                            if (expandedKey == dim.key) collapse(toSummary = false)
-                            else {
-                                expandedKey = onActiveKey(dim.key)
-                                pendingFocusOption = true
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "${dim.label}：",
-                        color = if (hasFocus) TvSpec.FocusText else TvSpec.Dim,
-                        fontSize = fs(17f),
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        dim.summary,
-                        color = if (hasFocus) TvSpec.FocusText else if (isExpanded) TvSpec.AccentLight else TvSpec.Text,
-                        fontSize = fs(18f),
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        if (isExpanded) "▴" else "▾",
-                        color = if (hasFocus) TvSpec.FocusText else TvSpec.Accent,
-                        fontSize = fs(15f),
-                    )
-                }
-            }
-        }
-
-        // 就地展开的紧凑选项行（仅当前维度，最多两行，高度受控）
-        if (active != null) {
-            Spacer(Modifier.height(10.dp))
+        Column(Modifier.fillMaxWidth()) {
+            // 紧凑一行汇总：焦点移入即展开，不占屏
             FlowRow(
+                modifier = Modifier.onSizeChanged { summaryHeightPx = it.height },
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                active.options.forEachIndexed { optIdx, opt ->
-                    val isSel = opt.value in active.selectedValues
-                    var hasFocus by remember(active.key, opt.value) { mutableStateOf(false) }
+                dimensions.forEachIndexed { idx, dim ->
+                    val isExpanded = dim.key == expandedKey
+                    var hasFocus by remember(dim.key) { mutableStateOf(false) }
                     val shape = RoundedCornerShape(999.dp)
-                    Box(
+                    Row(
                         Modifier
-                            .widthIn(min = 96.dp, max = 240.dp)
+                            .widthIn(max = 260.dp)
                             .clip(shape)
                             .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
                             .border(
                                 width = if (hasFocus) 2.dp else 1.dp,
-                                color = if (hasFocus) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
+                                color = if (hasFocus) TvSpec.FocusOutline else if (isExpanded) TvSpec.Accent else TvSpec.Border,
                                 shape = shape,
                             )
                             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
-                            .testTag("filter_${active.key}_opt_${opt.value}")
-                            .focusRequester(optionRequesters[optIdx])
+                            .focusRequester(summaryRequesters[idx])
+                            .then(if (idx == 0 && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                             .focusProperties {
-                                left = summaryRequesters[activeIdx].orCancel()
-                                up = summaryRequesters[activeIdx].orCancel()
-                                down = if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel
-                                if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
+                                if (idx == 0) {
+                                    left = railRequester.orCancel()
+                                    up = railRequester.orCancel()
+                                }
+                                down = if (isExpanded && optionRequesters.isNotEmpty() && !dropdownMode) {
+                                    optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].orCancel()
+                                } else if (posterReady) {
+                                    posterRequester.orCancel()
+                                } else {
+                                    FocusRequester.Cancel
+                                }
                             }
                             .onFocusChanged {
                                 val was = hasFocus
                                 hasFocus = it.isFocused
                                 if (it.isFocused && !was) {
-                                    if (enterOptionGuard) enterOptionGuard = false
-                                    else active.onPick(opt.value)
+                                    if (justCollapsed) {
+                                        justCollapsed = false
+                                    } else if (expandedKey != dim.key) {
+                                        expandedKey = onActiveKey(dim.key)
+                                        pendingFocusOption = true
+                                    }
                                 }
                             }
-                            .semantics { selected = isSel }
-                            .clickableTvRequester { active.onPick(opt.value) }
+                            .testTag("filter_summary_${dim.key}")
+                            .semantics { selected = isExpanded }
+                            .clickableTvRequester {
+                                if (expandedKey == dim.key) collapse(toSummary = false)
+                                else {
+                                    expandedKey = onActiveKey(dim.key)
+                                    pendingFocusOption = true
+                                }
+                            }
                             .padding(horizontal = 14.dp, vertical = 7.dp),
-                        contentAlignment = Alignment.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            opt.label,
-                            color = if (hasFocus) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+                            "${dim.label}：",
+                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Dim,
+                            fontSize = fs(17f),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                        Text(
+                            dim.summary,
+                            color = if (hasFocus) TvSpec.FocusText else if (isExpanded) TvSpec.AccentLight else TvSpec.Text,
                             fontSize = fs(18f),
-                            fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            if (isExpanded) "▴" else "▾",
+                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Accent,
+                            fontSize = fs(15f),
+                        )
+                    }
+                }
+            }
+
+            // 就地展开的紧凑选项行（仅非下拉模式：筛选页行为一行不改）
+            if (!dropdownMode && active != null) {
+                Spacer(Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    active.options.forEachIndexed { optIdx, opt ->
+                        val isSel = opt.value in active.selectedValues
+                        FilterOptionChip(
+                            label = opt.label,
+                            isSel = isSel,
+                            testTag = "filter_${active.key}_opt_${opt.value}",
+                            modifier = Modifier
+                                .focusRequester(optionRequesters[optIdx])
+                                .focusProperties {
+                                    left = summaryRequesters[activeIdx].orCancel()
+                                    up = summaryRequesters[activeIdx].orCancel()
+                                    down = if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel
+                                    if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
+                                },
+                            onFocused = {
+                                if (enterOptionGuard) enterOptionGuard = false
+                                else active.onPick(opt.value)
+                            },
+                            onClick = { active.onPick(opt.value) },
                         )
                     }
                 }
             }
         }
+
+        // R21：下拉模式——浮层覆盖下方海报区（不顶开、不重排），焦点锁入下拉内
+        if (dropdownMode && active != null) {
+            val density = LocalDensity.current
+            val topPad = with(density) { summaryHeightPx.toDp() } + 6.dp
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = topPad)
+                    .zIndex(3f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(TvSpec.Card)
+                    .border(1.dp, TvSpec.Border, RoundedCornerShape(14.dp))
+                    .padding(12.dp)
+                    .testTag("filter_dropdown_${active.key}"),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    active.options.forEachIndexed { optIdx, opt ->
+                        val isSel = opt.value in active.selectedValues
+                        FilterOptionChip(
+                            label = opt.label,
+                            isSel = isSel,
+                            testTag = "filter_${active.key}_opt_${opt.value}",
+                            modifier = Modifier
+                                .focusRequester(optionRequesters[optIdx])
+                                .focusProperties {
+                                    // Focus Trap：屏蔽跨维度与底层 D-pad，仅在选项集合内线性移动
+                                    left = if (optIdx == 0) FocusRequester.Cancel else optionRequesters[optIdx - 1].orCancel()
+                                    right = if (optIdx == active.options.lastIndex) FocusRequester.Cancel else optionRequesters[optIdx + 1].orCancel()
+                                    up = FocusRequester.Cancel
+                                    down = FocusRequester.Cancel
+                                },
+                            onFocused = {
+                                if (enterOptionGuard) enterOptionGuard = false
+                                else {
+                                    // 移动即确认：选定后立即收起下拉并还焦触发胶囊
+                                    active.onPick(opt.value)
+                                    collapse(toSummary = true)
+                                }
+                            },
+                            onClick = {
+                                active.onPick(opt.value)
+                                collapse(toSummary = true)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 筛选项胶囊（非下拉就地展开 / R21 下拉浮层共用，唯一焦点环 + 轻金色选中标识） */
+@Composable
+private fun FilterOptionChip(
+    label: String,
+    isSel: Boolean,
+    testTag: String,
+    modifier: Modifier = Modifier,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+) {
+    var hasFocus by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        modifier
+            .widthIn(min = 96.dp, max = 240.dp)
+            .clip(shape)
+            .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                width = if (hasFocus) 2.dp else 1.dp,
+                color = if (hasFocus) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
+            .testTag(testTag)
+            .onFocusChanged {
+                val was = hasFocus
+                hasFocus = it.isFocused
+                if (it.isFocused && !was) onFocused()
+            }
+            .semantics { selected = isSel }
+            .clickableTvRequester(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = if (hasFocus) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+            fontSize = fs(18f),
+            fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }

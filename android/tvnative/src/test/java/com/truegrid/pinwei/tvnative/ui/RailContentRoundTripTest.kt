@@ -113,6 +113,14 @@ class RailContentRoundTripTest {
             rule.onNodeWithTag(railTag).assertIsNotFocused()
             assertSingleFocus()
 
+            if (tab == RailTab.Trend) {
+                // R21：趋势页下拉模式——焦点移入汇总胶囊即自动进入下拉选项（Focus Trap），
+                // BACK 先收起下拉并还焦胶囊，再 ↓ 进海报区
+                rule.onNodeWithTag("filter_dropdown_board").assertExists()
+                dpad(android.view.KeyEvent.KEYCODE_BACK)
+                rule.waitForIdle()
+            }
+
             dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
             rule.onNodeWithContentDescription("测试片1").assertIsFocused()
             assertSingleFocus()

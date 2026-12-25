@@ -56,10 +56,10 @@ import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.TokenStore
 
 /**
- * 双端「我的」固定模板（R56 定稿：新增「应用说明」置于「使用帮助」之上，共 9 项）：
+ * 双端「我的」固定模板（R56 定稿：新增「应用简介」置于「使用帮助」之上，共 9 项）：
  * ① 账号管理 → ② 切换账号 → ③ 设置 → ④ 更新与下载 →
- * ⑤ 应用说明 → ⑥ 使用帮助 → ⑦ 反馈/投诉 → ⑧ 打赏我们 → ⑨ 登出
- * 层级最多两级；「应用说明」与「使用帮助」相邻；不含「我的库」、不含重复项。
+ * ⑤ 应用简介 → ⑥ 使用帮助 → ⑦ 反馈/投诉 → ⑧ 打赏我们 → ⑨ 登出
+ * 层级最多两级；「应用简介」与「使用帮助」相邻；不含「我的库」、不含重复项。
  */
 enum class MeSection(val key: String) {
     Account("me_account_manage"),
@@ -177,7 +177,7 @@ fun MeScreen(
                     .focusRestorer { subFirst },
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // R55/R56：应用说明、使用帮助右侧直接渲染正文，不再重复标题与多余按钮
+                // R55/R56：应用简介、使用帮助右侧直接渲染正文，不再重复标题与多余按钮
                 if (section != MeSection.AppIntro && section != MeSection.Help) {
                     Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
                 }
@@ -330,16 +330,19 @@ private fun SwitchSection(
     onPasswordLogin: () -> Unit,
     first: FocusRequester,
 ) {
+    val swLang = LocalUiLang.current
+    val switchedFmt = t("me_switched_to")
+    val currentTag = t("me_current_tag")
     Text(t("me_switch_hint"), color = TvSpec.Dim, fontSize = fs(18f))
     var status by remember { mutableStateOf("") }
     saved.forEachIndexed { idx, acc ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TvButton(
-                acc.username + (if (auth.user?.username == acc.username) " · 当前" else ""),
+                acc.username + (if (auth.user?.username == acc.username) currentTag else ""),
                 primary = auth.user?.username == acc.username,
                 focusRequester = if (idx == 0) first else null,
                 onClick = {
-                    vm.switchSavedAccount(acc) { err -> status = err ?: "已切换至 ${acc.username}" }
+                    vm.switchSavedAccount(acc) { err -> status = err?.let { I18n.localizeMessage(swLang, it) } ?: switchedFmt.replace("%s", acc.username) }
                 },
             )
             TvButton(t("me_remove_account"), onClick = { vm.removeSavedAccount(acc) })
@@ -424,7 +427,7 @@ private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, fir
     }
 }
 
-/** R56：应用说明——介绍产品定位、多源烂片口径、双端同源与遥控器交互 */
+/** R56：应用简介——介绍产品定位、多源烂片口径、双端同源与遥控器交互 */
 @Composable
 private fun AppIntroSection(first: FocusRequester) {
     val blocks = listOf(

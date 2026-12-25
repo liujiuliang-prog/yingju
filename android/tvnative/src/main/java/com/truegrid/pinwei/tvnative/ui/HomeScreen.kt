@@ -166,9 +166,10 @@ private fun RecommendContent(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, label) ->
+                    MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, _) ->
                         RecoChip(
-                            label = label,
+                            // R23：类型胶囊走五语词表（复用 I18nOptions type_*）
+                            label = opt(MainViewModel.recoKindLabelKey(key)),
                             selected = state.recoKind == key,
                             onClick = { onSelectKind(key) },
                             onFocused = { if (state.recoKind != key) onSelectKind(key) },
@@ -189,7 +190,15 @@ private fun RecommendContent(
         }
         itemsIndexed(state.rows, key = { _, row -> row.key.ifBlank { row.title } }) { idx, row ->
             Column {
-                Text(row.title, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                // R23：栏目标题按当前界面语言即时渲染（行 key 固定，切语言无需重拉数据）
+                val displayTitle = when (row.key) {
+                    "reco_movie" -> t("guess_movie")
+                    "reco_tv" -> t("guess_series")
+                    "reco_variety" -> t("guess_variety")
+                    "reco_anime" -> t("guess_anime")
+                    else -> row.title
+                }
+                Text(displayTitle, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 if (row.subtitle.isNotBlank()) {
                     Spacer(Modifier.height(2.dp))
                     Text(row.subtitle, color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1)
@@ -300,7 +309,7 @@ private fun LoadingState() {
 private fun ErrorState(msg: String, retry: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("加载失败", color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
+            Text(t("load_failed"), color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
             SpacerH(8.dp)
             Text(msg, color = TvSpec.Dim, fontSize = fs(16f))
             SpacerH(16.dp)

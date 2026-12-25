@@ -68,6 +68,7 @@ fun PosterCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     var hovered by remember { mutableStateOf(false) }
+    val uiLang = LocalUiLang.current
 
     // R62 + 规范 3.1：鼠标移动只移光标、不抢焦点；仅 MOUSE_MODE 才允许轻量 Hover 反馈，
     // 切入 DPAD_MODE 立即清空 Hover 态，界面仅保留唯一的系统 Focus 强高亮。
@@ -166,9 +167,9 @@ fun PosterCard(
                 contentAlignment = Alignment.BottomStart,
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    if (item.scoreText.isNotBlank()) {
+                    if (item.scoreTextFor(uiLang).isNotBlank()) {
                         Text(
-                            item.scoreText,
+                            item.scoreTextFor(uiLang),
                             color = TvSpec.AccentLight,
                             fontSize = fs(14f),
                             fontWeight = FontWeight.Bold,
@@ -221,7 +222,7 @@ fun PosterCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         )
         Text(
-            text = item.metaLine,
+            text = item.metaLineFor(uiLang),
             color = TvSpec.Dim,
             fontSize = fs(16f),
             maxLines = 1,

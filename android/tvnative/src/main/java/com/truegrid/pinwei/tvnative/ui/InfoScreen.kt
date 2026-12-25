@@ -456,6 +456,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
     var content by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var sending by remember { mutableStateOf(false) }
+    val lang = LocalUiLang.current
     val username = auth.user?.username ?: t("guest")
     val sentLabel = opt("feedback_sent")
 
@@ -495,7 +496,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
                     sending = true
                     vm.submitFeedback(content) { err ->
                         sending = false
-                        status = err ?: sentLabel
+                        status = err?.let { I18n.localizeMessage(lang, it) } ?: sentLabel
                         if (err == null) content = ""
                     }
                 },

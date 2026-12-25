@@ -75,24 +75,24 @@ fun UpdateDialog(
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                if (info.isForced) "需要更新才能继续使用" else "发现新版本",
+                if (info.isForced) t("update_forced_title") else t("update_found_new"),
                 color = TvSpec.AccentLight, fontSize = fs(34f), fontWeight = FontWeight.Bold,
             )
-            Text("当前 ${info.currentCode}  ·  最新 ${info.latestVersion}（${info.latestCode}）", color = TvSpec.Dim, fontSize = fs(20f))
+            Text(String.format(java.util.Locale.ROOT, t("update_current_latest"), info.currentCode, info.latestVersion, info.latestCode), color = TvSpec.Dim, fontSize = fs(20f))
             if (info.notes.isNotBlank()) {
                 Text(info.notes, color = TvSpec.Text, fontSize = fs(20f), textAlign = TextAlign.Center)
             }
 
             Spacer(Modifier.height(4.dp))
             if (info.isForced) {
-                Text("此版本为强制更新，请完成升级后使用", color = Color(0xFFE6A15C), fontSize = fs(18f))
+                Text(t("update_forced_hint"), color = Color(0xFFE6A15C), fontSize = fs(18f))
             }
 
             // 二维码 + 说明：手机扫码下载最稳，规避 TV 无文件管理器
             if (qrBitmap != null) {
                 Image(
                     bitmap = qrBitmap,
-                    contentDescription = "下载二维码",
+                    contentDescription = t("download_qr_desc"),
                     modifier = Modifier
                         .height(220.dp)
                         .width(220.dp)
@@ -100,18 +100,18 @@ fun UpdateDialog(
                         .padding(6.dp),
                     contentScale = ContentScale.Fit,
                 )
-                Text("用手机扫一扫，打开下载页", color = TvSpec.Dim, fontSize = fs(18f))
+                Text(t("download_scan_hint"), color = TvSpec.Dim, fontSize = fs(18f))
             }
 
             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
                 TvButton(
-                    "打开下载页",
+                    t("download_open_page"),
                     primary = true,
                     focusRequester = primaryRequester,
                     onClick = { openDownload(context, info) },
                 )
                 if (!info.isForced) {
-                    TvButton("稍后更新", onClick = onDismiss)
+                    TvButton(t("update_later"), onClick = onDismiss)
                 }
             }
             Text(info.downloadUrl, color = TvSpec.Dim, fontSize = fs(14f), textAlign = TextAlign.Center)

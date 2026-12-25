@@ -1,5 +1,7 @@
 package com.truegrid.pinwei.tvnative.data
 
+import com.truegrid.pinwei.tvnative.ui.I18n
+import com.truegrid.pinwei.tvnative.ui.UiLang
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -220,6 +222,28 @@ object FilterSpec {
     )
 
     fun ipCountryName(code: String): String = IP_COUNTRY_NAMES[code.uppercase()] ?: "当地"
+
+    /** R23：IP 国家名按界面语言渲染（未知国家回落「当地」译文） */
+    fun ipCountryLabel(lang: UiLang, code: String): String {
+        val k = "ipc_${code.uppercase().take(2)}"
+        return if (I18n.hasKey(k)) I18n.t(lang, k) else I18n.t(lang, "ipc_LOCAL")
+    }
+
+    /** R23：趋势 tab 标题（热播电影 / 电影榜单 …）按界面语言渲染 */
+    fun trendTabLabel(lang: UiLang, key: String, fallback: String): String {
+        val k = "tr_$key"
+        return if (I18n.hasKey(k)) I18n.t(lang, k) else fallback
+    }
+
+    /** R23：榜单名（含综艺按 IP 国动态生成的本地聚合榜）按界面语言渲染；未知榜单回落中文原名 */
+    fun chartLabel(lang: UiLang, chartKey: String, fallback: String): String {
+        if (isIpFallbackChart(chartKey)) {
+            val cc = ipFallbackCountry(chartKey).uppercase().take(2)
+            return I18n.t(lang, "ch_ip_fallback").replace("%s", ipCountryLabel(lang, cc))
+        }
+        val k = "ch_$chartKey"
+        return if (I18n.hasKey(k)) I18n.t(lang, k) else fallback
+    }
 
     /**
      * T2 定稿：综艺榜单「国内」改为 IP 所在国（相对词按 IP 动态解释），不考虑 VPN。

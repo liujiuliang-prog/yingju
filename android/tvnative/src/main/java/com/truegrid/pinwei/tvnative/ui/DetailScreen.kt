@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,9 +55,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.truegrid.pinwei.tvnative.data.ApiClient
 import com.truegrid.pinwei.tvnative.data.EmbedResponse
+import com.truegrid.pinwei.tvnative.data.MarkedWork
 import com.truegrid.pinwei.tvnative.data.VideoItem
 import com.truegrid.pinwei.tvnative.data.WorkDetail
 import com.truegrid.pinwei.tvnative.data.WorkItem
@@ -75,8 +86,14 @@ fun DetailScreen(
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit = { _, _, cb -> cb("请先登录后再评价影人") },
     onOpenPerson: (String, String) -> Unit = { _, _ -> },  // FB-031：点名字打开人物详情(id,name)
     initialSeason: Int? = null,  // FB-036：搜索/筛选命中某季时默认展开该季（null=第1季）
+    // R27：双胶囊评价区（喜欢吗？/ 看过吗？）——两维度独立，读 marksFull 回显、写 POST /v1/user/marks/full
+    mark: MarkedWork? = null,
+    isLoggedIn: Boolean = false,
+    onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit =
+        { _, _, _, cb -> cb(null) },
 ) {
     val context = LocalContext.current
+    val uiLang = LocalUiLang.current
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
     // 本机已装目标（仅展示已装；未装隐藏、绝不引导安装）——单机闭环核心
     var installedTargets by remember { mutableStateOf<List<InstalledAppAction>>(emptyList()) }
@@ -152,11 +169,11 @@ fun DetailScreen(
                     Column {
                         Text(item.title, color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
-                        if (item.scoreText.isNotBlank()) {
-                            Text(item.scoreText, color = TvSpec.AccentLight, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+                        if (item.scoreTextFor(LocalUiLang.current).isNotBlank()) {
+                            Text(item.scoreTextFor(LocalUiLang.current), color = TvSpec.AccentLight, fontSize = fs(20f), fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(item.metaLine, color = TvSpec.Dim, fontSize = fs(16f))
+                        Text(item.metaLineFor(LocalUiLang.current), color = TvSpec.Dim, fontSize = fs(16f))
                         Spacer(Modifier.height(12.dp))
                         // 004：软标签（FB-031：全部显示、/ 分隔、纯文本无边框）
                         val chips = detail?.tags?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
@@ -204,7 +221,7 @@ fun DetailScreen(
                             Button(
                                 onClick = onBack,
                                 colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
-                            ) { Text("返回", color = TvSpec.Text) }
+                            ) { Text(t("back"), color = TvSpec.Text) }
                             // FB-052：仅把显示文案改为「选择平台播放」，功能不变（仍弹平台选择器，非 APP 内播放）
                             if (installedTargets.isNotEmpty()) {
                                 Button(
@@ -219,6 +236,16 @@ fun DetailScreen(
                 }
             }
 
+            // ===== R27：双胶囊评价区（喜欢吗？/ 看过吗？）——两维度独立、互不清除 =====
+            item(key = "mark_section") {
+                MarkSection(
+                    item = item,
+                    mark = mark,
+                    isLoggedIn = isLoggedIn,
+                    onSubmitMark = onSubmitMark,
+                )
+            }
+
             // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
             // 应用列表不再常驻平铺，避免抢占海报/片花的视觉焦点。
 
@@ -231,29 +258,30 @@ fun DetailScreen(
             }
             item {
                 // FB-053：平台按归属（B站/YouTube），关键词按界面语言（中文界面传中文片名+片花/影评）
-                val uiLang = LocalUiLang.current
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // R28：三张卡统一走通用 ACTION_VIEW 网页 URL（不 setPackage），由系统 chooser 选客户端
+                    val platformName = if (isMainland) t("platform_bili") else "YouTube"
                     ClipSearchCard(
                         label = t("clip"),
-                        platform = if (isMainland) "哔哩哔哩" else "YouTube",
+                        platform = platformName,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            openClipSearch(context, titleQuery, stremioQuery, "片花", isMainland, installedTargets, uiLang)
+                            openClipSearch(context, titleQuery, stremioQuery, "片花", isMainland, uiLang)
                         },
                     )
                     ClipSearchCard(
                         label = t("review"),
-                        platform = if (isMainland) "哔哩哔哩" else "YouTube",
+                        platform = platformName,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, installedTargets, uiLang)
+                            openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, uiLang)
                         },
                     )
-                    // R74 双入口：网页优先带 duration=2（B站 10–30 分钟）+ order=totalrank，
-                    // 保证「长视频 + 最相关」真正生效；上面两张卡仍走 029-A 客户端优先。
+                    // R74 双入口：网页优先带 duration=2（B站 10–30 分钟）+ order=totalrank；
+                    // R28：与片花/影评一样弹系统 chooser，不强制单一客户端。
                     ClipSearchCard(
-                        label = "长影评",
-                        platform = if (isMainland) "B站网页" else "YouTube 网页",
+                        label = t("long_review"),
+                        platform = if (isMainland) t("platform_bili_web") else t("platform_yt_web"),
                         modifier = Modifier.weight(1f),
                         onClick = {
                             openLongReviewWeb(context, titleQuery, stremioQuery, isMainland, uiLang)
@@ -274,9 +302,9 @@ fun DetailScreen(
                 onLaunched = { result ->
                     showPicker = false
                     val msg = when (result) {
-                        is LaunchResult.DirectOpened -> "正在打开应用搜《${titleQuery}》…"
-                        is LaunchResult.OpenedWithClipboard -> "已复制《${titleQuery}》，打开应用后粘贴即可搜"
-                        is LaunchResult.Failed -> "没能打开该应用"
+                        is LaunchResult.DirectOpened -> I18n.t(uiLang, "toast_picker_opening").replace("%s", titleQuery)
+                        is LaunchResult.OpenedWithClipboard -> I18n.t(uiLang, "toast_picker_clipboard").replace("%s", titleQuery)
+                        is LaunchResult.Failed -> I18n.t(uiLang, "toast_picker_failed")
                     }
                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 },
@@ -329,17 +357,22 @@ private fun openLongReviewWeb(
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {
-        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, I18n.t(uiLang, "toast_no_browser"), Toast.LENGTH_SHORT).show()
     }
 }
 
+/**
+ * R28：片花 / 影评 = 关键词搜索入口，跳转方式与长影评完全一致——
+ * **通用 ACTION_VIEW 网页 URL（不 setPackage、不指定客户端、不弹自绘选择器）**，
+ * 由系统 chooser 让用户自选本机已装客户端（SmartTube / YouTube / Freshtube / TizenTube / Via…）。
+ * 保留 FB-053：平台归属（大陆 B站 / 海外 YouTube URL）+ 关键词语言按界面语言构造。
+ */
 private fun openClipSearch(
     context: android.content.Context,
     titleCn: String,          // 中文片名
     titleOrig: String,        // 英文原名
     kind: String,             // "片花" / "影评"
     isMainland: Boolean,      // 平台归属：大陆 B站 / 海外 YouTube（与关键词语言解耦）
-    installedTargets: List<InstalledAppAction>,
     uiLang: UiLang,           // FB-053：关键词语言跟随用户界面语言
 ) {
     // FB-053：平台按 IP 归属，关键词按界面语言——中文界面传「末代皇帝 片花」，不传英文原名+trailer
@@ -352,30 +385,15 @@ private fun openClipSearch(
         UiLang.JA -> if (kind == "片花") "予告" else "レビュー"
         UiLang.KO -> if (kind == "片花") "예고편" else "리뷰"
     }
-    val targetId = if (isMainland) "bilibili" else "youtube"
-    val kw = "$title $kindWord"
-
-    // 029-A：优先调本机已装客户端（含第三方 bbll/云电视等，规则表已列候选）
-    val target = installedTargets.firstOrNull { it.id == targetId }
-    if (target != null) {
-        val result = AppLaunchRouter.launchTarget(context, target, titleQuery = kw)
-        val msg = when (result) {
-            is LaunchResult.DirectOpened -> "正在打开${target.appLabel}搜《$title $kindWord》…"
-            is LaunchResult.OpenedWithClipboard -> "已复制关键词，打开应用后粘贴即可搜"
-            is LaunchResult.Failed -> "没能打开该应用，改用浏览器搜索"
-        }
-        // 显式调起"成功"即返回；降级场景（Failed / 复制兜底）继续开网页更直观，
-        // 但复制兜底也已把词放进剪贴板，这里只提示、不重复开网页。
-        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-        if (result !is LaunchResult.Failed) return
-    }
-
-    // 降级：本机没装对应客户端 / 调起失败 → 浏览器网页搜索页（保留 024 的过滤参数）
     val url = buildClipSearchUrl(title, kindWord, isMainland)
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {
-        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            context,
+            I18n.t(uiLang, "toast_open_failed_browser"),
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 }
 
@@ -400,8 +418,8 @@ private fun ClipSearchCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("⌕  $label", color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-        Text("在 $platform 搜索", color = TvSpec.Dim, fontSize = fs(14f))
-        Text("按片名搜索，自己挑 ▶", color = TvSpec.Dim, fontSize = fs(13f))
+        Text(t("clips_search_on").replace("%s", platform), color = TvSpec.Dim, fontSize = fs(14f))
+        Text(t("clips_pick_hint"), color = TvSpec.Dim, fontSize = fs(13f))
     }
 }
 
@@ -436,15 +454,16 @@ private fun SeasonEpisodeBlock(
         ?: seasons.first()
     var selectedSeason by remember(seasons) { mutableStateOf(startSeason.number) }
     val current = seasons.firstOrNull { it.number == selectedSeason } ?: seasons.first()
+    val seasonLang = LocalUiLang.current
 
     Column {
-        Text("选集", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("seasons"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         // 季切换 chip（横滑、遥控器可聚焦）
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(seasons, key = { "s_${it.number}" }) { s ->
                 SeasonChip(
-                    text = "第${s.number}季",
+                    text = t("season_n").replace("%d", s.number.toString()),
                     selected = s.number == selectedSeason,
                     onClick = { selectedSeason = s.number },
                     // R44：焦点移到哪一季即切到该季剧集，无需再按 OK
@@ -461,6 +480,7 @@ private fun SeasonEpisodeBlock(
                     onClick = {
                         openEpisodeSearch(
                             context, titleCn, stremioQuery, current.number, ep.number, isMainland, installedTargets,
+                            seasonLang,
                         )
                     },
                 )
@@ -530,11 +550,11 @@ private fun CreditRows(
     context: android.content.Context,
 ) {
     if (directors.isEmpty() && cast.isEmpty()) {
-        Text("演职员：未标注", color = TvSpec.Dim, fontSize = fs(14f))
+        Text(t("detail_crew_unknown"), color = TvSpec.Dim, fontSize = fs(14f))
         return
     }
     if (directors.isNotEmpty()) {
-        Text("导演", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("director"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(directors, key = { "d_${it.name}" }) { m ->
@@ -544,7 +564,7 @@ private fun CreditRows(
         Spacer(Modifier.height(10.dp))
     }
     if (cast.isNotEmpty()) {
-        Text("演员", color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("actor"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(cast, key = { "a_${it.name}" }) { m ->
@@ -565,6 +585,7 @@ private fun CrewCard(
     context: android.content.Context,
 ) {
     val liked = likedCrew.contains("$role:${m.name}")
+    val crewLang = LocalUiLang.current
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
@@ -621,7 +642,7 @@ private fun CrewCard(
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {
                         onToggleCrewLike(m.name, role) { msg ->
-                            if (!msg.isNullOrBlank()) Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                            if (!msg.isNullOrBlank()) Toast.makeText(context, I18n.localizeMessage(crewLang, msg), Toast.LENGTH_SHORT).show()
                         }
                     },
             )
@@ -647,7 +668,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
         if (truncated || expanded) {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = if (expanded) "收起 ▲" else "展开简介 ▼",
+                text = if (expanded) t("collapse_overview") else t("expand_overview"),
                 color = TvSpec.Accent,
                 fontSize = fs(15f),
                 modifier = Modifier
@@ -671,6 +692,7 @@ private fun openEpisodeSearch(
     episode: Int,
     isMainland: Boolean,
     installedTargets: List<InstalledAppAction>,
+    uiLang: UiLang,
 ) {
     val epTag = "S%02dE%02d".format(season, episode)
     // 大陆中文关键词更利于本机聚合应用/B站召回；海外用英文片名+标准季集标签
@@ -685,9 +707,9 @@ private fun openEpisodeSearch(
     if (target != null) {
         val result = AppLaunchRouter.launchTarget(context, target, titleQuery = kw)
         val msg = when (result) {
-            is LaunchResult.DirectOpened -> "正在打开${target.appLabel}搜《$kw》…"
-            is LaunchResult.OpenedWithClipboard -> "已复制关键词，打开应用后粘贴即可搜"
-            is LaunchResult.Failed -> "没能打开该应用，改用浏览器搜索"
+            is LaunchResult.DirectOpened -> I18n.t(uiLang, "toast_episode_opening").replace("%s", target.appLabel).replace("%s", kw)
+            is LaunchResult.OpenedWithClipboard -> I18n.t(uiLang, "toast_episode_clipboard")
+            is LaunchResult.Failed -> I18n.t(uiLang, "toast_episode_fallback")
         }
         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         if (result !is LaunchResult.Failed) return
@@ -702,7 +724,7 @@ private fun openEpisodeSearch(
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {
-        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, I18n.t(uiLang, "toast_no_browser"), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -734,26 +756,26 @@ private fun LaunchPickerDialog(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text("用哪个应用看这部片？", color = TvSpec.AccentLight, fontSize = fs(26f), fontWeight = FontWeight.Bold)
-            Text("《${titleQuery}》· 选一个已装应用，按用途分三类", color = TvSpec.Dim, fontSize = fs(16f))
+            Text(t("picker_title"), color = TvSpec.AccentLight, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text(t("picker_sub").replace("%s", titleQuery), color = TvSpec.Dim, fontSize = fs(16f))
 
             if (legalTargets.isNotEmpty()) {
-                Text("正版平台 · 在线搜片", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                Text(t("picker_legal"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
                 PickerCardGrid(legalTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
             if (localTargets.isNotEmpty()) {
-                Text("本地 · NAS 片库", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
-                Text("打开后到你自己的本地目录 / 局域网片库里找片（片名已复制，可粘贴搜索）",
+                Text(t("picker_local"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                Text(t("picker_local_hint"),
                     color = TvSpec.Dim, fontSize = fs(13f))
                 PickerCardGrid(localTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
             if (playerTargets.isNotEmpty()) {
-                Text("本机应用 · 搜片", color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                Text(t("picker_player"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
                 PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
 
-            TvButton("关闭", onClick = onDismiss)
+            TvButton(t("picker_close"), onClick = onDismiss)
         }
     }
 }
@@ -854,11 +876,11 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
         //  60 「打开应用」= 只能开首页/本地播放器（复制兜底）
         val sub = when {
             // 本地/NAS 片库：不是在线搜片，标明用途——打开后到自己的片库找片
-            target.category == TargetCategory.LOCAL -> "本地片库 · NAS"
-            target.supportsImdb && !imdbId.isNullOrBlank() -> "直达详情 · 100"
+            target.category == TargetCategory.LOCAL -> t("picker_sub_local_nas")
+            target.supportsImdb && !imdbId.isNullOrBlank() -> t("picker_sub_direct_detail")
             target.hasKeywordDeeplink || target.searchIntent != null ||
-                target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH -> "直达搜索 · 80"
-            else -> "打开应用 · 60"
+                target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH -> t("picker_sub_direct_search")
+            else -> t("picker_sub_open_app")
         }
         Text(sub, color = if (sub.endsWith("100")) TvSpec.Accent else TvSpec.Dim, fontSize = fs(12f))
     }
@@ -889,11 +911,11 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(video.title, color = TvSpec.Text, fontSize = fs(16f), maxLines = 2)
-            val source = if (video.isBilibili) "哔哩哔哩" else "YouTube"
+            val source = if (video.isBilibili) t("platform_bili") else "YouTube"
             val sub = listOfNotNull(video.type ?: video.category, source).joinToString(" · ")
             Text(sub, color = TvSpec.Dim, fontSize = fs(13f))
         }
-        Text("▶ 播放", color = TvSpec.Accent, fontSize = fs(15f), fontWeight = FontWeight.Bold)
+        Text(t("play"), color = TvSpec.Accent, fontSize = fs(15f), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -901,3 +923,266 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
 @Composable
 private fun Modifier.clickableTV(onClick: () -> Unit): Modifier =
     this.clickableTvRequester(enabled = true, onClick = onClick)
+
+/**
+ * R27：双胶囊评价区——「喜欢吗？」「看过吗？」。
+ * - 喜欢吗？：喜欢 / 不喜欢 / 一般般（三选一互斥，可再选一次取消 → 后端 rating 空串清除评价）；
+ * - 看过吗？：看过了 / 没看过（独立布尔，与评价互不干扰）；
+ * - 两维度分别提交 `POST /v1/user/marks/full`（rating 与 watched 只传各自变更项），读 marksFull 回显；
+ * - 弹层为系统 Dialog：焦点锁入选项、移动即确认并自动收起、精准还焦触发胶囊、Back 先收起不退出；
+ * - 不设「想看」措辞（内部 want_watch 仅表示「喜欢」）。
+ */
+@Composable
+private fun MarkSection(
+    item: WorkItem,
+    mark: MarkedWork?,
+    isLoggedIn: Boolean,
+    onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit,
+) {
+    val context = LocalContext.current
+    val markLang = LocalUiLang.current
+    // 内部存储（want_watch/not_watch/neutral）→ 界面语义（喜欢/不喜欢/一般般）
+    val rating: String? = when (mark?.state) {
+        "want_watch" -> "like"
+        "not_watch" -> "dislike"
+        "neutral" -> "so-so"
+        else -> null
+    }
+    val watched: Boolean? = mark?.watched
+    val ratingLabel = when (rating) {
+        "like" -> t("like")
+        "dislike" -> t("dislike")
+        "so-so" -> t("normal")
+        else -> t("not_set")
+    }
+    val watchedLabel = when (watched) {
+        true -> t("watched_yes")
+        false -> t("watched_no")
+        else -> t("not_set")
+    }
+    val loginHint = t("mark_login_hint")
+    var openKind by remember(item.itemKey) { mutableStateOf<String?>(null) }
+    var pendingRestore by remember(item.itemKey) { mutableStateOf<String?>(null) }
+    val likeReq = remember(item.itemKey) { FocusRequester() }
+    val watchedReq = remember(item.itemKey) { FocusRequester() }
+    val optReqs = remember(openKind) { List(3) { FocusRequester() } }
+
+    fun closeDialog(kind: String) {
+        openKind = null
+        pendingRestore = kind
+    }
+
+    // 关闭后精准还焦触发胶囊
+    LaunchedEffect(openKind, pendingRestore) {
+        if (openKind == null && pendingRestore != null) {
+            val kind = pendingRestore
+            pendingRestore = null
+            val target = if (kind == "rating") likeReq else watchedReq
+            repeat(4) {
+                kotlinx.coroutines.delay(60)
+                runCatching { target.requestFocus() }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("mark_section"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            MarkCapsule(
+                text = "${t("like_q")} $ratingLabel",
+                selected = rating != null,
+                requester = likeReq,
+                testTag = "mark_like_q",
+                onClick = {
+                    if (!isLoggedIn) {
+                        Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show()
+                    } else openKind = "rating"
+                },
+            )
+            MarkCapsule(
+                text = "${t("watched_q")} $watchedLabel",
+                selected = watched != null,
+                requester = watchedReq,
+                testTag = "mark_watched_q",
+                onClick = {
+                    if (!isLoggedIn) {
+                        Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show()
+                    } else openKind = "watched"
+                },
+            )
+        }
+    }
+
+    if (openKind != null) {
+        val kind = openKind!!
+        val isRating = kind == "rating"
+        // 选项：评价三选一（like / so-so / dislike）；观看两选一（true / false）
+        val values: List<String> = if (isRating) listOf("like", "so-so", "dislike") else listOf("true", "false")
+        val labels: List<String> = if (isRating) {
+            listOf(t("like"), t("normal"), t("dislike"))
+        } else listOf(t("watched_yes"), t("watched_no"))
+        val currentIdx = if (isRating) {
+            values.indexOf(rating).coerceAtLeast(0)
+        } else values.indexOf((watched ?: true).toString()).coerceAtLeast(0)
+
+        Dialog(
+            onDismissRequest = { closeDialog(kind) },
+            properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false),
+        ) {
+            var guard by remember(kind) { mutableStateOf(true) }
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(TvSpec.Panel)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    if (isRating) t("like_q") else t("watched_q"),
+                    color = TvSpec.AccentLight,
+                    fontSize = fs(24f),
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    labels.forEachIndexed { idx, label ->
+                        val value = values[idx]
+                        val isSel = if (isRating) value == rating else value.toBoolean() == watched
+                        var focused by remember(kind, value) { mutableStateOf(false) }
+                        val shape = RoundedCornerShape(999.dp)
+                        Box(
+                            Modifier
+                                .widthIn(min = 120.dp)
+                                .clip(shape)
+                                .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+                                .border(
+                                    width = if (focused) 2.dp else 1.dp,
+                                    color = if (focused) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
+                                    shape = shape,
+                                )
+                                .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+                                .testTag("mark_${kind}_opt_$value")
+                                .focusRequester(optReqs[idx])
+                                .focusProperties {
+                                    // Focus Trap：仅在选项行内移动，屏蔽底层页面与跨维度
+                                    left = if (idx == 0) FocusRequester.Cancel else optReqs[idx - 1].orCancel()
+                                    right = if (idx == labels.lastIndex) FocusRequester.Cancel else optReqs[idx + 1].orCancel()
+                                    up = FocusRequester.Cancel
+                                    down = FocusRequester.Cancel
+                                }
+                                .onFocusChanged {
+                                    val was = focused
+                                    focused = it.isFocused
+                                    if (it.isFocused && !was) {
+                                        if (guard) guard = false
+                                        else {
+                                            // 移动即确认：选定后立即收起并还焦触发胶囊
+                                            selectMark(
+                                                isRating = isRating,
+                                                value = value,
+                                                rating = rating,
+                                                onSubmitMark = onSubmitMark,
+                                                onDone = { closeDialog(kind) },
+                                                onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
+                                            )
+                                        }
+                                    }
+                                }
+                                .clickableTV {
+                                    selectMark(
+                                        isRating = isRating,
+                                        value = value,
+                                        rating = rating,
+                                        onSubmitMark = onSubmitMark,
+                                        onDone = { closeDialog(kind) },
+                                        onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
+                                    )
+                                }
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                label,
+                                color = if (focused) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+                                fontSize = fs(20f),
+                                fontWeight = if (focused || isSel) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+            // 初始焦点落在当前已选项（首落点不误触发变更）
+            LaunchedEffect(kind) {
+                repeat(6) {
+                    runCatching { optReqs[currentIdx.coerceIn(0, labels.lastIndex)].requestFocus() }
+                    kotlinx.coroutines.delay(40)
+                }
+            }
+        }
+    }
+}
+
+/** 评价/观看选择提交：评价同项再选=取消；观看两选一直接提交布尔 */
+private fun selectMark(
+    isRating: Boolean,
+    value: String,
+    rating: String?,
+    onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit,
+    onDone: () -> Unit,
+    onError: (String) -> Unit,
+) {
+    if (isRating) {
+        val cancel = value == rating
+        onSubmitMark(if (cancel) null else value, cancel, null) { msg ->
+            if (msg.isNullOrBlank()) onDone() else onError(msg)
+        }
+    } else {
+        onSubmitMark(null, false, value.toBoolean()) { msg ->
+            if (msg.isNullOrBlank()) onDone() else onError(msg)
+        }
+    }
+}
+
+/** R27：评价区胶囊（焦点移入仅高亮，OK 弹选项；唯一 2dp 焦点环） */
+@Composable
+private fun MarkCapsule(
+    text: String,
+    selected: Boolean,
+    requester: FocusRequester,
+    testTag: String,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Row(
+        Modifier
+            .clip(shape)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .testTag(testTag)
+            .focusRequester(requester)
+            .onFocusChanged { focused = it.isFocused }
+            .semantics { this.selected = selected }
+            .clickableTV(onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(16f))
+    }
+}

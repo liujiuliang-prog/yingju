@@ -188,7 +188,8 @@ private fun BrowseStatus(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    message,
+                    // R23：ViewModel/ApiClient 直出的状态文案按当前界面语言本地化
+                    I18n.localizeMessage(LocalUiLang.current, message),
                     color = if (failed) Color(0xFFE88B8B) else TvSpec.Dim,
                     fontSize = fs(20f),
                 )
@@ -449,6 +450,8 @@ fun SearchScreen(
     auth: AuthState,
     railRequester: FocusRequester? = null,
     contentRequester: FocusRequester? = null,
+    /** R24：游客态点击二维码入口 → 扫码登录（登录后自动升级为手机输入码） */
+    onScanLogin: () -> Unit = {},
 ) {
     val browse by vm.browse.collectAsState()
     val history by vm.searchHistory.collectAsState()
@@ -546,7 +549,8 @@ fun SearchScreen(
                         .focusProperties {
                             left = railRequester.orCancel()
                             up = railRequester.orCancel()
-                            down = if (auth.isLoggedIn) qrRequester.orCancel() else FocusRequester.Cancel
+                            // R24：二维码入口游客态也露出，焦点链游客态同样向下指向二维码
+                            down = qrRequester.orCancel()
                         }
                         .onFocusChanged { fieldFocused = it.isFocused }
                         .clickableTvRequester { editing = true }
@@ -569,25 +573,29 @@ fun SearchScreen(
                 modifier = Modifier.testTag("search_submit"),
             )
         }
-        // R72：已登录后二维码仅搜索页内、放搜索栏下方，不占顶端一行
-        if (auth.isLoggedIn) {
-            Spacer(Modifier.height(12.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                QrIconButton(
-                    onClick = onRemoteInput,
-                    modifier = Modifier
-                        .focusRequester(qrRequester)
-                        .focusProperties {
-                            left = railRequester.orCancel()
-                            up = if (editing) FocusRequester.Cancel else displayRequester.orCancel()
-                            down = FocusRequester.Cancel
-                        },
-                )
-                Text(opt("qr_scan"), color = TvSpec.Dim, fontSize = fs(17f))
-            }
+        // R72/R24：二维码仅搜索页内、放搜索栏下方；登录态与游客态均露出
+        // 登录态 → 手机输入码（onRemoteInput）；游客态 → 扫码登录（onScanLogin）
+        Spacer(Modifier.height(12.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            QrIconButton(
+                onClick = { if (auth.isLoggedIn) onRemoteInput() else onScanLogin() },
+                modifier = Modifier
+                    .testTag("search_qr_entry")
+                    .focusRequester(qrRequester)
+                    .focusProperties {
+                        left = railRequester.orCancel()
+                        up = if (editing) FocusRequester.Cancel else displayRequester.orCancel()
+                        down = FocusRequester.Cancel
+                    },
+            )
+            Text(
+                if (auth.isLoggedIn) opt("qr_scan") else t("scan_login"),
+                color = TvSpec.Dim,
+                fontSize = fs(17f),
+            )
         }
         Spacer(Modifier.height(18.dp))
         if (query.isBlank()) {
@@ -691,11 +699,17 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 // ==================== 库页 ====================
 
-private val LIBRARY_TABS = listOf("all", "watched", "like", "dislike", "liked_actors", "liked_directors")
+// R31：库页 7 组——喜欢按 workType 拆为电影/电视剧/综艺；「不喜欢」从显示的库退场（数据仍入库供推荐降权）
+private val LIBRARY_TABS = listOf(
+    "all", "watched", "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
+)
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 private fun libTabLabel(key: String): String = when (key) {
     "liked_actors", "liked_directors", "all" -> opt(key)
+    "like_movie" -> t("lib_like_movie")
+    "like_series" -> t("lib_like_series")
+    "like_variety" -> t("lib_like_variety")
     else -> t(key)
 }
 
@@ -723,15 +737,19 @@ fun LibraryScreen(
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContent = remember { FocusRequester() }
     val firstContent = contentRequester ?: fallbackContent
+    val notFoundHint = t("person_not_found_hint")
     LaunchedEffect(auth.isLoggedIn) { vm.loadLibrary() }
 
     val filtered = remember(tab, browse.markedWorks) {
+        // R31：所有分组统一排除 not_watch（不进显示的库；后端记录与推荐降权不受影响）
+        val base = browse.markedWorks.filter { it.state != "not_watch" }
         when (tab) {
-            "watched" -> browse.markedWorks.filter { it.watched || it.state == "watched" }
-            "like" -> browse.markedWorks.filter { it.state == "want_watch" }
-            "dislike" -> browse.markedWorks.filter { it.state == "not_watch" }
+            "watched" -> base.filter { it.watched || it.state == "watched" }
+            "like_movie" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "movie" }
+            "like_series" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "series" }
+            "like_variety" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "variety" }
             "liked_actors", "liked_directors" -> emptyList()
-            else -> browse.markedWorks
+            else -> base
         }.map { it.work }
     }
 
@@ -789,7 +807,7 @@ fun LibraryScreen(
                                     name = name,
                                     onClick = {
                                         val pid = TasteGraph.personId(name)
-                                        if (pid.isNullOrBlank()) personHint = "暂时查不到「$name」的资料，可到搜索页按姓名查找"
+                                        if (pid.isNullOrBlank()) personHint = notFoundHint.replace("%s", name)
                                         else {
                                             personHint = null
                                             onOpenPerson(pid, name)
@@ -801,11 +819,13 @@ fun LibraryScreen(
                     }
                 }
             } else if (filtered.isEmpty()) {
+                val curLang = LocalUiLang.current
                 val hint = when (tab) {
                     "watched" -> t("lib_empty_watched")
-                    "like" -> t("lib_empty_like")
-                    "dislike" -> t("lib_empty_dislike")
-                    else -> browse.message ?: t("lib_empty_default")
+                    "like_movie" -> t("lib_empty_like_movie")
+                    "like_series" -> t("lib_empty_like_series")
+                    "like_variety" -> t("lib_empty_like_variety")
+                    else -> browse.message?.let { I18n.localizeMessage(curLang, it) } ?: t("lib_empty_default")
                 }
                 BrowseStatus(false, hint)
             } else {
@@ -978,7 +998,9 @@ fun TrendScreen(
     val regionOptionsList = regionOpts.map { (labelKey, key) -> FilterOption(opt(labelKey), key) }
     val sortOptionsList = (if (isChart) FilterSpec.CHART_SORTS else FilterSpec.BOARD_SORTS)
         .map { (labelKey, value) -> FilterOption(opt(labelKey), value) }
-    val pickOptionsList = picks.map { (key, label) -> FilterOption(label, key) }
+    val uiLang = LocalUiLang.current
+    // R23：榜单名按当前界面语言渲染（含综艺按 IP 国动态生成的本地聚合榜）
+    val pickOptionsList = picks.map { (key, label) -> FilterOption(FilterSpec.chartLabel(uiLang, key, label), key) }
 
     val dimensions = buildList {
         add(
@@ -987,10 +1009,13 @@ fun TrendScreen(
                 summary = filterSummary(boardOptions, setOf(curBoard), opt("all")),
                 options = boardOptions, selectedValues = setOf(curBoard), singleSelect = true,
                 onPick = { v ->
-                    mode = v.substringBefore("_")
+                    val newMode = v.substringBefore("_")
+                    // R22：切到榜单模式时 region 复位 all（榜单不设区域维度）；
+                    // 热播模式内类型切换不重置区域，热播↔榜单切换行为可预测
+                    if (newMode == "chart") region = "all"
+                    mode = newMode
                     typeKey = "type_" + v.substringAfter("_")
                     chartKey = ""
-                    region = "all"
                 },
             )
         )
@@ -1005,14 +1030,17 @@ fun TrendScreen(
                 )
             )
         }
-        add(
-            FilterDimension(
-                key = "region", label = t("region"),
-                summary = filterSummary(regionOptionsList, setOf(region), opt("all")),
-                options = regionOptionsList, selectedValues = setOf(region), singleSelect = true,
-                onPick = { region = it },
+        // R22：榜单为按国别/范围预设的成品榜，不设「区域」维度；仅热播模式保留区域筛选
+        if (!isChart) {
+            add(
+                FilterDimension(
+                    key = "region", label = t("region"),
+                    summary = filterSummary(regionOptionsList, setOf(region), opt("all")),
+                    options = regionOptionsList, selectedValues = setOf(region), singleSelect = true,
+                    onPick = { region = it },
+                )
             )
-        )
+        }
         add(
             FilterDimension(
                 key = "sort", label = t("sort_by"),
@@ -1036,6 +1064,8 @@ fun TrendScreen(
             contentRequester = contentRequester,
             posterRequester = firstPosterRequester,
             posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
+            // R21：仅趋势页启用下拉模式（浮层覆盖海报区、移动即确认、Back 先收起）；筛选页保持就地展开
+            dropdownMode = true,
         )
         Spacer(Modifier.height(12.dp))
         if (trend.loading) {
@@ -1047,7 +1077,8 @@ fun TrendScreen(
         } else {
             Column {
                 val heading = if (isChart) {
-                    opt("tab_chart") + " · " + (picks.firstOrNull { it.first == effChart }?.second ?: opt(tab.typeKey))
+                    val fallback = picks.firstOrNull { it.first == effChart }?.second ?: opt(tab.typeKey)
+                    opt("tab_chart") + " · " + FilterSpec.chartLabel(uiLang, effChart, fallback)
                 } else {
                     opt("tab_hot") + " " + opt(tab.typeKey)
                 }

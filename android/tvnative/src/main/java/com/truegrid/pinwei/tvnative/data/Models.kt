@@ -1,6 +1,8 @@
 package com.truegrid.pinwei.tvnative.data
 
 import org.json.JSONObject
+import com.truegrid.pinwei.tvnative.ui.I18n
+import com.truegrid.pinwei.tvnative.ui.UiLang
 
 /**
  * 后端 API 数据模型。
@@ -38,26 +40,43 @@ data class WorkItem(
     /** 列表 key：兼容数字与字符串 id，避免榜单卡片 id 全为 0 导致 key 重复 */
     val itemKey: String get() = extId ?: id.toString()
 
-    /** 评分展示：优先豆瓣，其次 vote_avg */
+    /** 评分展示（简体中文默认；UI 层请用 [scoreTextFor] 按当前 UiLang 渲染） */
     val scoreText: String
-        get() = when {
-            douban != null && douban > 0 -> "豆瓣 ${String.format("%.1f", douban)}"
-            voteAvg != null && voteAvg > 0 -> "${scoreSrc ?: "评分"} ${String.format("%.1f", voteAvg)}"
-            else -> ""
+        get() = scoreTextFor(UiLang.ZH)
+
+    /** R23：按界面语言渲染评分标签（豆瓣 / 综合 / tmdb / 评分 五语） */
+    fun scoreTextFor(lang: UiLang): String = when {
+        douban != null && douban > 0 ->
+            "${I18n.t(lang, "score_src_douban")} ${String.format(java.util.Locale.ROOT, "%.1f", douban)}"
+        voteAvg != null && voteAvg > 0 -> {
+            val src = when {
+                scoreSrc.isNullOrBlank() -> I18n.t(lang, "score_src_default")
+                scoreSrc.equals("douban", true) -> I18n.t(lang, "score_src_douban")
+                scoreSrc.equals("tmdb", true) -> I18n.t(lang, "score_src_tmdb")
+                scoreSrc.equals("composite", true) || scoreSrc == "综合" -> I18n.t(lang, "score_src_composite")
+                else -> scoreSrc
+            }
+            "$src ${String.format(java.util.Locale.ROOT, "%.1f", voteAvg)}"
         }
+        else -> ""
+    }
 
+    /** 卡片副标题（简体中文默认；UI 层请用 [metaLineFor]） */
     val metaLine: String
-        get() = buildList {
-            year?.let { add(it.toString()) }
-            workType?.let { add(typeLabel(it)) }
-            runtime?.let { if (it > 0) add("${it}分钟") }
-        }.joinToString(" · ")
+        get() = metaLineFor(UiLang.ZH)
 
-    private fun typeLabel(t: String) = when (t) {
-        "movie" -> "电影"
-        "series" -> "剧集"
-        "anime" -> "动画"
-        "variety" -> "综艺"
+    /** R23：按界面语言渲染「年份 · 类型 · 分钟」 */
+    fun metaLineFor(lang: UiLang): String = buildList {
+        year?.let { add(it.toString()) }
+        workType?.let { add(typeLabel(lang, it)) }
+        runtime?.let { if (it > 0) add("${it}${I18n.t(lang, "minute_unit")}") }
+    }.joinToString(" · ")
+
+    private fun typeLabel(lang: UiLang, t: String) = when (t) {
+        "movie" -> I18n.t(lang, "meta_type_movie")
+        "series" -> I18n.t(lang, "meta_type_series")
+        "anime" -> I18n.t(lang, "meta_type_anime")
+        "variety" -> I18n.t(lang, "meta_type_variety")
         else -> t
     }
 }
@@ -229,7 +248,15 @@ data class MarkedWork(
     val work: WorkItem,
     val state: String? = null,
     val watched: Boolean = false,
-)
+) {
+    /** R31：库页「喜欢」分桶（anime 并入 movie；tv 兼容为 series） */
+    fun workTypeBucket(): String = when (work.workType?.lowercase()) {
+        "series", "tv" -> "series"
+        "variety" -> "variety"
+        "movie", "anime" -> "movie"
+        else -> work.workType?.lowercase() ?: ""
+    }
+}
 
 /** 发现筛选结果（/v1/filter/query） */
 data class FilterResult(

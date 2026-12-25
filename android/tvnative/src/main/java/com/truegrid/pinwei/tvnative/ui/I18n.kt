@@ -20,6 +20,15 @@ enum class UiLang(val code: String, val api: String, val label: String) {
     companion object {
         fun fromCode(code: String?): UiLang? = entries.firstOrNull { it.code == code }
 
+        /** 后端语言参数（zh / zh-Hant / en / ja / ko）→ UiLang */
+        fun fromApi(api: String?): UiLang = when (api) {
+            "zh-Hant", "hant" -> HANT
+            "en" -> EN
+            "ja" -> JA
+            "ko" -> KO
+            else -> ZH
+        }
+
         /** 系统语言 → 五语；非五语回退简体中文 */
         fun detectSystemLang(): UiLang {
             val l = Locale.getDefault()
@@ -116,7 +125,7 @@ object I18n {
         "me_update_download" to "更新与下载",
         "me_check_update" to "检查更新",
         "me_download_app" to "下载应用",
-        "me_app_intro" to "应用说明",
+        "me_app_intro" to "应用简介",
         "me_help" to "使用帮助",
         "me_feedback" to "反馈/投诉",
         "me_feedback_content" to "投诉反馈内容",
@@ -155,7 +164,7 @@ object I18n {
         "lib_empty_default" to "还没有标记，去发现页挑几部吧",
         "expand_v" to "展开 ▾",
         "collapse_u" to "收起 ▴",
-        "follow_system" to "跟随系统",
+        "follow_system" to "系统语言",
         "update_checking" to "检查中…", "update_check_failed" to "检查更新失败",
         "update_found_new" to "发现新版本", "update_already_latest" to "已是最新版本",
         "download_open_page" to "打开下载页", "download_copy_link" to "复制下载地址",
@@ -216,7 +225,7 @@ object I18n {
         "me_update_download" to "更新與下載",
         "me_check_update" to "檢查更新",
         "me_download_app" to "下載應用",
-        "me_app_intro" to "應用說明",
+        "me_app_intro" to "應用簡介",
         "me_help" to "使用說明",
         "me_feedback" to "回饋／投訴",
         "me_feedback_content" to "投訴回饋內容",
@@ -255,7 +264,7 @@ object I18n {
         "lib_empty_default" to "還沒有標記，去發現頁挑幾部吧",
         "expand_v" to "展開 ▾",
         "collapse_u" to "收起 ▴",
-        "follow_system" to "跟隨系統",
+        "follow_system" to "系統語言",
         "update_checking" to "檢查中…", "update_check_failed" to "檢查更新失敗",
         "update_found_new" to "發現新版本", "update_already_latest" to "已是最新版本",
         "download_open_page" to "開啟下載頁", "download_copy_link" to "複製下載連結",
@@ -565,13 +574,326 @@ object I18n {
         "download_scan_hint" to "휴대폰으로 스캔해 다운로드 페이지 열기", "download_qr_desc" to "다운로드 QR 코드",
     )
 
+
+    /**
+     * R23 追加五语词条（zh / hant / en / ja / ko 顺序），覆盖数据层与组件层此前绕过 i18n 直出的文案：
+     * 评分/类型元信息、详情页评价与片花卡、榜单名、信息页/账户页/人物页/更新弹窗。
+     */
+    private val extra: Map<String, List<String>> = mapOf(
+        // ---- R23 趋势/榜单标题（FilterSpec 榜单名、趋势 tab 名、IP 国家名） ----
+        "tr_hot_movie" to listOf("热播电影", "熱播電影", "Hot Movies", "人気の映画", "인기 영화"),
+        "tr_hot_tv" to listOf("热播电视剧", "熱播電視劇", "Hot Series", "人気のドラマ", "인기 드라마"),
+        "tr_hot_variety" to listOf("热播综艺", "熱播綜藝", "Hot Variety", "人気のバラエティ", "인기 예능"),
+        "tr_hot_anime" to listOf("热播动画", "熱播動畫", "Hot Anime", "人気のアニメ", "인기 애니"),
+        "tr_chart_movie" to listOf("电影榜单", "電影榜單", "Movie Charts", "映画ランキング", "영화 차트"),
+        "tr_chart_tv" to listOf("电视剧榜单", "電視劇榜單", "Series Charts", "ドラマランキング", "드라마 차트"),
+        "tr_chart_variety" to listOf("综艺榜单", "綜藝榜單", "Variety Charts", "バラエティランキング", "예능 차트"),
+        "ch_hot_movie" to listOf("实时热门电影", "實時熱門電影", "Trending Movies Now", "今話題の映画", "실시간 인기 영화"),
+        "ch_week_movie" to listOf("一周口碑电影榜", "一週口碑電影榜", "Weekly Top-Rated Movies", "週間高評価映画", "주간 평점 영화"),
+        "ch_douban_top250" to listOf("豆瓣电影Top250", "豆瓣電影Top250", "Douban Movie Top 250", "豆瓣映画Top250", "더우반 영화 Top250"),
+        "ch_imdb_top200" to listOf("IMDb Top200", "IMDb Top200", "IMDb Top 200", "IMDb Top200", "IMDb Top200"),
+        "ch_filmarks_trend_movie" to listOf("Filmarks热门电影榜", "Filmarks熱門電影榜", "Filmarks Trending Movies", "Filmarks 人気映画", "Filmarks 인기 영화"),
+        "ch_box_jp_movie" to listOf("日本电影票房榜", "日本電影票房榜", "Japan Box Office", "日本映画興行収入", "일본 영화 박스오피스"),
+        "ch_box_kr_movie" to listOf("韩国电影票房榜", "韓國電影票房榜", "Korea Box Office", "韓国映画興行収入", "한국 영화 박스오피스"),
+        "ch_hot_tv" to listOf("实时热门电视", "實時熱門電視", "Trending Series Now", "今話題のドラマ", "실시간 인기 드라마"),
+        "ch_rank_tv_cn" to listOf("中文口碑剧集榜 · 豆瓣", "中文口碑劇集榜 · 豆瓣", "Top-Rated Chinese-Language Series · Douban", "中国語高評価ドラマ · 豆瓣", "중국어 평점 드라마 · 더우반"),
+        "ch_rank_tv_filmarks" to listOf("Filmarks推荐电视剧榜", "Filmarks推薦電視劇榜", "Filmarks Recommended Series", "Filmarks おすすめドラマ", "Filmarks 추천 드라마"),
+        "ch_classic_jp_tv" to listOf("日本经典剧集榜", "日本經典劇集榜", "Japanese Classic Series", "日本クラシックドラマ", "일본 클래식 드라마"),
+        "ch_classic_kr_tv" to listOf("韩国经典剧集榜", "韓國經典劇集榜", "Korean Classic Series", "韓国クラシックドラマ", "한국 클래식 드라마"),
+        "ch_rank_tv_kr" to listOf("韩国口碑剧集榜", "韓國口碑劇集榜", "Top-Rated Korean Series", "韓国高評価ドラマ", "한국 평점 드라마"),
+        "ch_rank_tv_us" to listOf("美国口碑剧集榜", "美國口碑劇集榜", "Top-Rated American Series", "米国高評価ドラマ", "미국 평점 드라마"),
+        "ch_rank_tv_global" to listOf("全球口碑剧集榜", "全球口碑劇集榜", "Top-Rated Series Worldwide", "世界の高評価ドラマ", "전 세계 평점 드라마"),
+        "ch_rank_variety_cn" to listOf("中国口碑综艺榜", "中國口碑綜藝榜", "Top-Rated Chinese Variety", "中国高評価バラエティ", "중국 평점 예능"),
+        "ch_rank_variety_world" to listOf("国外口碑综艺榜", "國外口碑綜藝榜", "Top-Rated International Variety", "海外高評価バラエティ", "해외 평점 예능"),
+        "ch_rank_variety" to listOf("综艺口碑榜", "綜藝口碑榜", "Top-Rated Variety", "高評価バラエティ", "평점 예능"),
+        "ch_hot_variety" to listOf("实时热门综艺", "實時熱門綜藝", "Trending Variety Now", "今話題のバラエティ", "실시간 인기 예능"),
+        "ch_ip_fallback" to listOf("%s热播综艺（本地内容聚合）", "%s熱播綜藝（本地內容聚合）", "Trending Variety in %s (local aggregation)", "%sの話題のバラエティ（ローカル集計）", "%s 인기 예능 (현지 집계)"),
+        "ch_movie_rank" to listOf("电影口碑榜", "電影口碑榜", "Top-Rated Movies", "高評価映画", "평점 영화"),
+        "ch_series_rank" to listOf("剧集口碑榜", "劇集口碑榜", "Top-Rated Series", "高評価ドラマ", "평점 드라마"),
+        "ch_variety_rank" to listOf("综艺口碑榜", "綜藝口碑榜", "Top-Rated Variety", "高評価バラエティ", "평점 예능"),
+        "ch_filmarks_hot" to listOf("Filmarks 热门", "Filmarks 熱門", "Filmarks Trending", "Filmarks 人気", "Filmarks 인기"),
+        "ipc_CN" to listOf("中国", "中國", "China", "中国", "중국"),
+        "ipc_HK" to listOf("中国香港", "中國香港", "Hong Kong, China", "香港", "홍콩"),
+        "ipc_MO" to listOf("中国澳门", "中國澳門", "Macao, China", "マカオ", "마카오"),
+        "ipc_TW" to listOf("中国台湾", "中國台灣", "Taiwan, China", "台湾", "대만"),
+        "ipc_US" to listOf("美国", "美國", "the US", "アメリカ", "미국"),
+        "ipc_JP" to listOf("日本", "日本", "Japan", "日本", "일본"),
+        "ipc_KR" to listOf("韩国", "韓國", "Korea", "韓国", "한국"),
+        "ipc_GB" to listOf("英国", "英國", "the UK", "イギリス", "영국"),
+        "ipc_FR" to listOf("法国", "法國", "France", "フランス", "프랑스"),
+        "ipc_DE" to listOf("德国", "德國", "Germany", "ドイツ", "독일"),
+        "ipc_ES" to listOf("西班牙", "西班牙", "Spain", "スペイン", "스페인"),
+        "ipc_IT" to listOf("意大利", "意大利", "Italy", "イタリア", "이탈리아"),
+        "ipc_IN" to listOf("印度", "印度", "India", "インド", "인도"),
+        "ipc_TH" to listOf("泰国", "泰國", "Thailand", "タイ", "태국"),
+        "ipc_CA" to listOf("加拿大", "加拿大", "Canada", "カナダ", "캐나다"),
+        "ipc_AU" to listOf("澳大利亚", "澳大利亞", "Australia", "オーストラリア", "호주"),
+        "ipc_BR" to listOf("巴西", "巴西", "Brazil", "ブラジル", "브라질"),
+        "ipc_MX" to listOf("墨西哥", "墨西哥", "Mexico", "メキシコ", "멕시코"),
+        "ipc_SG" to listOf("新加坡", "新加坡", "Singapore", "シンガポール", "싱가포르"),
+        "ipc_MY" to listOf("马来西亚", "馬來西亞", "Malaysia", "マレーシア", "말레이시아"),
+        "ipc_ID" to listOf("印度尼西亚", "印度尼西亞", "Indonesia", "インドネシア", "인도네시아"),
+        "ipc_PH" to listOf("菲律宾", "菲律賓", "the Philippines", "フィリピン", "필리핀"),
+        "ipc_VN" to listOf("越南", "越南", "Vietnam", "ベトナム", "베트남"),
+        "ipc_RU" to listOf("俄罗斯", "俄羅斯", "Russia", "ロシア", "러시아"),
+        "ipc_LOCAL" to listOf("当地", "當地", "your region", "現地", "현지"),
+        // ---- 状态消息补充 ----
+        "please_retry_later" to listOf("请稍后重试", "請稍後重試", "please try again later", "後でもう一度お試しください", "잠시 후 다시 시도하세요"),
+        "err_operation_failed" to listOf("操作失败", "操作失敗", "Operation failed", "操作に失敗しました", "작업 실패"),
+        "qr_fetch_failed" to listOf("获取二维码失败，请重试", "取得二維碼失敗，請重試", "Failed to get a QR code — retry", "QR コードの取得に失敗しました。再試行してください", "QR 코드를 받지 못했습니다. 다시 시도하세요"),
+        "login_first_taste" to listOf("请先登录后再评价影人", "請先登入後再評價影人", "Sign in first to rate people", "評価するにはログインしてください", "평가하려면 먼저 로그인하세요"),
+        "update_check_failed_prefix" to listOf("检查更新失败：%s", "檢查更新失敗：%s", "Update check failed: %s", "更新確認に失敗しました：%s", "업데이트 확인 실패: %s"),
+        "load_failed_prefix" to listOf("加载失败：%s", "載入失敗：%s", "Load failed: %s", "読み込みに失敗しました：%s", "로드 실패: %s"),
+        // ---- R23 推荐栏目标题（与手机端五语译文一致；zh 保持「我猜你喜欢的X」原样） ----
+        "guess_movie" to listOf("我猜你喜欢的电影", "我猜你喜歡的電影", "Movies picked for you", "あなたへの映画", "당신을 위한 영화"),
+        "guess_series" to listOf("我猜你喜欢的电视剧", "我猜你喜歡的電視劇", "Series picked for you", "あなたへのドラマ", "당신을 위한 드라마"),
+        "guess_variety" to listOf("我猜你喜欢的综艺", "我猜你喜歡的綜藝", "Variety picked for you", "あなたへのバラエティ", "당신을 위한 예능"),
+        "guess_anime" to listOf("我猜你喜欢的动画", "我猜你喜歡的動畫", "Anime picked for you", "あなたへのアニメ", "당신을 위한 애니"),
+        // ---- 作品元信息（Models 渲染层） ----
+        "minute_unit" to listOf("分钟", "分鐘", "min", "分", "분"),
+        "score_src_douban" to listOf("豆瓣", "豆瓣", "Douban", "豆瓣", "더우반"),
+        "score_src_tmdb" to listOf("TMDB", "TMDB", "TMDB", "TMDB", "TMDB"),
+        "score_src_composite" to listOf("综合", "綜合", "Overall", "総合", "종합"),
+        "score_src_default" to listOf("评分", "評分", "Rating", "評価", "평점"),
+        "meta_type_movie" to listOf("电影", "電影", "Movie", "映画", "영화"),
+        "meta_type_series" to listOf("剧集", "劇集", "Series", "ドラマ", "드라마"),
+        "meta_type_variety" to listOf("综艺", "綜藝", "Variety", "バラエティ", "예능"),
+        "meta_type_anime" to listOf("动画", "動畫", "Anime", "アニメ", "애니"),
+        // ---- R27 详情页双胶囊评价区 ----
+        "like_q" to listOf("喜欢吗？", "喜歡嗎？", "Like it?", "好きですか？", "좋아하나요?"),
+        "watched_q" to listOf("看过吗？", "看過嗎？", "Watched it?", "観ましたか？", "봤나요?"),
+        "watched_yes" to listOf("看过了", "看過了", "Watched", "観た", "봤어요"),
+        "watched_no" to listOf("没看过", "沒看過", "Not watched", "観ていない", "안 봤어요"),
+        "mark_login_hint" to listOf("请先登录后再评价", "請先登入後再評價", "Sign in first to rate", "評価するにはログインしてください", "평가하려면 먼저 로그인하세요"),
+        "mark_updated" to listOf("已更新", "已更新", "Updated", "更新しました", "업데이트됨"),
+        // ---- R31 库页 7 组 ----
+        "lib_like_movie" to listOf("喜欢的电影", "喜歡的電影", "Liked Movies", "好きな映画", "좋아하는 영화"),
+        "lib_like_series" to listOf("喜欢的电视剧", "喜歡的電視劇", "Liked Series", "好きなドラマ", "좋아하는 드라마"),
+        "lib_like_variety" to listOf("喜欢的综艺", "喜歡的綜藝", "Liked Variety", "好きなバラエティ", "좋아하는 예능"),
+        "lib_empty_like_movie" to listOf("还没有标记喜欢的电影", "還沒有標記喜歡的電影", "No liked movies yet", "好きな映画はまだありません", "좋아하는 영화가 아직 없습니다"),
+        "lib_empty_like_series" to listOf("还没有标记喜欢的电视剧", "還沒有標記喜歡的電視劇", "No liked series yet", "好きなドラマはまだありません", "좋아하는 드라마가 아직 없습니다"),
+        "lib_empty_like_variety" to listOf("还没有标记喜欢的综艺", "還沒有標記喜歡的綜藝", "No liked variety yet", "好きなバラエティはまだありません", "좋아하는 예능이 아직 없습니다"),
+        // ---- R23/R28 详情页与片花卡 ----
+        "detail_crew_unknown" to listOf("演职员：未标注", "演職員：未標註", "Cast & crew: not listed", "出演者：未登録", "출연진: 미등록"),
+        "expand_overview" to listOf("展开简介 ▼", "展開簡介 ▼", "More ▼", "あらすじを開く ▼", "줄거리 더 보기 ▼"),
+        "collapse_overview" to listOf("收起 ▲", "收起 ▲", "Less ▲", "閉じる ▲", "접기 ▲"),
+        "season_n" to listOf("第%d季", "第%d季", "Season %d", "シーズン%d", "시즌 %d"),
+        "long_review" to listOf("长影评", "長影評", "Long Reviews", "長めのレビュー", "긴 리뷰"),
+        "clips_search_on" to listOf("在 %s 搜索", "在 %s 搜尋", "Search on %s", "%s で検索", "%s에서 검색"),
+        "clips_pick_hint" to listOf("按片名搜索，自己挑 ▶", "按片名搜尋，自己挑 ▶", "Search by title, you pick ▶", "タイトルで検索して選ぶ ▶", "제목으로 검색해 직접 고르기 ▶"),
+        "platform_bili" to listOf("哔哩哔哩", "嗶哩嗶哩", "Bilibili", "ビリビリ", "빌리빌리"),
+        "platform_bili_web" to listOf("B站网页", "B站網頁", "Bilibili Web", "Bilibili Web", "Bilibili 웹"),
+        "platform_yt_web" to listOf("YouTube 网页", "YouTube 網頁", "YouTube Web", "YouTube Web", "YouTube 웹"),
+        "picker_title" to listOf("用哪个应用看这部片？", "用哪個應用看這部片？", "Which app to watch this?", "どのアプリで見ますか？", "어느 앱에서 볼까요?"),
+        "picker_sub" to listOf("《%s》· 选一个已装应用，按用途分三类", "《%s》· 選一個已裝應用，按用途分三類", "“%s” · Pick an installed app, grouped by purpose", "「%s」・インストール済みアプリから選択", "「%s」 · 설치된 앱을 용도별로 선택"),
+        "picker_legal" to listOf("正版平台 · 在线搜片", "正版平台 · 線上搜片", "Legal platforms · Search online", "正規サービス · オンライン検索", "정식 플랫폼 · 온라인 검색"),
+        "picker_local" to listOf("本地 · NAS 片库", "本地 · NAS 片庫", "Local · NAS library", "ローカル · NAS ライブラリ", "로컬 · NAS 라이브러리"),
+        "picker_local_hint" to listOf(
+            "打开后到你自己的本地目录 / 局域网片库里找片（片名已复制，可粘贴搜索）",
+            "開啟後到你自己的本地目錄／區域網路片庫找片（片名已複製，可貼上搜尋）",
+            "Open your own local / LAN library to find titles (title copied — paste to search)",
+            "ローカル／LAN のライブラリで探します（タイトルはコピー済み、貼り付けて検索）",
+            "로컬·LAN 라이브러리에서 찾으세요 (제목이 복사되어 붙여넣어 검색)",
+        ),
+        "picker_player" to listOf("本机应用 · 搜片", "本機應用 · 搜片", "Installed apps · Search", "端末アプリ · 検索", "기기 앱 · 검색"),
+        "picker_close" to listOf("关闭", "關閉", "Close", "閉じる", "닫기"),
+        "picker_sub_local_nas" to listOf("本地片库 · NAS", "本地片庫 · NAS", "Local library · NAS", "ローカル · NAS", "로컬 라이브러리 · NAS"),
+        "picker_sub_direct_detail" to listOf("直达详情 · 100", "直達詳情 · 100", "Direct detail · 100", "詳細へ直行 · 100", "상세 바로가기 · 100"),
+        "picker_sub_direct_search" to listOf("直达搜索 · 80", "直達搜尋 · 80", "Direct search · 80", "検索へ直行 · 80", "검색 바로가기 · 80"),
+        "picker_sub_open_app" to listOf("打开应用 · 60", "開啟應用 · 60", "Open app · 60", "アプリを開く · 60", "앱 열기 · 60"),
+        "toast_opening_app" to listOf("正在打开%s搜《%s》…", "正在開啟%s搜《%s》…", "Opening %s for “%s”…", "%s で「%s」を検索中…", "%s에서 「%s」 검색 중…"),
+        "toast_copied_kw" to listOf("已复制关键词，打开应用后粘贴即可搜", "已複製關鍵詞，開啟應用後貼上即可搜", "Keyword copied — paste to search", "キーワードをコピーしました。貼り付けて検索", "키워드를 복사했습니다. 붙여넣어 검색하세요"),
+        "toast_open_failed_browser" to listOf("本机没有浏览器，无法打开搜索页", "本機沒有瀏覽器，無法開啟搜尋頁", "No browser — cannot open search page", "ブラウザがないため検索ページを開けません", "브라우저가 없어 검색 페이지를 열 수 없습니다"),
+        "toast_picker_opening" to listOf("正在打开应用搜《%s》…", "正在開啟應用搜《%s》…", "Opening app for “%s”…", "アプリで「%s」を検索中…", "앱에서 「%s」 검색 중…"),
+        "toast_picker_clipboard" to listOf("已复制《%s》，打开应用后粘贴即可搜", "已複製《%s》，開啟應用後貼上即可搜", "Copied “%s” — paste in the app to search", "「%s」をコピーしました。アプリに貼り付けて検索", "「%s」를 복사했습니다. 앱에 붙여넣어 검색하세요"),
+        "toast_picker_failed" to listOf("没能打开该应用", "沒能開啟該應用", "Could not open the app", "アプリを開けませんでした", "앱을 열 수 없습니다"),
+        // ---- 人物详情页 ----
+        "person_loading" to listOf("正在加载人物资料…", "正在載入人物資料…", "Loading profile…", "人物情報を読み込み中…", "인물 정보를 불러오는 중…"),
+        "person_unavailable" to listOf("人物信息暂不可用", "人物資訊暫不可用", "Profile unavailable", "人物情報を利用できません", "인물 정보를 사용할 수 없습니다"),
+        "person_born" to listOf("生于 %s", "生於 %s", "Born %s", "%s 生まれ", "%s 출생"),
+        "person_no_bio" to listOf("暂无人物简介", "暫無人物簡介", "No biography yet", "あらすじはまだありません", "소개가 아직 없습니다"),
+        "person_works_movie" to listOf("电影作品", "電影作品", "Movies", "映画作品", "영화 작품"),
+        "person_works_series" to listOf("剧集作品", "劇集作品", "Series", "ドラマ作品", "드라마 작품"),
+        "person_works_variety" to listOf("综艺 / 动画", "綜藝 / 動畫", "Variety / Anime", "バラエティ / アニメ", "예능 / 애니"),
+        "person_no_works" to listOf("暂无代表作信息", "暫無代表作資訊", "No credits yet", "代表作はまだありません", "대표작 정보가 없습니다"),
+        "person_not_found_hint" to listOf(
+            "暂时查不到「%s」的资料，可到搜索页按姓名查找",
+            "暫時查不到「%s」的資料，可到搜尋頁按姓名查找",
+            "No profile for “%s” yet — try searching by name",
+            "「%s」の資料は見つかりません。検索ページで名前検索してください",
+            "「%s」 정보를 찾을 수 없습니다. 검색 페이지에서 이름으로 찾아보세요",
+        ),
+        // ---- 更新弹窗 ----
+        "update_forced_title" to listOf("需要更新才能继续使用", "需要更新才能繼續使用", "Update required to continue", "続けるには更新が必要です", "계속하려면 업데이트가 필요합니다"),
+        "update_current_latest" to listOf("当前 %1\$s  ·  最新 %2\$s（%3\$s）", "目前 %1\$s  ·  最新 %2\$s（%3\$s）", "Current %1\$s · Latest %2\$s (%3\$s)", "現在 %1\$s · 最新 %2\$s（%3\$s）", "현재 %1\$s · 최신 %2\$s(%3\$s)"),
+        "update_forced_hint" to listOf("此版本为强制更新，请完成升级后使用", "此版本為強制更新，請完成升級後使用", "This is a mandatory update — please upgrade to continue", "このバージョンは必須更新です。アップグレード後にご利用ください", "필수 업데이트입니다. 업그레이드 후 사용하세요"),
+        "update_later" to listOf("稍后更新", "稍後更新", "Later", "後で更新", "나중에 업데이트"),
+        // ---- 账户 / 登录 ----
+        "scan_login_sub" to listOf("用手机扫下方二维码，账号即同步到电视", "用手機掃下方二維碼，帳號即同步到電視", "Scan the QR below with the phone app to sign in on TV", "スマホで下の QR を読み取ると TV にログインします", "휴대폰으로 아래 QR을 스캔하면 TV에 로그인됩니다"),
+        "login_success" to listOf("登录成功", "登入成功", "Signed in", "ログイン成功", "로그인되었습니다"),
+        "qr_expired" to listOf("二维码已过期", "二維碼已過期", "QR code expired", "QR コードの有効期限が切れました", "QR 코드가 만료되었습니다"),
+        "qr_refresh" to listOf("重新获取二维码", "重新取得二維碼", "Get a new QR code", "QR コードを再取得", "QR 코드 다시 받기"),
+        "qr_desc_login" to listOf("登录二维码", "登入二維碼", "Sign-in QR code", "ログイン QR コード", "로그인 QR 코드"),
+        "qr_desc_remote" to listOf("远程录入二维码", "遠端錄入二維碼", "Remote input QR code", "リモコン入力 QR コード", "원격 입력 QR 코드"),
+        "qr_failed" to listOf("二维码生成失败", "二維碼產生失敗", "Failed to create QR code", "QR コードの生成に失敗しました", "QR 코드 생성 실패"),
+        "pair_code" to listOf("配对码", "配對碼", "Pair code", "ペアコード", "페어링 코드"),
+        "browser_qr_hint" to listOf("手机未装 App？也可用浏览器扫码登录", "手機未安裝 App？也可用瀏覽器掃碼登入", "No phone app? Scan with a browser to sign in", "スマホアプリがない場合もブラウザでスキャンしてログインできます", "휴대폰 앱이 없어도 브라우저로 스캔해 로그인할 수 있습니다"),
+        "login_with_password" to listOf("用账号密码登录", "用帳號密碼登入", "Sign in with password", "アカウントとパスワードでログイン", "계정과 비밀번호로 로그인"),
+        "remote_input_title" to listOf("扫码用手机写字板输入", "掃碼用手機寫字板輸入", "Scan to type with your phone", "QR でスマホを入力ボードに", "QR로 휴대폰 입력판 사용"),
+        "remote_input_hint" to listOf(
+            "用手机版品味扫一扫，扫下方二维码；在手机上写好片名点「发送」，文字会回填到电视搜索栏，再按 🔎 搜索。",
+            "用手機版品味掃一掃，掃下方二維碼；在手機上寫好片名點「傳送」，文字會回填到電視搜尋欄，再按 🔎 搜尋。",
+            "Scan the QR with the Pinwei phone app, type a title on the phone and tap Send — it fills the TV search bar; then press 🔎.",
+            "スマホ版品味で下の QR をスキャンし、タイトルを入力して「送信」を押すと TV の検索バーに入力されます。🔎 で検索。",
+            "휴대폰 품위 앱으로 아래 QR을 스캔하고 제목을 입력해 「전송」을 누르면 TV 검색창에 채워집니다. 🔎 로 검색하세요.",
+        ),
+        "remote_waiting" to listOf("等待手机连接…（10 分钟内有效）", "等待手機連線…（10 分鐘內有效）", "Waiting for phone… (valid for 10 min)", "スマホの接続を待っています…（10 分間有効）", "휴대폰 연결을 기다리는 중… (10분간 유효)"),
+        "go_search" to listOf("去搜索", "去搜尋", "Go to Search", "検索へ", "검색으로"),
+        "err_username_len" to listOf("账号需 2-64 位", "帳號需 2-64 位", "Username must be 2–64 chars", "アカウントは 2〜64 文字", "계정은 2~64자"),
+        "err_password_len" to listOf("密码需 6-12 位", "密碼需 6-12 位", "Password must be 6–12 chars", "パスワードは 6〜12 文字", "비밀번호는 6~12자"),
+        "err_password_alnum" to listOf("密码仅限字母和数字", "密碼僅限字母和數字", "Letters and digits only", "英数字のみ使用できます", "영문과 숫자만 가능"),
+        "err_password_mismatch" to listOf("两次密码不一致", "兩次密碼不一致", "Passwords do not match", "パスワードが一致しません", "비밀번호가 일치하지 않습니다"),
+        "err_email_format" to listOf("邮箱格式不正确", "電子郵件格式不正確", "Invalid email address", "メール形式が正しくありません", "이메일 형식이 올바르지 않습니다"),
+        "register_account" to listOf("注册账号", "註冊帳號", "Create account", "アカウント登録", "계정 가입"),
+        "login_account" to listOf("账号登录", "帳號登入", "Sign in", "ログイン", "로그인"),
+        "login_form_hint" to listOf("方向键移动焦点，或直接键盘输入；密码 6-12 位字母数字", "方向鍵移動焦點，或直接鍵盤輸入；密碼 6-12 位字母數字", "Use the D-pad or a keyboard; password is 6–12 letters/digits", "方向キーまたはキーボードで入力。パスワードは 6〜12 文字の英数字", "방향키 또는 키보드로 입력하세요. 비밀번호는 6~12자 영문·숫자"),
+        "field_account" to listOf("账号", "帳號", "Username", "アカウント", "계정"),
+        "field_account_ph" to listOf("用户名或邮箱", "用戶名或電子郵件", "Username or email", "ユーザー名またはメール", "사용자 이름 또는 이메일"),
+        "field_password" to listOf("密码", "密碼", "Password", "パスワード", "비밀번호"),
+        "field_password_ph" to listOf("6-12 位字母数字", "6-12 位字母數字", "6–12 letters/digits", "6〜12 文字の英数字", "6~12자 영문·숫자"),
+        "field_password2" to listOf("确认密码", "確認密碼", "Confirm password", "パスワード確認", "비밀번호 확인"),
+        "field_password2_ph" to listOf("再输一次密码", "再輸入一次密碼", "Re-enter password", "もう一度入力", "비밀번호를 다시 입력"),
+        "field_email" to listOf("邮箱（选填）", "電子郵件（選填）", "Email (optional)", "メール（任意）", "이메일(선택)"),
+        "field_email_ph" to listOf("用于找回密码", "用於找回密碼", "For password recovery", "パスワード復旧用", "비밀번호 찾기용"),
+        "field_sec_answer" to listOf("密保答案（选填）", "密保答案（選填）", "Security answer (optional)", "秘密の答え（任意）", "보안 질문 답변(선택)"),
+        "field_sec_answer_ph" to listOf("与上方问题配套", "與上方問題搭配", "Matches the question above", "上の質問に対応", "위 질문에 맞게 입력"),
+        "field_sec_question" to listOf("密保问题（选填）", "密保問題（選填）", "Security question (optional)", "秘密の質問（任意）", "보안 질문(선택)"),
+        "switch_option" to listOf("切换 ▸", "切換 ▸", "Change ▸", "変更 ▸", "변경 ▸"),
+        "retry_after_fix" to listOf("改好后再按一次「%s」即可重试", "改好後再按一次「%s」即可重試", "Fix it and press “%s” again to retry", "修正後にもう一度「%s」を押してください", "수정 후 「%s」를 다시 누르세요"),
+        "please_wait" to listOf("请稍候…", "請稍候…", "Please wait…", "お待ちください…", "잠시만요…"),
+        "register_and_login" to listOf("注册并登录", "註冊並登入", "Create account & sign in", "登録してログイン", "가입하고 로그인"),
+        "account_manage_title" to listOf("账号管理", "帳號管理", "Account Management", "アカウント管理", "계정 관리"),
+        "not_set" to listOf("未设置", "未設定", "Not set", "未設定", "미설정"),
+        "completed" to listOf("已完成", "已完成", "Done", "完了", "완료"),
+        "not_completed" to listOf("未完成", "未完成", "Not done", "未完了", "미완료"),
+        "taste_test_soon" to listOf("（口味测试入口后续版本开放）", "（口味測試入口後續版本開放）", "(Taste quiz opens in a later version)", "（好み診断は後のバージョンで開放）", "(취향 테스트는 이후 버전에 공개)"),
+        "on_state" to listOf("已开启", "已開啟", "On", "オン", "켜짐"),
+        "off_state" to listOf("已关闭", "已關閉", "Off", "オフ", "꺼짐"),
+        "disable_auto_update" to listOf("关闭自动检查更新", "關閉自動檢查更新", "Turn off auto update check", "自動更新確認をオフにする", "자동 업데이트 확인 끄기"),
+        "enable_auto_update" to listOf("开启自动检查更新", "開啟自動檢查更新", "Turn on auto update check", "自動更新確認をオンにする", "자동 업데이트 확인 켜기"),
+        "check_update_now" to listOf("立即检查更新", "立即檢查更新", "Check for updates now", "今すぐ更新を確認", "지금 업데이트 확인"),
+        "confirm_logout_again" to listOf("确认退出？再按一次", "確認登出？再按一次", "Confirm sign out? Press again", "ログアウトしますか？もう一度押してください", "로그아웃할까요? 한 번 더 누르세요"),
+        "collapse_label" to listOf("收起 ▴", "收起 ▴", "Collapse ▴", "閉じる ▴", "접기 ▴"),
+        "expand_label" to listOf("展开 ▾", "展開 ▾", "Expand ▾", "展開 ▾", "펼치기 ▾"),
+        "err_fill_all" to listOf("请填写完整", "請填寫完整", "Please fill all fields", "すべて入力してください", "모두 입력하세요"),
+        "err_new_password" to listOf("新密码需 6-12 位字母数字", "新密碼需 6-12 位字母數字", "New password must be 6–12 letters/digits", "新しいパスワードは 6〜12 文字の英数字", "새 비밀번호는 6~12자 영문·숫자"),
+        "err_new_password_mismatch" to listOf("两次新密码不一致", "兩次新密碼不一致", "New passwords do not match", "新しいパスワードが一致しません", "새 비밀번호가 일치하지 않습니다"),
+        "change_success" to listOf("修改成功", "修改成功", "Updated", "変更しました", "변경되었습니다"),
+        "field_old_password" to listOf("当前密码", "目前密碼", "Current password", "現在のパスワード", "현재 비밀번호"),
+        "field_new_password" to listOf("新密码", "新密碼", "New password", "新しいパスワード", "새 비밀번호"),
+        "field_new_password2" to listOf("确认新密码", "確認新密碼", "Confirm new password", "新しいパスワード確認", "새 비밀번호 확인"),
+        "submitting" to listOf("提交中…", "提交中…", "Submitting…", "送信中…", "제출 중…"),
+        "confirm_change" to listOf("确认修改", "確認修改", "Save", "変更を保存", "변경 저장"),
+        // ---- 浏览/状态消息（ViewModel 直出中文的本地化映射） ----
+        "search_need_query" to listOf("请输入搜索词", "請輸入搜尋詞", "Enter a search term", "検索語を入力してください", "검색어를 입력하세요"),
+        "no_result_person" to listOf("没找到匹配的人名", "沒找到符合的人名", "No matching people", "該当する人物が見つかりません", "일치하는 인물이 없습니다"),
+        "no_filter_result" to listOf("没有找到符合条件的作品", "沒有找到符合條件的作品", "No titles match these filters", "条件に一致する作品はありません", "조건에 맞는 작품이 없습니다"),
+        "chart_empty" to listOf("该榜单暂无内容，可换一个榜单看看", "該榜單暫無內容，可換一個榜單看看", "This chart is empty — try another", "このランキングは空です。別のランキングをお試しください", "이 차트는 비어 있습니다. 다른 차트를 보세요"),
+        "trend_empty" to listOf("暂无内容，可换一个榜单或地区", "暫無內容，可換一個榜單或地區", "Nothing here — try another chart or region", "コンテンツがありません。別のランキングや地域をお試しください", "콘텐츠가 없습니다. 다른 차트나 지역을 선택해 보세요"),
+        "library_login_hint" to listOf("登录后查看你的标记与口味档案", "登入後查看你的標記與口味檔案", "Sign in to see your marks and taste profile", "ログインすると評価と好みを確認できます", "로그인하면 평가와 취향을 볼 수 있습니다"),
+        "library_empty_hint" to listOf("还没有标记，去筛选页挑几部吧", "還沒有標記，去篩選頁挑幾部吧", "No marks yet — pick a few on the Filter page", "まだ評価がありません。絞り込みページで選びましょう", "아직 평가가 없습니다. 필터 페이지에서 골라보세요"),
+        "no_result_for" to listOf("没有找到「%s」相关作品", "沒有找到「%s」相關作品", "No titles found for “%s”", "「%s」に一致する作品はありません", "「%s」 관련 작품을 찾지 못했습니다"),
+        "search_failed_prefix" to listOf("搜索失败：%s", "搜尋失敗：%s", "Search failed: %s", "検索に失敗しました：%s", "검색 실패: %s"),
+        "filter_failed_prefix" to listOf("筛选加载失败：%s", "篩選載入失敗：%s", "Filter failed: %s", "絞り込みに失敗しました：%s", "필터 로드 실패: %s"),
+        "chart_failed" to listOf("榜单加载失败，请重试", "榜單載入失敗，請重試", "Chart failed to load — please retry", "ランキングの読み込みに失敗しました", "차트 로드 실패. 다시 시도하세요"),
+        "reco_failed_prefix" to listOf("推荐加载失败：%s", "推薦載入失敗：%s", "Recommendations failed: %s", "おすすめの読み込みに失敗しました：%s", "추천 로드 실패: %s"),
+        "hot_search_failed_prefix" to listOf("热搜加载失败：%s", "熱搜載入失敗：%s", "Trending searches failed: %s", "人気検索の読み込みに失敗しました：%s", "인기 검색 로드 실패: %s"),
+        // ---- 密保问题 ----
+        "sq_pet" to listOf("你第一只宠物叫什么名字？", "你第一隻寵物叫什麼名字？", "What was the name of your first pet?", "最初に飼ったペットの名前は？", "처음 키운 반려동물의 이름은?"),
+        "sq_city" to listOf("你出生在哪个城市？", "你出生在哪個城市？", "Which city were you born in?", "生まれた都市は？", "태어난 도시는?"),
+        "sq_school" to listOf("你就读的第一所小学叫什么？", "你就讀的第一所小學叫什麼？", "What was the name of your first elementary school?", "最初に通った小学校の名前は？", "처음 다닌 초등학교 이름은?"),
+        "sq_food" to listOf("你最喜欢的一道菜是什么？", "你最喜歡的一道菜是什麼？", "What is your favorite dish?", "一番好きな料理は？", "가장 좋아하는 요리는?"),
+        "sq_dream" to listOf("你小时候的梦想是什么？", "你小時候的夢想是什麼？", "What did you dream of becoming as a child?", "子どもの頃の夢は？", "어릴 때 꿈은?"),
+        // ---- 账号切换 ----
+        "me_current_tag" to listOf(" · 当前", " · 目前", " · Current", " · 現在", " · 현재"),
+        "me_switched_to" to listOf("已切换至 %s", "已切換至 %s", "Switched to %s", "%s に切り替えました", "%s(으)로 전환했습니다"),
+        // ---- 单集/浏览器提示 ----
+        "toast_episode_opening" to listOf("正在打开%s搜《%s》…", "正在開啟%s搜尋《%s》…", "Opening %s to search “%s”…", "%sで「%s」を検索しています…", "%s에서 “%s” 검색을 엽니다…"),
+        "toast_episode_clipboard" to listOf("已复制关键词，打开应用后粘贴即可搜", "已複製關鍵詞，開啟應用後貼上即可搜尋", "Keyword copied — paste it in the app to search", "キーワードをコピーしました。アプリで貼り付けて検索してください", "키워드를 복사했습니다. 앱에서 붙여넣어 검색하세요"),
+        "toast_episode_fallback" to listOf("没能打开该应用，改用浏览器搜索", "沒能開啟該應用，改用瀏覽器搜尋", "Couldn't open the app — using the browser instead", "アプリを開けないため、ブラウザで検索します", "앱을 열지 못해 브라우저로 검색합니다"),
+        "toast_no_browser" to listOf("本机没有浏览器，无法打开搜索页", "本機沒有瀏覽器，無法開啟搜尋頁", "No browser found on this device", "この端末にブラウザがありません", "이 기기에 브라우저가 없습니다"),
+        "unlike_prefix" to listOf("已取消喜欢：%s", "已取消喜歡：%s", "Unliked: %s", "好き解除：%s", "좋아요 취소: %s"),
+        "like_prefix" to listOf("已记录喜欢：%s", "已記錄喜歡：%s", "Liked: %s", "好きを記録：%s", "좋아요 기록: %s"),
+    )
+
+    private val msgExact = mapOf(
+        "请输入搜索词" to "search_need_query",
+        "没找到匹配的人名" to "no_result_person",
+        "没有找到符合条件的作品" to "no_filter_result",
+        "该榜单暂无内容，可换一个榜单看看" to "chart_empty",
+        "暂无内容，可换一个榜单或地区" to "trend_empty",
+        "连接超时，请检查网络后重试" to "timeout",
+        "登录后查看你的标记与口味档案" to "library_login_hint",
+        "还没有标记，去筛选页挑几部吧" to "library_empty_hint",
+        "榜单加载失败，请重试" to "chart_failed",
+        "请稍后重试" to "please_retry_later",
+        "请重试" to "please_retry_later",
+        "操作失败" to "err_operation_failed",
+        "获取二维码失败，请重试" to "qr_fetch_failed",
+        "请先登录后再评价影人" to "login_first_taste",
+        "请先登录后再评价" to "mark_login_hint",
+        "扫码登录" to "scan_login",
+    )
+
+    private val msgPrefix = listOf(
+        "没有找到「" to ("no_result_for" to "」相关作品"),
+        "搜索失败：" to ("search_failed_prefix" to ""),
+        "筛选加载失败：" to ("filter_failed_prefix" to ""),
+        "推荐加载失败：" to ("reco_failed_prefix" to ""),
+        "热搜加载失败：" to ("hot_search_failed_prefix" to ""),
+        "检查更新失败：" to ("update_check_failed_prefix" to ""),
+        "加载失败：" to ("load_failed_prefix" to ""),
+        "已切换至 " to ("me_switched_to" to ""),
+        "已取消喜欢：" to ("unlike_prefix" to ""),
+        "已记录喜欢：" to ("like_prefix" to ""),
+    )
+
+    private fun extraOf(lang: UiLang, key: String): String? {
+        val v = extra[key] ?: return null
+        return v.getOrNull(lang.ordinal) ?: v.getOrNull(0)
+    }
+
     private val tables = mapOf(
         UiLang.ZH to zh, UiLang.HANT to hant, UiLang.EN to en, UiLang.JA to ja, UiLang.KO to ko
     )
 
     /** 取文案：当前语言 → 简体中文回退 → key 本身 */
     fun t(lang: UiLang, key: String): String =
-        tables[lang]?.get(key) ?: zh[key] ?: key
+        tables[lang]?.get(key) ?: extraOf(lang, key) ?: zh[key] ?: key
+
+    /** 是否存在该词条（用于判断是否已接入 i18n） */
+    fun hasKey(key: String): Boolean = zh.containsKey(key) || extra.containsKey(key)
+
+    /**
+     * 把 ViewModel/ApiClient 直出的中文状态文案映射为当前语言：
+     * 已知固定句 → 词条；带变量的句式（没有找到「X」相关作品 / 搜索失败：X …）按前缀匹配回填；
+     * 未知文案原样返回（不编造、不改语义）。
+     */
+    fun localizeMessage(lang: UiLang, raw: String?): String {
+        if (raw.isNullOrBlank()) return raw.orEmpty()
+        if (lang == UiLang.ZH) return raw
+        msgExact[raw]?.let { return t(lang, it) }
+        for ((prefix, pair) in msgPrefix) {
+            if (raw.startsWith(prefix)) {
+                val (key, suffix) = pair
+                var arg = raw.removePrefix(prefix)
+                if (suffix.isNotEmpty() && arg.endsWith(suffix)) arg = arg.removeSuffix(suffix)
+                val shown = localizeMessage(lang, arg)
+                return t(lang, key).replace("%s", shown)
+            }
+        }
+        return raw
+    }
 
     fun fontSizeLabel(lang: UiLang, size: FontSize): String = when (lang) {
         UiLang.ZH, UiLang.HANT -> size.labelZh
