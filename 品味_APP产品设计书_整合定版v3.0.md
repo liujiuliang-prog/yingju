@@ -160,6 +160,7 @@
 - 片花/影评按 IP 归属自动选源：主判据后端 `GET /v1/geo`，`country/region == CN` 判为大陆墙内，否则海外；geo 失败时短超时探测 `i.ytimg.com` 兜底。大陆墙内把 B站源排最前（`bilibili://video/{bvid}` deep link，失败回退浏览器），海外把 YouTube 源排前；列表标注来源，用户手动选到不可达源时弹大白话提示引导回可达源。
 - 剧集选集区：只认 `content_model.seasons[]`（每季 `{season, episodes:[{episode,title}]}`）；季横滑 chip 默认第 1 季、可 `initialSeason` 命中展开；点某一集带「片名 S01E01」关键词搜片（不内嵌播放，由用户挑平台）；电影单季单集自动隐藏选集区。
 - 「去哪看」跨应用唤起：单机闭环、仅展示本机已装、双分区（正版已装 / 通用播放器已装）、三策略路由 `DEEP_LINK_URI` / `MEDIA_PLAY_SEARCH` / `CLIPBOARD_AND_LAUNCH` + 异常降级、IMDb ID 直达加分项、大白话文案 + 空态克制；不点名推荐未装应用、不引导安装、不排序背书；Manifest `<queries>` 并列声明 `MEDIA_PLAY_FROM_SEARCH` 与 `ACTION_SEARCH` 双意图，按包名去重。
+- **影片评价与观看状态（R27 定稿，双维度独立）**：详情页底部两个胶囊——①「喜欢吗？」弹出三选一「喜欢 / 不喜欢 / 一般般」（评价维度，互斥单选，可再点取消）；②「看过吗？」弹出两选一「看过了 / 没看过」（观看状态维度，独立布尔，作为「全局前置闸门剔除已看」的依据）。两者**不互斥、互不清除**，本产品非播放器、不设「想看」等暗示自动流转的状态，观看状态只由用户手动修改。后端 `POST /v1/user/marks/full` 的 `rating` 与 `watched` 本就分列，UI 呈现「喜欢/不喜欢/一般般」而内部存储名 `want_watch/not_watch/neutral` 为历史遗留；弹选项遵循 R80 焦点闭环（焦点锁入、选定即收起并精准还焦、返回键先收起）。
 
 ---
 
