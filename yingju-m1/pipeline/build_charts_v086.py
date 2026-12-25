@@ -210,7 +210,14 @@ def main():
              "参考豆瓣高分%s剧集豆列与「日韩剧集 TOP250」的口碑经典口径，"
              "只列本站已收录的口碑代表作；口碑榜不设近三年硬闸，评分来自本站片库快照。" % region)
 
-    doc["meta"] = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+    # 2026-12-25：日期同时写到顶层与 meta.date。
+    # 历史上只写 meta.date，而 hot.json / hot_search.json 写的是顶层 date，
+    # 上传前的「快照日期必须是今天」校验只查顶层 → charts 永远被判「无日期」
+    # → 榜单重建成功却被拦下、整条日更失败（实测 run 51779128491）。
+    # 顶层补一份，与其他产线口径统一；meta.date 保留向后兼容。
+    _now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    doc["date"] = _now
+    doc["meta"] = {"date": _now,
                    "count": len(charts),
                    "note": "每日构建自动更新；v0.8.6 Filmarks 推荐双榜 / 日韩票房榜 / 日韩经典剧集榜"}
     json.dump(doc, open(CHARTS, "w", encoding="utf-8"), ensure_ascii=False)

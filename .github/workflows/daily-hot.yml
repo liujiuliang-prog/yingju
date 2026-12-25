@@ -109,6 +109,21 @@ jobs:
               ('yingju-demo/cloud/snapshot/hot_search.json', 'hot_search'),
               ('yingju-demo/cloud/snapshot/charts.json', 'charts'),
           ]
+
+          def snap_date_of(d):
+              """取快照日期。
+
+              2026-12-25 修正：不同产线的日期字段位置**不一致** ——
+                · hot.json / hot_search.json → 顶层 "date"
+                · charts.json                 → "meta"."date"（build_charts_v086.py:213）
+              原校验只读顶层 d.get('date')，导致 charts 永远被判成「无日期」→
+              榜单快照明明重建成功却被日期校验拦下、整条日更失败
+              （实测 run 51779128491：第 10 步重建 success、第 11 步上传 failure）。
+              故此处两处都查。
+              """
+              meta = d.get('meta') or {}
+              return str(d.get('date') or meta.get('date') or '')
+
           stale = []
           for path, key in targets:
               if not os.path.isfile(path):
@@ -119,7 +134,7 @@ jobs:
               except Exception as exc:
                   print('::error::快照无法解析: %s (%s)' % (path, exc))
                   sys.exit(1)
-              snap_date = str(d.get('date') or '')
+              snap_date = snap_date_of(d)
               if not snap_date.startswith(today):
                   stale.append('%s=%s' % (key, snap_date or '(无日期)'))
           if stale:
