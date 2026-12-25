@@ -1,0 +1,27 @@
+name: kv-probe-temp
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 拉取线上 hot_search
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 deploy/kv_download.py hot_search --out /tmp/hs.json || true
+          if [ -f /tmp/hs.json ]; then
+            python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/hs.json'))
+          print('KV date:', d.get('date'), '| cells:', len(d.get('data') or {}))
+          c=(d.get('data') or {}).get('tw|zh-Hant|movie') or {}
+          for it in (c.get('items') or [])[:4]:
+              print('  ', repr(it.get('title')), '|', repr(it.get('title_orig')), '| kw=', repr(it.get('keyword')))
+          PY
+          else
+            echo "拉取失败"
+          fi
