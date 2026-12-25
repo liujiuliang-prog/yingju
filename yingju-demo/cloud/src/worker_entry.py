@@ -5601,13 +5601,54 @@ def _hot_search_item(x):
             "poster": str(x.get("poster") or "")}
 
 
+async def _hot_search_switch(env):
+    """热搜总闸（KV `app:hot_search`，**唯一真源**）。
+
+    语义（fail-closed —— 读不到一律当关）：
+      - KV 不存在            → 关闭
+      - 读取失败 / 解析失败  → 关闭
+      - {"enabled": false}   → 关闭
+      - {"enabled": true}    → 打开
+
+    为什么放在服务端、而不是端上编译期常量：
+      端上 `hotSearchEnabled` 曾是编译期常量（MainViewModel.kt），改它必须重新出包 +
+      用户更新安装才能生效 —— 意味着「开关」实际上关不掉。而热搜的数据源是每日自动
+      重建推送的，某天抓取污染时若无法即时下线，只能等下一个版本，代价不可接受。
+      改为服务端总闸后：开关状态一条 KV 说了算，**秒级生效，且永远不用再出包**。
+
+    与端上的分工（v2.43.0 起）：
+      - 端上 `hotSearchEnabled` 只表示「允许发起 /v1/hot/search 请求」，恒为 true；
+      - 是否**渲染**由本总闸决定，端上读响应里的 `enabled` 字段；
+      - 老版本（v2.42.0 及以前）本地常量为 false → 根本不请求 → 不受影响。
+
+    运维接口：POST /v1/ops/hot-search {"enabled": true|false}（OPS_KEY 保护）。
+    """
+    try:
+        raw = await env.KV.get("app:hot_search", "text")
+        if raw is None:
+            return False
+        cfg = json.loads(to_py(raw))
+        if not isinstance(cfg, dict):
+            return False
+        return bool(cfg.get("enabled"))
+    except Exception:
+        return False
+
+
 async def hot_search_list(env, lang="", region="", limit=10, token="", cc="", accept_lang=""):
     """B4 搜索热搜：GET /v1/hot/search?lang=&region=&limit=10。
 
     区域优先级：显式参数 → 登录画像 preferred_regions[0] → CF-IPCountry → cn。
     语言优先级：显式参数 → 登录画像 ui_lang → Accept-Language → zh。
     缺数据一律 200 + ready:false（不抛异常、不 5xx）。
+    服务端总闸（KV `app:hot_search`）关闭时同样返回 200 + ready:false + enabled:false。
     """
+    # 服务端总闸：关闭时不读快照、不查画像，直接返回 ready:false（端上整块不渲染）
+    if not await _hot_search_switch(env):
+        return J({"ready": False, "enabled": False, "date": "", "lang": lang or "zh",
+                  "region": region or "cn", "region_label": "", "stale_days": 0,
+                  "groups": {}, "reason": "server switch off"})
+
     try:
         lim = int(limit or 10)
     except Exception:
@@ -5672,7 +5713,7 @@ async def hot_search_list(env, lang="", region="", limit=10, token="", cc="", ac
         except Exception:
             stale = 0
 
-    resp = {"ready": bool(groups), "date": ds, "lang": lb, "region": rb,
+    resp = {"ready": bool(groups), "enabled": True, "date": ds, "lang": lb, "region": rb,
             "region_label": HOT_SEARCH_REGION_LABEL.get(rb, "其他区域"),
             "stale_days": stale, "groups": groups}
     if not region and not lang:
@@ -6960,6 +7001,32 @@ async def ops_set_app_version(env, body):
     return J({"ok": True, "updated": out["updated"], "platforms": sorted(apps.keys())})
 
 
+async def ops_set_hot_search(env, body):
+    """POST /v1/ops/hot-search — OPS_KEY 保护。热搜服务端急停开关热更新。
+
+    请求体：{"enabled": true|false}（可选 "note": "原因"）
+    行为：写 KV `app:hot_search` = {"enabled": <bool>, "updated": ..., "note": ...}。
+    该键**不走全局 CACHE**（读时用 env.KV.get 直读），故写入后**下一次请求立即生效**，
+    不需要重新部署 Worker、不需要发版、不需要用户更新 APP。
+
+    典型用法（线上出问题时的急救）：
+      关停：curl -X POST "https://api.truegrid.cc.cd/v1/ops/hot-search?key=$OPS_KEY" \
+              -H 'Content-Type: application/json' -d '{"enabled":false,"note":"xxx"}'
+      恢复：同上，把 enabled 改为 true
+    """
+    if not isinstance(body, dict):
+        return J({"error": "invalid body"}, 400)
+    if "enabled" not in body:
+        return J({"error": "missing field: enabled"}, 400)
+    enabled = bool(body.get("enabled"))
+    out = {"enabled": enabled,
+           "updated": str(body.get("updated") or _time.strftime("%Y-%m-%d %H:%M")),
+           "note": str(body.get("note") or "")}
+    await env.KV.put("app:hot_search", json.dumps(out, ensure_ascii=False))
+    CACHE.pop("app:hot_search", None)
+    return J({"ok": True, "enabled": enabled, "updated": out["updated"]})
+
+
 async def detail(env, mid, uid, lang="zh"):
     # 大陆合规：命中隐藏名单返回统一文案占位（与列表搜索口径一致），不暴露真实内容
     if _cn_hidden(mid):
@@ -7118,6 +7185,16 @@ class Default(WorkerEntrypoint):
             if not await _ops_authorized(env, _key):
                 return J({"error": "forbidden"}, 403)
             return await ops_set_app_version(env, to_py(await request.json()))
+        # 热搜急停开关热更新：OPS_KEY 保护，线上出问题可秒关热搜（不重部署、不发版）
+        if method == "POST" and path == "/v1/ops/hot-search":
+            _key = g("key") or request.headers.get("X-Ops-Key", "")
+            if not await _ops_authorized(env, _key):
+                return J({"error": "forbidden"}, 403)
+            try:
+                _body = to_py(await request.json())
+            except Exception:
+                _body = {}
+            return await ops_set_hot_search(env, _body)
         if path == "/v1/meta/filter-options":
             return await filter_options(env)
         if path == "/v1/i18n/tags":

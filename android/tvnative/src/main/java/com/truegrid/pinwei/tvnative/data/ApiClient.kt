@@ -628,6 +628,7 @@ object ApiClient {
         }
         return HotSearchData(
             ready = d.optBoolean("ready", false),
+            enabled = d.optBoolean("enabled", false),
             date = d.optString("date"),
             lang = d.optString("lang", "zh"),
             region = d.optString("region"),

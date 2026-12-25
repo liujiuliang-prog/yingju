@@ -151,10 +151,16 @@ class MainViewModel : ViewModel() {
     val searchHistory: StateFlow<List<String>> = _searchHistory
 
     /**
-     * B4 / R76 热搜前台总开关：后台交付并通过验收、liu 通知后再打开。
-     * 关闭时不发请求、不渲染热搜区，只显示搜索历史；打开后由后端 ready 字段决定是否渲染。
+     * B4 / R76 热搜请求开关：**只表示「允许发起 /v1/hot/search 请求」，不代表渲染**。
+     *
+     * 2026-12-25 决策（liu）：热搜开关的真源移到服务端（KV `app:hot_search`），
+     * 端上不再用编译期常量决定「开不开」。原因：热搜数据每日自动重建推送，
+     * 若开关锁在 APK 里，某天数据污染时无法即时下线，只能等下一版本。
+     * 现在改为服务端 `enabled` 字段决定渲染 → **开关秒级生效，且永远不用再出包**。
+     *
+     * 老版本（v2.42.0 及以前）此值恒为 false → 根本不请求 → 升级平滑，不受影响。
      */
-    var hotSearchEnabled: Boolean = false
+    var hotSearchEnabled: Boolean = true
 
     data class HotSearchState(
         val ready: Boolean = false,
@@ -163,12 +169,17 @@ class MainViewModel : ViewModel() {
         val message: String? = null,
         val regionLabel: String? = null,
         val sections: List<HotSearchSection> = emptyList(),
+        /** 服务端总闸（响应 enabled 字段）：false → 整块不渲染（服务端主动关停） */
+        val enabled: Boolean = false,
     )
 
     private val _hotSearchState = MutableStateFlow(HotSearchState())
     val hotSearchState: StateFlow<HotSearchState> = _hotSearchState
 
-    /** 加载热搜：ready:false 或空组 → 整块不渲染；ready:true 但请求失败 → 红字 + 重试 */
+    /**
+     * 加载热搜：ready:false 或空组 → 整块不渲染；ready:true 但请求失败 → 红字 + 重试。
+     * enabled:false（服务端总闸关停）→ 静默不渲染（不是错误，不显示红字）。
+     */
     fun loadHotSearch(force: Boolean = false) {
         if (!hotSearchEnabled) return
         val cur = _hotSearchState.value
@@ -180,6 +191,7 @@ class MainViewModel : ViewModel() {
                 val sections = ApiClient.hotSearchSections(data)
                 _hotSearchState.value = HotSearchState(
                     ready = data.ready && sections.isNotEmpty(),
+                    enabled = data.enabled,
                     regionLabel = data.regionLabel.ifBlank { null },
                     sections = sections,
                 )

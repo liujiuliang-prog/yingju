@@ -207,6 +207,11 @@ data class HotSearchItem(
 /** B4 热搜响应（region_label 由后端下发，端上不维护 region↔文案映射） */
 data class HotSearchData(
     val ready: Boolean = false,
+    /**
+     * 服务端总闸（2026-12-25 起）：false → 服务端主动关停热搜，整块不渲染。
+     * 老服务端不返回该字段时按「未显式开启」处理（fail-closed），保证不误显示。
+     */
+    val enabled: Boolean = false,
     val date: String = "",
     val lang: String = "zh",
     val region: String = "",

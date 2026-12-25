@@ -588,7 +588,12 @@ fun SearchScreen(
                     .focusProperties {
                         left = railRequester.orCancel()
                         up = if (editing) FocusRequester.Cancel else displayRequester.orCancel()
-                        down = FocusRequester.Cancel
+                        // R81（2026-12-25 热搜开放前置修复）：此处原为 down = FocusRequester.Cancel，
+                        // 该声明会**覆盖 Compose 默认焦点搜索**，导致二维码按钮以下的
+                        // 「搜索历史 / 热搜四组」全部用遥控器走不到 —— 实测按 8 次 ↓ 焦点恒停在
+                        // 二维码按钮（HotSearchFocusReachabilityTest 实证）。
+                        // 现改为不声明 down，交回默认几何焦点搜索：向下即进入内容区首个可聚焦项
+                        // （历史「清除」胶囊或热搜首个词条），向上仍由 up 显式回到搜索栏。
                     },
             )
             Text(
@@ -599,8 +604,17 @@ fun SearchScreen(
         }
         Spacer(Modifier.height(18.dp))
         if (query.isBlank()) {
-            // R76：热搜暂隐藏，等后台按「语言 × 区域」备好前十榜再开放；仅显示搜索历史
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // R81（2026-12-25 热搜开放前置修复）：本区由「搜索历史」扩为「搜索历史 + 热搜四组」，
+            // 最多 40 个 Chip，在 1080p 下必然超出视口 —— 原实现无滚动容器，
+            // 后半部分内容会被裁掉且焦点走不到（实测 hasScrollAction 缺失）。
+            // 现给内容区加 weight(1f) + verticalScroll：搜索栏与二维码行保持固定不滚动，
+            // 仅内容区滚动；焦点移入不可见 Chip 时 Compose 自动 bringIntoView。
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(t("search_history"))
                     Spacer(Modifier.width(12.dp))
@@ -620,9 +634,11 @@ fun SearchScreen(
                         }
                     }
                 }
-                // B4/R76：开关打开且后端 ready=true 时按「热搜电影 / 热搜电视剧 / 热搜综艺 / 热搜动画片」四组展示；
-                // 动画片独立成组，某组空则不渲染；region_label 由后端下发，端上不再维护映射。
-                if (vm.hotSearchEnabled) {
+                // B4/R76：热搜总闸移到服务端（响应 enabled 字段），端上只按服务端指令渲染；
+                // 四组：热搜电影 / 热搜电视剧 / 热搜综艺 / 热搜动画片；某组空则不渲染；
+                // region_label 由后端下发，端上不再维护映射。
+                // enabled=false（服务端关停）→ 静默不渲染、不显示红字（不是错误）。
+                if (hotState.enabled) {
                     if (hotState.failed || hotState.loading) {
                         BrowseStatus(hotState.loading, hotState.message, hotState.failed) {
                             vm.loadHotSearch(force = true)
