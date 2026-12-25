@@ -249,6 +249,16 @@ fun DetailScreen(
                             openClipSearch(context, titleQuery, stremioQuery, "影评", isMainland, installedTargets, uiLang)
                         },
                     )
+                    // R74 双入口：网页优先带 duration=2（B站 10–30 分钟）+ order=totalrank，
+                    // 保证「长视频 + 最相关」真正生效；上面两张卡仍走 029-A 客户端优先。
+                    ClipSearchCard(
+                        label = "长影评",
+                        platform = if (isMainland) "B站网页" else "YouTube 网页",
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            openLongReviewWeb(context, titleQuery, stremioQuery, isMainland, uiLang)
+                        },
+                    )
                 }
             }
         }
@@ -289,12 +299,37 @@ fun DetailScreen(
  * 网页兜底仍带 order=totalrank&duration=2（B站）/ 靠关键词（YouTube），保证功能不落空。
  */
 private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean): String {
-    val kw = "$title $kind"
+    val kw = if (!isMainland && kind == "影评") "$title review -shorts" else "$title $kind"
     val enc = java.net.URLEncoder.encode(kw, "UTF-8")
     return if (isMainland) {
         "https://search.bilibili.com/video?keyword=$enc&order=totalrank&duration=2"
     } else {
         "https://www.youtube.com/results?search_query=$enc"
+    }
+}
+
+/** R74：长影评网页入口——不走客户端深链，直接浏览器打开带长视频过滤的搜索页 */
+private fun openLongReviewWeb(
+    context: android.content.Context,
+    titleCn: String,
+    titleOrig: String,
+    isMainland: Boolean,
+    uiLang: UiLang,
+) {
+    val isCn = uiLang == UiLang.ZH || uiLang == UiLang.HANT
+    val title = if (isCn) titleCn else titleOrig
+    val kindWord = when (uiLang) {
+        UiLang.ZH -> "影评"
+        UiLang.HANT -> "影評"
+        UiLang.EN -> "review"
+        UiLang.JA -> "レビュー"
+        UiLang.KO -> "리뷰"
+    }
+    val url = buildClipSearchUrl(title, kindWord, isMainland)
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: Exception) {
+        Toast.makeText(context, "本机没有浏览器，无法打开搜索页", Toast.LENGTH_SHORT).show()
     }
 }
 

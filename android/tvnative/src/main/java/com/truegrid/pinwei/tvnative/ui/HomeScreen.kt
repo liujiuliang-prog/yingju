@@ -68,6 +68,7 @@ fun RecommendScreen(
     vm: MainViewModel = viewModel(),
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val state by vm.home.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
@@ -110,6 +111,7 @@ fun RecommendScreen(
                 inputMode = inputMode,
                 firstPosterRequester = firstPosterRequester,
                 railRequester = railRequester,
+                contentRequester = contentRequester,
                 onOpenDetail = onOpenDetail,
                 onSelectKind = { vm.selectRecoKind(it) },
                 onNextBatch = { vm.nextRecoBatch() },
@@ -125,15 +127,19 @@ private fun RecommendContent(
     inputMode: TvInputMode,
     firstPosterRequester: FocusRequester,
     railRequester: FocusRequester?,
+    contentRequester: FocusRequester?,
     onOpenDetail: (WorkItem) -> Unit,
     onSelectKind: (String) -> Unit,
     onNextBatch: () -> Unit,
     onFirstFocus: () -> Unit = {},
 ) {
+    val fallbackContentReq = remember { FocusRequester() }
+    val firstContentReq = contentRequester ?: fallbackContentReq
+    val rowRequesters = remember(state.rows) { List(state.rows.size) { FocusRequester() } }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = 12.dp),
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
         item {
@@ -153,11 +159,14 @@ private fun RecommendContent(
                             selected = state.recoKind == key,
                             onClick = { onSelectKind(key) },
                             onFocused = { if (state.recoKind != key) onSelectKind(key) },
-                            // §10 首行 Up 显式路由到左栏，首元素 ← 回左栏
-                            modifier = if (idx == 0) Modifier.focusProperties {
-                                left = railRequester ?: FocusRequester.Cancel
-                                up = railRequester ?: FocusRequester.Cancel
-                            } else Modifier,
+                            // R61：左栏 → 首个类型胶囊，↓ 直达海报区首卡
+                            modifier = if (idx == 0) Modifier
+                                .focusRequester(firstContentReq)
+                                .focusProperties {
+                                    left = railRequester ?: FocusRequester.Cancel
+                                    up = railRequester ?: FocusRequester.Cancel
+                                    down = firstPosterRequester
+                                } else Modifier,
                         )
                     }
                 }
@@ -166,15 +175,26 @@ private fun RecommendContent(
             }
         }
         itemsIndexed(state.rows, key = { _, row -> row.key.ifBlank { row.title } }) { idx, row ->
-            PosterRow(
-                row = row,
-                inputMode = inputMode,
-                firstItemRequester = firstPosterRequester,
-                railRequester = railRequester,
-                isLastRow = idx == state.rows.lastIndex,
-                onOpenDetail = onOpenDetail,
-                onFirstFocus = onFirstFocus,
-            )
+            Column {
+                Text(row.title, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                if (row.subtitle.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(row.subtitle, color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1)
+                }
+                Spacer(Modifier.height(6.dp))
+                // R68/R69：单类型结果自动换行成多行等宽网格，上下键跨行、左右键行内
+                TvPosterGrid(
+                    items = row.items,
+                    onOpenDetail = onOpenDetail,
+                    railRequester = railRequester,
+                    contentRequester = if (idx == 0) firstPosterRequester else rowRequesters[idx],
+                    firstRowUp = if (idx == 0) firstContentReq else null,
+                    lastRowDown = rowRequesters.getOrNull(idx + 1),
+                    onFirstFocus = onFirstFocus,
+                    inputMode = inputMode,
+                    testTagPrefix = "poster_${row.title}",
+                )
+            }
         }
         item { SpacerH(40.dp) }
     }
@@ -226,80 +246,6 @@ private fun RecoChip(
             fontSize = fs(20f),
             fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
         )
-    }
-}
-
-@Composable
-private fun PosterRow(
-    row: ContentRow,
-    inputMode: TvInputMode,
-    firstItemRequester: FocusRequester,
-    railRequester: FocusRequester?,
-    isLastRow: Boolean,
-    onOpenDetail: (WorkItem) -> Unit,
-    onFirstFocus: () -> Unit = {},
-) {
-    val listState = rememberLazyListState()
-    val degradeLevel = rememberScrollDegrade(listState)
-    // R57：焦点所在行的栏目标题同步高亮加粗（参考 Stremio 三层联动）
-    var rowFocused by remember { mutableStateOf(false) }
-
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Text(
-                    text = row.title,
-                    color = if (rowFocused) TvSpec.FocusText else TvSpec.Text,
-                    fontSize = fs(24f),
-                    fontWeight = FontWeight.Bold,
-                )
-                if (row.subtitle.isNotBlank()) {
-                    Spacer(Modifier.size(14.dp))
-                    Text(
-                        text = row.subtitle,
-                        color = TvSpec.AccentLight,
-                        fontSize = fs(16f),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRestorer { firstItemRequester }
-                .draggableRow(listState),
-            state = listState,
-            horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
-            contentPadding = PaddingValues(vertical = 8.dp),
-        ) {
-            items(row.items, key = { it.itemKey }) { item ->
-                PosterCard(
-                    item = item,
-                    onClick = { onOpenDetail(item) },
-                    inputMode = inputMode,
-                    degradeLevel = degradeLevel,
-                    onFocusChanged = { rowFocused = it },
-                    modifier = Modifier
-                        .then(
-                            if (item == row.items.first()) Modifier
-                                .focusRequester(firstItemRequester)
-                                .onFocusChanged { if (it.isFocused) onFirstFocus() }
-                            else Modifier
-                        )
-                        .focusProperties {
-                            if (item == row.items.first()) left = railRequester ?: FocusRequester.Cancel
-                            if (item == row.items.last()) right = FocusRequester.Cancel
-                            // §10 末行 Down 拦截防掉焦
-                            if (isLastRow) down = FocusRequester.Cancel
-                        },
-                    testTag = "poster_${row.title}_${item.id}",
-                )
-            }
-        }
     }
 }
 

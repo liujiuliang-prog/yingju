@@ -14068,7 +14068,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var q = encodeURIComponent;
     var kw = clipKeyword(c, kind);
     if (platform === 'bilibili') return 'https://search.bilibili.com/video?keyword=' + q(kw) + '&order=totalrank&duration=2';
-    return 'https://www.youtube.com/results?search_query=' + q(kw);
+    // R74：YouTube 网页长视频入口排除 Shorts
+    return 'https://www.youtube.com/results?search_query=' + q(kind === 'review' ? kw + ' -shorts' : kw);
   }
   function clipSearchUrl(c, kind) {
     return clipSearchUrlFor(c, kind, isMainlandUser() ? 'bilibili' : 'youtube');
@@ -14154,7 +14155,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var links = [];
     links.push({
       label: t('YouTube 片花影评'),
-      href: 'https://www.youtube.com/results?search_query=' + q(kw)
+      href: 'https://www.youtube.com/results?search_query=' + q(kw + ' -shorts')
     });
     links.push({
       label: t('哔哩哔哩片花影评'),

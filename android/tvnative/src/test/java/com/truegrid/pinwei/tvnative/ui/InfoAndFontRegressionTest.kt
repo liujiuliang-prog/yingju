@@ -53,7 +53,8 @@ class InfoAndFontRegressionTest {
             }
             // 六个一级栏目（趋势 / 筛选 / 推荐 / 库 / 我的 / 搜索）按现行五语名与顺序出现在首块
             val first = blocks.first().second
-            val tabKeys = listOf("trend_title", "tab_discover", "tab_recommend", "tab_library", "me_title", "tab_search")
+            // R70：搜索第 4 项（推荐之后、库之前）
+            val tabKeys = listOf("trend_title", "tab_discover", "tab_recommend", "tab_search", "tab_library", "me_title")
             var lastIdx = -1
             tabKeys.forEach { key ->
                 val label = I18n.t(lang, key)

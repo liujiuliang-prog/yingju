@@ -91,15 +91,17 @@ class DpadFocusNavTest {
     }
 
     @Test
-    fun dpadLeftRightMovesFocusBetweenPostersNotScroll() {
+    fun dpadLeftRightMovesFocusWithinRowAndDownCrossesRows() {
         setHome(seededVm())
+        // R68/R69：等宽网格行内左右移动焦点，不靠滚动海报
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         rule.onNodeWithTag("poster_我猜你喜欢的电影_2").assertIsFocused()
         rule.onNodeWithTag("poster_我猜你喜欢的电影_1").assertIsNotFocused()
-        dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("poster_我猜你喜欢的电影_3").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
-        rule.onNodeWithTag("poster_我猜你喜欢的电影_2").assertIsFocused()
+        rule.onNodeWithTag("poster_我猜你喜欢的电影_1").assertIsFocused()
+        // ↓ 跨行到下一行同列（测试环境 2 列，第 3 部在第二行首列）
+        dpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        rule.onNodeWithTag("poster_我猜你喜欢的电影_3").assertIsFocused()
     }
 
     @Test
@@ -111,12 +113,14 @@ class DpadFocusNavTest {
     }
 
     @Test
-    fun dpadRightFromRailReachesQrAndBack() {
+    fun dpadRightFromRailReachesContentAndBack() {
         setHome(seededVm())
         dpad(KeyEvent.KEYCODE_DPAD_LEFT) // 先回左栏（当前选中项）
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("topbar_qr").assertIsFocused()
+        // R61/R67：取消常驻顶栏，左栏 → 直达内容区首个焦点元素（推荐类型胶囊）
+        assertEquals(1, rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().size)
+        rule.onNodeWithText("电影").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
     }
@@ -129,13 +133,12 @@ class DpadFocusNavTest {
             rule.onNodeWithTag("rail_${tab.name}").performSemanticsAction(SemanticsActions.OnClick)
             rule.waitForIdle()
         }
-        // 回到推荐栏并真实聚焦，→ 应进顶栏二维码（左栏→内容区链路仍通）
         rule.onNodeWithTag("rail_Recommend").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithTag("rail_Recommend").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("topbar_qr").assertIsFocused()
+        rule.onNodeWithText("电影").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("rail_Recommend").assertIsFocused()
     }

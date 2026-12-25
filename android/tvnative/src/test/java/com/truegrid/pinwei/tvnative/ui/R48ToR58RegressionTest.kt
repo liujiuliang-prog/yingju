@@ -46,7 +46,7 @@ class R48ToR58RegressionTest {
     )
 
     @Test
-    fun searchEmptyStateIsTwoColumnsHistoryAndHotWithEmbeddedSubmit() {
+    fun searchEmptyStateShowsHistoryOnlyAndHidesHotAndQrBelowBar() {
         val vm = vm()
         vm.addSearchHistory("测试片A")
         vm.seedHotSearchesForTest(
@@ -63,12 +63,13 @@ class R48ToR58RegressionTest {
         rule.onNodeWithTag("search_submit").assertExists()
         rule.onAllNodesWithText("搜索 ▶").assertCountEquals(0)
         rule.onAllNodesWithText("人名").assertCountEquals(0)
-        // R50：左历史 / 右热搜，各最多 10 项
+        // R76：热搜暂隐藏，等后端按「语言 × 区域」备好前十榜后再开放
         rule.onNodeWithText("搜索历史").assertExists()
-        rule.onNodeWithText("热搜").assertExists()
-        rule.onNodeWithText("热搜10").assertExists()
-        rule.onAllNodesWithText("热搜11").assertCountEquals(0)
+        rule.onAllNodesWithText("热搜").assertCountEquals(0)
+        rule.onAllNodesWithText("热搜10").assertCountEquals(0)
         rule.onNodeWithText("测试片A").assertExists()
+        // R72：游客态不显示二维码；登录态二维码才出现在搜索栏下方（另测）
+        rule.onAllNodesWithText("扫码利用手机输入").assertCountEquals(0)
     }
 
     @Test
@@ -102,7 +103,9 @@ class R48ToR58RegressionTest {
             }
         }
         rule.waitForIdle()
-        // 输入查询词（仅回填本地输入框，不触发网络）
+        // R73：焦点移入搜索框仅高亮，须按 OK（clickable）才进入编辑态
+        rule.onNodeWithText("输入片名 / 演员 / 导演").performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("输入片名 / 演员 / 导演").performTextInput("测试")
         rule.waitForIdle()
         // R51：自动按类型分类（纯函数逐类核对），UI 无 scope 行

@@ -285,35 +285,35 @@ internal fun infoBlocks(
 
     InfoKind.HelpFeedback -> when (lang) {
         UiLang.ZH -> listOf(
-            "六个栏目" to "左侧六个栏目，依次为「趋势 / 筛选 / 推荐 / 库 / 我的 / 搜索」。遥控器方向键移动焦点即生效、无需再按 OK 确认：移到哪个栏目就切换哪个栏目，移到哪个筛选项就立即选中；返回键回到上一层。",
+            "六个栏目" to "左侧六个栏目，依次为「趋势 / 筛选 / 推荐 / 搜索 / 库 / 我的」。遥控器方向键移动焦点即生效、无需再按 OK 确认：移到哪个栏目就切换哪个栏目，移到哪个筛选项就立即选中；返回键回到上一层。",
             "浏览内容" to "「趋势」看热门与榜单；「筛选」按类型、年代、地区、语言、题材组合筛选；「推荐」按你的口味推荐，可「换一批」；「库」看喜欢的作品与影人。",
             "进入详情" to "焦点停在作品海报上按 OK 进入详情，看简介、演职员、题材，并标记喜欢 / 一般般 / 不喜欢 / 已观看。",
             "登录" to "游客可在「我的 → 账号管理」或「切换账号」里选「扫码登录」（手机版扫一扫）或账号密码登录；登录后标记与口味档案跨设备同步。",
             "反馈投诉" to "在「我的 → 反馈/投诉」填写内容与联系方式，提交时自动附带当前用户名；也可在手机端「我提交的反馈」查看进度。",
         )
         UiLang.HANT -> listOf(
-            "六個欄目" to "左側六個欄目，依次為「趨勢 / 篩選 / 推薦 / 庫 / 我的 / 搜尋」。遙控器方向鍵移動焦點即生效、無需再按 OK 確認：移到哪個欄目就切換哪個欄目，移到哪個篩選選項就立即選中；返回鍵回到上一層。",
+            "六個欄目" to "左側六個欄目，依次為「趨勢 / 篩選 / 推薦 / 搜尋 / 庫 / 我的」。遙控器方向鍵移動焦點即生效、無需再按 OK 確認：移到哪個欄目就切換哪個欄目，移到哪個篩選選項就立即選中；返回鍵回到上一層。",
             "瀏覽內容" to "「趨勢」看熱門與榜單；「篩選」按類型、年代、地區、語言、題材組合篩選；「推薦」按你的口味推薦，可「換一批」；「庫」看喜歡的作品與影人。",
             "進入詳情" to "焦點停在作品海報上按 OK 進入詳情，看簡介、演職員、題材，並標記喜歡 / 一般般 / 不喜歡 / 已觀看。",
             "登入" to "訪客可在「我的 → 帳號管理」或「切換帳號」裡選「掃碼登入」（手機版掃一掃）或帳號密碼登入；登入後標記與口味檔案跨裝置同步。",
             "回饋投訴" to "在「我的 → 回饋/投訴」填寫內容與聯絡方式，提交時自動附帶目前用戶名；也可在手機端「我提交的回饋」查看進度。",
         )
         UiLang.EN -> listOf(
-            "Six columns" to "The left rail has six columns in order: Trending / Filter / Recommend / Library / Me / Search. With a remote, moving focus is the confirmation — no OK needed to switch columns or pick filter options. Back returns to the previous level.",
+            "Six columns" to "The left rail has six columns in order: Trending / Filter / Recommend / Search / Library / Me. With a remote, moving focus is the confirmation — no OK needed to switch columns or pick filter options. Back returns to the previous level.",
             "Browsing" to "Trending shows popular titles and charts; Filter combines type, decade, region, language and genre; Recommend suggests by your taste with Refresh; Library holds liked titles and people.",
             "Details" to "With focus on a poster, press OK to open details: overview, cast & crew, genres, and mark Like / Meh / Dislike / Watched.",
             "Sign in" to "Guests can choose Scan to Sign In (scan with the phone app) or sign in with password under Me → Account Management or Switch Account. Marks and taste profile sync across devices after sign-in.",
             "Feedback" to "Write your message and contact under Me → Feedback / Complaints; your username is attached automatically. You can track progress in My Feedback on the phone app.",
         )
         UiLang.JA -> listOf(
-            "6つのカラム" to "左側の 6 つのカラムは「トレンド / 絞り込み / おすすめ / ライブラリ / マイページ / 検索」の順です。方向キーでフォーカスを動かすだけで即決定し、OK は不要です。戻るキーで前の階層に戻ります。",
+            "6つのカラム" to "左側の 6 つのカラムは「トレンド / 絞り込み / おすすめ / 検索 / ライブラリ / マイページ」の順です。方向キーでフォーカスを動かすだけで即決定し、OK は不要です。戻るキーで前の階層に戻ります。",
             "コンテンツを見る" to "「トレンド」は人気とランキング、「絞り込み」は種類・年代・地域・言語・ジャンルで絞り込み、「おすすめ」は好みに合わせた提案と「更新」、「ライブラリ」は好きな作品と人物です。",
             "詳細へ" to "ポスターにフォーカスして OK を押すと詳細を開き、あらすじ・出演者・ジャンルを確認し、「好き / 普通 / 嫌い / 視聴済み」を付けられます。",
             "ログイン" to "ゲストは「マイページ → アカウント管理」または「アカウント切替」で「QRログイン」（スマホアプリでスキャン）かパスワードログインを選べます。ログイン後、評価と好みは端末間で同期されます。",
             "フィードバック" to "「マイページ → フィードバック・ご意見」で内容と連絡先を入力すると、ユーザー名が自動で付与されます。スマホ版の「送信したご意見」で進捗を確認できます。",
         )
         UiLang.KO -> listOf(
-            "여섯 개 열" to "왼쪽 여섯 개 열은 「트렌드 / 필터 / 추천 / 보관함 / 마이페이지 / 검색」 순서입니다. 방향키로 초점을 옮기면 바로 적용되며 OK를 누를 필요가 없습니다. 뒤로 키는 이전 단계로 돌아갑니다.",
+            "여섯 개 열" to "왼쪽 여섯 개 열은 「트렌드 / 필터 / 추천 / 검색 / 보관함 / 마이페이지」 순서입니다. 방향키로 초점을 옮기면 바로 적용되며 OK를 누를 필요가 없습니다. 뒤로 키는 이전 단계로 돌아갑니다.",
             "콘텐츠 보기" to "「트렌드」는 인기와 차트, 「필터」는 유형·연대·지역·언어·장르 조합, 「추천」은 취향 기반 추천과 「새로고침」, 「보관함」은 좋아하는 작품과 인물입니다.",
             "상세 보기" to "포스터에 포커스를 두고 OK를 누르면 상세가 열리며 줄거리·출연진·장르를 보고 「좋아요 / 보통 / 싫어요 / 봤어요」를 표시할 수 있습니다.",
             "로그인" to "게스트는 「마이 → 계정 관리」 또는 「계정 전환」에서 「QR 로그인」(휴대폰 앱으로 스캔) 또는 비밀번호 로그인을 선택할 수 있습니다. 로그인하면 평가와 취향 프로필이 기기 간 동기화됩니다.",

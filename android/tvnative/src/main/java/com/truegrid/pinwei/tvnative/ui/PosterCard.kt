@@ -41,6 +41,7 @@ import android.provider.Settings
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -63,16 +64,15 @@ fun PosterCard(
     inputMode: TvInputMode = TvInputMode.Dpad,
     degradeLevel: ScrollDegradeLevel = ScrollDegradeLevel.NORMAL,
     onFocusChanged: (Boolean) -> Unit = {},
+    /** R68：等宽铺满网格时由父容器计算的实际卡宽；默认沿用 10-foot 标准宽度 */
+    cardWidth: Dp = TvSpec.CardWidth,
 ) {
     var focused by remember { mutableStateOf(false) }
     val anchorRequester = remember { FocusRequester() }
-    val (hovered, hoverModifier) = rememberTvCardHoverState()
 
-    // 单一激活源：按当前主输入模式决定谁高亮（方案核心）
-    val isVisuallyActive = when (inputMode) {
-        TvInputMode.Dpad -> focused
-        TvInputMode.Pointer -> hovered
-    }
+    // R62：鼠标移动只移光标、不抢焦点；点左键时 clickable 内 requestFocus 才定焦点。
+    // 因此高亮唯一来源是系统焦点，与遥控器「移动即焦点」两套语义彻底分开。
+    val isVisuallyActive = focused
     val tier = rememberDebouncedCardActivation(isVisuallyActive, degradeLevel)
 
     // 设计书 A9：系统开启「减弱动效」时缩放动画时长归零
@@ -90,9 +90,10 @@ fun PosterCard(
     val shape = RoundedCornerShape(10.dp)
     val imageUrl = posterUrlForTier(item.poster, tier, PinweiTvApp.isLowMemoryDevice(context))
 
+    val posterHeight = cardWidth * 1.45f
     Column(
         modifier = modifier
-            .width(TvSpec.CardWidth)
+            .width(cardWidth)
             .focusRequester(anchorRequester)
             // R33：单一 focus target（由末尾 clickable 提供），不再叠加 .focusable(true)，
             // 保证 focusRequester/焦点态/clickable 指向同一个节点。
@@ -100,7 +101,6 @@ fun PosterCard(
                 focused = it.isFocused
                 onFocusChanged(it.isFocused)
             }
-            .then(hoverModifier)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             // 设计书 A9：TalkBack 读片名 + 焦点态写入 semantics
             .semantics { contentDescription = item.title; focused = focused }
@@ -130,8 +130,8 @@ fun PosterCard(
     ) {
         Box(
             modifier = Modifier
-                .width(TvSpec.CardWidth)
-                .height(TvSpec.CardHeight)
+                .width(cardWidth)
+                .height(posterHeight)
                 .background(TvSpec.FocusBg),
             contentAlignment = Alignment.Center,
         ) {
@@ -150,7 +150,7 @@ fun PosterCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(Color.Transparent, Color(0xCC000000)),
-                            startY = 0.6f * TvSpec.CardHeight.value,
+                            startY = 0.6f * posterHeight.value,
                         )
                     ),
                 contentAlignment = Alignment.BottomStart,

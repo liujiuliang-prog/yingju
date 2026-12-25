@@ -46,16 +46,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * 一级栏目（R49 定稿：搜索入口从内容区顶栏移入左栏成为第 6 项，点击/焦点移入即打开搜索页）。
- * 前 5 项仍与手机底栏同序同名：趋势 / 筛选 / 推荐 / 库 / 我的；第 6 项为搜索。
+ * 一级栏目（R70 定稿：搜索置于「推荐」之下、「库」之上，第 4 项）。
+ * 顺序：趋势 / 筛选 / 推荐 / 搜索 / 库 / 我的；手机底栏保持 5 项、搜索在顶栏（按端适配）。
  */
 enum class RailTab(val labelKey: String, val glyph: String) {
     Trend("tab_trend", "trend"),
     Discover("tab_discover", "filter"),
     Recommend("tab_recommend", "home"),
+    Search("tab_search", "search"),
     Library("tab_library", "library"),
     AccountHelp("tab_me", "me"),
-    Search("tab_search", "search"),
     ;
 
     @Composable
@@ -158,8 +158,8 @@ private fun RailNavItem(
     // R33：focusRequester 必须位于唯一 focus target（clickable）之前，否则 requester 悬空不生效
     if (attachRequester != null) mod = mod.focusRequester(attachRequester)
     mod = mod
-        // focusProperties / onFocusChanged 与 clickable 共用同一个 focus target
-        .focusProperties { right = contentRequester }
+        // 仅当前选中项显式指向内容区入口，避免非选中项（如切换瞬间）引用未 attach 的 requester
+        .focusProperties { if (attachRequester != null) right = contentRequester }
         .padding(vertical = 10.dp, horizontal = 4.dp)
         .testTag("rail_${tab.name}")
         .semantics {

@@ -9485,7 +9485,8 @@ function clipSearchUrlFor(c,kind,platform){
   const q=encodeURIComponent;
   const kw=clipKeyword(c,kind);
   if(platform==='bilibili')return 'https://search.bilibili.com/video?keyword='+q(kw)+'&order=totalrank&duration=2';
-  return 'https://www.youtube.com/results?search_query='+q(kw);
+  // R74：YouTube 网页长视频入口排除 Shorts
+  return 'https://www.youtube.com/results?search_query='+q(kind==='review'?kw+' -shorts':kw);
 }
 function clipSearchUrl(c,kind){ return clipSearchUrlFor(c,kind,isMainlandUser()?'bilibili':'youtube'); }
 /* R30：用户明确点选平台（YouTube / 哔哩哔哩）；本机对应客户端（含第三方）则带词调起搜索页，
@@ -9545,7 +9546,7 @@ function videoSearchLinks(c){
   const kw=(String(title||'').trim()+' '+clipBothWord()).trim();
   const links=[];
   // R30：兜底链接同时给出 YouTube 与哔哩哔哩（关键词跟随界面语言），不再按地区写死单一平台。
-  links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(kw)});
+  links.push({label:t('YouTube 片花影评'),href:'https://www.youtube.com/results?search_query='+q(kw+' -shorts')});
   links.push({label:t('哔哩哔哩片花影评'),href:'https://search.bilibili.com/video?keyword='+q(kw)+'&order=totalrank&duration=2'});
   links.push({label:t('豆瓣影片页'),href:'https://search.douban.com/movie/subject_search?search_text='+q(cn)});
   return links;

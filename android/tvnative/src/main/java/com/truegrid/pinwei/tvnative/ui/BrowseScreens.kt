@@ -138,57 +138,30 @@ private fun Chip(
 }
 
 /**
- * T8/T10 海报结果区：按可用宽度自适应每行 4~6 部、分行显示，不塞成一行。
- * 左栏收窄后内容区变宽，列数自动增加；每行最左卡按 ← 回左栏，
- * 最左列按 ← 回到左栏（T1 双向焦点）。
+ * R68/R69/R65：海报结果区统一走自适应等宽网格——每行整数张铺满、不露半张/黑边，
+ * 上下键跨行、左右键行内移动，焦点可触达全部作品。
  */
 @Composable
 private fun ResultRow(
     items: List<WorkItem>,
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
+    firstRowUp: FocusRequester? = null,
+    lastRowDown: FocusRequester? = null,
+    onFirstFocus: () -> Unit = {},
+    testTagPrefix: String? = null,
 ) {
-    BoxWithConstraints {
-        val usable = maxWidth - TvSpec.SafeHorizontal * 2 - 64.dp
-        val columns = ((usable + TvSpec.CardSpacing) / (TvSpec.CardWidth + TvSpec.CardSpacing))
-            .toInt().coerceIn(4, 6)
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items.chunked(columns).forEach { line ->
-                ResultLine(line, onOpenDetail, railRequester)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ResultLine(
-    items: List<WorkItem>,
-    onOpenDetail: (WorkItem) -> Unit,
-    railRequester: FocusRequester?,
-) {
-    val listState = rememberLazyListState()
-    val firstRequester = remember { FocusRequester() }
-    LazyRow(
-        modifier = Modifier
-            .focusRestorer { firstRequester }
-            .draggableRow(listState),
-        state = listState,
-        horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
-        contentPadding = PaddingValues(vertical = 8.dp),
-    ) {
-        items(items, key = { it.itemKey }) { item ->
-            PosterCard(
-                item = item,
-                onClick = { onOpenDetail(item) },
-                inputMode = TvInputMode.Dpad,
-                modifier = Modifier
-                    .then(if (item == items.first()) Modifier.focusRequester(firstRequester) else Modifier)
-                    .then(if (item == items.first() && railRequester != null) {
-                        Modifier.focusProperties { left = railRequester }
-                    } else Modifier),
-            )
-        }
-    }
+    TvPosterGrid(
+        items = items,
+        onOpenDetail = onOpenDetail,
+        railRequester = railRequester,
+        contentRequester = contentRequester,
+        firstRowUp = firstRowUp,
+        lastRowDown = lastRowDown,
+        onFirstFocus = onFirstFocus,
+        testTagPrefix = testTagPrefix,
+    )
 }
 
 /** 加载 / 空态 / 失败态（R47：失败给红色原因 + 重试按钮，不伪装成空数据） */
@@ -240,7 +213,9 @@ fun DiscoverScreen(
     vm: MainViewModel,
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
+    val firstPosterRequester = remember { FocusRequester() }
     val browse by vm.browse.collectAsState()
     val genreOptions by vm.genreOptions.collectAsState()
     var type by remember { mutableStateOf("movie") }
@@ -409,18 +384,30 @@ fun DiscoverScreen(
             .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
             .verticalScroll(rememberScrollState()),
     ) {
-        DpadFilterPanel(
+        CompactFilterBar(
             dimensions = dimensions,
             railRequester = railRequester,
-            onActiveKey = { if (it == "more") moreExpanded = true },
+            contentRequester = contentRequester,
+            posterRequester = firstPosterRequester,
+            posterReady = !browse.loading && browse.message == null && browse.works.isNotEmpty(),
+            onActiveKey = {
+                if (it == "more") {
+                    moreExpanded = true
+                    "lang"
+                } else it
+            },
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         if (browse.loading || browse.message != null) {
             BrowseStatus(browse.loading, browse.message, browse.failed) {
                 lastBody?.let { vm.doFilter(it) } ?: submit()
             }
         } else {
-            ResultRow(browse.works, onOpenDetail, railRequester)
+            ResultRow(
+                browse.works, onOpenDetail, railRequester,
+                contentRequester = firstPosterRequester,
+                firstRowUp = contentRequester,
+            )
         }
     }
 }
@@ -442,12 +429,14 @@ internal fun classifySearchWorks(works: List<WorkItem>): List<SearchResultSectio
 }
 
 /**
- * 搜索页（R49/R50/R51/R52/R54/R48 定稿）：
- * - 入口在左栏第 6 项「搜索」，点击/焦点移入即进入本页；
- * - 搜索栏右侧内嵌 🔎 提交按钮（不在下方另设 scope 行与 ▶ 按钮）；
- * - 空查询：左右两栏，左「搜索历史」最多 10 条、右「热搜」最多 10 条 + 扫码写字板入口；
- * - 手机远程输入（R48）：只回填到搜索栏，不自动替用户提交，按 🔎 才真正检索；
- * - 有查询：统一 scope=all 请求，结果按类型自动分类呈现，检索失败明确报错可重试。
+ * 搜索页（R70/R72/R73/R75/R76/R48/R51/R52/R54 定稿）：
+ * - 入口在左栏第 4 项「搜索」，点击/焦点移入即进入本页；
+ * - R73：焦点移到搜索框**仅高亮、不弹系统输入法**，按 OK 才进入输入态唤出输入法；
+ * - 搜索栏右侧内嵌 🔎 提交按钮，支持输入法搜索键；
+ * - R72：已登录态二维码只显示在搜索页搜索栏下方，不占顶端一行；
+ * - R76：热搜暂隐藏（后台按「语言 × 区域」备好前十榜后再开放），空查询显示搜索历史；
+ * - R48：手机写字板文字回填搜索栏，由用户按 🔎 提交；
+ * - R51/R52：统一 scope=all 请求，结果按类型自动分类，检索失败明确报错可重试。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -458,17 +447,30 @@ fun SearchScreen(
     onRemoteInput: () -> Unit,
     auth: AuthState,
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     val history by vm.searchHistory.collectAsState()
     val hotGroups by vm.hotSearchGroups.collectAsState()
     var query by remember { mutableStateOf("") }
-    val firstLeft = Modifier.focusProperties { left = railRequester ?: FocusRequester.Cancel }
+    var editing by remember { mutableStateOf(false) }
+    val displayRequester = remember { FocusRequester() }
+    val fallbackContent = remember { FocusRequester() }
+    val firstContent = contentRequester ?: fallbackContent
+    val editRequester = remember { FocusRequester() }
+    val qrRequester = remember { FocusRequester() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val firstLeft = Modifier.focusProperties {
+        left = railRequester ?: FocusRequester.Cancel
+        up = railRequester ?: FocusRequester.Cancel
+    }
 
-    LaunchedEffect(Unit) { vm.loadHotSearches() }
+    // R76：热搜暂隐藏；后端按「语言 × 区域」备好前十榜后再打开此开关
+    val hotSearchReady = false
 
     fun runSearch(q: String) {
         if (q.isBlank()) return
+        editing = false
         query = q
         vm.addSearchHistory(q)
         vm.doSearch(q, "all")
@@ -478,14 +480,21 @@ fun SearchScreen(
     LaunchedEffect(remoteQuery) {
         remoteQuery?.let { q ->
             if (q.isNotBlank()) {
-                // R48：手机写字板文字回填 TV 搜索栏，由用户按 🔎 提交
                 query = q
                 vm.consumeRemoteQuery()
             }
         }
     }
 
-    val hotItems = remember(hotGroups) { hotGroups.flatMap { it.items }.distinctBy { it.itemKey }.take(10) }
+    LaunchedEffect(editing) {
+        if (editing) {
+            runCatching { editRequester.requestFocus() }
+            runCatching {
+                val imm = context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                imm?.showSoftInput(null, 0)
+            }
+        }
+    }
 
     Column(
         Modifier
@@ -498,23 +507,60 @@ fun SearchScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text(t("search_placeholder")) },
-                singleLine = true,
-                modifier = Modifier.weight(1f).then(firstLeft),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = TvSpec.Card,
-                    unfocusedContainerColor = TvSpec.Card,
-                    focusedTextColor = TvSpec.Text,
-                    unfocusedTextColor = TvSpec.Text,
-                    focusedIndicatorColor = TvSpec.FocusOutline,
-                    cursorColor = TvSpec.Accent,
-                ),
-            )
+            if (editing) {
+                TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(t("search_placeholder")) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).focusRequester(editRequester).then(firstLeft),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = TvSpec.Card,
+                        unfocusedContainerColor = TvSpec.Card,
+                        focusedTextColor = TvSpec.Text,
+                        unfocusedTextColor = TvSpec.Text,
+                        focusedIndicatorColor = TvSpec.FocusOutline,
+                        cursorColor = TvSpec.Accent,
+                    ),
+                )
+            } else {
+                // R73：焦点移入仅高亮；按 OK 才进入编辑态并唤出系统输入法
+                var fieldFocused by remember { mutableStateOf(false) }
+                val shape = RoundedCornerShape(12.dp)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(shape)
+                        .background(TvSpec.Card)
+                        .border(
+                            width = if (fieldFocused) 2.dp else 1.dp,
+                            color = if (fieldFocused) TvSpec.FocusOutline else TvSpec.Border,
+                            shape = shape,
+                        )
+                        .graphicsLayer { val s = if (fieldFocused) 1.02f else 1f; scaleX = s; scaleY = s }
+                        .focusRequester(displayRequester)
+                        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+                        .focusProperties {
+                            left = railRequester ?: FocusRequester.Cancel
+                            up = railRequester ?: FocusRequester.Cancel
+                            down = if (auth.isLoggedIn) qrRequester else FocusRequester.Cancel
+                        }
+                        .onFocusChanged { fieldFocused = it.isFocused }
+                        .clickable { editing = true }
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (query.isBlank()) t("search_placeholder") else query,
+                        color = if (query.isBlank()) TvSpec.Dim else TvSpec.FocusText,
+                        fontSize = fs(20f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             TvButton(
                 "🔎",
                 primary = true,
@@ -522,50 +568,56 @@ fun SearchScreen(
                 modifier = Modifier.testTag("search_submit"),
             )
         }
+        // R72：已登录后二维码仅搜索页内、放搜索栏下方，不占顶端一行
+        if (auth.isLoggedIn) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                QrIconButton(
+                    onClick = onRemoteInput,
+                    modifier = Modifier
+                        .focusRequester(qrRequester)
+                        .focusProperties {
+                            left = railRequester ?: FocusRequester.Cancel
+                            up = if (editing) FocusRequester.Cancel else displayRequester
+                            down = FocusRequester.Cancel
+                        },
+                )
+                Text(opt("qr_scan"), color = TvSpec.Dim, fontSize = fs(17f))
+            }
+        }
         Spacer(Modifier.height(18.dp))
         if (query.isBlank()) {
-            // R50：左右两栏，左历史 / 右热搜，各最多 10 条
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle(t("search_history"))
-                        Spacer(Modifier.width(12.dp))
-                        if (history.isNotEmpty()) {
-                            Chip(t("clear"), selected = false, onClick = { vm.clearSearchHistory() })
-                        }
+            // R76：热搜暂隐藏，等后台按「语言 × 区域」备好前十榜再开放；仅显示搜索历史
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(t("search_history"))
+                    Spacer(Modifier.width(12.dp))
+                    if (history.isNotEmpty()) {
+                        Chip(t("clear"), selected = false, onClick = { vm.clearSearchHistory() })
                     }
-                    Spacer(Modifier.height(10.dp))
-                    if (history.isEmpty()) {
-                        Text(opt("no_source_data"), color = TvSpec.Dim, fontSize = fs(18f))
-                    } else {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            history.take(10).forEach { h ->
-                                Chip(h, selected = false, onClick = { runSearch(h) })
-                            }
+                }
+                if (history.isEmpty()) {
+                    Text(opt("no_source_data"), color = TvSpec.Dim, fontSize = fs(18f))
+                } else {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        history.take(10).forEach { h ->
+                            Chip(h, selected = false, onClick = { runSearch(h) })
                         }
                     }
                 }
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle(t("hot_search"))
-                        Spacer(Modifier.width(12.dp))
-                        if (auth.isLoggedIn) QrIconButton(onClick = onRemoteInput)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    if (hotItems.isEmpty()) {
-                        Text(opt("no_source_data"), color = TvSpec.Dim, fontSize = fs(18f))
-                    } else {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            hotItems.take(10).forEach { w ->
+                // R75/R76：后台就绪后在此按「热搜电影 / 热搜电视剧 / 热搜综艺」三组分别展示，
+                // 每组取用户所在区域前十、用用户语言显示标题（一律用「区域」口径）。
+                if (hotSearchReady && hotGroups.isNotEmpty()) {
+                    hotGroups.forEach { g ->
+                        SectionTitle(opt(g.labelKey))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            g.items.take(10).forEach { w ->
                                 Chip(w.title, selected = false, onClick = { onOpenDetail(w) })
                             }
                         }
@@ -581,7 +633,7 @@ fun SearchScreen(
                     item {
                         SectionTitle(opt(sec.labelKey))
                         Spacer(Modifier.height(8.dp))
-                        ResultRow(sec.works, onOpenDetail, railRequester)
+                        ResultRow(sec.works, onOpenDetail, railRequester, firstRowUp = firstContent)
                     }
                 }
                 if (browse.people.isNotEmpty()) {
@@ -647,10 +699,15 @@ fun LibraryScreen(
     onPasswordLogin: () -> Unit,
     onOpenPerson: (String, String) -> Unit = { _, _ -> },
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
     var tab by remember { mutableStateOf("all") }
+    var personHint by remember { mutableStateOf<String?>(null) }
+    val firstPosterRequester = remember { FocusRequester() }
+    val fallbackContent = remember { FocusRequester() }
+    val firstContent = contentRequester ?: fallbackContent
     LaunchedEffect(auth.isLoggedIn) { vm.loadLibrary() }
 
     val filtered = remember(tab, browse.markedWorks) {
@@ -670,9 +727,12 @@ fun LibraryScreen(
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
         val firstLeft = Modifier
-            .focusProperties { left = railRequester ?: FocusRequester.Cancel }
+            .focusProperties { left = railRequester ?: FocusRequester.Cancel; up = railRequester ?: FocusRequester.Cancel }
         if (!auth.isLoggedIn) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().then(firstLeft)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize().then(firstLeft).focusRequester(firstContent),
+            ) {
                 Text(t("login_sync_hint"), color = TvSpec.Dim, fontSize = fs(20f))
                 Spacer(Modifier.height(18.dp))
                 TvButton(t("scan_login"), primary = true, onClick = onScanLogin)
@@ -681,10 +741,21 @@ fun LibraryScreen(
             }
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LIBRARY_TABS.forEachIndexed { idx, key -> Chip(libTabLabel(key), selected = tab == key, onClick = { tab = key },
-                    modifier = if (idx == 0) firstLeft else Modifier,
-                    // R44：焦点移到哪个库分类即切到哪个分类
-                    onFocused = { if (tab != key) tab = key }) }
+                LIBRARY_TABS.forEachIndexed { idx, key ->
+                    Chip(
+                        libTabLabel(key), selected = tab == key,
+                        onClick = { tab = key },
+                        modifier = if (idx == 0) {
+                            firstLeft
+                                .focusRequester(firstContent)
+                                .focusProperties {
+                                    down = if (filtered.isNotEmpty()) firstPosterRequester else FocusRequester.Cancel
+                                }
+                        } else Modifier,
+                        // R44：焦点移到哪个库分类即切到哪个分类
+                        onFocused = { if (tab != key) tab = key },
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
             if (browse.loading) {
@@ -696,12 +767,20 @@ fun LibraryScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(opt("liked_people_hint"), color = TvSpec.Dim, fontSize = fs(18f))
+                        personHint?.let { Text(it, color = Color(0xFFE88B8B), fontSize = fs(17f)) }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             people.forEach { name ->
-                                Chip(name, selected = false, onClick = {
-                                    val pid = TasteGraph.personId(name)
-                                    if (!pid.isNullOrBlank()) onOpenPerson(pid, name)
-                                })
+                                PersonChip(
+                                    name = name,
+                                    onClick = {
+                                        val pid = TasteGraph.personId(name)
+                                        if (pid.isNullOrBlank()) personHint = "暂时查不到「$name」的资料，可到搜索页按姓名查找"
+                                        else {
+                                            personHint = null
+                                            onOpenPerson(pid, name)
+                                        }
+                                    },
+                                )
                             }
                         }
                     }
@@ -715,9 +794,60 @@ fun LibraryScreen(
                 }
                 BrowseStatus(false, hint)
             } else {
-                ResultRow(filtered, onOpenDetail, railRequester)
+                // R65：全量作品走等宽网格，焦点可逐行向下触达全部条目
+                ResultRow(
+                    filtered, onOpenDetail, railRequester,
+                    contentRequester = firstPosterRequester,
+                    firstRowUp = contentRequester,
+                )
             }
         }
+    }
+}
+
+/** R66：喜欢的明星圆形头像/首字占位，避免无头像时一片空白，且空 id 不崩溃 */
+@Composable
+private fun PersonChip(name: String, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Row(
+        Modifier
+            .clip(shape)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (focused) TvSpec.Accent else TvSpec.Accent.copy(alpha = 0.35f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                color = if (focused) TvSpec.OnAccent else TvSpec.Text,
+                fontSize = fs(20f),
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Text(
+            name,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
+            fontSize = fs(19f),
+            fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -797,7 +927,9 @@ fun TrendScreen(
     vm: MainViewModel,
     onOpenDetail: (WorkItem) -> Unit,
     railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
 ) {
+    val firstPosterRequester = remember { FocusRequester() }
     val trend by vm.trend.collectAsState()
     val tabs = vm.trendTabs
     var mode by remember { mutableStateOf("hot") }        // hot / chart
@@ -883,8 +1015,14 @@ fun TrendScreen(
             .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
             .verticalScroll(rememberScrollState()),
     ) {
-        DpadFilterPanel(dimensions = dimensions, railRequester = railRequester)
-        Spacer(Modifier.height(14.dp))
+        CompactFilterBar(
+            dimensions = dimensions,
+            railRequester = railRequester,
+            contentRequester = contentRequester,
+            posterRequester = firstPosterRequester,
+            posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
+        )
+        Spacer(Modifier.height(12.dp))
         if (trend.loading) {
             BrowseStatus(true, null)
         } else if (trend.message != null && trend.works.isEmpty()) {
@@ -900,7 +1038,11 @@ fun TrendScreen(
                 }
                 Text("$heading · ${trend.total}", color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                ResultRow(trend.works, onOpenDetail, railRequester)
+                ResultRow(
+                    trend.works, onOpenDetail, railRequester,
+                    contentRequester = firstPosterRequester,
+                    firstRowUp = contentRequester,
+                )
             }
         }
     }

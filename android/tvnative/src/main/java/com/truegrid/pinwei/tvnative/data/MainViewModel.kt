@@ -648,6 +648,11 @@ class MainViewModel : ViewModel() {
     internal fun seedBrowseForTest(state: BrowseState) { _browse.value = state }
 
     @androidx.annotation.VisibleForTesting
+    internal fun seedLikedPeopleForTest(actors: List<String>, directors: List<String> = emptyList()) {
+        _likedPeople.value = actors to directors
+    }
+
+    @androidx.annotation.VisibleForTesting
     internal fun seedHotSearchesForTest(groups: List<HotSearchGroup>) { _hotSearchGroups.value = groups }
 
     fun loadHome() {

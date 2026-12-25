@@ -31,8 +31,8 @@ import org.robolectric.annotation.Config
 /**
  * R44 / R45 / R46 回归：
  * - R44：左栏焦点移动即切栏目且全屏唯一焦点；选中的 selected 语义只一项；设置项焦点移入即生效；
- * - R58：趋势/筛选页改为遥控器专用双栏菜单区（左栏维度移动即切换右栏，右栏选项移动即选中），
- *   默认精简，无需 OK 展开/收起/完成；
+ * - R67：趋势/筛选页改为紧凑一行汇总 + 焦点移入就地展开（取代 R58 常驻双栏），
+ *   移动即生效，无需 OK 展开/收起/完成；
  * - R46：地区选项展示中文/本地化标签（华语区/美加…），不再是 huayu / region_huayu 原始码。
  */
 @RunWith(AndroidJUnit4::class)
@@ -86,7 +86,7 @@ class R44ToR46RegressionTest {
     }
 
     @Test
-    fun trendFilterTwoPaneUsesLocalizedLabelsAndFocusSelects() {
+    fun trendFilterCompactBarUsesLocalizedLabelsAndFocusSelects() {
         val vm = MainViewModel().apply {
             skipNetworkForTest = true
             setUiLang("zh")
@@ -97,13 +97,14 @@ class R44ToR46RegressionTest {
             }
         }
         rule.waitForIdle()
-        // R58：左栏维度精简为「类型 / 地区 / 排序」，默认右栏显示当前维度（类型）选项
+        // R67：默认一行紧凑汇总「类型 / 地区 / 排序」，不列出任何选项
         rule.onNodeWithText("类型：", substring = true).assertExists()
         rule.onNodeWithText("地区：", substring = true).assertExists()
         rule.onNodeWithText("排序：", substring = true).assertExists()
+        rule.onAllNodesWithText("华语区").assertCountEquals(0)
         rule.onAllNodesWithText("huayu").assertCountEquals(0)
 
-        // 焦点移到「地区：」即在右栏直接显示本地化地区选项（R44/R58，无需 OK 展开）
+        // 焦点移入「地区：」即就地展开本地化地区选项，无需 OK
         rule.onNodeWithText("地区：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithText("华语区").assertExists()
@@ -111,15 +112,15 @@ class R44ToR46RegressionTest {
         rule.onNodeWithText("欧洲").assertExists()
         rule.onAllNodesWithText("huayu").assertCountEquals(0)
         rule.onAllNodesWithText("region_huayu").assertCountEquals(0)
-        // R58 真实遥控器路径：→ 进入右栏首落点（已选项不误改），↓ 移到「华语区」即选中，无需 OK
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+        // 焦点移到「华语区」即选中（R63 实时生效，无需 OK/完成）
+        rule.onNodeWithText("华语区").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
         rule.onNode(hasText("华语区") and isFocused())
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
     }
 
     @Test
-    fun discoverFilterTwoPaneIsCompactAndMoreExpandsOnFocus() {
+    fun discoverFilterCompactBarAndMoreExpandsOnFocus() {
         val vm = MainViewModel().apply {
             skipNetworkForTest = true
             setUiLang("zh")
@@ -130,35 +131,34 @@ class R44ToR46RegressionTest {
             }
         }
         rule.waitForIdle()
-        // R58：默认仅 3 个维度 + 「更多筛选」，不铺开全部选项
+        // R67：默认仅一行 4 个紧凑胶囊，不铺开全部选项
         rule.onNodeWithText("类型：", substring = true).assertExists()
         rule.onNodeWithText("排序：", substring = true).assertExists()
         rule.onNodeWithText("地区：", substring = true).assertExists()
-        rule.onNodeWithText("更多筛选：", substring = true).assertExists()
+        rule.onNodeWithText("更多筛选", substring = true).assertExists()
         rule.onAllNodesWithText("华语区").assertCountEquals(0)
         rule.onAllNodesWithText("题材（交集）").assertCountEquals(0)
 
-        // 焦点扫到「更多筛选」即就地展开语言/题材/年代/评分，无需 OK
-        rule.onNodeWithText("更多筛选：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
+        // 焦点扫到「更多筛选」即就地展开语言/题材/年代/评分汇总胶囊
+        rule.onNodeWithText("更多筛选", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithText("语言：", substring = true).assertExists()
         rule.onNodeWithText("题材（交集）：", substring = true).assertExists()
         rule.onNodeWithText("年代：", substring = true).assertExists()
         rule.onNodeWithText("评分：", substring = true).assertExists()
 
-        // 焦点移到「地区：」→ 右栏多选移动即生效；「全部」清空
+        // 焦点移入「地区：」→ 就地展开选项，移动即生效；「全部」清空
         rule.onNodeWithText("地区：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithText("华语区").assertExists()
         rule.onNodeWithText("日本").assertExists()
-        // D-pad → 进入右栏、↓ 移到「华语区」即多选生效，无需 OK / 完成
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+        rule.onNodeWithText("华语区").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
         rule.onNode(hasText("华语区") and isFocused())
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
-        // ↑ 回到「全部」即清空该维度，汇总行与选项均不再选中「华语区」
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_UP)
-        rule.onNodeWithText("地区：", substring = true)
+        rule.onNodeWithTag("filter_region_opt_").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
+        rule.onNode(hasText("华语区"))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
     }
 

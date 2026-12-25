@@ -15,10 +15,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * R20 / R23 / R21 / R49 / R56 回归自测：
+ * R20 / R23 / R70 / R56 回归自测：
  * - 点击左栏 6 项 + D-pad 全方向不抛异常（覆盖 FilterSpec 静态初始化与 FocusRequester 悬空两类崩溃）；
- * - 前 5 项与手机底栏同序同名，第 6 项为搜索；
- * - 内容区顶栏二维码入口常驻可聚焦。
+ * - 左栏顺序按 R70：趋势 / 筛选 / 推荐 / 搜索 / 库 / 我的；
+ * - 常驻顶栏已取消（R67/R72），左栏 → 直达当前内容页首个焦点元素。
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
@@ -33,9 +33,9 @@ class RailFocusReproTest {
     }
 
     @Test
-    fun railColumnsMatchMobileBottomTabs() {
+    fun railColumnsMatchR70Order() {
         assertEquals(
-            listOf("趋势", "筛选", "推荐", "库", "我的", "搜索"),
+            listOf("趋势", "筛选", "推荐", "搜索", "库", "我的"),
             RailTab.entries.map { I18n.t(UiLang.ZH, it.labelKey) },
         )
     }
@@ -65,7 +65,6 @@ class RailFocusReproTest {
             }
         }
         rule.waitForIdle()
-        // 顶栏二维码入口常驻（R49 搜索已移入左栏）
         RailTab.entries.forEach { tab ->
             rule.onNodeWithText(I18n.t(UiLang.ZH, tab.labelKey)).performClick()
             rule.waitForIdle()

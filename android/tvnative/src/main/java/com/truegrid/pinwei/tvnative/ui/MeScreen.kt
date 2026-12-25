@@ -389,17 +389,7 @@ private fun SettingsSection(
             )
         }
     }
-    Spacer(Modifier.height(10.dp))
-    Text(t("me_theme"), color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ThemeMode.entries.forEach { m ->
-            TvButton(I18n.themeLabel(lang, m), selected = themeKey == m.key,
-                onClick = { vm.setThemeMode(m.key) },
-                // R44：主题档位焦点移入即生效
-                onFocused = { if (themeKey != m.key) vm.setThemeMode(m.key) },
-            )
-        }
-    }
+    // C5（v2.0 拍板）：浅色仅手机端保留，TV 端恒为暗金深色，不展示主题切换行（同时减少空白、符合 R67）
 }
 
 @Composable

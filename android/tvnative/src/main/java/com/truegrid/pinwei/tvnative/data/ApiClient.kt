@@ -1,6 +1,7 @@
 package com.truegrid.pinwei.tvnative.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -35,37 +36,57 @@ object ApiClient {
 
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
+    /** R77：后端 Cloudflare Worker CPU 限额下会间歇返回 503；5xx 自动重试一次，仍失败则如实抛错 */
+    private suspend fun <T> retryOnceOn5xx(block: suspend () -> T): T = withContext(Dispatchers.IO) {
+        try {
+            block()
+        } catch (e: RetryableServerException) {
+            delay(250)
+            block()
+        }
+    }
+
+    private class RetryableServerException(val code: Int, msg: String) : RuntimeException(msg)
+
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
-    private suspend fun getJson(path: String): JSONObject = withContext(Dispatchers.IO) {
-        val req = Request.Builder()
-            .url(baseUrl + path)
-            .header("User-Agent", "PinweiAndroid-TV/2.0")
-            .header("Origin", WEB_ORIGIN)
-            .header("Referer", "$WEB_ORIGIN/")
-            .build()
-        client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw RuntimeException("HTTP ${resp.code} for $path")
-            val body = resp.body?.string().orEmpty()
-            JSONObject(body)
+    private suspend fun getJson(path: String): JSONObject = retryOnceOn5xx {
+        withContext(Dispatchers.IO) {
+            val req = Request.Builder()
+                .url(baseUrl + path)
+                .header("User-Agent", "PinweiAndroid-TV/2.0")
+                .header("Origin", WEB_ORIGIN)
+                .header("Referer", "$WEB_ORIGIN/")
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    if (resp.code in 500..599) throw RetryableServerException(resp.code, "HTTP ${resp.code} for $path")
+                    throw RuntimeException("HTTP ${resp.code} for $path")
+                }
+                val body = resp.body?.string().orEmpty()
+                JSONObject(body)
+            }
         }
     }
 
     /** 通用 POST（JSON body），返回 JSONObject；HTTP 非 2xx 时抛 ApiException 带后端 error 文案 */
-    private suspend fun postJson(path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
-        val req = Request.Builder()
-            .url(baseUrl + path)
-            .header("User-Agent", "PinweiAndroid-TV/2.0")
-            .header("Origin", WEB_ORIGIN)
-            .header("Referer", "$WEB_ORIGIN/")
-            .post(body.toString().toRequestBody(JSON_MEDIA))
-            .build()
-        client.newCall(req).execute().use { resp ->
-            val text = resp.body?.string().orEmpty()
-            val d = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
-            if (!resp.isSuccessful) {
-                throw ApiException(d.optString("error").ifBlank { "HTTP ${resp.code}" }, resp.code)
+    private suspend fun postJson(path: String, body: JSONObject): JSONObject = retryOnceOn5xx {
+        withContext(Dispatchers.IO) {
+            val req = Request.Builder()
+                .url(baseUrl + path)
+                .header("User-Agent", "PinweiAndroid-TV/2.0")
+                .header("Origin", WEB_ORIGIN)
+                .header("Referer", "$WEB_ORIGIN/")
+                .post(body.toString().toRequestBody(JSON_MEDIA))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                val text = resp.body?.string().orEmpty()
+                val d = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
+                if (!resp.isSuccessful) {
+                    if (resp.code in 500..599) throw RetryableServerException(resp.code, "HTTP ${resp.code} for $path")
+                    throw ApiException(d.optString("error").ifBlank { "HTTP ${resp.code}" }, resp.code)
+                }
+                d
             }
-            d
         }
     }
 
