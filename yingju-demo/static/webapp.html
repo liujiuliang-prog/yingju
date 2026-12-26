@@ -3703,7 +3703,7 @@ function defaultFilters(){
   // v1.5：类型默认「电影」，不再有「全部」——全类型混合结果过多且无意义。
   // 类型必须落在 movie/series/variety 三者之一：movie 不设 channel（后端走电影默认路径），
   // series/variety 在 buildFilterBody 里设 channel，与后端 WORK_TYPES 对齐。
-  return {type:'movie',sort:'hot',genres:[],yearRange:[],yearBands:[],regions:[],langTags:[],rating:6.0,quality:[],watched:'all'};
+  return {type:'movie',sort:'hot',genres:[],yearRange:[],yearBands:[],regions:[],langTags:[],rating:5.8,quality:[],watched:'all'};
 }
 function loadPrefs(){
   try{ const p=JSON.parse(localStorage.getItem('yj_prefs')||'{}')||{};
