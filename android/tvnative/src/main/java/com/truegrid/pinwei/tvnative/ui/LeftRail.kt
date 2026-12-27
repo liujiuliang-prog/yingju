@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +32,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.focused
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -93,19 +95,13 @@ fun LeftRail(
         // R30：品牌区与导航间距 28→12dp，压缩纵向占用以适配 5% overscan 安全高
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // 顶部品牌标识：菱形 logo + 小字（与 Stremio 样式呼应，不使用其品牌资产）
+        // 顶部品牌标识：品味新 logo（场记板 + 金色星星）+ 小字，与 APP 启动图标同源
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.size(28.dp)) {
-                val p = Path().apply {
-                    moveTo(size.width / 2, 2f)
-                    lineTo(size.width - 2f, size.height / 2)
-                    lineTo(size.width / 2, size.height - 2f)
-                    lineTo(2f, size.height / 2)
-                    close()
-                }
-                drawPath(p, accent)
-                drawPath(p, bg, style = Stroke(width = 3.dp.toPx()))
-            }
+            Image(
+                painter = painterResource(com.truegrid.pinwei.tvnative.R.drawable.ic_brand_logo),
+                contentDescription = t("app_name"),
+                modifier = Modifier.size(36.dp),
+            )
             Spacer(Modifier.height(4.dp))
             Text(
                 t("app_name"),
