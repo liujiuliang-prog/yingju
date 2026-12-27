@@ -98,6 +98,21 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
+      - name: M1 签名指纹防呆（方案 B 固定）
+        env:
+          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '3443cf9d51ae067c812e701a6664da91e3c3328b22b8229695c111ac81603816' }}
+        run: |
+          ACTUAL=$(keytool -list -v -keystore "$SIGNING_KEYSTORE" \
+            -storepass "$SIGNING_PASSWORD" -alias "$SIGNING_ALIAS" \
+            | grep -i 'SHA256:' | head -1 | sed -E 's/.*SHA256:[[:space:]]*//' | tr -d '[:space:]:' | tr 'A-Z' 'a-z')
+          echo "[signing] 实际证书 SHA-256=$ACTUAL"
+          echo "[signing] 期望证书 SHA-256=$EXPECTED_SHA"
+          if [ "$ACTUAL" != "$EXPECTED_SHA" ]; then
+            echo "::error::签名不符方案 B，禁止出包：请把方案 B keystore 写入 ANDROID_SIGNING_B64；若 PM 已拍板改用其他固定签名，请更新仓库变量 EXPECTED_SIGNING_SHA256。"
+            exit 1
+          fi
+          echo "[signing] OK: 固定签名一致，允许出包"
+
       - name: 构建 Release APK（国内/国际 × 手机/电视/X5电视）
         working-directory: android
         # 签名参数已由上一步写入 GITHUB_ENV，此处不再用 secrets 覆盖（否则空值会冲掉临时密钥配置）。
