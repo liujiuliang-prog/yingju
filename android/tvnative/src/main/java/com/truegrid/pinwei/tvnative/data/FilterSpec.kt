@@ -138,14 +138,15 @@ object FilterSpec {
         YearStop(2025, 2025, "2025"), YearStop(2026, 2026, "2026"),
     )
 
-    /** 分数离散档位（T7 定稿：不用滑块，遥控器 D-pad 精确可控），label 为 opt key */
+    /** M11：分数离散档位 6+/7+/8+/9+，对应 [6,7) / [7,8) / [8,9) / [9,10]，label 为 opt key */
     val SCORE_STOPS = listOf(
-        "any" to 0.0, "score_6" to 6.0, "score_7" to 7.0, "score_8" to 8.0, "score_9" to 9.0,
+        "score_6" to 6.0, "score_7" to 7.0, "score_8" to 8.0, "score_9" to 9.0,
     )
 
     /**
      * 发现页请求体：严格对齐网页版 buildFilterBody。
-     * genre_mode=and（题材交集）、country_mode=or、score_min=6.0、score_max=10。
+     * genre_mode=and（题材交集）、country_mode=or；
+     * M11：评分按 [score_min, score_max] 区间筛选，不限时沿用 PM 拍板的电影默认门槛 5.8。
      */
     fun buildDiscoverBody(
         type: String = "movie",
@@ -156,7 +157,8 @@ object FilterSpec {
         langTags: List<String> = emptyList(),
         offset: Int = 0,
         limit: Int = 60,
-        scoreMin: Double = 6.0,
+        scoreMin: Double = 5.8,
+        scoreMax: Double = 10.0,
     ): JSONObject = JSONObject().apply {
         // 动画：实测 genres/score_min 等参数无效，仅 channel=anime + regions + sort(hot/rating/year) 生效
         if (type == "anime") {
@@ -173,7 +175,7 @@ object FilterSpec {
         put("offset", offset)
         put("sort", sortParam(sort))
         put("score_min", scoreMin)
-        put("score_max", 10)
+        put("score_max", scoreMax)
         put("genre_mode", "and")
         put("country_mode", "or")
         if (type == "series" || type == "variety") put("channel", type)

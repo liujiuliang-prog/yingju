@@ -23,8 +23,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import android.view.ViewGroup
 import androidx.compose.ui.viewinterop.AndroidView
+import com.truegrid.pinwei.tvnative.data.ApiClient
 import com.truegrid.pinwei.tvnative.data.VideoItem
+import com.truegrid.pinwei.tvnative.ui.I18n
 import com.truegrid.pinwei.tvnative.ui.TvSpec
+import com.truegrid.pinwei.tvnative.ui.UiLang
+import com.truegrid.pinwei.tvnative.ui.t
 
 /**
  * 播放器策略（TV老炮务实版）：
@@ -79,7 +83,7 @@ object PlayerRouter {
 
         // preferBilibili（大陆墙内）：若用户手动选到 YouTube 项，给一次大白话提示。
         if (preferBilibili && !video.isBilibili) {
-            Toast.makeText(context, "国内网络多看不了 YouTube，建议选带「哔哩哔哩」的片花", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, I18n.t(UiLang.fromApi(ApiClient.uiLang), "player_yt_blocked"), Toast.LENGTH_LONG).show()
         }
 
         // 网页兜底（B站无 bvid / 客户端都失败 / YouTube 源）：开原 url 或 embed。
@@ -125,9 +129,9 @@ fun NativePlayer(url: String) {
 @Composable
 fun NoPlayerHint(video: VideoItem, onBack: () -> Unit) {
     val hint = if (video.isBilibili) {
-        "这片花在哔哩哔哩\n本机没装客户端就用浏览器看\n\n${video.title}"
+        t("player_bili_hint") + video.title
     } else {
-        "这片花来自 YouTube\n本机看不了，请用浏览器或安装播放器\n\n${video.title}"
+        t("player_yt_hint") + video.title
     }
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         Text(hint, color = TvSpec.Text, fontSize = 18.sp)

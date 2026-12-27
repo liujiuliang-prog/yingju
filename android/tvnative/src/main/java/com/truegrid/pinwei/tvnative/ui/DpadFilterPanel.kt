@@ -75,9 +75,11 @@ internal data class FilterDimension(
  * - 展开态按返回键 / 鼠标右键 → **先收起筛选选项并还焦点给汇总胶囊**（R64 分层返回），
  *   不直接弹「是否退出应用」；再按一次才走页面级返回；
  * - ← 回汇总胶囊，↓ 直接进海报区首卡，↑ 回左栏，形成完整焦点闭环（R61/R71）。
- * - R21：`dropdownMode = true`（仅趋势页）时选项以**浮层下拉**覆盖下方海报区（不重排海报网格），
- *   焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad），移动即确认并自动收起、
- *   精准还焦触发胶囊；Back / 鼠标右键先收起下拉。`dropdownMode = false`（筛选页）行为保持原样。
+ * - M10：趋势页与筛选页**统一浮层下拉**（默认 `dropdownMode = true`）：选项以浮层覆盖下方海报区
+ *   （不重排海报网格），焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad），移动即确认并自动收起、
+ *   精准还焦触发胶囊；Back / 鼠标右键先收起下拉。消除就地展开时焦点跳到下方选项行带来的位置误解。
+ * - M10：汇总胶囊按等宽 `Row` 强制单行平铺（筛选页 7 个：类型/题材/地区/语言/年代/评分/排序），
+ *   不再用「更多筛选」收拢后四项。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -90,8 +92,8 @@ internal fun CompactFilterBar(
     posterReady: Boolean = false,
     /** 返回实际要展开的维度 key；「更多筛选」返回展开后的首个维度 key（如 lang） */
     onActiveKey: (String) -> String = { it },
-    /** R21：趋势页下拉模式（浮层覆盖海报区 + Focus Trap + 移动即确认收起）；筛选页保持就地展开 */
-    dropdownMode: Boolean = false,
+    /** M10：两页统一浮层下拉（浮层覆盖海报区 + Focus Trap + 移动即确认收起） */
+    dropdownMode: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     if (dimensions.isEmpty()) return
@@ -108,7 +110,9 @@ internal fun CompactFilterBar(
     val initialOption = remember(active?.key, active?.selectedValues, active?.options) {
         active?.options?.indexOfFirst { it.value in active.selectedValues }?.coerceAtLeast(0) ?: 0
     }
-    var enterOptionGuard by remember { mutableStateOf(false) }
+    // 初始落点保护：记录「当前值」，仅跳过对该值的首次落点确认；
+    // 比布尔守卫更稳（首次焦点变化未触发时也不会误吞后续移动）
+    var pendingInitialValue by remember { mutableStateOf<String?>(null) }
     var pendingFocusOption by remember { mutableStateOf(false) }
     var summaryHeightPx by remember { mutableStateOf(0) }
     // R21：下拉确认收起后，等重排完成再把焦点还到触发胶囊（维度可能因 onPick 增删）
@@ -116,11 +120,26 @@ internal fun CompactFilterBar(
 
     fun collapse(toSummary: Boolean = true) {
         val triggerKey = active?.key
+        val idx = activeIdx
         expandedKey = null
         justCollapsed = true
+        pendingReturnKey = null
         if (toSummary) {
-            if (dropdownMode) pendingReturnKey = triggerKey
-            else runCatching { summaryRequesters[activeIdx].requestFocus() }
+            // 同步还焦触发胶囊，避免依赖浮层消失后的自动焦点回退引发「收起即重开」竞态
+            val newIdx = dimensions.indexOfFirst { it.key == triggerKey }
+            val targetIdx = if (newIdx >= 0) newIdx else idx
+            if (targetIdx in summaryRequesters.indices) {
+                runCatching { summaryRequesters[targetIdx].requestFocus() }
+            }
+            if (newIdx < 0) pendingReturnKey = triggerKey
+        }
+    }
+
+    // justCollapsed 仅作短时防重开保护，由计时统一清除，不让 onFocusChanged 消费（避免时序竞态）
+    LaunchedEffect(justCollapsed) {
+        if (justCollapsed) {
+            kotlinx.coroutines.delay(80)
+            justCollapsed = false
         }
     }
 
@@ -130,7 +149,7 @@ internal fun CompactFilterBar(
     LaunchedEffect(expandedKey, pendingFocusOption) {
         if (pendingFocusOption && active != null && optionRequesters.isNotEmpty()) {
             pendingFocusOption = false
-            enterOptionGuard = true
+            pendingInitialValue = active.options.getOrNull(initialOption)?.value
             runCatching {
                 optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].requestFocus()
             }
@@ -159,11 +178,12 @@ internal fun CompactFilterBar(
             },
     ) {
         Column(Modifier.fillMaxWidth()) {
-            // 紧凑一行汇总：焦点移入即展开，不占屏
-            FlowRow(
-                modifier = Modifier.onSizeChanged { summaryHeightPx = it.height },
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            // M10：严格单行等宽胶囊，焦点位置明确、不折行
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { summaryHeightPx = it.height },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 dimensions.forEachIndexed { idx, dim ->
                     val isExpanded = dim.key == expandedKey
@@ -171,7 +191,7 @@ internal fun CompactFilterBar(
                     val shape = RoundedCornerShape(999.dp)
                     Row(
                         Modifier
-                            .widthIn(max = 260.dp)
+                            .weight(1f)
                             .clip(shape)
                             .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
                             .border(
@@ -199,9 +219,7 @@ internal fun CompactFilterBar(
                                 val was = hasFocus
                                 hasFocus = it.isFocused
                                 if (it.isFocused && !was) {
-                                    if (justCollapsed) {
-                                        justCollapsed = false
-                                    } else if (expandedKey != dim.key) {
+                                    if (!justCollapsed && expandedKey != dim.key) {
                                         expandedKey = onActiveKey(dim.key)
                                         pendingFocusOption = true
                                     }
@@ -210,13 +228,15 @@ internal fun CompactFilterBar(
                             .testTag("filter_summary_${dim.key}")
                             .semantics { selected = isExpanded }
                             .clickableTvRequester {
-                                if (expandedKey == dim.key) collapse(toSummary = false)
-                                else {
+                                // M10：点击锚定焦点会先触发 onFocusChanged 自动展开，
+                                // 若此处再 toggle 收起会造成「点开又立刻关」竞态；点击统一为展开，
+                                // 收起由 BACK 或「移动即确认」完成。
+                                if (expandedKey != dim.key) {
                                     expandedKey = onActiveKey(dim.key)
                                     pendingFocusOption = true
                                 }
                             }
-                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                            .padding(horizontal = 8.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -265,7 +285,7 @@ internal fun CompactFilterBar(
                                     if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
                                 },
                             onFocused = {
-                                if (enterOptionGuard) enterOptionGuard = false
+                                if (pendingInitialValue == opt.value) pendingInitialValue = null
                                 else active.onPick(opt.value)
                             },
                             onClick = { active.onPick(opt.value) },
@@ -288,6 +308,13 @@ internal fun CompactFilterBar(
                     .background(TvSpec.Card)
                     .border(1.dp, TvSpec.Border, RoundedCornerShape(14.dp))
                     .padding(12.dp)
+                    // BACK 在浮层内就地拦截，避免页面外层滚动容器吞掉分层返回
+                    .onPreviewKeyEvent { ev ->
+                        if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+                            collapse()
+                            true
+                        } else false
+                    }
                     .testTag("filter_dropdown_${active.key}"),
             ) {
                 FlowRow(
@@ -310,8 +337,9 @@ internal fun CompactFilterBar(
                                     down = FocusRequester.Cancel
                                 },
                             onFocused = {
-                                if (enterOptionGuard) enterOptionGuard = false
-                                else {
+                                if (pendingInitialValue == opt.value) {
+                                    pendingInitialValue = null
+                                } else {
                                     // 移动即确认：选定后立即收起下拉并还焦触发胶囊
                                     active.onPick(opt.value)
                                     collapse(toSummary = true)

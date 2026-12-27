@@ -105,15 +105,15 @@ class R59ToR77RegressionTest {
             }
         }
         rule.waitForIdle()
-        rule.onAllNodesWithText("华语区").assertCountEquals(0)
-        rule.onNodeWithText("地区：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_region").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("华语区").assertExists()
-        // 返回键先收起筛选选项（分层返回：菜单→页面→退出应用）
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        // 返回键先收起筛选下拉（分层返回：下拉→页面→退出应用）
         dpad(android.view.KeyEvent.KEYCODE_BACK)
         rule.waitForIdle()
-        rule.onAllNodesWithText("华语区").assertCountEquals(0)
-        rule.onNodeWithText("地区：", substring = true).assertExists()
+        rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_region").assertExists()
     }
 
     @Test

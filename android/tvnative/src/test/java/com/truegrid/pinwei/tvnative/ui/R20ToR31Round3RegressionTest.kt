@@ -223,10 +223,10 @@ class R20ToR31Round3RegressionTest {
         rule.waitForIdle()
         // 热播模式有区域维度
         rule.onAllNodesWithText("地区：", substring = true).assertCountEquals(1)
-        // 切到榜单模式：区域维度退场，只剩类型/榜单/排序
-        rule.onNodeWithTag("filter_summary_board").performSemanticsAction(SemanticsActions.RequestFocus)
+        // M9：热播/榜单切换独立胶囊；切到榜单模式后区域维度退场，只剩类型/榜单名/切换/排序
+        rule.onNodeWithTag("filter_summary_board_kind").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        rule.onNodeWithTag("filter_board_opt_chart_movie").performClick()
+        rule.onNodeWithTag("filter_board_kind_opt_chart").performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText("地区：", substring = true).assertCountEquals(0)
     }

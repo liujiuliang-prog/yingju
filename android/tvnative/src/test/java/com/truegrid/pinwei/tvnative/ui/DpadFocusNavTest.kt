@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performKeyPress
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.truegrid.pinwei.tvnative.data.ContentRow
 import com.truegrid.pinwei.tvnative.data.HomeState
+import com.truegrid.pinwei.tvnative.data.AuthState
 import com.truegrid.pinwei.tvnative.data.MainViewModel
+import com.truegrid.pinwei.tvnative.data.UserProfile
 import com.truegrid.pinwei.tvnative.data.WorkItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,6 +51,9 @@ class DpadFocusNavTest {
     private fun seededVm(): MainViewModel = MainViewModel().apply {
         skipNetworkForTest = true
         setUiLang("zh")
+        // M8：推荐页需偏好数据才加载，注入登录态与喜欢影人使推荐可见
+        seedAuthForTest(AuthState(user = UserProfile(userId = "1", username = "tester"), token = "tok"))
+        seedLikedPeopleForTest(actors = listOf("测试演员"))
         seedHomeForTest(
             HomeState(
                 loading = false,

@@ -8,9 +8,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -97,30 +99,30 @@ class R44ToR46RegressionTest {
             }
         }
         rule.waitForIdle()
-        // R67：默认一行紧凑汇总「类型 / 地区 / 排序」，不列出任何选项
-        rule.onNodeWithText("类型：", substring = true).assertExists()
-        rule.onNodeWithText("地区：", substring = true).assertExists()
-        rule.onNodeWithText("排序：", substring = true).assertExists()
+        // M9：默认一行四个胶囊「类型 / 地区 / 热播·榜单切换 / 排序」，不列出任何选项
+        rule.onNodeWithTag("filter_summary_type").assertExists()
+        rule.onNodeWithTag("filter_summary_region").assertExists()
+        rule.onNodeWithTag("filter_summary_board_kind").assertExists()
+        rule.onNodeWithTag("filter_summary_sort").assertExists()
         rule.onAllNodesWithText("华语区").assertCountEquals(0)
-        rule.onAllNodesWithText("huayu").assertCountEquals(0)
 
-        // 焦点移入「地区：」即就地展开本地化地区选项，无需 OK
-        rule.onNodeWithText("地区：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
+        // 焦点移入「地区：」→ 浮层下拉展开，焦点自动落当前值「全部」（首落点不误触发）
+        rule.onNodeWithTag("filter_summary_region").performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        rule.onNodeWithTag("filter_region_opt_all").assertIsFocused()
         rule.onNodeWithText("华语区").assertExists()
         rule.onNodeWithText("美加").assertExists()
         rule.onNodeWithText("欧洲").assertExists()
-        rule.onAllNodesWithText("huayu").assertCountEquals(0)
         rule.onAllNodesWithText("region_huayu").assertCountEquals(0)
-        // 焦点移到「华语区」即选中（R63 实时生效，无需 OK/完成）
-        rule.onNodeWithText("华语区").performSemanticsAction(SemanticsActions.RequestFocus)
-        rule.waitForIdle()
-        rule.onNode(hasText("华语区") and isFocused())
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        // 遥控器 → 移动到「华语区」即选中、自动收起浮层并还焦触发胶囊
+        dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_region").assertIsFocused()
     }
 
     @Test
-    fun discoverFilterCompactBarAndMoreExpandsOnFocus() {
+    fun discoverFilterSevenCapsulesUseDropdown() {
         val vm = MainViewModel().apply {
             skipNetworkForTest = true
             setUiLang("zh")
@@ -131,35 +133,22 @@ class R44ToR46RegressionTest {
             }
         }
         rule.waitForIdle()
-        // R67：默认仅一行 4 个紧凑胶囊，不铺开全部选项
-        rule.onNodeWithText("类型：", substring = true).assertExists()
-        rule.onNodeWithText("排序：", substring = true).assertExists()
-        rule.onNodeWithText("地区：", substring = true).assertExists()
-        rule.onNodeWithText("更多筛选", substring = true).assertExists()
+        // M10：七胶囊一行平铺（类型/题材/地区/语言/年代/评分/排序），排序最后，无「更多筛选」
+        listOf("type", "genre", "region", "lang", "year", "score", "sort").forEach {
+            rule.onNodeWithTag("filter_summary_$it").assertExists()
+        }
+        rule.onAllNodesWithText("更多筛选").assertCountEquals(0)
         rule.onAllNodesWithText("华语区").assertCountEquals(0)
-        rule.onAllNodesWithText("题材（交集）").assertCountEquals(0)
 
-        // 焦点扫到「更多筛选」即就地展开语言/题材/年代/评分汇总胶囊
-        rule.onNodeWithText("更多筛选", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
+        // 焦点移入「地区：」→ 统一浮层下拉，遥控器移动即确认并收起
+        rule.onNodeWithTag("filter_summary_region").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("语言：", substring = true).assertExists()
-        rule.onNodeWithText("题材（交集）：", substring = true).assertExists()
-        rule.onNodeWithText("年代：", substring = true).assertExists()
-        rule.onNodeWithText("评分：", substring = true).assertExists()
-
-        // 焦点移入「地区：」→ 就地展开选项，移动即生效；「全部」清空
-        rule.onNodeWithText("地区：", substring = true).performSemanticsAction(SemanticsActions.RequestFocus)
-        rule.waitForIdle()
-        rule.onNodeWithText("华语区").assertExists()
-        rule.onNodeWithText("日本").assertExists()
-        rule.onNodeWithText("华语区").performSemanticsAction(SemanticsActions.RequestFocus)
-        rule.waitForIdle()
-        rule.onNode(hasText("华语区") and isFocused())
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
-        rule.onNodeWithTag("filter_region_opt_").performSemanticsAction(SemanticsActions.RequestFocus)
-        rule.waitForIdle()
-        rule.onNode(hasText("华语区"))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        rule.onNodeWithTag("filter_region_opt_").assertIsFocused()
+        dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_region").assertIsFocused()
+        rule.onNodeWithText("华语区", substring = true).assertExists()
     }
 
     @Test

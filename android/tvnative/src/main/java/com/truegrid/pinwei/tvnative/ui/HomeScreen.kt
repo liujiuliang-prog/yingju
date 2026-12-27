@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -68,19 +69,31 @@ import com.truegrid.pinwei.tvnative.data.WorkItem
 fun RecommendScreen(
     vm: MainViewModel = viewModel(),
     onOpenDetail: (WorkItem) -> Unit,
+    onLogin: () -> Unit = {},
     railRequester: FocusRequester? = null,
     contentRequester: FocusRequester? = null,
     /** 左栏是否持有焦点：避免切回推荐页时首帧锚定抢走用户正在操作的左栏焦点 */
     railFocused: State<Boolean> = mutableStateOf(false),
 ) {
     val state by vm.home.collectAsState()
+    val auth by vm.auth.collectAsState()
+    val myMarks by vm.myMarks.collectAsState()
+    val taste by vm.taste.collectAsState()
+    val likedPeople by vm.likedPeople.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContentReq = remember { FocusRequester() }
     val firstContentReq = contentRequester ?: fallbackContentReq
     var anchored by remember { mutableStateOf(false) }
+    // M8：无偏好不请求策展 24 部，推荐为空；登录态决定空态引导文案
+    val hasPref = auth.isLoggedIn && (
+        taste != null || myMarks.isNotEmpty() ||
+            likedPeople.first.isNotEmpty() || likedPeople.second.isNotEmpty()
+        )
 
-    LaunchedEffect(Unit) { vm.loadHome() }
+    LaunchedEffect(hasPref) {
+        if (hasPref) vm.loadHome() else vm.clearHomeForNoPreference()
+    }
 
     // R33：首次拿到推荐数据时锚定一张真正可见的海报。
     // 首帧焦点节点可能尚未 attach / 窗口尚未获焦，单次 requestFocus 会静默失败 → 无焦点；
@@ -125,8 +138,8 @@ fun RecommendScreen(
                     state.loading -> LoadingState()
                     state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
                     else -> EmptyState(
-                        onRetry = { vm.loadHome() },
-                        onNextBatch = { vm.nextRecoBatch() },
+                        isLoggedIn = auth.isLoggedIn,
+                        onLogin = onLogin,
                     )
                 }
             }
@@ -318,16 +331,22 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
     }
 }
 
-/** 设计书 A7 空态：「暂无推荐内容」+ 重试入口，不空屏 */
+/** M8：推荐空态按登录态分两档引导，无偏好时不显示无意义的「换一批/重试」 */
 @Composable
-private fun EmptyState(onRetry: () -> Unit, onNextBatch: () -> Unit) {
+private fun EmptyState(isLoggedIn: Boolean, onLogin: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(t("empty_recommend"), color = TvSpec.Dim, fontSize = fs(24f))
-            SpacerH(16.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = onNextBatch) { Text(t("change_batch")) }
-                Button(onClick = onRetry) { Text(t("retry")) }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 48.dp),
+        ) {
+            Text(
+                if (isLoggedIn) t("reco_login_hint") else t("reco_guest_hint"),
+                color = TvSpec.Text, fontSize = fs(24f), maxLines = 4,
+                softWrap = true, overflow = TextOverflow.Ellipsis,
+            )
+            if (!isLoggedIn) {
+                SpacerH(20.dp)
+                Button(onClick = onLogin) { Text(t("reco_login_action")) }
             }
         }
     }

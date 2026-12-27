@@ -715,6 +715,18 @@ class MainViewModel : ViewModel() {
     @androidx.annotation.VisibleForTesting
     internal var markWriterForTest: (suspend (movieId: Long, rating: String?, clearRating: Boolean, watched: Boolean?) -> List<MarkedWork>?)? = null
 
+    /** M8：是否存在个性化推荐所需的偏好数据（评价/看过、喜欢的演员或导演） */
+    internal fun hasRecommendPreference(): Boolean {
+        if (!_auth.value.isLoggedIn) return false
+        return _taste.value != null || _myMarks.value.isNotEmpty() ||
+            _likedPeople.value.first.isNotEmpty() || _likedPeople.value.second.isNotEmpty()
+    }
+
+    /** M8：无偏好时清空推荐态，不请求策展 24 部，交由空态引导 */
+    internal fun clearHomeForNoPreference() {
+        _home.value = HomeState(loading = false, rows = emptyList())
+    }
+
     fun loadHome() {
         if (skipNetworkForTest) return
         val cur = _home.value

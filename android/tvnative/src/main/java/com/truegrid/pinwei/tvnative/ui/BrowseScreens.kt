@@ -221,9 +221,8 @@ fun DiscoverScreen(
     val genreOptions by vm.genreOptions.collectAsState()
     var type by remember { mutableStateOf("movie") }
     var sort by remember { mutableStateOf("hot") }
-    var moreExpanded by remember { mutableStateOf(false) }          // R58：焦点扫到「更多筛选」即就地展开，免 OK
     var selectedYears by remember { mutableStateOf(setOf<Int>()) }   // T7：年代多选
-    var scoreMin by remember { mutableStateOf(0.0) }               // T7：分数离散档位
+    var scoreMin by remember { mutableStateOf(5.8) }               // M11：不限 = PM 拍板 5.8 门槛；选档 = 6/7/8/9
     var selectedRegions by remember { mutableStateOf(setOf<String>()) }
     var selectedLangs by remember { mutableStateOf(setOf<String>()) }
     var selectedGenres by remember { mutableStateOf(setOf<Any>()) }
@@ -238,10 +237,16 @@ fun DiscoverScreen(
         val bands = selectedYears.toList().sorted().mapNotNull { idx ->
             FilterSpec.YEAR_STOPS.getOrNull(idx)?.let { it.lo to it.hi }
         }
+        // M11：6+/7+/8+ 对应 [6,7)/[7,8)/[8,9)，9+ 对应 [9,10]；不限沿用 5.8 门槛
+        val scoreMax = when {
+            scoreMin >= 9.0 -> 10.0
+            scoreMin >= 6.0 -> scoreMin + 1.0
+            else -> 10.0
+        }
         val body = FilterSpec.buildDiscoverBody(
             type = type, sort = sort, genres = genres,
             yearBands = bands, regions = selectedRegions.toList(),
-            langTags = selectedLangs.toList(), scoreMin = scoreMin,
+            langTags = selectedLangs.toList(), scoreMin = scoreMin, scoreMax = scoreMax,
         )
         lastBody = body
         vm.doFilter(body)
@@ -253,10 +258,12 @@ fun DiscoverScreen(
     }
 
     val regionOpts = FilterSpec.regionMatrixFor(type)
+    // M2：题材显示名走五语映射，请求值保持中文原名不改后端契约
+    val uiLang = LocalUiLang.current
     val genreOpts: List<Pair<String, Any>> = if (type == "movie") {
-        FilterSpec.TMDB_MOVIE_GENRES.map { it.name to it.name }
+        FilterSpec.TMDB_MOVIE_GENRES.map { I18n.genreLabel(uiLang, it.name) to it.name }
     } else {
-        (genreOptions[type] ?: emptyList()).map { it.name to it.id }
+        (genreOptions[type] ?: emptyList()).map { I18n.genreLabel(uiLang, it.name) to it.id }
     }
     val isAnime = type == "anime"
 
@@ -272,7 +279,8 @@ fun DiscoverScreen(
         genreOpts.map { (label, key) -> FilterOption(label, key.toString()) }
     val yearOptionsList = listOf(FilterOption(opt("any"), "")) +
         FilterSpec.YEAR_STOPS.mapIndexed { idx, stop -> FilterOption(opt(stop.label), idx.toString()) }
-    val scoreOptionsList = FilterSpec.SCORE_STOPS.map { (labelKey, min) -> FilterOption(opt(labelKey), min.toString()) }
+    val scoreOptionsList = listOf(FilterOption(opt("any"), "5.8")) +
+        FilterSpec.SCORE_STOPS.map { (labelKey, min) -> FilterOption(opt(labelKey), min.toString()) }
 
     val regionSel = if (selectedRegions.isEmpty()) setOf("") else selectedRegions
     val langSel = if (selectedLangs.isEmpty()) setOf("") else selectedLangs
@@ -288,14 +296,27 @@ fun DiscoverScreen(
                 onPick = { v -> type = v; selectedRegions = emptySet(); selectedGenres = emptySet() },
             )
         )
-        add(
-            FilterDimension(
-                key = "sort", label = t("sort_by"),
-                summary = filterSummary(sortOpts, setOf(sort), opt("all")),
-                options = sortOpts, selectedValues = setOf(sort), singleSelect = true,
-                onPick = { sort = it },
+        // M10：题材紧跟类型，重要的筛选维度放前面；动画颗粒度粗，不提供题材/语言/年代/评分
+        if (!isAnime) {
+            add(
+                FilterDimension(
+                    key = "genre", label = t("genre"),
+                    summary = filterSummary(genreOptionsList, genreSel, opt("all")),
+                    options = genreOptionsList, selectedValues = genreSel, singleSelect = false,
+                    onPick = { v ->
+                        if (v.isBlank()) {
+                            selectedGenres = emptySet()
+                        } else {
+                            val target = genreOpts.firstOrNull { it.second.toString() == v }?.second
+                                ?: genreOpts.firstOrNull { it.first == v }?.second
+                            if (target != null) {
+                                selectedGenres = if (target in selectedGenres) selectedGenres - target else selectedGenres + target
+                            }
+                        }
+                    },
+                )
             )
-        )
+        }
         add(
             FilterDimension(
                 key = "region", label = t("region"),
@@ -307,75 +328,53 @@ fun DiscoverScreen(
                 },
             )
         )
-        // 动画颗粒度粗：仅地区筛选 + 热度/评分/新旧排序，不提供题材/语言/年代/分数等无效维度
         if (!isAnime) {
-            if (!moreExpanded) {
-                add(
-                    FilterDimension(
-                        key = "more", label = t("more_filter"),
-                        summary = opt("more_filter_hint"),
-                        options = listOf(FilterOption(opt("more_filter_hint"), "")),
-                        selectedValues = emptySet(), singleSelect = true,
-                        onPick = {},
-                    )
+            add(
+                FilterDimension(
+                    key = "lang", label = t("language_filter"),
+                    summary = filterSummary(langOptionsList, langSel, opt("all")),
+                    options = langOptionsList, selectedValues = langSel, singleSelect = false,
+                    onPick = { v ->
+                        selectedLangs = if (v.isBlank()) emptySet()
+                        else if (v in selectedLangs) selectedLangs - v else selectedLangs + v
+                    },
                 )
-            } else {
-                add(
-                    FilterDimension(
-                        key = "lang", label = t("language_filter"),
-                        summary = filterSummary(langOptionsList, langSel, opt("all")),
-                        options = langOptionsList, selectedValues = langSel, singleSelect = false,
-                        onPick = { v ->
-                            selectedLangs = if (v.isBlank()) emptySet()
-                            else if (v in selectedLangs) selectedLangs - v else selectedLangs + v
-                        },
-                    )
-                )
-                add(
-                    FilterDimension(
-                        key = "genre", label = opt("genre_intersect"),
-                        summary = filterSummary(genreOptionsList, genreSel, opt("all")),
-                        options = genreOptionsList, selectedValues = genreSel, singleSelect = false,
-                        onPick = { v ->
-                            if (v.isBlank()) {
-                                selectedGenres = emptySet()
-                            } else {
-                                val target = genreOpts.firstOrNull { it.second.toString() == v }?.second
-                                    ?: genreOpts.firstOrNull { it.first == v }?.second
-                                if (target != null) {
-                                    selectedGenres = if (target in selectedGenres) selectedGenres - target else selectedGenres + target
-                                }
+            )
+            add(
+                FilterDimension(
+                    key = "year", label = t("decade"),
+                    summary = filterSummary(yearOptionsList, yearSel, opt("any")),
+                    options = yearOptionsList, selectedValues = yearSel, singleSelect = false,
+                    onPick = { v ->
+                        if (v.isBlank()) {
+                            selectedYears = emptySet()
+                        } else {
+                            val idx = v.toIntOrNull()
+                            if (idx != null) {
+                                selectedYears = if (idx in selectedYears) selectedYears - idx else selectedYears + idx
                             }
-                        },
-                    )
+                        }
+                    },
                 )
-                add(
-                    FilterDimension(
-                        key = "year", label = t("decade"),
-                        summary = filterSummary(yearOptionsList, yearSel, opt("any")),
-                        options = yearOptionsList, selectedValues = yearSel, singleSelect = false,
-                        onPick = { v ->
-                            if (v.isBlank()) {
-                                selectedYears = emptySet()
-                            } else {
-                                val idx = v.toIntOrNull()
-                                if (idx != null) {
-                                    selectedYears = if (idx in selectedYears) selectedYears - idx else selectedYears + idx
-                                }
-                            }
-                        },
-                    )
+            )
+            add(
+                FilterDimension(
+                    key = "score", label = t("score_range"),
+                    summary = filterSummary(scoreOptionsList, setOf(scoreMin.toString()), opt("any")),
+                    options = scoreOptionsList, selectedValues = setOf(scoreMin.toString()), singleSelect = true,
+                    onPick = { v -> v.toDoubleOrNull()?.let { scoreMin = it } },
                 )
-                add(
-                    FilterDimension(
-                        key = "score", label = t("score_range"),
-                        summary = filterSummary(scoreOptionsList, setOf(scoreMin.toString()), opt("any")),
-                        options = scoreOptionsList, selectedValues = setOf(scoreMin.toString()), singleSelect = true,
-                        onPick = { v -> v.toDoubleOrNull()?.let { scoreMin = it } },
-                    )
-                )
-            }
+            )
         }
+        // M10：排序放最后，先筛选再排序
+        add(
+            FilterDimension(
+                key = "sort", label = t("sort_by"),
+                summary = filterSummary(sortOpts, setOf(sort), opt("all")),
+                options = sortOpts, selectedValues = setOf(sort), singleSelect = true,
+                onPick = { sort = it },
+            )
+        )
     }
 
     Column(
@@ -391,12 +390,6 @@ fun DiscoverScreen(
             contentRequester = contentRequester,
             posterRequester = firstPosterRequester,
             posterReady = !browse.loading && browse.message == null && browse.works.isNotEmpty(),
-            onActiveKey = {
-                if (it == "more") {
-                    moreExpanded = true
-                    "lang"
-                } else it
-            },
         )
         Spacer(Modifier.height(14.dp))
         if (browse.loading || browse.message != null) {
@@ -1003,13 +996,13 @@ fun TrendScreen(
         vm.loadTrend(tabKey, region = region, sort = effSort, chartKey = effChart)
     }
 
-    // R58：与筛选页共用「遥控器双栏菜单区」——左栏维度移动即切换右栏，右栏移动即选中
-    val boardOptions = TREND_TYPES.map { tk ->
-        FilterOption(opt("tab_hot") + " · " + opt(tk), "hot_" + tk.removePrefix("type_"))
-    } + TREND_CHART_TYPES.map { tk ->
-        FilterOption(opt("tab_chart") + " · " + opt(tk), "chart_" + tk.removePrefix("type_"))
-    }
-    val curBoard = "${mode}_${typeKey.removePrefix("type_")}"
+    // M9：类型与「热播/榜单切换」拆为两个胶囊；顺序 类型 / [地区|榜单名] / 热播·榜单切换 / 排序
+    val typeOptions = (if (isChart) TREND_CHART_TYPES else TREND_TYPES)
+        .map { tk -> FilterOption(opt(tk), tk) }
+    val kindOptions = listOf(
+        FilterOption(opt("tab_hot"), "hot"),
+        FilterOption(opt("tab_chart"), "chart"),
+    )
     // R46：趋势地区选项 (labelKey, valueKey) 顺序修正——labelKey 走 opt() 出中文，value 才是请求参数
     val regionOptionsList = regionOpts.map { (labelKey, key) -> FilterOption(opt(labelKey), key) }
     val sortOptionsList = (if (isChart) FilterSpec.CHART_SORTS else FilterSpec.BOARD_SORTS)
@@ -1021,18 +1014,10 @@ fun TrendScreen(
     val dimensions = buildList {
         add(
             FilterDimension(
-                key = "board", label = t("filter_type"),
-                summary = filterSummary(boardOptions, setOf(curBoard), opt("all")),
-                options = boardOptions, selectedValues = setOf(curBoard), singleSelect = true,
-                onPick = { v ->
-                    val newMode = v.substringBefore("_")
-                    // R22：切到榜单模式时 region 复位 all（榜单不设区域维度）；
-                    // 热播模式内类型切换不重置区域，热播↔榜单切换行为可预测
-                    if (newMode == "chart") region = "all"
-                    mode = newMode
-                    typeKey = "type_" + v.substringAfter("_")
-                    chartKey = ""
-                },
+                key = "type", label = t("filter_type"),
+                summary = filterSummary(typeOptions, setOf(typeKey), opt("all")),
+                options = typeOptions, selectedValues = setOf(typeKey), singleSelect = true,
+                onPick = { v -> typeKey = v; chartKey = "" },
             )
         )
         // 榜单具体项：每个大类型均有缺省值，默认选中首项（综艺按 IP 国动态）
@@ -1059,6 +1044,23 @@ fun TrendScreen(
         }
         add(
             FilterDimension(
+                key = "board_kind", label = t("board_mode"),
+                summary = filterSummary(kindOptions, setOf(mode), opt("all")),
+                options = kindOptions, selectedValues = setOf(mode), singleSelect = true,
+                onPick = { v ->
+                    // R22：切到榜单模式时 region 复位 all；动画无榜单，切榜单时类型复位电影
+                    if (v == "chart") {
+                        region = "all"
+                        if (typeKey == "type_anime") typeKey = "type_movie"
+                    }
+                    mode = v
+                    chartKey = ""
+                },
+            )
+        )
+        // M10：排序放最后，先筛选再排序
+        add(
+            FilterDimension(
                 key = "sort", label = t("sort_by"),
                 summary = filterSummary(sortOptionsList, setOf(effSort), opt("all")),
                 options = sortOptionsList, selectedValues = setOf(effSort), singleSelect = true,
@@ -1080,7 +1082,7 @@ fun TrendScreen(
             contentRequester = contentRequester,
             posterRequester = firstPosterRequester,
             posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
-            // R21：仅趋势页启用下拉模式（浮层覆盖海报区、移动即确认、Back 先收起）；筛选页保持就地展开
+            // M10：两页统一浮层下拉（浮层覆盖海报区、移动即确认、Back 先收起）
             dropdownMode = true,
         )
         Spacer(Modifier.height(12.dp))

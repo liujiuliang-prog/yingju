@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -112,6 +115,7 @@ internal fun TvButton(
             color = borderColor,
             shape = RoundedCornerShape(10.dp),
         )
+        .widthIn(max = 480.dp)
         .padding(horizontal = 20.dp, vertical = 12.dp)
     // R33：requester 置于 clickable（唯一 focus target）之前，才能被真正 attach
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
@@ -134,7 +138,11 @@ internal fun TvButton(
             )
             Spacer(Modifier.width(7.dp))
         }
-        Text(text, color = fg, fontSize = labelSize ?: fs(20f), fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium)
+        Text(
+            text, color = fg, fontSize = labelSize ?: fs(20f),
+            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 2, softWrap = true, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -712,7 +720,7 @@ fun ChangePasswordScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(t("change_password"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
-            Box(Modifier.width(680.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
+            Box(Modifier.width(680.dp).heightIn(max = 460.dp).verticalScroll(rememberScrollState()).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvField(t("field_old_password"), oldPw, { oldPw = it }, firstField, password = true)
                     TvField(t("field_new_password"), newPw, { newPw = it }, password = true)
@@ -720,7 +728,7 @@ fun ChangePasswordScreen(
                     if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = fs(18f))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         TvButton(if (busy) t("submitting") else t("confirm_change"), primary = true, enabled = !busy, onClick = { submit() })
-                        TvButton("返回", onClick = onDone)
+                        TvButton(t("back"), onClick = onDone)
                     }
                 }
             }

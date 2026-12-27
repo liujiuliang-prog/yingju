@@ -45,6 +45,8 @@ fun MainScaffold(
     onOpenRemoteInput: () -> Unit,
     /** R24：搜索页游客态二维码入口 → 扫码登录 */
     onScanLogin: () -> Unit = {},
+    /** M8：推荐页游客空态 → 注册/登录 */
+    onLogin: () -> Unit = {},
 ) {
     val auth by vm.auth.collectAsState()
     val railRequester = remember { FocusRequester() }
@@ -66,7 +68,7 @@ fun MainScaffold(
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when (currentTab) {
                 RailTab.Recommend -> RecommendScreen(
-                    vm = vm, onOpenDetail = onOpenDetail,
+                    vm = vm, onOpenDetail = onOpenDetail, onLogin = onLogin,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
                     railFocused = railFocused,

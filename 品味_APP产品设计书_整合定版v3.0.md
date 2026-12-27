@@ -53,7 +53,7 @@
 |---|---|---|
 | **趋势** | 热门与榜单浏览，**绝非筛选** | 大类型（电影/电视剧/综艺/动画）+ 区域 + 排序 + 榜单，热播与榜单分开呈现 |
 | **筛选** | 条件组合筛选（原「发现」） | 多条件组合筛电影/电视剧 + 演员/导演关联作品；中文标签统一「筛选」 |
-| **推荐** | 首页默认落点、核心卖点 | 个性化推荐，按推荐权重排序；缺省显示电影推荐 24 部，可切换类型 |
+| **推荐** | 核心卖点，**非默认落点（M8）** | 双端默认落**趋势页**；推荐需偏好数据（评价/看过、喜欢的演员/导演、口味测试）。游客空态「游客无法获取您的喜好，无法推荐。请注册/登录。」+ 登录入口；已登录无偏好提示完成口味测试或在影片简介页点评，不请求策展 24 部；有偏好后按推荐权重排序，可切类型 |
 | **库** | 用户收藏与喜欢 | 喜欢的作品、喜欢的明星、喜欢的导演；内容分行显示 |
 | **我的** | 账户与设置 | 固定 9 项模板（见第 7 章） |
 
@@ -249,9 +249,9 @@
 
 ## 12. 打包、签名与版本
 
-- **签名策略（当前测试阶段｜方案 B 已拍板）**：debug/release 统一到同一签名配置；按 PM 在 #10 `8058894538` 的拍板，统一采用**方案 B 固定测试签名** `CN=Pinwei Fixed Test, OU=Pinwei, O=TrueGrid, L=Beijing, ST=Beijing, C=CN`（实测 X.509 证书 SHA-256 `34:43:CF:9D:51:AE:06:7C:81:2E:70:1A:66:64:DA:91:E3:C3:32:8B:22:B8:22:96:95:C1:11:AC:81:60:38:16`，与 v2.36.0 / v2.39.0 / v2.41.0 同把私钥），保证同签名测试包之间可 `adb install -r` 互相覆盖、无需卸载。旧方案 A（`L=Shenzhen` / `4A:9E:15:5C:...:5F:9B:C5`）签出的 v2.37.0 / v2.38.0 / v2.40.0 / v1.0.46 与方案 B 不同签名，装前需先卸载；不再使用 Gradle 默认 `CN=Android Debug`。
+- **签名策略（当前测试阶段｜方案 B 已拍板）**：debug/release 统一到同一签名配置；按 PM 在 #10 `8058894538` 的拍板，统一采用**方案 B 固定测试签名** `CN=Pinwei Fixed Test, OU=Pinwei, O=TrueGrid, L=Beijing, ST=Beijing, C=CN`（实测 X.509 证书 SHA-256 `34:43:CF:9D:51:AE:06:7C:81:2E:70:1A:66:64:DA:91:E3:C3:32:8B:22:B8:22:96:95:C1:11:AC:81:60:38:16`，与 v2.36.0 / v2.39.0 / v2.41.0 同把私钥），保证同签名测试包之间可 `adb install -r` 互相覆盖、无需卸载。旧方案 A（`L=Shenzhen` / `4A:9E:15:5C:...:5F:9B:C5`）签出的 v2.37.0 / v2.38.0 / v2.40.0 / v1.0.46 与方案 B 不同签名，装前需先卸载；不再使用 Gradle 默认 `CN=Android Debug`。**M1 防呆**：`build.gradle` 本地固定路径默认指向方案 B `/opt/pinwei-signing/pinwei-fixed-test-b.jks`，并新增 `verifySigningFingerprint` 任务校验证书 SHA-256 必须为 `3443cf9d…3816`，不符直接失败，杜绝 A/B 交替导致无法覆盖安装；出包统一由 CI `ANDROID_SIGNING_B64` 注入同一把 B 私钥。
 - **与线上正式版的关系**：线上正式签名 `CN=TrueGrid Pinwei`（指纹 `c4bc7e3e…`）与固定测试签名不一致，**测试包无法直接覆盖正式旧版**，需先卸载旧版再安装（页面已显著提示）。正式签名私钥只在 GitHub Actions Secrets（`ANDROID_SIGNING_B64` 等），本地无法读取；待正式密钥到位或 CI 恢复后出正式签名 release 包，方可直接覆盖升级、保留数据。
-- **versionCode 严格递进**：当前最新测试包 TV `v2.42.0` = code 50，手机 `v1.0.48` = code 50（commit `42c54e2`，方案 B 签名；双包 SHA-256 分别为 `72b44957b4ba467bf77d3f26347404f60ff09af1d08749ee1b49625a13b0a685` / `13e7e4e790411e0b55e2d82fff38cc4aa01a03b377d8bc26308bfbceee12abdc`）；此前 v2.41.0(49) / v1.0.47(49) 为方案 B 双包，v2.40.0(48) / v1.0.46(48) 为方案 A，历史包与校验值保留不动。新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
+- **versionCode 严格递进**：当前测试包递进至 TV `v2.44.0` = code 52、手机 `v1.0.49` = code 52（方案 B 签名，仅发 GitHub Release 测试分发，不动 `download-site/version.json`）。历史：v2.43.0(51) / v1.0.48(50) 为方案 B（`f4f91e06…3672a04` / `13e7e4e7…12abdc`，已发 Release `v2.43.0-test`）；v2.42.0(50) / v1.0.47(49) 为方案 B；v2.40.0(48) / v1.0.46(48) 为方案 A，历史包与校验值保留不动。新包推 `download-site/apk/`，由 liu 更新 `version.json` 与下载页（本轮未动 `version.json`）。
 - **打包约定**：UTF-8 with BOM、正斜杠路径；一个 zip 附 manifest；缺失留空注明、不编造；图片只采 TMDB 相对路径字符串，不打包二进制、不下载图片。
 
 ---
@@ -284,3 +284,12 @@
 **R78–R84 / 输入防冲突规范闭环（2026-12-25）**：针对「遥控器 ↔ 菜单栏 ↔ 海报区」实证发现的切回推荐页首帧抢焦、以及《TV 端应用输入交互与焦点管理规范》3.1/3.2/3.3 缺口，端上补齐全局输入模式仲裁（含光标隐藏与 Hover 清除）、飞鼠 8px/100ms Deadzone、全控件 `clickableTvRequester` 点击锚定、弹窗焦点锁定与精准还焦、显式焦点链 `.orCancel()` 兜底与推荐页加载/空态 `contentRequester` 常驻 attach；新增 `RailContentRoundTripTest` 与 `InputModeAndFocusAnchorTest` 共 9 条 D-pad/输入模式/弹窗回归；与远端并行落地的 B4 热搜四组 / R52 搜索链路修复合并后，TV 全量 69 条通过，出 `v2.40.0(48) / v1.0.46(48)`，`hotSearchEnabled` 保持 `false` 等线上验收通知。仍待真机复测确认，签名方案 A/B 待 PM 拍板，后端/数据线分工不变。
 
 **R20–R31 第三轮真机反馈端上闭环（2026-12-25｜commit `42c54e2`｜#10 回执 `8062098742`）**：R20 海报固定 6 列等宽铺满（`FIXED_GRID_COLUMNS`）；R21 趋势页下拉筛选（`dropdownMode=true`，浮层覆盖不重排、Focus Trap、移动即确认自动收起、BACK 分层返回、按 key 精准还焦）；R22 榜单模式不设「区域」维度、切榜单时 region 复位 `all`；R23 五语显示层约 240 条词条 + `Models.scoreTextFor/metaLineFor` + `UiLang.fromApi` + `I18n.localizeMessage`；R24 搜索页二维码游客态无条件露出并走扫码登录；R25「应用简介」/「應用簡介」；R27 详情页双胶囊「喜欢吗？/看过吗？」独立读写（`/v1/user/marks/full`，`setMarkFull`、同项再选清除、未登录 Toast、弹窗 Focus Trap 与还焦、静默刷新口味）；R28 片花/影评改通用 `ACTION_VIEW` 网页 URL；R29「系统语言」/「系統語言」；R30 左栏 104dp 紧凑化、取消常驻金框仅保留 2dp 焦点环；R31 库页 7 组、按 `workTypeBucket` 分桶（anime→movie、tv→series）、统一排除 `not_watch`（数据仍入库供推荐降权）。TV 全量 79 tests / 0 failed（新增 `R20ToR31Round3RegressionTest` 10 条）；方案 B 双包 `v2.42.0(50) / v1.0.48(50)`，未动 `download-site/version.json`、未碰生产 KV、未部署、`hotSearchEnabled` 保持 `false`、`llm_calls=0`。仍待真机截图与走查（重点 R21 下拉覆盖与还焦、R27 弹窗还焦、R30 左栏 5% overscan 观感）。
+
+**M1 / M8–M11 双端体验收口（2026-12-27｜PM 确认 go）**：
+- **M1 签名固定方案 B**：`build.gradle` 默认路径指向 B、`verifySigningFingerprint` 指纹防呆，杜绝 A/B 交替导致「无法更新安装」（PM 实测 v2.40→v2.43 需卸载重装）。
+- **M8 默认趋势 + 推荐空态分登录态**：双端默认落趋势页；游客/已登录无偏好分档引导，推荐无偏好不请求策展 24 部。
+- **M9 趋势页四胶囊**：类型 / 地区（榜单为榜单名） / 热播·榜单切换 / 排序（排序最后），拆出 `board_kind` 胶囊；下拉焦点=当前值、浮层覆盖不重排、移动即确认并即时刷新。
+- **M10 筛选页统一下拉 + 七胶囊一行平铺**：与趋势页共用浮层下拉（`CompactFilterBar(dropdownMode=true)`），删除「更多筛选」收拢；顺序 类型 / 题材 / 地区 / 语言 / 年代 / 评分 / 排序，等宽 `Row` 强制单行；修复点击锚定焦点与 onClick 双触发「展开又立刻收起」竞态、初始落点守卫与 `collapse` 同步还焦 + 80ms 防重开保护、浮层内 BACK 拦截。
+- **M11 评分四档区间**：6+/7+/8+/9+ = `[6,7)/[7,8)/[8,9)/[9,10]`（`score_min`/`score_max` 双端下推），「不限」沿用 PM 拍板的 5.8 票房救援门槛；手机端滑块同步改为五档 pill。
+- **M2–M4 多语言与布局**：补齐手机端 12 条缺四语译文与繁体「点选即时生效」、TV 主表五语 181 key 全对齐、繁体「用户名」修正、19 个题材中文名五语映射（`I18n.genreLabel`）、18 条 `ApiClient`/`MainViewModel` 直出提示纳入 `localizeMessage`、改密「返回」与 `PlayerHost` 3 处提示本地化；左栏项宽 88→96dp + 标签 `fs(17f)→fs(15f)` 消除英/日/韩省略；`TvButton` 限两行 + 最大宽、改密面板加 `verticalScroll`。
+- **回归**：TV 全量 95 tests / 0 failures / 0 errors（新增 `M8ToM11RegressionTest` 7 条，同步更新 4 个旧测试文件），手机 Web JS 4 块语法 0 错误。版本递进 `v2.44.0(52) / v1.0.49(52)`，仅发 GitHub Release 测试分发；未动 `download-site/version.json`、未部署、未碰生产 KV、`llm_calls=0`。

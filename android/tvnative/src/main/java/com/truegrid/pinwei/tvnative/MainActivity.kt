@@ -201,7 +201,7 @@ private fun PinweiTvAppContent(
     val context = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var confirmExit by remember { mutableStateOf(false) }
-    var currentTab by remember { mutableStateOf(RailTab.Recommend) }
+    var currentTab by remember { mutableStateOf(RailTab.Trend) }   // M8：趋势为默认落点
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
     val routingRules by inputVm.routingRules.collectAsState()
@@ -279,7 +279,7 @@ private fun PinweiTvAppContent(
             currentTab = currentTab,
             onTab = { tab ->
                 if (tab == RailTab.AccountHelp) {
-                    currentTab = RailTab.Recommend
+                    currentTab = RailTab.Trend
                     screen = Screen.Account
                 } else currentTab = tab
             },
@@ -291,6 +291,7 @@ private fun PinweiTvAppContent(
             onOpenInfo = { kind -> screen = Screen.Info(kind) },
             onOpenRemoteInput = { screen = Screen.RemoteInput },
             onScanLogin = { screen = Screen.ScanLogin },
+            onLogin = { screen = Screen.ScanLogin },
         )
 
         Screen.Search -> SearchScreen(

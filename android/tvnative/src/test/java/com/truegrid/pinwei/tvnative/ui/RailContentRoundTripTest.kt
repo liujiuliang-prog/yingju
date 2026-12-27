@@ -66,6 +66,7 @@ class RailContentRoundTripTest {
         )
         seedTrendForTest(TrendState(loading = false, title = "热播电影", works = posters))
         seedAuthForTest(AuthState(user = UserProfile(userId = "u1", username = "tester"), token = "t1"))
+        seedLikedPeopleForTest(actors = listOf("测试演员"))
     }
 
     private fun dpad(code: Int) {
@@ -113,10 +114,10 @@ class RailContentRoundTripTest {
             rule.onNodeWithTag(railTag).assertIsNotFocused()
             assertSingleFocus()
 
-            if (tab == RailTab.Trend) {
-                // R21：趋势页下拉模式——焦点移入汇总胶囊即自动进入下拉选项（Focus Trap），
+            if (tab == RailTab.Trend || tab == RailTab.Discover) {
+                // M10：趋势/筛选页统一浮层下拉——焦点移入汇总胶囊即进入下拉（Focus Trap），
                 // BACK 先收起下拉并还焦胶囊，再 ↓ 进海报区
-                rule.onNodeWithTag("filter_dropdown_board").assertExists()
+                rule.onNodeWithTag("filter_dropdown_type").assertExists()
                 dpad(android.view.KeyEvent.KEYCODE_BACK)
                 rule.waitForIdle()
             }
@@ -139,6 +140,9 @@ class RailContentRoundTripTest {
         rule.onNodeWithTag("rail_Discover").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        // M10：筛选页下拉模式，BACK 先收起下拉再 ↓ 进海报
+        rule.onNodeWithTag("filter_dropdown_type").assertExists()
+        dpad(android.view.KeyEvent.KEYCODE_BACK)
         dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
         rule.onNodeWithContentDescription("测试片1").assertIsFocused()
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
