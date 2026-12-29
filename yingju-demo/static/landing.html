@@ -67,6 +67,9 @@ section{padding:70px 0}
 .sec-h p{color:var(--dim);margin-top:10px;font-size:15px}
 
 /* download cards */
+.dl-card .ver{font-size:12px;font-weight:700;opacity:.85;margin-left:2px}
+.dl-compat{margin-top:10px}
+.dl-compat a{color:var(--gold2);text-decoration:underline}
 .dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:760px;margin:0 auto}
 .dl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center;transition:.2s}
 .dl-card:hover{border-color:var(--gold3);transform:translateY(-3px)}
@@ -190,16 +193,17 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim2);font-si
           <div class="ic">📱</div>
           <h3 data-i18n="dl_phone">手机版</h3>
           <p data-i18n="dl_phone_note">装到手机，竖屏触摸 + 扫一扫</p>
-          <a class="btn btn-primary" href="/apk/pinwei-v1.0.9-phone.apk" download>⬇ <span data-i18n="dl_btn">下载手机版</span></a>
+          <a class="btn btn-primary" id="dl-phone-btn" href="/apk/pinwei-v1.0.49-phone.apk" download>⬇ <span data-i18n="dl_btn">下载手机版</span> <span class="ver" id="dl-phone-ver">v1.0.49</span></a>
         </div>
         <div class="dl-card">
           <div class="ic">📺</div>
           <h3 data-i18n="dl_tv">电视版</h3>
           <p data-i18n="dl_tv_note">装到电视/机顶盒，横屏 + 遥控器</p>
-          <a class="btn btn-primary" href="/apk/pinwei-tvnative-v2.4.2.apk" download>⬇ <span data-i18n="dl_tv_btn">下载电视版</span></a>
+          <a class="btn btn-primary" id="dl-tv-btn" href="/apk/pinwei-tvnative-v2.44.0.apk" download>⬇ <span data-i18n="dl_tv_btn">下载电视版</span> <span class="ver" id="dl-tv-ver">v2.44.0</span></a>
         </div>
       </div>
       <p class="req" data-i18n="dl_req">需要 Android 5.0 以上；老电视即使是 arm7（32 位）芯片也能用</p>
+      <p class="req dl-compat" id="dl-compat-note"></p>
     </div>
   </section>
 
@@ -341,6 +345,33 @@ function setLang(v){
 }
 document.getElementById('langSel').addEventListener('change',e=>setLang(e.target.value));
 render();
+/* 下载链接与版本号以 version.json 为准，避免主页写死旧包 */
+async function syncDlFromManifest(){
+  let j=null;
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok) j=await r.json();
+  }catch(e){}
+  const a=(j&&j.apps)||{};
+  const phone=(a.phone&&a.phone.apk_url)||(j&&j.phoneApk);
+  const tv=(a.tv&&a.tv.apk_url)||(j&&j.tvNativeApk)||(j&&j.tvApk);
+  const pv=(a.phone&&a.phone.latest_version)||(j&&j.version)||'1.0.49';
+  const tvv=(a.tv&&a.tv.latest_version)||'2.44.0';
+  if(phone){const el=document.getElementById('dl-phone-btn');if(el)el.setAttribute('href',phone);}
+  if(tv){const el=document.getElementById('dl-tv-btn');if(el)el.setAttribute('href',tv);}
+  const pe=document.getElementById('dl-phone-ver'),te=document.getElementById('dl-tv-ver');
+  if(pe)pe.textContent='v'+pv;
+  if(te)te.textContent='v'+tvv;
+  const note=document.getElementById('dl-compat-note');
+  if(note&&j&&j.compat){
+    const cp=j.compat.phone,ct=j.compat.tv;
+    const zh=LANG==='zh'||LANG==='hant';
+    note.innerHTML=zh
+      ? '本次为固定测试签名（4A:9E:15…:9B:C5），与 v2.43 / v1.0.48 不同，需先卸载旧版；免卸载可选同签名旧版：<a href="'+cp.apk_url+'">手机 v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">电视 v'+ct.latest_version+'</a>'
+      : 'Fixed test signing (4A:9E:15…:9B:C5) — uninstall the previous build first, or use the compatible builds: <a href="'+cp.apk_url+'">Phone v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">TV v'+ct.latest_version+'</a>';
+  }
+}
+syncDlFromManifest();
 </script>
 </body>
 </html>

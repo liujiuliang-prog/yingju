@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- TV 端自动更新：下载 APK 后请求系统安装（仅官网直链测试包；上架 Google Play 需按政策移除或说明） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- 声明为电视应用：部分应用商店/启动器据此分类；Google TV 启动器需要 LEANBACK_TEAM -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -104,5 +106,16 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- TV 端自动更新：DownloadManager 下载完成后通过 FileProvider 拉起系统安装器 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

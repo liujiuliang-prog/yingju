@@ -78,6 +78,24 @@ object ApiClient {
         }
     }
 
+    /** 通用 GET（完整 URL），用于下载页同源 version.json（与 APK 发布同源） */
+    private suspend fun getJsonAbsolute(url: String): JSONObject = retryOnceOn5xx {
+        withContext(Dispatchers.IO) {
+            val req = Request.Builder()
+                .url(url)
+                .header("Origin", WEB_ORIGIN)
+                .header("Referer", "$WEB_ORIGIN/")
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    if (resp.code in 500..599) throw RetryableServerException(resp.code, "HTTP ${resp.code} for $url")
+                    throw RuntimeException("HTTP ${resp.code} for $url")
+                }
+                JSONObject(resp.body?.string().orEmpty())
+            }
+        }
+    }
+
     /** 通用 POST（JSON body），返回 JSONObject；HTTP 非 2xx 时抛 ApiException 带后端 error 文案 */
     private suspend fun postJson(path: String, body: JSONObject): JSONObject = retryOnceOn5xx {
         withContext(Dispatchers.IO) {
@@ -997,60 +1015,104 @@ object ApiClient {
     // ---------- APP 版本验证 ----------
 
     /**
-     * 查询最新版本（GET /v1/app/version）。后端未部署/失败时降级到内置兜底表，
-     * 保证"检查更新"不空转。currentCode 由调用方传 BuildConfig.VERSION_CODE。
+     * 查询最新版本：以下载页 version.json（与 APK 同源）为权威，后端 GET /v1/app/version 为补充，
+     * 两源取 latestCode 较大者；仅当两源均不可达时才回退内置兜底并给出明确错误原因。
+     * currentCode 由调用方传 BuildConfig.VERSION_CODE。
      */
     suspend fun appVersion(currentCode: Int, platform: String = "tv"): AppUpdateInfo =
         withContext(Dispatchers.IO) {
+            val candidates = mutableListOf<AppUpdateInfo>()
+            val versionJsonUrl = if (baseUrl == BASE) "$WEB_ORIGIN/version.json" else baseUrl.trimEnd('/') + "/version.json"
+            var lastError: Exception? = null
+            // 1) 下载页同源静态清单：更新下载页即生效，无需改生产 KV
+            try {
+                val j = getJsonAbsolute("$versionJsonUrl?t=${System.currentTimeMillis()}")
+                val app = j.optJSONObject("apps")?.optJSONObject(platform) ?: JSONObject()
+                val latest = app.optInt("latest_code")
+                if (latest > 0) {
+                    val minCode = app.optInt("min_code")
+                    candidates += AppUpdateInfo(
+                        platform = platform,
+                        currentCode = currentCode,
+                        latestCode = latest,
+                        latestVersion = app.optString("latest_version").ifBlank { j.optString("latest_version") },
+                        needUpdate = currentCode < latest,
+                        force = app.optBoolean("force") || (minCode > 0 && currentCode < minCode),
+                        minCode = minCode,
+                        apkUrl = absWebUrl(app.optString("apk_url").ifBlank { j.optString("${platform}Apk") }),
+                        downloadUrl = absWebUrl(app.optString("download_url").ifBlank { WEB_ORIGIN + "/" }),
+                        qrUrl = app.optString("qr_url"),
+                        notes = app.optString("notes").ifBlank { j.optString("notes") },
+                        updated = j.optString("updated"),
+                        fromServer = true,
+                    )
+                }
+            } catch (e: Exception) {
+                lastError = e
+            }
+            // 2) 后端运营热更新接口（KV 可临时下发更高版本）
             try {
                 val d = getJson("/v1/app/version?platform=$platform&v=$currentCode")
-                AppUpdateInfo(
-                    platform = d.optString("platform").ifBlank { platform },
-                    currentCode = d.optInt("current_code", currentCode),
-                    latestCode = d.optInt("latest_code"),
-                    latestVersion = d.optString("latest_version"),
-                    needUpdate = d.optBoolean("need_update"),
-                    force = d.optBoolean("force"),
-                    minCode = d.optInt("min_code"),
-                    apkUrl = d.optString("apk_url"),
-                    downloadUrl = d.optString("download_url"),
-                    qrUrl = d.optString("qr_url"),
-                    notes = d.optString("notes"),
-                    updated = d.optString("updated"),
-                    fromServer = true,
-                )
-            } catch (e: Exception) {
-                // 内置兜底：与 version.json 的 tv 条目一致。后端 Worker 尚未部署 /v1/app/version 时启用。
-                val fb = FALLBACK_UPDATE[platform] ?: FALLBACK_UPDATE["tv"]!!
-                val need = currentCode < fb.first
-                val reason = when (e) {
-                    is java.net.SocketTimeoutException -> "连不上更新服务器，网络超时了，请检查网络后重试"
-                    is java.net.UnknownHostException -> "连不上更新服务器，请检查家里的网络或 DNS"
-                    is java.io.IOException -> "网络连接中断，请检查网络后重试"
-                    is ApiException -> "更新服务暂不可用（${e.serverMessage}）"
-                    else -> "更新服务暂不可用，请稍后重试"
+                val latest = d.optInt("latest_code")
+                if (latest > 0) {
+                    candidates += AppUpdateInfo(
+                        platform = d.optString("platform").ifBlank { platform },
+                        currentCode = d.optInt("current_code", currentCode),
+                        latestCode = latest,
+                        latestVersion = d.optString("latest_version"),
+                        needUpdate = d.optBoolean("need_update"),
+                        force = d.optBoolean("force"),
+                        minCode = d.optInt("min_code"),
+                        apkUrl = absWebUrl(d.optString("apk_url")),
+                        downloadUrl = absWebUrl(d.optString("download_url")),
+                        qrUrl = d.optString("qr_url"),
+                        notes = d.optString("notes"),
+                        updated = d.optString("updated"),
+                        fromServer = true,
+                    )
                 }
-                AppUpdateInfo(
-                    platform = platform,
-                    currentCode = currentCode,
-                    latestCode = fb.first,
-                    latestVersion = fb.second,
-                    needUpdate = need,
-                    force = false,
-                    minCode = 8,
-                    apkUrl = "https://truegrid.cc.cd/apk/pinwei-tvnative-v2.6.0.apk",
-                    downloadUrl = "https://truegrid.cc.cd/",
-                    notes = "新增检查更新、强制升级、自动更新开关；扫码登录与账户分级菜单。",
-                    fromServer = false,
-                    error = reason,
-                )
+            } catch (e: Exception) {
+                lastError = lastError ?: e
             }
+            val best = candidates.maxByOrNull { it.latestCode }
+            if (best != null) return@withContext best
+
+            // 两源均不可达 → 内置兜底，R42 手动检查给明确失败原因
+            val fb = FALLBACK_UPDATE[platform] ?: FALLBACK_UPDATE["tv"]!!
+            val e = lastError
+            val reason = when (e) {
+                is java.net.SocketTimeoutException -> "连不上更新服务器，网络超时了，请检查网络后重试"
+                is java.net.UnknownHostException -> "连不上更新服务器，请检查家里的网络或 DNS"
+                is java.io.IOException -> "网络连接中断，请检查网络后重试"
+                is ApiException -> "更新服务暂不可用（${e.serverMessage}）"
+                else -> "更新服务暂不可用，请稍后重试"
+            }
+            AppUpdateInfo(
+                platform = platform,
+                currentCode = currentCode,
+                latestCode = fb.first,
+                latestVersion = fb.second,
+                needUpdate = currentCode < fb.first,
+                force = false,
+                minCode = 8,
+                apkUrl = "https://truegrid.cc.cd/apk/pinwei-tvnative-v${fb.second}.apk",
+                downloadUrl = "https://truegrid.cc.cd/",
+                notes = "新增检查更新、强制升级、自动更新开关；扫码登录与账户分级菜单。",
+                fromServer = false,
+                error = reason,
+            )
         }
 
-    /** 后端未部署时的兜底版本表：platform -> (latestCode, latestVersion) */
+    private fun absWebUrl(u: String): String = when {
+        u.isBlank() -> ""
+        u.startsWith("http://") || u.startsWith("https://") -> u
+        else -> WEB_ORIGIN + "/" + u.trimStart('/')
+    }
+
+    /** 两源均不可达时的兜底版本表：platform -> (latestCode, latestVersion) */
     private val FALLBACK_UPDATE = mapOf(
-        "tv" to (11 to "2.6.0"),
-        "phone" to (13 to "1.0.11"),
+        "tv" to (52 to "2.44.0"),
+        "phone" to (52 to "1.0.49"),
         "tvx5" to (13 to "1.0.11"),
     )
 

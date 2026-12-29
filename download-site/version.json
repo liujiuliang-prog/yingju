@@ -1,34 +1,34 @@
 {
   "schema": 2,
-  "updated": "2026-12-25",
-  "version": "1.0.48",
-  "versionCode": 50,
-  "phoneApk": "/apk/pinwei-v1.0.48-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.43.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.43.0.apk",
+  "updated": "2026-12-29",
+  "version": "1.0.49",
+  "versionCode": 52,
+  "phoneApk": "/apk/pinwei-v1.0.49-phone.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.44.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.44.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
-  "apk": "/apk/pinwei-v1.0.48-phone.apk",
-  "notes": "TV v2.43.0(51) / 手机 v1.0.48(50) 真机测试包：TV 版为热搜服务端总闸 + 搜索页焦点/滚动修复；手机版为第三轮真机反馈 R20–R31 端上落地（海报每行6部、趋势页下拉筛选、榜单不设区域、i18n 五语接入、搜索二维码+热搜入口、应用简介改名、详情页双胶囊评价、片花影评通用选择器、系统语言、左栏紧凑、库页7组）；签名方案 B 统一（固定测试签名 CN=Pinwei Fixed Test，证书 SHA-256 34:43:CF…，之后同签名可长期覆盖安装）。",
+  "apk": "/apk/pinwei-v1.0.49-phone.apk",
+  "notes": "TV v2.44.0(52) / 手机 v1.0.49(52)：新 logo 落地为双端图标；M8–M15 体验收口（默认趋势页、推荐偏好空态、筛选一行胶囊+下拉、评分 6+/7+/8+/9+、库页去「全部」、搜索页左右分栏、遥控器与鼠标输入防冲突）；双端自动更新改以本下载页 version.json 为准，TV 支持本机直接下载安装。固定测试签名 4A:9E:15…:9B:C5，与 v2.43.0 / v1.0.48 签名不同，需先卸载旧版；主页提供同签名旧版免卸载入口。",
   "apps": {
     "phone": {
-      "latest_code": 50,
-      "latest_version": "1.0.48",
+      "latest_code": 52,
+      "latest_version": "1.0.49",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-v1.0.48-phone.apk",
+      "apk_url": "/apk/pinwei-v1.0.49-phone.apk",
       "download_url": "/",
-      "notes": "v1.0.48：第三轮 R20–R31 端上落地 + 签名方案 B（34:43:CF…），与 v1.0.45 同签名可覆盖；含输入防冲突闭环、R52 搜索链路根治、B4 热搜四组（开关默认关闭）。较 v1.0.43/44/46（4A:9E:15…）需先卸载。",
-      "updated": "2026-12-25"
+      "notes": "v1.0.49：新 logo 图标；默认趋势页、推荐偏好空态、筛选一行胶囊+下拉、评分 6+/7+/8+/9+、库页去「全部」、搜索页左右分栏、输入防冲突收口；自动更新以官网 version.json 为准。固定测试签名 4A:9E:15…:9B:C5，与 v1.0.48 不同，需先卸载旧版。",
+      "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 51,
-      "latest_version": "2.43.0",
+      "latest_code": 52,
+      "latest_version": "2.44.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.43.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.44.0.apk",
       "download_url": "/",
-      "notes": "v2.43.0：热搜总闸移到服务端（开关状态可秒级切换，无需等发版；旧包不请求热搜，升级平滑）+ 修复二维码按钮焦点锁死（此前方向键无法从二维码进入下方内容区）+ 修复搜索页内容区无滚动（热搜 40 条词超屏被裁且焦点不可达）；含 v2.42.0 的 R20–R31 全部落地与输入防冲突闭环。签名方案 B（34:43:CF…），与 v2.39.0/v2.41.0/v2.42.0 同签名可直接覆盖；较 v2.37.0/v2.38.0/v2.40.0（4A:9E:15…）需先卸载。",
-      "updated": "2026-12-25"
+      "notes": "v2.44.0：新 logo 图标与 TV banner；默认趋势页、推荐偏好引导、筛选一行胶囊+下拉、评分 6+/7+/8+/9+、库页去「全部」、搜索页左右分栏、遥控器/鼠标输入防冲突与焦点收口；自动更新以官网 version.json 为准，支持 TV 本机直接下载安装。固定测试签名 4A:9E:15…:9B:C5，与 v2.43.0 不同，需先卸载旧版。",
+      "updated": "2026-12-29"
     },
     "tvx5": {
       "latest_code": 13,
@@ -40,5 +40,17 @@
       "notes": "X5 内核版，配套版本更新能力（本轮未改）。",
       "updated": "2026-12-21"
     }
+  },
+  "signing": "4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5",
+  "compat": {
+    "phone": {
+      "latest_version": "1.0.48",
+      "apk_url": "/apk/pinwei-v1.0.48-phone.apk"
+    },
+    "tv": {
+      "latest_version": "2.43.0",
+      "apk_url": "/apk/pinwei-tvnative-v2.43.0.apk"
+    },
+    "signing": "34:43:CF:9D:51:AE:06:7C:81:2E:70:1A:66:64:DA:91:E3:C3:32:8B:22:B8:22:96:95:C1:11:AC:81:60:38:16"
   }
 }

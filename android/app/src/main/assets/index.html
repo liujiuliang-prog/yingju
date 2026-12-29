@@ -6366,97 +6366,50 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       name: APP_VERSION
     };
   }
-  function fetchUpdateInfo(_x2, _x3) {
-    return _fetchUpdateInfo.apply(this, arguments);
+  function _normUpdateFromStatic(j, platform, curCode) {
+    var app = (j.apps && j.apps[platform]) || {};
+    var c = Number(app.latest_code) || 0, minC = Number(app.min_code) || 0;
+    if (!c) return null;
+    return { latestCode: c, latestVersion: String(app.latest_version || j.version || ''),
+      need: curCode > 0 ? c > curCode : false,
+      force: !!app.force || (minC > 0 && curCode > 0 && curCode < minC), minCode: minC,
+      notes: String(app.notes || j.notes || ''),
+      apkUrl: String(app.apk_url || j[platform + 'Apk'] || j.apk || ''),
+      downloadUrl: String(app.download_url || '/'), qrUrl: String(app.qr_url || ''),
+      version: String(app.latest_version || j.version || ''), fromServer: false };
   }
-  function _fetchUpdateInfo() {
-    _fetchUpdateInfo = _asyncToGenerator(_regenerator().m(function _callee20(platform, curCode) {
-      var API, r, d, base, _r, j, app, c, minC, _t19, _t20;
-      return _regenerator().w(function (_context20) {
-        while (1) switch (_context20.p = _context20.n) {
-          case 0:
-            API = window.YJ_API_BASE || '';
-            if (!API) {
-              _context20.n = 6;
-              break;
-            }
-            _context20.p = 1;
-            _context20.n = 2;
-            return fetch(API + '/v1/app/version?platform=' + platform + '&v=' + (curCode || 0), {
-              cache: 'no-store'
-            });
-          case 2:
-            r = _context20.v;
-            if (!r.ok) {
-              _context20.n = 4;
-              break;
-            }
-            _context20.n = 3;
-            return r.json();
-          case 3:
-            d = _context20.v;
-            return _context20.a(2, {
-              latestCode: Number(d.latest_code) || 0,
-              latestVersion: String(d.latest_version || ''),
-              need: !!d.need_update,
-              force: !!d.force,
-              minCode: Number(d.min_code) || 0,
-              notes: String(d.notes || ''),
-              apkUrl: String(d.apk_url || ''),
-              downloadUrl: String(d.download_url || ''),
-              qrUrl: String(d.qr_url || ''),
-              version: String(d.latest_version || ''),
-              fromServer: true
-            });
-          case 4:
-            _context20.n = 6;
-            break;
-          case 5:
-            _context20.p = 5;
-            _t19 = _context20.v;
-          case 6:
-            _context20.p = 6;
-            base = (location.origin || '') + location.pathname.replace(/[^/]*$/, '');
-            _context20.n = 7;
-            return fetch(base + 'version.json?t=' + Date.now(), {
-              cache: 'no-store'
-            });
-          case 7:
-            _r = _context20.v;
-            if (_r.ok) {
-              _context20.n = 8;
-              break;
-            }
-            throw new Error('http ' + _r.status);
-          case 8:
-            _context20.n = 9;
-            return _r.json();
-          case 9:
-            j = _context20.v;
-            app = j.apps && j.apps[platform] || {};
-            c = Number(app.latest_code) || 0;
-            minC = Number(app.min_code) || 0;
-            return _context20.a(2, {
-              latestCode: c,
-              latestVersion: String(app.latest_version || j.version || ''),
-              need: curCode > 0 ? c > curCode : false,
-              force: !!app.force || minC > 0 && curCode > 0 && curCode < minC,
-              minCode: minC,
-              notes: String(app.notes || j.notes || ''),
-              apkUrl: String(app.apk_url || j[platform + 'Apk'] || j.apk || ''),
-              downloadUrl: String(app.download_url || '/'),
-              qrUrl: String(app.qr_url || ''),
-              version: String(app.latest_version || j.version || ''),
-              fromServer: false
-            });
-          case 10:
-            _context20.p = 10;
-            _t20 = _context20.v;
-            return _context20.a(2, null);
-        }
-      }, _callee20, null, [[6, 10], [1, 5]]);
-    }));
-    return _fetchUpdateInfo.apply(this, arguments);
+  function _normUpdateFromApi(d) {
+    var c = Number(d.latest_code) || 0;
+    if (!c) return null;
+    return { latestCode: c, latestVersion: String(d.latest_version || ''),
+      need: !!d.need_update, force: !!d.force, minCode: Number(d.min_code) || 0,
+      notes: String(d.notes || ''), apkUrl: String(d.apk_url || ''),
+      downloadUrl: String(d.download_url || ''), qrUrl: String(d.qr_url || ''),
+      version: String(d.latest_version || ''), fromServer: true };
+  }
+  /* 以下载页 version.json 为权威（与 APK 同源），后端 /v1/app/version 为补充，取较大版本 */
+  function fetchUpdateInfo(platform, curCode) {
+    var base = (location.origin || '') + location.pathname.replace(/[^/]*$/, '');
+    var API = window.YJ_API_BASE || '';
+    var jobs = [fetch(base + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) { return j ? _normUpdateFromStatic(j, platform, curCode) : null; }).catch(function () { return null; })];
+    if (API) jobs.push(fetch(API + '/v1/app/version?platform=' + platform + '&v=' + (curCode || 0), { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) { return d ? _normUpdateFromApi(d) : null; }).catch(function () { return null; }));
+    return Promise.all(jobs).then(function (list) {
+      var best = null;
+      list.forEach(function (x) { if (x && (!best || x.latestCode > best.latestCode)) best = x; });
+      return best;
+    });
+  }
+  var DL_MANIFEST = null;
+  function loadDlManifest() {
+    if (DL_MANIFEST) return Promise.resolve(DL_MANIFEST);
+    var base = (location.origin || '') + location.pathname.replace(/[^/]*$/, '');
+    return fetch(base + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) { DL_MANIFEST = j || { apps: {} }; return DL_MANIFEST; }).catch(function () { return { apps: {} }; });
   }
   function absUrl(u) {
     if (!u) return '';
@@ -6592,16 +6545,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (isAppEnv()) return '';
     return "<button type=\"button\" class=\"home-dl-bar focusable\" id=\"home-dl-bar\">" + "<span class=\"hdb-ico\">\u2B07</span>" + "<span class=\"hdb-txt\"><b>".concat(esc(t('App 下载')), " \xB7 ").concat(esc(t('手机 / 电视')), "</b>") + "<small>".concat(esc(t('同一账号，跨设备同步你的标记与口味档案')), "</small></span>") + "<span class=\"hdb-go\">".concat(esc(dl().btn), " \u203A</span></button>");
   }
-  var APP_APK_PHONE = '/apk/pinwei-v1.0.9-phone.apk';
-  var APP_APK_TV = '/apk/pinwei-v1.0.9-tv.apk';
+  var APP_APK_PHONE = '/apk/pinwei-v1.0.49-phone.apk';
+  var APP_APK_TV = '/apk/pinwei-tvnative-v2.44.0.apk';
   var APP_APK_TVX5 = '/apk/pinwei-v1.0.9-tvx5.apk';
   function openAppDownload() {
+    return loadDlManifest().then(function (j) {
     var D = dl();
     var zh = function zh() {
       return (navigator.language || '').toLowerCase().indexOf('zh') === 0;
     };
     var x5Note = zh() ? '自带 X5 内核，专治老电视/国产盒子海报空白；首次联网下载内核' : 'Built-in X5 engine — fixes blank posters on old/stripped WebView TVs; downloads core on first run';
-    var platforms = [[D.phone, 'Android', D.tag, D.phoneNote, APP_APK_PHONE], [D.tv, 'Android TV', D.tag, D.tvNote, APP_APK_TV], [zh() ? '电视版（X5 内核）' : 'TV (X5 engine)', 'Android TV', D.tag, x5Note, APP_APK_TVX5], ['Windows 版', '电脑', '规划中', D.win, ''], ['macOS 版', '电脑', '规划中', D.mac, ''], ['Linux 版', '电脑', '规划中', D.lin, '']];
+    var a = j.apps || {};
+    var phoneUrl = String((a.phone && a.phone.apk_url) || j.phoneApk || APP_APK_PHONE);
+    var tvUrl = String((a.tv && a.tv.apk_url) || j.tvNativeApk || j.tvApk || APP_APK_TV);
+    var x5Url = String((a.tvx5 && a.tvx5.apk_url) || j.tvx5Apk || APP_APK_TVX5);
+    var platforms = [[D.phone, 'Android', D.tag, D.phoneNote, phoneUrl], [D.tv, 'Android TV', D.tag, D.tvNote, tvUrl], [zh() ? '电视版（X5 内核）' : 'TV (X5 engine)', 'Android TV', D.tag, x5Note, x5Url], ['Windows 版', '电脑', '规划中', D.win, ''], ['macOS 版', '电脑', '规划中', D.mac, ''], ['Linux 版', '电脑', '规划中', D.lin, '']];
     $('#modal-box').classList.add('download-modal');
     openModal("<h3>".concat(esc(t('App 下载')), "</h3>\n    <p>").concat(esc(t('同一账号，跨设备同步你的标记与口味档案')), "</p>\n    <div class=\"dl-grid\">").concat(platforms.map(function (_ref13) {
       var _ref14 = _slicedToArray(_ref13, 5),
@@ -6617,6 +6575,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('#dl-close').onclick = function () {
       return closeOverlays();
     };
+    });
   }
   var DONATE_CFG = {
     mode: window.YJ_DONATE_MODE || 'demo',

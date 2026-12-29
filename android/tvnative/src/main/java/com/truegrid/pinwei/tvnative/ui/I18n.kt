@@ -170,6 +170,9 @@ object I18n {
         "download_open_page" to "打开下载页", "download_copy_link" to "复制下载地址",
         "download_copied" to "已复制下载地址",
         "download_no_browser" to "本机没有可用浏览器，请用手机扫码下载",
+        "download_direct" to "本机直接下载安装",
+        "download_started" to "已开始下载，完成后将提示安装",
+        "download_no_permission" to "请在系统设置中允许安装未知应用，或改用手机扫码",
         "download_scan_hint" to "用手机扫一扫，打开下载页", "download_qr_desc" to "下载二维码",
     )
 
@@ -270,6 +273,9 @@ object I18n {
         "download_open_page" to "開啟下載頁", "download_copy_link" to "複製下載連結",
         "download_copied" to "已複製下載連結",
         "download_no_browser" to "本機沒有可用瀏覽器，請用手機掃碼下載",
+        "download_direct" to "本機直接下載安裝",
+        "download_started" to "已開始下載，完成後將提示安裝",
+        "download_no_permission" to "請在系統設定中允許安裝未知應用程式，或改用手機掃碼",
         "download_scan_hint" to "用手機掃一掃，開啟下載頁", "download_qr_desc" to "下載二維碼",
     )
 
@@ -371,6 +377,9 @@ object I18n {
         "download_open_page" to "Open Download Page", "download_copy_link" to "Copy Download Link",
         "download_copied" to "Download link copied",
         "download_no_browser" to "No browser on this device — scan the QR code with your phone",
+        "download_direct" to "Download and install on TV",
+        "download_started" to "Downloading — install prompt appears when done",
+        "download_no_permission" to "Allow unknown-source installs in system settings, or scan with your phone",
         "download_scan_hint" to "Scan with your phone to open the download page", "download_qr_desc" to "Download QR code",
     )
 
@@ -471,6 +480,9 @@ object I18n {
         "download_open_page" to "ダウンロードページを開く", "download_copy_link" to "ダウンロードリンクをコピー",
         "download_copied" to "ダウンロードリンクをコピーしました",
         "download_no_browser" to "この端末にブラウザがありません。スマホでスキャンしてください",
+        "download_direct" to "TV に直接ダウンロードしてインストール",
+        "download_started" to "ダウンロード中です。完了後にインストールを案内します",
+        "download_no_permission" to "システム設定で「不明なアプリのインストール」を許可するか、スマホで QR を読み取ってください",
         "download_scan_hint" to "スマホでスキャンしてダウンロードページへ", "download_qr_desc" to "ダウンロード QR コード",
     )
 
@@ -571,6 +583,9 @@ object I18n {
         "download_open_page" to "다운로드 페이지 열기", "download_copy_link" to "다운로드 링크 복사",
         "download_copied" to "다운로드 링크를 복사했습니다",
         "download_no_browser" to "이 기기에 브라우저가 없습니다. 휴대폰으로 스캔하세요",
+        "download_direct" to "TV에서 직접 다운로드 설치",
+        "download_started" to "다운로드 중입니다. 완료 후 설치를 안내합니다",
+        "download_no_permission" to "시스템 설정에서 알 수 없는 앱 설치를 허용하거나 휴대폰으로 QR을 스캔하세요",
         "download_scan_hint" to "휴대폰으로 스캔해 다운로드 페이지 열기", "download_qr_desc" to "다운로드 QR 코드",
     )
 
