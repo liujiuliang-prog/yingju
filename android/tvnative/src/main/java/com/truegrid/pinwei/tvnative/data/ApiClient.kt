@@ -1111,8 +1111,8 @@ object ApiClient {
 
     /** 两源均不可达时的兜底版本表：platform -> (latestCode, latestVersion) */
     private val FALLBACK_UPDATE = mapOf(
-        "tv" to (52 to "2.44.0"),
-        "phone" to (52 to "1.0.49"),
+        "tv" to (53 to "2.45.0"),
+        "phone" to (53 to "1.0.50"),
         "tvx5" to (13 to "1.0.11"),
     )
 
