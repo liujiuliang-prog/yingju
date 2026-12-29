@@ -448,8 +448,9 @@ class R20ToR31Round3RegressionTest {
             }
         }
         rule.waitForIdle()
-        // 7 组：全部 / 已观看 / 喜欢的电影 / 喜欢的电视剧 / 喜欢的综艺 / 喜欢的明星 / 喜欢的导演
+        // M12：6 组（已去掉「全部」）——已观看 / 喜欢的电影 / 喜欢的电视剧 / 喜欢的综艺 / 喜欢的明星 / 喜欢的导演
         listOf(
+            I18n.t(UiLang.ZH, "watched"),
             I18n.t(UiLang.ZH, "lib_like_movie"),
             I18n.t(UiLang.ZH, "lib_like_series"),
             I18n.t(UiLang.ZH, "lib_like_variety"),
@@ -457,7 +458,8 @@ class R20ToR31Round3RegressionTest {
         ).forEach { label ->
             rule.onNodeWithText(label).assertExists()
         }
-        // 默认「全部」排除 not_watch：不喜欢片不显示在库
+        rule.onAllNodesWithText("全部").assertCountEquals(0)
+        // 默认「已观看」排除 not_watch：不喜欢片不显示在库
         rule.onAllNodesWithContentDescriptionCompat("不喜欢片").assertCountEquals(0)
         // 「喜欢的电影」只含 movie（anime 并入）
         rule.onNodeWithText(I18n.t(UiLang.ZH, "lib_like_movie")).performClick()

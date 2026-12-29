@@ -61,7 +61,8 @@ class RailContentRoundTripTest {
         seedBrowseForTest(
             BrowseState(
                 works = posters,
-                markedWorks = posters.map { MarkedWork(work = it, state = "want_watch") },
+                // M12：库页默认「已观看」，注入 watched=true 保证默认页有海报可往返
+                markedWorks = posters.map { MarkedWork(work = it, state = "want_watch", watched = true) },
             )
         )
         seedTrendForTest(TrendState(loading = false, title = "热播电影", works = posters))

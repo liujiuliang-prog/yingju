@@ -456,6 +456,9 @@ fun SearchScreen(
     val firstContent = contentRequester ?: fallbackContent
     val editRequester = remember { FocusRequester() }
     val qrRequester = remember { FocusRequester() }
+    // M13：搜索页左右双栏的显式入口焦点，避免默认几何搜索在双栏下失效
+    val historyFirstRequester = remember { FocusRequester() }
+    val hotFirstRequester = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
     val firstLeft = Modifier.focusProperties {
         left = railRequester.orCancel()
@@ -581,12 +584,9 @@ fun SearchScreen(
                     .focusProperties {
                         left = railRequester.orCancel()
                         up = if (editing) FocusRequester.Cancel else displayRequester.orCancel()
-                        // R81（2026-12-25 热搜开放前置修复）：此处原为 down = FocusRequester.Cancel，
-                        // 该声明会**覆盖 Compose 默认焦点搜索**，导致二维码按钮以下的
-                        // 「搜索历史 / 热搜四组」全部用遥控器走不到 —— 实测按 8 次 ↓ 焦点恒停在
-                        // 二维码按钮（HotSearchFocusReachabilityTest 实证）。
-                        // 现改为不声明 down，交回默认几何焦点搜索：向下即进入内容区首个可聚焦项
-                        // （历史「清除」胶囊或热搜首个词条），向上仍由 up 显式回到搜索栏。
+                        // R81 / M13：显式指向内容区首个可聚焦项（有历史→左栏，无历史→右栏热搜），
+                        // 避免双栏下依赖默认几何搜索导致焦点走不到；向上仍由 up 显式回到搜索栏。
+                        down = if (history.isNotEmpty()) historyFirstRequester.orCancel() else hotFirstRequester.orCancel()
                     },
             )
             Text(
@@ -597,61 +597,100 @@ fun SearchScreen(
         }
         Spacer(Modifier.height(18.dp))
         if (query.isBlank()) {
-            // R81（2026-12-25 热搜开放前置修复）：本区由「搜索历史」扩为「搜索历史 + 热搜四组」，
-            // 最多 40 个 Chip，在 1080p 下必然超出视口 —— 原实现无滚动容器，
-            // 后半部分内容会被裁掉且焦点走不到（实测 hasScrollAction 缺失）。
-            // 现给内容区加 weight(1f) + verticalScroll：搜索栏与二维码行保持固定不滚动，
-            // 仅内容区滚动；焦点移入不可见 Chip 时 Compose 自动 bringIntoView。
-            Column(
+            // M13：搜索栏下左右分栏——左半屏搜索历史、右半屏热搜；两栏各自 verticalScroll，
+            // 搜索栏与二维码行固定不滚动。R81 保持：二维码按钮不声明 down，交回默认几何焦点搜索。
+            // 焦点链：两栏首项 up → qrRequester；左栏首项 left → railRequester；左右栏之间
+            // 不声明 left/right，交回默认几何搜索实现横向互切；全部控件走 clickableTvRequester，
+            // 保证鼠标点击一步完成 Focus 迁移 + Click（规范铁律二）。
+            Row(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(t("search_history"))
-                    Spacer(Modifier.width(12.dp))
-                    if (history.isNotEmpty()) {
-                        Chip(t("clear"), selected = false, onClick = { vm.clearSearchHistory() })
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle(t("search_history"))
+                        Spacer(Modifier.width(12.dp))
+                        if (history.isNotEmpty()) {
+                            Chip(
+                                t("clear"), selected = false,
+                                onClick = { vm.clearSearchHistory() },
+                                modifier = Modifier
+                                    .focusRequester(historyFirstRequester)
+                                    .focusProperties {
+                                        up = qrRequester.orCancel()
+                                        left = railRequester.orCancel()
+                                        right = hotFirstRequester.orCancel()
+                                    },
+                            )
+                        }
                     }
-                }
-                if (history.isEmpty()) {
-                    Text(opt("no_source_data"), color = TvSpec.Dim, fontSize = fs(18f))
-                } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        history.take(10).forEach { h ->
-                            Chip(h, selected = false, onClick = { runSearch(h) })
+                    if (history.isEmpty()) {
+                        Text(opt("no_source_data"), color = TvSpec.Dim, fontSize = fs(18f))
+                    } else {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            history.take(10).forEach { h ->
+                                Chip(
+                                    h, selected = false,
+                                    onClick = { runSearch(h) },
+                                    modifier = Modifier.focusProperties {
+                                        up = qrRequester.orCancel()
+                                        left = railRequester.orCancel()
+                                    },
+                                )
+                            }
                         }
                     }
                 }
                 // B4/R76：热搜总闸移到服务端（响应 enabled 字段），端上只按服务端指令渲染；
                 // 四组：热搜电影 / 热搜电视剧 / 热搜综艺 / 热搜动画片；某组空则不渲染；
-                // region_label 由后端下发，端上不再维护映射。
-                // enabled=false（服务端关停）→ 静默不渲染、不显示红字（不是错误）。
+                // enabled=false（服务端关停）→ 右栏不渲染，左栏自动占满，不显示红字。
                 if (hotState.enabled) {
-                    if (hotState.failed || hotState.loading) {
-                        BrowseStatus(hotState.loading, hotState.message, hotState.failed) {
-                            vm.loadHotSearch(force = true)
-                        }
-                    } else if (hotState.ready && hotState.sections.isNotEmpty()) {
-                        val regionText = hotState.regionLabel?.let { " · $it" } ?: ""
-                        hotState.sections.forEach { sec ->
-                            SectionTitle(opt(sec.labelKey) + regionText)
-                            Spacer(Modifier.height(8.dp))
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                sec.items.forEach { w ->
-                                    Chip(w.title, selected = false, onClick = {
-                                        if (w.canOpenDetail) onOpenDetail(w.toWorkItem()) else runSearch(w.keyword)
-                                    })
-                                }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (hotState.failed || hotState.loading) {
+                            BrowseStatus(hotState.loading, hotState.message, hotState.failed) {
+                                vm.loadHotSearch(force = true)
                             }
-                            Spacer(Modifier.height(14.dp))
+                        } else if (hotState.ready && hotState.sections.isNotEmpty()) {
+                            val regionText = hotState.regionLabel?.let { " · $it" } ?: ""
+                            hotState.sections.forEachIndexed { sIdx, sec ->
+                                SectionTitle(opt(sec.labelKey) + regionText)
+                                Spacer(Modifier.height(8.dp))
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    sec.items.forEachIndexed { i, w ->
+                                        Chip(
+                                            w.title, selected = false,
+                                            onClick = {
+                                                if (w.canOpenDetail) onOpenDetail(w.toWorkItem()) else runSearch(w.keyword)
+                                            },
+                                            modifier = if (sIdx == 0 && i == 0) Modifier
+                                                .focusRequester(hotFirstRequester)
+                                                .focusProperties {
+                                                    up = qrRequester.orCancel()
+                                                    left = if (history.isNotEmpty()) historyFirstRequester.orCancel() else railRequester.orCancel()
+                                                } else Modifier,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.height(14.dp))
+                            }
                         }
                     }
                 }
@@ -708,14 +747,15 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 // ==================== 库页 ====================
 
-// R31：库页 7 组——喜欢按 workType 拆为电影/电视剧/综艺；「不喜欢」从显示的库退场（数据仍入库供推荐降权）
+// R31/M12：库页 6 组——去掉「全部」（不同类别不混排）；喜欢按 workType 拆为电影/电视剧/综艺；
+// 「不喜欢」从显示的库退场（数据仍入库供推荐降权）
 private val LIBRARY_TABS = listOf(
-    "all", "watched", "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
+    "watched", "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
 )
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 private fun libTabLabel(key: String): String = when (key) {
-    "liked_actors", "liked_directors", "all" -> opt(key)
+    "liked_actors", "liked_directors" -> opt(key)
     "like_movie" -> t("lib_like_movie")
     "like_series" -> t("lib_like_series")
     "like_variety" -> t("lib_like_variety")
@@ -741,7 +781,7 @@ fun LibraryScreen(
 ) {
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
-    var tab by remember { mutableStateOf("all") }
+    var tab by remember { mutableStateOf("watched") }   // M12：去掉「全部」，默认落在「已观看」
     var personHint by remember { mutableStateOf<String?>(null) }
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContent = remember { FocusRequester() }
@@ -758,7 +798,7 @@ fun LibraryScreen(
             "like_series" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "series" }
             "like_variety" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "variety" }
             "liked_actors", "liked_directors" -> emptyList()
-            else -> base
+            else -> emptyList()   // M12：无「全部」分组，任何未知 key 不混排
         }.map { it.work }
     }
 

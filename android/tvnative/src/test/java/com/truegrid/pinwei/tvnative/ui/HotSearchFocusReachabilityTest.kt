@@ -164,7 +164,8 @@ class HotSearchFocusReachabilityTest {
         assertTrue("首次向下必须落到热搜词条", first != null)
 
         var crossedGroup = false
-        repeat(8) {
+        // M13：左右分栏后右栏宽度为半屏，每行 Chip 数减少，故需更多次 ↓ 才能跨组
+        repeat(16) {
             dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
             assertSingleFocus()
             val now = focusedHotWord()

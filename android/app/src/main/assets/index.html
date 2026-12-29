@@ -12474,12 +12474,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
       return;
     }
-    tabs = tabs || [['all', t('全部')], ['watched', t('已观看')], ['like', t('喜欢')], ['dislike', t('不喜欢')], ['person', t('喜欢的演员')]];
+    tabs = tabs || [['watched', t('已观看')], ['like', t('喜欢')], ['dislike', t('不喜欢')], ['person', t('喜欢的演员')]];
     seg.innerHTML = tabs.map(function (_ref84) {
       var _ref85 = _slicedToArray(_ref84, 2),
         k = _ref85[0],
         l = _ref85[1];
-      return "<button class=\"focusable ".concat(state.libTab === k || !state.libTab && k === 'all' ? 'on' : '', "\" data-libtab=\"").concat(k, "\">").concat(l, " ").concat(counts ? counts[k] : '', "</button>");
+      return "<button class=\"focusable ".concat(state.libTab === k || !state.libTab && k === 'watched' ? 'on' : '', "\" data-libtab=\"").concat(k, "\">").concat(l, " ").concat(counts ? counts[k] : '', "</button>");
     }).join('');
     $$('[data-libtab]', seg).forEach(function (b) {
       return b.onclick = function () {
@@ -12559,7 +12559,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         m = _ref88[1];
       return m && m.card;
     });
-    var allTabs = [['all', t('全部')], ['history', t('曾经推荐')], ['watched', t('已观看')], ['like', t('喜欢')], ['dislike', t('不喜欢')], ['person', t('喜欢的演员')]];
+    var allTabs = [['history', t('曾经推荐')], ['watched', t('已观看')], ['like', t('喜欢')], ['dislike', t('不喜欢')], ['person', t('喜欢的演员')]];
     var tabs = state.mode === 'mobile' ? allTabs.filter(function (_ref89) {
       var _ref90 = _slicedToArray(_ref89, 1),
         k = _ref90[0];
@@ -12586,11 +12586,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }).length,
       person: countPerson
     };
-    root.innerHTML = "<div class=\"page-head\"><h1>".concat(t('库'), "</h1><div class=\"sub\">").concat(t('全部'), "\uFF1D").concat(t('有任意标记的作品'), "</div></div>\n    <div class=\"library-tabs\">").concat(tabs.map(function (_ref97) {
+    root.innerHTML = "<div class=\"page-head\"><h1>".concat(t('库'), "</h1></div>\n    <div class=\"library-tabs\">").concat(tabs.map(function (_ref97) {
       var _ref98 = _slicedToArray(_ref97, 2),
         k = _ref98[0],
         l = _ref98[1];
-      return "<button class=\"focusable ".concat(state.libTab === k || !state.libTab && k === 'all' ? 'on' : '', "\" data-libtab=\"").concat(k, "\">").concat(l, " ").concat(counts[k], "</button>");
+      return "<button class=\"focusable ".concat(state.libTab === k || !state.libTab && k === 'watched' ? 'on' : '', "\" data-libtab=\"").concat(k, "\">").concat(l, " ").concat(counts[k], "</button>");
     }).join(''), "</div>\n    <div id=\"lib-grid\"></div>");
     $$('[data-libtab]', root).forEach(function (b) {
       return b.onclick = function () {
@@ -12598,7 +12598,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
     });
     renderLibrarySide(tabs, counts);
-    var tab = state.libTab || 'all';
+    var tab = state.libTab || 'watched';
     if (tab === 'person') {
       var gp = $('#lib-grid');
       var html = likedPersonHTML();
@@ -12634,7 +12634,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       items = entries.filter(function (_ref99) {
         var _ref100 = _slicedToArray(_ref99, 2),
           m = _ref100[1];
-        if (tab === 'all') return true;
         if (tab === 'watched') return !!m.watched;
         return m.rating === tab;
       }).map(function (_ref101) {
@@ -15644,14 +15643,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       var f = document.activeElement;
       if (f && f.dataset && f.dataset.libtab) {
-        openMenu([['all', '全部'], ['watched', '已观看'], ['like', '喜欢'], ['dislike', '不喜欢'], ['person', '喜欢的演员']].map(function (_ref114, i) {
+        openMenu([['watched', '已观看'], ['like', '喜欢'], ['dislike', '不喜欢'], ['person', '喜欢的演员']].map(function (_ref114, i) {
           var _ref115 = _slicedToArray(_ref114, 2),
             id = _ref115[0],
             label = _ref115[1];
           return {
             id: id,
             label: label,
-            hint: ['↑', '→', '←', '↓', '●'][i],
+            hint: ['↑', '→', '←', '↓'][i],
             action: function action() {
               state.libTab = id;
               renderLibrary();
