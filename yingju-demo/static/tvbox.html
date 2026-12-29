@@ -472,6 +472,100 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 async function api(path, opt){ const r = await fetch(API+path, opt); if(!r.ok) throw new Error(path+' '+r.status); return r.json(); }
 function voteLabel(v){ return v>0?`${v.toFixed(1)}`:'—'; }
 
+/* ---------- TMDB 直连客户端（liu #10 8177177934：TVBox 线直连优先 → 超时/429/无网降级 /v1/search） ----------
+   红线：
+   1) API Key 绝不硬编码：读远端配置源 window.YJ_TMDB_KEY（config.js 下发）或用户自填 localStorage.yj_tmdb_key；
+   2) CN 渠道/大陆网络不直连：以 /v1/geo 的服务端 IP 归属为准（与后端 CN_HIDDEN_IDS 合规门禁同源），
+      geo 非"明确非 CN"一律走 /v1/search；window.YJ_CHANNEL === 'cn' 时硬禁直连。 */
+const TmdbDirect = (()=>{
+  const BASE = 'https://api.themoviedb.org/3';
+  const IMG = 'https://image.tmdb.org/t/p/w342';
+  const GENRE = {28:'动作',12:'冒险',16:'动画',35:'喜剧',80:'犯罪',99:'纪录片',18:'剧情',10751:'家庭',14:'奇幻',36:'历史',27:'恐怖',10402:'音乐',9648:'悬疑',10749:'爱情',878:'科幻',10770:'电视电影',53:'惊悚',10752:'战争',37:'西部',10759:'动作冒险',10762:'儿童',10763:'新闻',10764:'真人秀',10765:'科幻奇幻',10766:'肥皂剧',10767:'脱口秀',10768:'战争政治'};
+  let geoOk = false, geoChecked = false, geoPromise = null;
+  const key = ()=>{ try{ return ((window.YJ_TMDB_KEY||'')+'').trim() || ((localStorage.getItem('yj_tmdb_key')||'')+'').trim(); }catch(e){ return ''; } };
+  const timeoutMs = ()=> +window.YJ_TMDB_TIMEOUT_MS || 2500;
+  const norm = s => (s||'').toLowerCase().replace(/[^\w\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g,'');
+  function fetchTimeout(url, ms, headers){
+    const opt = {headers: headers||{}};
+    if(typeof AbortController === 'undefined'){
+      return Promise.race([fetch(url, opt), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
+    }
+    const ctl = new AbortController();
+    const t = setTimeout(()=>ctl.abort(), ms);
+    opt.signal = ctl.signal;
+    return fetch(url, opt).then(r=>{ clearTimeout(t); return r; }, e=>{ clearTimeout(t); throw e; });
+  }
+  async function ensureGeo(){
+    if(geoChecked) return geoOk;
+    if(geoPromise) return geoPromise;
+    geoPromise = (async ()=>{
+      try{
+        let ch = ((window.YJ_CHANNEL||'')+'').toLowerCase();
+        if(!ch){ try{ ch = ((localStorage.getItem('yj_channel')||'')+'').toLowerCase(); }catch(e){} }
+        if(ch === 'cn'){ geoOk = false; geoChecked = true; return false; }
+        let cc = '';
+        try{ cc = sessionStorage.getItem('yj_geo_cc') || ''; }catch(e){}
+        if(!cc){
+          const r = await fetchTimeout(API + '/v1/geo', 1800);
+          if(!r.ok) throw new Error('geo '+r.status);
+          const d = await r.json();
+          cc = ((d.country || d.region || '')+'').toUpperCase();
+          if(cc){ try{ sessionStorage.setItem('yj_geo_cc', cc); }catch(e){} }
+        }
+        // 仅"明确非 CN"才放行；CN / 空 / 请求失败一律 false（保守走 /v1/search）
+        geoOk = !!cc && cc !== 'CN' && cc !== 'ZH-CN';
+        geoChecked = true;
+      }catch(e){ geoOk = false; geoChecked = true; }
+      return geoOk;
+    })();
+    return geoPromise;
+  }
+  function mapItem(x, mt){
+    const isMovie = mt === 'movie';
+    const tt = (isMovie ? x.title : x.name) || x.original_title || x.original_name || '';
+    const orig = isMovie ? (x.original_title||'') : (x.original_name||'');
+    const date = (isMovie ? x.release_date : x.first_air_date) || '';
+    return {
+      id: x.id, title: tt, title_orig: orig,
+      year: date ? (+date.slice(0,4) || 0) : 0,
+      domain_name: '全网',
+      vote_avg: Math.round((x.vote_average||0)*10)/10,
+      vote_count: x.vote_count || 0,
+      genres: (x.genre_ids||[]).map(g=>GENRE[g]).filter(Boolean),
+      poster: x.poster_path ? IMG + x.poster_path : null,
+      work_type: isMovie ? 'movie' : 'series'
+    };
+  }
+  async function search(q, limit){
+    const k = key();
+    if(!k) throw new Error('no_key');
+    if(!(await ensureGeo())) throw new Error('cn_gate');
+    const params = 'query=' + encodeURIComponent(q) + '&language=zh-CN&include_adult=false&page=1';
+    const useBearer = k.indexOf('eyJ') === 0;
+    const url = BASE + '/search/multi?' + params + (useBearer ? '' : '&api_key=' + encodeURIComponent(k));
+    const r = await fetchTimeout(url, timeoutMs(), useBearer ? {'Authorization':'Bearer ' + k} : {});
+    if(r.status === 429) throw new Error('http_429');
+    if(!r.ok) throw new Error('http_' + r.status);
+    const d = await r.json();
+    const nq = norm(q), exact = [], title = [], related = [];
+    (d.results||[]).forEach(x=>{
+      const mt = x.media_type || (x.title ? 'movie' : '');
+      if(mt !== 'movie' && mt !== 'tv') return;  // 人物结果不直出卡片（点击需 /v1/movies/{id}）；交给 /v1/search 兜底
+      const m = mapItem(x, mt);
+      const cand = norm(m.title) + '|' + norm(m.title_orig);
+      if(norm(m.title) === nq || (m.title_orig && norm(m.title_orig) === nq)) exact.push(m);
+      else if(nq && cand.indexOf(nq) >= 0) title.push(m);
+      else related.push(m);
+    });
+    return {exact, title, related, people: []};
+  }
+  return {
+    prewarm(){ if(key()) ensureGeo(); },
+    available(){ return !!key() && geoChecked && geoOk; },
+    search(q, limit){ return search(q, limit); }
+  };
+})();
+
 /* ---------- 焦点引擎 ---------- */
 const FOCUS_SEL = 'button, .btn, .card, .chip, .sbtn, .item, .ckey, input, [tabindex="0"]';
 function collectFocusables(){
@@ -760,7 +854,23 @@ function hi(text, q){
 async function doSearch(){
   const q = $('#q').value.trim();
   if(!q){ $('#results').innerHTML='<div class="empty-tip"><b>输入关键词开始搜索</b>支持片名、原名、导演、演员</div>'; return; }
-  const d = await api('/v1/search?q='+encodeURIComponent(q)+'&limit=18');
+  // 直连优先（TmdbDirect）→ 超时 / 429 / 无网 / 空结果 / CN 门禁 → 自动降级 /v1/search
+  let d = null;
+  if(TmdbDirect.available()){
+    try{
+      const dd = await TmdbDirect.search(q, 18);
+      if(dd && (dd.exact.length || dd.title.length)) d = dd;
+    }catch(e){ /* 降级：见下方 /v1/search */ }
+  }
+  if(!d){
+    try{
+      d = await api('/v1/search?q='+encodeURIComponent(q)+'&limit=18');
+    }catch(e){
+      $('#results').innerHTML = '<div class="empty-tip"><b>搜索暂时没有响应</b>请检查网络后再试一次</div>';
+      $('#results').scrollTop = 0;
+      return;
+    }
+  }
   let h = '';
   const grp = (title, items, tip) => {
     if(!items.length) return '';
@@ -980,6 +1090,7 @@ document.querySelectorAll('.card').forEach(c=>c.addEventListener('focus',()=>pai
 
 /* ---------- 启动 ---------- */
 (async function(){
+  TmdbDirect.prewarm();   // 预取 /v1/geo 判定直连可用性（CN 门禁），不阻塞启动
   await ensureUser();
   await loadRec();
   focusEl($('#boot-go'));

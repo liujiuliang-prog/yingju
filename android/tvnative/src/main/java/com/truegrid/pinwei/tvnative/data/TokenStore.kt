@@ -193,6 +193,12 @@ class TokenStore(context: Context) {
         get() = sp.getString(KEY_THEME_MODE, "dark") ?: "dark"
         set(value) = sp.edit().putString(KEY_THEME_MODE, value).apply()
 
+    // ---------- 端上 TMDB 直连 Key（liu #10 8177177934 红线：绝不硬编码进 APK） ----------
+    /** 来源：远端配置下发（tmdb-config.json）或用户配置写入；空 = 不启用直连，走 /v1/search */
+    var tmdbApiKey: String?
+        get() = sp.getString(KEY_TMDB_API_KEY, null)?.takeIf { it.isNotBlank() }
+        set(value) = sp.edit().putString(KEY_TMDB_API_KEY, value?.trim()).apply()
+
     companion object {
         private const val KEY_TOKEN = "token"
         private const val KEY_GUEST = "guest_id"
@@ -210,6 +216,7 @@ class TokenStore(context: Context) {
         private const val KEY_FONT_SIZE = "font_size"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_SAVED_ACCOUNTS = "saved_accounts_enc"
+        private const val KEY_TMDB_API_KEY = "tmdb_api_key"
         private const val KEYSTORE_ALIAS = "pinwei_saved_accounts_v1"
     }
 }

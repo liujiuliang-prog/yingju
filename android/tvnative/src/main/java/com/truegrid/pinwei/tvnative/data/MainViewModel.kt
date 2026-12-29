@@ -256,6 +256,9 @@ class MainViewModel : ViewModel() {
     /** 应用启动：注入 TokenStore 并尝试用本地 token 恢复登录态 */
     fun init(context: Context) {
         val store = TokenStore(context).also { tokenStore = it }
+        // 端上 TMDB 直连 Key：只从本地配置/远端下发注入，绝不硬编码（liu #10 8177177934 红线）
+        TmdbDirectClient.setApiKey(store.tmdbApiKey)
+        tmdbRemoteKeyTried = false
         TasteGraph.load(context)
         store.ensureGuestId()
         _autoCheckUpdate.value = store.autoCheckUpdate
@@ -707,6 +710,9 @@ class MainViewModel : ViewModel() {
     internal fun seedHotSearchForTest(state: HotSearchState) { _hotSearchState.value = state }
 
     @androidx.annotation.VisibleForTesting
+    internal fun seedGeoForTest(g: GeoInfo) { _geo.value = g }
+
+    @androidx.annotation.VisibleForTesting
     internal fun seedMarksForTest(items: List<MarkedWork>) {
         _myMarks.value = items.associateBy { it.work.itemKey }
     }
@@ -879,18 +885,77 @@ class MainViewModel : ViewModel() {
 
     // ---------- 阶段 C：浏览类栏目加载 ----------
 
-    /** 搜索：scope=all/movie/series/variety/anime，或人名（传 personMode=true） */
+    /** 最近一次搜索实际走的通道（direct / fallback），供验收与埋点读取 */
+    @Volatile var lastSearchChannel: String = "fallback"
+        private set
+
+    /** 单测注入：替代真实 TMDB 直连（返回 null 表示走默认实现） */
+    @VisibleForTesting
+    internal var directSearchForTest: (suspend (String, String, String, Boolean) -> TmdbDirectClient.Outcome?)? = null
+
+    private var tmdbRemoteKeyTried = false
+
+    /**
+     * CN 合规门禁（liu #10 8177177934）：只有 geo 明确非大陆才允许端上直连；
+     * CN / geo 未返回 / 探测失败一律走 /v1/search（保留服务端 IP 归属判定，不绕过隐藏名单）。
+     */
+    internal fun tmdbDirectAllowed(): Boolean {
+        if (!TmdbDirectClient.isConfigured()) return false
+        val g = _geo.value
+        g.mainlandOverride?.let { return !it }
+        if (g.isMainland) return false
+        return !g.country.isNullOrBlank() || !g.region.isNullOrBlank()
+    }
+
+    /** 没有本地 key 时，首次搜索尝试拉一次远端配置下发（失败静默，不影响本次搜索） */
+    private fun maybeRefreshTmdbRemoteKey() {
+        if (tmdbRemoteKeyTried) return
+        tmdbRemoteKeyTried = true
+        if (skipNetworkForTest || TmdbDirectClient.isConfigured()) return
+        viewModelScope.launch {
+            val k = TmdbDirectClient.fetchRemoteApiKey()
+            if (!k.isNullOrBlank()) {
+                tokenStore?.tmdbApiKey = k
+                TmdbDirectClient.setApiKey(k)
+            }
+        }
+    }
+
+    /**
+     * 搜索：scope=all/movie/series/variety/anime，或人名（传 personMode=true）。
+     * 端上直连优先（TmdbDirectClient）→ 超时 / 429 / 无网 / 空结果自动降级回 ApiClient(/v1/search)。
+     */
     fun doSearch(q: String, scope: String = "all") {
         if (q.isBlank()) { _browse.value = BrowseState(message = "请输入搜索词"); return }
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
             try {
                 withTimeout(30_000L) {
-                    val r = ApiClient.search(q, scope)
-                    if (scope == "person") {
+                    maybeRefreshTmdbRemoteKey()
+                    val outcome = if (skipNetworkForTest) null else runCatching {
+                        val allow = tmdbDirectAllowed()
+                        directSearchForTest?.invoke(q, scope, ApiClient.uiLang, allow)
+                            ?: TmdbDirectClient.searchOutcome(q, scope, ApiClient.uiLang, allow)
+                    }.getOrNull()
+                    val direct = outcome?.result
+                    lastSearchChannel = outcome?.channel ?: "fallback"
+                    if (direct != null) {
+                        if (scope == "person") {
+                            _browse.value = BrowseState(
+                                people = direct.people,
+                                message = if (direct.people.isEmpty()) "没找到匹配的人名" else null,
+                            )
+                        } else {
+                            _browse.value = BrowseState(
+                                works = direct.works, people = direct.people,
+                                message = if (direct.works.isEmpty() && direct.people.isEmpty()) "没有找到「$q」相关作品" else null,
+                            )
+                        }
+                    } else if (scope == "person") {
                         val people = ApiClient.searchPeople(q)
                         _browse.value = BrowseState(people = people, message = if (people.isEmpty()) "没找到匹配的人名" else null)
                     } else {
+                        val r = ApiClient.search(q, scope)
                         _browse.value = BrowseState(
                             works = r.works, people = r.people,
                             message = if (r.works.isEmpty() && r.people.isEmpty()) "没有找到「$q」相关作品" else null,
