@@ -154,6 +154,31 @@ class InputModeAndFocusAnchorTest {
     }
 
     @Test
+    fun tvButtonClickAnchorsFocusAndTriggersOnce() {
+        var clicksB = 0
+        rule.setContent {
+            val store = rememberAnchorStoreForTest()
+            CompositionLocalProvider(LocalTvFocusAnchor provides store) {
+                Row(Modifier.testTag("root")) {
+                    TvButton("A", modifier = Modifier.testTag("tv_a"), onClick = {})
+                    TvButton("B", modifier = Modifier.testTag("tv_b"), onClick = { clicksB++ })
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("tv_a").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("tv_b").performClick()
+        rule.waitForIdle()
+        assertEquals(1, clicksB)
+        rule.onNodeWithTag("tv_b").assertIsFocused()
+        assertEquals(
+            1,
+            rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
     fun dialogRestoresFocusToTriggerControlAndBlocksUnderlyingKeys() {
         val store = TvFocusAnchorStore()
         val trigger = FocusRequester()

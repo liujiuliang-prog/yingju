@@ -216,11 +216,11 @@ private fun PinweiTvAppContent(
         if (screen is Screen.Detail && auth.isLoggedIn) inputVm.ensureMarksLoaded()
     }
 
-    // 登录后自动关闭账户覆盖层回首页
+    // 登录后自动关闭账户覆盖层回首页（M8：趋势为主页，不跳到可能无偏好的推荐页）
     androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
         if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
             screen = Screen.Home
-            currentTab = RailTab.Recommend
+            currentTab = RailTab.Trend
         }
     }
 
@@ -270,7 +270,8 @@ private fun PinweiTvAppContent(
             )
             // 规范 3.3 焦点锁定：弹窗期间屏蔽底层方向键/确认键（返回键留给 BackHandler 取消弹窗）
             .onPreviewKeyEvent { ev ->
-                dialogActive && ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
+                (dialogActive || focusAnchorStore.dialogOpen) &&
+                    ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
             },
     ) {
     when (val s = screen) {

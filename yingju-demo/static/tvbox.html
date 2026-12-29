@@ -13,6 +13,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+/* 规范 3.1：DPAD_MODE 隐藏鼠标光标；MOUSE_MODE 恢复，仅轻量 Hover 反馈 */
+body.dpad-mode,body.dpad-mode *{cursor:none!important}
+body.pointer-mode .btn:hover:not(.focused),.btn.hovered:not(.focused){background:#232833}
+body.pointer-mode .chip:hover:not(.focused),.chip.hovered:not(.focused){background:#1D222C;color:var(--text)}
+body.pointer-mode .card.hovered:not(.focused) .ph-wrap{filter:brightness(1.08)}
 body{
   background:var(--bg); color:var(--text); overflow:hidden;
   font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,sans-serif;
@@ -86,7 +91,6 @@ main{
   padding:7px 14px;border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;
   border:1px solid var(--line);cursor:pointer;transition:.14s;white-space:nowrap
 }
-.btn:hover{background:#232833}
 .btn.focused{border-color:var(--accent);background:rgba(47,224,201,.14);color:#fff;box-shadow:0 0 0 2px rgba(47,224,201,.18)}
 .btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#04211D;font-weight:700;border:none}
 
@@ -148,7 +152,6 @@ main{
   display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;max-width:100%;
 }
 .chip .n{font-size:10.5px;color:var(--dim2)}
-.chip:hover{background:#1D222C;color:var(--text)}
 .chip.focused{border-color:var(--accent);color:#fff;background:rgba(47,224,201,.14)}
 .chip.on{background:rgba(47,224,201,.16);border-color:rgba(47,224,201,.6);color:var(--accent)}
 .chip.on .n{color:var(--accent-d)}
@@ -461,7 +464,8 @@ const S = {
   filter: {genres:[], subs:[], domains:[], decades:[], score_min:0, score_max:10, dims:{}, sort:'mix'},
   meta: null, facets: null, offset: 0, total: 0, loading: false,
   cold: {items:[], i:0, eff:0, answered:0}, openDims: [], subsOpen: false,
-  focusables: [], fx: 0, detailId: null, marks:{}
+  focusables: [], fx: 0, detailId: null, marks:{},
+  inputMode: 'dpad', dialogAnchor: null
 };
 
 /* ---------- 工具 ---------- */
@@ -589,24 +593,57 @@ function paintFocus(){
   const el = document.activeElement;
   if(el && el !== document.body){ el.classList.add('focused'); }
 }
-function focusEl(el){
+function focusEl(el, doScroll=true){
   if(!el) return;
   el.focus({preventScroll:false});
-  if(el.scrollIntoView) el.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+  if(doScroll && el.scrollIntoView) el.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
   paintFocus();
 }
-/* 鼠标输入：指针移动即焦点（hover 高亮跟随），与 DPAD 共用 focusEl 单一焦点源。
-   仅在 pointerType==='mouse' 时接管，避免触屏误触；不在输入打字时抢焦点。 */
-let lastPointerType = '';
-document.addEventListener('pointermove', e=>{ lastPointerType = e.pointerType || ''; }, {passive:true});
+/* ===== 《TV端鼠标与D-Pad焦点防冲突交互规范》铁律一/二 + 3.1/3.2 =====
+   - 全局唯一焦点：只以 document.activeElement 为准，Hover 绝不调用 focusEl()
+   - 鼠标移动（有效位移 >= 8px / 100ms 窗口）仅切 MOUSE_MODE 并给轻量 Hover，原焦点不动
+   - 鼠标左键按下：同一次点击完成 Focus 迁移 + 业务回调，之后方向键从该处继续寻址
+   - 任意方向键/OK/返回/标准键盘：立即切 DPAD_MODE，隐藏光标并清残留 Hover 态 */
+function setInputMode(mode){
+  if(S.inputMode === mode) return;
+  S.inputMode = mode;
+  document.body.classList.toggle('dpad-mode', mode === 'dpad');
+  document.body.classList.toggle('pointer-mode', mode === 'pointer');
+  if(mode === 'dpad') $$('.hovered').forEach(e=>e.classList.remove('hovered'));
+}
+let deadzone = {x:NaN, y:NaN, t:0};
+function resetDeadzone(){ deadzone = {x:NaN, y:NaN, t:0}; }
+function reportPointerMove(x, y, now){
+  if(!Number.isFinite(deadzone.x)){ deadzone = {x, y, t:now}; return false; }
+  if(now - deadzone.t >= 100){ deadzone = {x, y, t:now}; return false; }
+  if(Math.hypot(x - deadzone.x, y - deadzone.y) >= 8){
+    resetDeadzone();
+    setInputMode('pointer');
+    return true;
+  }
+  return false;
+}
+document.addEventListener('pointermove', e=>{
+  if(e.pointerType === 'mouse' || e.pointerType === 'pen') reportPointerMove(e.clientX, e.clientY, performance.now());
+}, {passive:true});
 document.addEventListener('mouseover', e=>{
-  if(lastPointerType && lastPointerType !== 'mouse') return;   // 触屏/手写笔不触发 hover 焦点
+  if(S.inputMode !== 'pointer') return;
   if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
   const el = e.target.closest && e.target.closest(FOCUS_SEL);
-  if(!el || el.disabled || !el.offsetParent) return;
-  if(el === document.activeElement) return;
-  el.focus({preventScroll:true});
-  paintFocus();
+  if(!el || el.disabled || !el.offsetParent || el === document.activeElement) return;
+  el.classList.add('hovered');
+}, {passive:true});
+document.addEventListener('mouseout', e=>{
+  const el = e.target.closest && e.target.closest(FOCUS_SEL);
+  if(el) el.classList.remove('hovered');
+}, {passive:true});
+document.addEventListener('pointerdown', e=>{
+  if(e.pointerType && e.pointerType !== 'mouse') return;
+  if(e.button !== 0) return;
+  setInputMode('pointer');
+  resetDeadzone();
+  const el = e.target.closest && e.target.closest(FOCUS_SEL);
+  if(el && !el.disabled && el.offsetParent) focusEl(el, false);
 }, {passive:true});
 function moveFocus(dir){
   const list = S.focusables.filter(el=>!el.closest('#detail') && !el.closest('#cold') && !el.closest('#boot'));
@@ -904,6 +941,10 @@ async function loadList(kind){
 
 /* ---------- 详情 ---------- */
 async function openDetail(id){
+  // 规范 3.3：仅在首次打开时记录触发控件，弹窗内重绘（标记后刷新）不覆盖锚点
+  if(!$('#detail').classList.contains('on')){
+    S.dialogAnchor = document.activeElement !== document.body ? document.activeElement : null;
+  }
   S.detailId = id;
   const d = await api(`/v1/movies/${id}?user_id=${S.uid}`);
   $('#d-bg').style.backgroundImage = d.poster?`url(${d.poster})`:'none';
@@ -951,12 +992,16 @@ async function openDetail(id){
     };
     b.addEventListener('focus', ()=>paintFocus());
   });
+  // 规范 3.3：焦点锁入弹窗默认按钮，关闭后按 S.dialogAnchor 精准还焦
   $('#detail').classList.add('on');
   setTimeout(()=>{ const f=$('#d-act [data-act]'); if(f) focusEl(f); }, 40);
 }
 function closeDetail(){
   $('#detail').classList.remove('on');
   S.detailId = null;
+  const anchor = S.dialogAnchor;
+  S.dialogAnchor = null;
+  if(anchor && anchor.offsetParent){ focusEl(anchor); return; }
   const last = document.querySelector('.card.focused') || document.querySelector('.page.on .card');
   if(last) focusEl(last); else collectFocusables();
 }
@@ -1020,12 +1065,19 @@ async function finishCold(){
 
 /* ---------- 键盘 ---------- */
 document.addEventListener('keydown', e=>{
+  // 规范 3.1：任意方向键/确认键/返回键/标准键盘立即切 DPAD_MODE，清 Hover 与飞鼠抖动累计
+  setInputMode('dpad');
+  resetDeadzone();
   const inDetail = $('#detail').classList.contains('on');
   const inCold = $('#cold').classList.contains('on');
   const inBoot = !$('#boot').classList.contains('off');
   const typing = document.activeElement && document.activeElement.tagName==='INPUT';
 
   if(inCold){
+    // 规范 3.3：浮层 BACK 分层返回，先收起浮层不直接退出
+    if(e.key==='Escape' || e.key==='Backspace'){
+      e.preventDefault(); $('#cold').classList.remove('on'); goto('rec'); loadRec(); return;
+    }
     // V1.1 双端统一语义：→喜欢 ←不喜欢 ↑一般 ↓没看过（与手机手势一致）
     const map = {ArrowRight:'want_watch', ArrowLeft:'not_watch', ArrowUp:'neutral', ArrowDown:'unseen'};
     if(map[e.key]){ e.preventDefault(); answer(map[e.key]); return; }
@@ -1035,6 +1087,7 @@ document.addEventListener('keydown', e=>{
     return;
   }
   if(inBoot){
+    if(e.key==='Escape' || e.key==='Backspace'){ e.preventDefault(); startCold(); return; }
     if(e.key==='Enter'){ e.preventDefault(); startCold(); }
     if(e.key==='ArrowDown'){ e.preventDefault(); focusEl($('#boot-skip')); }
     if(e.key==='ArrowUp'){ e.preventDefault(); focusEl($('#boot-go')); }

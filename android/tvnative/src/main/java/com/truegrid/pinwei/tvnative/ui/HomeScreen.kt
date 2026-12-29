@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -326,7 +325,7 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
             SpacerH(8.dp)
             Text(msg, color = TvSpec.Dim, fontSize = fs(16f))
             SpacerH(16.dp)
-            Button(onClick = retry) { Text(t("retry")) }
+            TvButton(t("retry"), primary = true, onClick = retry)
         }
     }
 }
@@ -346,7 +345,7 @@ private fun EmptyState(isLoggedIn: Boolean, onLogin: () -> Unit) {
             )
             if (!isLoggedIn) {
                 SpacerH(20.dp)
-                Button(onClick = onLogin) { Text(t("reco_login_action")) }
+                TvButton(t("reco_login_action"), primary = true, onClick = onLogin)
             }
         }
     }

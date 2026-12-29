@@ -26,10 +26,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,6 +98,16 @@ fun DetailScreen(
     var installedTargets by remember { mutableStateOf<List<InstalledAppAction>>(emptyList()) }
     // 「去哪看」应用选择器：默认收起为按钮，点击才弹层（对齐"片花点播放才动作"的交互）
     var showPicker by remember { mutableStateOf(false) }
+    val pickerTriggerRequester = remember { FocusRequester() }
+    // 规范 3.3：选择器关闭后精准还焦到触发按钮，不回页面左上角
+    var pickerWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(showPicker) {
+        if (showPicker) pickerWasOpen = true
+        else if (pickerWasOpen) {
+            pickerWasOpen = false
+            anchorFocus(pickerTriggerRequester, attempts = 10, intervalMs = 40L)
+        }
+    }
     // 004：详情补充（简介/演职员/题材），列表 brief() 不含，单独加载
     var detail by remember { mutableStateOf<WorkDetail?>(null) }
     var overviewExpanded by remember { mutableStateOf(false) }
@@ -240,18 +249,14 @@ fun DetailScreen(
                             Spacer(Modifier.height(12.dp))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(
-                                onClick = onBack,
-                                colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Panel),
-                            ) { Text(t("back"), color = TvSpec.Text) }
+                            TvButton(t("back"), onClick = onBack)
                             // FB-052：仅把显示文案改为「选择平台播放」，功能不变（仍弹平台选择器，非 APP 内播放）
                             if (installedTargets.isNotEmpty()) {
-                                Button(
+                                TvButton(
+                                    t("play_platform"), primary = true,
+                                    modifier = Modifier.focusRequester(pickerTriggerRequester),
                                     onClick = { showPicker = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = TvSpec.Accent),
-                                ) {
-                                    Text(t("play_platform"), color = TvSpec.OnAccent, fontWeight = FontWeight.Bold)
-                                }
+                                )
                             }
                         }
                     }
@@ -766,6 +771,14 @@ private fun LaunchPickerDialog(
     onLaunched: (LaunchResult) -> Unit,
 ) {
     val ctx = LocalContext.current
+    val anchorStore = LocalTvFocusAnchor.current
+    val firstButtonRequester = remember { FocusRequester() }
+    // 规范 3.3：锁入弹窗默认焦点 + 屏蔽底层，退出时释放 Focus Trap
+    LaunchedEffect(Unit) {
+        anchorStore.openDialog()
+        anchorFocus(firstButtonRequester, attempts = 10, intervalMs = 40L)
+    }
+    DisposableEffect(Unit) { onDispose { anchorStore.closeDialog() } }
     val legalTargets = targets.filter { it.category == TargetCategory.LEGAL }
     val localTargets = targets.filter { it.category == TargetCategory.LOCAL }
     val playerTargets = targets.filter { it.category == TargetCategory.PLAYER }
@@ -797,7 +810,7 @@ private fun LaunchPickerDialog(
                 PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
             }
 
-            TvButton(t("picker_close"), onClick = onDismiss)
+            TvButton(t("picker_close"), focusRequester = firstButtonRequester, onClick = onDismiss)
         }
     }
 }
@@ -988,6 +1001,11 @@ private fun MarkSection(
     val likeReq = remember(item.itemKey) { FocusRequester() }
     val watchedReq = remember(item.itemKey) { FocusRequester() }
     val optReqs = remember(openKind) { List(3) { FocusRequester() } }
+
+    val anchorStore = LocalTvFocusAnchor.current
+    LaunchedEffect(openKind) {
+        if (openKind != null) anchorStore.openDialog() else anchorStore.closeDialog()
+    }
 
     fun closeDialog(kind: String) {
         openKind = null
