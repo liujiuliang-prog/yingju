@@ -118,16 +118,17 @@ class M12M13LibraryAndSearchLayoutTest {
         }
         rule.waitForIdle()
         rule.onAllNodesWithText("全部").assertCountEquals(0)
+        // F7：已观看不必显示
+        rule.onAllNodesWithText(I18n.t(UiLang.ZH, "watched")).assertCountEquals(0)
         listOf(
-            I18n.t(UiLang.ZH, "watched"),
             I18n.t(UiLang.ZH, "lib_like_movie"),
             I18n.t(UiLang.ZH, "lib_like_series"),
             I18n.t(UiLang.ZH, "lib_like_variety"),
             "喜欢的明星", "喜欢的导演",
         ).forEach { rule.onNodeWithText(it).assertExists() }
-        val watchedSelected = rule.onNodeWithText(I18n.t(UiLang.ZH, "watched"))
+        val likeMovieSelected = rule.onNodeWithText(I18n.t(UiLang.ZH, "lib_like_movie"))
             .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected]
-        assertTrue("M12：默认应落在「已观看」而非「全部」", watchedSelected)
+        assertTrue("F7：去掉「已观看」后默认应落在「想看电影」", likeMovieSelected)
     }
 
     /** M13：左栏历史 ↔ 右栏热搜可 D-pad 互切，up 回搜索栏，全程单焦点 */

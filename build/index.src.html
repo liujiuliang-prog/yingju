@@ -8143,7 +8143,11 @@ function localMatch(c){
 function buildFilterBody(offset=0, src){
   const f=src||state.filters, b={limit:60,offset,sort:'hot',score_min:f.rating,score_max:10,genre_mode:'and',country_mode:'or'};
   if(f.sort==='rating')b.sort='score'; else if(f.sort==='year')b.sort='year';
-  if(f.type==='series'||f.type==='variety')b.channel=f.type;
+  if(f.type==='series'||f.type==='variety'){
+    b.channel=f.type;
+    // F8：后端 channel 分支要求 score_min >= 6.0（电影保留 5.8 票房救援门槛）
+    b.score_min=Math.max(Number(b.score_min)||0,6);
+  }
   const opts=state.genreOptions[f.type]||state.genreOptions.movie||[];
   b.genres=f.genres.map(v=>{
     const vn=typeof v==='object'?(v.name||v.id):v, vid=typeof v==='object'?(v.id??v.name):v;

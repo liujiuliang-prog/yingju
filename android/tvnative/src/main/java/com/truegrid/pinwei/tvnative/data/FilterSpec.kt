@@ -146,7 +146,9 @@ object FilterSpec {
     /**
      * 发现页请求体：严格对齐网页版 buildFilterBody。
      * genre_mode=and（题材交集）、country_mode=or；
-     * M11：评分按 [score_min, score_max] 区间筛选，不限时沿用 PM 拍板的电影默认门槛 5.8。
+     * M11：评分按 [score_min, score_max] 区间筛选，电影不限时沿用 5.8 门槛；
+     * F8：后端 /v1/filter/query 的 channel 分支（series/variety）要求 score_min >= 6.0，
+     * 否则 400「评分范围必须在 6.0–10.0 之间」，故非电影类型统一 clamp 到 6.0。
      */
     fun buildDiscoverBody(
         type: String = "movie",
@@ -174,7 +176,9 @@ object FilterSpec {
         put("limit", limit)
         put("offset", offset)
         put("sort", sortParam(sort))
-        put("score_min", scoreMin)
+        // F8：channel 分支（电视剧/综艺）后端校验 score_min >= 6.0，电影保留 5.8 票房救援门槛
+        val effScoreMin = if (type == "movie") scoreMin else scoreMin.coerceAtLeast(6.0)
+        put("score_min", effScoreMin)
         put("score_max", scoreMax)
         put("genre_mode", "and")
         put("country_mode", "or")

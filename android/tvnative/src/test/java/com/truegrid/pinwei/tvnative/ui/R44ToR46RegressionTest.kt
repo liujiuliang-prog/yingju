@@ -115,8 +115,13 @@ class R44ToR46RegressionTest {
         rule.onNodeWithText("美加").assertExists()
         rule.onNodeWithText("欧洲").assertExists()
         rule.onAllNodesWithText("region_huayu").assertCountEquals(0)
-        // 遥控器 → 移动到「华语区」即选中、自动收起浮层并还焦触发胶囊
+        // F1：遥控器 → 只移动焦点到「华语区」，不选中、不收起，可继续移动到更远选项
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        rule.onNodeWithText("华语区").assertExists()
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        // 按 OK 确认才提交并收起浮层、还焦触发胶囊
+        rule.onNodeWithTag("filter_region_opt_huayu").performClick()
+        rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_region").assertIsFocused()
     }
@@ -140,12 +145,16 @@ class R44ToR46RegressionTest {
         rule.onAllNodesWithText("更多筛选").assertCountEquals(0)
         rule.onAllNodesWithText("华语区").assertCountEquals(0)
 
-        // 焦点移入「地区：」→ 统一浮层下拉，遥控器移动即确认并收起
+        // 焦点移入「地区：」→ 统一浮层下拉，方向键只移动焦点不提交，OK 确认才选中并收起
         rule.onNodeWithTag("filter_summary_region").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
         rule.onNodeWithTag("filter_region_opt_").assertIsFocused()
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        rule.onNodeWithTag("filter_region_opt_huayu").assertIsFocused()
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        rule.onNodeWithTag("filter_region_opt_huayu").performClick()
+        rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_region").assertIsFocused()
         rule.onNodeWithText("华语区", substring = true).assertExists()

@@ -47,6 +47,8 @@ fun MainScaffold(
     onScanLogin: () -> Unit = {},
     /** M8：推荐页游客空态 → 注册/登录 */
     onLogin: () -> Unit = {},
+    /** F4：库页游客态「登录 / 注册」→ 账号密码表单（与扫码登录并列） */
+    onPasswordLogin: () -> Unit = {},
 ) {
     val auth by vm.auth.collectAsState()
     val railRequester = remember { FocusRequester() }
@@ -85,7 +87,7 @@ fun MainScaffold(
                 )
                 RailTab.Library -> LibraryScreen(
                     vm = vm, auth = auth, onOpenDetail = onOpenDetail,
-                    onScanLogin = onScanLogin, onPasswordLogin = {},
+                    onScanLogin = onScanLogin, onPasswordLogin = onPasswordLogin,
                     onOpenPerson = onOpenPerson,
                     railRequester = railRequester,
                     contentRequester = contentRequester,

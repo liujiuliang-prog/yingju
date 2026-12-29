@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * R48–R58 回归（遥控器双栏筛选、移动即确认、搜索与写字板、我的 9 项、细白焦点框）：
+ * R48–R58 回归（遥控器双栏筛选、焦点移动+OK确认、搜索与写字板、我的 9 项、细白焦点框）：
  * 全部为本地确定性 Robolectric / 纯函数断言，不依赖网络与真机。
  */
 @RunWith(AndroidJUnit4::class)

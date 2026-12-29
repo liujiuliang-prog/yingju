@@ -293,6 +293,7 @@ private fun PinweiTvAppContent(
             onOpenRemoteInput = { screen = Screen.RemoteInput },
             onScanLogin = { screen = Screen.ScanLogin },
             onLogin = { screen = Screen.ScanLogin },
+            onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
         )
 
         Screen.Search -> SearchScreen(

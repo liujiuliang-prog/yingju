@@ -11484,7 +11484,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         country_mode: 'or'
       };
     if (f.sort === 'rating') b.sort = 'score';else if (f.sort === 'year') b.sort = 'year';
-    if (f.type === 'series' || f.type === 'variety') b.channel = f.type;
+    if (f.type === 'series' || f.type === 'variety') {
+      b.channel = f.type;
+      // F8：后端 channel 分支要求 score_min >= 6.0（电影保留 5.8 票房救援门槛）
+      b.score_min = Math.max(Number(b.score_min) || 0, 6);
+    }
     var opts = state.genreOptions[f.type] || state.genreOptions.movie || [];
     b.genres = f.genres.map(function (v) {
       var _v$id, _hit$id;

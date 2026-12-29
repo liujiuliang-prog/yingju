@@ -76,8 +76,10 @@ internal data class FilterDimension(
  *   不直接弹「是否退出应用」；再按一次才走页面级返回；
  * - ← 回汇总胶囊，↓ 直接进海报区首卡，↑ 回左栏，形成完整焦点闭环（R61/R71）。
  * - M10：趋势页与筛选页**统一浮层下拉**（默认 `dropdownMode = true`）：选项以浮层覆盖下方海报区
- *   （不重排海报网格），焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad），移动即确认并自动收起、
- *   精准还焦触发胶囊；Back / 鼠标右键先收起下拉。消除就地展开时焦点跳到下方选项行带来的位置误解。
+ *   （不重排海报网格），焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad）；
+ * - F1/F3（焦点确认原则）：下拉内方向键可在全部选项间自由移动，仅移动焦点**不选中**，
+ *   按 OK / 点击确认才执行 `onPick` 并收起、精准还焦触发胶囊；Back / 鼠标右键先收起下拉。
+ *   解决「移动即确认导致只能选相邻选项、无法直接跳到更远选项」的问题。
  * - M10：汇总胶囊按等宽 `Row` 强制单行平铺（筛选页 7 个：类型/题材/地区/语言/年代/评分/排序），
  *   不再用「更多筛选」收拢后四项。
  */
@@ -110,9 +112,7 @@ internal fun CompactFilterBar(
     val initialOption = remember(active?.key, active?.selectedValues, active?.options) {
         active?.options?.indexOfFirst { it.value in active.selectedValues }?.coerceAtLeast(0) ?: 0
     }
-    // 初始落点保护：记录「当前值」，仅跳过对该值的首次落点确认；
-    // 比布尔守卫更稳（首次焦点变化未触发时也不会误吞后续移动）
-    var pendingInitialValue by remember { mutableStateOf<String?>(null) }
+    // 展开后延迟一帧把焦点落到当前已选项，仅作初始落点，不代表确认
     var pendingFocusOption by remember { mutableStateOf(false) }
     var summaryHeightPx by remember { mutableStateOf(0) }
     // R21：下拉确认收起后，等重排完成再把焦点还到触发胶囊（维度可能因 onPick 增删）
@@ -149,7 +149,6 @@ internal fun CompactFilterBar(
     LaunchedEffect(expandedKey, pendingFocusOption) {
         if (pendingFocusOption && active != null && optionRequesters.isNotEmpty()) {
             pendingFocusOption = false
-            pendingInitialValue = active.options.getOrNull(initialOption)?.value
             runCatching {
                 optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].requestFocus()
             }
@@ -284,10 +283,6 @@ internal fun CompactFilterBar(
                                     down = if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel
                                     if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
                                 },
-                            onFocused = {
-                                if (pendingInitialValue == opt.value) pendingInitialValue = null
-                                else active.onPick(opt.value)
-                            },
                             onClick = { active.onPick(opt.value) },
                         )
                     }
@@ -336,15 +331,7 @@ internal fun CompactFilterBar(
                                     up = FocusRequester.Cancel
                                     down = FocusRequester.Cancel
                                 },
-                            onFocused = {
-                                if (pendingInitialValue == opt.value) {
-                                    pendingInitialValue = null
-                                } else {
-                                    // 移动即确认：选定后立即收起下拉并还焦触发胶囊
-                                    active.onPick(opt.value)
-                                    collapse(toSummary = true)
-                                }
-                            },
+                            // F1/F3：方向键只移动焦点，不触发选中；按 OK / 点击才确认并收起
                             onClick = {
                                 active.onPick(opt.value)
                                 collapse(toSummary = true)
@@ -364,7 +351,6 @@ private fun FilterOptionChip(
     isSel: Boolean,
     testTag: String,
     modifier: Modifier = Modifier,
-    onFocused: () -> Unit,
     onClick: () -> Unit,
 ) {
     var hasFocus by remember { mutableStateOf(false) }
@@ -381,11 +367,7 @@ private fun FilterOptionChip(
             )
             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag(testTag)
-            .onFocusChanged {
-                val was = hasFocus
-                hasFocus = it.isFocused
-                if (it.isFocused && !was) onFocused()
-            }
+            .onFocusChanged { hasFocus = it.isFocused }
             .semantics { selected = isSel }
             .clickableTvRequester(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),

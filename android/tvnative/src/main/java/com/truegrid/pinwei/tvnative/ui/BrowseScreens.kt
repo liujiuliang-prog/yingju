@@ -747,10 +747,10 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 // ==================== 库页 ====================
 
-// R31/M12：库页 6 组——去掉「全部」（不同类别不混排）；喜欢按 workType 拆为电影/电视剧/综艺；
-// 「不喜欢」从显示的库退场（数据仍入库供推荐降权）
+// R31/M12/F7：库页 5 组——去掉「全部」（不同类别不混排）、去掉「已观看」（不必显示）；
+// 喜欢按 workType 拆为电影/电视剧/综艺；「不喜欢」从显示的库退场（数据仍入库供推荐降权）
 private val LIBRARY_TABS = listOf(
-    "watched", "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
+    "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
 )
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
@@ -781,7 +781,7 @@ fun LibraryScreen(
 ) {
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
-    var tab by remember { mutableStateOf("watched") }   // M12：去掉「全部」，默认落在「已观看」
+    var tab by remember { mutableStateOf("like_movie") }   // F7：去掉「已观看」，默认落在「想看电影」
     var personHint by remember { mutableStateOf<String?>(null) }
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContent = remember { FocusRequester() }
@@ -793,7 +793,6 @@ fun LibraryScreen(
         // R31：所有分组统一排除 not_watch（不进显示的库；后端记录与推荐降权不受影响）
         val base = browse.markedWorks.filter { it.state != "not_watch" }
         when (tab) {
-            "watched" -> base.filter { it.watched || it.state == "watched" }
             "like_movie" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "movie" }
             "like_series" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "series" }
             "like_variety" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "variety" }
@@ -870,7 +869,6 @@ fun LibraryScreen(
             } else if (filtered.isEmpty()) {
                 val curLang = LocalUiLang.current
                 val hint = when (tab) {
-                    "watched" -> t("lib_empty_watched")
                     "like_movie" -> t("lib_empty_like_movie")
                     "like_series" -> t("lib_empty_like_series")
                     "like_variety" -> t("lib_empty_like_variety")

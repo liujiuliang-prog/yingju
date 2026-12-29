@@ -54,7 +54,7 @@ import org.robolectric.annotation.Config
 /**
  * 第三轮真机反馈 R20–R31 端上回归（纯前端，零后端改动）：
  * - R20 海报网格固定 6 列；
- * - R21 趋势页下拉：焦点移入展开、Focus Trap、移动即确认收起、Back 先收起并还焦；
+ * - R21 趋势页下拉：焦点移入展开、Focus Trap、F1/F3 焦点移动+OK确认收起、Back 先收起并还焦；
  * - R22 榜单模式无 region 维度；R23 五语词条/评分来源/元信息本地化；
  * - R24 搜索页二维码游客态走扫码登录；
  * - R27 详情页双胶囊评价区：写 rating / watched 独立、取消同项清除、未登录拦截；
@@ -193,8 +193,14 @@ class R20ToR31Round3RegressionTest {
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
         dpad(KeyEvent.KEYCODE_DPAD_UP)
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
-        // 移动即确认并收起：→ 到「剧集」提交并收起下拉、还焦触发胶囊
+        // F1/F3 焦点确认原则：→ 只移动焦点到「剧集」，不选中、不收起
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_board_opt_series").assertIsFocused()
+        assertNull(picked)
+        rule.onNodeWithTag("filter_dropdown_board").assertExists()
+        // 按 OK / 点击确认后才提交并收起下拉、还焦触发胶囊
+        rule.onNodeWithTag("filter_board_opt_series").performClick()
         rule.waitForIdle()
         assertEquals("series", picked)
         rule.onAllNodesWithTag("filter_dropdown_board").assertCountEquals(0)
@@ -448,9 +454,8 @@ class R20ToR31Round3RegressionTest {
             }
         }
         rule.waitForIdle()
-        // M12：6 组（已去掉「全部」）——已观看 / 喜欢的电影 / 喜欢的电视剧 / 喜欢的综艺 / 喜欢的明星 / 喜欢的导演
+        // F7：5 组（已去掉「全部」和「已观看」）——喜欢的电影/电视剧/综艺/喜欢的明星/喜欢的导演
         listOf(
-            I18n.t(UiLang.ZH, "watched"),
             I18n.t(UiLang.ZH, "lib_like_movie"),
             I18n.t(UiLang.ZH, "lib_like_series"),
             I18n.t(UiLang.ZH, "lib_like_variety"),
@@ -459,7 +464,8 @@ class R20ToR31Round3RegressionTest {
             rule.onNodeWithText(label).assertExists()
         }
         rule.onAllNodesWithText("全部").assertCountEquals(0)
-        // 默认「已观看」排除 not_watch：不喜欢片不显示在库
+        rule.onAllNodesWithText(I18n.t(UiLang.ZH, "watched")).assertCountEquals(0)
+        // 默认「喜欢的电影」排除 not_watch：不喜欢片不显示在库
         rule.onAllNodesWithContentDescriptionCompat("不喜欢片").assertCountEquals(0)
         // 「喜欢的电影」只含 movie（anime 并入）
         rule.onNodeWithText(I18n.t(UiLang.ZH, "lib_like_movie")).performClick()
