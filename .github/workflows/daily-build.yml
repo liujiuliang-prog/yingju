@@ -222,14 +222,17 @@ jobs:
           python3 ../../yingju-m1/pipeline/build_i18n_tags.py
           echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
 
-      # tag_strength.json 是 2026-12-07 锁定的软标签强度快照，不由每日构建生成、不入 git，
-      # 全量 KV 上传依赖它；缓存未命中时用仓库引导包补齐，避免 kv_upload.py 缺文件中断。
-      - name: 补齐 tag_strength 引导快照
+      # tag_strength.json（2026-12-07 锁定的软标签强度）与 works_master.json（含票房救援
+      # 320 补录 + 252 误判解除）不由每日构建生成、不入 git，全量 KV 上传依赖它们；
+      # 用仓库引导包补齐，避免 kv_upload.py 缺文件中断。
+      - name: 补齐引导快照（tag_strength / works_master）
         run: |
-          if [ ! -f yingju-demo/cloud/snapshot/tag_strength.json ]; then
-            cp bootstrap/tag_strength.json yingju-demo/cloud/snapshot/tag_strength.json
-            echo "已从 bootstrap/tag_strength.json 补齐"
-          fi
+          for k in tag_strength works_master; do
+            if [ ! -f "yingju-demo/cloud/snapshot/$k.json" ]; then
+              cp "bootstrap/$k.json" "yingju-demo/cloud/snapshot/$k.json"
+              echo "已从 bootstrap/$k.json 补齐"
+            fi
+          done
       - name: 构建热门影片背景墙（自有片库）
         continue-on-error: true
         env:

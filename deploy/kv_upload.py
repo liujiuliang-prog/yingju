@@ -15,7 +15,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.cloudflare.com/client/v4"
-KEYS = ["catalog", "light", "index", "tags", "tag_strength", "people", "pools", "meta", "coldstart", "cold_ids", "works_tv", "hot", "hot_search", "works_master", "works_detail", "charts", "taste_light", "taste_people", "rec_graph", "tv_rec_graph", "work_alias", "seed_talents", "watch_options"]
+KEYS = ["catalog", "light", "index", "tags", "tag_strength", "people", "pools", "meta", "coldstart", "cold_ids", "works_tv", "works_variety", "hot", "hot_search", "works_master", "works_detail", "charts", "taste_light", "taste_people", "rec_graph", "tv_rec_graph", "work_alias", "seed_talents", "watch_options"]
 LANGS = ["en", "ja", "ko", "hant"]
 for _l in LANGS:
     KEYS += [f"catalog_{_l}", f"light_{_l}", f"coldstart_{_l}"]
@@ -58,11 +58,11 @@ def main():
                 print("[KV] 跳过缺失的 B 站视频数据：bili_video_v2", flush=True)
                 continue
         if not os.path.isfile(p):
-            # works_tv / hot 由独立流水线产出；缺失时跳过（保留 KV 旧值），不阻断电影每日更新
-            if key.startswith("i18n_") or key in ("works_tv", "hot", "hot_search"):
-                print(f"[KV] 跳过缺失的快照：{key}", flush=True)
-                continue
-            raise SystemExit("缺少快照：" + p)
+            # 由独立流水线/周更任务产出的快照（works_tv / hot / works_detail / tv_rec_graph /
+            # work_alias / taste_light 等）在每日电影链路里可能不存在：跳过并保留 KV 旧值，
+            # 避免单个缺失快照阻断整条每日上传与部署链路。
+            print(f"[KV] 跳过缺失的快照（保留 KV 旧值）：{key}", flush=True)
+            continue
         with open(p, "rb") as f:
             body = f.read()
         if len(body) > 25 * 1024 * 1024:
