@@ -62,7 +62,14 @@ enum class InfoKind {
  * 内容取自设计书 v3.0 与 A30，不编造功能；可键盘/遥控器滚动阅读，按钮可 D-pad 聚焦。
  */
 @Composable
-fun InfoScreen(kind: InfoKind, vm: MainViewModel, auth: AuthState, onBack: () -> Unit) {
+fun InfoScreen(
+    kind: InfoKind,
+    vm: MainViewModel,
+    auth: AuthState,
+    onBack: () -> Unit,
+    /** liu 8223950217：口味测试说明页直达实际测试 */
+    onOpenTasteQuiz: () -> Unit = {},
+) {
     // T11：反馈和投诉改为带输入栏的页面，提交时自动附带用户名
     if (kind == InfoKind.Feedback) {
         FeedbackInputScreen(vm = vm, auth = auth, onBack = onBack)
@@ -98,6 +105,15 @@ fun InfoScreen(kind: InfoKind, vm: MainViewModel, auth: AuthState, onBack: () ->
                 Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (kind == InfoKind.TasteTest) {
+                    item {
+                        TvButton(
+                            if (auth.user?.calibrated == true) t("taste_retry") else t("taste_start"),
+                            primary = true,
+                            onClick = onOpenTasteQuiz,
+                        )
+                    }
+                }
                 items(blocks.size) { i ->
                     val (h, body) = blocks[i]
                     InfoBlock(h, body)
@@ -229,28 +245,28 @@ internal fun infoBlocks(
 ): List<Pair<String, String>> = when (kind) {
     InfoKind.TasteTest -> when (lang) {
         UiLang.ZH -> listOf(
-            "口味测试" to "品味会根据你的标记和口味持续学习，越用越懂你。完整测试流程将在后续版本开放。",
-            "现在就能做" to "在「筛选」页挑几部作品，进入详情点「喜欢 / 一般般 / 不喜欢 / 已观看」，推荐会立即跟着更新。",
+            "口味测试" to "品味会根据你的标记和口味持续学习，越用越懂你。点上方按钮即可开始四步测试，不需要等推荐冷启动。",
+            "四向评价" to "详情页与猜片环节共用「超爱 / 喜欢 / 一般 / 不喜欢」四向评价：OK 打开、方向键选中、OK 确认、BACK 取消或跳过。",
             "登录同步" to "登录后，你的标记与口味档案会跨设备同步。",
         )
         UiLang.HANT -> listOf(
-            "口味測試" to "品味會根據你的標記和口味持續學習，越用越懂你。完整測試流程將在後續版本開放。",
-            "現在就能做" to "在「篩選」頁挑幾部作品，進入詳情點「喜歡 / 一般般 / 不喜歡 / 已觀看」，推薦會立即跟著更新。",
+            "口味測試" to "品味會根據你的標記和口味持續學習，越用越懂你。點上方按鈕即可開始四步測試，不需等推薦冷啟動。",
+            "四向評價" to "詳情頁與猜片環節共用「超愛 / 喜歡 / 一般 / 不喜歡」四向評價：OK 開啟、方向鍵選中、OK 確認、BACK 取消或跳過。",
             "登入同步" to "登入後，你的標記與口味檔案會跨裝置同步。",
         )
         UiLang.EN -> listOf(
-            "Taste Quiz" to "Pinwei keeps learning from your marks and taste — the more you use it, the better it knows you. The full quiz opens in a later version.",
-            "Try it now" to "Pick a few titles on the Filter page, then open a detail page and tap Like / Meh / Dislike / Watched — recommendations update right away.",
+            "Taste Quiz" to "Pinwei keeps learning from your marks and taste — the more you use it, the better it knows you. Start the 4-step quiz above; no cold-start wait required.",
+            "Four-way rating" to "Detail pages and the quiz share Love it / Like / Meh / Dislike: OK to open, D-pad to select, OK to confirm, BACK to cancel or skip.",
             "Sync on sign-in" to "Sign in to sync your marks and taste profile across devices.",
         )
         UiLang.JA -> listOf(
-            "好み診断" to "品味はあなたの評価と好みから学び続けます。完全な診断フローは今後のバージョンで開放します。",
-            "今すぐできる" to "「絞り込み」ページで作品を選び、詳細で「好き / 普通 / 嫌い / 視聴済み」を押すと、おすすめがすぐ更新されます。",
+            "好み診断" to "品味はあなたの評価と好みから学び続けます。使うほどに好みを理解します。上のボタンから4ステップの診断をすぐ開始できます。",
+            "四方向評価" to "詳細ページと診断は「大好き / 好き / 普通 / 嫌い」の四方向評価を共通利用します。OKで開き、方向キーで選び、OKで確定、BACKでキャンセルまたはスキップ。",
             "ログインで同期" to "ログインすると評価と好みのプロフィールが端末間で同期されます。",
         )
         UiLang.KO -> listOf(
-            "취향 테스트" to "품위는 평가와 취향을 계속 학습해 사용할수록 더 잘 이해합니다. 전체 테스트는 이후 버전에서 오픈합니다.",
-            "지금 해보기" to "「필터」 페이지에서 작품을 고른 뒤 상세에서 「좋아요 / 보통 / 싫어요 / 봤어요」를 누르면 추천이 바로 갱신됩니다.",
+            "취향 테스트" to "품위는 평가와 취향을 계속 학습해 사용할수록 더 잘 이해합니다. 위 버튼으로 4단계 테스트를 바로 시작할 수 있습니다.",
+            "사방향 평가" to "상세 페이지와 테스트는 「정말 좋아요 / 좋아요 / 보통 / 싫어요」 사방향 평가를 함께 사용합니다. OK로 열고 방향키로 선택, OK로 확인, BACK으로 취소 또는 건너뛰기.",
             "로그인 동기화" to "로그인하면 평가와 취향 프로필이 기기 간 동기화됩니다.",
         )
     }

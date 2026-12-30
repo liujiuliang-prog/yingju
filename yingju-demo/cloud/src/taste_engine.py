@@ -12,7 +12,7 @@
 import math
 
 # 行为基础权重（与 worker_entry.py STATE_W 保持一致）
-STATE_W = {"want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
+STATE_W = {"favorite": 1.6, "want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
 # 维度基础权重
 DIM_W = {"题材": 1.0, "题材子类": 0.7, "年代": 0.35, "节奏": 0.45, "基调": 0.5,
          "情绪反应": 0.5, "场面": 0.4, "叙事": 0.4, "深度": 0.35, "尺度": 0.2,

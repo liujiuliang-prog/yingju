@@ -105,10 +105,13 @@ class Signals:
         self.regions = set(str(x) for x in (directions.get("countries") or []))
         self.langs = set(str(x) for x in ((taste or {}).get("preferred_langs") or []))
         self.marks = {int(k): v for k, v in (marks or {}).items()}
-        # 设计书策略 E 只从「标记为喜欢」的库提取；watched 不算喜欢，
+        # 设计书策略 E 只从「标记为喜欢/超爱」的库提取；watched 不算喜欢，
         # 只参与常规池的排除，不进美好回忆。
         self.liked = [mid for mid, rec in self.marks.items()
-                      if rec.get("state") == "want_watch"]
+                      if rec.get("state") in ("favorite", "want_watch")]
+        # 四态强正种子：口述最爱 spoken_likes.movies 与四向「超爱」同级
+        self.favorites = set(self.movies) | {mid for mid, rec in self.marks.items()
+                                            if rec.get("state") == "favorite"}
         self.excluded = {int(x) for x in (excluded or [])}
         self.excluded |= {int(x) for x in ((profile or {}).get("excluded_ids") or [])}
         self.excluded |= set(self.marks)
@@ -538,7 +541,7 @@ def strategy_e(ctx, sig, need):
         if not m:
             continue
         state = (sig.marks.get(mid) or {}).get("state")
-        w = 2.0 if mid in sig.movies else (1.2 if state == "want_watch" else 0.8)
+        w = 2.0 if (mid in sig.movies or state == "favorite") else (1.2 if state == "want_watch" else 0.8)
         scored.append((w * (0.5 + _q(m)), mid))
     scored.sort(reverse=True)
     return [(mid, "nostalgia", {"reason": "你的品味基石"})

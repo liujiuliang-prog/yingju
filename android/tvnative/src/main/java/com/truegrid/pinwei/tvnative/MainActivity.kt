@@ -67,6 +67,7 @@ import com.truegrid.pinwei.tvnative.ui.PersonDetailScreen
 import com.truegrid.pinwei.tvnative.ui.PinweiTvTheme
 import com.truegrid.pinwei.tvnative.ui.RailTab
 import com.truegrid.pinwei.tvnative.ui.SearchScreen
+import com.truegrid.pinwei.tvnative.ui.TasteQuizScreen
 import com.truegrid.pinwei.tvnative.ui.RemoteInputPanel
 import com.truegrid.pinwei.tvnative.ui.ScanLoginPanel
 import com.truegrid.pinwei.tvnative.ui.LocalTvFocusAnchor
@@ -171,6 +172,8 @@ private sealed interface Screen {
     data class Detail(val item: WorkItem) : Screen
     data class Person(val id: String, val name: String) : Screen
     data class Info(val kind: InfoKind) : Screen
+    /** liu 8223950217：TV 端真实口味测试流程 */
+    data object TasteQuiz : Screen
     data class Player(val video: VideoItem, val from: WorkItem) : Screen
 }
 
@@ -234,6 +237,7 @@ private fun PinweiTvAppContent(
             is Screen.Detail -> Screen.Home
             is Screen.Person -> Screen.Home
             is Screen.Info -> Screen.Home
+            is Screen.TasteQuiz -> Screen.Home
             is Screen.ChangePassword -> Screen.Account
             is Screen.Search -> Screen.Home
             is Screen.Account, is Screen.ScanLogin, is Screen.RemoteInput, is Screen.AuthForm -> Screen.Home
@@ -293,6 +297,9 @@ private fun PinweiTvAppContent(
             onOpenRemoteInput = { screen = Screen.RemoteInput },
             onScanLogin = { screen = Screen.ScanLogin },
             onLogin = { screen = Screen.ScanLogin },
+            onOpenTasteQuiz = {
+                screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
+            },
             onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
         )
 
@@ -339,6 +346,9 @@ private fun PinweiTvAppContent(
                 onOpenInfo = { screen = Screen.Info(it) },
                 onScanLogin = { screen = Screen.ScanLogin },
                 onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
+                onOpenTasteQuiz = {
+                    screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
+                },
             )
         }
 
@@ -397,6 +407,14 @@ private fun PinweiTvAppContent(
             kind = s.kind,
             vm = inputVm,
             auth = auth,
+            onBack = { screen = Screen.Home },
+            onOpenTasteQuiz = {
+                screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
+            },
+        )
+
+        Screen.TasteQuiz -> TasteQuizScreen(
+            vm = inputVm,
             onBack = { screen = Screen.Home },
         )
 

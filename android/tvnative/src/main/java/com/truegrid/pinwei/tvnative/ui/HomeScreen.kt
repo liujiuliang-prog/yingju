@@ -69,6 +69,8 @@ fun RecommendScreen(
     vm: MainViewModel = viewModel(),
     onOpenDetail: (WorkItem) -> Unit,
     onLogin: () -> Unit = {},
+    /** liu 8223950217：推荐空态直达口味测试 */
+    onOpenTasteQuiz: () -> Unit = {},
     railRequester: FocusRequester? = null,
     contentRequester: FocusRequester? = null,
     /** 左栏是否持有焦点：避免切回推荐页时首帧锚定抢走用户正在操作的左栏焦点 */
@@ -165,7 +167,9 @@ fun RecommendScreen(
                     state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
                     else -> EmptyState(
                         isLoggedIn = auth.isLoggedIn,
+                        calibrated = auth.user?.calibrated == true,
                         onLogin = onLogin,
+                        onOpenTasteQuiz = onOpenTasteQuiz,
                     )
                 }
             }
@@ -375,9 +379,14 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
     }
 }
 
-/** M8：推荐空态按登录态分两档引导，无偏好时不显示无意义的「换一批/重试」 */
+/** M8 + liu 8223950217：推荐空态提供「登录/注册」与「口味测试」直达入口，不强制拦截冷启动 */
 @Composable
-private fun EmptyState(isLoggedIn: Boolean, onLogin: () -> Unit) {
+private fun EmptyState(
+    isLoggedIn: Boolean,
+    calibrated: Boolean,
+    onLogin: () -> Unit,
+    onOpenTasteQuiz: () -> Unit,
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -388,9 +397,16 @@ private fun EmptyState(isLoggedIn: Boolean, onLogin: () -> Unit) {
                 color = TvSpec.Text, fontSize = fs(24f), maxLines = 4,
                 softWrap = true, overflow = TextOverflow.Ellipsis,
             )
-            if (!isLoggedIn) {
-                SpacerH(20.dp)
-                TvButton(t("reco_login_action"), primary = true, onClick = onLogin)
+            SpacerH(20.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (!isLoggedIn) {
+                    TvButton(t("reco_login_action"), primary = true, onClick = onLogin)
+                }
+                TvButton(
+                    if (calibrated) t("taste_retry") else t("taste_start"),
+                    primary = isLoggedIn,
+                    onClick = onOpenTasteQuiz,
+                )
             }
         }
     }

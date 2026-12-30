@@ -1204,8 +1204,8 @@ class MainViewModel : ViewModel() {
     }
 
     /**
-     * R27：提交作品标记（评价 / 观看状态两维度独立，互不干扰）。
-     * rating: "like" / "dislike" / "so-so"，clearRating=true 取消评价；watched: true / false。
+     * R27 + liu 8223879346：提交作品标记（评价 / 观看状态两维度独立，互不干扰）。
+     * rating: "favorite" / "like" / "so-so" / "dislike"，clearRating=true 取消评价；watched: true / false。
      * 成功即时刷新 myMarks 与库页 markedWorks，并刷新口味画像（推荐随之更新）；未登录回调提示登录。
      */
     fun submitMark(
@@ -1229,6 +1229,23 @@ class MainViewModel : ViewModel() {
             // 先回执关闭弹窗/还焦，口味档案在后台静默刷新（不阻塞交互）
             onResult(null)
             runCatching { loadTaste() }
+        }
+    }
+
+    /** 口味测试提交后：刷新会话（calibrated 状态）、显式画像、标记与首页推荐 */
+    fun refreshAfterTasteQuiz(onResult: (String?) -> Unit) {
+        val token = _auth.value.token
+        if (token.isNullOrBlank()) { onResult("请先登录后再测试"); return }
+        viewModelScope.launch {
+            val user = ApiClient.session(token)
+            if (user != null) {
+                tokenStore?.saveLogin(token, user)
+                _auth.value = AuthState(user = user, token = token)
+            }
+            cachedPersonLevel = emptyMap()
+            runCatching { loadTaste() }
+            runCatching { loadHome() }
+            onResult(null)
         }
     }
 

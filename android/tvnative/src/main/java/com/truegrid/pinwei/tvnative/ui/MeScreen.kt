@@ -89,6 +89,8 @@ fun MeScreen(
     onOpenInfo: (InfoKind) -> Unit,
     onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
+    /** liu 8223950217：账号页口味测试入口 */
+    onOpenTasteQuiz: () -> Unit = {},
 ) {
     val langCode by vm.uiLangCode.collectAsState()
     val fontSizeKey by vm.fontSizeKey.collectAsState()
@@ -182,7 +184,7 @@ fun MeScreen(
                     Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
                 }
                 when (section) {
-                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subFirst, onScanLogin, onPasswordLogin)
+                    MeSection.Account -> AccountSection(vm, auth, onChangePassword, subFirst, onScanLogin, onPasswordLogin, onOpenTasteQuiz)
                     MeSection.Switch -> SwitchSection(vm, auth, savedAccounts, onScanLogin, onPasswordLogin, subFirst)
                     MeSection.Settings -> SettingsSection(vm, langCode, fontSizeKey, themeKey, subFirst)
                     MeSection.Update -> UpdateSection(vm, onOpenInfo, subFirst)
@@ -288,6 +290,7 @@ private fun AccountSection(
     first: FocusRequester,
     onScanLogin: () -> Unit,
     onPasswordLogin: () -> Unit,
+    onOpenTasteQuiz: () -> Unit,
 ) {
     var notice by remember { mutableStateOf("") }
     val avatarPlaceholder = t("me_avatar_placeholder")
@@ -314,8 +317,14 @@ private fun AccountSection(
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        TvButton(t("me_change_password"), primary = true, focusRequester = if (auth.isLoggedIn) first else null,
-            enabled = auth.isLoggedIn, onClick = onChangePassword)
+        // liu 8223950217：账号页「口味测试」可聚焦直达，不再显示「入口后续版本开放」
+        TvButton(
+            if (auth.user?.calibrated == true) t("taste_retry") else t("taste_start"),
+            primary = auth.isLoggedIn,
+            focusRequester = if (auth.isLoggedIn) first else null,
+            onClick = onOpenTasteQuiz,
+        )
+        TvButton(t("me_change_password"), enabled = auth.isLoggedIn, onClick = onChangePassword)
         TvButton(t("me_change_avatar"), onClick = { notice = avatarPlaceholder })
     }
     if (notice.isNotBlank()) Text(notice, color = TvSpec.AccentLight, fontSize = fs(18f))

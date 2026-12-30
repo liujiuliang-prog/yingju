@@ -47,6 +47,8 @@ fun MainScaffold(
     onScanLogin: () -> Unit = {},
     /** M8：推荐页游客空态 → 注册/登录 */
     onLogin: () -> Unit = {},
+    /** liu 8223950217：推荐页空态 / 轻量引导 → 口味测试 */
+    onOpenTasteQuiz: () -> Unit = {},
     /** F4：库页游客态「登录 / 注册」→ 账号密码表单（与扫码登录并列） */
     onPasswordLogin: () -> Unit = {},
 ) {
@@ -71,6 +73,7 @@ fun MainScaffold(
             when (currentTab) {
                 RailTab.Recommend -> RecommendScreen(
                     vm = vm, onOpenDetail = onOpenDetail, onLogin = onLogin,
+                    onOpenTasteQuiz = onOpenTasteQuiz,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
                     railFocused = railFocused,

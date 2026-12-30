@@ -115,7 +115,8 @@ data class UserTaste(
                 // 全局前置闸门：已看过 / 已标记（含喜欢/不喜欢/想看）全部剔除
                 if (m.watched || !m.state.isNullOrBlank()) excluded.add(m.work.itemKey)
                 if (m.watched || m.state == "watched") excluded.add(m.work.itemKey)
-                if (m.state == "want_watch") likedWorks.add(m.work)
+                // 四态偏好（liu 8223879346）：favorite 与 want_watch 同属正向种子，超爱权重更高
+                if (m.state == "favorite" || m.state == "want_watch") likedWorks.add(m.work)
             }
 
             val spoken = profile?.optJSONObject("spoken_likes")

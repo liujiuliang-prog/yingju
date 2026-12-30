@@ -443,6 +443,13 @@ object ApiClient {
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 
+    /** UiLang.code → 后端 lang 参数（zh / zh-Hant / en / ja / ko） */
+    private fun apiLang(lang: String): String = when (lang) {
+        "hant", "zh-Hant" -> "zh-Hant"
+        "en", "ja", "ko" -> lang
+        else -> "zh"
+    }
+
     /**
      * 全站搜索（/v1/search?scope=all）：后端按 exact/title/people/related 分组。
      * scope=movie|series|variety|anime 时走单类型搜索，映射进 exact/title/related。
@@ -754,7 +761,8 @@ object ApiClient {
     /**
      * R27：写作品标记（POST /v1/user/marks/full，后端 set_mark_full 零改动）。
      * 两维度独立提交——rating 与 watched 只传需要改的那一个，避免误清另一个维度：
-     * - rating：`like`→want_watch / `dislike`→not_watch / `so-so`→neutral；clearRating=true 时传空串取消评价；
+     * - rating（liu 8223879346 四态）：`favorite`→favorite / `like`→want_watch /
+     *   `so-so`→neutral / `dislike`→not_watch；clearRating=true 时传空串取消评价；
      * - watched：true/false 独立写 user_watched；
      * - 二者都为 null 时不提交（直接返回 null）。
      * 成功返回后端回传的完整标记列表（供 UI 即时回显与跨端刷新），失败返回 null。
@@ -1214,6 +1222,40 @@ object ApiClient {
             val d = getJson("/v1/taste/profile?token=${enc(token)}")
             if (d.has("error")) null else d.optJSONObject("profile")
         } catch (e: Exception) { null }
+    }
+
+    /** 口味测试选项（年龄段等白名单），与手机端同源 /v1/taste/options */
+    suspend fun tasteOptions(): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val d = getJson("/v1/taste/options")
+            if (d.has("error")) null else d
+        } catch (e: Exception) { null }
+    }
+
+    /** 口味测试搜索：kind = movie / tv / person / all；必须点选确认，原始文本不直接入画像 */
+    suspend fun tasteSearch(q: String, kind: String, lang: String = uiLang): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject().apply {
+                put("q", q)
+                put("kind", kind)
+                put("lang", apiLang(lang))
+            }
+            val d = postJson("/v1/taste/search", body)
+            if (d.has("error")) null else d
+        } catch (e: Exception) { null }
+    }
+
+    /** 口味测试候选（验证位 + 发现位约 10 部）；body 直接透传当前清洗前画像 */
+    suspend fun tasteCandidates(body: JSONObject): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val d = postJson("/v1/taste/candidates", body)
+            if (d.has("error")) null else d
+        } catch (e: Exception) { null }
+    }
+
+    /** 提交口味测试画像；返回 ok / calibrated=1，后端同步写 L1 标记并使推荐库失效 */
+    suspend fun submitTasteProfile(body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+        postJson("/v1/taste/profile", body)
     }
 
     /** 用户资料补充（/v1/user/profile）：preferred_langs / preferred_regions */

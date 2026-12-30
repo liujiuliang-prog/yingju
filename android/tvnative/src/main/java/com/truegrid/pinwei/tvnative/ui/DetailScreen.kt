@@ -960,12 +960,13 @@ private fun Modifier.clickableTV(onClick: () -> Unit): Modifier =
     this.clickableTvRequester(enabled = true, onClick = onClick)
 
 /**
- * R27：双胶囊评价区——「喜欢吗？」「看过吗？」。
- * - 喜欢吗？：喜欢 / 不喜欢 / 一般般（三选一互斥，可再选一次取消 → 后端 rating 空串清除评价）；
- * - 看过吗？：看过了 / 没看过（独立布尔，与评价互不干扰）；
+ * R27 + liu 8223879346：双胶囊评价区——「喜欢吗？」「看过吗？」。
+ * - 喜欢吗？：四向四态（超爱 favorite / 喜欢 want_watch / 一般般 neutral / 不喜欢 not_watch），
+ *   复用 [FourWayRatingDialog] 两步确认：OK 打开 → 方向键选中高亮 → OK 确认提交 → BACK 取消不写库；
+ *   四态互斥、无「再选一次取消」语义，焦点移动不提交、无长按；
+ * - 看过吗？：看过了 / 没看过（独立布尔，与评价互不干扰，移动即确认）；
  * - 两维度分别提交 `POST /v1/user/marks/full`（rating 与 watched 只传各自变更项），读 marksFull 回显；
- * - 弹层为系统 Dialog：焦点锁入选项、移动即确认并自动收起、精准还焦触发胶囊、Back 先收起不退出；
- * - 不设「想看」措辞（内部 want_watch 仅表示「喜欢」）。
+ * - 关闭后精准还焦触发胶囊、Back 先收起不退出。
  */
 @Composable
 private fun MarkSection(
@@ -976,18 +977,16 @@ private fun MarkSection(
 ) {
     val context = LocalContext.current
     val markLang = LocalUiLang.current
-    // 内部存储（want_watch/not_watch/neutral）→ 界面语义（喜欢/不喜欢/一般般）
-    val rating: String? = when (mark?.state) {
-        "want_watch" -> "like"
-        "not_watch" -> "dislike"
-        "neutral" -> "so-so"
-        else -> null
+    // 四态偏好（liu 8223879346）：favorite / want_watch / neutral / not_watch
+    val rating: String? = mark?.state?.takeIf {
+        it in setOf("favorite", "want_watch", "neutral", "not_watch")
     }
     val watched: Boolean? = mark?.watched
     val ratingLabel = when (rating) {
-        "like" -> t("like")
-        "dislike" -> t("dislike")
-        "so-so" -> t("normal")
+        "favorite" -> t("favorite")
+        "want_watch" -> t("like")
+        "neutral" -> t("normal")
+        "not_watch" -> t("dislike")
         else -> t("not_set")
     }
     val watchedLabel = when (watched) {
@@ -998,9 +997,10 @@ private fun MarkSection(
     val loginHint = t("mark_login_hint")
     var openKind by remember(item.itemKey) { mutableStateOf<String?>(null) }
     var pendingRestore by remember(item.itemKey) { mutableStateOf<String?>(null) }
+    var submitting by remember(item.itemKey) { mutableStateOf(false) }
     val likeReq = remember(item.itemKey) { FocusRequester() }
     val watchedReq = remember(item.itemKey) { FocusRequester() }
-    val optReqs = remember(openKind) { List(3) { FocusRequester() } }
+    val optReqs = remember(openKind) { List(2) { FocusRequester() } }
 
     val anchorStore = LocalTvFocusAnchor.current
     LaunchedEffect(openKind) {
@@ -1057,23 +1057,32 @@ private fun MarkSection(
         }
     }
 
-    if (openKind != null) {
-        val kind = openKind!!
-        val isRating = kind == "rating"
-        // 选项：评价三选一（like / so-so / dislike）；观看两选一（true / false）
-        val values: List<String> = if (isRating) listOf("like", "so-so", "dislike") else listOf("true", "false")
-        val labels: List<String> = if (isRating) {
-            listOf(t("like"), t("normal"), t("dislike"))
-        } else listOf(t("watched_yes"), t("watched_no"))
-        val currentIdx = if (isRating) {
-            values.indexOf(rating).coerceAtLeast(0)
-        } else values.indexOf((watched ?: true).toString()).coerceAtLeast(0)
-
+    if (openKind == "rating") {
+        // 四向四态两步确认：OK 打开 → 方向键选中高亮 → OK 确认 → BACK 取消不写库
+        FourWayRatingDialog(
+            title = t("like_q"),
+            initialState = rating,
+            onConfirm = { r ->
+                if (submitting) return@FourWayRatingDialog
+                submitting = true
+                onSubmitMark(r, false, null) { msg ->
+                    submitting = false
+                    if (msg.isNullOrBlank()) closeDialog("rating")
+                    else Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show()
+                }
+            },
+            onCancel = { closeDialog("rating") },
+        )
+    } else if (openKind == "watched") {
+        // 观看两选一：焦点移动即确认（沿用 R27 既有遥控器习惯）
+        val values = listOf("true", "false")
+        val labels = listOf(t("watched_yes"), t("watched_no"))
+        val currentIdx = values.indexOf((watched ?: true).toString()).coerceAtLeast(0)
         Dialog(
-            onDismissRequest = { closeDialog(kind) },
+            onDismissRequest = { closeDialog("watched") },
             properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false),
         ) {
-            var guard by remember(kind) { mutableStateOf(true) }
+            var guard by remember("watched") { mutableStateOf(true) }
             Column(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
@@ -1081,17 +1090,12 @@ private fun MarkSection(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(
-                    if (isRating) t("like_q") else t("watched_q"),
-                    color = TvSpec.AccentLight,
-                    fontSize = fs(24f),
-                    fontWeight = FontWeight.Bold,
-                )
+                Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     labels.forEachIndexed { idx, label ->
                         val value = values[idx]
-                        val isSel = if (isRating) value == rating else value.toBoolean() == watched
-                        var focused by remember(kind, value) { mutableStateOf(false) }
+                        val isSel = value.toBoolean() == watched
+                        var focused by remember("watched", value) { mutableStateOf(false) }
                         val shape = RoundedCornerShape(999.dp)
                         Box(
                             Modifier
@@ -1104,10 +1108,9 @@ private fun MarkSection(
                                     shape = shape,
                                 )
                                 .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
-                                .testTag("mark_${kind}_opt_$value")
+                                .testTag("mark_watched_opt_$value")
                                 .focusRequester(optReqs[idx])
                                 .focusProperties {
-                                    // Focus Trap：仅在选项行内移动，屏蔽底层页面与跨维度
                                     left = if (idx == 0) FocusRequester.Cancel else optReqs[idx - 1].orCancel()
                                     right = if (idx == labels.lastIndex) FocusRequester.Cancel else optReqs[idx + 1].orCancel()
                                     up = FocusRequester.Cancel
@@ -1118,26 +1121,19 @@ private fun MarkSection(
                                     focused = it.isFocused
                                     if (it.isFocused && !was) {
                                         if (guard) guard = false
-                                        else {
-                                            // 移动即确认：选定后立即收起并还焦触发胶囊
-                                            selectMark(
-                                                isRating = isRating,
-                                                value = value,
-                                                rating = rating,
-                                                onSubmitMark = onSubmitMark,
-                                                onDone = { closeDialog(kind) },
-                                                onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
-                                            )
-                                        }
+                                        else selectWatched(
+                                            value = value,
+                                            onSubmitMark = onSubmitMark,
+                                            onDone = { closeDialog("watched") },
+                                            onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
+                                        )
                                     }
                                 }
                                 .clickableTV {
-                                    selectMark(
-                                        isRating = isRating,
+                                    selectWatched(
                                         value = value,
-                                        rating = rating,
                                         onSubmitMark = onSubmitMark,
-                                        onDone = { closeDialog(kind) },
+                                        onDone = { closeDialog("watched") },
                                         onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
                                     )
                                 }
@@ -1155,8 +1151,7 @@ private fun MarkSection(
                     }
                 }
             }
-            // 初始焦点落在当前已选项（首落点不误触发变更）
-            LaunchedEffect(kind) {
+            LaunchedEffect("watched") {
                 repeat(6) {
                     runCatching { optReqs[currentIdx.coerceIn(0, labels.lastIndex)].requestFocus() }
                     kotlinx.coroutines.delay(40)
@@ -1166,24 +1161,15 @@ private fun MarkSection(
     }
 }
 
-/** 评价/观看选择提交：评价同项再选=取消；观看两选一直接提交布尔 */
-private fun selectMark(
-    isRating: Boolean,
+/** 观看两选一直接提交布尔；评价提交改由 [FourWayRatingDialog] 的 onConfirm 两步确认完成 */
+private fun selectWatched(
     value: String,
-    rating: String?,
     onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit,
     onDone: () -> Unit,
     onError: (String) -> Unit,
 ) {
-    if (isRating) {
-        val cancel = value == rating
-        onSubmitMark(if (cancel) null else value, cancel, null) { msg ->
-            if (msg.isNullOrBlank()) onDone() else onError(msg)
-        }
-    } else {
-        onSubmitMark(null, false, value.toBoolean()) { msg ->
-            if (msg.isNullOrBlank()) onDone() else onError(msg)
-        }
+    onSubmitMark(null, false, value.toBoolean()) { msg ->
+        if (msg.isNullOrBlank()) onDone() else onError(msg)
     }
 }
 

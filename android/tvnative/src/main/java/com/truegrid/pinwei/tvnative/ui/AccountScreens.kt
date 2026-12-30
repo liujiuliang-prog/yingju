@@ -577,6 +577,7 @@ fun AccountMenuScreen(
     onToggleAutoCheck: () -> Unit,
     onCheckUpdate: () -> Unit,
     onChangePassword: () -> Unit,
+    onOpenTasteQuiz: () -> Unit,
     onBack: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf<String?>("profile") }
@@ -606,7 +607,7 @@ fun AccountMenuScreen(
                     item {
                         AccordionGroup(t("prefs"), "prefs", expanded, { expanded = it }) {
                             InfoRow(t("taste_test"), if (user.calibrated) t("completed") else t("not_completed"))
-                            Text(t("taste_test_soon"), color = TvSpec.Dim, fontSize = fs(16f))
+                            TvButton(if (user.calibrated) t("taste_retry") else t("taste_start"), onClick = onOpenTasteQuiz)
                             Spacer(Modifier.height(10.dp))
                             InfoRow(t("auto_check_update"), if (autoCheck) t("on_state") else t("off_state"))
                             TvButton(

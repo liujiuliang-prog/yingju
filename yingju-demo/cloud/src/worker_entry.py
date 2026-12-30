@@ -74,7 +74,8 @@ def blocked_card(tid):
     return {"id": int(tid), "tmdb_id": int(tid), "title": CN_BLOCK_NOTICE,
             "blocked": True, "notice": CN_BLOCK_NOTICE, "poster": None,
             "year": None, "vote_avg": None, "vote_count": None, "genres": []}
-STATE_W = {"want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
+# 四态偏好权重（liu 8223879346 定稿）：超爱 favorite=1.6 > 喜欢 want_watch=1.0 > 已观看 0.8 > 一般 -0.25 > 不喜欢 -1.3
+STATE_W = {"favorite": 1.6, "want_watch": 1.0, "watched": 0.8, "not_watch": -1.3, "neutral": -0.25}
 FAV_MOVIE_W = 3.0   # 自选最爱影片：高于普通表态
 FAV_DIRECTOR_W = 3.6  # 自选最爱导演
 FAV_CAST_W = 2.4    # 自选最爱演员
@@ -152,7 +153,8 @@ TASTE_STRENGTHS = ("love", "ok", "dislike")
 # 国家/地区：保持大陆口径，欧洲由候选生成层展开到具体国家。
 TASTE_COUNTRIES = (("cn", "中国大陆"), ("hk", "中国香港"), ("tw", "中国台湾"),
                    ("us", "美国"), ("eu", "欧洲"), ("jp", "日本"), ("kr", "韩国"), ("other", "其它"))
-TASTE_SIGNALS = ("like", "dislike", "neutral", "unknown")
+# 四态评分 + unknown（BACK/跳过，不写 mark）：like/favorite/dislike/neutral 对应四向评价
+TASTE_SIGNALS = ("like", "favorite", "dislike", "neutral", "unknown")
 TASTE_SLOTS = ("validation_actor", "validation_director", "discovery")
 # v1.45：喜欢原因白名单（题材/演员/导演/其它）。只绑定用户主动点名的电影/剧集，
 # 「其它」仅记录、不参与信号展开，绝不替用户擅自归因。
@@ -991,13 +993,14 @@ async def set_mark_full(env, b):
         return J({"error": "电影 ID 无效"}, 400)
     rating = b.get("rating")
     scene = str(b.get("scene") or "detail")[:20]
-    rating_map = {"like": "want_watch", "dislike": "not_watch", "so-so": "neutral"}
+    # 四态映射（liu 8223879346）：超爱 favorite / 喜欢 want_watch / 一般般 neutral / 不喜欢 not_watch
+    rating_map = {"favorite": "favorite", "like": "want_watch", "dislike": "not_watch", "so-so": "neutral"}
     if rating in rating_map:
         await set_mark(env, uid, mid, rating_map[rating], scene)
     elif rating is None or rating == "":
         await d1_run(env,
             "DELETE FROM mark WHERE user_id=? AND movie_id=? "
-            "AND state IN ('want_watch','not_watch','neutral')", (uid, mid))
+            "AND state IN ('favorite','want_watch','not_watch','neutral')", (uid, mid))
     elif rating == "watched":
         await set_watched(env, uid, mid, True)
     if "watched" in b:
@@ -1778,7 +1781,7 @@ async def taste_candidates(env, b):
         uid = str((b or {}).get("user_id") or "")[:64]
     if uid:
         for mid, rec in (await marks_of(env, uid)).items():
-            if rec.get("state") in ("want_watch", "not_watch", "neutral"):
+            if rec.get("state") in ("favorite", "want_watch", "not_watch", "neutral"):
                 excluded.add(int(mid))
     # 2026-12-08 性能优化：偏好候选改用轻量快照，避免冷启动 parse 18MB CPU 超限。
     light, people, by_id = await taste_ctx(env)
@@ -1998,10 +2001,11 @@ async def save_taste_profile(env, b):
         "profile_version=excluded.profile_version, data=excluded.data, "
         "updated_at=datetime('now')",
         (uid, p["profile_version"], json.dumps(p, ensure_ascii=False)))
-    # L1 显式标记：说出口的喜欢直接入库；猜片 only like/dislike/neutral，unknown 不写。
+    # L1 显式标记（liu 8223950217）：口述最爱 spoken_likes 与四向「超爱」同级落 favorite；
+    # 猜片四态 like/favorite/dislike/neutral，unknown（BACK/跳过）不写 mark。
     # 大量片名时一次批量写入，避免逐条 D1 往返拖慢/超出 Worker 限额。
-    l1 = [(int(mid), "want_watch", "taste_v1_1") for mid in p["spoken_likes"]["movies"]]
-    state_map = {"like": "want_watch", "dislike": "not_watch", "neutral": "neutral"}
+    l1 = [(int(mid), "favorite", "taste_v1_1") for mid in p["spoken_likes"]["movies"]]
+    state_map = {"like": "want_watch", "favorite": "favorite", "dislike": "not_watch", "neutral": "neutral"}
     for fb in p["guess_feedback"]:
         state = state_map.get(fb["signal"])
         if state:
@@ -4288,16 +4292,145 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
 # 取数：先按配比从各 lane 取未显示项；某 lane 枯竭则按优先级顺序回退到下一 lane；仍不足则回收已显示项。
 # 红线：游客不建库，继续走 KV 缓存路径；筛选（地区/语言）在读取时即时过滤，不烘进库。
 _RECO_LIB_READY = False
-# 每批 24 部的固定配比（key 为 lane）；v1.33 由 10/5/2/3 放大为 12/6/3/3。
-LIB_BATCH_QUOTA = (("hard", 12), ("actor", 6), ("director", 3), ("adventure", 3))
-LANE_PRIORITY = ("hard_strict", "hard_coll", "actor", "director",
-                 "substitute", "adventure", "coldstart")  # 档位回退顺序（优先级先后）
+# 每批 24 部固定配比（liu 8223879346 定稿）：
+# 相似作品 12（超爱种子 ≥6）+ 喜欢演员/导演 6（演员≤4、导演≥2）+ 热播偏好相似 4 + 大冒险 2
+LIB_BATCH_QUOTA = (("hard", 12), ("actor", 4), ("director", 2), ("trend", 4), ("adventure", 2))
+LANE_PRIORITY = ("hard", "actor", "director", "trend",
+                 "substitute", "adventure", "coldstart")  # 回退链：相似→影人→热播→大冒险→高分经典兜底
 LIB_CAP = 460            # 每位用户每频道入库上限（各 lane 去重后合计）
 # 各 lane 独立入库上限：按配比×约18批估算，避免单一 lane 吃光配额挤掉其它档。
-LANE_CAP = {"hard": 180, "actor": 90, "director": 36,
+LANE_CAP = {"hard": 180, "actor": 90, "director": 36, "trend": 64,
             "substitute": 40, "adventure": 54, "coldstart": 60}
 LIB_SHOWN_WINDOW = 520   # 显示标记滑动窗口（>LIB_CAP）：超出后最旧的重新可推荐，永不枯竭
 LIB_TTL = 86400          # 库超过 24h 视为过期，下次推荐懒重建（对齐「每次登录更新一次」）
+FAVORITE_SIM_MIN = 6     # 有超爱种子时，24 部中相似档 ≥6 部来自超爱种子（liu 8223879346）
+
+
+def _reco_redline_ok(m, kind, mid=0):
+    """四条红线确定性闸门（合成后渲染前必过）：四频道硬隔离 / CN 合规 / 未来作品 / 假作品。"""
+    if not isinstance(m, dict):
+        return False
+    if _cn_hidden(mid or m.get("id") or 0):
+        return False
+    gids = set(int(x) for x in (m.get("genre_ids") or []) if str(x).isdigit())
+    if 16 in gids and kind in ("movie", "tv"):
+        return False  # 动画含成人向一律归 anime，不混入电影/电视剧
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
+    for k in ("release_date", "first_air_date"):
+        d = str(m.get(k) or "")[:10]
+        if d and d > today:
+            return False
+    status = str(m.get("status") or "").lower()
+    if status in ("rumored", "planned", "in production", "post production", "canceled"):
+        return False
+    return True
+
+
+def _series_key(m, mid=0):
+    """同系列 / 同 IP 归一键：优先 collection，其次去续集编号的主标题；空值返回 None。"""
+    col = m.get("belongs_to_collection") if isinstance(m, dict) else None
+    if isinstance(col, dict):
+        cid = col.get("id") or col.get("name")
+        if cid:
+            return "col:%s" % cid
+    if isinstance(col, (str, int)) and str(col).strip():
+        return "col:%s" % col
+    t = str((m or {}).get("title_orig") or (m or {}).get("title") or "").strip().lower()
+    if not t:
+        return None
+    import re as _re
+    t = _re.split(r"[:：\-—]", t)[0]           # 主标题，忽略副标题
+    t = _re.sub(r"\s+", " ", t).strip()
+    t = _re.sub(r"\b(?:ii|iii|iv|v|vi|vii|viii|ix|x|\d+)\b", "", t).strip()
+    return "title:%s" % t if len(t) >= 3 else None
+
+
+def _favorite_similar(ctx, sig, limit=12):
+    """超爱种子相似候选：按 genre 重合 × 语言一致 × 质量分排序（确定性，不调用模型）。"""
+    by_id, th = ctx["by_id"], ctx["th"]
+    favs = [int(x) for x in (getattr(sig, "favorites", None) or set())]
+    if not favs:
+        return []
+    fav_genres = {}
+    fav_langs = {}
+    for fid in favs:
+        fm = by_id.get(fid) or {}
+        fav_genres[fid] = set(int(x) for x in (fm.get("genre_ids") or []) if str(x).isdigit())
+        fav_langs[fid] = {str(fm.get("original_language") or "").lower(),
+                          str(fm.get("lang") or "").lower()} - {""}
+    scored = []
+    for p in ctx["pools"]:
+        mid = int(p.get("id") or 0)
+        if not mid or mid in sig.excluded:
+            continue
+        m = by_id.get(mid)
+        if not m or not RE._pass_quality(m, th) or not _reco_redline_ok(m, ctx.get("kind", "movie"), mid):
+            continue
+        g = set(int(x) for x in (m.get("genre_ids") or []) if str(x).isdigit())
+        lang = {str(m.get("original_language") or "").lower(), str(m.get("lang") or "").lower()} - {""}
+        best = 0.0
+        for fid in favs:
+            fg = fav_genres[fid]
+            if not fg:
+                continue
+            inter = len(g & fg)
+            union = len(g | fg) or 1
+            sim = inter / union
+            if fav_langs[fid] and lang and not (lang & fav_langs[fid]):
+                sim *= 0.6
+            if sim > best:
+                best = sim
+        if best <= 0:
+            continue
+        scored.append((best * 10 + RE._q(m), mid, best))
+    scored.sort(reverse=True)
+    return [(mid, "hard_strict", {"reason": "超爱种子的相似作品", "from_favorite": True,
+                                  "favorite_sim": round(sim, 3)}) for _, mid, sim in scored[:limit]]
+
+
+def _trend_pair_tier(c, base_genres, base_lang):
+    """热播偏好相似 L1→L2→L3→L4 分档（对齐端上收口规格 §3）。"""
+    g = set(int(x) for x in (c.get("genre_ids") or []) if str(x).isdigit())
+    overlap = len(g & base_genres)
+    same_lang = bool(base_lang and str(c.get("lang") or c.get("original_language") or "").lower() in base_lang)
+    if same_lang and overlap >= 2:
+        return 1, overlap
+    if same_lang and overlap >= 1:
+        return 2, overlap
+    if same_lang:
+        return 3, 0
+    return 4 if overlap >= 1 else 3, overlap
+
+
+def _trend_candidates(ctx, sig, n=120):
+    """热播偏好相似 4 部候选：配对对象为已选种子/喜欢作品的 genre 分布，L1→L2→L3→L4 降级。"""
+    by_id, th = ctx["by_id"], ctx["th"]
+    base_genres = set()
+    for fid in (getattr(sig, "favorites", None) or set()) | set(sig.liked or []):
+        fm = by_id.get(int(fid)) or {}
+        base_genres |= set(int(x) for x in (fm.get("genre_ids") or []) if str(x).isdigit())
+    base_lang = {str(sig.lang or "zh").lower()}
+    hot_ids = set(ctx.get("hot_ids") or [])
+    ranked = sorted(
+        [p for p in ctx["pools"] if int(p.get("id") or 0) not in sig.excluded],
+        key=lambda p: -(float(p.get("q") or 0) * 0.65 + float(p.get("p") or 0) * 0.35))
+    hot_pool = [p for p in ranked if int(p.get("id") or 0) in hot_ids] or ranked
+    out = []
+    for p in hot_pool:
+        mid = int(p.get("id") or 0)
+        m = by_id.get(mid)
+        if not m or not RE._pass_quality(m, th) or not _reco_redline_ok(m, ctx.get("kind", "movie"), mid):
+            continue
+        tier, overlap = _trend_pair_tier(m, base_genres, base_lang)
+        # 同档内打分：0.7 × genre 重合 + 0.3 × 热度（归一化质量分）
+        q = float(p.get("q") or 0) / 10.0
+        score = (5 - tier) * 10 + 0.7 * min(overlap, 4) + 0.3 * q
+        out.append((score, mid, tier, overlap))
+    out.sort(reverse=True)
+    return [(mid, "trend", {"reason": "热播偏好相似", "trend_tier": "L%d" % tier,
+                             "genre_overlap": overlap})
+            for _, mid, tier, overlap in out[:n]]
 
 
 async def ensure_user_reco_lib_table(env):
@@ -4345,13 +4478,33 @@ def _lib_stale(built_at, ttl=LIB_TTL):
 
 
 def _lib_talent_works(ctx, sig, role, cap):
-    """从演员图取「喜欢演员/导演」的主创作品，按质量分排序（对应 pri 2 / pri 3）。"""
+    """从演员图取「喜欢演员/导演」的主创作品，按质量分排序（对应 pri 2 / pri 3）。
+    liu 8223879346：优先取超爱作品的影人，再 spoken_likes.actors/directors，最后普通喜欢作品。"""
     graph = ctx.get("graph") or {}
     pm = graph.get("pm") or []
     ni = ctx.get("name_idx") or {}
     by_id, th = ctx["by_id"], ctx["th"]
+    people = list(getattr(sig, "people", None) or [])
+    favs = set(int(x) for x in (getattr(sig, "favorites", None) or set()))
+    # 反查超爱作品 → 影人索引，作为最高优先级影人来源（不编造，全部来自 rec_graph）
+    if favs and pm:
+        counts = {}
+        for pi, works in enumerate(pm):
+            n = sum(1 for w in (works or []) if int(w) in favs)
+            if n:
+                counts[pi] = n
+        pn = graph.get("pn") or []
+        pr = graph.get("pr") or []
+        want_role = "导演" if role == "director" else "演员"
+        fav_people = []
+        for pi, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+            name = str(pn[pi]) if pi < len(pn) else ""
+            p_role = str(pr[pi]) if pi < len(pr) else ""
+            if name and (not p_role or want_role in p_role):
+                fav_people.append({"name": name, "role": role, "coverage": "favorite"})
+        people = fav_people + people
     out, seen = [], set()
-    for p in (getattr(sig, "people", None) or []):
+    for p in people:
         if p.get("role") != role:
             continue
         pi = ni.get(p.get("name"))
@@ -4542,6 +4695,7 @@ async def build_user_reco_lib(env, uid, kind, lang):
             dn = domain_names(meta)
             by_id = ctx["by_id"]
         sig_obj.excluded = set(ex) | set(sig_obj.excluded)
+        ctx["kind"] = kind
 
         actor = _lib_talent_works(ctx, sig_obj, "actor", LIB_CAP)
         director = _lib_talent_works(ctx, sig_obj, "director", LIB_CAP)
@@ -4553,7 +4707,10 @@ async def build_user_reco_lib(env, uid, kind, lang):
         # 第二档经 seen 去重后自然成为缓冲，避免题材档枯竭。两档都打 lane=hard。
         hard_strict = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
         hard_collection = RE.strategy_hard_exact(ctx, sig_obj, quota=LIB_CAP, min_genre=1)
-        # 平替仅当演员档枯竭后启用：单独 lane，配比回退顺序里排在 actor 之后。
+        # liu 8223879346：有超爱种子时相似档 ≥6 部来自超爱种子，排在最前保证每批命中。
+        fav_sim = _favorite_similar(ctx, sig_obj, limit=max(LANE_CAP["hard"] // 2, FAVORITE_SIM_MIN))
+        trend = _trend_candidates(ctx, sig_obj, n=LANE_CAP["trend"])
+        # 平替仅当演员档枯竭后启用：单独 lane，配比回退顺序里排在影人之后、热播之后。
         substitute = [x[0] for x in RE.strategy_substitute(ctx, sig_obj, n=LIB_CAP)]
         try:
             adventure = RE.strategy_d(ctx, sig_obj, n=LIB_CAP)
@@ -4567,15 +4724,17 @@ async def build_user_reco_lib(env, uid, kind, lang):
         # v1.24：按 lane 分桶入库，各 lane 独立配额；每批配比取数在 serve 侧完成。
         # (lane, seq, 默认bucket, label)；tuple 项自带 bucket 时以其为准。
         lane_defs = [
+            ("hard", fav_sim, "hard_strict", None),             # 超爱种子相似（≥6/12）
             ("hard", hard_strict, "hard_strict", None),
             ("hard", hard_collection, "hard_partial", None),  # 严格档后续上合集档
             ("actor", actor, "person", "你喜欢的影人"),
             ("director", director, "person", "你喜欢的影人"),
+            ("trend", trend, "trend", None),                  # 热播偏好相似 4（L1→L4）
             ("substitute", substitute, "substitute", None),
             ("adventure", adventure, "adventure", None),
             ("coldstart", fill, "coldstart", "高分佳作"),
         ]
-        specs, seen = [], set()
+        specs, seen, seen_series = [], set(), set()
         lane_count = {}
         for lane, seq, def_bucket, label in lane_defs:
             cap = LANE_CAP.get(lane, LIB_CAP)
@@ -4586,9 +4745,16 @@ async def build_user_reco_lib(env, uid, kind, lang):
                     mid, bucket, arg = int(x[0]), x[1], dict(x[2] or {})
                 else:
                     mid, bucket, arg = int(x), def_bucket, {}
-                if mid in seen or mid in sig_obj.excluded:
+                m0 = by_id.get(abs(mid)) or {}
+                # 四条红线 + 同系列只留一部（四层去重第 4 层）
+                if not _reco_redline_ok(m0, kind, abs(mid)):
+                    continue
+                skey = _series_key(m0, abs(mid))
+                if mid in seen or mid in sig_obj.excluded or (skey and skey in seen_series):
                     continue
                 seen.add(mid)
+                if skey:
+                    seen_series.add(skey)
                 if label and "label" not in arg:
                     arg["label"] = label
                 lane_count[lane] = lane_count.get(lane, 0) + 1
@@ -4611,6 +4777,11 @@ async def build_user_reco_lib(env, uid, kind, lang):
             c = dict(src)
             c["lane"] = lane
             c["pri"] = LANE_PRIORITY.index(lane) if lane in LANE_PRIORITY else 99
+            # liu 8223879346：超爱种子相似标记透传到卡片，供 serve 侧 favorite_sim_count 统计
+            if arg.get("from_favorite"):
+                c["from_favorite"] = True
+            if arg.get("favorite_sim") is not None:
+                c["favorite_sim"] = arg["favorite_sim"]
             # v1.59：所有卡片补产地字段（剧集 work_brief 无 region；电影 brief 可能缺），
             # 供一票否决按「不感兴趣产地」命中。
             m0 = by_id.get(abs(int(mid))) or {}
@@ -4744,55 +4915,49 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
             return abs(int(c.get("tmdb_id") or 0) or int(c.get("id") or 0))
 
         fresh = [it for it in items if wid(it) not in shown_set]
-        # v1.24 配比取数：每批 10 题材 / 5 演员 / 2 导演 / 3 大冒险，按优先级先后排列。
-        # 按 lane 分桶（列表已按库内顺序=优先级顺序排列）。
+        # liu 8223879346 配比取数：相似 12（超爱种子 ≥6）/ 演员 4 + 导演 2 / 热播 4 / 大冒险 2 = 24。
+        # 按 lane 分桶（列表已按库内顺序=优先级顺序排列，hard 档超爱相似排最前）。
         lane_items = {}
         for it in fresh:
             lane_items.setdefault(it.get("lane") or "coldstart", []).append(it)
         lane_ptr = {k: 0 for k in lane_items}
+        seen_pick, seen_series = set(), set()
+
+        def _add(it):
+            """同批去重（同片 + 同系列/IP 只留一部）后追加，返回是否加入。"""
+            w = wid(it)
+            if not w or w in seen_pick:
+                return False
+            skey = _series_key(it, w)
+            if skey and skey in seen_series:
+                return False
+            seen_pick.add(w)
+            if skey:
+                seen_series.add(skey)
+            picked.append(it)
+            return True
 
         def take(lane, n):
-            """从某 lane 取 n 部未用项，返回实际取到的列表。"""
-            seq, out = lane_items.get(lane) or [], []
-            for _ in range(n):
-                while lane_ptr.get(lane, 0) < len(seq):
-                    it = seq[lane_ptr[lane]]
-                    lane_ptr[lane] += 1
-                    out.append(it)
-                    break
-                if len(out) >= n:
-                    break
-            return out
+            """从某 lane 取最多 n 部未用项，跳过同片与同系列，返回取到的数量。"""
+            seq = lane_items.get(lane) or []
+            added = 0
+            while added < n and lane_ptr.get(lane, 0) < len(seq):
+                it = seq[lane_ptr[lane]]
+                lane_ptr[lane] += 1
+                if _add(it):
+                    added += 1
+            return added
 
-        # 第一轮：严格按配比取（hard 内部严格档在前、合集档在后）。
+        # 第一轮：严格按配比取（hard 内部超爱相似在前、严格档其后、合集档兜底）。
         picked = []
         for lane, n in LIB_BATCH_QUOTA:
-            picked.extend(take(lane, n))
-        # 第二轮：配比不足（某 lane 枯竭）→ 按优先级顺序从各 lane 补位，凑满 limit。
+            take(lane, n)
+        # 第二轮：配比不足（某 lane 枯竭）→ 按回退链 相似→影人→热播→大冒险→经典兜底 补满 limit。
         if len(picked) < limit:
             for lane in LANE_PRIORITY:
                 if len(picked) >= limit:
                     break
-                rest = take(lane, limit - len(picked))
-                picked.extend(rest)
-        # 去重保护（同片可能落在多 lane，此处 only-once）
-        seen_pick, uniq = set(), []
-        for it in picked:
-            w = wid(it)
-            if w in seen_pick:
-                continue
-            seen_pick.add(w)
-            uniq.append(it)
-        picked = uniq
-        # 补位再兜底：若去重后仍不足（库太小/筛选太窄），按优先级继续取未显示项。
-        if len(picked) < limit:
-            for lane in LANE_PRIORITY:
-                if len(picked) >= limit:
-                    break
-                for it in take(lane, limit - len(picked)):
-                    if wid(it) not in seen_pick:
-                        seen_pick.add(wid(it))
-                        picked.append(it)
+                take(lane, limit - len(picked))
         recycled = False
         if len(picked) < limit:  # 仍未显示项耗尽 → 取最旧显示的回收补足，永不「没有更多」
             recycled = True
@@ -4801,11 +4966,7 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
             for it in fill:
                 if len(picked) >= limit:
                     break
-                w = wid(it)
-                if w in seen_pick:
-                    continue
-                seen_pick.add(w)
-                picked.append(it)
+                _add(it)
 
         for it in picked:
             w = wid(it)
@@ -4828,11 +4989,12 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
         depletion = "dry" if (unseen < 20 or recycled) else ("nearing" if unseen < 60 else "fresh")
         meta = {"curated": True, "total": len(picked), "bucket_counts": counts,
                 "quota": dict(LIB_BATCH_QUOTA), "cast_available": True,
+                "favorite_sim_count": sum(1 for it in picked if it.get("from_favorite")),
                 "source": "userlib", "lib_total": len(items), "recycled": recycled,
                 "unseen": unseen, "depletion": depletion,
-                "curated_version": "userlib_v5", "learned": True}
+                "curated_version": "userlib_v6_four_state", "learned": True}
         return J({"items": picked, "meta": meta,
-                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v5"})
+                  "batch": uuid.uuid4().hex[:12], "version": "userlib_v6_four_state"})
     except Exception:
         return None
 
