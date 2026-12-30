@@ -117,6 +117,11 @@ class R47RecommendAndFilterRegressionTest {
                         read += n
                     }
                     val (code, body) = handler(method, path, headers, String(bodyBytes))
+                    if (code == -1) {
+                        // H9：模拟对端直接断连（Connection closed by peer）
+                        s.close()
+                        return
+                    }
                     val bytes = body.toByteArray(Charsets.UTF_8)
                     val reason = if (code in 200..299) "OK" else if (code == 403) "Forbidden" else "Error"
                     val head = "HTTP/1.1 $code $reason\r\n" +
@@ -361,5 +366,74 @@ class R47RecommendAndFilterRegressionTest {
         } finally {
             stub.stop()
         }
+    }
+
+    @Test
+    fun yearAndScoreRangeEndpointsMergeContinuousInterval() {
+        // H2：年代两端点滚动替换，合并为单个连续区间
+        assertEquals(listOf(6, 8), FilterSpec.pickRangeEndpoint(listOf(6), 8))
+        assertEquals(listOf(2010 to 2021), FilterSpec.yearBandOfEndpoints(listOf(6, 8)))
+        assertEquals(listOf(2010 to 2023), FilterSpec.yearBandOfEndpoints(listOf(6, 10)))
+        assertEquals(listOf(8, 10), FilterSpec.pickRangeEndpoint(listOf(6, 8), 10))
+        assertEquals(listOf(8), FilterSpec.pickRangeEndpoint(listOf(6, 8), 6))
+
+        // H4：6+ = [6,7)，不是 >=6；两端点取覆盖区间的上下界
+        assertEquals(6.0 to 7.0, FilterSpec.scoreRangeOfEndpoints(listOf(6.0)))
+        assertEquals(6.0 to 9.0, FilterSpec.scoreRangeOfEndpoints(listOf(6.0, 8.0)))
+        assertEquals(6.0 to 10.0, FilterSpec.scoreRangeOfEndpoints(listOf(6.0, 9.0)))
+        assertEquals(listOf(9.0), FilterSpec.pickRangeEndpoint(listOf(6.0, 9.0), 6.0))
+    }
+
+    @Test
+    fun movieGenresExcludeAnimation() {
+        // H10：动画独立分类，电影题材选项移除「动画」
+        assertTrue("电影题材不应再包含动画", FilterSpec.TMDB_MOVIE_GENRES.none { it.name == "动画" })
+        assertEquals(18, FilterSpec.TMDB_MOVIE_GENRES.size)
+    }
+
+    @Test
+    fun browseConnectionDropRetriesOnceAndShowsChineseMessage() = runTest(dispatcher.scheduler) {
+        var hits = 0
+        val okBody = """{"items":[{"id":1,"title":"测试电影","work_type":"movie","genres":["喜剧"]}],"total":1}"""
+        val stub = MiniHttpServer { _, path, _, _ ->
+            if (path == "/v1/filter/query") {
+                hits++
+                if (hits == 1) -1 to "" else 200 to okBody
+            } else 200 to "{}"
+        }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+            val res = ApiClient.filterQuery(org.json.JSONObject())
+            assertEquals("H9：对端断连应自动重试一次并成功", 1, res.items.size)
+            assertEquals(2, hits)
+            assertEquals(
+                "网络连接中断，请稍后按重试",
+                ApiClient.friendlyBrowseError(java.net.SocketException("Connection closed by peer")),
+            )
+            assertEquals(
+                "连接超时，请检查网络后重试",
+                ApiClient.friendlyBrowseError(java.net.SocketTimeoutException("timeout")),
+            )
+        } finally {
+            stub.stop()
+        }
+    }
+
+    @Test
+    fun doFilterExcludesAnimeWorksFromMoviePool() {
+        val vm = MainViewModel().apply { skipNetworkForTest = true }
+        val animMovie = WorkItem(id = 1, title = "动画电影", poster = null, workType = "movie", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("动画", "喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
+        val liveMovie = WorkItem(id = 2, title = "真人电影", poster = null, workType = "movie", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
+        val animeWork = WorkItem(id = 3, title = "动画频道", poster = null, workType = "anime", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
+        val items = listOf(animMovie, liveMovie, animeWork)
+        val (movieItems, movieTotal) = vm.excludeAnimeWorks(items, 3, "movie")
+        assertEquals("H10：电影池不得包含动画标签或 anime 类型作品", listOf("真人电影"), movieItems.map { it.title })
+        assertEquals(1, movieTotal)
+        val (_, seriesTotal) = vm.excludeAnimeWorks(items, 3, "series")
+        assertEquals(1, seriesTotal)
+        val (animeItems, animeTotal) = vm.excludeAnimeWorks(items, 99, "anime")
+        assertEquals("anime 频道不过滤且保留后端 total", 3, animeItems.size)
+        assertEquals(99, animeTotal)
     }
 }

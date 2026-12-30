@@ -5,7 +5,6 @@ package com.truegrid.pinwei.tvnative.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,9 +31,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 
 /** 单个筛选项（label 已本地化） */
 internal data class FilterOption(val label: String, val value: String)
@@ -51,6 +50,12 @@ internal data class FilterOption(val label: String, val value: String)
 /** 已选值映射回本地化文案，空集回退 fallback（如「全部/不限」） */
 internal fun filterSummary(options: List<FilterOption>, selected: Set<String>, fallback: String): String =
     options.filter { it.value in selected }.map { it.label }.distinct().joinToString("、").ifBlank { fallback }
+
+/** H3：多选摘要超过 2 项折叠为「前两项 +N」，避免胶囊被长串撑爆 */
+internal fun compactFilterSummary(summary: String): String {
+    val parts = summary.split("、")
+    return if (parts.size > 2) "${parts.take(2).joinToString("、")} +${parts.size - 2}" else summary
+}
 
 /** 一个筛选维度：一行「维度：已选汇总」+ 就地展开选项 */
 internal data class FilterDimension(
@@ -62,26 +67,24 @@ internal data class FilterDimension(
     val singleSelect: Boolean,
     val onPick: (String) -> Unit,
     val hint: String? = null,
+    /** H2/H4：两端点区间维度需要连选两次，OK 后保持下拉展开，按「完成」或返回收起 */
+    val keepDropdownAfterPick: Boolean = false,
 )
 
 /**
- * R67/R63/R64/R21：紧凑遥控器筛选栏（趋势页 / 筛选页共用，取代 R58 常驻双栏）。
+ * R67/R63/R64/R21：紧凑遥控器筛选栏（趋势页 / 筛选页共用）。
  *
- * - 默认只占**一行紧凑胶囊**（「类型：电影 / 排序：热度 / 地区：全部 / 更多筛选」），
- *   海报区拿回绝大部分屏幕，不再占大半屏；
- * - 焦点移入某个汇总胶囊 → 展开该维度的紧凑选项行，焦点自动落在该维度已选项
- *   （首落点不误触发变更），之后方向键移动焦点即生效（单选切值、多选增删、全部清空）；
- * - 实时生效 + 120ms 防抖，无「确定」按钮（R63）；
- * - 展开态按返回键 / 鼠标右键 → **先收起筛选选项并还焦点给汇总胶囊**（R64 分层返回），
- *   不直接弹「是否退出应用」；再按一次才走页面级返回；
+ * - 默认只占一行紧凑胶囊（「类型 / 排序 / 地区 / 更多筛选」），海报区拿回绝大部分屏幕；
+ * - 展开态按返回键 / 鼠标右键 → **先收起筛选选项并还焦点给汇总胶囊**（R64 分层返回）；
  * - ← 回汇总胶囊，↓ 直接进海报区首卡，↑ 回左栏，形成完整焦点闭环（R61/R71）。
  * - M10：趋势页与筛选页**统一浮层下拉**（默认 `dropdownMode = true`）：选项以浮层覆盖下方海报区
  *   （不重排海报网格），焦点锁入下拉（Focus Trap，屏蔽跨维度移动与底层 D-pad）；
  * - F1/F3（焦点确认原则）：下拉内方向键可在全部选项间自由移动，仅移动焦点**不选中**，
  *   按 OK / 点击确认才执行 `onPick` 并收起、精准还焦触发胶囊；Back / 鼠标右键先收起下拉。
- *   解决「移动即确认导致只能选相邻选项、无法直接跳到更远选项」的问题。
- * - M10：汇总胶囊按等宽 `Row` 强制单行平铺（筛选页 7 个：类型/题材/地区/语言/年代/评分/排序），
- *   不再用「更多筛选」收拢后四项。
+ * - H3：汇总胶囊按内容自适应宽度（`FlowRow`，单行优先、超宽自动换行），
+ *   默认态显示维度名、已选态只显示值（不再显示「类型：」前缀），多选超过 2 项折叠为「前两项 +N」；
+ *   换行后按视觉行列重算 `focusProperties(left/right/up/down)`，保证 D-pad 跨行不断链。
+ * - H2/H4：两端点区间维度（年代/评分）OK 后保持下拉展开，下拉内提供「完成」按钮收起。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -94,7 +97,7 @@ internal fun CompactFilterBar(
     posterReady: Boolean = false,
     /** 返回实际要展开的维度 key；「更多筛选」返回展开后的首个维度 key（如 lang） */
     onActiveKey: (String) -> String = { it },
-    /** M10：两页统一浮层下拉（浮层覆盖海报区 + Focus Trap + 移动即确认收起） */
+    /** M10：两页统一浮层下拉（浮层覆盖海报区 + Focus Trap + OK 确认） */
     dropdownMode: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -109,6 +112,7 @@ internal fun CompactFilterBar(
     val optionRequesters = remember(active?.key, active?.options?.size) {
         List(active?.options?.size ?: 0) { FocusRequester() }
     }
+    val doneRequester = remember { FocusRequester() }
     val initialOption = remember(active?.key, active?.selectedValues, active?.options) {
         active?.options?.indexOfFirst { it.value in active.selectedValues }?.coerceAtLeast(0) ?: 0
     }
@@ -117,6 +121,10 @@ internal fun CompactFilterBar(
     var summaryHeightPx by remember { mutableStateOf(0) }
     // R21：下拉确认收起后，等重排完成再把焦点还到触发胶囊（维度可能因 onPick 增删）
     var pendingReturnKey by remember { mutableStateOf<String?>(null) }
+
+    // H3：按 FlowRow 实际布局位置递推视觉行，供跨行 D-pad 焦点链使用
+    var positions by remember(dimKeySig) { mutableStateOf<Map<Int, Pair<Float, Float>>>(emptyMap()) }
+    var layoutRows by remember(dimKeySig) { mutableStateOf<List<List<Int>>>(listOf(dimensions.indices.toList())) }
 
     fun collapse(toSummary: Boolean = true) {
         val triggerKey = active?.key
@@ -165,6 +173,56 @@ internal fun CompactFilterBar(
         }
     }
 
+    /** 查询 idx 所在视觉行与行内序号；尚未完成布局回调时回退单行 */
+    fun rowOf(idx: Int): Pair<Int, Int> {
+        val rows = layoutRows
+        for (r in rows.indices) {
+            val p = rows[r].indexOf(idx)
+            if (p >= 0) return r to p
+        }
+        return 0 to idx
+    }
+
+    fun neighborInRow(currentRow: Int, delta: Int): FocusRequester? {
+        val row = layoutRows.getOrNull(currentRow) ?: return null
+        val target = row.getOrNull(delta) ?: return null
+        return summaryRequesters.getOrNull(target)
+    }
+
+    fun verticalNeighbor(currentRow: Int, targetRow: Int, fromIdx: Int): FocusRequester? {
+        val cur = layoutRows.getOrNull(currentRow) ?: return null
+        val next = layoutRows.getOrNull(targetRow) ?: return null
+        if (next.isEmpty()) return null
+        val pos = cur.indexOf(fromIdx)
+        // 优先落到上一/下一行同列，其次就近行首/行末
+        val col = if (pos in cur.indices) pos else 0
+        val target = next.getOrNull(col.coerceAtMost(next.lastIndex)) ?: next.first()
+        return summaryRequesters.getOrNull(target)
+    }
+
+    // H3：根据 FlowRow 实测坐标更新视觉行分组（仅位置变化超过 1px 才写状态，避免重组循环）
+    fun recordPosition(idx: Int, x: Float, y: Float) {
+        val prev = positions[idx]
+        if (prev != null && kotlin.math.abs(prev.first - x) <= 1f && kotlin.math.abs(prev.second - y) <= 1f) return
+        val nextMap = positions + (idx to (x to y))
+        positions = nextMap
+        val sorted = nextMap.entries.sortedWith(
+            compareBy<Map.Entry<Int, Pair<Float, Float>>> { it.value.second }.thenBy { it.value.first },
+        )
+        val grouped = mutableListOf<MutableList<Int>>()
+        var rowTopY = Float.NaN
+        for (entry in sorted) {
+            if (grouped.isEmpty() || entry.value.second - rowTopY > 12f) {
+                grouped.add(mutableListOf(entry.key))
+                rowTopY = entry.value.second
+            } else {
+                grouped.last().add(entry.key)
+            }
+        }
+        val newRows = grouped.map { g -> g.sortedBy { nextMap[it]?.first ?: 0f } }
+        if (newRows.size != layoutRows.size || newRows != layoutRows) layoutRows = newRows
+    }
+
     Box(
         modifier
             .fillMaxWidth()
@@ -177,42 +235,59 @@ internal fun CompactFilterBar(
             },
     ) {
         Column(Modifier.fillMaxWidth()) {
-            // M10：严格单行等宽胶囊，焦点位置明确、不折行
-            Row(
+            // H3：自适应宽度 + 单行优先、超宽自动换行；默认态显示维度名，已选态只显示值
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { summaryHeightPx = it.height },
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 dimensions.forEachIndexed { idx, dim ->
                     val isExpanded = dim.key == expandedKey
                     var hasFocus by remember(dim.key) { mutableStateOf(false) }
                     val shape = RoundedCornerShape(999.dp)
+                    val isDefault = dim.summary == opt("all") || dim.summary == opt("any")
+                    val shownText = if (isDefault) dim.label else compactFilterSummary(dim.summary)
+                    val (row, col) = rowOf(idx)
+                    // H3：←/→ 沿视觉行连续遍历（行末接下一行首、行首接上一行末），
+                    // ↓ 始终一键直达海报区（保留 R61/R71 最少按键路径），↑ 首行回左栏
+                    val leftReq = when {
+                        col > 0 -> neighborInRow(row, col - 1)
+                        row > 0 -> layoutRows.getOrNull(row - 1)?.lastOrNull()?.let { summaryRequesters.getOrNull(it) }
+                        idx == 0 -> railRequester
+                        else -> null
+                    }
+                    val rightReq = neighborInRow(row, col + 1)
+                        ?: if (row < layoutRows.lastIndex) layoutRows.getOrNull(row + 1)?.firstOrNull()?.let { summaryRequesters.getOrNull(it) }
+                        else null
+                    val upReq = if (row > 0) verticalNeighbor(row, row - 1, idx) else if (idx == 0) railRequester else null
+                    val downReq = if (isExpanded && optionRequesters.isNotEmpty() && !dropdownMode) {
+                        optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)]
+                    } else if (posterReady) posterRequester else null
+
                     Row(
                         Modifier
-                            .weight(1f)
+                            .widthIn(min = 92.dp, max = 300.dp)
                             .clip(shape)
                             .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
                             .border(
                                 width = if (hasFocus) 2.dp else 1.dp,
-                                color = if (hasFocus) TvSpec.FocusOutline else if (isExpanded) TvSpec.Accent else TvSpec.Border,
+                                color = if (hasFocus) TvSpec.FocusOutline else if (isExpanded) TvSpec.Accent else if (isDefault) TvSpec.Border else TvSpec.Accent,
                                 shape = shape,
                             )
                             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
                             .focusRequester(summaryRequesters[idx])
                             .then(if (idx == 0 && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                             .focusProperties {
-                                if (idx == 0) {
-                                    left = railRequester.orCancel()
-                                    up = railRequester.orCancel()
-                                }
-                                down = if (isExpanded && optionRequesters.isNotEmpty() && !dropdownMode) {
-                                    optionRequesters[initialOption.coerceIn(0, optionRequesters.lastIndex)].orCancel()
-                                } else if (posterReady) {
-                                    posterRequester.orCancel()
-                                } else {
-                                    FocusRequester.Cancel
-                                }
+                                left = leftReq?.orCancel() ?: FocusRequester.Cancel
+                                right = rightReq?.orCancel() ?: FocusRequester.Cancel
+                                up = upReq?.orCancel() ?: FocusRequester.Cancel
+                                down = downReq?.orCancel() ?: FocusRequester.Cancel
+                            }
+                            .onGloballyPositioned { coords ->
+                                val p = coords.positionInParent()
+                                recordPosition(idx, p.x, p.y)
                             }
                             .onFocusChanged {
                                 val was = hasFocus
@@ -235,20 +310,13 @@ internal fun CompactFilterBar(
                                     pendingFocusOption = true
                                 }
                             }
-                            .padding(horizontal = 8.dp, vertical = 7.dp),
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "${dim.label}：",
-                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Dim,
+                            shownText,
+                            color = if (hasFocus) TvSpec.FocusText else if (isExpanded) TvSpec.AccentLight else if (isDefault) TvSpec.Dim else TvSpec.Text,
                             fontSize = fs(17f),
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                        )
-                        Text(
-                            dim.summary,
-                            color = if (hasFocus) TvSpec.FocusText else if (isExpanded) TvSpec.AccentLight else TvSpec.Text,
-                            fontSize = fs(18f),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -256,7 +324,7 @@ internal fun CompactFilterBar(
                         Text(
                             if (isExpanded) "▴" else "▾",
                             color = if (hasFocus) TvSpec.FocusText else TvSpec.Accent,
-                            fontSize = fs(15f),
+                            fontSize = fs(14f),
                         )
                     }
                 }
@@ -264,7 +332,6 @@ internal fun CompactFilterBar(
 
             // 就地展开的紧凑选项行（仅非下拉模式：筛选页行为一行不改）
             if (!dropdownMode && active != null) {
-                Spacer(Modifier.height(10.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -294,6 +361,7 @@ internal fun CompactFilterBar(
         if (dropdownMode && active != null) {
             val density = LocalDensity.current
             val topPad = with(density) { summaryHeightPx.toDp() } + 6.dp
+            val keepOpen = active.keepDropdownAfterPick && active.options.isNotEmpty()
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -327,15 +395,35 @@ internal fun CompactFilterBar(
                                 .focusProperties {
                                     // Focus Trap：屏蔽跨维度与底层 D-pad，仅在选项集合内线性移动
                                     left = if (optIdx == 0) FocusRequester.Cancel else optionRequesters[optIdx - 1].orCancel()
-                                    right = if (optIdx == active.options.lastIndex) FocusRequester.Cancel else optionRequesters[optIdx + 1].orCancel()
+                                    right = if (optIdx == active.options.lastIndex) {
+                                        if (keepOpen) doneRequester.orCancel() else FocusRequester.Cancel
+                                    } else optionRequesters[optIdx + 1].orCancel()
                                     up = FocusRequester.Cancel
                                     down = FocusRequester.Cancel
                                 },
                             // F1/F3：方向键只移动焦点，不触发选中；按 OK / 点击才确认并收起
                             onClick = {
                                 active.onPick(opt.value)
-                                collapse(toSummary = true)
+                                // H2/H4：两端点区间维度连选时保持展开（清空值时直接收起）
+                                if (!keepOpen || opt.value.isBlank()) collapse(toSummary = true)
                             },
+                        )
+                    }
+                    // H2/H4：区间多选完成后按「完成」收起下拉并还焦触发胶囊
+                    if (keepOpen) {
+                        FilterOptionChip(
+                            label = opt("done"),
+                            isSel = false,
+                            testTag = "filter_done_${active.key}",
+                            modifier = Modifier
+                                .focusRequester(doneRequester)
+                                .focusProperties {
+                                    left = optionRequesters.last().orCancel()
+                                    right = FocusRequester.Cancel
+                                    up = FocusRequester.Cancel
+                                    down = FocusRequester.Cancel
+                                },
+                            onClick = { collapse(toSummary = true) },
                         )
                     }
                 }

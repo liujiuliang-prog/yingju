@@ -859,6 +859,10 @@ object I18n {
         "msg_default_user" to listOf("品味用户", "品味使用者", "Pinwei User", "品味ユーザー", "품위 사용자"),
         "msg_synced_prefix" to listOf("已同步：%s", "已同步：%s", "Synced: %s", "同期済み：%s", "동기화됨: %s"),
         "err_update_unavailable_detail" to listOf("更新服务暂不可用（%s）", "更新服務暫不可用（%s）", "Update service temporarily unavailable (%s)", "更新サービスが一時的に利用できません（%s）", "업데이트 서비스를 일시적으로 사용할 수 없습니다(%s)"),
+        // ---- H9：浏览/筛选底层错误大白话 ----
+        "err_browse_broken" to listOf("网络连接中断，请稍后按重试", "網路連線中斷，請稍後按重試", "Network connection lost. Please try again.", "ネットワーク接続が切れました。しばらくしてから再試行してください。", "네트워크 연결이 끊어졌습니다. 잠시 후 다시 시도해 주세요."),
+        "err_browse_timeout" to listOf("加载超时，请稍后按重试", "載入逾時，請稍後按重試", "Loading timed out. Please try again.", "読み込みがタイムアウトしました。しばらくしてから再試行してください。", "불러오기 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요."),
+        "err_browse_generic" to listOf("加载失败，请稍后按重试", "載入失敗，請稍後按重試", "Failed to load. Please try again.", "読み込みに失敗しました。しばらくしてから再試行してください。", "불러오기에 실패했습니다. 잠시 후 다시 시도해 주세요."),
     )
 
     /** M2：筛选题材中文名 → 五语显示名（请求值仍用中文原名，不改后端契约） */
@@ -894,6 +898,9 @@ object I18n {
         "该榜单暂无内容，可换一个榜单看看" to "chart_empty",
         "暂无内容，可换一个榜单或地区" to "trend_empty",
         "连接超时，请检查网络后重试" to "timeout",
+        "网络连接中断，请稍后按重试" to "err_browse_broken",
+        "加载超时，请稍后按重试" to "err_browse_timeout",
+        "加载失败，请稍后按重试" to "err_browse_generic",
         "登录后查看你的标记与口味档案" to "library_login_hint",
         "还没有标记，去筛选页挑几部吧" to "library_empty_hint",
         "榜单加载失败，请重试" to "chart_failed",
@@ -996,7 +1003,7 @@ object I18n {
  */
 object I18nOptions {
     private val zh = mapOf(
-        "all" to "全部", "all_lang" to "全部语言", "any" to "不限",
+        "all" to "全部", "all_lang" to "全部语言", "any" to "不限", "done" to "完成",
         "type_movie" to "电影", "type_series" to "电视剧", "type_variety" to "综艺", "type_anime" to "动画",
         "sort_match" to "匹配度", "sort_hot" to "热度", "sort_rating" to "评分", "sort_year" to "新旧", "sort_default" to "默认",
         "region_huayu" to "华语区", "region_us" to "美加", "region_eu" to "欧洲", "region_jp" to "日本",
@@ -1007,7 +1014,7 @@ object I18nOptions {
         "lang_hi" to "印地语", "lang_other" to "其它",
         "dec_earlier" to "更早", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
         "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
-        "score_6" to "6+", "score_7" to "7+", "score_8" to "8+", "score_9" to "9+",
+        "score_6" to "6-7", "score_7" to "7-8", "score_8" to "8-9", "score_9" to "9-10",
         "score_7plus" to "7 分以上", "score_8plus" to "8 分以上", "score_9plus" to "9 分以上",
         "year_3y" to "近三年", "year_2y" to "近两年", "year_this" to "本年",
         "more_filter_hint" to "移入展开更多条件",
@@ -1024,7 +1031,7 @@ object I18nOptions {
         "no_liked_people" to "还没有喜欢的影人，可在作品详情页点心添加", "liked_people_hint" to "点击名字查看作品与简介",
     )
     private val hant = mapOf(
-        "all" to "全部", "all_lang" to "全部語言", "any" to "不限",
+        "all" to "全部", "all_lang" to "全部語言", "any" to "不限", "done" to "完成",
         "type_movie" to "電影", "type_series" to "電視劇", "type_variety" to "綜藝", "type_anime" to "動畫",
         "sort_match" to "匹配度", "sort_hot" to "熱度", "sort_rating" to "評分", "sort_year" to "新舊", "sort_default" to "預設",
         "region_huayu" to "華語區", "region_us" to "美加", "region_eu" to "歐洲", "region_jp" to "日本",
@@ -1035,7 +1042,7 @@ object I18nOptions {
         "lang_hi" to "印地語", "lang_other" to "其它",
         "dec_earlier" to "更早", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
         "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
-        "score_6" to "6+", "score_7" to "7+", "score_8" to "8+", "score_9" to "9+",
+        "score_6" to "6-7", "score_7" to "7-8", "score_8" to "8-9", "score_9" to "9-10",
         "score_7plus" to "7 分以上", "score_8plus" to "8 分以上", "score_9plus" to "9 分以上",
         "year_3y" to "近三年", "year_2y" to "近兩年", "year_this" to "本年",
         "more_filter_hint" to "移入展開更多條件",
@@ -1052,7 +1059,7 @@ object I18nOptions {
         "no_liked_people" to "還沒有喜歡的影人，可在作品詳情頁點心添加", "liked_people_hint" to "點名字查看作品與簡介",
     )
     private val en = mapOf(
-        "all" to "All", "all_lang" to "All Languages", "any" to "Any",
+        "all" to "All", "all_lang" to "All Languages", "any" to "Any", "done" to "Done",
         "type_movie" to "Movies", "type_series" to "Series", "type_variety" to "Variety", "type_anime" to "Anime",
         "sort_match" to "Match", "sort_hot" to "Popular", "sort_rating" to "Rating", "sort_year" to "Newest", "sort_default" to "Default",
         "region_huayu" to "Chinese", "region_us" to "US & Canada", "region_eu" to "Europe", "region_jp" to "Japan",
@@ -1063,7 +1070,7 @@ object I18nOptions {
         "lang_hi" to "Hindi", "lang_other" to "Other",
         "dec_earlier" to "Earlier", "dec_60" to "1960s", "dec_70" to "1970s", "dec_80" to "1980s",
         "dec_90" to "1990s", "dec_2000" to "2000s", "dec_2010" to "2010s",
-        "score_6" to "6+", "score_7" to "7+", "score_8" to "8+", "score_9" to "9+",
+        "score_6" to "6-7", "score_7" to "7-8", "score_8" to "8-9", "score_9" to "9-10",
         "score_7plus" to "7+", "score_8plus" to "8+", "score_9plus" to "9+",
         "year_3y" to "Last 3 yrs", "year_2y" to "Last 2 yrs", "year_this" to "This year",
         "more_filter_hint" to "Move here for more",
@@ -1080,7 +1087,7 @@ object I18nOptions {
         "no_liked_people" to "No favorite actors or directors yet — tap the heart on a title page", "liked_people_hint" to "Tap a name to see works and bio",
     )
     private val ja = mapOf(
-        "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし",
+        "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし", "done" to "完了",
         "type_movie" to "映画", "type_series" to "ドラマ", "type_variety" to "バラエティ", "type_anime" to "アニメ",
         "sort_match" to "マッチ度", "sort_hot" to "人気", "sort_rating" to "評価", "sort_year" to "新しい順", "sort_default" to "デフォルト",
         "region_huayu" to "華語圏", "region_us" to "米加", "region_eu" to "欧州", "region_jp" to "日本",
@@ -1091,7 +1098,7 @@ object I18nOptions {
         "lang_hi" to "ヒンディー語", "lang_other" to "その他",
         "dec_earlier" to "それ以前", "dec_60" to "60年代", "dec_70" to "70年代", "dec_80" to "80年代",
         "dec_90" to "90年代", "dec_2000" to "2000年代", "dec_2010" to "2010年代",
-        "score_6" to "6+", "score_7" to "7+", "score_8" to "8+", "score_9" to "9+",
+        "score_6" to "6-7", "score_7" to "7-8", "score_8" to "8-9", "score_9" to "9-10",
         "score_7plus" to "7以上", "score_8plus" to "8以上", "score_9plus" to "9以上",
         "year_3y" to "直近3年", "year_2y" to "直近2年", "year_this" to "今年",
         "more_filter_hint" to "移動で条件を展開",
@@ -1108,7 +1115,7 @@ object I18nOptions {
         "no_liked_people" to "好きな俳優・監督はまだありません。作品詳細で♡を押してください", "liked_people_hint" to "名前を押すと作品と経歴を表示",
     )
     private val ko = mapOf(
-        "all" to "전체", "all_lang" to "전체 언어", "any" to "전체",
+        "all" to "전체", "all_lang" to "전체 언어", "any" to "전체", "done" to "완료",
         "type_movie" to "영화", "type_series" to "드라마", "type_variety" to "예능", "type_anime" to "애니",
         "sort_match" to "매칭도", "sort_hot" to "인기", "sort_rating" to "평점", "sort_year" to "최신순", "sort_default" to "기본",
         "region_huayu" to "중화권", "region_us" to "미·캐", "region_eu" to "유럽", "region_jp" to "일본",
@@ -1119,7 +1126,7 @@ object I18nOptions {
         "lang_hi" to "힌디어", "lang_other" to "기타",
         "dec_earlier" to "이전", "dec_60" to "60년대", "dec_70" to "70년대", "dec_80" to "80년대",
         "dec_90" to "90년대", "dec_2000" to "2000년대", "dec_2010" to "2010년대",
-        "score_6" to "6+", "score_7" to "7+", "score_8" to "8+", "score_9" to "9+",
+        "score_6" to "6-7", "score_7" to "7-8", "score_8" to "8-9", "score_9" to "9-10",
         "score_7plus" to "7 이상", "score_8plus" to "8 이상", "score_9plus" to "9 이상",
         "year_3y" to "최근 3년", "year_2y" to "최근 2년", "year_this" to "올해",
         "more_filter_hint" to "이동하면 조건 펼침",

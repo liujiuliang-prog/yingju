@@ -1004,6 +1004,17 @@ class MainViewModel : ViewModel() {
     private var filterSeq = 0
 
     /** 发现筛选：filters 为维度条件（由 FilterSpec.buildDiscoverBody 统一组装） */
+    /** H10：动画独立分类——非 anime 频道结果防御剔除动画作品（后端数据侧迁移前的端上兜底） */
+    internal fun isAnimeWork(item: WorkItem): Boolean =
+        item.workType.equals("anime", ignoreCase = true) ||
+            item.genres?.any { it.contains("动画", ignoreCase = true) } == true
+
+    internal fun excludeAnimeWorks(items: List<WorkItem>, total: Int, channel: String): Pair<List<WorkItem>, Int> {
+        if (channel.equals("anime", ignoreCase = true)) return items to total
+        val filtered = items.filterNot { isAnimeWork(it) }
+        return filtered to if (filtered.size == items.size) total else filtered.size
+    }
+
     fun doFilter(filters: org.json.JSONObject) {
         if (skipNetworkForTest) return
         val seq = ++filterSeq
@@ -1013,15 +1024,17 @@ class MainViewModel : ViewModel() {
                 withTimeout(30_000L) {
                     val r = ApiClient.filterQuery(filters)
                     if (seq != filterSeq) return@withTimeout
+                    val (items, total) = excludeAnimeWorks(r.items, r.total, filters.optString("channel"))
                     _browse.value = BrowseState(
-                        works = r.items, total = r.total,
-                        message = if (r.items.isEmpty()) "没有找到符合条件的作品" else null,
+                        works = items, total = total,
+                        message = if (items.isEmpty()) "没有找到符合条件的作品" else null,
                     )
                 }
             } catch (e: Exception) {
                 if (seq != filterSeq) return@launch
                 _browse.value = BrowseState(
-                    message = "筛选加载失败：${e.message ?: "请稍后重试"}", failed = true,
+                    // H9：中文大白话，绝不裸露英文 Connection closed by peer
+                    message = "筛选加载失败：${ApiClient.friendlyBrowseError(e)}", failed = true,
                 )
             }
         }
@@ -1136,7 +1149,8 @@ class MainViewModel : ViewModel() {
                         val raw = ApiClient.chartDetail(effChart, sort = effSort)
                         // 电影榜归类保护：只保留 workType == movie
                         val items = if (effChart in FilterSpec.CHART_MOVIE_KEYS) {
-                            raw.items.filter { it.workType.isNullOrBlank() || it.workType == "movie" }
+                            // H10：电影榜同样排除动画作品
+                            raw.items.filter { (it.workType.isNullOrBlank() || it.workType == "movie") && !isAnimeWork(it) }
                         } else raw.items
                         raw.copy(items = items, total = items.size)
                     }
@@ -1157,7 +1171,7 @@ class MainViewModel : ViewModel() {
             } catch (e: Exception) {
                 if (seq != trendSeq) return@launch
                 _trend.value = TrendState(
-                    loading = false, title = title, message = "加载失败：${e.message ?: "请稍后重试"}", failed = true,
+                    loading = false, title = title, message = "加载失败：${ApiClient.friendlyBrowseError(e)}", failed = true,
                 )
             }
         }

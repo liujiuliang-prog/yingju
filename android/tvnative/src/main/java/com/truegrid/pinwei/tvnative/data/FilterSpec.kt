@@ -108,10 +108,11 @@ object FilterSpec {
         return out
     }
 
-    // ---------- 题材（TMDB 电影 19 项标准名 → 数据侧标签；实测「悬疑」0 条、「悬疑惊悚」4278 条） ----------
+    // ---------- 题材（TMDB 电影 18 项标准名 → 数据侧标签；实测「悬疑」0 条、「悬疑惊悚」4278 条） ----------
+    // H10：动画已独立分类，电影/电视剧题材均移除「动画」选项
     data class Genre(val id: Int, val name: String, val tag: String)
     val TMDB_MOVIE_GENRES = listOf(
-        Genre(28, "动作", "动作"), Genre(12, "冒险", "冒险"), Genre(16, "动画", "动画"),
+        Genre(28, "动作", "动作"), Genre(12, "冒险", "冒险"),
         Genre(35, "喜剧", "喜剧"), Genre(80, "犯罪", "犯罪"), Genre(99, "纪录片", "纪录片"),
         Genre(18, "剧情", "剧情"), Genre(10751, "家庭", "家庭"), Genre(14, "奇幻", "奇幻"),
         Genre(36, "历史", "历史"), Genre(27, "恐怖", "恐怖"), Genre(10402, "音乐", "音乐歌舞"),
@@ -138,10 +139,34 @@ object FilterSpec {
         YearStop(2025, 2025, "2025"), YearStop(2026, 2026, "2026"),
     )
 
-    /** M11：分数离散档位 6+/7+/8+/9+，对应 [6,7) / [7,8) / [8,9) / [9,10]，label 为 opt key */
+    /** M11/H4：分数离散档位，对应 [6,7) / [7,8) / [8,9) / [9,10]，label 为 opt key（UI 显示 6-7 等明确区间） */
     val SCORE_STOPS = listOf(
         "score_6" to 6.0, "score_7" to 7.0, "score_8" to 8.0, "score_9" to 9.0,
     )
+
+    /**
+     * H2/H4：年代与评分共用的「两端点滚动替换」选择模型。
+     * 最多保留最近两次选择作区间端点；选第三个时丢弃最早端点；再次按已选端点则移除它。
+     */
+    fun <T> pickRangeEndpoint(current: List<T>, picked: T): List<T> = when {
+        picked in current -> current.filter { it != picked }
+        current.size >= 2 -> listOf(current.last(), picked)
+        else -> current + picked
+    }
+
+    /** H2：年代端点索引 → 单个连续区间 [min(lo), max(hi)] */
+    fun yearBandOfEndpoints(endpoints: List<Int>): List<Pair<Int, Int>> {
+        if (endpoints.isEmpty()) return emptyList()
+        val sorted = endpoints.sorted()
+        return listOf(YEAR_STOPS[sorted.first()].lo to YEAR_STOPS[sorted.last()].hi)
+    }
+
+    /** H4：评分端点（档位下界）→ 半开区间 [min, max+1)，9+ 上界封顶 10.0 */
+    fun scoreRangeOfEndpoints(endpoints: List<Double>): Pair<Double, Double> {
+        if (endpoints.isEmpty()) return 5.8 to 10.0
+        val sorted = endpoints.sorted()
+        return sorted.first().coerceAtLeast(5.8) to (sorted.last() + 1.0).coerceAtMost(10.0)
+    }
 
     /**
      * 发现页请求体：严格对齐网页版 buildFilterBody。

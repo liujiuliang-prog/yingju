@@ -228,13 +228,13 @@ class R20ToR31Round3RegressionTest {
         }
         rule.waitForIdle()
         // 热播模式有区域维度
-        rule.onAllNodesWithText("地区：", substring = true).assertCountEquals(1)
+        rule.onNodeWithTag("filter_summary_region").assertExists()
         // M9：热播/榜单切换独立胶囊；切到榜单模式后区域维度退场，只剩类型/榜单名/切换/排序
         rule.onNodeWithTag("filter_summary_board_kind").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_board_kind_opt_chart").performClick()
         rule.waitForIdle()
-        rule.onAllNodesWithText("地区：", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithTag("filter_summary_region").assertCountEquals(0)
     }
 
     // ------------------------------ R24 ------------------------------

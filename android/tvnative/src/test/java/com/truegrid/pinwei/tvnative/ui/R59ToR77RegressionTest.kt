@@ -191,7 +191,7 @@ class R59ToR77RegressionTest {
         assertTrue("筛选由后端 /v1/filter/query 生成", clientSrc.contains("/v1/filter/query"))
         assertTrue("推荐由后端 /v1/recommend/<kind>/curated 生成", clientSrc.contains("/v1/recommend/"))
         assertTrue("R77 已带网页同源 Origin/Referer", clientSrc.contains("WEB_ORIGIN"))
-        assertTrue("R77 5xx 自动重试一次", clientSrc.contains("retryOnceOn5xx"))
+        assertTrue("R77/H9 5xx 与只读查询断连自动重试一次", clientSrc.contains("retryOnceOnTransient"))
     }
 
     /** 极简本地 HTTP 桩：按调用次序返回状态码，不依赖 com.sun.net.httpserver 模块 */

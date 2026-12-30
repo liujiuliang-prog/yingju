@@ -116,9 +116,11 @@ class RailContentRoundTripTest {
             assertSingleFocus()
 
             if (tab == RailTab.Trend || tab == RailTab.Discover) {
-                // M10：趋势/筛选页统一浮层下拉——焦点移入汇总胶囊即进入下拉（Focus Trap），
+                // M10/H1：趋势/筛选页统一浮层下拉——焦点移入首个汇总胶囊即进入下拉（Focus Trap），
+                // 趋势页 H1 将「热播/榜单」置顶，筛选页首个仍为「类型」；
                 // BACK 先收起下拉并还焦胶囊，再 ↓ 进海报区
-                rule.onNodeWithTag("filter_dropdown_type").assertExists()
+                val dropdownTag = if (tab == RailTab.Trend) "filter_dropdown_board_kind" else "filter_dropdown_type"
+                rule.onNodeWithTag(dropdownTag).assertExists()
                 dpad(android.view.KeyEvent.KEYCODE_BACK)
                 rule.waitForIdle()
             }

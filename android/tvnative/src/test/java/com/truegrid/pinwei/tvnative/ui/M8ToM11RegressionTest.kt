@@ -107,10 +107,16 @@ class M8ToM11RegressionTest {
         rule.onNodeWithTag("filter_summary_board_kind").assertExists()
         rule.onNodeWithTag("filter_summary_sort").assertExists()
         rule.onAllNodesWithTag("filter_summary_board").assertCountEquals(0)
-        val order = listOf("type", "region", "board_kind", "sort").map { key ->
-            rule.onNodeWithTag("filter_summary_$key").fetchSemanticsNode().boundsInRoot.left
+        // H1：热播/榜单切换移到第一位；H3：自适应宽度可换行，按视觉行逐行检查左→右
+        val bounds = listOf("board_kind", "type", "region", "sort").associateWith { key ->
+            rule.onNodeWithTag("filter_summary_$key").fetchSemanticsNode().boundsInRoot
         }
-        assertEquals(order.sorted(), order)
+        bounds.values.groupBy { it.top }.values.forEach { row ->
+            assertEquals(row.sortedBy { it.left }.map { it.left }, row.map { it.left })
+        }
+        val b = bounds.getValue("board_kind")
+        val ty = bounds.getValue("type")
+        assertTrue("热播/榜单切换应在类型之前", b.top < ty.top || (b.top == ty.top && b.left < ty.left))
     }
 
     @Test
@@ -128,15 +134,16 @@ class M8ToM11RegressionTest {
         val positions = keys.map { key ->
             rule.onNodeWithTag("filter_summary_$key").fetchSemanticsNode().boundsInRoot
         }
-        // 严格一行：所有胶囊 top 一致，且从左到右顺序为 类型/题材/地区/语言/年代/评分/排序
-        assertEquals(1, positions.map { it.top }.distinct().size)
-        assertEquals(positions.sortedBy { it.left }.map { it.left }, positions.map { it.left })
-        // 统一浮层下拉
+        // H3：自适应宽度、单行优先超宽自动换行；每一视觉行内从左到右顺序不变
+        positions.groupBy { it.top }.values.forEach { row ->
+            assertEquals(row.sortedBy { it.left }.map { it.left }, row.map { it.left })
+        }
+        // 统一浮层下拉；评分为区间多选，含「完成」按钮
         rule.onNodeWithTag("filter_summary_score").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_score").assertExists()
-        rule.onNodeWithTag("filter_score_opt_5.8").assertIsFocused()
         rule.onNodeWithTag("filter_score_opt_6.0").assertExists()
+        rule.onNodeWithTag("filter_done_score").assertExists()
     }
 
     @Test
@@ -154,8 +161,8 @@ class M8ToM11RegressionTest {
             assertEquals(hi, body.getDouble("score_max"), 0.0001)
         }
         listOf(UiLang.ZH, UiLang.HANT, UiLang.EN, UiLang.JA, UiLang.KO).forEach { lang ->
-            assertEquals("6+", I18nOptions.t(lang, "score_6"))
-            assertEquals("9+", I18nOptions.t(lang, "score_9"))
+            assertEquals("6-7", I18nOptions.t(lang, "score_6"))
+            assertEquals("9-10", I18nOptions.t(lang, "score_9"))
         }
     }
 
@@ -217,5 +224,64 @@ class M8ToM11RegressionTest {
         rule.onNodeWithTag("filter_reco_sort_opt_hot").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("hot", vm.home.value.recoSort)
+    }
+
+    @Test
+    fun h1TrendBoardKindIsFirstAndH3ChipsHidePrefix() {
+        val vm = vm()
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1280.dp, 720.dp)) {
+                    TrendScreen(vm = vm, onOpenDetail = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        val boardBounds = rule.onNodeWithTag("filter_summary_board_kind").fetchSemanticsNode().boundsInRoot
+        val typeBounds = rule.onNodeWithTag("filter_summary_type").fetchSemanticsNode().boundsInRoot
+        assertTrue("H1：热播/榜单切换应在第一位", boardBounds.left < typeBounds.left)
+        // H3：已选态只显示值（不再显示「模式：」「类型：」），默认态显示维度名「地区」
+        rule.onNodeWithText("热播").assertExists()
+        rule.onNodeWithText("电影").assertExists()
+        rule.onNodeWithText("地区").assertExists()
+        rule.onAllNodesWithText("模式：").assertCountEquals(0)
+        rule.onAllNodesWithText("类型：").assertCountEquals(0)
+    }
+
+    @Test
+    fun h2h4RangeDropdownsKeepOpenAndShowDoneButton() {
+        val vm = vm()
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1280.dp, 720.dp)) {
+                    DiscoverScreen(vm = vm, onOpenDetail = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_year").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_done_year").assertExists()
+        rule.onNodeWithTag("filter_year_opt_6").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_year").assertExists()
+        rule.onNodeWithTag("filter_year_opt_10").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("2010年代 – 2023").assertExists()
+        rule.onNodeWithTag("filter_done_year").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_year").assertCountEquals(0)
+
+        // H4：评分区间标签消除「6+ = 大于 6」歧义
+        rule.onNodeWithTag("filter_summary_score").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("9-10").assertExists()
+        rule.onNodeWithTag("filter_done_score").assertExists()
+        rule.onNodeWithTag("filter_score_opt_6.0").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_score").assertExists()
+        rule.onNodeWithTag("filter_score_opt_8.0").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithText("6-9").assertCountEquals(1)
     }
 }

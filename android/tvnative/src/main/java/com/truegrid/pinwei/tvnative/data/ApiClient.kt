@@ -48,19 +48,28 @@ object ApiClient {
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
     /** R77：后端 Cloudflare Worker CPU 限额下会间歇返回 503；5xx 自动重试一次，仍失败则如实抛错 */
-    private suspend fun <T> retryOnceOn5xx(block: suspend () -> T): T = withContext(Dispatchers.IO) {
-        try {
-            block()
-        } catch (e: RetryableServerException) {
-            delay(250)
-            block()
+    /**
+     * H9：瞬时故障自动重试一次。5xx 全量重试；IOException（含 Connection closed by peer、socket 断连）
+     * 仅对只读查询重试，避免写接口重复提交。
+     */
+    private suspend fun <T> retryOnceOnTransient(retryOnIo: Boolean = true, block: suspend () -> T): T =
+        withContext(Dispatchers.IO) {
+            try {
+                block()
+            } catch (e: RetryableServerException) {
+                delay(250)
+                block()
+            } catch (e: java.io.IOException) {
+                if (!retryOnIo) throw e
+                delay(250)
+                block()
+            }
         }
-    }
 
     private class RetryableServerException(val code: Int, msg: String) : RuntimeException(msg)
 
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
-    private suspend fun getJson(path: String): JSONObject = retryOnceOn5xx {
+    private suspend fun getJson(path: String): JSONObject = retryOnceOnTransient {
         withContext(Dispatchers.IO) {
             val req = Request.Builder()
                 .url(baseUrl + path)
@@ -79,7 +88,7 @@ object ApiClient {
     }
 
     /** 通用 GET（完整 URL），用于下载页同源 version.json（与 APK 发布同源） */
-    private suspend fun getJsonAbsolute(url: String): JSONObject = retryOnceOn5xx {
+    private suspend fun getJsonAbsolute(url: String): JSONObject = retryOnceOnTransient {
         withContext(Dispatchers.IO) {
             val req = Request.Builder()
                 .url(url)
@@ -97,7 +106,8 @@ object ApiClient {
     }
 
     /** 通用 POST（JSON body），返回 JSONObject；HTTP 非 2xx 时抛 ApiException 带后端 error 文案 */
-    private suspend fun postJson(path: String, body: JSONObject): JSONObject = retryOnceOn5xx {
+    private suspend fun postJson(path: String, body: JSONObject, retryOnIo: Boolean = false): JSONObject =
+        retryOnceOnTransient(retryOnIo = retryOnIo) {
         withContext(Dispatchers.IO) {
             val req = Request.Builder()
                 .url(baseUrl + path)
@@ -129,6 +139,16 @@ object ApiClient {
         is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
         is java.io.IOException -> "网络连接中断，请检查网络后再按登录重试"
         else -> "登录遇到问题，请稍后再试（可再按一次登录）"
+    }
+
+    /** H9：浏览/筛选/趋势的底层错误 → 中文大白话，绝不把英文堆栈（如 Connection closed by peer）裸露到 TV */
+    fun friendlyBrowseError(e: Throwable): String = when (e) {
+        is ApiException -> e.serverMessage
+        is java.net.SocketTimeoutException -> "连接超时，请检查网络后重试"
+        is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
+        is java.io.IOException -> "网络连接中断，请稍后按重试"
+        is kotlinx.coroutines.TimeoutCancellationException -> "加载超时，请稍后按重试"
+        else -> "加载失败，请稍后按重试"
     }
 
     // ---------- 账户：注册 / 登录 / 会话 / 登出 ----------
@@ -376,7 +396,7 @@ object ApiClient {
                 put("offset", batch * 24)
                 put("limit", 60)
             }
-            val d = postJson("/v1/filter/query", body)
+            val d = postJson("/v1/filter/query", body, retryOnIo = true)
             val exSet = exclude.map { kotlin.math.abs(it.toLong()) }.toSet()
             val items = parseItems(d.optJSONArray("items"))
                 .filter { w ->
@@ -499,7 +519,7 @@ object ApiClient {
                 // 合并调用方传入的筛选维度
                 filters.keys().forEach { put(it, filters.opt(it)) }
             }
-            val d = postJson("/v1/filter/query", body)
+            val d = postJson("/v1/filter/query", body, retryOnIo = true)
             FilterResult(
                 items = parseItems(d.optJSONArray("items")),
                 total = d.optInt("total", 0),
@@ -1110,7 +1130,7 @@ object ApiClient {
 
     /** 两源均不可达时的兜底版本表：platform -> (latestCode, latestVersion) */
     private val FALLBACK_UPDATE = mapOf(
-        "tv" to (54 to "2.46.0"),
+        "tv" to (55 to "2.47.0"),
         "phone" to (53 to "1.0.50"),
         "tvx5" to (13 to "1.0.11"),
     )
