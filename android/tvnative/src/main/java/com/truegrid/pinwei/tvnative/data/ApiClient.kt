@@ -573,11 +573,11 @@ object ApiClient {
         minScore: String = "0",
         sort: String = "hot",
     ): FilterResult = withContext(Dispatchers.IO) {
-        try {
-            val q = "group=$group&region=$region&langTags=$langTags&minScore=$minScore&yearFrom=$yearFrom&sort=$sort"
-            val d = getJson("/v1/hot?$q")
-            FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("total", 0))
-        } catch (e: Exception) { FilterResult() }
+        // G1：不吞异常——瞬时 503 / 超时必须上抛给 loadTrend 走「加载失败 + 重试」，
+        // 否则空 FilterResult 会被误判成「暂无内容」，反复切换后卡死在空态。
+        val q = "group=$group&region=$region&langTags=$langTags&minScore=$minScore&yearFrom=$yearFrom&sort=$sort"
+        val d = getJson("/v1/hot?$q")
+        FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("total", 0))
     }
 
     // ---------- B4 热搜（GET /v1/hot/search，契约见 #10 8055315263） ----------
@@ -713,10 +713,9 @@ object ApiClient {
      * 返回 {key,title,count,note,sort,items}；sort=default/rating/hot/year。
      */
     suspend fun chartDetail(key: String, sort: String = "default"): FilterResult = withContext(Dispatchers.IO) {
-        try {
-            val d = getJson("/v1/charts?key=$key&sort=$sort")
-            FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("count", 0))
-        } catch (e: Exception) { FilterResult() }
+        // G1：同 hotBoard，不把请求失败伪装成「暂无内容」
+        val d = getJson("/v1/charts?key=$key&sort=$sort")
+        FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("count", 0))
     }
 
     /** 用户标记（/v1/marks?user_id=...）：库页全部/已看/喜欢/不喜欢 */
@@ -1111,7 +1110,7 @@ object ApiClient {
 
     /** 两源均不可达时的兜底版本表：platform -> (latestCode, latestVersion) */
     private val FALLBACK_UPDATE = mapOf(
-        "tv" to (53 to "2.45.0"),
+        "tv" to (54 to "2.46.0"),
         "phone" to (53 to "1.0.50"),
         "tvx5" to (13 to "1.0.11"),
     )
@@ -1173,6 +1172,8 @@ object ApiClient {
             slotKey = o.optString("slot_key").takeIf { it.isNotBlank() },
             langTags = parseStrList(o.optJSONArray("lang_tags") ?: o.optJSONArray("langs")),
             countryCodes = parseStrList(o.optJSONArray("countries")),
+            voteCount = o.optInt("vote_count", 0).takeIf { it > 0 }
+                ?: o.optInt("voteCount", 0).takeIf { it > 0 },
         )
     }
 

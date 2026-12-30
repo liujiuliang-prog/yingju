@@ -11,13 +11,17 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.truegrid.pinwei.tvnative.data.AuthState
+import com.truegrid.pinwei.tvnative.data.ContentRow
 import com.truegrid.pinwei.tvnative.data.FilterSpec
+import com.truegrid.pinwei.tvnative.data.HomeState
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.UserProfile
+import com.truegrid.pinwei.tvnative.data.WorkItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -175,5 +179,43 @@ class M8ToM11RegressionTest {
             "Load failed",
             I18n.localizeMessage(UiLang.EN, "加载失败"),
         )
+    }
+
+    @Test
+    fun recoSortDropdownAndRecoChipUseFocusConfirm() {
+        val vm = vm().apply {
+            seedAuthForTest(AuthState(user = UserProfile(userId = "u1", username = "tester"), token = "t1"))
+            seedLikedPeopleForTest(listOf("演员A"))
+        }
+        val items = listOf(
+            WorkItem(id = 1, title = "甲", poster = null, workType = "movie", year = 2020, douban = 9.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 100),
+            WorkItem(id = 2, title = "乙", poster = null, workType = "movie", year = 2025, douban = 7.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 900),
+        )
+        vm.seedHomeForTest(HomeState(loading = false, rows = listOf(ContentRow(title = "电影推荐", items = items, key = "reco_movie"))))
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1280.dp, 720.dp)) {
+                    RecommendScreen(vm = vm, onOpenDetail = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_reco_sort").assertExists()
+        rule.onNodeWithText("匹配度").assertExists()
+        // F1/F3：焦点移到「电视剧」不触发切换
+        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
+        assertEquals("movie", vm.home.value.recoKind)
+        // OK / 点击确认才切换类型，且加载中旧 rows 不卸载
+        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("tv", vm.home.value.recoKind)
+        assertTrue(vm.home.value.rows.isNotEmpty())
+        // 排序下拉四项，OK 确认生效
+        rule.onNodeWithTag("filter_summary_reco_sort").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_reco_sort_opt_hot").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("hot", vm.home.value.recoSort)
     }
 }

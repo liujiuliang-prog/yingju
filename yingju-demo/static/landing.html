@@ -199,7 +199,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim2);font-si
           <div class="ic">📺</div>
           <h3 data-i18n="dl_tv">电视版</h3>
           <p data-i18n="dl_tv_note">装到电视/机顶盒，横屏 + 遥控器</p>
-          <a class="btn btn-primary" id="dl-tv-btn" href="/apk/pinwei-tvnative-v2.45.0.apk" download>⬇ <span data-i18n="dl_tv_btn">下载电视版</span> <span class="ver" id="dl-tv-ver">v2.45.0</span></a>
+          <a class="btn btn-primary" id="dl-tv-btn" href="/apk/pinwei-tvnative-v2.46.0.apk" download>⬇ <span data-i18n="dl_tv_btn">下载电视版</span> <span class="ver" id="dl-tv-ver">v2.46.0</span></a>
         </div>
       </div>
       <p class="req" data-i18n="dl_req">需要 Android 5.0 以上；老电视即使是 arm7（32 位）芯片也能用</p>
@@ -356,7 +356,7 @@ async function syncDlFromManifest(){
   const phone=(a.phone&&a.phone.apk_url)||(j&&j.phoneApk);
   const tv=(a.tv&&a.tv.apk_url)||(j&&j.tvNativeApk)||(j&&j.tvApk);
   const pv=(a.phone&&a.phone.latest_version)||(j&&j.version)||'1.0.50';
-  const tvv=(a.tv&&a.tv.latest_version)||'2.45.0';
+  const tvv=(a.tv&&a.tv.latest_version)||'2.46.0';
   if(phone){const el=document.getElementById('dl-phone-btn');if(el)el.setAttribute('href',phone);}
   if(tv){const el=document.getElementById('dl-tv-btn');if(el)el.setAttribute('href',tv);}
   const pe=document.getElementById('dl-phone-ver'),te=document.getElementById('dl-tv-ver');
@@ -367,8 +367,8 @@ async function syncDlFromManifest(){
     const cp=j.compat.phone,ct=j.compat.tv;
     const zh=LANG==='zh'||LANG==='hant';
     note.innerHTML=zh
-      ? '本次为固定测试签名（4A:9E:15…:9B:C5），与 v2.44.0 / v1.0.49 同签名可直接覆盖；若仍装着 v2.43 / v1.0.48（方案 B）需先卸载一次，或选择对应旧版：<a href="'+cp.apk_url+'">手机 v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">电视 v'+ct.latest_version+'</a>'
-      : 'Fixed test signing (4A:9E:15…:9B:C5) — in-place update from v2.44.0 / v1.0.49; uninstall first if on v2.43 / v1.0.48 (Plan B), or use the compatible builds: <a href="'+cp.apk_url+'">Phone v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">TV v'+ct.latest_version+'</a>';
+      ? '本次为固定测试签名（4A:9E:15…:9B:C5），与 v2.45.0 / v1.0.50 同签名可直接覆盖；若仍装着 v2.43 / v1.0.48（方案 B）需先卸载一次，或选择对应旧版：<a href="'+cp.apk_url+'">手机 v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">电视 v'+ct.latest_version+'</a>'
+      : 'Fixed test signing (4A:9E:15…:9B:C5) — in-place update from v2.45.0 / v1.0.50; uninstall first if on v2.43 / v1.0.48 (Plan B), or use the compatible builds: <a href="'+cp.apk_url+'">Phone v'+cp.latest_version+'</a> · <a href="'+ct.apk_url+'">TV v'+ct.latest_version+'</a>';
   }
 }
 syncDlFromManifest();

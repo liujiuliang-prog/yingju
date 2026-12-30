@@ -36,6 +36,8 @@ data class WorkItem(
     val langTags: List<String>? = null,
     /** 国家 ISO 码（countries，如 CN/JP/US），供个性化推荐三级算法做国家交集 */
     val countryCodes: List<String>? = null,
+    /** 后端 vote_count（热度代理指标；推荐页「热度」排序使用） */
+    val voteCount: Int? = null,
 ) {
     /** 列表 key：兼容数字与字符串 id，避免榜单卡片 id 全为 0 导致 key 重复 */
     val itemKey: String get() = extId ?: id.toString()

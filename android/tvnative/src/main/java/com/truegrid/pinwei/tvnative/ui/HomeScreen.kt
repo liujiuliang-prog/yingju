@@ -83,6 +83,9 @@ fun RecommendScreen(
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContentReq = remember { FocusRequester() }
     val firstContentReq = contentRequester ?: fallbackContentReq
+    val chipRequesters = remember { List(MainViewModel.RECO_KINDS.size) { FocusRequester() } }
+    // 用户切换类型后按帧还焦到选中胶囊（双保险：rows 保留已使节点不卸载，这里兜住重组竞态）
+    var pendingKindFocus by remember { mutableStateOf<String?>(null) }
     var anchored by remember { mutableStateOf(false) }
     // M8：无偏好不请求策展 24 部，推荐为空；登录态决定空态引导文案
     val hasPref = auth.isLoggedIn && (
@@ -109,6 +112,23 @@ fun RecommendScreen(
         }
     }
 
+    LaunchedEffect(pendingKindFocus) {
+        val kind = pendingKindFocus ?: return@LaunchedEffect
+        try {
+            val idx = MainViewModel.RECO_KINDS.indexOfFirst { it.first == kind }
+            if (idx in chipRequesters.indices) {
+                repeat(10) {
+                    withFrameNanos { }
+                    if (railFocused.value) return@LaunchedEffect
+                    runCatching { chipRequesters[idx].requestFocus() }
+                    delay(40)
+                }
+            }
+        } finally {
+            pendingKindFocus = null
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -121,8 +141,15 @@ fun RecommendScreen(
                 firstPosterRequester = firstPosterRequester,
                 railRequester = railRequester,
                 contentRequester = contentRequester,
+                chipRequesters = chipRequesters,
                 onOpenDetail = onOpenDetail,
-                onSelectKind = { vm.selectRecoKind(it) },
+                onSelectKind = { kind ->
+                    // 切换期间禁止首卡锚定抢走类型胶囊焦点
+                    anchored = true
+                    pendingKindFocus = kind
+                    vm.selectRecoKind(kind)
+                },
+                onSelectSort = { vm.selectRecoSort(it) },
                 onNextBatch = { vm.nextRecoBatch() },
                 onFirstFocus = { anchored = true },
             )
@@ -153,8 +180,10 @@ private fun RecommendContent(
     firstPosterRequester: FocusRequester,
     railRequester: FocusRequester?,
     contentRequester: FocusRequester?,
+    chipRequesters: List<FocusRequester>,
     onOpenDetail: (WorkItem) -> Unit,
     onSelectKind: (String) -> Unit,
+    onSelectSort: (String) -> Unit,
     onNextBatch: () -> Unit,
     onFirstFocus: () -> Unit = {},
 ) {
@@ -183,8 +212,9 @@ private fun RecommendContent(
                             // R23：类型胶囊走五语词表（复用 I18nOptions type_*）
                             label = opt(MainViewModel.recoKindLabelKey(key)),
                             selected = state.recoKind == key,
+                            // F1/F3：方向键只移动焦点，按 OK / 点击才切换类型，避免移动即请求
                             onClick = { onSelectKind(key) },
-                            onFocused = { if (state.recoKind != key) onSelectKind(key) },
+                            focusRequester = chipRequesters.getOrNull(idx),
                             // R61：左栏 → 首个类型胶囊，↓ 直达海报区首卡
                             modifier = if (idx == 0) Modifier
                                 .focusRequester(firstContentReq)
@@ -196,6 +226,24 @@ private fun RecommendContent(
                         )
                     }
                 }
+                // 推荐页排序：复用趋势/筛选已验收的浮层下拉（Focus Trap + OK 确认 + 精准还焦）
+                CompactFilterBar(
+                    dimensions = listOf(
+                        FilterDimension(
+                            key = "reco_sort",
+                            label = t("reco_sort"),
+                            summary = opt(MainViewModel.recoSortLabelKey(state.recoSort)),
+                            options = MainViewModel.RECO_SORTS.map { (v, k) -> FilterOption(opt(k), v) },
+                            selectedValues = setOf(state.recoSort),
+                            singleSelect = true,
+                            onPick = onSelectSort,
+                        )
+                    ),
+                    railRequester = railRequester,
+                    posterRequester = firstPosterRequester,
+                    posterReady = true,
+                    modifier = Modifier.width(190.dp),
+                )
                 Spacer(Modifier.height(4.dp))
                 SwitchBatchButton(onClick = onNextBatch)
             }
@@ -238,7 +286,7 @@ private fun RecommendContent(
  * R44：选项按钮统一视觉语法——
  * - focused：全屏唯一焦点环（2dp 金边 + FocusBg + 轻微放大）；
  * - selected：降权为轻量标识（1dp 细边 + 小圆点 + 淡金文字），绝不做实心高亮，避免与焦点抢戏；
- * - 焦点移入即确立选中（onFocused），无需再按 OK。
+ * - F1/F3：方向键只移动焦点，按 OK / 点击才确立选中（onClick），避免移动即请求。
  */
 @Composable
 private fun RecoChip(
@@ -246,12 +294,13 @@ private fun RecoChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onFocused: (() -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(999.dp)
     Row(
         modifier
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(shape)
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
             .border(
@@ -262,11 +311,7 @@ private fun RecoChip(
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .semantics { this.selected = selected }
-            .onFocusChanged {
-                val was = focused
-                focused = it.isFocused
-                if (it.isFocused && !was) onFocused?.invoke()
-            }
+            .onFocusChanged { focused = it.isFocused }
             .clickableTvRequester(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {

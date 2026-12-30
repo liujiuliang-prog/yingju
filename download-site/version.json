@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.45.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.45.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.46.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.46.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.45.0(53) / 手机 v1.0.50(53)：下拉菜单改为移动焦点后按 OK 确认才选中（趋势/筛选）；修复电视剧/综艺评分下限触发的筛选加载失败；库页去「已观看」分组并接通账号密码登录入口；双端自动更新以本下载页 version.json 为准，TV 支持本机直接下载安装。固定测试签名 4A:9E:15…:9B:C5，与 v2.44.0 / v1.0.49 同签名可直接覆盖；与更早 v2.43.0 / v1.0.48 签名不同，需先卸载一次；主页提供同签名旧版免卸载入口。",
+  "notes": "TV v2.46.0(54) / 手机 v1.0.50(53)：修复推荐切换电影/电视剧时焦点回落到左栏导致意外返回趋势页；推荐页新增排序（匹配度/热度/评分/新旧，匹配度算法优化留下一版）；推荐类型胶囊改为 OK 确认；修复趋势热播/榜单瞬时失败被伪装成「暂无内容」卡住。固定测试签名 4A:9E:15…:9B:C5，与 v2.45.0 / v1.0.50 同签名可直接覆盖；与更早 v2.43.0 / v1.0.48 签名不同，需先卸载一次；主页提供同签名旧版免卸载入口。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,14 +21,14 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 53,
-      "latest_version": "2.45.0",
+      "latest_code": 54,
+      "latest_version": "2.46.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.45.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.46.0.apk",
       "download_url": "/",
-      "notes": "v2.45.0：趋势/筛选下拉改为焦点自由移动+OK 确认；库页去「已观看」分组并接通账号密码登录；修复电视剧/综艺评分下限 400；支持 TV 本机直接下载安装。固定测试签名 4A:9E:15…:9B:C5，与 v2.44.0 同签名可直接覆盖。",
-      "updated": "2026-12-29"
+      "notes": "v2.46.0：修复推荐切电影/电视剧意外返回趋势页（加载中保留旧 rows + 精准还焦 + OK 确认）；推荐页新增排序（匹配度/热度/评分/新旧，匹配度算法优化留下一版）；趋势热播/榜单失败改为明确报错可重试，不再卡「暂无内容」。固定测试签名 4A:9E:15…:9B:C5，与 v2.45.0 同签名可直接覆盖。",
+      "updated": "2026-12-30"
     },
     "tvx5": {
       "latest_code": 13,

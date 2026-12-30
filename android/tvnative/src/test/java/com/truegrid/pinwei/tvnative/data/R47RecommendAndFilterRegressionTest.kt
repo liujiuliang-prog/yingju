@@ -288,4 +288,78 @@ class R47RecommendAndFilterRegressionTest {
         assertTrue("失败时不应伪装成有数据", st.rows.isEmpty())
         assertTrue(!st.loading)
     }
+
+    @Test
+    fun selectRecoKindKeepsRowsSoFocusNodeIsNotUnmounted() = runTest(dispatcher.scheduler) {
+        val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+            val vm = freshVm()
+            vm.seedHomeForTest(HomeState(loading = false, rows = sampleBatch().items.let {
+                listOf(ContentRow(title = "电影推荐", items = it, key = "reco_movie"))
+            }))
+            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            vm.curatedForTest = { _, _, _, _, _ ->
+                gate.await()
+                ApiClient.CuratedResult(items = sampleBatch().items.take(3))
+            }
+            vm.selectRecoKind("tv")
+            runCurrent()
+            // 请求已发出但尚未完成：旧 rows 必须仍在，保证 RecommendContent 不被整块卸载
+            assertTrue("切类型加载中必须保留旧 rows，避免焦点销毁回落左栏趋势页", vm.home.value.rows.isNotEmpty())
+            assertTrue(vm.home.value.loading)
+            assertEquals("tv", vm.home.value.recoKind)
+            gate.complete(Unit)
+            runCurrent()
+            assertEquals(3, vm.home.value.rows.first().items.size)
+        } finally {
+            stub.stop()
+        }
+    }
+
+    @Test
+    fun recoSortOrdersByMatchHotRatingAndYear() = runTest(dispatcher.scheduler) {
+        val vm = MainViewModel().apply { skipNetworkForTest = true }
+        val items = listOf(
+            WorkItem(id = 1, title = "甲", poster = null, workType = "movie", year = 2020, douban = 9.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 100),
+            WorkItem(id = 2, title = "乙", poster = null, workType = "movie", year = 2025, douban = 7.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 900),
+            WorkItem(id = 3, title = "丙", poster = null, workType = "movie", year = 2022, douban = 8.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 500),
+        )
+        vm.seedHomeForTest(HomeState(loading = false, rows = listOf(ContentRow(title = "推荐", items = items, key = "reco_movie"))))
+        assertEquals("match 默认沿用后端策展顺序", listOf(1L, 2L, 3L), vm.home.value.rows.first().items.map { it.id })
+        vm.selectRecoSort("hot")
+        assertEquals(listOf(2L, 3L, 1L), vm.home.value.rows.first().items.map { it.id })
+        vm.selectRecoSort("rating")
+        assertEquals(listOf(1L, 3L, 2L), vm.home.value.rows.first().items.map { it.id })
+        vm.selectRecoSort("year")
+        assertEquals(listOf(2L, 3L, 1L), vm.home.value.rows.first().items.map { it.id })
+        vm.selectRecoSort("match")
+        assertEquals("切回 match 恢复后端原序", listOf(1L, 2L, 3L), vm.home.value.rows.first().items.map { it.id })
+    }
+
+    @Test
+    fun hotBoardAndChartDetailSurface5xxInsteadOfEmptyResult() = runTest(dispatcher.scheduler) {
+        val stub = MiniHttpServer { _, _, _, _ -> 503 to "{}" }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+            var hotThrown = false
+            try {
+                ApiClient.hotBoard("movie_hot")
+            } catch (_: Exception) {
+                hotThrown = true
+            }
+            assertTrue("G1：hotBoard 的 503 必须上抛，不能返回空 FilterResult 伪装暂无内容", hotThrown)
+            var chartThrown = false
+            try {
+                ApiClient.chartDetail("boxoffices")
+            } catch (_: Exception) {
+                chartThrown = true
+            }
+            assertTrue("G1：chartDetail 的 503 必须上抛", chartThrown)
+        } finally {
+            stub.stop()
+        }
+    }
 }

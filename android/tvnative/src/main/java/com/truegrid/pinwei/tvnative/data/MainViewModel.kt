@@ -27,6 +27,7 @@ data class HomeState(
     val switchingKey: String = "",    // 正在换批的栏目 key（空=未在换批）
     val recoKind: String = "movie",   // movie / tv / variety / anime，与手机 RECO_KINDS 一致
     val recoBatch: Int = 0,           // 与手机 state.curatedBatch 一致
+    val recoSort: String = "match",   // match / hot / rating / year（推荐页排序）
     val bucketCounts: Map<String, Int> = emptyMap(),
 )
 
@@ -687,7 +688,10 @@ class MainViewModel : ViewModel() {
     internal fun seedUpdateForTest(state: UpdateState) { _update.value = state }
 
     @androidx.annotation.VisibleForTesting
-    internal fun seedHomeForTest(state: HomeState) { _home.value = state }
+    internal fun seedHomeForTest(state: HomeState) {
+        rawHomeRows = state.rows
+        _home.value = state
+    }
 
     @androidx.annotation.VisibleForTesting
     internal fun seedRemoteQueryForTest(q: String?) { _remoteQuery.value = q }
@@ -728,8 +732,12 @@ class MainViewModel : ViewModel() {
             _likedPeople.value.first.isNotEmpty() || _likedPeople.value.second.isNotEmpty()
     }
 
+    /** 后端策展原始行（未端上重排），供推荐页切换排序时即时重排、无需重拉网络 */
+    private var rawHomeRows: List<ContentRow> = emptyList()
+
     /** M8：无偏好时清空推荐态，不请求策展 24 部，交由空态引导 */
     internal fun clearHomeForNoPreference() {
+        rawHomeRows = emptyList()
         _home.value = HomeState(loading = false, rows = emptyList())
     }
 
@@ -764,9 +772,11 @@ class MainViewModel : ViewModel() {
                     val rows = if (res.items.isNotEmpty()) {
                         listOf(ContentRow(title = title, items = res.items, key = "reco_$kind", offset = batch))
                     } else emptyList()
+                    rawHomeRows = rows
+                    val sort = _home.value.recoSort
                     _home.value = HomeState(
-                        loading = false, rows = rows, recoKind = kind,
-                        recoBatch = batch, bucketCounts = res.bucketCounts,
+                        loading = false, rows = sortRecoRows(rows, sort), recoKind = kind,
+                        recoBatch = batch, recoSort = sort, bucketCounts = res.bucketCounts,
                     )
                 }
             } catch (e: TimeoutCancellationException) {
@@ -783,8 +793,29 @@ class MainViewModel : ViewModel() {
         if (kind !in RECO_KINDS.map { it.first }) return
         val cur = _home.value
         if (cur.recoKind == kind) return
-        _home.value = cur.copy(recoKind = kind, recoBatch = 0, rows = emptyList(), error = null)
+        // 焦点安全：不清空 rows，避免 RecommendContent 整块卸载销毁当前焦点节点 →
+        // 焦点回落到左栏首项「趋势」并触发 onTab(Trend) 意外跳页。
+        _home.value = cur.copy(recoKind = kind, recoBatch = 0, loading = true, error = null)
         loadHome()
+    }
+
+    /** 推荐页排序：匹配度 / 热度 / 评分 / 新旧；端上即时重排，不重拉网络 */
+    fun selectRecoSort(sort: String) {
+        if (sort !in RECO_SORTS.map { it.first }) return
+        val cur = _home.value
+        if (cur.recoSort == sort) return
+        _home.value = cur.copy(recoSort = sort, rows = sortRecoRows(rawHomeRows, sort))
+    }
+
+    internal fun sortRecoRows(rows: List<ContentRow>, sort: String): List<ContentRow> =
+        rows.map { it.copy(items = sortRecoItems(it.items, sort)) }
+
+    /** 稳定排序：同分项保持后端原序；match 暂沿用后端策展顺序（匹配算法优化留下一版） */
+    internal fun sortRecoItems(items: List<WorkItem>, sort: String): List<WorkItem> = when (sort) {
+        "hot" -> items.sortedByDescending { it.voteCount ?: 0 }
+        "rating" -> items.sortedByDescending { it.douban ?: it.voteAvg ?: 0.0 }
+        "year" -> items.sortedByDescending { it.year ?: 0 }
+        else -> items
     }
 
     /** 换一批：batch_seed 递进，与手机端 state.curatedBatch 同口径 */
@@ -1238,6 +1269,16 @@ class MainViewModel : ViewModel() {
     companion object {
         /** 与手机版 RECO_KINDS 完全一致的四类推荐 */
         val RECO_KINDS = listOf("movie" to "电影", "tv" to "电视剧", "variety" to "综艺", "anime" to "动画")
+
+        /** 推荐页排序项（值 → i18n key） */
+        val RECO_SORTS = listOf(
+            "match" to "sort_match",
+            "hot" to "sort_hot",
+            "rating" to "sort_rating",
+            "year" to "sort_year",
+        )
+        fun recoSortLabelKey(sort: String): String =
+            RECO_SORTS.firstOrNull { it.first == sort }?.second ?: "sort_match"
 
         /** R23：推荐类型胶囊五语词条 key（复用 I18nOptions type_*） */
         fun recoKindLabelKey(kind: String): String = when (kind) {
