@@ -1,0 +1,60 @@
+name: 影视荐 · 作品别名索引与剧集演员图（独立周更）
+
+on:
+  schedule:
+    # UTC 17:00 周一 = 北京时间周二 01:00
+    - cron: '0 17 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: yingju-alias-index
+  cancel-in-progress: false
+
+jobs:
+  alias-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests opencc-python-reimplemented
+
+      - name: 写入 TMDB 凭证
+        run: |
+          echo "TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}" > yingju-m1/config.env
+          chmod 600 yingju-m1/config.env
+
+      - name: 恢复电影库
+        uses: actions/cache/restore@v4
+        with:
+          path: yingju-m1/data/mirror.db.gz
+          key: mirror-db-
+          restore-keys: mirror-db-
+
+      - name: 解压电影库
+        run: |
+          set -e
+          mkdir -p yingju-m1/data
+          if [ ! -f yingju-m1/data/mirror.db.gz ]; then
+            cp bootstrap/mirror.db.gz yingju-m1/data/mirror.db.gz
+          fi
+          gunzip -f yingju-m1/data/mirror.db.gz
+
+      - name: 构建作品别名索引 + 剧集演员图
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 yingju-m1/pipeline/build_work_alias.py
+          python3 yingju-m1/pipeline/build_tv_rec_graph.py
+
+      - name: 上传别名与演员图到 KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 deploy/kv_upload.py --only work_alias,tv_rec_graph

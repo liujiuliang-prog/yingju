@@ -221,6 +221,15 @@ jobs:
           python3 build_snapshot.py
           python3 ../../yingju-m1/pipeline/build_i18n_tags.py
           echo "- 快照目录：$(du -sh snapshot | cut -f1)" >> $GITHUB_STEP_SUMMARY
+
+      # tag_strength.json 是 2026-12-07 锁定的软标签强度快照，不由每日构建生成、不入 git，
+      # 全量 KV 上传依赖它；缓存未命中时用仓库引导包补齐，避免 kv_upload.py 缺文件中断。
+      - name: 补齐 tag_strength 引导快照
+        run: |
+          if [ ! -f yingju-demo/cloud/snapshot/tag_strength.json ]; then
+            cp bootstrap/tag_strength.json yingju-demo/cloud/snapshot/tag_strength.json
+            echo "已从 bootstrap/tag_strength.json 补齐"
+          fi
       - name: 构建热门影片背景墙（自有片库）
         continue-on-error: true
         env:
@@ -305,14 +314,3 @@ jobs:
           path: yingju-m1/data/douban.db.gz
           key: douban-db-${{ github.run_id }}
 
-      # 作品别名索引（六人行→老友记）与剧集演员图（电视剧推荐用真实主创）。
-      # 首次/缓存冷时会新抓约 2.6 万别名（耗时 >25 分钟），故置于所有关键步骤之后
-      # 并设 10 分钟上限，确保 KV 上传、部署与缓存保存绝不被它拖垮。
-      - name: 构建作品别名索引 + 剧集演员图
-        continue-on-error: true
-        timeout-minutes: 10
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: |
-          python3 yingju-m1/pipeline/build_work_alias.py
-          python3 yingju-m1/pipeline/build_tv_rec_graph.py
