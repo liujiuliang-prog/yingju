@@ -1,0 +1,171 @@
+﻿id,type,title_cn,title_orig,year,first_air_date,countries,country_names,langs,vote_avg,vote_count,popularity,eligibility_reason,max_season_rating,genre_ids,genres_cn
+59941,variety,肥伦今夜秀,The Tonight Show Starring Jimmy Fallon,2014,2014-02-17,US,美国,en,5.8,416,237.04,yearly_vote_top50|season_peak>=7.0,10.0,20001|20003,喜剧|脱口秀
+4419,variety,彪马实时秀,Real Time with Bill Maher,2003,2003-02-21,US,美国,en,6.0,258,94.11,yearly_vote_top50|season_peak>=7.0,8.6,20001|20003,喜剧|脱口秀
+37678,variety,美国好声音,The Voice,2011,2011-04-26,US,美国,en,5.9,238,77.24,season_peak>=7.0,10.0,20002,真人秀
+254630,series,12 12 12,12 12 12,2026,2026-11-12,US,美国,en,6.1,70,49.79,recent_pop_top50,6.5,10001|10002|10005|10012|10017,动作|冒险|犯罪|剧情|惊悚
+97,series,The Drew Carey Show,The Drew Carey Show,1995,1995-09-13,US,美国,en,6.5,196,47.9,yearly_vote_top50|season_peak>=7.0,7.8,10004,喜剧
+4349,series,Melrose Place,Melrose Place,1992,1992-07-08,US,美国,en,5.8,203,46.68,yearly_vote_top50|season_peak>=7.0,9.9,10012,剧情
+3769,series,豪门恩怨,Dynasty,1981,1981-01-12,US,美国,en,6.4,140,45.83,yearly_vote_top50|season_peak>=7.0,10.0,10012,剧情
+4386,series,海滩救护队,Baywatch,1989,1989-04-23,US,美国,en,5.9,591,44.8,yearly_vote_top50|season_peak>=7.0,7.5,10001|10002|10005|10012,动作|冒险|犯罪|剧情
+4274,anime,Q版猫和老鼠,Tom & Jerry Kids Show,1990,1990-09-08,US,美国,en,6.4,142,38.67,yearly_vote_top50,5.0,10003|10004,动画|喜剧
+46262,anime,小医师大玩偶,Doc McStuffins,2012,2012-03-23,US,美国,en,6.1,80,36.75,season_peak>=7.0,8.5,10003|10006,动画|家庭
+4448,variety,美国搞笑家庭录影集锦秀,America's Funniest Home Videos,1989,1989-11-26,US,美国,en,6.5,60,35.87,yearly_vote_top50|season_peak>=7.0,9.8,20001|20002|20003,喜剧|真人秀|脱口秀
+987,series,综合医院,General Hospital,1963,1963-04-01,US,美国,en,5.8,222,34.1,yearly_vote_top50|season_peak>=7.0,10.0,10022,其它
+46087,series,Универ,Универ,2008,2008-08-25,RU,俄罗斯,ru,5.9,52,33.62,season_peak>=7.0,8.0,10004,喜剧
+126824,anime,派大星秀,The Patrick Star Show,2021,2021-07-09,US,美国,en,5.9,57,32.19,season_peak>=7.0,8.0,10003|10004|10006|10008|10009,动画|喜剧|家庭|科幻|奇幻
+44857,series,明迪烦事多,The Mindy Project,2012,2012-09-25,US,美国,en,6.3,195,31.56,season_peak>=7.0,7.5,10004,喜剧
+34891,anime,杰克与梦幻岛海盗,Jake and the Never Land Pirates,2011,2011-02-14,US,美国,en,6.2,68,30.02,season_peak>=7.0,10.0,10001|10002|10003,动作|冒险|动画
+39775,series,Fantasy Island,Fantasy Island,1978,1978-01-28,US,美国,en,6.5,136,28.98,yearly_vote_top50,6.0,10004|10008|10009|10012,喜剧|科幻|奇幻|剧情
+881,series,我们的日子,Days of Our Lives,1965,1965-11-08,US,美国,en,6.2,160,28.19,yearly_vote_top50|season_peak>=7.0,10.0,10012,剧情
+68295,anime,少年骇客：再显神威,Ben 10,2016,2016-10-01,GB|US,英国|美国,en|en,5.9,227,27.51,season_peak>=7.0,8.6,10001|10002|10003|10004|10008|10009,动作|冒险|动画|喜剧|科幻|奇幻
+15,series,罗杰斯先生的邻居,Mister Rogers' Neighborhood,1967,1967-09-21,US,美国,en,6.2,131,26.98,yearly_vote_top50,,10022,其它
+70878,anime,埃罗芒阿老师,エロマンガ先生,2017,2017-04-09,JP,日本,ja,6.0,115,25.98,asia_year_country_pop_top50,6.6,10003|10004|10012,动画|喜剧|剧情
+271,series,Ellen,Ellen,1994,1994-03-29,US,美国,en,6.2,62,25.12,yearly_vote_top50|season_peak>=7.0,7.0,10004,喜剧
+79,anime,爱探险的朵拉,Dora the Explorer,2000,2000-08-14,US,美国,en,6.2,358,25.1,yearly_vote_top50,4.8,10001|10002|10003|10006,动作|冒险|动画|家庭
+67175,anime,艾莲娜公主,Elena of Avalor,2016,2016-07-22,US,美国,en,6.4,89,24.7,season_peak>=7.0,7.9,10001|10002|10003|10008|10009,动作|冒险|动画|科幻|奇幻
+15632,anime,克里夫兰秀,The Cleveland Show,2009,2009-09-27,US,美国,en,5.9,489,24.29,yearly_vote_top50|season_peak>=7.0,7.3,10003|10004,动画|喜剧
+4626,series,丑女贝蒂,Ugly Betty,2006,2006-09-28,US,美国,en,6.4,308,24.17,yearly_vote_top50|season_peak>=7.0,7.1,10004|10012,喜剧|剧情
+17380,variety,亚特兰大娇妻,The Real Housewives of Atlanta,2008,2008-10-07,US,美国,en,5.9,133,23.72,season_peak>=7.0,9.6,20002,真人秀
+10938,anime,巴布工程师,Bob the Builder,1999,1999-04-12,GB,英国,en,6.0,137,23.23,yearly_vote_top50,,10003,动画
+4521,series,Jake and the Fatman,Jake and the Fatman,1987,1987-09-26,US,美国,en,6.3,62,23.17,yearly_vote_top50|season_peak>=7.0,8.1,10001|10002|10005|10012,动作|冒险|犯罪|剧情
+30778,anime,恐龙列车,Dinosaur Train,2009,2009-09-07,US,美国,en,6.4,52,22.19,season_peak>=7.0,10.0,10003|10008|10009,动画|科幻|奇幻
+42282,series,都市女孩,Girls,2012,2012-04-15,US,美国,en,6.4,480,21.86,yearly_vote_top50,6.4,10004|10012,喜剧|剧情
+4550,series,第七天堂,7th Heaven,1996,1996-08-26,US,美国,en,6.5,259,21.6,yearly_vote_top50|season_peak>=7.0,10.0,10004|10006|10012,喜剧|家庭|剧情
+4636,series,Viper,Viper,1994,1994-01-02,US,美国,en,6.2,53,21.34,yearly_vote_top50|season_peak>=7.0,10.0,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+38409,variety,变装皇后鲁保罗幕后：好风骚,RuPaul's Drag Race: UNTUCKED,2010,2010-02-01,US,美国,en,5.9,52,21.26,season_peak>=7.0,10.0,20002,真人秀
+65592,variety,与萨曼莎·比正面交锋,Full Frontal with Samantha Bee,2016,2016-02-08,US,美国,en,6.0,98,20.92,season_peak>=7.0,10.0,20001|20003,喜剧|脱口秀
+4545,series,Blossom,Blossom,1990,1990-07-05,US,美国,en,6.2,120,20.5,yearly_vote_top50|season_peak>=7.0,10.0,10004|10006|10012,喜剧|家庭|剧情
+42878,series,愤怒管理,Anger Management,2012,2012-06-28,US,美国,en,6.4,304,20.5,yearly_vote_top50,6.8,10004,喜剧
+18204,variety,新泽西娇妻,The Real Housewives of New Jersey,2009,2009-05-12,US,美国,en,5.9,67,18.38,season_peak>=7.0,10.0,20002,真人秀
+531,series,Saved by the Bell: The New Class,Saved by the Bell: The New Class,1993,1993-09-11,US,美国,en,5.8,55,17.28,yearly_vote_top50|season_peak>=7.0,9.7,10004|10006,喜剧|家庭
+1466,series,乔伊,Joey,2004,2004-09-09,US,美国,en,6.2,384,16.9,yearly_vote_top50|season_peak>=7.0,7.4,10004,喜剧
+61969,series,爆笑女警,Angie Tribeca,2016,2016-01-17,US,美国,en,6.4,154,16.47,season_peak>=7.0,7.7,10001|10002|10004|10005,动作|冒险|喜剧|犯罪
+566,series,Charles in Charge,Charles in Charge,1984,1984-10-03,US,美国,en,6.1,78,16.45,yearly_vote_top50|season_peak>=7.0,7.6,10004,喜剧
+58111,series,传世,Extant,2014,2014-07-09,US,美国,en,6.3,384,16.44,season_peak>=7.0,7.0,10008|10009|10012,科幻|奇幻|剧情
+2886,series,海豚弗利珀,Flipper,1964,1964-09-19,US,美国,en,6.2,60,16.15,yearly_vote_top50,,10001|10002|10006|10012,动作|冒险|家庭|剧情
+60855,series,传奇卧底,Legends,2014,2014-08-13,US,美国,en,6.4,174,15.24,season_peak>=7.0,7.9,10001|10002|10005|10007,动作|冒险|犯罪|悬疑
+61406,series,透明家庭,Transparent,2014,2014-09-26,US,美国,en,6.4,187,15.18,season_peak>=7.0,7.7,10004|10012,喜剧|剧情
+3461,series,Dharma & Greg,Dharma & Greg,1997,1997-09-24,US,美国,en,6.4,303,14.83,yearly_vote_top50|season_peak>=7.0,8.0,10004,喜剧
+39416,variety,乔弟海岸,Geordie Shore,2011,2011-05-24,GB,英国,en,6.0,50,14.7,season_peak>=7.0,10.0,20002,真人秀
+39325,series,名声大噪,Smash,2012,2012-02-06,US,美国,en,6.5,82,14.38,season_peak>=7.0,7.5,10012,剧情
+33,series,纽约姐妹档,What I Like About You,2002,2002-09-20,US,美国,en,6.4,77,14.21,season_peak>=7.0,10.0,10004,喜剧
+214162,series,动物管制官,Animal Control,2023,2023-02-16,US,美国,en,6.2,91,14.15,season_peak>=7.0,7.9,10004,喜剧
+79093,anime,星球大战：抵抗组织,Star Wars Resistance,2018,2018-10-07,US,美国,en,6.1,188,14.11,season_peak>=7.0,7.1,10001|10002|10003|10008|10009,动作|冒险|动画|科幻|奇幻
+157367,series,Palm Royale,Palm Royale,2024,2024-03-19,US,美国,en,6.2,87,13.34,season_peak>=7.0,7.4,10004|10012,喜剧|剧情
+234,anime,我的麻吉是猴子,My Gym Partner's a Monkey,2005,2005-12-26,US,美国,en,6.5,118,12.61,season_peak>=7.0,8.5,10003|10004,动画|喜剧
+31559,variety,少年妈妈,Teen Mom OG,2009,2009-12-08,US,美国,en,6.2,72,12.55,season_peak>=7.0,10.0,20002,真人秀
+87773,series,迷失海湾,The Bay,2019,2019-03-20,GB,英国,en,6.4,107,12.43,season_peak>=7.0,8.3,10005|10012,犯罪|剧情
+85922,series,太空部队,Space Force,2020,2020-05-29,US,美国,en,6.5,921,12.28,yearly_vote_top50,6.7,10004|10012,喜剧|剧情
+240740,series,首席女法医,Scarpetta,2026,2026-03-11,US,美国,en,6.4,176,12.22,yearly_vote_top50,6.5,10005|10007|10012,犯罪|悬疑|剧情
+35339,series,恶魔岛,Alcatraz,2012,2012-01-16,US,美国,en,6.3,325,11.69,yearly_vote_top50|season_peak>=7.0,7.6,10001|10002|10007|10012,动作|冒险|悬疑|剧情
+60626,series,杀出个黎明,From Dusk Till Dawn: The Series,2014,2014-03-11,US,美国,en,6.4,404,11.66,season_peak>=7.0,7.2,10005|10008|10009|10012,犯罪|科幻|奇幻|剧情
+39259,series,泛美航空,Pan Am,2011,2011-09-25,US,美国,en,6.5,148,11.01,season_peak>=7.0,7.6,10012,剧情
+1410,series,末世,Revolution,2012,2012-09-17,US,美国,en,6.4,668,10.92,yearly_vote_top50,6.7,10008|10009|10012,科幻|奇幻|剧情
+202101,series,夜间法庭,Night Court,2023,2023-01-17,US,美国,en,6.3,65,10.88,season_peak>=7.0,8.8,10004,喜剧
+5999,series,Young Hercules,Young Hercules,1998,1998-09-12,US,美国,en,5.8,54,10.61,yearly_vote_top50|season_peak>=7.0,9.5,10001|10002|10008|10009,动作|冒险|科幻|奇幻
+2076,series,Silver Spoons,Silver Spoons,1982,1982-09-25,US,美国,en,6.2,56,10.56,yearly_vote_top50,1.0,10004,喜剧
+3320,anime,火星鼠骑士,Biker Mice from Mars,1993,1993-09-18,US,美国,en,6.4,75,10.51,yearly_vote_top50|season_peak>=7.0,7.5,10001|10002|10003|10004|10008|10009,动作|冒险|动画|喜剧|科幻|奇幻
+217945,variety,丧尸宇宙,좀비버스,2023,2023-08-08,KR,韩国,ko,5.9,57,10.2,season_peak>=7.0,8.0,20002,真人秀
+61811,series,犯罪现场调查：网络,CSI: Cyber,2015,2015-03-04,US,美国,en,6.1,255,10.18,season_peak>=7.0,7.4,10005|10012,犯罪|剧情
+65228,anime,纽约屁民,Animals.,2016,2016-02-05,US,美国,en,6.3,84,9.98,season_peak>=7.0,7.0,10003|10004,动画|喜剧
+60685,series,圣域,Dominion,2014,2014-06-19,US,美国,en,6.5,327,9.9,season_peak>=7.0,7.3,10008|10009|10012,科幻|奇幻|剧情
+99072,series,动作巨星,Die Hart,2020,2020-07-20,US,美国,en,6.1,107,9.9,season_peak>=7.0,10.0,10001|10002|10004,动作|冒险|喜剧
+70496,series,蔚蓝海岸,Riviera,2017,2017-06-15,GB,英国,en,6.1,123,9.83,season_peak>=7.0,7.2,10012,剧情
+98198,anime,中央公园,Central Park,2020,2020-05-29,US,美国,en,6.4,88,9.75,season_peak>=7.0,7.9,10003|10004,动画|喜剧
+260471,series,换挡,Shifting Gears,2025,2025-01-08,US,美国,en,6.4,84,9.72,season_peak>=7.0,7.5,10004,喜剧
+1647,anime,出发吧，迪亚哥！,"Go, Diego, Go!",2005,2005-09-06,US,美国,en,6.2,70,9.67,season_peak>=7.0,9.0,10001|10002|10003,动作|冒险|动画
+44586,series,外星邻居,The Neighbors,2012,2012-09-26,US,美国,en,6.3,88,9.57,season_peak>=7.0,7.4,10004|10006|10008|10009,喜剧|家庭|科幻|奇幻
+32730,series,惊世,The Event,2010,2010-09-20,US,美国,en,6.5,265,9.17,season_peak>=7.0,8.5,10001|10002|10007|10008|10009|10012,动作|冒险|悬疑|科幻|奇幻|剧情
+64437,series,外人止步,Outsiders,2016,2016-01-26,US,美国,en,6.5,141,9.06,season_peak>=7.0,7.8,10012,剧情
+39497,series,非常人贩：电视剧版,Transporter: The Series,2013,2013-01-04,CA,加拿大,en,6.0,145,8.98,season_peak>=7.0,7.0,10001|10002|10005|10012,动作|冒险|犯罪|剧情
+65227,series,圣路教,The Path,2016,2016-03-30,US,美国,en,6.4,156,8.91,season_peak>=7.0,7.1,10012,剧情
+44987,series,生活向前冲,Go On,2012,2012-08-08,US,美国,en,6.5,118,8.88,season_peak>=7.0,9.2,10004|10012,喜剧|剧情
+61789,variety,蛮野一家,Alaskan Bush People,2014,2014-05-06,US,美国,en,6.4,71,8.84,season_peak>=7.0,8.0,20002,真人秀
+85046,series,女大当自强,Shrill,2019,2019-03-15,US,美国,en,6.3,65,8.67,season_peak>=7.0,7.1,10004|10012,喜剧|剧情
+3478,anime,星球大战：伊沃克人,Ewoks,1985,1985-09-07,US,美国,en,6.0,52,8.59,yearly_vote_top50,4.7,10001|10002|10003|10008|10009,动作|冒险|动画|科幻|奇幻
+61725,series,天生冤家,The Odd Couple,2015,2015-02-19,US,美国,en,5.8,100,8.53,season_peak>=7.0,8.0,10004|10006,喜剧|家庭
+39354,series,不眠之夜,Up All Night,2011,2011-09-14,US,美国,en,6.0,62,8.47,season_peak>=7.0,8.0,10004|10006,喜剧|家庭
+50558,series,绑架危机,Crisis,2014,2014-03-16,US,美国,en,6.4,152,8.45,season_peak>=7.0,7.1,10001|10002|10007,动作|冒险|悬疑
+44983,series,纽约警察故事,Copper,2012,2012-10-11,US,美国,en,6.1,72,8.27,season_peak>=7.0,8.1,10001|10002|10012,动作|冒险|剧情
+64073,series,神秘校园,Class,2016,2016-10-22,GB,英国,en,6.4,127,8.12,season_peak>=7.0,7.2,10008|10009|10012,科幻|奇幻|剧情
+1469,series,猛禽小队,Birds of Prey,2002,2002-10-09,US,美国,en,6.2,98,7.88,yearly_vote_top50,6.0,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+51388,series,家有正太,About a Boy,2014,2014-02-22,US|GB,美国|英国,en|en,6.4,97,7.77,season_peak>=7.0,7.7,10004|10012,喜剧|剧情
+68315,series,迷雾,The Mist,2017,2017-06-22,US,美国,en,6.2,883,7.74,yearly_vote_top50,5.5,10007|10008|10009|10012,悬疑|科幻|奇幻|剧情
+60793,series,再造淑女,Selfie,2014,2014-09-30,US,美国,en,6.4,113,7.55,season_peak>=7.0,7.1,10004,喜剧
+58932,series,疯人疯语,The Crazy Ones,2013,2013-09-26,US,美国,en,6.2,132,7.53,season_peak>=7.0,7.1,10004,喜剧
+60789,anime,怪兽大战外星人,Monsters vs. Aliens,2013,2013-03-23,US,美国,en,6.3,60,7.42,season_peak>=7.0,8.0,10001|10002|10003|10004|10006|10008|10009,动作|冒险|动画|喜剧|家庭|科幻|奇幻
+60129,series,谜案追凶,Murder in the First,2014,2014-06-09,US,美国,en,5.8,108,7.39,season_peak>=7.0,7.9,10005|10007|10012,犯罪|悬疑|剧情
+63328,series,喜当爷,Grandfathered,2015,2015-09-29,US,美国,en,6.3,57,7.24,season_peak>=7.0,7.1,10004,喜剧
+58942,series,又见彩虹,The Michael J. Fox Show,2013,2013-09-26,US,美国,en,6.0,75,7.23,season_peak>=7.0,7.2,10004,喜剧
+6332,anime,浩克动画,The Incredible Hulk,1996,1996-09-08,US,美国,en,6.4,91,7.2,yearly_vote_top50,5.4,10001|10002|10003|10008|10009|10012,动作|冒险|动画|科幻|奇幻|剧情
+19033,series,恶魔之子,Damien,2016,2016-03-07,US,美国,en,6.2,154,7.15,season_peak>=7.0,7.0,10008|10009|10012,科幻|奇幻|剧情
+1862,series,My Two Dads,My Two Dads,1987,1987-09-20,US,美国,en,6.2,53,7.09,yearly_vote_top50,,10004,喜剧
+96335,series,留痕,Traces,2019,2019-12-09,GB,英国,en,6.4,57,7.05,season_peak>=7.0,8.0,10005|10007,犯罪|悬疑
+124897,series,Mr. Corman,Mr. Corman,2021,2021-08-06,US,美国,en,6.4,99,6.93,season_peak>=7.0,7.0,10004|10012,喜剧|剧情
+39553,series,疑踪,Missing,2012,2012-03-15,US,美国,en,6.2,94,6.89,season_peak>=7.0,8.0,10001|10002|10007|10012,动作|冒险|悬疑|剧情
+67439,series,劫数,Aftermath,2016,2016-09-27,CA,加拿大,en,5.8,115,6.85,season_peak>=7.0,7.2,10008|10009,科幻|奇幻
+69632,series,超级甜甜圈,Superior Donuts,2017,2017-02-02,US,美国,en,6.2,52,6.83,season_peak>=7.0,9.0,10004,喜剧
+77031,series,真我人生,Vida,2018,2018-05-06,US,美国,en,6.4,76,6.82,season_peak>=7.0,7.2,10012,剧情
+50628,series,智能缉凶,Intelligence,2014,2014-01-07,US,美国,en,6.5,244,6.79,season_peak>=7.0,7.6,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+10106,anime,Hong Kong Phooey,Hong Kong Phooey,1974,1974-09-07,US,美国,en,6.4,86,6.62,yearly_vote_top50|season_peak>=7.0,10.0,10003|10004,动画|喜剧
+1246,series,生化女战士,Bionic Woman,2007,2007-09-26,US,美国,en,6.4,128,6.6,season_peak>=7.0,7.3,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+32552,series,狼门血影,The Gates,2010,2010-06-20,US,美国,en,6.3,94,6.55,season_peak>=7.0,7.2,10007|10008|10009|10012,悬疑|科幻|奇幻|剧情
+5583,variety,Wipeout,Wipeout,2008,2008-06-28,US,美国,en,6.4,85,6.46,season_peak>=7.0,10.0,20002,真人秀
+82491,series,星际迷航：发现号之短途,Star Trek: Short Treks,2018,2018-10-03,US,美国,en,6.4,119,6.46,season_peak>=7.0,7.3,10001|10002|10008|10009,动作|冒险|科幻|奇幻
+3575,series,大西洋底来的人,Man from Atlantis,1977,1977-09-22,US,美国,en,6.4,80,6.43,yearly_vote_top50,6.5,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+32817,series,陌客,Persons Unknown,2010,2010-06-07,US,美国,en,6.4,107,6.41,season_peak>=7.0,7.5,10007|10012,悬疑|剧情
+67684,series,豺狼之吻,Incorporated,2016,2016-11-30,US,美国,en,6.3,164,6.35,season_peak>=7.0,7.0,10001|10002|10005|10008|10009,动作|冒险|犯罪|科幻|奇幻
+96567,series,内阁作战室,COBRA,2020,2020-01-17,GB,英国,en,5.9,63,6.3,season_peak>=7.0,7.6,10005|10012,犯罪|剧情
+5191,series,机械战警TV版,RoboCop: The Series,1994,1994-03-12,CA,加拿大,en,6.5,113,6.27,yearly_vote_top50,5.7,10001|10002|10005|10008|10009,动作|冒险|犯罪|科幻|奇幻
+62814,series,罪恶之家,The Family,2016,2016-03-03,US,美国,en,6.4,53,6.27,season_peak>=7.0,7.6,10007|10012,悬疑|剧情
+67960,series,妄执,Paranoid,2016,2016-09-22,GB,英国,en,6.3,106,6.23,season_peak>=7.0,7.3,10005|10007|10012,犯罪|悬疑|剧情
+75789,series,救我,Save Me,2018,2018-02-28,GB,英国,en,6.4,53,6.21,season_peak>=7.0,7.3,10005|10007|10012,犯罪|悬疑|剧情
+79412,series,防弹兄弟,Bulletproof,2018,2018-05-15,GB,英国,en,6.3,55,6.21,season_peak>=7.0,7.0,10001|10002|10005,动作|冒险|犯罪
+84112,series,女毒枭,Hache,2019,2019-11-01,ES,西班牙,es,6.4,52,6.19,season_peak>=7.0,7.6,10005|10012,犯罪|剧情
+58852,series,花瓶妻,Trophy Wife,2013,2013-09-24,US,美国,en,6.3,67,6.18,season_peak>=7.0,7.5,10004|10006,喜剧|家庭
+4621,series,Galactica 1980,Galactica 1980,1980,1980-01-27,US,美国,en,6.0,109,6.05,yearly_vote_top50,4.6,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+32843,series,老爸说脏话,$#*! My Dad Says,2010,2010-09-23,US,美国,en,6.0,69,6.03,season_peak>=7.0,10.0,10004,喜剧
+62120,series,千古掘密,Dig,2015,2015-03-05,US,美国,en,6.3,94,5.92,season_peak>=7.0,8.2,10007|10012,悬疑|剧情
+55083,series,人质,Hostages,2013,2013-09-23,US|SG,美国|新加坡,en,5.9,96,5.88,season_peak>=7.0,7.4,10012,剧情
+63891,series,终极玩家,The Player,2015,2015-09-24,US,美国,en,6.2,98,5.81,season_peak>=7.0,7.2,10001|10002|10005,动作|冒险|犯罪
+138561,series,亲缘,Kindred,2022,2022-12-13,US,美国,en,6.5,51,5.68,season_peak>=7.0,8.2,10008|10009|10012,科幻|奇幻|剧情
+65466,series,马赛城,Marseille,2016,2016-05-05,FR,法国,fr,6.2,72,5.66,season_peak>=7.0,7.0,10005|10012,犯罪|剧情
+71994,series,Extinct,Extinct,2017,2017-10-01,US,美国,en,6.1,54,5.66,season_peak>=7.0,7.3,10008|10009,科幻|奇幻
+79272,series,嫁接者,The Rook,2019,2019-06-30,US,美国,en,6.5,106,5.65,season_peak>=7.0,7.2,10007|10008|10009,悬疑|科幻|奇幻
+86129,series,节上生枝,Bless This Mess,2019,2019-04-16,US,美国,en,6.1,51,5.65,season_peak>=7.0,9.9,10004,喜剧
+72749,series,烈阳,Hard Sun,2018,2018-01-06,GB,英国,en,6.3,73,5.58,season_peak>=7.0,8.0,10005|10012,犯罪|剧情
+80308,series,模范警察,The Good Cop,2018,2018-09-21,US,美国,en,6.2,70,5.32,season_peak>=7.0,7.7,10004|10012,喜剧|剧情
+70390,series,那时那处,Somewhere Between,2017,2017-07-24,US,美国,en,6.4,99,5.3,season_peak>=7.0,7.9,10005|10012,犯罪|剧情
+3962,series,科幻大师,Masters of Science Fiction,2007,2007-08-04,US,美国,en,6.2,56,5.27,season_peak>=7.0,7.3,10008|10009|10012,科幻|奇幻|剧情
+60864,series,信使,The Messengers,2015,2015-04-17,US,美国,en,6.3,166,5.13,season_peak>=7.0,7.3,10001|10002|10007|10008|10009|10012,动作|冒险|悬疑|科幻|奇幻|剧情
+68052,series,畸变,Freakish,2016,2016-10-10,US,美国,en,6.4,69,5.02,season_peak>=7.0,7.9,10008|10009,科幻|奇幻
+6971,series,杀手十三：阴谋,XIII,2008,2008-10-06,FR,法国,fr,6.1,154,4.95,yearly_vote_top50|season_peak>=7.0,7.0,10001|10002|10005,动作|冒险|犯罪
+62127,series,铁拳,Marvel's Iron Fist,2017,2017-03-17,US,美国,en,6.5,2824,4.93,yearly_vote_top50,6.8,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+58810,series,海盗王国,Crossbones,2014,2014-05-30,US,美国,en,6.0,96,4.92,season_peak>=7.0,7.0,10012,剧情
+4745,anime,回到未来,Back to the Future,1991,1991-09-14,US,美国,en,6.3,52,4.87,yearly_vote_top50|season_peak>=7.0,8.2,10003|10008|10009,动画|科幻|奇幻
+107314,series,百战天虫,MacGruber,2021,2021-12-16,US,美国,en,6.0,60,4.66,season_peak>=7.0,7.0,10001|10002|10004,动作|冒险|喜剧
+1605,series,天堂的雷霆,Thunder in Paradise,1994,1994-03-25,US,美国,en,6.4,53,4.55,yearly_vote_top50|season_peak>=7.0,10.0,10001|10002,动作|冒险
+31420,series,唇唇欲动,Lip Service,2010,2010-10-12,GB,英国,en,6.4,52,4.5,season_peak>=7.0,7.0,10012,剧情
+72633,series,稳操胜券,She's Gotta Have It,2017,2017-11-23,US,美国,en,6.2,59,4.47,season_peak>=7.0,10.0,10004,喜剧
+67119,series,热点推手,Notorious,2016,2016-09-22,US,美国,en,6.1,59,4.41,season_peak>=7.0,8.3,10012,剧情
+207878,series,红玫瑰,Red Rose,2022,2022-08-15,GB,英国,en,6.3,126,4.37,season_peak>=7.0,8.5,10007|10012,悬疑|剧情
+72429,series,42小队：天罗地网,Unité 42,2017,2017-11-19,BE,比利时,fr,5.8,56,4.31,season_peak>=7.0,8.5,10005|10007|10012,犯罪|悬疑|剧情
+47323,series,冬日斜阳,Low Winter Sun,2013,2013-08-11,US,美国,en,6.2,57,4.14,season_peak>=7.0,7.3,10005|10012,犯罪|剧情
+133537,series,我的美丽室友,Pretty Smart,2021,2021-10-08,US,美国,en,6.3,84,4.11,season_peak>=7.0,10.0,10004|10012,喜剧|剧情
+47224,series,化身博士,Jekyll and Hyde,2015,2015-10-25,US|GB,美国|英国,en|en,6.4,54,4.1,season_peak>=7.0,7.5,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+126691,series,Prisionera De Amor,Prisionera De Amor,1994,1994-03-28,MX,墨西哥,es,6.4,57,4.0,yearly_vote_top50,,10022,其它
+63645,series,Agent X,Agent X,2015,2015-11-08,US,美国,en,5.8,62,3.97,season_peak>=7.0,7.0,10001|10002|10012,动作|冒险|剧情
+156812,series,生活与贝斯,Life & Beth,2022,2022-03-18,US,美国,en,6.2,59,3.9,season_peak>=7.0,7.5,10004|10012,喜剧|剧情
+155594,series,欢迎来到谋杀镇,Murderville,2022,2022-02-03,US,美国,en,6.4,141,3.79,season_peak>=7.0,7.9,10004|10005|10007,喜剧|犯罪|悬疑
+61863,series,甜心陷阱,Eye Candy,2015,2015-01-12,US,美国,en,6.4,83,3.73,season_peak>=7.0,7.9,10007|10012,悬疑|剧情
+41283,series,远古入侵：新世界,Primeval: New World,2012,2012-10-29,GB|CA,英国|加拿大,en|en,6.4,77,3.63,season_peak>=7.0,7.8,10001|10002|10008|10009|10012,动作|冒险|科幻|奇幻|剧情
+81704,variety,人间戏法,Magic for Humans,2018,2018-08-17,US,美国,en,6.4,64,3.52,season_peak>=7.0,7.3,20001|20002,喜剧|真人秀
+223400,series,天命所归,El elegido,2023,2023-08-16,MX,墨西哥,es,6.0,71,3.5,season_peak>=7.0,7.8,10008|10009|10012,科幻|奇幻|剧情
+130077,anime,风城酷阿姨,Chicago Party Aunt,2021,2021-09-17,US,美国,en,6.1,83,3.47,season_peak>=7.0,10.0,10003|10004,动画|喜剧
+135799,series,圣诞韵律,Christmas Flow,2021,2021-11-17,FR,法国,fr,6.4,51,3.41,season_peak>=7.0,8.0,10004,喜剧
+67134,series,爱在今天,No Tomorrow,2016,2016-10-04,US,美国,en,6.4,64,3.35,season_peak>=7.0,7.3,10004,喜剧
+104999,variety,岩浆来了,Floor Is Lava,2020,2020-06-19,US,美国,en,6.4,72,3.26,season_peak>=7.0,10.0,20002,真人秀
+94587,series,管他的圣诞快乐,Merry Happy Whatever,2019,2019-11-28,US,美国,en,6.4,100,3.02,season_peak>=7.0,7.1,10004,喜剧
+95442,series,小镇疑案,Deadwater Fell,2020,2020-01-10,GB,英国,en,6.1,94,2.45,season_peak>=7.0,7.7,10005|10012,犯罪|剧情
+129024,variety,帕丽斯·希尔顿：名媛私厨,Cooking with Paris,2021,2021-08-04,US,美国,en,6.4,57,1.6,season_peak>=7.0,8.0,20002,真人秀
+110290,series,妈妈们拍黄片,Mums Make Porn,2019,2019-03-20,GB,英国,en,6.4,859,1.07,yearly_vote_top50|season_peak>=7.0,10.0,10022,其它

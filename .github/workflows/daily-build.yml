@@ -63,6 +63,14 @@ jobs:
           key: i18n-data-${{ github.run_id }}
           restore-keys: i18n-data-
 
+      - name: 恢复豆瓣底册缓存
+        uses: actions/cache/restore@v4
+        id: cache-douban
+        with:
+          path: yingju-m1/data/douban.db.gz
+          key: douban-db-${{ github.run_id }}
+          restore-keys: douban-db-
+
       - name: 解压电影库
         run: |
           set -e
@@ -75,6 +83,18 @@ jobs:
           fi
           gunzip -f yingju-m1/data/mirror.db.gz
           ls -lh yingju-m1/data/mirror.db
+
+      - name: 解压豆瓣底册（缺失时回退仓库引导包）
+        run: |
+          set -e
+          if [ -f yingju-m1/data/douban.db.gz ]; then
+            echo "已从 Actions Cache 恢复豆瓣底册"
+          else
+            echo "缓存未命中，使用仓库引导包 bootstrap/douban.db.gz"
+            cp bootstrap/douban.db.gz yingju-m1/data/douban.db.gz
+          fi
+          gunzip -f yingju-m1/data/douban.db.gz
+          ls -lh yingju-m1/data/douban.db
 
       - name: 电影库增量更新（TMDB /movie/changes）
         run: |
@@ -90,24 +110,52 @@ jobs:
               print('- 本次变更 ID：%d / 通过：%d / 新增：%d / 更新：%d / 跳过：%d / 失败：%d' % r[5:11])
           PY
 
-      - name: 扩充豆瓣华语片库（增量对齐 + 打标）
+      # 豆瓣扩充链路拆成独立 step 互不连坐：单脚本异常不阻断后续快照重建与 KV 上传
+      - name: 扩充豆瓣华语片库 · 导入底册
+        continue-on-error: true
+        run: cd yingju-m1/pipeline && python3 import_douban_pool.py
+
+      - name: 扩充豆瓣华语片库 · 对齐与校验
+        continue-on-error: true
         run: |
           cd yingju-m1/pipeline
-          python3 import_douban_pool.py
           python3 align_douban.py
           python3 align_verify.py
+
+      - name: 生成待补拉清单（豆瓣对齐 + 票房救援 320 部）
+        run: |
+          cd yingju-m1/pipeline
           python3 - <<'PY'
           import os, sqlite3
           D = os.path.join('..', 'data')
           c = sqlite3.connect(os.path.join(D, 'douban.db'))
-          ids = sorted({r[0] for r in c.execute(
-              "select tmdb_id from douban_align where tmdb_id>0 and tier in ('high','medium')")})
-          need = [i for i in ids if not os.path.exists(os.path.join(D, 'raw', f'{i}.json'))]
+          ids = set()
+          try:
+              ids |= {r[0] for r in c.execute(
+                  "select tmdb_id from douban_align where tmdb_id>0 and tier in ('high','medium')")}
+          except sqlite3.Error as e:
+              print('douban_align 读取跳过:', e)
+          c.close()
+          # 票房 Top50 救援 320 部：raw/ 不入 git，每次 CI 补拉缺失详情，避免 raw_geo() 塌 other
+          rescue = os.path.join(D, 'boxoffice', 'boxoffice_rescue_ids.txt')
+          if os.path.isfile(rescue):
+              ids |= {int(x) for x in open(rescue, encoding='utf-8') if x.strip().isdigit()}
+          need = [i for i in sorted(ids) if not os.path.exists(os.path.join(D, 'raw', f'{i}.json'))]
           open(os.path.join(D, 'extend_fetch.txt'), 'w').write('\n'.join(map(str, need)))
-          print('待补拉', len(need), '部')
+          print('待补拉', len(need), '部（含票房救援补缺）')
           PY
+
+      - name: 扩充豆瓣华语片库 · 补拉 raw 与增量扩充
+        continue-on-error: true
+        run: |
+          cd yingju-m1/pipeline
           python3 fetch_extend.py
           python3 incremental_expand.py
+
+      - name: 扩充豆瓣华语片库 · 打标与冷启动
+        continue-on-error: true
+        run: |
+          cd yingju-m1/pipeline
           python3 tagging_rules.py
           python3 hy4_propagate.py
           python3 build_coldstart_imdb_douban.py
@@ -141,6 +189,29 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python3 yingju-m1/pipeline/build_region_map.py
+
+      - name: 校验救援数据完整性（电影 320 raw + 电视剧 170）
+        run: |
+          python3 - <<'PY'
+          import os, json
+          D = 'yingju-m1/data'
+          ids = [int(x) for x in open(os.path.join(D, 'boxoffice', 'boxoffice_rescue_ids.txt'), encoding='utf-8') if x.strip().isdigit()]
+          miss = [i for i in ids if not os.path.isfile(os.path.join(D, 'raw', f'{i}.json'))]
+          print('票房救援 raw 校验：%d/%d 就绪，缺失 %d' % (len(ids) - len(miss), len(ids), len(miss)))
+          tv_pkg = os.path.join(D, 'tv_eligibility', 'tv_eligibility_fallback_rescue.json')
+          tv_ids, tv_miss = [], []
+          if os.path.isfile(tv_pkg):
+              tv_ids = [int(x['id']) for x in json.load(open(tv_pkg, encoding='utf-8'))['items']]
+              have = {int(x['id']) for x in json.load(open('yingju-demo/cloud/snapshot/works_tv.json', encoding='utf-8'))['items'] if x.get('id')}
+              tv_miss = [i for i in tv_ids if i not in have]
+              print('电视剧救援校验：%d/%d 在 works_tv.json，缺失 %d' % (len(tv_ids) - len(tv_miss), len(tv_ids), len(tv_miss)))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('- 票房救援 320 部 raw：就绪 %d / 缺失 %d\n' % (len(ids) - len(miss), len(miss)))
+              if tv_pkg:
+                  f.write('- 电视剧救援 170 部：在库 %d / 缺失 %d\n' % (len(tv_ids) - len(tv_miss), len(tv_miss)))
+          if miss or tv_miss:
+              raise SystemExit('missing raw: %s ; missing tv: %s' % (','.join(map(str, miss[:20])), ','.join(map(str, tv_miss[:20]))))
+          PY
 
       - name: 重建云端快照（分语区宽进准入 + 同池分位，约 2 万部）
         env:
@@ -232,3 +303,14 @@ jobs:
         with:
           path: yingju-m1/data/i18n_raw.json
           key: i18n-data-${{ github.run_id }}
+
+      - name: 压缩并保存豆瓣底册缓存
+        run: |
+          gzip -9 -c yingju-m1/data/douban.db > yingju-m1/data/douban.db.gz
+          ls -lh yingju-m1/data/douban.db.gz
+
+      - name: 保存豆瓣底册缓存
+        uses: actions/cache/save@v4
+        with:
+          path: yingju-m1/data/douban.db.gz
+          key: douban-db-${{ github.run_id }}
