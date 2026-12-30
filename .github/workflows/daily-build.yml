@@ -152,6 +152,29 @@ jobs:
           python3 fetch_extend.py
           python3 incremental_expand.py
 
+      # B1 根治：raw/ 不入 git，CI 只有 mirror.db.gz 时 raw_geo() 静默塌成 other。
+      # 用 148KB 引导包展开全库原始 origin_country / original_language / production_countries
+      # 细项（仅补不存在的文件，不覆盖上面补拉的完整详情），保证重建快照语言/地区不塌库。
+      - name: 展开 raw 语言/地区引导细项（防 B1 塌 other）
+        run: |
+          python3 - <<'PY'
+          import gzip, json, os
+          D = 'yingju-m1/data/raw'
+          os.makedirs(D, exist_ok=True)
+          n = 0
+          with gzip.open('bootstrap/raw_geo.json.gz', 'rt', encoding='utf-8') as f:
+              for line in f:
+                  d = json.loads(line)
+                  p = os.path.join(D, str(d['id']) + '.json')
+                  if not os.path.exists(p):
+                      with open(p, 'w', encoding='utf-8') as o:
+                          json.dump(d, o, ensure_ascii=False)
+                      n += 1
+          print('已展开 raw 语言/地区细项 %d 份' % n)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('- 展开 raw 语言/地区细项：%d 份\n' % n)
+          PY
+
       - name: 扩充豆瓣华语片库 · 打标与冷启动
         continue-on-error: true
         run: |
