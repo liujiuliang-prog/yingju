@@ -9,11 +9,12 @@ def cfgKeystore = System.getenv('SIGNING_KEYSTORE')
 def cfgStorePass = System.getenv('SIGNING_PASSWORD') ?: 'android'
 def cfgKeyAlias = System.getenv('SIGNING_ALIAS') ?: 'androiddebugkey'
 def cfgKeyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: cfgStorePass
-// M1：签名固定方案 B（CN=Pinwei Fixed Test ... L=Beijing，证书 SHA-256 3443cf9d…3816）。
-// 优先用 CI/环境变量注入的 B keystore；本地固定路径默认指向 B，旧 A（L=Shenzhen）仅在显式指定时启用。
+// M1：签名与线上 2.47.0 / 2.46.0 / 手机 v1.0.50 保持一致（CN=Pinwei Fixed Test ... L=Shenzhen，
+// 证书 SHA-256 4a9e155c…9bc5），保证用户电视可直接覆盖升级、无需卸载。
+// CI 通过 SIGNING_KEYSTORE 注入同签名 keystore；本地默认路径仅用于开发冒烟。
 def fixedTestKeystore = '/opt/pinwei-signing/pinwei-fixed-test-b.jks'
 def effectiveKeystore = cfgKeystore ?: (new File(fixedTestKeystore).exists() ? fixedTestKeystore : null)
-def expectedSigningSha256 = '3443cf9d51ae067c812e701a6664da91e3c3328b22b8229695c111ac81603816'
+def expectedSigningSha256 = '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5'
 
 android {
     namespace 'com.truegrid.pinwei.tvnative'
@@ -24,8 +25,8 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        versionCode 55
-        versionName '2.47.0'
+        versionCode 56
+        versionName '2.48.0'
         // 配对码显示口径（用户已定）：测试版显示，正式版改为 false 隐藏。
         buildConfigField "boolean", "SHOW_PAIR_CODE", "true"
     }
@@ -118,10 +119,10 @@ dependencies {
 }
 
 
-// M1：出包前签名指纹防呆校验（方案 B 固定，杜绝 A/B 交替导致无法覆盖安装）
+// M1：出包前签名指纹防呆校验（与线上固定签名一致，杜绝 A/B 交替导致无法覆盖安装）
 tasks.register('verifySigningFingerprint') {
     group = 'verification'
-    description = '校验当前 keystore 证书 SHA-256 是否为方案 B（3443cf9d…3816）'
+    description = '校验当前 keystore 证书 SHA-256 是否为线上固定签名（4a9e155c…9bc5）'
     doLast {
         if (effectiveKeystore == null) {
             logger.lifecycle('[signing] 未配置 keystore，将使用 Android 默认 debug 签名')
@@ -139,8 +140,8 @@ tasks.register('verifySigningFingerprint') {
         def digest = (text =~ /(?i)SHA256:\s*([0-9A-Fa-f:]{59,})/).collect { it[1].replace(':', '').toLowerCase() }
         logger.lifecycle("[signing] keystore=${effectiveKeystore} alias=${cfgKeyAlias} sha256=${digest}")
         if (result.exitValue != 0 || !sha) {
-            throw new GradleException("[signing] 签名不符方案 B（期望 ${expectedSigningSha256}）。请注入方案 B keystore 或检查 SIGNING_KEYSTORE。")
+            throw new GradleException("[signing] 签名不符线上固定签名（期望 ${expectedSigningSha256}）。请注入线上同签名 keystore 或检查 SIGNING_KEYSTORE。")
         }
-        logger.lifecycle('[signing] OK: 方案 B 固定测试签名')
+        logger.lifecycle('[signing] OK: 线上固定测试签名')
     }
 }

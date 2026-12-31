@@ -947,7 +947,8 @@ async def user_marks_full(env, uid):
     v1.64 性能优化：随响应一次性带上每条标记的轻量 card（电影），
     前端无需再对每个标记串行请求 /v1/movies/{id}（N+1，30 部要 15~60 秒）。
     复用 light_ctx 已加载的 film 快照 by_id + brief()，不额外读 KV。
-    剧集标记为负 id，不在 film 快照，card 留空由前端逐个兜底（通常极少）。
+    剧集标记为负 id（-tmdb_id）：补 work_type 并从 0.43MB 轻快照 works_data 取 brief，
+    不再让前端显示「作品 #-12345」或因为缺 work_type 永远进不了「喜欢的电视剧」（2.47-3）。
     """
     ms = await marks_of(env, uid)
     ws = await watched_of(env, uid)
@@ -960,9 +961,28 @@ async def user_marks_full(env, uid):
         dn = domain_names(meta)
     except Exception as _ce:
         print("marks/full card ctx failed:", _ce)
+    # 仅当存在剧集标记时加载一次剧集轻快照（进程内缓存、约 0.43MB、零网络请求）
+    tv_by_neg = {}
+    if any(int(mid) < 0 for mid in set(ms) | set(ws)):
+        try:
+            wd = await works_data(env)
+            tv_by_neg = {-int(x["id"]): x for x in (wd.get("items") or [])
+                         if int(x.get("id") or 0) > 0}
+        except Exception as _ce:
+            print("marks/full tv card ctx failed:", _ce)
     items = []
     def _with_card(item, mid):
-        src = by_id.get(int(mid)) if (isinstance(mid, int) and mid > 0) else None
+        k = int(mid)
+        if k < 0:
+            m = tv_by_neg.get(k)
+            item["work_type"] = (m.get("type") or "series") if m else "series"
+            if m is not None:
+                try:
+                    item["card"] = work_brief(m, "zh")
+                except Exception:
+                    pass
+            return item
+        src = by_id.get(k) if isinstance(mid, int) and k > 0 else None
         if src is not None:
             try:
                 item["card"] = brief(src, dn, "zh")

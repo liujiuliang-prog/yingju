@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import com.truegrid.pinwei.tvnative.data.AuthState
 import com.truegrid.pinwei.tvnative.data.FilterSpec
 import com.truegrid.pinwei.tvnative.data.MainViewModel
+import com.truegrid.pinwei.tvnative.data.MarkedWork
 import com.truegrid.pinwei.tvnative.data.TasteGraph
 import com.truegrid.pinwei.tvnative.data.WorkItem
 import kotlinx.coroutines.delay
@@ -815,11 +816,14 @@ fun LibraryScreen(
 
     val filtered = remember(tab, browse.markedWorks) {
         // R31：所有分组统一排除 not_watch（不进显示的库；后端记录与推荐降权不受影响）
+        // liu 8223879346 四态 + 8242577915（2.47-3）：「喜欢」= want_watch（喜欢）+ favorite（超爱），
+        // 两者均为正向偏好，详情页/测试页的四向评价与库页分桶口径必须一致。
         val base = browse.markedWorks.filter { it.state != "not_watch" }
+        val liked = { it: MarkedWork -> it.state == "want_watch" || it.state == "favorite" }
         when (tab) {
-            "like_movie" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "movie" }
-            "like_series" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "series" }
-            "like_variety" -> base.filter { it.state == "want_watch" && it.workTypeBucket() == "variety" }
+            "like_movie" -> base.filter { liked(it) && it.workTypeBucket() == "movie" }
+            "like_series" -> base.filter { liked(it) && it.workTypeBucket() == "series" }
+            "like_variety" -> base.filter { liked(it) && it.workTypeBucket() == "variety" }
             "liked_actors", "liked_directors" -> emptyList()
             else -> emptyList()   // M12：无「全部」分组，任何未知 key 不混排
         }.map { it.work }

@@ -506,4 +506,53 @@ class R20ToR31Round3RegressionTest {
         assertEquals("series", MarkedWork(work = work(4, "d", "series")).workTypeBucket())
         assertEquals("variety", MarkedWork(work = work(5, "e", "variety")).workTypeBucket())
     }
+
+    /** liu 8242577915 (2.47-3)：四态 favorite 与电视剧负 id 必须进入「喜欢」库分桶 */
+    @Test
+    fun libraryLikesIncludeFourStateFavoriteAndNegativeSeriesId() {
+        val favMovie = work(11, "超爱电影", "movie")
+        val neutralMovie = work(12, "一般电影", "movie")
+        val favSeries = work(-101, "超爱剧集", "series")
+        val likeSeries = work(-102, "喜欢剧集负ID", "series")
+        val vm = vm().apply {
+            seedAuthForTest(AuthState(user = UserProfile(userId = "u1", username = "tester"), token = "t1"))
+            seedBrowseForTest(
+                BrowseState(
+                    works = listOf(favMovie, neutralMovie, favSeries, likeSeries),
+                    markedWorks = listOf(
+                        MarkedWork(work = favMovie, state = "favorite", watched = false),
+                        MarkedWork(work = neutralMovie, state = "neutral", watched = false),
+                        MarkedWork(work = favSeries, state = "favorite", watched = false),
+                        MarkedWork(work = likeSeries, state = "want_watch", watched = false),
+                    ),
+                    loading = false,
+                )
+            )
+        }
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1280.dp, 720.dp)) {
+                    LibraryScreen(
+                        vm = vm,
+                        auth = AuthState(user = UserProfile(userId = "u1", username = "tester"), token = "t1"),
+                        onOpenDetail = {},
+                        onScanLogin = {},
+                        onPasswordLogin = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText(I18n.t(UiLang.ZH, "lib_like_movie")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("超爱电影").assertExists()
+        rule.onAllNodesWithContentDescriptionCompat("一般电影").assertCountEquals(0)
+        rule.onAllNodesWithContentDescriptionCompat("超爱剧集").assertCountEquals(0)
+
+        rule.onNodeWithText(I18n.t(UiLang.ZH, "lib_like_series")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("超爱剧集").assertExists()
+        rule.onNodeWithContentDescription("喜欢剧集负ID").assertExists()
+        rule.onAllNodesWithContentDescriptionCompat("超爱电影").assertCountEquals(0)
+    }
 }

@@ -801,8 +801,16 @@ object ApiClient {
                     // card 是 brief，id 用 movie_id 兜底（剧集 card 可能缺 id）
                     parseOne(card).copy(id = card.optLong("id", o.optLong("movie_id", 0)))
                 } else {
-                    // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）
-                    parseOne(o).copy(title = "作品 #${o.optLong("movie_id", 0)}")
+                    // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）。
+                    // 剧集标记为负 id（-tmdb_id），外层可能缺 work_type：兜底 series，
+                    // 否则库页 workTypeBucket() 为空，电视剧永远不进「喜欢的电视剧」（2.47-3）。
+                    val mid = o.optLong("movie_id", 0)
+                    parseOne(o).copy(
+                        title = "作品 #$mid",
+                        workType = o.optString("work_type").takeIf { it.isNotBlank() }
+                            ?: o.optString("type").takeIf { it.isNotBlank() }
+                            ?: if (mid < 0) "series" else null,
+                    )
                 }
                 MarkedWork(
                     work = work,

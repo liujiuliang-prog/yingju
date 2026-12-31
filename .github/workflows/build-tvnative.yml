@@ -75,9 +75,11 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: M1 签名指纹防呆（方案 B 固定）
+      - name: M1 签名指纹防呆（与线上 2.47.0 固定签名一致）
         env:
-          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '3443cf9d51ae067c812e701a6664da91e3c3328b22b8229695c111ac81603816' }}
+          # 线上 2.47.0 / 2.46.0 / v1.0.50 实际签名（CN=Pinwei Fixed Test ... L=Shenzhen），
+          # 与用户电视已装包同签名可直接覆盖升级；仓库变量 EXPECTED_SIGNING_SHA256 可覆盖。
+          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5' }}
         run: |
           ACTUAL=$(keytool -list -v -keystore "$SIGNING_KEYSTORE" \
             -storepass "$SIGNING_PASSWORD" -alias "$SIGNING_ALIAS" \
@@ -85,7 +87,7 @@ jobs:
           echo "[signing] 实际证书 SHA-256=$ACTUAL"
           echo "[signing] 期望证书 SHA-256=$EXPECTED_SHA"
           if [ "$ACTUAL" != "$EXPECTED_SHA" ]; then
-            echo "::error::签名不符方案 B，禁止出包：请把方案 B keystore 写入 ANDROID_SIGNING_B64；若 PM 已拍板改用其他固定签名，请更新仓库变量 EXPECTED_SIGNING_SHA256。"
+            echo "::error::签名不符线上固定签名，禁止出包：请把线上同签名 keystore 写入 ANDROID_SIGNING_B64；若 PM 已拍板改用其他固定签名，请更新仓库变量 EXPECTED_SIGNING_SHA256。"
             exit 1
           fi
           echo "[signing] OK: 固定签名一致，允许出包"
@@ -102,10 +104,15 @@ jobs:
           OUT=android/tvnative/build/outputs/apk/release
           APK=$(find "$OUT" -name '*.apk' | head -1)
           test -n "$APK" || { echo "未找到 tvnative APK"; exit 1; }
+          VER=$(grep -oE "versionName '[0-9.]+'" android/tvnative/build.gradle | head -1 | sed -E "s/.*'([^']+)'.*/\1/")
+          test -n "$VER" || { echo "未读到 versionName"; exit 1; }
+          NAME="pinwei-tvnative-v${VER}.apk"
           mkdir -p apk-out
-          cp "$APK" apk-out/pinwei-tvnative-v2.0.0.apk
-          echo "path=apk-out/pinwei-tvnative-v2.0.0.apk" >> $GITHUB_OUTPUT
-          echo "size=$(stat -c%s apk-out/pinwei-tvnative-v2.0.0.apk)" >> $GITHUB_OUTPUT
+          cp "$APK" "apk-out/$NAME"
+          echo "path=apk-out/$NAME" >> $GITHUB_OUTPUT
+          echo "name=$NAME" >> $GITHUB_OUTPUT
+          echo "version=$VER" >> $GITHUB_OUTPUT
+          echo "size=$(stat -c%s "apk-out/$NAME")" >> $GITHUB_OUTPUT
 
       - name: 上传原生 TV APK
         uses: actions/upload-artifact@v4
@@ -118,5 +125,6 @@ jobs:
         run: |
           echo "✅ 原生 Compose for TV 应用构建成功" >> $GITHUB_STEP_SUMMARY
           echo "- 包名：com.truegrid.pinwei.tvnative" >> $GITHUB_STEP_SUMMARY
-          echo "- 文件：pinwei-tvnative-v2.0.0.apk（${{ steps.apk.outputs.size }} 字节）" >> $GITHUB_STEP_SUMMARY
+          echo "- 版本：${{ steps.apk.outputs.version }}（versionCode 见 build.gradle）" >> $GITHUB_STEP_SUMMARY
+          echo "- 文件：${{ steps.apk.outputs.name }}（${{ steps.apk.outputs.size }} 字节）" >> $GITHUB_STEP_SUMMARY
           echo "- 签名：${{ secrets.ANDROID_SIGNING_B64 != '' && '正式 keystore' || 'debug 签名（测试包）' }}" >> $GITHUB_STEP_SUMMARY

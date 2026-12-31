@@ -98,9 +98,10 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: M1 签名指纹防呆（方案 B 固定）
+      - name: M1 签名指纹防呆（与线上 1.0.50 固定签名一致）
         env:
-          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '3443cf9d51ae067c812e701a6664da91e3c3328b22b8229695c111ac81603816' }}
+          # 线上 v1.0.50 / TV 2.47.0 实际签名（CN=Pinwei Fixed Test ... L=Shenzhen）
+          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5' }}
         run: |
           ACTUAL=$(keytool -list -v -keystore "$SIGNING_KEYSTORE" \
             -storepass "$SIGNING_PASSWORD" -alias "$SIGNING_ALIAS" \
@@ -108,7 +109,7 @@ jobs:
           echo "[signing] 实际证书 SHA-256=$ACTUAL"
           echo "[signing] 期望证书 SHA-256=$EXPECTED_SHA"
           if [ "$ACTUAL" != "$EXPECTED_SHA" ]; then
-            echo "::error::签名不符方案 B，禁止出包：请把方案 B keystore 写入 ANDROID_SIGNING_B64；若 PM 已拍板改用其他固定签名，请更新仓库变量 EXPECTED_SIGNING_SHA256。"
+            echo "::error::签名不符线上固定签名，禁止出包：请把线上同签名 keystore 写入 ANDROID_SIGNING_B64；若 PM 已拍板改用其他固定签名，请更新仓库变量 EXPECTED_SIGNING_SHA256。"
             exit 1
           fi
           echo "[signing] OK: 固定签名一致，允许出包"
