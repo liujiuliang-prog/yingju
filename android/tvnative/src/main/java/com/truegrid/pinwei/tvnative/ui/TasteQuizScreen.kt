@@ -300,7 +300,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TvButton(
+                TasteButton(
                     t("back"),
                     onClick = {
                         if (step > 1) goPrevStep() else onBack()
@@ -435,6 +435,34 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 }
 
+
+/** 测试页统一按钮：选中即确认 / 单击即执行（liu 2.48-9 口径），遥控器 OK 同样生效 */
+@Composable
+private fun TasteButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    focusRequester: FocusRequester? = null,
+    onFocusChanged: (Boolean) -> Unit = {},
+    selected: Boolean = false,
+    onFocused: (() -> Unit)? = null,
+) {
+    TvButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        primary = primary,
+        enabled = enabled,
+        focusRequester = focusRequester,
+        onFocusChanged = onFocusChanged,
+        selected = selected,
+        onFocused = onFocused,
+        instantClick = true,
+    )
+}
+
 /** 搜索词归一化（2.48-4）：NFKC 全角转半角 + 连续空白（含全角空格）折叠为单空格 + 去首尾 */
 internal fun normalizeTasteQuery(raw: String): String {
     val nfkc = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFKC)
@@ -543,11 +571,11 @@ private fun GenderStep(
         items(options, key = { it.first }) { (value, fallback) ->
             val key = "taste_gender_$value"
             val label = opt(key).takeIf { it != key } ?: fallback
-            TvButton(label, selected = value == selected, onClick = { onPick(value) })
+            TasteButton(label, selected = value == selected, onClick = { onPick(value) })
         }
         item {
             Spacer(Modifier.height(8.dp))
-            TvButton(t("taste_continue"), primary = true, enabled = selected.isNotBlank(), onClick = onNext)
+            TasteButton(t("taste_continue"), primary = true, enabled = selected.isNotBlank(), onClick = onNext)
         }
     }
 }
@@ -563,11 +591,11 @@ private fun AgeStep(
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(options, key = { it.first }) { (value, fallback) ->
             val label = opt("age_$value").takeIf { it != "age_$value" } ?: fallback
-            TvButton(label, selected = value == selected, onClick = { onPick(value) })
+            TasteButton(label, selected = value == selected, onClick = { onPick(value) })
         }
         item {
             Spacer(Modifier.height(8.dp))
-            TvButton(t("taste_continue"), primary = true, enabled = selected != null, onClick = onNext)
+            TasteButton(t("taste_continue"), primary = true, enabled = selected != null, onClick = onNext)
         }
     }
 }
@@ -611,7 +639,7 @@ private fun GenreStep(
                         "dislike" -> " · $dislikeLabel"
                         else -> ""
                     }
-                    TvButton(
+                    TasteButton(
                         text = prefix + genreLabel(id, fallback) + suffix,
                         selected = st != null,
                         primary = st == "love",
@@ -622,7 +650,7 @@ private fun GenreStep(
         }
         item {
             Spacer(Modifier.height(6.dp))
-            TvButton(t("taste_continue"), primary = true, onClick = onNext)
+            TasteButton(t("taste_continue"), primary = true, onClick = onNext)
         }
     }
 }
@@ -645,7 +673,7 @@ private fun CountryStep(
                 options.forEach { (value, fallback) ->
                     val key = "country_$value"
                     val label = opt(key).takeIf { it != key } ?: fallback
-                    TvButton(
+                    TasteButton(
                         text = label,
                         selected = value in picked,
                         primary = value in picked,
@@ -656,7 +684,7 @@ private fun CountryStep(
         }
         item {
             Spacer(Modifier.height(6.dp))
-            TvButton(t("taste_continue"), primary = true, onClick = onNext)
+            TasteButton(t("taste_continue"), primary = true, onClick = onNext)
         }
     }
 }
@@ -696,7 +724,7 @@ private fun InputStep(
     StepHeader("taste_step_input", "taste_multi_hint")
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf("movie", "tv", "actor", "director").forEach { key ->
-            TvButton(
+            TasteButton(
                 inputTabLabel(key),
                 selected = tab == key,
                 primary = tab == key,
@@ -704,7 +732,7 @@ private fun InputStep(
             )
         }
         Spacer(Modifier.width(8.dp))
-        TvButton(t("taste_continue"), primary = true, enabled = !searching, onClick = onNext)
+        TasteButton(t("taste_continue"), primary = true, enabled = !searching, onClick = onNext)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         TextField(
@@ -721,7 +749,7 @@ private fun InputStep(
                 cursorColor = TvSpec.Accent,
             ),
         )
-        TvButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
+        TasteButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
     }
     if (movies.isNotEmpty() || series.isNotEmpty() || actors.isNotEmpty() || directors.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -820,7 +848,7 @@ private fun GuessStep(
             "${t("taste_submit")}（${feedback.size}）",
             color = TvSpec.Text, fontSize = fs(20f),
         )
-        TvButton(t("taste_submit"), primary = true, onClick = onSubmit)
+        TasteButton(t("taste_submit"), primary = true, onClick = onSubmit)
         return
     }
     val c = candidates[index]
@@ -898,7 +926,7 @@ private fun GuessStep(
         }
         item(key = "actions_$mid") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvButton(
+                TasteButton(
                     if (index + 1 >= candidates.size) t("taste_submit") else t("taste_next"),
                     primary = true,
                     onClick = if (index + 1 >= candidates.size) onSubmit else onAdvance,

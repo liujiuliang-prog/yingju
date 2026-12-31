@@ -84,6 +84,8 @@ internal fun TvButton(
     selected: Boolean = false,
     // R44：焦点移入即生效（选项类按钮免按 OK）
     onFocused: (() -> Unit)? = null,
+    // liu 8246465661（2.48-9）：测试页等「选中即确认」场景，鼠标单击即执行，不走两段式
+    instantClick: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
     // R44/R57 统一视觉语法：focused 是唯一显著态（细白/深墨描边 + 高亮加粗文字 + 轻微放大）；
@@ -127,7 +129,10 @@ internal fun TvButton(
             onFocusChanged(it.isFocused)
             if (it.isFocused && !was) onFocused?.invoke()
         }
-        .clickableTvRequester(enabled = enabled, onClick = onClick)
+        .then(
+            if (instantClick) Modifier.clickable(enabled = enabled, onClick = onClick)
+            else Modifier.clickableTvRequester(enabled = enabled, onClick = onClick)
+        )
     Row(mod, verticalAlignment = Alignment.CenterVertically) {
         if (selected) {
             Box(
