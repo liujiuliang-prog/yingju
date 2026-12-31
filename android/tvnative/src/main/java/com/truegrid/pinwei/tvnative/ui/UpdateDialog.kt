@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -44,6 +45,19 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.truegrid.pinwei.tvnative.data.AppUpdateInfo
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val TAG = "PinweiTvUpdate"
+
+/** 本次下载任务：DownloadManager 任务 id 与最终 APK 文件一一绑定，完成后按真实路径拉起安装确认 */
+private data class PendingInstall(val id: Long, val file: File)
 
 /**
  * APP 更新弹窗（全屏模态，覆盖在任意页面之上）。
@@ -75,37 +89,29 @@ fun UpdateDialog(
     // 在 Composable 作用域解析文案，再以纯字符串传给广播与下载辅助函数
     val msgStarted = t("download_started")
     val msgNoBrowser = t("download_no_browser")
+    val msgNoApk = t("download_no_apk")
+    val msgFailed = t("download_failed")
+    val msgNoInstaller = t("download_no_installer")
     val msgNoPermission = t("download_no_permission")
-    val msgFailed = t("update_check_failed")
 
-    val downloadId = remember { mutableStateOf(-1L) }
-    DisposableEffect(Unit, apkName, msgFailed, msgNoPermission) {
+    val pending = remember { mutableStateOf<PendingInstall?>(null) }
+    val downloadScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+    DisposableEffect(Unit) { onDispose { downloadScope.cancel() } }
+    DisposableEffect(Unit, apkName, msgFailed, msgNoInstaller, msgNoPermission) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
                 val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
-                if (id < 0 || id != downloadId.value) return
+                val p = pending.value ?: return
+                if (id < 0 || id != p.id) return
                 val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return
                 val downloaded = dm.getUriForDownloadedFile(id)
-                if (downloaded == null) {
+                // 下载服务返回空且目标文件不存在时，才是真下载失败；不再误报「没有可用浏览器」
+                if (downloaded == null && !(p.file.exists() && p.file.length() > 0L)) {
+                    Log.w(TAG, "download complete without apk: id=$id")
                     Toast.makeText(ctx, msgFailed, Toast.LENGTH_LONG).show()
                     return
                 }
-                try {
-                    val file = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                        apkName,
-                    )
-                    val shared = if (file.exists()) {
-                        FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
-                    } else downloaded
-                    val install = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(shared, "application/vnd.android.package-archive")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    ctx.startActivity(install)
-                } catch (e: Exception) {
-                    Toast.makeText(ctx, msgNoPermission, Toast.LENGTH_LONG).show()
-                }
+                launchInstall(ctx, p.file, msgNoPermission, msgNoInstaller)
             }
         }
         context.registerReceiver(receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE))
@@ -159,8 +165,9 @@ fun UpdateDialog(
                     focusRequester = primaryRequester,
                     onClick = {
                         startDirectDownload(
-                            context, info, apkName, msgStarted, msgNoBrowser, msgNoPermission,
-                        ) { id -> downloadId.value = id }
+                            context, info, apkName, msgStarted, msgNoApk, msgNoPermission,
+                            msgFailed, msgNoInstaller, downloadScope,
+                        ) { p -> pending.value = p }
                     },
                 )
                 TvButton(
@@ -176,52 +183,152 @@ fun UpdateDialog(
     }
 }
 
-/** TV 本机直接下载 APK 并拉起系统安装器；权限不足时引导开启未知来源或改走二维码 */
+/**
+ * TV 本机直接下载升级包 → 完成后拉起系统安装确认。
+ * 与浏览器无关：只走 DownloadManager（公共目录优先，失败降级私有目录），
+ * 再失败用应用内直连下载兜底；每一步失败都给真实原因，不再误报「没有可用浏览器」。
+ */
 private fun startDirectDownload(
     context: Context,
     info: AppUpdateInfo,
     apkName: String,
     msgStarted: String,
-    msgNoBrowser: String,
+    msgNoApk: String,
     msgNoPermission: String,
-    onEnqueued: (Long) -> Unit,
+    msgFailed: String,
+    msgNoInstaller: String,
+    scope: CoroutineScope,
+    onPending: (PendingInstall) -> Unit,
 ) {
     val url = info.apkUrl
-    if (url.isBlank()) {
-        Toast.makeText(context, msgNoBrowser, Toast.LENGTH_LONG).show()
+    if (url.isBlank() || !(url.startsWith("http://") || url.startsWith("https://"))) {
+        Toast.makeText(context, msgNoApk, Toast.LENGTH_LONG).show()
         return
     }
     if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
         Toast.makeText(context, msgNoPermission, Toast.LENGTH_LONG).show()
-        try {
+        runCatching {
             context.startActivity(
                 Intent(
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:${context.packageName}"),
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
-        } catch (e: Exception) {
-            // 部分 TV 无此设置页：用户可按提示用手机扫码下载
         }
         return
     }
+    val publicFile = File(
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), apkName,
+    )
+    val privateDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.cacheDir
+    val privateFile = File(privateDir, apkName)
+
     val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-    if (dm == null) {
-        Toast.makeText(context, msgNoBrowser, Toast.LENGTH_LONG).show()
+    if (dm != null) {
+        val req = DownloadManager.Request(Uri.parse(url)).apply {
+            setTitle("品味 TV ${info.latestVersion}")
+            setDescription(msgStarted)
+            setMimeType("application/vnd.android.package-archive")
+            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        }
+        val attempts = listOf<Pair<File, () -> Unit>>(
+            publicFile to {
+                if (publicFile.exists()) publicFile.delete()
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, apkName)
+            },
+            privateFile to {
+                if (privateFile.exists()) privateFile.delete()
+                req.setDestinationUri(Uri.fromFile(privateFile))
+            },
+        )
+        for ((idx, attempt) in attempts.withIndex()) {
+            try {
+                attempt.second()
+                onPending(PendingInstall(dm.enqueue(req), attempt.first))
+                Toast.makeText(context, msgStarted, Toast.LENGTH_LONG).show()
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "DownloadManager enqueue path[$idx] failed: ${e.javaClass.simpleName} ${e.message}", e)
+            }
+        }
+    } else {
+        Log.w(TAG, "DownloadManager unavailable on this TV ROM")
+    }
+    // DownloadManager 不可用或公共/私有目录都入队失败 → 应用内直连下载到私有目录
+    Toast.makeText(context, msgStarted, Toast.LENGTH_LONG).show()
+    scope.launch {
+        val ok = withContext(Dispatchers.IO) { downloadApkDirect(url, privateFile) }
+        if (ok) launchInstall(context, privateFile, msgNoPermission, msgNoInstaller)
+        else Toast.makeText(context, msgFailed, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** 下载完成后拉起系统安装确认；无安装程序或权限不足时给明确原因 */
+private fun launchInstall(
+    context: Context,
+    file: File,
+    msgNoPermission: String,
+    msgNoInstaller: String,
+) {
+    if (!file.exists() || file.length() <= 0L) {
+        Toast.makeText(context, msgNoInstaller, Toast.LENGTH_LONG).show()
         return
     }
-    val req = DownloadManager.Request(Uri.parse(url)).apply {
-        setTitle("品味 TV ${info.latestVersion}")
-        setDescription(msgStarted)
-        setMimeType("application/vnd.android.package-archive")
-        setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, apkName)
-        setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+    if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+        Toast.makeText(context, msgNoPermission, Toast.LENGTH_LONG).show()
+        runCatching {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${context.packageName}"),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        return
     }
-    try {
-        onEnqueued(dm.enqueue(req))
-        Toast.makeText(context, msgStarted, Toast.LENGTH_LONG).show()
+    val uri = try {
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     } catch (e: Exception) {
-        Toast.makeText(context, msgNoBrowser, Toast.LENGTH_LONG).show()
+        Log.w(TAG, "FileProvider uri failed: ${e.javaClass.simpleName}", e)
+        Toast.makeText(context, msgNoInstaller, Toast.LENGTH_LONG).show()
+        return
+    }
+    val install = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    if (install.resolveActivity(context.packageManager) == null) {
+        Toast.makeText(context, msgNoInstaller, Toast.LENGTH_LONG).show()
+        return
+    }
+    runCatching { context.startActivity(install) }.onFailure {
+        Log.w(TAG, "start installer failed: ${it.javaClass.simpleName}", it)
+        Toast.makeText(context, msgNoInstaller, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** DownloadManager 彻底不可用时的直连下载：先写 .part，成功后原子改名，避免半包被安装 */
+private fun downloadApkDirect(url: String, target: File): Boolean {
+    val tmp = File(target.parentFile, target.name + ".part")
+    var conn: HttpURLConnection? = null
+    return try {
+        if (tmp.exists()) tmp.delete()
+        conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 30000
+            instanceFollowRedirects = true
+            requestMethod = "GET"
+        }
+        if (conn.responseCode != HttpURLConnection.HTTP_OK) return false
+        conn.inputStream.use { input -> tmp.outputStream().use { out -> input.copyTo(out, 64 * 1024) } }
+        if (tmp.length() <= 0L) return false
+        if (target.exists()) target.delete()
+        tmp.renameTo(target)
+    } catch (e: Exception) {
+        Log.w(TAG, "direct apk download failed: ${e.javaClass.simpleName} ${e.message}", e)
+        false
+    } finally {
+        conn?.disconnect()
     }
 }
 

@@ -765,6 +765,10 @@ object I18n {
         "update_current_latest" to listOf("当前 %1\$s  ·  最新 %2\$s（%3\$s）", "目前 %1\$s  ·  最新 %2\$s（%3\$s）", "Current %1\$s · Latest %2\$s (%3\$s)", "現在 %1\$s · 最新 %2\$s（%3\$s）", "현재 %1\$s · 최신 %2\$s(%3\$s)"),
         "update_forced_hint" to listOf("此版本为强制更新，请完成升级后使用", "此版本為強制更新，請完成升級後使用", "This is a mandatory update — please upgrade to continue", "このバージョンは必須更新です。アップグレード後にご利用ください", "필수 업데이트입니다. 업그레이드 후 사용하세요"),
         "update_later" to listOf("稍后更新", "稍後更新", "Later", "後で更新", "나중에 업데이트"),
+        // ---- 本机直接下载安装的真实失败原因（不再误报「没有可用浏览器」）----
+        "download_no_apk" to listOf("升级包地址暂未下发，请用手机扫码下载", "升級包位址暫未下發，請用手機掃碼下載", "Update package URL unavailable — scan with your phone", "更新パッケージのURLが未設定です。スマホでスキャンしてください", "업데이트 패키지 주소가 없어 휴대폰으로 스캔해 주세요"),
+        "download_failed" to listOf("升级包下载失败，请检查网络后重试，或用手机扫码下载", "升級包下載失敗，請檢查網路後重試，或用手機掃碼下載", "Download failed — check your network or scan with your phone", "ダウンロードに失敗しました。ネットワークを確認するかスマホでスキャンしてください", "다운로드에 실패했습니다. 네트워크를 확인하거나 휴대폰으로 스캔하세요"),
+        "download_no_installer" to listOf("升级包已下载，但本机找不到系统安装程序，请用手机扫码下载", "升級包已下載，但本機找不到系統安裝程式，請用手機掃碼下載", "Downloaded, but no system installer found — scan with your phone", "ダウンロード済みですがインストーラーが見つかりません。スマホでスキャンしてください", "다운로드했지만 설치 프로그램을 찾을 수 없습니다. 휴대폰으로 스캔하세요"),
         // ---- 账户 / 登录 ----
         "scan_login_sub" to listOf("用手机扫下方二维码，账号即同步到电视", "用手機掃下方二維碼，帳號即同步到電視", "Scan the QR below with the phone app to sign in on TV", "スマホで下の QR を読み取ると TV にログインします", "휴대폰으로 아래 QR을 스캔하면 TV에 로그인됩니다"),
         "login_success" to listOf("登录成功", "登入成功", "Signed in", "ログイン成功", "로그인되었습니다"),

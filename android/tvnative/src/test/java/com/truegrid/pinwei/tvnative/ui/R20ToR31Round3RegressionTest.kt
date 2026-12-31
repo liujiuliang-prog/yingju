@@ -303,23 +303,28 @@ class R20ToR31Round3RegressionTest {
         rule.onNodeWithText(I18n.t(UiLang.ZH, "like_q") + " " + I18n.t(UiLang.ZH, "like"), substring = true).assertExists()
         rule.onNodeWithText(I18n.t(UiLang.ZH, "watched_q") + " " + I18n.t(UiLang.ZH, "watched_yes"), substring = true).assertExists()
 
-        // 未登录：点击胶囊不弹选项
+        // 未登录：点击胶囊不弹四向浮层
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
-        rule.onAllNodesWithTag("mark_rating_opt_like").assertCountEquals(0)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 登录态：评价胶囊选「不喜欢」→ 提交 rating，watched 为 null（两维度独立）
+        // 登录态（liu 8223879346 两步确认）：OK 打开 → 选中「不喜欢」不立即提交 → OK 确认
         loggedIn = true
         rule.waitForIdle()
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("mark_rating_opt_dislike").assertExists()
-        rule.onNodeWithTag("mark_rating_opt_dislike").performClick()
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
+        rule.onNodeWithTag("fourway_opt_dislike").performClick()
+        rule.waitForIdle()
+        assertEquals("unset", rating) // 仅方向选中，不写库
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
         assertEquals("dislike", rating)
         assertFalse(clear)
         assertNull(watched)
-        rule.onAllNodesWithTag("mark_rating_opt_like").assertCountEquals(0)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
         // 观看胶囊选「看过了」→ 只提交 watched，rating 为 null
         rule.onNodeWithTag("mark_watched_q").performClick()
@@ -331,15 +336,15 @@ class R20ToR31Round3RegressionTest {
         assertEquals(false, watched)
         assertEquals(false, last)
 
-        // 同项再选 = 清除评价（mark 仍回显 want_watch → 喜欢是当前项）
+        // 再次打开四向浮层后 BACK 取消 → 不提交任何评分
         rating = "unset"
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("mark_rating_opt_like").performClick()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+        )
         rule.waitForIdle()
-        // mark 仍回显 want_watch，所以选中同项 like → 取消
-        assertNull(rating)
-        assertTrue(clear)
+        assertEquals("unset", rating)
     }
 
     @Test

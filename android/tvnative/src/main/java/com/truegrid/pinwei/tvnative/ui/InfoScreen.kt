@@ -185,9 +185,9 @@ private fun DownloadActions(lang: UiLang) {
                                 if (cm != null) {
                                     cm.setPrimaryClip(ClipData.newPlainText("pinwei_download", url))
                                     I18n.t(lang, "download_copied")
-                                } else I18n.t(lang, "download_no_browser")
+                                } else I18n.t(lang, "download_failed")
                             } catch (e: Exception) {
-                                I18n.t(lang, "download_no_browser")
+                                I18n.t(lang, "download_failed")
                             }
                         },
                     )
