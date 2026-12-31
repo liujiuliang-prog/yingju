@@ -1030,12 +1030,16 @@ async def set_mark_full(env, b):
     except Exception:
         return J({"error": "电影 ID 无效"}, 400)
     rating = b.get("rating")
+    has_rating = "rating" in b
     scene = str(b.get("scene") or "detail")[:20]
     # 四态映射（liu 8223879346）：超爱 favorite / 喜欢 want_watch / 一般般 neutral / 不喜欢 not_watch
     rating_map = {"favorite": "favorite", "like": "want_watch", "dislike": "not_watch", "so-so": "neutral"}
+    # 2.54-10（P0）：区分「未传 rating」与「显式清空 rating」。
+    # TV 端只改看过时请求体不含 rating 键，此前把缺省 None 当成清空，导致选完「喜欢吗」
+    # 再选「看过吗」时四态评价被 DELETE；网页端同步是全量覆盖，会显式传 rating:null / ""。
     if rating in rating_map:
         await set_mark(env, uid, mid, rating_map[rating], scene)
-    elif rating is None or rating == "":
+    elif has_rating and (rating is None or rating == ""):
         await d1_run(env,
             "DELETE FROM mark WHERE user_id=? AND movie_id=? "
             "AND state IN ('favorite','want_watch','not_watch','neutral')", (uid, mid))
