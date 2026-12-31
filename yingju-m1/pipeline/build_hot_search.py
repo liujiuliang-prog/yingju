@@ -316,10 +316,34 @@ def resolve_titles(x, group, lang, en_title=""):
     return main, sub
 
 
+def admissible(x):
+    """热搜准入过滤（liu 2.54-9）：过滤未来/未播、假作品、极低票数且分数异常条目。
+    不动已定的 [5.8,6.0) 开口子与四频道硬隔离（由 group_filter 负责）。"""
+    now = datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    year = now.year
+    for f in ("release_date", "first_air_date"):
+        d = str(x.get(f) or "").strip()
+        if d and (d > today or (d[:4].isdigit() and int(d[:4]) > year)):
+            return False
+    if str(x.get("status") or "").strip() in ("Not Released", "Pending", "Canceled"):
+        return False
+    try:
+        vc = int(x.get("vote_count") or 0)
+        sc = float(x.get("vote_average") or 0)
+    except (TypeError, ValueError):
+        return False
+    if sc < 2.0:
+        return False
+    if vc < 10 and sc < MIN_SCORE:
+        return False
+    return True
+
+
 def to_row_hot_search(x, group, lang, rank, source, relaxed, order, en_title=""):
     """产出一条热搜条目。title = 主标题（显示用），title_orig = 产地原名（副标题/搜索词）。"""
     tid = int(x.get("id") or 0)
-    if not tid:
+    if not tid or not admissible(x):
         return None
     orig = _titles_of(x, group)[1]
     if not orig:
@@ -396,7 +420,7 @@ def collect_cell(region, lang, group):
     def pick(rows, source, max_n):
         out = []
         for x in rows:
-            if not group_filter(group, x):
+            if not group_filter(group, x) or not admissible(x):
                 continue
             sc = round(float(x.get("vote_average") or 0), 1)
             if sc < MIN_SCORE:
@@ -417,7 +441,7 @@ def collect_cell(region, lang, group):
                 if len(picked) >= LIMIT:
                     break
                 tid = int(x.get("id") or 0)
-                if not tid or tid in seen or not group_filter(group, x):
+                if not tid or tid in seen or not group_filter(group, x) or not admissible(x):
                     continue
                 sc = round(float(x.get("vote_average") or 0), 1)
                 if sc < RELAXED_SCORE:
