@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,11 +40,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -160,11 +164,14 @@ class MainActivity : ComponentActivity() {
 
 /**
  * 导航状态机（阶段 B 扩展）：
- * - Home：主框架（左边栏 + 内容区）
+ * - Home：主框架（左边栏 + 内容区），常驻组合树，覆盖层返回时不卸载
  * - ScanLogin / AuthForm / Account / ChangePassword：账户覆盖层
- * - Detail / Player：内容覆盖层
+ * - Detail / Player / Person / Info / TasteQuiz / Search：内容/功能覆盖层
+ *
+ * liu 8242315930：从简介/播放器等覆盖层逐层返回时，Home 与子屏状态（tab、榜单/筛选、
+ * 列表滚动位置、焦点）必须完整保留，因此改由 [TvNav] 栈管理覆盖层，Home 永不出栈。
  */
-private sealed interface Screen {
+internal sealed interface Screen {
     data object Home : Screen
     data object Search : Screen
     data object ScanLogin : Screen
@@ -178,6 +185,32 @@ private sealed interface Screen {
     /** liu 8223950217：TV 端真实口味测试流程 */
     data object TasteQuiz : Screen
     data class Player(val video: VideoItem, val from: WorkItem) : Screen
+}
+
+/**
+ * 导航栈纯逻辑（便于 JVM 单测覆盖「逐层返回 / HOME 常驻 / 状态 key 稳定」）：
+ * - 栈底恒为 [Screen.Home]；其余元素为叠加渲染的覆盖层；
+ * - BACK 只 pop 顶层，Home 永不卸载；显式「回首页」才 [reset]。
+ */
+internal object TvNav {
+    fun push(stack: List<Screen>, screen: Screen): List<Screen> = stack + screen
+
+    fun pop(stack: List<Screen>): List<Screen> =
+        if (stack.size > 1) stack.dropLast(1) else stack
+
+    fun reset(stack: List<Screen>): List<Screen> = listOf(stack.firstOrNull() ?: Screen.Home)
+
+    fun isOverlay(stack: List<Screen>): Boolean = stack.size > 1
+
+    /** 覆盖层 rememberSaveable 的作用域 key：只与层级与路由身份相关，不随 Home 状态变化 */
+    fun stateKey(index: Int, screen: Screen): String = when (screen) {
+        is Screen.Detail -> "overlay:$index:detail:${screen.item.itemKey}"
+        is Screen.Person -> "overlay:$index:person:${screen.id}"
+        is Screen.Info -> "overlay:$index:info:${screen.kind.name}"
+        is Screen.AuthForm -> "overlay:$index:auth:${screen.isRegister}"
+        is Screen.Player -> "overlay:$index:player:${screen.video.videoid}"
+        else -> "overlay:$index:${screen::class.java.simpleName}"
+    }
 }
 
 @Composable
@@ -205,9 +238,17 @@ private fun PinweiTvAppContent(
     focusAnchorStore: TvFocusAnchorStore,
 ) {
     val context = LocalContext.current
-    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    val focusManager = LocalFocusManager.current
+    // liu 8242315930：Home 常驻 + 覆盖层栈。栈底 Home 永不出栈，返回时子屏 remember 状态与焦点天然保留。
+    var navStack by remember { mutableStateOf(listOf<Screen>(Screen.Home)) }
+    val screen = navStack.last()
+    val overlayActive = TvNav.isOverlay(navStack)
     var confirmExit by remember { mutableStateOf(false) }
-    var currentTab by remember { mutableStateOf(RailTab.Trend) }   // M8：趋势为默认落点
+    // currentTab 持久化：进程回收后仍恢复进入前的 tab（与 Trend/Discover 各自的 rememberSaveable 筛选条件配合）
+    var currentTab by rememberSaveable { mutableStateOf(RailTab.Trend) }   // M8：趋势为默认落点
+    fun push(s: Screen) { navStack = TvNav.push(navStack, s) }
+    fun pop() { navStack = TvNav.pop(navStack) }
+    fun resetToHome() { navStack = TvNav.reset(navStack) }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
     val routingRules by inputVm.routingRules.collectAsState()
@@ -221,36 +262,26 @@ private fun PinweiTvAppContent(
     val saveableStateHolder = rememberSaveableStateHolder()
 
     // R27：进入详情页时按需加载我的标记（仅当已登录且本地为空）
-    androidx.compose.runtime.LaunchedEffect(screen, auth.isLoggedIn) {
+    LaunchedEffect(screen, auth.isLoggedIn) {
         if (screen is Screen.Detail && auth.isLoggedIn) inputVm.ensureMarksLoaded()
     }
 
-    // 登录后自动关闭账户覆盖层回首页（M8：趋势为主页，不跳到可能无偏好的推荐页）
-    androidx.compose.runtime.LaunchedEffect(auth.isLoggedIn) {
+    // 登录后自动关闭账户覆盖层回 Home，但不重置 currentTab（liu 8242315930 §4：只有显式回首页才改默认 tab）
+    LaunchedEffect(auth.isLoggedIn) {
         if (auth.isLoggedIn && (screen is Screen.ScanLogin || screen is Screen.AuthForm)) {
-            screen = Screen.Home
-            currentTab = RailTab.Trend
+            resetToHome()
         }
     }
 
     val updateActive = update.info != null && !update.dismissed
     val dialogActive = confirmExit || updateActive
+    val keysBlocked = overlayActive || dialogActive || focusAnchorStore.dialogOpen
 
-    // 返回键：覆盖层逐层回首页；Home 层弹「是否真的退出」确认框（鼠标与遥控器统一，默认「是」）
-    BackHandler(enabled = screen !is Screen.Home && !confirmExit && !updateActive) {
-        screen = when (screen) {
-            is Screen.Player -> Screen.Detail((screen as Screen.Player).from)
-            is Screen.Detail -> Screen.Home
-            is Screen.Person -> Screen.Home
-            is Screen.Info -> Screen.Home
-            is Screen.TasteQuiz -> Screen.Home
-            is Screen.ChangePassword -> Screen.Account
-            is Screen.Search -> Screen.Home
-            is Screen.Account, is Screen.ScanLogin, is Screen.RemoteInput, is Screen.AuthForm -> Screen.Home
-            Screen.Home -> Screen.Home
-        }
+    // 返回键：覆盖层逐层 pop（Player→Detail→列表…）；Home 层弹「是否真的退出」确认框
+    BackHandler(enabled = navStack.size > 1 && !confirmExit && !updateActive) {
+        pop()
     }
-    BackHandler(enabled = screen is Screen.Home && !confirmExit && !updateActive) {
+    BackHandler(enabled = !overlayActive && !confirmExit && !updateActive) {
         confirmExit = true
     }
     // 确认框弹出时再按返回键=取消，避免直接闪退
@@ -258,7 +289,7 @@ private fun PinweiTvAppContent(
         confirmExit = false
     }
 
-    // 规范 3.3：打开弹窗时记住触发控件；关闭后按帧重试精准还焦，避免焦点丢失或回到左上角
+    // 规范 3.3：弹窗打开时记住触发控件；关闭后按帧重试精准还焦
     LaunchedEffect(dialogActive) {
         if (dialogActive) {
             focusAnchorStore.openDialog()
@@ -266,6 +297,21 @@ private fun PinweiTvAppContent(
             focusAnchorStore.closeDialog()?.let { anchor ->
                 anchorFocus(anchor, attempts = 10, intervalMs = 40L)
             }
+        }
+    }
+
+    // liu 8242315930 §2：覆盖层打开时冻结进入前卡片锚点；逐层返回到 Home 后显式还焦到原卡片
+    var overlayReturnAnchor by remember { mutableStateOf<FocusRequester?>(null) }
+    LaunchedEffect(overlayActive) {
+        if (overlayActive) {
+            overlayReturnAnchor = focusAnchorStore.currentAnchor()
+            focusAnchorStore.overlayOpen = true
+        } else {
+            focusAnchorStore.overlayOpen = false
+            overlayReturnAnchor?.let { anchor ->
+                anchorFocus(anchor, attempts = 12, intervalMs = 40L)
+            }
+            overlayReturnAnchor = null
         }
     }
 
@@ -277,71 +323,159 @@ private fun PinweiTvAppContent(
                 onDpad = { inputVm.setInputMode(TvInputMode.Dpad) },
                 onPointerMove = { x, y -> inputVm.reportPointerMove(x, y) },
                 onPointerScroll = { inputVm.setInputMode(TvInputMode.Pointer) },
-            )
-            // 规范 3.3 焦点锁定：弹窗期间屏蔽底层方向键/确认键（返回键留给 BackHandler 取消弹窗）
-            .onPreviewKeyEvent { ev ->
-                (dialogActive || focusAnchorStore.dialogOpen) &&
-                    ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
-            },
+            ),
     ) {
-    val routeStateKey = if (screen is Screen.Home) "home:${currentTab.name}" else screen::class.java.name
-    saveableStateHolder.SaveableStateProvider(routeStateKey) {
-    when (val s = screen) {
-        Screen.Home -> MainScaffold(
-            vm = inputVm,
-            currentTab = currentTab,
-            onTab = { tab ->
-                if (tab == RailTab.AccountHelp) {
-                    currentTab = RailTab.Trend
-                    screen = Screen.Account
-                } else currentTab = tab
-            },
-            onOpenDetail = { screen = Screen.Detail(it) },
-            onOpenPerson = { id, name ->
-                inputVm.loadPerson(id)
-                screen = Screen.Person(id, name)
-            },
-            onOpenInfo = { kind -> screen = Screen.Info(kind) },
-            onOpenRemoteInput = { screen = Screen.RemoteInput },
-            onScanLogin = { screen = Screen.ScanLogin },
-            onLogin = { screen = Screen.ScanLogin },
-            onOpenTasteQuiz = {
-                screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
-            },
-            onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
-        )
+        // ── Home 常驻层：覆盖层进出永不卸载，tab / 榜单 / 筛选 / 滚动位置 / 焦点节点天然保留 ──
+        Box(
+            Modifier
+                .fillMaxSize()
+                // 规范 3.3 + liu 8242315930 §2：覆盖层/弹窗期间屏蔽底层方向键/OK（返回键留给 BackHandler）
+                .onPreviewKeyEvent { ev ->
+                    keysBlocked && ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
+                },
+        ) {
+            saveableStateHolder.SaveableStateProvider("home:${currentTab.name}") {
+                MainScaffold(
+                    vm = inputVm,
+                    currentTab = currentTab,
+                    onTab = { tab ->
+                        if (tab == RailTab.AccountHelp) {
+                            // liu 8242315930 §4：账户入口不改 currentTab，返回后仍在进入前的 tab
+                            push(Screen.Account)
+                        } else currentTab = tab
+                    },
+                    onOpenDetail = { push(Screen.Detail(it)) },
+                    onOpenPerson = { id, name ->
+                        inputVm.loadPerson(id)
+                        push(Screen.Person(id, name))
+                    },
+                    onOpenInfo = { kind -> push(Screen.Info(kind)) },
+                    onOpenRemoteInput = { push(Screen.RemoteInput) },
+                    onScanLogin = { push(Screen.ScanLogin) },
+                    onLogin = { push(Screen.ScanLogin) },
+                    onOpenTasteQuiz = {
+                        push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
+                    },
+                    onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
+                )
+            }
+        }
 
+        // ── 覆盖层：按栈顺序叠加渲染，BACK 逐层 pop，Home 始终在第 0 层 ──
+        navStack.drop(1).forEachIndexed { index, s ->
+            val isTop = index == navStack.size - 2
+            val stateKey = TvNav.stateKey(index, s)
+            androidx.compose.runtime.key(stateKey) {
+                val entryRequester = remember { FocusRequester() }
+                LaunchedEffect(isTop) {
+                    if (isTop) {
+                        // Home 常驻后焦点可能仍在底层卡片：按帧送入覆盖层，再下移到页面首个可聚焦项
+                        anchorFocus(entryRequester, attempts = 12, intervalMs = 40L)
+                        kotlinx.coroutines.delay(60)
+                        runCatching { focusManager.moveFocus(FocusDirection.Down) }
+                    }
+                }
+                saveableStateHolder.SaveableStateProvider(stateKey) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(com.truegrid.pinwei.tvnative.ui.TvSpec.Bg)
+                            // 更深层覆盖层或弹窗打开时，屏蔽本层方向键/OK
+                            .onPreviewKeyEvent { ev ->
+                                (!isTop || keysBlocked) &&
+                                    ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
+                            },
+                    ) {
+                        // 覆盖层入口焦点锚点（1dp 不可见，仅把焦点从常驻 Home 迁入覆盖层）
+                        Spacer(Modifier.size(1.dp).focusRequester(entryRequester).focusable())
+                        OverlayContent(
+                            s = s,
+                            inputVm = inputVm,
+                            context = context,
+                            isMainland = isMainland,
+                            routingRules = routingRules,
+                            auth = auth,
+                            likedCrew = likedCrew,
+                            myMarks = myMarks,
+                            push = { push(it) },
+                            pop = { pop() },
+                            cancelPairLogin = { inputVm.cancelPairLogin() },
+                            goSearch = { currentTab = RailTab.Search; resetToHome() },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // 全局更新弹窗 / 退出确认框：以覆盖层呈现，底层页面保持组合以支持弹窗关闭后精准还焦
+    if (updateActive) {
+        confirmExit = false
+        onRootChanged(false)   // 更新弹窗期间禁止误退
+        UpdateDialog(
+            info = update.info!!,
+            onDismiss = { inputVm.dismissUpdate() },
+        )
+    } else if (confirmExit) {
+        onRootChanged(false)
+        ExitConfirmDialog(
+            onConfirm = onExit,
+            onCancel = { confirmExit = false },
+        )
+    } else {
+        onRootChanged(!overlayActive)
+    }
+}
+
+/** 覆盖层内容路由：所有返回走 pop()，所有深入走 push()，逐层返回不越级 */
+@Composable
+private fun OverlayContent(
+    s: Screen,
+    inputVm: MainViewModel,
+    context: android.content.Context,
+    isMainland: Boolean,
+    routingRules: com.truegrid.pinwei.tvnative.platform.AppRoutingRules,
+    auth: com.truegrid.pinwei.tvnative.data.AuthState,
+    likedCrew: Set<String>,
+    myMarks: Map<String, com.truegrid.pinwei.tvnative.data.MarkedWork>,
+    push: (Screen) -> Unit,
+    pop: () -> Unit,
+    cancelPairLogin: () -> Unit,
+    goSearch: () -> Unit,
+) {
+    when (s) {
+        Screen.Home -> Unit // Home 常驻在独立分支，永不作为覆盖层
         Screen.Search -> SearchScreen(
             vm = inputVm,
-            onOpenDetail = { screen = Screen.Detail(it) },
+            onOpenDetail = { push(Screen.Detail(it)) },
             onOpenPerson = { id, name ->
                 inputVm.loadPerson(id)
-                screen = Screen.Person(id, name)
+                push(Screen.Person(id, name))
             },
-            onRemoteInput = { screen = Screen.RemoteInput },
+            onRemoteInput = { push(Screen.RemoteInput) },
             auth = auth,
-            onScanLogin = { screen = Screen.ScanLogin },
+            onScanLogin = { push(Screen.ScanLogin) },
         )
 
         Screen.ScanLogin -> ScanLoginPanel(
             vm = inputVm,
-            onSwitchToPassword = { screen = Screen.AuthForm(isRegister = false) },
+            onSwitchToPassword = { push(Screen.AuthForm(isRegister = false)) },
             // R38：离开扫码页即停止旧码轮询并清态，避免下次进入残留过期码/旧成功态
-            onBack = { inputVm.cancelPairLogin(); screen = Screen.Home },
+            onBack = { cancelPairLogin(); pop() },
         )
 
         Screen.RemoteInput -> RemoteInputPanel(
             vm = inputVm,
             // R49：手机写字板发完词后「去搜索」直达左栏搜索页
-            onGoSearch = { screen = Screen.Home; currentTab = RailTab.Search },
-            onBack = { screen = Screen.Home },
+            onGoSearch = goSearch,
+            onBack = pop,
         )
 
         is Screen.AuthForm -> AuthFormScreen(
             vm = inputVm,
             isRegister = s.isRegister,
             isMainland = isMainland,
-            onBack = { screen = Screen.Home },
+            onBack = pop,
         )
 
         Screen.Account -> {
@@ -349,20 +483,20 @@ private fun PinweiTvAppContent(
             MeScreen(
                 vm = inputVm,
                 auth = auth,
-                onBack = { screen = Screen.Home },
-                onChangePassword = { screen = Screen.ChangePassword },
-                onOpenInfo = { screen = Screen.Info(it) },
-                onScanLogin = { screen = Screen.ScanLogin },
-                onPasswordLogin = { screen = Screen.AuthForm(isRegister = false) },
+                onBack = pop,
+                onChangePassword = { push(Screen.ChangePassword) },
+                onOpenInfo = { push(Screen.Info(it)) },
+                onScanLogin = { push(Screen.ScanLogin) },
+                onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
                 onOpenTasteQuiz = {
-                    screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
+                    push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
                 },
             )
         }
 
         Screen.ChangePassword -> ChangePasswordScreen(
             vm = inputVm,
-            onDone = { screen = Screen.Account },
+            onDone = pop,
         )
 
         is Screen.Detail -> DetailScreen(
@@ -381,14 +515,14 @@ private fun PinweiTvAppContent(
             onOpenPerson = { id, name ->
                 if (id.isNotBlank()) {
                     inputVm.loadPerson(id)
-                    screen = Screen.Person(id, name)
+                    push(Screen.Person(id, name))
                 }
             },
-            onBack = { screen = Screen.Home },
+            onBack = pop,
             onPlay = { video ->
                 val url = PlayerRouter.playableUrl(video)
                 if (url != null) {
-                    screen = Screen.Player(video, s.item)
+                    push(Screen.Player(video, s.item))
                 } else {
                     // 002：片花/影评只显式拉 B站系客户端（含规则表下发的 bbll/云电视），
                     // 不弹系统 chooser，避免 ct 全景浏览器/文件浏览器混入。
@@ -407,23 +541,23 @@ private fun PinweiTvAppContent(
         is Screen.Person -> PersonDetailScreen(
             vm = inputVm,
             fallbackName = s.name,
-            onOpenWork = { work -> screen = Screen.Detail(work) },
-            onBack = { screen = Screen.Home },
+            onOpenWork = { work -> push(Screen.Detail(work)) },
+            onBack = pop,
         )
 
         is Screen.Info -> InfoScreen(
             kind = s.kind,
             vm = inputVm,
             auth = auth,
-            onBack = { screen = Screen.Home },
+            onBack = pop,
             onOpenTasteQuiz = {
-                screen = if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin
+                push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
             },
         )
 
         Screen.TasteQuiz -> TasteQuizScreen(
             vm = inputVm,
-            onBack = { screen = Screen.Home },
+            onBack = pop,
         )
 
         is Screen.Player -> {
@@ -431,29 +565,9 @@ private fun PinweiTvAppContent(
             if (url != null) {
                 NativePlayer(url = url)
             } else {
-                NoPlayerHint(video = s.video, onBack = { screen = Screen.Detail(s.from) })
+                NoPlayerHint(video = s.video, onBack = pop)
             }
         }
-    }
-    }
-    }
-
-    // 全局更新弹窗 / 退出确认框：以覆盖层呈现，底层页面保持组合以支持弹窗关闭后精准还焦
-    if (updateActive) {
-        confirmExit = false
-        onRootChanged(false)   // 更新弹窗期间禁止误退
-        UpdateDialog(
-            info = update.info!!,
-            onDismiss = { inputVm.dismissUpdate() },
-        )
-    } else if (confirmExit) {
-        onRootChanged(false)
-        ExitConfirmDialog(
-            onConfirm = onExit,
-            onCancel = { confirmExit = false },
-        )
-    } else {
-        onRootChanged(screen is Screen.Home)
     }
 }
 

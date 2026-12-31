@@ -159,8 +159,17 @@ internal class TvFocusAnchorStore {
     var dialogOpen: Boolean = false
         private set
 
+    /**
+     * liu 8242315930：覆盖层（Detail/Player/Account 等）打开期间冻结 lastAnchor 更新，
+     * 使进入前那张卡片的锚点不被覆盖层内焦点覆盖；返回时由导航层精准还焦。
+     * 与 dialogOpen 分离，避免与 DetailScreen/MarkSection 内部弹窗互相抢占。
+     */
+    var overlayOpen: Boolean = false
+
+    fun currentAnchor(): FocusRequester? = lastAnchor
+
     fun rememberAnchor(requester: FocusRequester) {
-        if (!dialogOpen) lastAnchor = requester
+        if (!dialogOpen && !overlayOpen) lastAnchor = requester
     }
 
     fun openDialog() {
