@@ -7252,13 +7252,14 @@ async def credits_i18n(env, mid, lang):
     code = LANG_KEY.get(lang or "zh", "zh")
     # v0.9.0：中文也走 TMDB 中文 credits（people 反查表缺主演，如疤面煞星缺帕西诺）
     # v0.9.2：缓存键升 v2，强制刷新旧缓存（旧缓存可能存了空 overview 而未走繁中转简）
-    ck = "credit_i18n_v3_" + code + "_" + str(mid)
+    # 2.54-8：升 v4，强制刷新旧 v3 缓存以补编剧；读旧 v3 缓存时若无 crew.writer 也触发重取
+    ck = "credit_i18n_v4_" + code + "_" + str(mid)
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
             cv = json.loads(to_py(cached))
-            # v0.9.1：旧缓存无 overview 时重取一次，之后沿用缓存
-            if isinstance(cv, dict) and cv.get("crew") and "overview" in cv:
+            # 2.54-8：无 crew.writer 的旧缓存必须重取
+            if isinstance(cv, dict) and cv.get("crew") and cv["crew"].get("writer") and "overview" in cv:
                 # v0.9.2：简体缓存若 overview 仍为空，再试一次（繁中转简可能已补上）
                 if not (code == "zh" and not (cv.get("overview") or "").strip()):
                     return cv
@@ -7283,6 +7284,15 @@ async def credits_i18n(env, mid, lang):
                     "photo": ("https://image.tmdb.org/t/p/w185" + pp) if pp else ""}
         dirs = [person(x) for x in (cr.get("crew") or []) if x.get("job") == "Director"]
         casts = [person(x) for x in (cr.get("cast") or [])]
+        # 2.54-8：编剧补抓（配合端上演职员表加编剧），去重、保留顺序、上限 6
+        _wr_jobs = ("Screenplay", "Writer", "Story", "Teleplay")
+        _w = [person(x) for x in (cr.get("crew") or []) if x.get("job") in _wr_jobs]
+        writers, _wn = [], set()
+        for _x in _w:
+            if _x and _x["name"] not in _wn:
+                _wn.add(_x["name"])
+                writers.append(_x)
+        writers = writers[:6]
         ov = data.get("overview") or ""
         # v0.9.2：简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体
         if code == "zh" and not ov.strip():
@@ -7299,20 +7309,37 @@ async def credits_i18n(env, mid, lang):
         # 详情页图少，单独给 w500 竖版海报 + w780 横版剧照（顶部 hero 大图），不再用竖海报硬拉横幅。
         bp = data.get("backdrop_path")
         pp = data.get("poster_path")
+        # 2.54-9：同一次 TMDB 响应顺带落最小 brief_meta，供未入库作品详情兜底（不再二次请求）
+        _gids = data.get("genre_ids") or [g.get("id") for g in (data.get("genres") or [])
+                                          if isinstance(g, dict) and g.get("id")]
+        _countries = [c.get("iso_3166_1") for c in (data.get("production_countries") or [])
+                      if isinstance(c, dict) and c.get("iso_3166_1")]
         out = {
             # v0.9.1：TMDB 官方多语简介（权威、随平台更新；为空时详情回退本地快照）
             # v0.9.2：简体缺简中时用繁中转简补全，仍空才回退快照
             "overview": ov,
             "directors": [x["name"] for x in dirs if x][:5],
             "cast": [x["name"] for x in casts if x][:8],
+            "writers": [x["name"] for x in writers],
             # v0.9.0：结构化名单（含 TMDB id/头像），供详情每人一行显示真实头像 + 有资料才加链接
             "crew": {"director": [x for x in dirs if x][:6],
-                     "actor": [x for x in casts if x][:8]},
+                     "actor": [x for x in casts if x][:8],
+                     "writer": writers},
             # v1.17：详情大图（海报墙仍用 brief() 的 w342，不受影响）
             "poster_hd": (hd_poster_url(pp) if pp else None),
             "backdrop": (hd_backdrop_url(bp) if bp else None),
+            "brief_meta": {
+                "title": data.get("title") or "",
+                "title_orig": data.get("original_title") or "",
+                "year": (str(data.get("release_date") or "")[:4] or None),
+                "genre_ids": _gids,
+                "countries": _countries,
+                "vote_avg": round(float(data.get("vote_average") or 0), 1),
+                "vote_count": data.get("vote_count") or 0,
+                "poster_path": pp,
+            },
         }
-        if out["overview"] or out["directors"] or out["cast"] or out["backdrop"]:
+        if out["overview"] or out["directors"] or out["cast"] or out["writers"] or out["backdrop"]:
             try:
                 # v0.9.1：24h 过期，TMDB 简介/译名更新后次日自动生效
                 await env.KV.put(ck, json.dumps(out, ensure_ascii=False),
@@ -7617,6 +7644,92 @@ async def ops_set_hot_search(env, body):
     return J({"ok": True, "enabled": enabled, "updated": out["updated"]})
 
 
+# 2.54-9：与 build_mirror.DOMAIN_MAP / region 口径严格一致（产地 ISO2 → domain / region）
+_FB_DOMAIN_MAP = {"CN": 1, "HK": 2, "TW": 2, "JP": 3, "KR": 4, "US": 5, "CA": 5}
+_FB_REGION_MAP = {"CN": "cn", "HK": "hk", "TW": "tw", "JP": "jp", "KR": "kr", "US": "us", "CA": "us"}
+_FB_EUROPE = {"AL","AD","AT","BY","BE","BA","BG","HR","CZ","DK","EE","FI","FR","DE","GR","HU",
+              "IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT",
+              "RO","RU","SM","RS","SK","SI","ES","SE","CH","UA","GB"}
+_FB_LATAM = {"MX","BR","AR","CL","CO","PE","VE","EC","BO","PY","UY","CU","DO","HT",
+             "GT","HN","SV","NI","CR","PA","PR","BZ"}
+_FB_SEA = {"TH","VN","ID","MY","SG","PH","MM","KH","LA","BN","TL"}
+for _c in _FB_EUROPE: _FB_DOMAIN_MAP.setdefault(_c, 6); _FB_REGION_MAP.setdefault(_c, "eu")
+for _c in _FB_LATAM: _FB_DOMAIN_MAP.setdefault(_c, 7); _FB_REGION_MAP.setdefault(_c, "latam")
+for _c in _FB_SEA: _FB_DOMAIN_MAP.setdefault(_c, 8); _FB_REGION_MAP.setdefault(_c, "sea")
+_FB_DOMAIN_MAP.setdefault("IN", 9); _FB_REGION_MAP.setdefault("IN", "in")
+
+
+async def detail_fallback(env, mid, uid, lang="zh", code=None):
+    """2.54-9（P0）：热搜/榜单已下发 tmdb_id 但未入内容库的作品，实时 TMDB 兜底详情。
+    仅合法正整数 id 触发；复用 credits_i18n 的 v4 缓存与 brief_meta，独立 KV 键 TTL 24h，
+    不加载整本 catalog / dbucket，避免 Workers CPU 超限；合规隐藏名单已由 detail() 前置拦截。"""
+    try:
+        mid = int(mid)
+    except (TypeError, ValueError):
+        return J({"detail": "movie not found"}, 404)
+    if mid <= 0 or mid > 100000000:
+        return J({"detail": "movie not found"}, 404)
+    code = code or LANG_KEY.get(lang or "zh", "zh")
+    ck = "detail_fallback_%s_%d" % (code, mid)
+    try:
+        raw = to_py(await env.KV.get(ck, "text"))
+        if raw:
+            cached = json.loads(raw)
+            if isinstance(cached, dict) and cached.get("detail_fallback"):
+                if uid:
+                    cached["my_state"] = (await marks_of(env, uid)).get(mid, {}).get("state")
+                return J(cached)
+    except Exception:
+        pass
+    local = await credits_i18n(env, mid, lang)
+    if not local or not (local.get("overview") or local.get("cast") or local.get("directors")):
+        return J({"detail": "movie not found"}, 404)
+    bm = local.get("brief_meta") or {}
+    countries = bm.get("countries") or []
+    domain, region = None, "other"
+    for cc in countries:
+        if cc in _FB_DOMAIN_MAP:
+            domain = _FB_DOMAIN_MAP[cc]
+            region = _FB_REGION_MAP.get(cc, "other")
+            break
+    meta = await kv_json(env, "meta")
+    dn = domain_names(meta)
+    await i18n_dict(env)
+    gids = bm.get("genre_ids") or []
+    genres = [GENRE_CN[g] for g in gids if g in GENRE_CN]
+    title = bm.get("title") or ""
+    va = round(float(bm.get("vote_avg") or 0), 1)
+    out = {
+        "id": mid, "title": title, "title_orig": bm.get("title_orig") or "",
+        "year": bm.get("year"), "work_type": "movie", "seasons": 1, "episodes": 1,
+        "domain": domain, "domain_name": tr_label(dn.get(domain, ""), code, "regions"),
+        "region": region, "countries": countries, "lang_tags": [],
+        "vote_avg": va, "vote_count": bm.get("vote_count"),
+        "score5": round(max(0, min(5, va / 2)), 1), "score_src": "TMDB",
+        "genres": [tr_label(g, code, "genres") for g in genres],
+        "poster": poster_url(bm.get("poster_path")),
+        "overview": local.get("overview") or "",
+        "poster_hd": local.get("poster_hd"), "backdrop": local.get("backdrop"),
+        "directors": local.get("directors") or [], "cast": local.get("cast") or [],
+        "writers": local.get("writers") or [], "crew": local.get("crew") or {},
+        "tags": {}, "quality_tier": None, "video_links": [],
+        "content_model": {"work_id": mid, "work_type": "movie",
+                          "seasons": [{"season": 1, "episodes": [{"episode": 1, "title": title}]}]},
+        "detail_fallback": True,
+    }
+    try:
+        out["watch_options"] = await watch_options_for(env, mid, bm)
+    except Exception:
+        out["watch_options"] = []
+    if uid:
+        out["my_state"] = (await marks_of(env, uid)).get(mid, {}).get("state")
+    try:
+        await env.KV.put(ck, json.dumps(out, ensure_ascii=False), {"expirationTtl": 86400})
+    except Exception:
+        pass
+    return J(out)
+
+
 async def detail(env, mid, uid, lang="zh"):
     # 大陆合规：命中隐藏名单返回统一文案占位（与列表搜索口径一致），不暴露真实内容
     if _cn_hidden(mid):
@@ -7624,9 +7737,13 @@ async def detail(env, mid, uid, lang="zh"):
     # 只读一个按 id 分桶的小表（~1MB），避免解析整本 19MB catalog 触发 CPU 超限
     code = LANG_KEY.get(lang or "zh", "zh")
     key = "dbucket_" + code + "_" + str(mid % 24)
-    m = (await kv_json(env, key)).get(str(mid))
+    # 2.54-9：kv_json 对缺桶会抛 RuntimeError，必须捕获后转兜底，否则仍未 404
+    try:
+        m = (await kv_json(env, key)).get(str(mid))
+    except (RuntimeError, TypeError, ValueError):
+        m = None
     if not m:
-        return J({"detail": "movie not found"}, 404)
+        return await detail_fallback(env, mid, uid, lang, code)
     tags = await kv_json(env, "tags")
     meta = await kv_json(env, "meta")
     dn = domain_names(meta)
@@ -7667,8 +7784,11 @@ async def detail(env, mid, uid, lang="zh"):
         if local["directors"] or local["cast"]:
             out["directors"] = local["directors"]
             out["cast"] = local["cast"]
-            if local.get("crew"):
-                out["crew"] = local["crew"]
+        # 2.54-8：编剧独立于导演/主演输出，仅 writer 有值时也带 writers + crew.writer
+        if local.get("writers"):
+            out["writers"] = local["writers"]
+        if local.get("crew"):
+            out["crew"] = local["crew"]
     if uid:
         marks = await marks_of(env, uid)
         out["my_state"] = marks.get(mid, {}).get("state")
