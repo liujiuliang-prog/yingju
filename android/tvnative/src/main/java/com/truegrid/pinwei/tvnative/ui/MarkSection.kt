@@ -2,10 +2,13 @@ package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -300,5 +303,149 @@ internal fun MarkCapsule(
         )
         Spacer(Modifier.width(6.dp))
         Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(16f))
+    }
+}
+
+
+/**
+ * 猜片页即时评价条（liu 8246465661 / 2.48-9 口径）：
+ * - 偏好与看过分开：四态偏好（↑ 一般 / ↓ 超爱 / → 喜欢 / ← 不喜欢）+ 看过（看过了 / 没看过）；
+ * - 选中即确认：遥控器方向键移动到选项即提交，鼠标单击即提交，取消「先移焦再 OK」二段式；
+ * - 另给「跳过」入口：signal=unknown，不写 mark、不计入偏好；
+ * - 「没看过」写 watched=false，不写 mark（unknown 仍不入偏好）。
+ * 与详情页 [MarkSection] 共用同一 FourWayRating 枚举、同一 signal 语义与同一落库口径。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun GuessMarkChips(
+    state: String?,
+    watched: Boolean?,
+    isLoggedIn: Boolean,
+    onRating: (String) -> Unit,
+    onWatched: (Boolean) -> Unit,
+    onSkip: () -> Unit,
+    onLoginRequired: () -> Unit,
+    modifier: Modifier = Modifier,
+    sectionKey: Any = Unit,
+) {
+    val validRating = state?.takeIf {
+        it in setOf("favorite", "want_watch", "neutral", "not_watch")
+    }
+    // 进入卡片时不自动提交：只有发生过方向键移动（armed）后焦点落到选项才提交
+    var armed by remember(sectionKey) { mutableStateOf(false) }
+
+    fun ratingCommit(r: String) {
+        if (!isLoggedIn) onLoginRequired() else onRating(r)
+    }
+
+    fun watchedCommit(w: Boolean) {
+        if (!isLoggedIn) onLoginRequired() else onWatched(w)
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("guess_mark_chips")
+            .onPreviewKeyEvent { ev ->
+                if (ev.type == KeyEventType.KeyDown &&
+                    (ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight ||
+                        ev.key == Key.DirectionUp || ev.key == Key.DirectionDown)
+                ) {
+                    armed = true
+                }
+                false // 不消费，交还 Compose 焦点系统移动焦点
+            },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(t("like_q"), color = TvSpec.AccentLight, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FourWayRating.entries.forEach { r ->
+                InstantMarkChip(
+                    text = "${r.arrow} ${t(r.labelKey)}",
+                    selected = validRating == r.rating,
+                    testTag = "guess_rating_${r.rating}",
+                    armed = armed,
+                    onArmedConsume = { armed = false },
+                    onClick = { ratingCommit(r.rating) },
+                )
+            }
+        }
+        Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            InstantMarkChip(
+                text = t("watched_yes"),
+                selected = watched == true,
+                testTag = "guess_watched_true",
+                armed = armed,
+                onArmedConsume = { armed = false },
+                onClick = { watchedCommit(true) },
+            )
+            InstantMarkChip(
+                text = t("watched_no"),
+                selected = watched == false,
+                testTag = "guess_watched_false",
+                armed = armed,
+                onArmedConsume = { armed = false },
+                onClick = { watchedCommit(false) },
+            )
+            InstantMarkChip(
+                text = t("taste_skip"),
+                selected = false,
+                testTag = "guess_skip",
+                armed = armed,
+                onArmedConsume = { armed = false },
+                onClick = { if (isLoggedIn) onSkip() else onLoginRequired() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun InstantMarkChip(
+    text: String,
+    selected: Boolean,
+    testTag: String,
+    armed: Boolean,
+    onArmedConsume: () -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Row(
+        Modifier
+            .clip(shape)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
+                shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .testTag(testTag)
+            .onFocusChanged {
+                focused = it.isFocused
+                // 选中即确认：方向键移动后焦点进入该选项即提交
+                if (it.isFocused && armed) {
+                    onArmedConsume()
+                    onClick()
+                }
+            }
+            .clickable(onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 18.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+        )
     }
 }

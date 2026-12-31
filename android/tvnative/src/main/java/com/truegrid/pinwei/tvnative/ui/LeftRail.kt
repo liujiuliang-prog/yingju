@@ -125,7 +125,9 @@ fun LeftRail(
                     tab = tab,
                     selected = selected,
                     onClick = { onTab(tab) },
-                    onFocused = { if (!selected) onTab(tab) },
+                    // liu 8246138759 / 8246465661（2.48-1）：AccountHelp 是覆盖层入口，不得「焦点移入即打开」。
+                    // 否则覆盖层 pop 后还焦到该栏位会立刻再次 push(Screen.Account)，表现为闪回趋势又弹回「我的」。
+                    onFocused = { if (!selected && tab != RailTab.AccountHelp) onTab(tab) },
                     attachRequester = if (selected) railRequester else null,
                     contentRequester = contentRequester,
                     onRailFocusChanged = onRailFocusChanged,

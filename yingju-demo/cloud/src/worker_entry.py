@@ -362,6 +362,12 @@ def norm(s):
     return re.sub(r"[\s·・,，.。!！?？:：'\"“”‘’()（）\[\]【】《》\-—_]", "", s)
 
 
+def _taste_norm_query(s):
+    """2.48-4：搜索输入统一归一化（全角转半角 / 去首尾 / 连续空白折叠为单空格）。"""
+    s = unicodedata.normalize("NFKC", str(s or ""))
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def series_keys(m):
     """v1.46：提取片名的「系列主干」键，用于识别续集/同系列，避免测试候选撞车。
 
@@ -1494,7 +1500,9 @@ def _clean_taste_profile(body):
     # 2026-12-09：偏好测试改为逐个填写、用户侧不限数量；这里只保留防误用的安全上限。
     movies = _taste_ints(spoken.get("movies"), 200)
     # 2026-12-09：影视分拆，电视剧单独收集（TMDB tv id），只进画像不写电影 mark 表，避免 id 冲突。
-    series = _taste_ints(spoken.get("series"), 200)
+    # 2.48-12：端上剧集 id 采用 -tmdb_id 口径，这里统一取绝对值归一为 TMDB tv 正 id。
+    series = _taste_ints([abs(int(x)) if str(x).lstrip("-").isdigit() else x
+                          for x in (spoken.get("series") or [])], 200)
     actors, directors = [], []
     for key, arr in (("actors", spoken.get("actors")), ("directors", spoken.get("directors"))):
         for x in (arr or [])[:100]:
@@ -1606,6 +1614,47 @@ def _taste_region_of(m):
     return r if r in TASTE_COUNTRY_HINT else "other"
 
 
+def _taste_norm_q(q):
+    """搜索词归一化（liu 8246465661 / 2.48-4）：全角转半角 + 折叠连续空白 + 去首尾。"""
+    s = unicodedata.normalize("NFKC", str(q or ""))
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:60]
+
+
+def _taste_country_regions(m):
+    """按 countries 多标签映射到 TASTE_COUNTRIES 代码，解决「候选一水国产片」与地区配比。"""
+    cs = {str(x).upper() for x in ((m or {}).get("countries") or [])}
+    out = set()
+    if cs & {"CN"}:
+        out.add("cn")
+    if cs & {"HK"}:
+        out.add("hk")
+    if cs & {"TW"}:
+        out.add("tw")
+    if cs & {"US"}:
+        out.add("us")
+    if cs & {"JP"}:
+        out.add("jp")
+    if cs & {"KR"}:
+        out.add("kr")
+    if cs & {"GB", "FR", "DE", "IT", "ES", "SE", "DK", "NO", "FI", "NL", "BE", "AT", "CH",
+             "PL", "RU", "IE", "PT", "GR", "CZ", "HU", "RO", "IS", "LU", "EE", "LV", "LT"}:
+        out.add("eu")
+    # 仅当不属于任何已列地区时才归入 other；EU 等联动地区不再额外落 other
+    if not out:
+        out.add("other")
+    return out
+
+
+def _taste_primary_region(m):
+    """候选统计主地区（按优先顺序取一个）。"""
+    regs = _taste_country_regions(m)
+    for r in ("cn", "hk", "tw", "us", "jp", "kr", "eu", "other"):
+        if r in regs:
+            return r
+    return "other"
+
+
 async def _taste_chart_titles(env):
     charts = (await kv_json(env, "charts")).get("charts") or {}
     out = {}
@@ -1613,9 +1662,12 @@ async def _taste_chart_titles(env):
                        ("week_movie", "一周口碑电影"), ("rank_movie", "口碑电影榜"),
                        ("rank_tv_filmarks", "Filmarks 推荐")):
         for x in (charts.get(key) or {}).get("items") or []:
-            t = str(x.get("title") or "").strip()
-            if t:
-                out.setdefault(norm(t), []).append(label)
+            # 2.48-10：IMDb 榜单为英文片名，需同时登记 original_title 别名，
+            # 否则 taste_light 的中文 title_cn 匹配不到 IMDb Top200，候选被中文榜垄断。
+            for field in ("title", "original_title"):
+                t = norm(x.get(field))
+                if t and label not in out.get(t, []):
+                    out.setdefault(t, []).append(label)
     return out
 
 
@@ -1649,13 +1701,16 @@ async def taste_search(env, b, lang="zh"):
     保留本地快照仅作 TMDB 不可用时的降级兜底，不让搜索更差。
     必须点选确认，原始文本不直接入画像。
     """
-    q = str((b or {}).get("q") or "").strip()
+    q = _taste_norm_q((b or {}).get("q"))
     kind = str((b or {}).get("kind") or "all")[:10]
+    if kind not in ("movie", "tv", "series", "person", "actor", "director", "all"):
+        kind = "all"
     if len(q) < 1:
         return J({"query": q, "groups": []})
     # 语言：优先请求体 lang，其次 query 参数，最后默认 zh
     lang = str((b or {}).get("lang") or lang or "zh")[:12]
-    ck = "tssearch2:%s:%s:%s" % (lang, kind, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
+    # 2.48-4：缓存键升级到 tssearch3（q 已做 NFKC + 空白折叠归一化）
+    ck = "tssearch3:%s:%s:%s" % (lang, kind, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -1666,9 +1721,11 @@ async def taste_search(env, b, lang="zh"):
     except Exception:
         pass
     groups = await _taste_search_tmdb(env, q, kind, lang)
+    src = "tmdb"
     if not groups or not any((g.get("items") or []) for g in groups):
         groups = await _taste_search_local(env, q, kind)
-    out = {"query": q, "groups": groups, "source": "tmdb" if groups else "none"}
+        src = "local" if groups else "none"
+    out = {"query": q, "groups": groups, "source": src}
     try:
         await env.KV.put(ck, json.dumps(out, ensure_ascii=False), {"expirationTtl": 21600})
     except Exception:
@@ -1705,6 +1762,9 @@ async def _taste_search_tmdb(env, q, kind, lang="zh"):
             for x in (d.get("results") or []):
                 it = transform(x)
                 if not it:
+                    continue
+                # 2.48-7：演员 / 导演分行检索时按主身份收窄，避免两边混出
+                if typ == "person" and kind in ("actor", "director") and it.get("role") != kind:
                     continue
                 ident = str(it.get("id") or it.get("local_id") or it.get("name") or "")
                 if ident in seen:
@@ -1751,10 +1811,13 @@ def _taste_person_item(x):
         return None
     pp = x.get("profile_path")
     kf = [y.get("title") or y.get("name") for y in (x.get("known_for") or [])[:3]]
+    # 2.48-7：按 TMDB known_for_department 自动标注主身份，端上不再让用户猜「演员 / 导演」
+    dept = str(x.get("known_for_department") or "")
+    role = "director" if dept == "Directing" else "actor"
     return {"id": str(pid), "local_id": str(pid), "tmdb_id": pid,
             "name": x.get("name") or "", "known_for": " / ".join(z for z in kf if z),
             "image": (TMDB_IMG + pp) if pp else "", "matched_field": "name",
-            "type": "person"}
+            "type": "person", "role": role, "department": dept}
 
 
 async def _taste_search_local(env, q, kind):
@@ -1782,14 +1845,43 @@ async def _taste_search_local(env, q, kind):
             if len(items) >= 10:
                 break
         groups.append({"type": "movie", "label": "电影", "items": items})
+    if kind in ("tv", "series", "all"):
+        # 2.48-12：TMDB 不可用时电视剧也有本地降级（works_tv 轻快照，0.43MB）
+        try:
+            wd = await works_data(env)
+            seen, items = set(), []
+            for m in (wd.get("items") or []):
+                if str(m.get("type") or "series") not in ("series", "tv"):
+                    continue
+                tid = int(m.get("id") or m.get("tmdb_id") or 0)
+                if not tid or tid in seen:
+                    continue
+                if qq not in norm(m.get("title_cn")) and qq not in norm(m.get("title_orig")):
+                    continue
+                seen.add(tid)
+                items.append({"id": "t%d" % tid, "tmdb_id": tid,
+                              "name": m.get("title_cn") or m.get("title_orig") or "",
+                              "year": int(m.get("year") or 0),
+                              "poster": poster_url(m.get("poster_path")) or "",
+                              "known_for": "", "matched_field": "name", "type": "tv",
+                              "score": round(float(m.get("vote_avg") or 0), 1)})
+                if len(items) >= 10:
+                    break
+            groups.append({"type": "tv", "label": "电视剧", "items": items})
+        except Exception:
+            groups.append({"type": "tv", "label": "电视剧", "items": []})
     if kind in ("actor", "director", "person", "all"):
         items = []
         for name, rec in people.items():
             if qq not in norm(name):
                 continue
+            role_txt = str(rec.get("r") or "")
+            role = "director" if "导演" in role_txt else "actor"
+            if kind in ("actor", "director") and role != kind:
+                continue
             items.append({"id": name, "local_id": name, "name": name,
-                          "known_for": str(rec.get("r") or "") or "影人", "image": "",
-                          "matched_field": "name", "type": "person"})
+                          "known_for": role_txt or "影人", "image": "",
+                          "matched_field": "name", "type": "person", "role": role})
             if len(items) >= 8:
                 break
         groups.append({"type": "person", "label": "影人", "items": items})
@@ -1797,7 +1889,17 @@ async def _taste_search_local(env, q, kind):
 
 
 async def taste_candidates(env, b):
-    """验证位 + 发现位，共约 10 部；绝不拿用户已说出口的影片凑数。"""
+    """验证位 + 发现位，共约 10 部；绝不拿用户已说出口的影片凑数。
+
+    2.48-10/11/12 候选库口径：
+    - 知名度：榜单加权（Top250/Top200 > 口碑榜 > 周榜），榜外须高分且有一定投票量；
+    - 近期新片（近一年且不在经典榜）不进猜片池，避免「没看过的新片无法判断」；
+    - 纪录片/音乐类（演唱会）不进发现位，避免长尾冷门与无法判断；
+    - 排除用户已标记（任意状态，兼容旧三态）与已点名作品；
+    - 地区配比：按用户所选产地轮转各出一席；未选产地时按地区轮转，避免国产片独大；
+    - 偏好题材按 love / ok 加权、dislike 一票否决；
+    - 返回 region_mix，便于回执核对地区分布。
+    """
     p = _clean_taste_profile(b)
     excluded = set(p["excluded_ids"])
     token = str((b or {}).get("token") or "")
@@ -1807,10 +1909,18 @@ async def taste_candidates(env, b):
         uid = r["id"]
     else:
         uid = str((b or {}).get("user_id") or "")[:64]
+    watched_ids = set()
     if uid:
-        for mid, rec in (await marks_of(env, uid)).items():
-            if rec.get("state") in ("favorite", "want_watch", "not_watch", "neutral"):
-                excluded.add(int(mid))
+        # 2.48-11：任意已标记都排除（兼容旧三态 like/dislike/so-so/watched）
+        try:
+            for mid in (await marks_of(env, uid)).keys():
+                excluded.add(abs(int(mid)))
+        except Exception:
+            pass
+        try:
+            watched_ids = {abs(int(x)) for x in (await watched_of(env, uid))}
+        except Exception:
+            watched_ids = set()
     # 2026-12-08 性能优化：偏好候选改用轻量快照，避免冷启动 parse 18MB CPU 超限。
     light, people, by_id = await taste_ctx(env)
     charts = await _taste_chart_titles(env)
@@ -1849,7 +1959,7 @@ async def taste_candidates(env, b):
         if not m or mid in excluded or mid in used:
             return False
         keys = series_keys(m)
-        # 同系列在本批里最多一部；与主创本人作品位也不重复（验证位先于发现位加入）。
+        # 同一系列在本批里最多一部；与主创本人作品位也不重复（验证位先于发现位加入）。
         if keys and (keys & used_series):
             return False
         if keys:
@@ -1869,7 +1979,32 @@ async def taste_candidates(env, b):
                                   for k, lim in (("director", 2), ("writer", 2), ("actor", 3))}})
         return True
 
+    # 2.48-10/11：先解析偏好（必须在验证位循环前定义 dislike，修复 UnboundLocalError）
+    prefs = p["preferred_directions"]
+    love = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "love"]
+    ok = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "ok"]
+    dislike = {x["genre_id"] for x in prefs["genres"] if x["strength"] == "dislike"}
+    desired_order = [c for c in prefs["countries"]
+                     if c in ("cn", "hk", "tw", "us", "jp", "kr", "eu", "other")]
+    countries = set(desired_order)
+    trigger = ("genre:%d" % love[0]) if love else \
+              (("country:%s" % desired_order[0]) if desired_order else "")
+
+    # 榜单权重：经典榜 > 口碑榜 > 周榜；用于知名度排序
+    CHART_W = {"豆瓣 Top 250": 4.0, "IMDb Top 200": 4.0, "口碑电影榜": 2.0,
+               "Filmarks 推荐": 1.5, "一周口碑电影": 0.4}
+    CLASSIC = ("豆瓣 Top 250", "IMDb Top 200", "口碑电影榜")
+
+    def _fame(m, tags):
+        w = sum(CHART_W.get(t, 0.3) for t in (tags or []))
+        try:
+            vc = float(m.get("vote_count") or 0)
+        except (TypeError, ValueError):
+            vc = 0.0
+        return w + min(vc, 20000.0) / 20000.0
+
     # 验证位：只从用户点名的影人里取；未点名的人不自动推断，不强行补位。
+    # 2.48-11：优先高知名度（榜内 + 投票量），并优先用户看过的作品（更可能判断）。
     for kind, key, slot in (("actor", "actors", "validation_actor"),
                             ("director", "directors", "validation_director")):
         if sum(1 for x in items if x["slot_type"].startswith("validation")) >= 2:
@@ -1899,23 +2034,17 @@ async def taste_candidates(env, b):
                 if cov == "saturated" and yr and yr < CURRENT_YEAR - 3:
                     continue
                 tags = charts.get(norm(m.get("title_cn") or m.get("title_orig") or ""), [])
-                candidates.append((1 if tags else 0, float(m.get("_score") or 0), mid, tags))
+                candidates.append((1 if tags else 0, _fame(m, tags),
+                                   1 if mid in watched_ids else 0, float(m.get("_score") or 0), mid, tags))
             if not candidates:
                 continue
             candidates.sort(reverse=True)
-            _in, _sc, mid, tags = candidates[0]
+            _in, _famev, _w, _sc, mid, tags = candidates[0]
             verb = "参演" if kind == "actor" else "执导"
             _add(mid, slot, "你提到了%s，这部是他%s、你还没聊过的电影。" % (name, verb),
-                 bool(tags), "", tags or ["榜内"], 5)
+                 bool(tags), "", tags or ["榜内"], 5 + _famev * 0.2)
 
-    # 发现位：榜内优先；触发榜外兜底时仍守评分门槛与数量上限。
-    prefs = p["preferred_directions"]
-    love = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "love"]
-    ok = [x["genre_id"] for x in prefs["genres"] if x["strength"] == "ok"]
-    dislike = {x["genre_id"] for x in prefs["genres"] if x["strength"] == "dislike"}
-    countries = set(prefs["countries"])
-    trigger = ("genre:%d" % love[0]) if love else \
-              (("country:%s" % countries.copy().pop()) if countries else "")
+    # 发现位：榜内优先；榜外迭代上限 2 部；按地区/题材/年代多样性轮转。
     pool = []
     for mid, m in by_id.items():
         if mid in excluded or mid in used:
@@ -1928,70 +2057,125 @@ async def taste_candidates(env, b):
         # v1.47：显式「不喜欢」题材一票否决——含该题材的作品直接不进候选（强信号）。
         if gids & dislike:
             continue
+        # 2.48-11：纪录片/音乐类（演唱会）不进发现位，避免长尾冷门与无法判断
+        if gids & {99, 10402}:
+            continue
         tags = charts.get(norm(m.get("title_cn") or m.get("title_orig") or ""), [])
         in_list = bool(tags)
-        w = 3.0 if in_list else 0.0
-        w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok))
-        region = _taste_region_of(m)
-        if region in countries:
-            w += 2.0
+        classic = any(t in CLASSIC for t in tags)
         sc = float(m.get("_score") or m.get("vote_avg") or 0)
-        if sc < 6.0:
+        if sc < 7.0:
             continue
-        # 榜外准入门槛（本地快照没有独立投票数字段时，以统一分≥7.5 近似豆瓣线）。
-        if not in_list and sc < 7.5:
-            continue
+        # 榜外准入门槛：高分且有一定投票量（知名度门槛）
+        if not in_list:
+            if sc < 8.0:
+                continue
+            try:
+                vc = int(m.get("vote_count") or 0)
+            except (TypeError, ValueError):
+                vc = 0
+            if vc and vc < 300:
+                continue
         yr = int(m.get("year") or 0)
-        pool.append({"score": w + sc / 10.0, "mid": mid, "tags": tags, "in_list": in_list,
-                     "gids": gids, "region": region,
+        # 2.48-8：近期新片（近一年且不在经典榜）不进猜片池
+        if not classic and yr and yr >= CURRENT_YEAR - 1:
+            continue
+        regs = _taste_country_regions(m) or {"other"}
+        fame = _fame(m, tags)
+        w = 1.25 * fame + (1.5 if in_list else 0.0)
+        w += 3.0 * len(gids & set(love)) + 1.0 * len(gids & set(ok))
+        if regs & countries:
+            w += 2.5
+        if mid in watched_ids:
+            w += 1.0
+        w += sc / 10.0
+        any_region = sorted(regs)[0]
+        pool.append({"score": w, "mid": mid, "tags": tags, "in_list": in_list,
+                     "gids": gids, "regions": regs,
+                     "primary": _taste_primary_region(m),
                      "decade": (yr // 10) if yr else 0})
 
-    # v1.46：贪心挑选 + 多样性惩罚，避免 10 部同质化（同题材/同地区/同年代扎堆）。
-    # 系列已在 _add 里硬去重（同系列最多一部）；这里再对软维度 penalize。
-    pool.sort(key=lambda x: -x["score"])
     picked_genres = collections.Counter()
     picked_regions = collections.Counter()
     picked_decades = collections.Counter()
     outside = 0
-    # 逐轮挑选：每轮按多样性调整分从高到低选一部能加入的（同系列会被 _add 拒绝而跳过），
-    # 选中后更新题材/地区/年代计数并重算剩余分，直到满 10 部或候选耗尽。
     remaining = pool[:]
-    while len(items) < 10 and remaining:
-        for c in remaining:
-            c["adj"] = c["score"]
+
+    def _adj(c):
+        a = c["score"]
+        for g in c["gids"]:
+            a -= 0.8 * picked_genres.get(g, 0)
+        a -= 1.2 * picked_regions.get(c["primary"], 0)
+        if c["decade"]:
+            a -= 0.35 * picked_decades.get(c["decade"], 0)
+        return a
+
+    def _try_add(c):
+        nonlocal outside
+        if len(items) >= 10:
+            return False
+        if not c["in_list"] and outside >= 2:
+            return False
+        label = "、".join(c["tags"]) if c["tags"] else "榜外"
+        reason = "这部来自%s，我们想请你判断它是否合你的口味。" % label
+        if not c["in_list"] and trigger:
+            reason = "这部不在常见榜单里，但口碑很好，想请你看一眼。"
+        ok = _add(c["mid"], "discovery", reason, c["in_list"],
+                  "" if c["in_list"] else trigger, c["tags"] or ["榜外"], c["score"])
+        if ok:
             for g in c["gids"]:
-                c["adj"] -= 0.9 * picked_genres.get(g, 0)
-            c["adj"] -= 1.1 * picked_regions.get(c["region"], 0)
+                picked_genres[g] += 1
+            picked_regions[c["primary"]] += 1
             if c["decade"]:
-                c["adj"] -= 0.35 * picked_decades.get(c["decade"], 0)
-        remaining.sort(key=lambda x: -x["adj"])
+                picked_decades[c["decade"]] += 1
+            if not c["in_list"]:
+                outside += 1
+        return ok
+
+    def _pick(bucket):
+        best = None
+        for c in bucket:
+            if not c["in_list"] and outside >= 2:
+                continue
+            a = _adj(c)
+            if best is None or a > best[0]:
+                best = (a, c)
+        if best is None:
+            return False
+        c = best[1]
+        ok = _try_add(c)
+        remaining.remove(c)
+        return ok
+
+    attempts = 0
+    while len(items) < 10 and remaining and attempts < 80:
+        attempts += 1
+        if desired_order:
+            # 按用户所选产地轮转各出一席（每个所选地区都有份额）
+            buckets = [[c for c in remaining if code in c["regions"]] for code in desired_order]
+        else:
+            # 未选产地：按地区轮转（优先尚未覆盖的地区），避免一水国产片
+            regs = ["cn", "hk", "tw", "us", "jp", "kr", "eu", "other"]
+            regs.sort(key=lambda r: (picked_regions.get(r, 0), r))
+            buckets = [[c for c in remaining if code in c["regions"]] for code in regs]
         progressed = False
-        for c in list(remaining):
+        for bucket in buckets:
             if len(items) >= 10:
                 break
-            if not c["in_list"] and outside >= 3:
-                continue
-            label = "、".join(c["tags"]) if c["tags"] else "榜外"
-            reason = "这部来自%s，我们想请你判断它是否合你的口味。" % label
-            if not c["in_list"] and trigger:
-                reason = "这部不在常见榜单里，但口碑很好，想请你看一眼。"
-            ok = _add(c["mid"], "discovery", reason, c["in_list"],
-                      "" if c["in_list"] else trigger, c["tags"] or ["榜外"], c["score"])
-            remaining.remove(c)
-            if ok:
+            if _pick(bucket):
                 progressed = True
-                for g in c["gids"]:
-                    picked_genres[g] += 1
-                picked_regions[c["region"]] += 1
-                if c["decade"]:
-                    picked_decades[c["decade"]] += 1
-                if not c["in_list"]:
-                    outside += 1
         if not progressed:
-            break
+            if not _pick(remaining):
+                break
+    mix = collections.Counter()
+    for it in items:
+        m = by_id.get(int(it["id"]))
+        if m:
+            mix[_taste_primary_region(m)] += 1
     # 榜内不足且榜外已到上限：允许发现位少于 8 部，不拿已输入影片补位。
     return J({"items": items[:10], "excluded_ids": sorted(excluded),
               "target_count": 10, "outside_list_count": outside,
+              "region_mix": dict(mix),
               "validation_slots": {"actor": sum(1 for x in items if x["slot_type"] == "validation_actor"),
                                    "director": sum(1 for x in items if x["slot_type"] == "validation_director")}})
 
@@ -2058,7 +2242,10 @@ async def save_taste_profile(env, b):
     # 偏好与看过分开全 APP 统一：mark.state 只存四态偏好，user_watched 只存看过布尔，
     # 测试页「看过吗？」与详情页共用同一张表，未作答/跳过不写。
     # 大量片名时一次批量写入，避免逐条 D1 往返拖慢/超出 Worker 限额。
+    # 2.48-12：输入步骤同时支持电影与电视剧；剧集按 -tmdb_id 写入 mark（负 id 与电影隔离），
+    # 与详情页「喜欢」及库页「喜欢的电视剧」同源；spoken_likes.series 仍保留正 TMDB tv id 进画像。
     l1 = [(int(mid), "favorite", "taste_v1_1") for mid in p["spoken_likes"]["movies"]]
+    l1 += [(-abs(int(sid)), "favorite", "taste_v1_1_series") for sid in p["spoken_likes"]["series"]]
     state_map = {"like": "want_watch", "favorite": "favorite", "dislike": "not_watch", "neutral": "neutral"}
     for fb in p["guess_feedback"]:
         state = state_map.get(fb["signal"])

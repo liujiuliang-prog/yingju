@@ -3,19 +3,20 @@ package com.truegrid.pinwei.tvnative.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,17 +53,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * TV 端口味测试（liu 8223950217 + 偏好与看过分开定稿）。
+ * TV 端口味测试（liu 8246465661 / 2.48-12 六步拍板规格重做）。
  *
- * 四步：1/4 年龄段 → 2/4 喜欢的电影 → 3/4 喜欢的演员/导演 → 4/4 猜片与偏好评价。
- * - 所有候选/搜索结果来自后端真实接口（/v1/taste/options、/search、/candidates、/profile），
- *   原始输入文本绝不直接入画像；
- * - 猜片卡片与简介页共用 [MarkSection]：海报 + 简介 + 导演/编剧/演员 + 「喜欢吗？」四向四态 +
- *   「看过吗？」独立布尔，唯一差异是不显示播放/片花/影评跳转链接；
- * - 偏好写 mark.state（favorite / want_watch / neutral / not_watch），看过写 user_watched；
- *   BACK /「跳过（不认识 / 不评价）」= signal unknown 不写 mark，看过与否可单独回答；
- * - 提交走 POST /v1/taste/profile，后端写 spoken_likes=movie favorite、watched 同步、calibrated=1 并失效推荐库；
- * - 不做冷启动强制拦截，推荐空态仅给轻量引导。
+ * 顺序：① 性别 → ② 年龄段 → ③ 喜欢的题材 → ④ 产地（国别/地区） →
+ *       ⑤ 输入喜欢的电影、电视剧、演员、导演 → ⑥ 猜片与偏好评价。
+ * - 所有选项来自后端 /v1/taste/options（genders / age_bands / genres / countries），
+ *   候选与画像提交均走后端真实接口；原始自由文本不入画像。
+ * - 已 calibrated=1 重测：回填性别 / 年龄段 / 题材 / 产地，直接从 ③ 题材开始，
+ *   不必重填；返回可回看修改。
+ * - 搜索归一化：NFKC 全角转半角 + 连续空白折叠 + 去首尾；支持逗号 / 顿号分隔批量搜索；
+ *   结果严格按 kind 过滤分组（电影 / 电视剧 / 影人），影人按主身份自动归类。
+ * - 电视剧 id 统一用 TMDB tv 正 id 进 spoken_likes.series，后端落 mark 时用 -tmdb_id。
+ * - 猜片页与详情页共享同一评价语义（[GuessMarkChips] 复用 FourWayRating 四态）：
+ *   偏好写 mark.state，看过写 user_watched；「跳过 / 没看过」= unknown 不写 mark；
+ *   选中即确认（遥控器方向键移入即提交、鼠标单击即提交），取消二段式。
  */
 @Composable
 fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
@@ -70,16 +74,25 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val lang = LocalUiLang.current
     val auth by vm.auth.collectAsState()
     val token = auth.token.orEmpty()
-    var step by remember { mutableIntStateOf(1) }
+    val isRetake = auth.user?.calibrated == true
+    // 1 性别 / 2 年龄 / 3 题材 / 4 产地 / 5 输入 / 6 猜片
+    var step by remember { mutableIntStateOf(if (isRetake) 3 else 1) }
+    var gender by remember { mutableStateOf("") }
     var ageBand by remember { mutableStateOf<String?>(null) }
+    var genderOptions by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var ageOptions by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var genreOptions by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
+    var countryOptions by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var genrePick by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var countryPick by remember { mutableStateOf<Set<String>>(emptySet()) }
     val spokenMovies = remember { mutableStateListOf<Pair<Int, String>>() }
+    val spokenSeries = remember { mutableStateListOf<Pair<Int, String>>() }
     val spokenActors = remember { mutableStateListOf<Pair<String, String>>() }
     val spokenDirectors = remember { mutableStateListOf<Pair<String, String>>() }
     val feedback = remember { mutableStateListOf<JSONObject>() }
     var candidates by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var candIdx by remember { mutableIntStateOf(0) }
-    var markDialogOpen by remember { mutableStateOf(false) }
+    var inputTab by remember { mutableStateOf("movie") }   // movie / tv / actor / director
     var query by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
@@ -95,6 +108,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val labelErrOpFailed = t("err_operation_failed")
     val labelTasteSaved = t("taste_saved")
     val labelTasteStepAge = t("taste_step_age")
+    val labelSearchEmpty = t("taste_search_empty")
     val labelLoginHint = t("mark_login_hint")
 
     fun body(): JSONObject = JSONObject().apply {
@@ -102,11 +116,11 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         put("profile_version", "taste_v1_1")
         put("demographics", JSONObject().apply {
             put("age_band", ageBand.orEmpty())
-            put("gender", "undisclosed")
+            put("gender", gender.ifBlank { "undisclosed" })
         })
         put("spoken_likes", JSONObject().apply {
             put("movies", JSONArray(spokenMovies.map { it.first }))
-            put("series", JSONArray(emptyList<Int>()))
+            put("series", JSONArray(spokenSeries.map { it.first }))
             val people = { list: List<Pair<String, String>> ->
                 JSONArray(list.map { (id, name) ->
                     JSONObject().put("id", id).put("name", name).put("coverage", "partial")
@@ -114,6 +128,12 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
             put("actors", people(spokenActors))
             put("directors", people(spokenDirectors))
+        })
+        put("preferred_directions", JSONObject().apply {
+            put("genres", JSONArray(genrePick.map { (gid, st) ->
+                JSONObject().put("genre_id", gid).put("strength", st)
+            }))
+            put("countries", JSONArray(countryPick.toList()))
         })
         put("guess_feedback", JSONArray(feedback.toList()))
         put("excluded_ids", JSONArray(emptyList<Int>()))
@@ -140,28 +160,35 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    fun doSearch(kind: String) {
-        val q = query.trim()
-        if (q.isEmpty()) return
+    fun searchKindFor(tab: String): String = when (tab) {
+        "movie" -> "movie"
+        "tv" -> "tv"
+        "actor" -> "actor"
+        "director" -> "director"
+        else -> "all"
+    }
+
+    /** 2.48-4 / 2.48-5：归一化 + 逗号/顿号拆分批量搜索 + 严格按 kind 过滤分组 */
+    fun doSearch() {
+        val tokens = splitTasteQuery(query)
+        if (tokens.isEmpty()) return
+        val tab = inputTab
+        val kind = searchKindFor(tab)
         searching = true
         status = labelLoading
         scope.launch(Dispatchers.IO) {
-            val d = ApiClient.tasteSearch(q, kind)
+            val merged = LinkedHashMap<String, JSONObject>()
+            for (tk in tokens.take(4)) {
+                val d = ApiClient.tasteSearch(tk, kind, lang.api)
+                filterTasteGroups(d, tab).forEach { item ->
+                    val key = item.optString("id").ifBlank { item.optString("tmdb_id") }
+                    if (key.isNotBlank()) merged.putIfAbsent(key, item)
+                }
+            }
             launch(Dispatchers.Main) {
                 searching = false
-                val groups = d?.optJSONArray("groups")
-                val out = mutableListOf<JSONObject>()
-                if (groups != null) {
-                    for (i in 0 until groups.length()) {
-                        val g = groups.optJSONObject(i) ?: continue
-                        val items = g.optJSONArray("items") ?: continue
-                        for (j in 0 until items.length()) {
-                            items.optJSONObject(j)?.let { out.add(it) }
-                        }
-                    }
-                }
-                searchResults = out.take(24)
-                status = if (out.isEmpty()) labelNoContent else null
+                searchResults = merged.values.toList().take(24)
+                status = if (searchResults.isEmpty()) labelSearchEmpty else null
             }
         }
     }
@@ -221,27 +248,48 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
+    fun clearSearch() {
+        query = ""
+        searchResults = emptyList()
+    }
+
+    fun goPrevStep() {
+        if (step <= 1) return
+        if (step == 6) {
+            // 回输入步骤时清掉上次搜索结果，避免残留
+            clearSearch()
+        }
+        step -= 1
+        status = null
+    }
+
     LaunchedEffect(Unit) {
         anchorFocus(backReq, isFocused = { backFocused })
         scope.launch(Dispatchers.IO) {
             val d = ApiClient.tasteOptions()
+            val prof = if (token.isNotBlank()) ApiClient.tasteProfile(token) else null
             launch(Dispatchers.Main) {
-                val arr = d?.optJSONArray("age_bands")
-                ageOptions = if (arr != null) {
-                    (0 until arr.length()).mapNotNull { i ->
-                        val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                        val v = o.optString("value")
-                        v.takeIf { it.isNotBlank() }?.let { v to o.optString("name") }
+                genderOptions = parseTasteOptions(d?.optJSONArray("genders"))
+                ageOptions = parseTasteOptions(d?.optJSONArray("age_bands"))
+                genreOptions = parseGenreOptions(d?.optJSONArray("genres"))
+                countryOptions = parseTasteOptions(d?.optJSONArray("countries"))
+                if (prof != null) applyTasteProfile(prof) { g, a, gp, cp ->
+                    if (!g.isNullOrBlank()) {
+                        if (gender.isBlank()) gender = g
                     }
-                } else emptyList()
+                    if (ageBand == null && !a.isNullOrBlank()) ageBand = a
+                    if (genrePick.isEmpty() && gp.isNotEmpty()) genrePick = gp
+                    if (countryPick.isEmpty() && cp.isNotEmpty()) countryPick = cp
+                }
+                // 重测但画像缺年龄段（历史数据不完整）：回到第 1 步补填，避免提交被拒
+                if (isRetake && ageBand == null) step = 1
             }
         }
     }
 
-    // 子步骤先用返回键回退；弹层打开时由弹层自身消费 BACK，第 1 步交还 MainActivity 全局返回键退出测试
-    BackHandler(enabled = step > 1 && !markDialogOpen && !saved) {
-        step -= 1
-        status = null
+    // 子步骤先用返回键回退；第 1 步交还 MainActivity 全局返回键退出测试
+    BackHandler(enabled = step > 1 && !saved) {
+        goPrevStep()
     }
 
     Box(
@@ -255,8 +303,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 TvButton(
                     t("back"),
                     onClick = {
-                        if (markDialogOpen) return@TvButton
-                        if (step > 1) { step -= 1; status = null } else onBack()
+                        if (step > 1) goPrevStep() else onBack()
                     },
                     focusRequester = backReq,
                     onFocusChanged = { backFocused = it },
@@ -266,50 +313,95 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Spacer(Modifier.width(20.dp))
                 Text(t("taste_quiz_guide"), color = TvSpec.Dim, fontSize = fs(16f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (isRetake && step <= 3) {
+                Text(t("taste_retake_hint"), color = TvSpec.Dim, fontSize = fs(16f))
+            }
 
             when (step) {
-                1 -> AgeStep(
+                1 -> GenderStep(
+                    options = genderOptions,
+                    selected = gender,
+                    onPick = { gender = it },
+                    onNext = { if (gender.isNotBlank()) { step = 2; status = null } else status = labelTasteStepAge },
+                )
+                2 -> AgeStep(
                     options = ageOptions,
                     selected = ageBand,
                     onPick = { ageBand = it },
-                    onNext = { if (ageBand != null) { step = 2; status = null } else status = labelTasteStepAge },
+                    onNext = { if (ageBand != null) { step = 3; status = null } else status = labelTasteStepAge },
                 )
-                2 -> MediaStep(
-                    kindLabel = t("taste_step_movies"),
-                    query = query,
-                    onQuery = { query = it },
-                    onSearch = { doSearch("movie") },
-                    results = searchResults,
-                    selected = spokenMovies.toSet(),
-                    searching = searching,
-                    onToggle = { item ->
-                        val id = item.optInt("tmdb_id").takeIf { it > 0 } ?: item.optInt("id")
-                        val name = item.optString("name").ifBlank { item.optString("title") }
-                        if (id <= 0 || name.isBlank()) return@MediaStep
-                        val pair = id to name
-                        if (spokenMovies.any { it.first == id }) spokenMovies.removeAll { it.first == id }
-                        else spokenMovies.add(pair)
+                3 -> GenreStep(
+                    options = genreOptions,
+                    pick = genrePick,
+                    onCycle = { gid ->
+                        val cur = genrePick[gid]
+                        genrePick = when (cur) {
+                            null -> genrePick + (gid to "love")
+                            "love" -> genrePick + (gid to "dislike")
+                            else -> genrePick - gid
+                        }
                     },
-                    onNext = { step = 3; status = null },
+                    onNext = {
+                        clearSearch()
+                        step = 4
+                        status = null
+                    },
                 )
-                3 -> PeopleStep(
-                    kindLabel = t("taste_step_people"),
+                4 -> CountryStep(
+                    options = countryOptions,
+                    picked = countryPick,
+                    onToggle = { code ->
+                        countryPick = if (code in countryPick) countryPick - code else countryPick + code
+                    },
+                    onNext = {
+                        clearSearch()
+                        step = 5
+                        status = null
+                    },
+                )
+                5 -> InputStep(
+                    tab = inputTab,
+                    onTab = { t0 ->
+                        if (inputTab != t0) {
+                            inputTab = t0
+                            clearSearch()
+                            status = null
+                        }
+                    },
                     query = query,
                     onQuery = { query = it },
-                    onSearch = { doSearch("person") },
+                    onSearch = { doSearch() },
                     results = searchResults,
+                    searching = searching,
+                    movies = spokenMovies.toList(),
+                    series = spokenSeries.toList(),
                     actors = spokenActors.toList(),
                     directors = spokenDirectors.toList(),
-                    searching = searching,
-                    onAdd = { item, role ->
-                        val id = item.optString("id").ifBlank { item.optString("local_id") }
+                    onToggleMedia = { item ->
+                        val isTv = inputTab == "tv"
+                        val id = kotlin.math.abs(item.optInt("tmdb_id").takeIf { it > 0 } ?: item.optInt("id"))
+                        val name = item.optString("name").ifBlank { item.optString("title") }
+                        if (id <= 0 || name.isBlank()) return@InputStep
+                        val target = if (isTv) spokenSeries else spokenMovies
+                        if (target.any { it.first == id }) target.removeAll { it.first == id }
+                        else target.add(id to name)
+                    },
+                    onTogglePerson = { item ->
+                        val id = item.optString("id").ifBlank { item.optString("tmdb_id") }
                         val name = item.optString("name")
-                        if (id.isBlank() || name.isBlank()) return@PeopleStep
+                        if (id.isBlank() || name.isBlank()) return@InputStep
+                        val role = item.optString("role").ifBlank {
+                            if (inputTab == "director") "director" else "actor"
+                        }
                         val target = if (role == "director") spokenDirectors else spokenActors
                         if (target.any { it.first == id }) target.removeAll { it.first == id }
                         else target.add(id to name)
                     },
-                    onNext = { step = 4; query = ""; searchResults = emptyList(); loadCandidates() },
+                    onNext = {
+                        clearSearch()
+                        step = 6
+                        loadCandidates()
+                    },
                 )
                 else -> GuessStep(
                     candidates = candidates,
@@ -331,7 +423,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     },
                     onWatched = { c, w -> recordAnswer(c, watched = w) },
                     onSkip = { c -> recordAnswer(c, signal = "unknown") },
-                    onDialogOpenChanged = { markDialogOpen = it },
                     onAdvance = { advance() },
                     onSubmit = { submit() },
                 )
@@ -344,6 +435,123 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 }
 
+/** 搜索词归一化（2.48-4）：NFKC 全角转半角 + 连续空白（含全角空格）折叠为单空格 + 去首尾 */
+internal fun normalizeTasteQuery(raw: String): String {
+    val nfkc = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFKC)
+    return nfkc.replace(Regex("[\\s\\u3000]+"), " ").trim()
+}
+
+/** 2.48-5：逗号 / 顿号 / 分号分隔的批量输入拆词 */
+internal fun splitTasteQuery(raw: String): List<String> =
+    normalizeTasteQuery(raw)
+        .split(Regex("\\s*[,，、;；]\\s*"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+
+/** 2.48-7：严格按 kind 过滤 groups，避免把电影结果摊进演员/导演列表 */
+internal fun filterTasteGroups(d: JSONObject?, tab: String): List<JSONObject> {
+    val want = when (tab) {
+        "movie" -> "movie"
+        "tv" -> "tv"
+        "actor", "director" -> "person"
+        else -> return emptyList()
+    }
+    val groups = d?.optJSONArray("groups") ?: return emptyList()
+    val out = LinkedHashMap<String, JSONObject>()
+    for (i in 0 until groups.length()) {
+        val g = groups.optJSONObject(i) ?: continue
+        if (g.optString("type") != want) continue
+        val items = g.optJSONArray("items") ?: continue
+        for (j in 0 until items.length()) {
+            val it = items.optJSONObject(j) ?: continue
+            val key = it.optString("id").ifBlank { it.optString("tmdb_id") }
+            if (key.isNotBlank()) out.putIfAbsent(key, it)
+        }
+    }
+    return out.values.toList()
+}
+
+private fun parseTasteOptions(arr: JSONArray?): List<Pair<String, String>> {
+    if (arr == null) return emptyList()
+    return (0 until arr.length()).mapNotNull { i ->
+        val o = arr.optJSONObject(i) ?: return@mapNotNull null
+        val v = o.optString("value")
+        v.takeIf { it.isNotBlank() }?.let { it to o.optString("name") }
+    }
+}
+
+private fun parseGenreOptions(arr: JSONArray?): List<Pair<Int, String>> {
+    if (arr == null) return emptyList()
+    return (0 until arr.length()).mapNotNull { i ->
+        val o = arr.optJSONObject(i) ?: return@mapNotNull null
+        val id = o.optInt("id")
+        val name = o.optString("name")
+        if (id > 0 && name.isNotBlank()) id to name else null
+    }
+}
+
+/** 2.48-2：重测回填上次画像中的性别 / 年龄段 / 题材 / 产地 */
+private fun applyTasteProfile(
+    prof: JSONObject,
+    apply: (String?, String?, Map<Int, String>, Set<String>) -> Unit,
+) {
+    val demo = prof.optJSONObject("demographics")
+    val g = demo?.optString("gender")?.takeIf {
+        it in setOf("male", "female", "non_binary", "undisclosed")
+    }
+    val age = demo?.optString("age_band")?.takeIf { it.isNotBlank() }
+    val gp = LinkedHashMap<Int, String>()
+    val dirs = prof.optJSONObject("preferred_directions")
+    val genres = dirs?.optJSONArray("genres")
+    if (genres != null) {
+        for (i in 0 until genres.length()) {
+            val o = genres.optJSONObject(i) ?: continue
+            val gid = o.optInt("genre_id")
+            val st = o.optString("strength")
+            if (gid > 0 && st in setOf("love", "ok", "dislike")) {
+                gp[gid] = if (st == "dislike") "dislike" else "love"
+            }
+        }
+    }
+    val cp = LinkedHashSet<String>()
+    val cars = dirs?.optJSONArray("countries")
+    if (cars != null) {
+        for (i in 0 until cars.length()) {
+            cars.optString(i).takeIf { it.isNotBlank() }?.let { cp.add(it) }
+        }
+    }
+    apply(g, age, gp, cp)
+}
+
+@Composable
+private fun StepHeader(titleKey: String, hintKey: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(t(titleKey), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+        if (hintKey != null) Text(t(hintKey), color = TvSpec.Dim, fontSize = fs(16f))
+    }
+}
+
+@Composable
+private fun GenderStep(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onPick: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    StepHeader("taste_step_gender")
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(options, key = { it.first }) { (value, fallback) ->
+            val key = "taste_gender_$value"
+            val label = opt(key).takeIf { it != key } ?: fallback
+            TvButton(label, selected = value == selected, onClick = { onPick(value) })
+        }
+        item {
+            Spacer(Modifier.height(8.dp))
+            TvButton(t("taste_continue"), primary = true, enabled = selected.isNotBlank(), onClick = onNext)
+        }
+    }
+}
+
 @Composable
 private fun AgeStep(
     options: List<Pair<String, String>>,
@@ -351,7 +559,7 @@ private fun AgeStep(
     onPick: (String) -> Unit,
     onNext: () -> Unit,
 ) {
-    Text(t("taste_step_age"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+    StepHeader("taste_step_age")
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(options, key = { it.first }) { (value, fallback) ->
             val label = opt("age_$value").takeIf { it != "age_$value" } ?: fallback
@@ -364,79 +572,145 @@ private fun AgeStep(
     }
 }
 
+private fun genreLabel(id: Int, fallback: String): String {
+    val table = mapOf(
+        28 to "动作", 12 to "冒险", 16 to "动画", 35 to "喜剧", 80 to "犯罪",
+        99 to "纪录片", 9648 to "悬疑", 18 to "剧情", 10751 to "家庭", 14 to "奇幻",
+        36 to "历史", 27 to "恐怖", 10402 to "音乐", 10749 to "爱情", 878 to "科幻",
+        10770 to "电视电影", 53 to "惊悚", 10752 to "战争", 37 to "西部",
+    )
+    return table[id] ?: fallback
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MediaStep(
-    kindLabel: String,
-    query: String,
-    onQuery: (String) -> Unit,
-    onSearch: () -> Unit,
-    results: List<JSONObject>,
-    selected: Set<Pair<Int, String>>,
-    searching: Boolean,
-    onToggle: (JSONObject) -> Unit,
+private fun GenreStep(
+    options: List<Pair<Int, String>>,
+    pick: Map<Int, String>,
+    onCycle: (Int) -> Unit,
     onNext: () -> Unit,
 ) {
-    Text(kindLabel, color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextField(
-            value = query,
-            onValueChange = onQuery,
-            label = { Text(t("search_placeholder")) },
-            modifier = Modifier.width(420.dp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = TvSpec.Card,
-                unfocusedContainerColor = TvSpec.Card,
-                focusedTextColor = TvSpec.Text,
-                unfocusedTextColor = TvSpec.Text,
-                focusedIndicatorColor = TvSpec.Accent,
-                cursorColor = TvSpec.Accent,
-            ),
-        )
-        TvButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
-        TvButton(t("taste_continue"), enabled = !searching, onClick = onNext)
-    }
-    if (selected.isNotEmpty()) {
-        Text(
-            "${t("taste_added")}：${selected.joinToString(" · ") { it.second }}",
-            color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-    }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(results, key = { it.optString("id") + it.optString("name") }) { item ->
-            val id = item.optInt("tmdb_id").takeIf { it > 0 } ?: item.optInt("id")
-            val name = item.optString("name").ifBlank { item.optString("title") }
-            val added = selected.any { it.first == id }
-            QuizOptionRow(
-                title = name,
-                sub = listOfNotNull(item.optInt("year").takeIf { it > 0 }?.toString(),
-                    item.optDouble("score").takeIf { it > 0 }?.let { String.format("%.1f", it) }).joinToString(" · "),
-                action = if (added) "✓ ${t("taste_added")}" else "＋ ${t("like")}",
-                selected = added,
-                onClick = { onToggle(item) },
-            )
+    StepHeader("taste_step_genre", "taste_genre_hint")
+    val likeLabel = t("taste_genre_love")
+    val dislikeLabel = t("taste_genre_dislike")
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                options.forEach { (id, fallback) ->
+                    val st = pick[id]
+                    val prefix = when (st) {
+                        "love" -> "♥ "
+                        "dislike" -> "✕ "
+                        else -> ""
+                    }
+                    val suffix = when (st) {
+                        "love" -> " · $likeLabel"
+                        "dislike" -> " · $dislikeLabel"
+                        else -> ""
+                    }
+                    TvButton(
+                        text = prefix + genreLabel(id, fallback) + suffix,
+                        selected = st != null,
+                        primary = st == "love",
+                        onClick = { onCycle(id) },
+                    )
+                }
+            }
+        }
+        item {
+            Spacer(Modifier.height(6.dp))
+            TvButton(t("taste_continue"), primary = true, onClick = onNext)
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PeopleStep(
-    kindLabel: String,
+private fun CountryStep(
+    options: List<Pair<String, String>>,
+    picked: Set<String>,
+    onToggle: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    StepHeader("taste_step_country", "taste_country_hint")
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                options.forEach { (value, fallback) ->
+                    val key = "country_$value"
+                    val label = opt(key).takeIf { it != key } ?: fallback
+                    TvButton(
+                        text = label,
+                        selected = value in picked,
+                        primary = value in picked,
+                        onClick = { onToggle(value) },
+                    )
+                }
+            }
+        }
+        item {
+            Spacer(Modifier.height(6.dp))
+            TvButton(t("taste_continue"), primary = true, onClick = onNext)
+        }
+    }
+}
+
+private fun inputFieldKey(tab: String): String = when (tab) {
+    "movie" -> "taste_field_movie"
+    "tv" -> "taste_field_tv"
+    "actor" -> "taste_field_actor"
+    "director" -> "taste_field_director"
+    else -> "taste_field_movie"
+}
+
+private fun inputTabLabel(tab: String): String = when (tab) {
+    "movie" -> "taste_input_movie"
+    "tv" -> "taste_input_tv"
+    "actor" -> "taste_input_actor"
+    else -> "taste_input_director"
+}
+
+@Composable
+private fun InputStep(
+    tab: String,
+    onTab: (String) -> Unit,
     query: String,
     onQuery: (String) -> Unit,
     onSearch: () -> Unit,
     results: List<JSONObject>,
+    searching: Boolean,
+    movies: List<Pair<Int, String>>,
+    series: List<Pair<Int, String>>,
     actors: List<Pair<String, String>>,
     directors: List<Pair<String, String>>,
-    searching: Boolean,
-    onAdd: (JSONObject, String) -> Unit,
+    onToggleMedia: (JSONObject) -> Unit,
+    onTogglePerson: (JSONObject) -> Unit,
     onNext: () -> Unit,
 ) {
-    Text(kindLabel, color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+    StepHeader("taste_step_input", "taste_multi_hint")
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        listOf("movie", "tv", "actor", "director").forEach { key ->
+            TvButton(
+                inputTabLabel(key),
+                selected = tab == key,
+                primary = tab == key,
+                onClick = { onTab(key) },
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        TvButton(t("taste_continue"), primary = true, enabled = !searching, onClick = onNext)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         TextField(
             value = query,
             onValueChange = onQuery,
-            label = { Text(t("search_placeholder")) },
+            label = { Text(t(inputFieldKey(tab))) },
             modifier = Modifier.width(420.dp),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = TvSpec.Card,
@@ -448,38 +722,64 @@ private fun PeopleStep(
             ),
         )
         TvButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
-        TvButton(t("taste_continue"), enabled = !searching, onClick = onNext)
     }
-    if (actors.isNotEmpty() || directors.isNotEmpty()) {
-        Text(
-            "${t("actor")}：${actors.joinToString("、") { it.second }}  ${t("director")}：${directors.joinToString("、") { it.second }}",
-            color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+    if (movies.isNotEmpty() || series.isNotEmpty() || actors.isNotEmpty() || directors.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (movies.isNotEmpty()) {
+                Text(
+                    "${t("taste_input_movie")}：${movies.joinToString(" · ") { it.second }}",
+                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (series.isNotEmpty()) {
+                Text(
+                    "${t("taste_input_tv")}：${series.joinToString(" · ") { it.second }}",
+                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (actors.isNotEmpty() || directors.isNotEmpty()) {
+                Text(
+                    "${t("taste_input_actor")}：${actors.joinToString("、") { it.second }.ifBlank { "—" }}  ·  " +
+                        "${t("taste_input_director")}：${directors.joinToString("、") { it.second }.ifBlank { "—" }}",
+                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(results, key = { it.optString("id") + "p" }) { item ->
-            val id = item.optString("id").ifBlank { item.optString("local_id") }
-            val name = item.optString("name")
-            val inActors = actors.any { it.first == id }
-            val inDirectors = directors.any { it.first == id }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        items(results, key = { it.optString("id") + it.optString("name") + it.optString("tmdb_id") }) { item ->
+            val isPerson = tab == "actor" || tab == "director"
+            if (isPerson) {
+                val id = item.optString("id").ifBlank { item.optString("tmdb_id") }
+                val name = item.optString("name")
+                val added = actors.any { it.first == id } || directors.any { it.first == id }
+                val role = item.optString("role").ifBlank { if (tab == "director") "director" else "actor" }
+                val roleLabel = if (role == "director") t("taste_input_director") else t("taste_input_actor")
+                val sub = listOfNotNull(roleLabel, item.optString("known_for").takeIf { it.isNotBlank() })
+                    .joinToString(" · ")
                 QuizOptionRow(
                     title = name,
-                    sub = item.optString("known_for"),
-                    action = "",
-                    selected = inActors || inDirectors,
-                    modifier = Modifier.weight(1f),
-                    onClick = {},
+                    sub = sub,
+                    action = if (added) "✓ ${t("taste_added")}" else "＋ $roleLabel",
+                    selected = added,
+                    onClick = { onTogglePerson(item) },
                 )
-                TvButton(
-                    "＋${t("actor")}",
-                    selected = inActors,
-                    onClick = { onAdd(item, "actor") },
-                )
-                TvButton(
-                    "＋${t("director")}",
-                    selected = inDirectors,
-                    onClick = { onAdd(item, "director") },
+            } else {
+                val id = kotlin.math.abs(item.optInt("tmdb_id").takeIf { it > 0 } ?: item.optInt("id"))
+                val name = item.optString("name").ifBlank { item.optString("title") }
+                val selectedList = if (tab == "tv") series else movies
+                val added = selectedList.any { it.first == id }
+                val year = item.optInt("year")
+                val score = item.optDouble("score")
+                QuizOptionRow(
+                    title = name,
+                    sub = listOfNotNull(
+                        year.takeIf { it > 0 }?.toString(),
+                        score.takeIf { it > 0 }?.let { String.format("%.1f", it) },
+                    ).joinToString(" · "),
+                    action = if (added) "✓ ${t("taste_added")}" else "＋ ${t("taste_added")}",
+                    selected = added,
+                    onClick = { onToggleMedia(item) },
                 )
             }
         }
@@ -487,8 +787,8 @@ private fun PeopleStep(
 }
 
 /**
- * 猜片卡片：与简介页共用 [MarkSection]，补足简介与导演/编剧/演员辅助评价；
- * 唯一差异是不显示播放 / 片花 / 影评跳转链接（避免测试流程被内容消费打断）。
+ * 猜片卡片：与简介页共用评价语义（[GuessMarkChips] 复用 FourWayRating），
+ * 补足简介与导演/编剧/演员辅助评价；不显示播放 / 片花 / 影评跳转链接。
  */
 @Composable
 private fun GuessStep(
@@ -502,11 +802,11 @@ private fun GuessStep(
     onRating: (JSONObject, String) -> Unit,
     onWatched: (JSONObject, Boolean) -> Unit,
     onSkip: (JSONObject) -> Unit,
-    onDialogOpenChanged: (Boolean) -> Unit,
     onAdvance: () -> Unit,
     onSubmit: () -> Unit,
 ) {
     Text(t("taste_step_guess"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+    Text(t("taste_instant_hint"), color = TvSpec.Dim, fontSize = fs(16f))
     if (busy) {
         Text(t("loading"), color = TvSpec.Dim, fontSize = fs(18f))
         return
@@ -584,27 +884,26 @@ private fun GuessStep(
                 }
             }
         }
-        item {
-            MarkSection(
+        item(key = "chips_$mid") {
+            GuessMarkChips(
                 state = state,
                 watched = watched,
                 isLoggedIn = isLoggedIn,
                 onRating = { r -> onRating(c, r) },
                 onWatched = { w -> onWatched(c, w) },
-                onLoginRequired = onLoginRequired,
-                showSkip = true,
-                backMeansSkip = true,
                 onSkip = { onSkip(c) },
-                onDialogOpenChanged = onDialogOpenChanged,
+                onLoginRequired = onLoginRequired,
                 sectionKey = "guess_${mid}_$index",
             )
         }
-        item {
-            TvButton(
-                if (index + 1 >= candidates.size) t("taste_submit") else t("taste_next"),
-                primary = true,
-                onClick = if (index + 1 >= candidates.size) onSubmit else onAdvance,
-            )
+        item(key = "actions_$mid") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvButton(
+                    if (index + 1 >= candidates.size) t("taste_submit") else t("taste_next"),
+                    primary = true,
+                    onClick = if (index + 1 >= candidates.size) onSubmit else onAdvance,
+                )
+            }
         }
     }
 }
@@ -637,7 +936,7 @@ private fun QuizOptionRow(
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.02f else 1f; scaleX = s; scaleY = s }
             .focusable()
-            .clickableTvRequester(onClick = onClick)
+            .clickable(onClick = onClick)
             .onFocusChanged { focused = it.isFocused }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
