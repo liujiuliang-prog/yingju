@@ -93,6 +93,12 @@ fun DetailScreen(
 ) {
     val context = LocalContext.current
     val uiLang = LocalUiLang.current
+    val loginHint = t("mark_login_hint")
+    fun showMarkError(msg: String?) {
+        if (!msg.isNullOrBlank()) {
+            Toast.makeText(context, I18n.localizeMessage(uiLang, msg), Toast.LENGTH_SHORT).show()
+        }
+    }
     var embed by remember { mutableStateOf<EmbedResponse?>(null) }
     // 本机已装目标（仅展示已装；未装隐藏、绝不引导安装）——单机闭环核心
     var installedTargets by remember { mutableStateOf<List<InstalledAppAction>>(emptyList()) }
@@ -206,6 +212,18 @@ fun DetailScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(item.metaLineFor(LocalUiLang.current), color = TvSpec.Dim, fontSize = fs(16f))
                         Spacer(Modifier.height(12.dp))
+                        // 2.52-5：评价区上移到首屏头部内，保证遥控器/鼠标都能直接到达「喜欢吗 / 看过吗」；
+                        // 不再放到懒加载列表下方（详情内容展开后会被推到屏外，D-pad 无法寻址）
+                        MarkSection(
+                            state = mark?.state,
+                            watched = mark?.watched,
+                            isLoggedIn = isLoggedIn,
+                            onRating = { r -> onSubmitMark(r, false, null) { showMarkError(it) } },
+                            onWatched = { w -> onSubmitMark(null, false, w) { showMarkError(it) } },
+                            onLoginRequired = { Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show() },
+                            sectionKey = item.itemKey,
+                        )
+                        Spacer(Modifier.height(12.dp))
                         // 004：软标签（FB-031：全部显示、/ 分隔、纯文本无边框）
                         val chips = detail?.tags?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty()
                         SoftTags(chips, TvSpec.Dim)
@@ -261,25 +279,6 @@ fun DetailScreen(
                         }
                     }
                 }
-            }
-
-            // ===== 全 APP 统一评价区（喜欢吗？/ 看过吗？）——与口味测试页共用同一组件 =====
-            item(key = "mark_section") {
-                val loginHint = t("mark_login_hint")
-                fun showMarkError(msg: String?) {
-                    if (!msg.isNullOrBlank()) {
-                        Toast.makeText(context, I18n.localizeMessage(uiLang, msg), Toast.LENGTH_SHORT).show()
-                    }
-                }
-                MarkSection(
-                    state = mark?.state,
-                    watched = mark?.watched,
-                    isLoggedIn = isLoggedIn,
-                    onRating = { r -> onSubmitMark(r, false, null) { showMarkError(it) } },
-                    onWatched = { w -> onSubmitMark(null, false, w) { showMarkError(it) } },
-                    onLoginRequired = { Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show() },
-                    sectionKey = item.itemKey,
-                )
             }
 
             // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
@@ -535,17 +534,11 @@ private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit, onF
         fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
-            // R44：selected 降权为 1dp 细边 + 淡金文字（不再整块实心黄底），focused 才是 2dp 金边 + FocusBg
-            .background(
-                when {
-                    focused -> TvSpec.FocusBg
-                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
-                    else -> TvSpec.Panel
-                }
-            )
+            // 2.52-3：底色统一 TvSpec.Card；selected 仅文字色，focused 独享 2dp 白色焦点环
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.4f),
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(18.dp),
             )
             .padding(horizontal = 14.dp, vertical = 6.dp)

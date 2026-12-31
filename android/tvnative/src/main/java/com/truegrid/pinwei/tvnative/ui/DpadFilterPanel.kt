@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -260,13 +263,9 @@ internal fun CompactFilterBar(
                         Modifier
                             .widthIn(min = 92.dp, max = 300.dp)
                             .clip(shape)
-                            .background(
-                                when {
-                                    hasFocus -> TvSpec.FocusBg
-                                    isExpanded || !isDefault -> TvSpec.Accent.copy(alpha = 0.14f)
-                                    else -> TvSpec.Card
-                                }
-                            )
+                            // 2.52-1/2/3：所有筛选胶囊底色一律同色；焦点只留唯一 2dp 白环；
+                            // 已选/展开只用文字色 + 小圆点 + 箭头，不再用金色底/第二种描边
+                            .background(TvSpec.Card)
                             .border(
                                 width = if (hasFocus) 2.dp else 1.dp,
                                 color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
@@ -301,17 +300,28 @@ internal fun CompactFilterBar(
                             .padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        val chosen = isExpanded || !isDefault
+                        if (chosen) {
+                            Box(
+                                Modifier
+                                    .size(6.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (hasFocus) TvSpec.FocusText else TvSpec.Accent),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                        }
                         Text(
                             shownText,
-                            color = if (hasFocus) TvSpec.FocusText else if (isExpanded) TvSpec.AccentLight else if (isDefault) TvSpec.Dim else TvSpec.Text,
+                            color = if (hasFocus) TvSpec.FocusText else if (chosen) TvSpec.AccentLight else TvSpec.Dim,
                             fontSize = fs(17f),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        Spacer(Modifier.width(2.dp))
                         Text(
                             if (isExpanded) "▴" else "▾",
-                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Accent,
+                            color = if (hasFocus) TvSpec.FocusText else if (chosen) TvSpec.AccentLight else TvSpec.Dim,
                             fontSize = fs(14f),
                         )
                     }
@@ -437,13 +447,7 @@ private fun FilterOptionChip(
         modifier
             .widthIn(min = 96.dp, max = 240.dp)
             .clip(shape)
-            .background(
-                when {
-                    hasFocus -> TvSpec.FocusBg
-                    isSel -> TvSpec.Accent.copy(alpha = 0.16f)
-                    else -> TvSpec.Card
-                }
-            )
+            .background(TvSpec.Card)
             .border(
                 width = if (hasFocus) 2.dp else 1.dp,
                 color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
@@ -457,14 +461,25 @@ private fun FilterOptionChip(
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
-            color = if (hasFocus) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
-            fontSize = fs(18f),
-            fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isSel) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (hasFocus) TvSpec.FocusText else TvSpec.Accent),
+                )
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                label,
+                color = if (hasFocus) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+                fontSize = fs(18f),
+                fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }

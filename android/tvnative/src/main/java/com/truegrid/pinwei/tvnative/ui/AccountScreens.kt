@@ -84,16 +84,16 @@ internal fun TvButton(
     selected: Boolean = false,
     // R44：焦点移入即生效（选项类按钮免按 OK）
     onFocused: (() -> Unit)? = null,
-    // 统一走 clickableTvRequester（鼠标左键一次点击落焦+执行），不再保留绕开的即时点击分支
+    // 统一走 clickableTvRequester（首次左键移焦、再次左键确认；Dpad OK 一次确认）
 ) {
     var focused by remember { mutableStateOf(false) }
     // R44/R57 统一视觉语法：focused 是唯一显著态（细白/深墨描边 + 高亮加粗文字 + 轻微放大）；
     // primary / selected 均为轻量强调（不铺实心高亮、不做粗黄框），杜绝「第二焦点」观感。
+    // 2.52-1/2/3：按钮/胶囊底色统一规则——同色底（主按钮保留轻强调底），
+    // 焦点只用唯一 2dp 白环，选中态只用文字色 + 圆点，不再随焦点/选中切换第二种底色
     val bg = when {
         !enabled -> TvSpec.Card
-        focused -> TvSpec.FocusBg
         primary -> TvSpec.Accent.copy(alpha = 0.12f)
-        selected -> TvSpec.Accent.copy(alpha = 0.16f)
         else -> TvSpec.Card
     }
     val fg = when {
@@ -647,7 +647,8 @@ private fun AccordionGroup(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (isOpen) TvSpec.Accent.copy(alpha = 0.12f) else TvSpec.Card)
+            // 2.52-3：展开态不再切第二底色，焦点只留唯一 2dp 白环
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,

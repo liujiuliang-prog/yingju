@@ -62,7 +62,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w1280dp-h720dp")
 class R20ToR31Round3RegressionTest {
     @get:Rule
     val rule = createComposeRule()
@@ -323,7 +323,7 @@ class R20ToR31Round3RegressionTest {
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
         // 登录态（liu 8223879346 两步确认）：OK 打开 → 选中「不喜欢」不立即提交 → OK 确认
-        loggedIn = true
+        rule.runOnIdle { loggedIn = true }
         rule.waitForIdle()
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()

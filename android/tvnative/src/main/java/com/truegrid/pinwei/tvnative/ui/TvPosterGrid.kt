@@ -6,14 +6,26 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.truegrid.pinwei.tvnative.data.WorkItem
 
@@ -57,6 +69,8 @@ internal fun TvPosterGrid(
     rowSpacing: androidx.compose.ui.unit.Dp = 16.dp,
     /** 供回归测试定位海报的 testTag 前缀，最终拼接 "${prefix}_${item.id}" */
     testTagPrefix: String? = null,
+    /** 2.52-7：库页等独立内容区自持滚动容器；筛选/榜单页外层已有 verticalScroll 时保持 false */
+    ownScroll: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
@@ -70,10 +84,42 @@ internal fun TvPosterGrid(
             lines.map { row -> List(row.size) { FocusRequester() } }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
+        // 2.52-7：滚动容器 + D-pad 焦点触边自动跟随 + 鼠标滚轮可滚；只滚容器，不改焦点
+        val scrollState = rememberScrollState()
+        val density = LocalDensity.current
+        val boundedHeight = maxHeight != Dp.Infinity && maxHeight != Dp.Unspecified
+        val viewportPx = if (ownScroll && boundedHeight) with(density) { maxHeight.toPx() } else 0f
+        var focusedRow by remember(items) { mutableIntStateOf(-1) }
+        var rowBounds by remember(items) { mutableStateOf(emptyMap<Int, Pair<Float, Float>>()) }
+        LaunchedEffect(focusedRow, ownScroll, viewportPx) {
+            if (!ownScroll || focusedRow < 0 || viewportPx <= 0f) return@LaunchedEffect
+            val b = rowBounds[focusedRow] ?: return@LaunchedEffect
+            val pad = with(density) { rowSpacing.toPx() }
+            val top = b.first
+            val bottom = b.first + b.second
+            val target = when {
+                top < scrollState.value -> (top - pad).coerceAtLeast(0f)
+                bottom > scrollState.value + viewportPx -> (bottom - viewportPx + pad).coerceAtLeast(0f)
+                else -> null
+            }
+            if (target != null) scrollState.animateScrollTo(target.toInt())
+        }
+
+        Column(
+            if (ownScroll) Modifier.fillMaxHeight().verticalScroll(scrollState) else Modifier,
+            verticalArrangement = Arrangement.spacedBy(rowSpacing),
+        ) {
             lines.forEachIndexed { r, line ->
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier
+                        .fillMaxWidth()
+                        .onGloballyPositioned { coords ->
+                            val top = coords.positionInParent().y
+                            val h = coords.size.height.toFloat()
+                            if (rowBounds[r]?.first != top || rowBounds[r]?.second != h) {
+                                rowBounds = rowBounds + (r to (top to h))
+                            }
+                        },
                     horizontalArrangement = Arrangement.spacedBy(cardSpacing),
                 ) {
                     line.forEachIndexed { c, item ->
@@ -113,7 +159,12 @@ internal fun TvPosterGrid(
                                         nextRow?.get(c.coerceAtMost(nextRow.lastIndex)).orCancel()
                                     }
                                 },
-                            onFocusChanged = { if (it && isFirst) onFirstFocus() },
+                            onFocusChanged = {
+                                if (it) {
+                                    focusedRow = r
+                                    if (isFirst) onFirstFocus()
+                                }
+                            },
                         )
                     }
                 }

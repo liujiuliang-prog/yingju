@@ -220,14 +220,8 @@ private fun MeMenuButton(
             .fillMaxWidth()
             .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(10.dp))
-            .background(
-                when {
-                    focused -> TvSpec.FocusBg
-                    isSelected -> TvSpec.Accent.copy(alpha = 0.14f)
-                    else -> TvSpec.Card
-                }
-            )
-            // 2.50-5：focused 独享 2dp 白色焦点环；selected 仅底色 + 竖条/文字，不描边
+            .background(TvSpec.Card)
+            // 2.50-5 / 2.52-3：focused 独享 2dp 白色焦点环；selected 仅左侧竖条 + 文字色，不描边不换底
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -272,7 +266,7 @@ private fun FocusableNotice(text: String, requester: FocusRequester) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(TvSpec.Card)
             .border(
                 if (focused) 2.dp else 1.dp,
                 if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -478,7 +472,7 @@ private fun InfoBlockCard(heading: String, body: String, first: FocusRequester?)
     Column(
         Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
             .then(if (first != null) Modifier.focusRequester(first) else Modifier)
             .onFocusChanged { focused = it.isFocused }

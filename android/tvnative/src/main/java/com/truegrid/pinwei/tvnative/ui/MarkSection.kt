@@ -49,7 +49,7 @@ import androidx.compose.ui.window.DialogProperties
  *
  * 口径（liu 8223879346 定稿 + 8225300740 勘误 + 偏好与看过分开）：
  * - 「喜欢吗？」四向四态：↑ 一般 / ↓ 超爱 / → 喜欢 / ← 不喜欢，两步确认（方向键选中、OK 提交、BACK 取消）；
- * - 「看过吗？」独立布尔：与偏好完全分离，Dpad 方向键只移焦、OK 确认，鼠标两段式点击确认；
+ * - 「看过吗？」独立布尔：与偏好完全分离，Dpad 方向键 + OK 一次确认，鼠标/空鼠两段式（首次左键移焦选中、再次左键确认）；
  * - 偏好写 mark.state，看过写 user_watched，两者互不覆盖；
  * - 测试页 `showSkip = true` 时四向浮层提供「跳过（不认识 / 不评价）」= unknown，不写 mark；
  *   「看过吗？」与偏好完全独立，即便跳过偏好仍可单独回答看过与否；
@@ -242,7 +242,7 @@ private fun WatchedDialog(
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (skipFocused) TvSpec.FocusBg else TvSpec.Card)
+                        .background(TvSpec.Card)
                         .border(
                             width = if (skipFocused) 2.dp else 1.dp,
                             color = if (skipFocused) TvSpec.FocusOutline else TvSpec.Border,
@@ -290,7 +290,7 @@ private fun WatchedCell(
         Modifier
             .widthIn(min = 160.dp)
             .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -333,14 +333,8 @@ internal fun MarkCapsule(
     Row(
         Modifier
             .clip(shape)
-            .background(
-                when {
-                    focused -> TvSpec.FocusBg
-                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
-                    else -> TvSpec.Card
-                }
-            )
-            // 焦点环统一 2dp 白色描边；选中态只用底色 + 文字色，不再用同形态金色描边
+            .background(TvSpec.Card)
+            // 焦点环统一 2dp 白色描边；选中态只用文字色 + 圆点，不再用第二底色/描边
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -355,6 +349,10 @@ internal fun MarkCapsule(
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (selected) {
+            Text("●", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(11f))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text,
             color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
@@ -362,7 +360,7 @@ internal fun MarkCapsule(
             fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
         )
         Spacer(Modifier.width(6.dp))
-        Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(16f))
+        Text("▾", color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(16f))
     }
 }
 
@@ -437,7 +435,9 @@ internal fun GuessMarkChips(
                 selected = validRating != null,
                 requester = likeReq,
                 testTag = "guess_like_q",
-                onClick = { if (!isLoggedIn) onLoginRequired() else openKind = "rating" },
+                onClick = {
+                    if (!isLoggedIn) onLoginRequired() else openKind = "rating"
+                },
             )
             MarkCapsule(
                 text = "${t("watched_q")} $watchedLabel",

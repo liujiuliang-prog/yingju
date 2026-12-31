@@ -228,6 +228,18 @@ fun PosterCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        // 2.52-4：卡片补一句简介（最多 1 行），榜单/热播/推荐统一可辨认同名作品
+        if (!item.overview.isNullOrBlank()) {
+            Text(
+                text = item.overview,
+                color = TvSpec.Dim.copy(alpha = 0.9f),
+                fontSize = fs(13f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
         Spacer(Modifier.height(4.dp))
     }
 }

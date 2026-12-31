@@ -81,6 +81,7 @@ import com.truegrid.pinwei.tvnative.ui.TvInputMode
 import com.truegrid.pinwei.tvnative.ui.anchorFocus
 import com.truegrid.pinwei.tvnative.ui.clickableTvRequester
 import com.truegrid.pinwei.tvnative.ui.isDpadInputKey
+import com.truegrid.pinwei.tvnative.ui.overlayShouldBlockKeys
 import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
 import com.truegrid.pinwei.tvnative.ui.tvInputModeArbitrator
 import com.truegrid.pinwei.tvnative.ui.UpdateDialog
@@ -400,9 +401,10 @@ private fun PinweiTvAppContent(
                         Modifier
                             .fillMaxSize()
                             .background(com.truegrid.pinwei.tvnative.ui.TvSpec.Bg)
-                            // 更深层覆盖层或弹窗打开时，屏蔽本层方向键/OK
+                            // 2.52-5：顶层层只在全局弹窗/页内弹窗打开时屏蔽方向键/OK；
+                            // 不能再把 overlayActive 自身算入，否则顶层覆盖层自己也被吞键。
                             .onPreviewKeyEvent { ev ->
-                                (!isTop || keysBlocked) &&
+                                overlayShouldBlockKeys(isTop, dialogActive, focusAnchorStore.dialogOpen) &&
                                     ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
                             },
                     ) {

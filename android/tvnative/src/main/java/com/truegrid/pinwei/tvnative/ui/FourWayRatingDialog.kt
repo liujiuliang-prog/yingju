@@ -45,7 +45,7 @@ import androidx.compose.ui.window.DialogProperties
  * 方向映射（用户 2026-12-31 确认）：
  *   ← 不喜欢（not_watch） / → 喜欢（want_watch） / ↑ 一般般（neutral） / ↓ 超爱（favorite）
  *
- * 遥控器：方向键直接选中并迁移唯一焦点（白环跟随），OK 确认；鼠标/空鼠：首次左键移焦选中，再次左键确认。
+ * 遥控器：方向键直接选中并迁移唯一焦点（白环跟随），OK 确认；鼠标/空鼠两段式：首次左键移焦并选中，再次左键确认（用户 2026-12-31 18:03 口径）。
  * 两种输入各自都能独立完成「展开 → 选择 → 确认」；BACK 取消（测试页 = 跳过）。
  * 详情页与偏好测试猜片环节共用同一组件，不另写评分逻辑。
  */
@@ -153,7 +153,7 @@ fun FourWayRatingDialog(
                     Modifier
                         .widthIn(min = 148.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (okFocused) TvSpec.FocusBg else TvSpec.Card)
+                        .background(TvSpec.Card)
                         .border(
                             width = if (okFocused) 2.dp else 1.dp,
                             color = if (okFocused) TvSpec.FocusOutline else TvSpec.Border,
@@ -193,7 +193,7 @@ fun FourWayRatingDialog(
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (skipFocused) TvSpec.FocusBg else TvSpec.Card)
+                        .background(TvSpec.Card)
                         .border(
                             width = if (skipFocused) 2.dp else 1.dp,
                             color = if (skipFocused) TvSpec.FocusOutline else TvSpec.Border,
@@ -240,8 +240,8 @@ private fun FourWayCell(
         Modifier
             .widthIn(min = 196.dp)
             .clip(shape)
-            // 焦点环唯一：当前选中的格子持有系统焦点并显示 2dp 白环；选中底色/勾选只是辅助
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            // 焦点环唯一：当前选中的格子持有系统焦点并显示 2dp 白环；卡片底色全端同色
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,

@@ -6242,6 +6242,74 @@ async def hot_search_list(env, lang="", region="", limit=10, token="", cc="", ac
     return J(resp)
 
 
+async def _chart_enrich_ctx(env):
+    """2.52-4：榜单补全上下文（候选轻表 1MB + 详情简介表，均只读既有 KV，缺失则降级）。
+    返回 (title→(tmdb_id, poster_path), works_detail)。结果按 isolate 缓存。"""
+    if "_chart_enrich" in CACHE:
+        return CACHE["_chart_enrich"]
+    title_map, detail = {}, {}
+    try:
+        tl = await kv_json(env, "taste_light")
+        for m in (tl.get("items") or []):
+            tid = int(m.get("tmdb_id") or 0)
+            if not tid:
+                continue
+            rec = (tid, m.get("poster_path"))
+            for t in (m.get("title_cn"), m.get("title_orig")):
+                k = norm(t or "")
+                if k and k not in title_map:
+                    title_map[k] = rec
+    except Exception:
+        pass
+    try:
+        d = await kv_json(env, "works_detail")
+        if isinstance(d, dict):
+            detail = d
+    except Exception:
+        pass
+    # 读取失败（KV 暂不可用/未构建）时不写缓存，避免整个 isolate 生命周期一直缺补全
+    if title_map or detail:
+        CACHE["_chart_enrich"] = (title_map, detail)
+    return title_map, detail
+
+
+async def _enrich_chart_items(env, items):
+    """榜单条目补 overview 与可达海报：抖音/豆瓣图床直连 418 的换 TMDB 图，IMDb 缺图回填。"""
+    if not items:
+        return items
+    try:
+        title_map, detail = await _chart_enrich_ctx(env)
+    except Exception:
+        return items
+    out = []
+    for x in items:
+        y = dict(x)
+        try:
+            sid = str(y.get("id") or "")
+            title_key = norm(y.get("title") or "")
+            rec = title_map.get(title_key)
+            tl_tid = int(rec[0]) if rec else 0
+            if not y.get("overview"):
+                syn = None
+                if detail:
+                    direct = detail.get(sid)
+                    if isinstance(direct, dict):
+                        syn = direct.get("synopsis")
+                    if not syn and tl_tid:
+                        ref = detail.get("m%d" % tl_tid)
+                        if isinstance(ref, dict):
+                            syn = ref.get("synopsis")
+                if syn:
+                    y["overview"] = str(syn)[:240]
+            pu = str(y.get("poster_url") or "")
+            if (not pu or "doubanio.com" in pu) and rec and rec[1]:
+                y["poster_url"] = TMDB_IMG + str(rec[1])
+        except Exception:
+            pass
+        out.append(y)
+    return out
+
+
 async def charts_list(env, key="", sort=""):
     """具名榜单（设计书 §4 / works_master 产出）。key 缺省返回全部榜单字典。"""
     d = await kv_json(env, "charts")
@@ -6251,6 +6319,10 @@ async def charts_list(env, key="", sort=""):
         if not c:
             return J({"error": "unknown chart"}, 404)
         items = _sort_items(c.get("items") or [], sort)
+        try:
+            items = await _enrich_chart_items(env, items)
+        except Exception:
+            pass
         return J({"key": key, "title": c.get("title"), "count": c.get("count"),
                   "note": c.get("note"), "sort": sort or "default", "items": items})
     return J({"date": (d.get("meta") or {}).get("date"),

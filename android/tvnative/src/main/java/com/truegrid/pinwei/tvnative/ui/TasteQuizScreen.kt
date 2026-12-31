@@ -3,8 +3,6 @@ package com.truegrid.pinwei.tvnative.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1027,17 +1025,10 @@ private fun QuizOptionRow(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(
-                when {
-                    focused -> TvSpec.FocusBg
-                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
-                    else -> TvSpec.Card
-                }
-            )
+            .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.02f else 1f; scaleX = s; scaleY = s }
-            .focusable()
-            .clickable(onClick = onClick)
+            .clickableTvRequester(onClick = onClick)
             .onFocusChanged { focused = it.isFocused }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -38,6 +38,8 @@ data class WorkItem(
     val countryCodes: List<String>? = null,
     /** 后端 vote_count（热度代理指标；推荐页「热度」排序使用） */
     val voteCount: Int? = null,
+    /** 2.52-4：一句话简介（热播 / 榜单 / 推荐 brief 的 overview / synopsis），卡片展示用 */
+    val overview: String? = null,
 ) {
     /** 列表 key：兼容数字与字符串 id，避免榜单卡片 id 全为 0 导致 key 重复 */
     val itemKey: String get() = extId ?: id.toString()

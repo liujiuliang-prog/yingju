@@ -49,6 +49,17 @@ suspend fun anchorFocus(
     }
 }
 
+/**
+ * 覆盖层按键屏蔽判定：非顶层永远屏蔽；顶层只在全局弹窗（更新/退出确认）或页内弹窗
+ * （dialogOpen）打开时屏蔽。此前误把 overlayActive 本身算进来，导致任意覆盖层顶层的
+ * 方向键/OK 全被父级预览吞掉，只有 BACK 可用（简介页无法操作评价胶囊的根因）。
+ */
+internal fun overlayShouldBlockKeys(
+    isTop: Boolean,
+    dialogActive: Boolean,
+    dialogOpen: Boolean,
+): Boolean = !isTop || dialogActive || dialogOpen
+
 /** 主输入模式：遥控器方向键主导 / 鼠标飞鼠主导（页面级单一数据源） */
 enum class TvInputMode { Dpad, Pointer }
 

@@ -100,13 +100,8 @@ private fun Chip(
             // FB-060：选项胶囊字号放大（10-foot 远距离可读），长文案允许两行换行
             .widthIn(max = 300.dp)
             .clip(shape)
-            .background(
-                when {
-                    focused -> TvSpec.FocusBg
-                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
-                    else -> TvSpec.Card
-                }
-            )
+            // 全 APP 胶囊同底色；焦点只用白环，选中仅文字色 + 圆点
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -159,6 +154,8 @@ private fun ResultRow(
     lastRowDown: FocusRequester? = null,
     onFirstFocus: () -> Unit = {},
     testTagPrefix: String? = null,
+    ownScroll: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     TvPosterGrid(
         items = items,
@@ -169,6 +166,8 @@ private fun ResultRow(
         lastRowDown = lastRowDown,
         onFirstFocus = onFirstFocus,
         testTagPrefix = testTagPrefix,
+        ownScroll = ownScroll,
+        modifier = modifier,
     )
 }
 
@@ -769,7 +768,8 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            // 2.52-3：全 APP 胶囊/按钮同底色，焦点只留唯一 2dp 白环
+            .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -916,11 +916,14 @@ fun LibraryScreen(
                 }
                 BrowseStatus(false, hint)
             } else {
-                // R65：全量作品走等宽网格，焦点可逐行向下触达全部条目
+                // 2.52-7：库页内容区自持 verticalScroll，D-pad 焦点触边自动跟随、鼠标滚轮可滚，
+                // 喜欢作品全量可见（此前 6 列×2 行=12 部被裁出屏外且焦点永远触达不到）
                 ResultRow(
                     filtered, onOpenDetail, railRequester,
                     contentRequester = firstPosterRequester,
                     firstRowUp = contentRequester,
+                    ownScroll = true,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -935,7 +938,7 @@ private fun PersonChip(name: String, onClick: () -> Unit) {
     Row(
         Modifier
             .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,

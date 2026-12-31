@@ -1201,6 +1201,8 @@ object ApiClient {
             genres = o.optJSONArray("genres")?.let { ja ->
                 (0 until ja.length()).map { ja.optString(it) }
             },
+            overview = o.optString("overview").takeIf { it.isNotBlank() }
+                ?: o.optString("synopsis").takeIf { it.isNotBlank() },
             reason = o.optString("reason").takeIf { it.isNotBlank() },
             runtime = o.optInt("runtime", 0).takeIf { it > 0 },
             region = o.optString("region").takeIf { it.isNotBlank() },
