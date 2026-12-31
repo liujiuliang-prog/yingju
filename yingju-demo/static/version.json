@@ -4,11 +4,11 @@
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.54.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.54.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.58.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.58.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.54.0(62) / 手机 v1.0.50(53)：彻底统一焦点与状态视觉——全 APP 唯一 2dp 白环代表焦点、胶囊一律同底色同字色、状态全中性色去金色；落地 2.52 反馈 7 条（胶囊/菜单色彩统一、榜单海报+简介、喜欢吗/看过吗双通道可操作、库页喜欢作品全量滚动可见）；含 2.53.0(61) 的按键屏蔽修复但去金色更彻底，2.53.0 作废。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装；从 v2.47.0 及更早版本升级仍需先卸载旧版再安装，账号与标记云端同步。",
+  "notes": "TV v2.58.0(66) / 手机 v1.0.50(53)：P0 操控收口——撤销 singleClick 例外、全端统一遥控器方向键移焦 OK 直接触发 / 鼠标两段式（首键落焦、次键执行）、Hover 绝不抢焦、右键返回；落地 2.54-1~9：喜欢吗四态平铺点选即提交、影评合并并弹 B站/YouTube 客户端自选、筛选 60s 超时+自动重试+加载中、推荐下推地区与语言、简介页产地、演职员编剧、详情负 id 与未入库作品兜底。配套 Worker 2.59 已上线。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装；从 v2.47.0 及更早升级仍需先卸载旧版再安装，账号与标记云端同步。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,13 +21,13 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 62,
-      "latest_version": "2.54.0",
+      "latest_code": 66,
+      "latest_version": "2.58.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.54.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.58.0.apk",
       "download_url": "/",
-      "notes": "v2.54.0：彻底去金色状态、全端唯一白环焦点、顶部筛选栏同底色同字色；修复 2.52-1~7（色彩统一、榜单海报+简介、喜欢吗/看过吗双通道、库页滚动全量可见）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
+      "notes": "v2.58.0：P0 操控收口（撤销 singleClick、全端统一两段式，遥控器 OK 直接触发）；2.54-1~9 全量落地（喜欢吗四态平铺、影评客户端自选、产地/编剧、筛选超时重试、推荐约束、详情负 id 与未入库兜底）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
       "updated": "2026-12-31"
     },
     "tvx5": {
