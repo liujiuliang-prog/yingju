@@ -405,11 +405,7 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 胶囊首次左键只落焦，再次左键才展开
-        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
-        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
+        // 顶栏导航胶囊：鼠标左键一键转移——单击一次即展开下拉并把焦点交给选项
         rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()

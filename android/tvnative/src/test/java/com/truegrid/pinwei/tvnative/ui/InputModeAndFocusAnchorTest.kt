@@ -297,6 +297,48 @@ class InputModeAndFocusAnchorTest {
         assertNull(store.closeDialog())
     }
 
+    @Test
+    fun singleClickTopBarChipTransfersOnFirstPointerClick() {
+        var normalClicks = 0
+        var singleClicks = 0
+        rule.setContent {
+            CompositionLocalProvider(
+                LocalTvFocusAnchor provides rememberAnchorStoreForTest(),
+                LocalTvInputMode provides TvInputMode.Pointer,
+            ) {
+                Row(Modifier.testTag("root")) {
+                    Box(
+                        Modifier
+                            .size(80.dp)
+                            .testTag("two_step")
+                            .clickableTvRequester { normalClicks++ },
+                    )
+                    Box(
+                        Modifier
+                            .size(80.dp)
+                            .testTag("top_bar_chip")
+                            .clickableTvRequester(singleClick = true) { singleClicks++ },
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        // 顶栏导航胶囊：首次左键即移焦并执行，一键完成转移
+        rule.onNodeWithTag("top_bar_chip").performClick()
+        rule.waitForIdle()
+        assertEquals(1, singleClicks)
+        rule.onNodeWithTag("top_bar_chip").assertIsFocused()
+
+        // 其他控件仍保持两段式：首次左键只移焦，再次左键才确认
+        rule.onNodeWithTag("two_step").performClick()
+        rule.waitForIdle()
+        assertEquals(0, normalClicks)
+        rule.onNodeWithTag("two_step").assertIsFocused()
+        rule.onNodeWithTag("two_step").performClick()
+        rule.waitForIdle()
+        assertEquals(1, normalClicks)
+    }
+
     @Composable
     private fun rememberAnchorStoreForTest(): TvFocusAnchorStore =
         androidx.compose.runtime.remember { TvFocusAnchorStore() }

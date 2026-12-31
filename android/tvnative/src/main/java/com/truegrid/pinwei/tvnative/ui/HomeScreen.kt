@@ -316,7 +316,8 @@ private fun RecoChip(
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .semantics { this.selected = selected }
             .onFocusChanged { focused = it.isFocused }
-            .clickableTvRequester(onClick = onClick),
+            // 顶栏导航胶囊：鼠标左键单击一次即切类（一键转移），不再要求二次确认
+            .clickableTvRequester(singleClick = true, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {

@@ -207,6 +207,8 @@ internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester
  * 铁律二 / 自检 2、3：通用点击锚定（全局唯一焦点状态机）。
  * - Dpad：OK 即确认已聚焦项，直接执行 onClick；
  * - Pointer（鼠标/空鼠）：首次左键只迁移唯一焦点（并落焦高亮），再次左键才执行 onClick；
+ * - [singleClick] = true：导航类控件（顶栏筛选胶囊）例外——Pointer 左键单击一次即移焦并执行，
+ *   无需先移焦再二次确认；下拉内的选项/确认按钮仍走默认两段式，保证多选必须明确确认；
  * - Hover 绝不调用本方法，因此不会产生双焦点。
  */
 @Composable
@@ -214,6 +216,8 @@ fun Modifier.clickableTvRequester(
     enabled: Boolean = true,
     // liu 8249117616（2.49-8）：左栏栏目不得成为覆盖层返回锚点，否则账户页返回后焦点环落回「我的」
     rememberAnchor: Boolean = true,
+    // 顶栏筛选胶囊：鼠标左键一键转移（单击即展开/收起），不要求二次确认
+    singleClick: Boolean = false,
     onClick: () -> Unit,
 ): Modifier {
     val requester = remember { FocusRequester() }
@@ -228,8 +232,9 @@ fun Modifier.clickableTvRequester(
         }
         // 用户原则（2026-12-31 明确）：鼠标/空鼠首次左键只把唯一焦点移到该控件，再次左键才是确认执行；
         // D-Pad 模式 OK 仍是一次确认。确保鼠标与遥控器各自都能独立走完全流程。
+        // 例外：顶栏导航类胶囊（singleClick=true）单击一次即移焦并执行，一键完成转移。
         .clickable(enabled = enabled) {
-            if (pointerMode && !focused) {
+            if (!singleClick && pointerMode && !focused) {
                 runCatching { requester.requestFocus() }
             } else {
                 runCatching { requester.requestFocus() }
