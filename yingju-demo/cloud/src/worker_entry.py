@@ -7305,6 +7305,15 @@ async def credits_i18n(env, mid, lang):
                     ov = _t2s(tw_ov)
             except Exception:
                 pass
+        # 2.59：简中/繁中均无简介（小语种片、TMDB 中文条目缺简介）→ 取英文简介兜底，避免详情页空简介
+        if not ov.strip():
+            try:
+                en_url = ("https://api.themoviedb.org/3/movie/" + str(mid) +
+                          "?api_key=" + key + "&language=en-US")
+                en_m = to_py(await (await fetch(en_url)).json())
+                ov = (en_m.get("overview") or "").strip()
+            except Exception:
+                pass
         # v1.17：详情专用高分辨率图。海报墙/榜单/筛选等「多图页」统一 w342 小图（图多、要快）；
         # 详情页图少，单独给 w500 竖版海报 + w780 横版剧照（顶部 hero 大图），不再用竖海报硬拉横幅。
         bp = data.get("backdrop_path")
@@ -7352,26 +7361,96 @@ async def credits_i18n(env, mid, lang):
     return None
 
 
+def _tv_people(data, kind):
+    """2.59：剧集演职员提取。部分动画/新番 TMDB credits 为空、仅 aggregate_credits 有数据，
+    此前只看 created_by + credits.cast，导致简介页演职员整段空白。
+    导演：created_by → credits.crew(Director/Series Director) → aggregate_credits.crew；
+    演员：credits.cast → aggregate_credits.cast（按 TMDB order、出场集数排序）。"""
+    cr = data.get("credits") or {}
+    ag = data.get("aggregate_credits") or {}
+    if kind == "dir":
+        names = [x.get("name") for x in (data.get("created_by") or []) if x.get("name")]
+        if not names:
+            jobs = ("Director", "Series Director", "Co-Director")
+            names = [x.get("name") for x in (cr.get("crew") or [])
+                     if x.get("job") in jobs and x.get("name")]
+        if not names:
+            jobs = ("Director", "Series Director")
+            for x in (ag.get("crew") or []):
+                if not x.get("name"):
+                    continue
+                if any(isinstance(j, dict) and j.get("job") in jobs for j in (x.get("jobs") or [])):
+                    names.append(x["name"])
+        out = []
+        for n in names:
+            if n and n not in out:
+                out.append(n)
+        return out[:5]
+    names = [x.get("name") for x in (cr.get("cast") or []) if x.get("name")]
+    if not names:
+        agc = [x for x in (ag.get("cast") or []) if x.get("name")]
+        agc.sort(key=lambda x: ((x.get("order") if isinstance(x.get("order"), int) else 999),
+                                -(x.get("total_episode_count") or 0)))
+        names = [x["name"] for x in agc]
+    out = []
+    for n in names:
+        if n and n not in out:
+            out.append(n)
+    return out[:8]
+
+
 async def tv_detail(env, tid, uid, lang="zh"):
-    """电视剧 / 综艺详情：本地轻快照取基础信息，TMDB /tv/{id} 补简介与主创。"""
+    """电视剧 / 综艺 / 动漫详情：本地轻快照取基础信息，TMDB /tv/{id} 补简介与主创。
+    2.58：works_tv 快照未收录的剧集/综艺/动漫（热播/推荐榜新片）不再直接 404——
+    由 TMDB /tv/{id} 数据合成等价 brief，避免详情页缺简介与演职员表。
+    2.59：简介/演职员补兜底链——简介空 → 繁中转简 → 仍空取英文简介；
+    演职员 credits 空 → aggregate_credits → 仍空补取 en-US，避免 TMDB 目标语言缺项时整段空白。"""
     d = await works_data(env)
     m = next((x for x in d["items"] if int(x["id"]) == tid), None)
-    if not m:
-        return J({"detail": "title not found"}, 404)
     key = await tmdb_key(env)
     data = {}
     if key:
         try:
             url = ("https://api.themoviedb.org/3/tv/" + str(tid) + "?api_key=" + key +
                    "&language=" + TMDB_LANG.get(lang, "zh-CN") +
-                   "&append_to_response=credits")
+                   "&append_to_response=credits,aggregate_credits")
             data = to_py(await (await fetch(url)).json())
         except Exception:
             data = {}
+    if not m:
+        if not data or not data.get("id"):
+            return J({"detail": "title not found"}, 404)
+        first = data.get("first_air_date") or ""
+        genres = data.get("genres") or []
+        gnames = [g.get("name") for g in genres if g.get("name")]
+        gids = [g.get("id") for g in genres if g.get("id")]
+        oc = data.get("origin_country") or []
+        probe = (" ".join(str(x).lower() for x in gnames) + " " + str(data.get("type") or "").lower())
+        wtype = "series"
+        if any(k in probe for k in ("动画", "animation", "anime")):
+            wtype = "anime"
+        elif any(k in probe for k in ("真人秀", "脱口秀", "综艺", "reality", "talk", "variety")):
+            wtype = "variety"
+        m = {
+            "id": tid, "type": wtype,
+            "title_cn": data.get("name") or data.get("original_name") or "",
+            "title_orig": data.get("original_name") or "",
+            "year": int(first[:4]) if first[:4].isdigit() else None,
+            "first_air_date": first,
+            "countries": oc, "country_names": oc, "langs": [],
+            "genres_cn": gnames, "genre_ids": gids,
+            "vote_avg": round(float(data.get("vote_average") or 0), 1),
+            "vote_count": data.get("vote_count") or 0,
+            "poster_path": data.get("poster_path"),
+            "seasons": data.get("number_of_seasons") or 0,
+            "episodes": data.get("number_of_episodes") or 0,
+        }
     out = work_brief(m, lang)
-    ov = data.get("overview") or ""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    en = {}
+    ov = (data.get("overview") or "").strip()
     # v0.9.2：剧集简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体（与电影详情口径一致）
-    if LANG_KEY.get(lang or "zh", "zh") == "zh" and not ov.strip() and key:
+    if code == "zh" and not ov and key:
         try:
             tw_url = ("https://api.themoviedb.org/3/tv/" + str(tid) +
                       "?api_key=" + key + "&language=zh-TW")
@@ -7381,22 +7460,38 @@ async def tv_detail(env, tid, uid, lang="zh"):
                 ov = _t2s(tw_ov)
         except Exception:
             pass
+    dirs = _tv_people(data, "dir")
+    cast = _tv_people(data, "cast")
+    # 2.59：目标语言仍缺简介或演职员（TMDB 该语言条目为空，如动画新番 credits 空、小语种无简介）
+    # → 补取一次 en-US（含 aggregate_credits），只补缺失字段，已有内容不覆盖
+    if (not ov or (not dirs and not cast)) and key and TMDB_LANG.get(lang or "zh", "zh-CN") != "en-US":
+        try:
+            en_url = ("https://api.themoviedb.org/3/tv/" + str(tid) + "?api_key=" + key +
+                      "&language=en-US&append_to_response=credits,aggregate_credits")
+            en = to_py(await (await fetch(en_url)).json())
+            if not ov:
+                ov = (en.get("overview") or "").strip()
+            if not dirs:
+                dirs = _tv_people(en, "dir")
+            if not cast:
+                cast = _tv_people(en, "cast")
+        except Exception:
+            en = {}
     # v1.17：详情专用大图，与列表 poster(w342) 分开写入，避免污染海报墙缓存
-    bp = data.get("backdrop_path")
-    pp = data.get("poster_path")
+    bp = data.get("backdrop_path") or en.get("backdrop_path")
+    pp = data.get("poster_path") or en.get("poster_path")
     out.update({
         "overview": ov,
-        "directors": [x.get("name") for x in (data.get("created_by") or []) if x.get("name")][:5],
-        "cast": [x.get("name") for x in ((data.get("credits") or {}).get("cast") or [])
-                 if x.get("name")][:8],
+        "directors": dirs,
+        "cast": cast,
         "tags": {}, "video_links": [],
         "domain_name": " / ".join(m.get("country_names") or []),
         "runtime": None,
         "poster_hd": (hd_poster_url(pp) if pp else (hd_poster_url(m.get("poster_path")) if m.get("poster_path") else None)),
         "backdrop": (hd_backdrop_url(bp) if bp else None),
     })
-    seasons = int(m.get("seasons") or data.get("number_of_seasons") or 0)
-    eps = int(m.get("episodes") or data.get("number_of_episodes") or 0)
+    seasons = int(m.get("seasons") or data.get("number_of_seasons") or (en.get("number_of_seasons") or 0))
+    eps = int(m.get("episodes") or data.get("number_of_episodes") or (en.get("number_of_episodes") or 0))
     out["content_model"] = {
         "work_id": -tid, "work_type": m.get("type") or "series",
         "seasons": ([{"season": i, "episodes": [{"episode": j, "title": ""}
