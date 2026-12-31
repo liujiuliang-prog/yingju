@@ -472,6 +472,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
     var content by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var sending by remember { mutableStateOf(false) }
+    var contentFocused by remember { mutableStateOf(false) }
     val lang = LocalUiLang.current
     val username = auth.user?.username ?: t("guest")
     val sentLabel = opt("feedback_sent")
@@ -494,13 +495,23 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
                 value = content,
                 onValueChange = { content = it; status = null },
                 label = { Text(opt("feedback_title")) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 220.dp)
+                    .onFocusChanged { contentFocused = it.isFocused }
+                    // 2.50-5：全端唯一 2dp FocusOutline 焦点环，不用金色下划线
+                    .border(
+                        width = if (contentFocused) 2.dp else 1.dp,
+                        color = if (contentFocused) TvSpec.FocusOutline else TvSpec.Border,
+                        shape = RoundedCornerShape(10.dp),
+                    ),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = TvSpec.Card,
                     unfocusedContainerColor = TvSpec.Card,
                     focusedTextColor = TvSpec.Text,
                     unfocusedTextColor = TvSpec.Text,
-                    focusedIndicatorColor = TvSpec.Accent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
                     cursorColor = TvSpec.Accent,
                 ),
             )

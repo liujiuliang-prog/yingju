@@ -498,6 +498,8 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
     var contact by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
+    var contentFocused by remember { mutableStateOf(false) }
+    var contactFocused by remember { mutableStateOf(false) }
     val username = auth.user?.username ?: t("guest")
     val sentLabel = opt("feedback_sent")
     Text("${t("me_feedback_auto_user")}：$username", color = TvSpec.AccentLight, fontSize = fs(18f))
@@ -505,21 +507,40 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
         value = content, onValueChange = { content = it; status = "" },
         label = { Text(t("me_feedback_content")) },
         // 二级区首焦点落在内容输入框（提交按钮在内容为空时禁用，不能作为焦点锚点）
-        modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp).focusRequester(first),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 160.dp)
+            .focusRequester(first)
+            .onFocusChanged { contentFocused = it.isFocused }
+            // 2.50-5：全端唯一 2dp FocusOutline 焦点环，不用金色下划线
+            .border(
+                width = if (contentFocused) 2.dp else 1.dp,
+                color = if (contentFocused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = RoundedCornerShape(10.dp),
+            ),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
             focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
-            focusedIndicatorColor = TvSpec.Accent, cursorColor = TvSpec.Accent,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = TvSpec.Accent,
         ),
     )
     TextField(
         value = contact, onValueChange = { contact = it; status = "" },
         label = { Text(t("me_feedback_contact")) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { contactFocused = it.isFocused }
+            .border(
+                width = if (contactFocused) 2.dp else 1.dp,
+                color = if (contactFocused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = RoundedCornerShape(10.dp),
+            ),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
             focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
-            focusedIndicatorColor = TvSpec.Accent, cursorColor = TvSpec.Accent,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = TvSpec.Accent,
         ),
     )
     TvButton(t("feedback_submit"), primary = true,

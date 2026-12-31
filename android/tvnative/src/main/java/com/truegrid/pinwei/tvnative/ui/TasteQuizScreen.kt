@@ -772,13 +772,23 @@ private fun InputStep(
             value = query,
             onValueChange = onQuery,
             label = { Text(t(inputFieldKey(tab))) },
-            modifier = Modifier.width(420.dp).focusRequester(inputRequester),
+            modifier = Modifier
+                .width(420.dp)
+                .focusRequester(inputRequester)
+                .onFocusChanged { inputFocused = it.isFocused }
+                // 2.50-5：全端唯一 2dp FocusOutline 焦点环，不用金色下划线
+                .border(
+                    width = if (inputFocused) 2.dp else 1.dp,
+                    color = if (inputFocused) TvSpec.FocusOutline else TvSpec.Border,
+                    shape = RoundedCornerShape(10.dp),
+                ),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = TvSpec.Card,
                 unfocusedContainerColor = TvSpec.Card,
                 focusedTextColor = TvSpec.Text,
                 unfocusedTextColor = TvSpec.Text,
-                focusedIndicatorColor = TvSpec.Accent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
                 cursorColor = TvSpec.Accent,
             ),
         )

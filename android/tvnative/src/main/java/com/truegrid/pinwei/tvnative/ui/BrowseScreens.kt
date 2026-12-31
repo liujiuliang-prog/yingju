@@ -544,7 +544,12 @@ fun SearchScreen(
                     onValueChange = { query = it },
                     label = { Text(t("search_placeholder")) },
                     singleLine = true,
-                    modifier = Modifier.weight(1f).focusRequester(editRequester).then(firstLeft),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(editRequester)
+                        .then(firstLeft)
+                        // 2.50-5：编辑态同样使用全端唯一 2dp FocusOutline 焦点环
+                        .border(2.dp, TvSpec.FocusOutline, RoundedCornerShape(12.dp)),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
                     colors = TextFieldDefaults.colors(
@@ -552,7 +557,8 @@ fun SearchScreen(
                         unfocusedContainerColor = TvSpec.Card,
                         focusedTextColor = TvSpec.Text,
                         unfocusedTextColor = TvSpec.Text,
-                        focusedIndicatorColor = TvSpec.FocusOutline,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
                         cursorColor = TvSpec.Accent,
                     ),
                 )
