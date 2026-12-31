@@ -188,10 +188,10 @@ def to_py(v):
 async def kv_json(env, name):
     if name in CACHE:
         return CACHE[name]
-    raw = await env.KV.get(name, "text")
-    if raw is None:
+    raw = to_py(await env.KV.get(name, "text"))
+    if not raw:
         raise RuntimeError("KV 缺少快照：" + name)
-    data = json.loads(to_py(raw))
+    data = json.loads(raw)
     CACHE[name] = data
     return data
 
@@ -5823,7 +5823,7 @@ async def trend_data(env, region):
         return CACHE[ck]
     try:
         d = await kv_json(env, "trend_" + region)
-    except RuntimeError:
+    except (RuntimeError, TypeError, ValueError):
         CACHE[ck] = None
         return None
     if not isinstance(d, dict) or not (d.get("langs") or {}):
