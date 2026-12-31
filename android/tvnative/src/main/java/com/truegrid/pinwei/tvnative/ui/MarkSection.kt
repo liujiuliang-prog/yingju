@@ -48,8 +48,9 @@ import androidx.compose.ui.window.DialogProperties
  * 全 APP 统一评价组件（详情页 / 口味测试猜片页共用）。
  *
  * 口径（liu 8223879346 定稿 + 8225300740 勘误 + 偏好与看过分开）：
- * - 「喜欢吗？」四向四态：↑ 一般 / ↓ 超爱 / → 喜欢 / ← 不喜欢，两步确认（方向键选中、OK 提交、BACK 取消）；
- * - 「看过吗？」独立布尔：与偏好完全分离，Dpad 方向键 + OK 一次确认，鼠标/空鼠两段式（首次左键移焦选中、再次左键确认）；
+ * - 「喜欢吗？」四态平铺（↓超爱 / →喜欢 / ↑一般 / ←不喜欢）：四个独立可聚焦按钮，点选即提交，同项再点取消；
+ *   遥控器方向键移焦、OK 直接提交；鼠标全端统一两段式（首次左键落焦、再次左键提交）；不再有 OK 二次确认；
+ * - 「看过吗？」独立胶囊（与偏好完全分离）：两态平铺、点选即提交；Dpad 移焦 + OK 提交，鼠标两段式；
  * - 偏好写 mark.state，看过写 user_watched，两者互不覆盖；
  * - 测试页 `showSkip = true` 时四向浮层提供「跳过（不认识 / 不评价）」= unknown，不写 mark；
  *   「看过吗？」与偏好完全独立，即便跳过偏好仍可单独回答看过与否；
@@ -63,6 +64,7 @@ internal fun MarkSection(
     onRating: (String) -> Unit,
     onWatched: (Boolean) -> Unit,
     onLoginRequired: () -> Unit,
+    onClearRating: () -> Unit = {},
     showSkip: Boolean = false,
     backMeansSkip: Boolean = false,
     onSkip: () -> Unit = {},
@@ -152,6 +154,10 @@ internal fun MarkSection(
                 onRating(r)
                 closeDialog("rating")
             },
+            onClear = {
+                onClearRating()
+                closeDialog("rating")
+            },
             onCancel = { closeDialog("rating") },
             onSkip = {
                 onSkip()
@@ -170,7 +176,7 @@ internal fun MarkSection(
     }
 }
 
-/** 观看两选一（偏好与看过分开）：← 看过了 / → 没看过，OK 或再次左键确认；BACK / 跳过 = 不评价 */
+/** 观看两选一（偏好与看过分开）：两态平铺，点选即提交（Dpad 移焦 + OK；鼠标统一两段式）；BACK / 跳过 = 不评价 */
 @Composable
 private fun WatchedDialog(
     current: Boolean?,
@@ -179,17 +185,12 @@ private fun WatchedDialog(
     showSkip: Boolean = false,
     onSkip: () -> Unit = {},
 ) {
-    var selected by remember(current) { mutableStateOf(current ?: true) }
+    var focusedValue by remember(current) { mutableStateOf(current ?: true) }
     val yesReq = remember { FocusRequester() }
     val noReq = remember { FocusRequester() }
     val skipReq = remember { FocusRequester() }
     var skipFocused by remember { mutableStateOf(false) }
-    var anyOptionFocused by remember { mutableStateOf(false) }
-
-    fun moveTo(value: Boolean) {
-        selected = value
-        runCatching { (if (value) yesReq else noReq).requestFocus() }
-    }
+    var landedValue by remember { mutableStateOf<Boolean?>(null) }
 
     Dialog(
         onDismissRequest = { if (showSkip) onSkip() else onCancel() },
@@ -201,14 +202,13 @@ private fun WatchedDialog(
                 .clip(RoundedCornerShape(16.dp))
                 .background(TvSpec.Panel)
                 .padding(24.dp)
+                // 锁焦：OK/Enter 直接提交当前聚焦项；方向键交给焦点树自然移焦（不再拦截方向键改选中）
                 .onPreviewKeyEvent { ev ->
                     if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
-                        onConfirm(selected); true
+                        if (skipFocused && showSkip) onSkip() else onConfirm(focusedValue); true
                     } else when (ev.key) {
-                        Key.DirectionLeft -> { moveTo(true); true }
-                        Key.DirectionRight -> { moveTo(false); true }
-                        Key.Enter -> { onConfirm(selected); true }
+                        Key.Enter -> { if (skipFocused && showSkip) onSkip() else onConfirm(focusedValue); true }
                         Key.Back -> { if (showSkip) onSkip() else onCancel(); true }
                         else -> false
                     }
@@ -222,19 +222,19 @@ private fun WatchedDialog(
                 WatchedCell(
                     label = t("watched_yes"),
                     value = true,
-                    selected = selected,
+                    selected = current == true,
                     requester = yesReq,
                     testTag = "mark_watched_opt_true",
-                    onFocused = { selected = true; anyOptionFocused = true },
+                    onFocused = { focusedValue = true; landedValue = true },
                     onClick = { onConfirm(true) },
                 )
                 WatchedCell(
                     label = t("watched_no"),
                     value = false,
-                    selected = selected,
+                    selected = current == false,
                     requester = noReq,
                     testTag = "mark_watched_opt_false",
-                    onFocused = { selected = false; anyOptionFocused = true },
+                    onFocused = { focusedValue = false; landedValue = false },
                     onClick = { onConfirm(false) },
                 )
             }
@@ -265,9 +265,11 @@ private fun WatchedDialog(
         }
     }
     LaunchedEffect(Unit) {
-        for (i in 0 until 6) {
-            if (anyOptionFocused) break
-            runCatching { (if (selected) yesReq else noReq).requestFocus() }
+        val initial = current ?: true
+        focusedValue = initial
+        for (i in 0 until 10) {
+            if (landedValue == initial) break
+            runCatching { (if (initial) yesReq else noReq).requestFocus() }
             kotlinx.coroutines.delay(40)
         }
     }
@@ -457,6 +459,10 @@ internal fun GuessMarkChips(
             backMeansSkip = true,
             onConfirm = { r ->
                 onRating(r)
+                close("rating")
+            },
+            onClear = {
+                onSkip()
                 close("rating")
             },
             onCancel = { close("rating") },

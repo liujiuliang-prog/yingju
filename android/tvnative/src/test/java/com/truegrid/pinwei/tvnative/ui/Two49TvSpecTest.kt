@@ -178,7 +178,7 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 喜欢吗：← 不喜欢 / → 喜欢 / ↑ 一般般 / ↓ 超爱 + OK
+        // 喜欢吗：四态平铺（超爱/喜欢/一般/不喜欢），方向键只移焦、OK 直接提交当前聚焦项
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
@@ -188,7 +188,7 @@ class Two49TvSpecTest {
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
-        assertEquals("dislike", rating)
+        assertEquals("favorite", rating)
 
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
@@ -199,18 +199,30 @@ class Two49TvSpecTest {
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
-        assertEquals("like", rating)
+        assertEquals("so-so", rating)
 
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_UP))
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
         )
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
-        assertEquals("so-so", rating)
+        assertEquals("dislike", rating)
+
+        // 再次打开后默认落焦「喜欢」，OK 直接提交当前态；这里状态未回写仍为 null，只验证「点选即提交」不残留弹层
+        rule.onNodeWithTag("guess_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
+        rule.waitForIdle()
+        assertEquals("like", rating)
 
         // 看过吗：← 看过 / → 没看过 + OK
         rule.onNodeWithTag("guess_watched_q").performClick()
@@ -405,7 +417,11 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 顶栏导航胶囊：鼠标左键一键转移——单击一次即展开下拉并把焦点交给选项
+        // 顶栏导航胶囊也走全端统一两段式（liu 8255248125 撤销 singleClick 例外）：首次左键只移焦，再次左键才展开下拉
+        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
         rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()

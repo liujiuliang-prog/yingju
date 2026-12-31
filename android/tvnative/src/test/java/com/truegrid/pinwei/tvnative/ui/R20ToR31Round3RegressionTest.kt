@@ -322,15 +322,18 @@ class R20ToR31Round3RegressionTest {
         rule.waitForIdle()
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 登录态（liu 8223879346 两步确认）：OK 打开 → 选中「不喜欢」不立即提交 → OK 确认
+        // 登录态（liu 8255248125 2.54-2 定案）：四态平铺，方向键只移焦、OK 直接提交当前聚焦项
         rule.runOnIdle { loggedIn = true }
         rule.waitForIdle()
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
-        // 方向键 ← 选中「不喜欢」并迁移焦点，不立即提交
+        // 当前态为「喜欢」，默认落焦「喜欢」；方向键 → 移到「一般」→「不喜欢」，仅移焦不提交
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
         )
         rule.waitForIdle()
         assertEquals("unset", rating)

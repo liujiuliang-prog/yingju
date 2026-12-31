@@ -316,8 +316,8 @@ private fun RecoChip(
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .semantics { this.selected = selected }
             .onFocusChanged { focused = it.isFocused }
-            // 顶栏导航胶囊：鼠标左键单击一次即切类（一键转移），不再要求二次确认
-            .clickableTvRequester(singleClick = true, onClick = onClick),
+            // 全端统一两段式（liu 8255248125）：鼠标首次左键只移焦，再次左键才切换类型
+            .clickableTvRequester(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {

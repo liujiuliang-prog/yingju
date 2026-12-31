@@ -372,14 +372,19 @@ object ApiClient {
         userId: String = "guest",
         lang: String = uiLang,
         exclude: List<Int> = emptyList(),
+        /** 2.54-5：按 preferred_directions 下推的硬约束（空/游客传 all） */
+        region: String = "all",
+        langTags: String = "all",
     ): CuratedResult = withContext(Dispatchers.IO) {
         // R47：不再吞异常——网络 / 403 / 5xx 必须上抛给 loadHome 走「加载失败 + 重试」错误态，
         // 只有后端明确返回空 items 才算「暂无推荐内容」，杜绝把请求失败伪装成空态。
         val u = if (userId.isBlank()) "guest" else userId
         val ex = exclude.map { kotlin.math.abs(it) }.distinct().joinToString(",")
         if (kind == "movie" || kind == "tv") {
+            val regParam = region.takeIf { it.isNotBlank() } ?: "all"
+            val langParam = langTags.takeIf { it.isNotBlank() } ?: "all"
             val path = (if (kind == "tv") "/v1/recommend/tv/curated" else "/v1/recommend/curated") +
-                "?user_id=${enc(u)}&lang=${enc(lang)}&batch_seed=$batch&region=all&langTags=all" +
+                "?user_id=${enc(u)}&lang=${enc(lang)}&batch_seed=$batch&region=${enc(regParam)}&langTags=${enc(langParam)}" +
                 (if (ex.isNotBlank()) "&exclude=${enc(ex)}" else "")
             val d = getJson(path)
             val counts = mutableMapOf<String, Int>()
@@ -874,8 +879,9 @@ object ApiClient {
      * 详情页补充字段（004）：解析 overview / directors / cast / tags / backdrop / poster_hd。
      * 返回 null 表示接口失败或作品不存在，调用方据此降级（不显示详情补充区、不崩）。
      */
-    suspend fun detailParsed(id: Long): WorkDetail? = withContext(Dispatchers.IO) {
-        val d = try { getJson("/v1/movies/$id") } catch (e: Exception) { null } ?: return@withContext null
+    suspend fun detailParsed(id: Long, lang: String = uiLang): WorkDetail? = withContext(Dispatchers.IO) {
+        val d = try { getJson("/v1/movies/$id?lang=${enc(apiLang(lang))}") } catch (e: Exception) { null }
+            ?: return@withContext null
         if (d.has("detail")) return@withContext null // 后端 404 占位
         val tags = mutableListOf<String>()
         d.optJSONObject("tags")?.let { dims ->
@@ -936,15 +942,53 @@ object ApiClient {
                 } catch (e: Exception) { null }
             }
         }
+        // 2.54-8：编剧字段契约 writers / crew.writer（散人补齐前缺失即为空，UI 自动隐藏该栏）
+        val writers = parseCrew(d.optJSONArray("writers"))
+            .ifEmpty { parseCrew(d.optJSONObject("crew")?.optJSONArray("writer")) }
+        // 2.54-7：产地——优先 domain_name（后端按 lang 本地化），空则按 countries[0] 映射本地化国名
+        val origin = d.optString("domain_name").takeIf { it.isNotBlank() }
+            ?: d.optJSONArray("countries")?.let { arr ->
+                (0 until arr.length()).asSequence()
+                    .map { arr.optString(it).trim() }
+                    .firstOrNull { it.isNotBlank() }
+            }?.let { code ->
+                com.truegrid.pinwei.tvnative.data.FilterSpec
+                    .ipCountryLabel(com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(lang), code)
+            }
         WorkDetail(
             overview = d.optString("overview").takeIf { it.isNotBlank() },
             directors = parseCrew(d.optJSONArray("directors")),
+            writers = writers,
             cast = parseCrew(d.optJSONArray("cast")),
             tags = tags.distinct(),
             backdrop = d.optString("backdrop").takeIf { it.isNotBlank() },
             posterHd = d.optString("poster_hd").takeIf { it.isNotBlank() },
             seasons = parseSeasons(),
+            originLabel = origin,
         )
+    }
+
+    /**
+     * 2.54-9：extId 条目（榜单字符串 id / 非数字 id）反查数字 movie_id——
+     * 用 title_orig（缺失回退 title）调 /v1/search，优先精确同名且带数字 id 的命中。
+     * 任何失败返回 0（不抛异常），由详情页走 brief + 占位降级。
+     */
+    suspend fun reverseLookupId(extId: String?, title: String, titleOrig: String?, lang: String = uiLang): Long {
+        if (title.isBlank() && titleOrig.isNullOrBlank()) return 0L
+        val q = titleOrig?.takeIf { it.isNotBlank() } ?: title
+        return try {
+            val r = search(q, "all", lang)
+            val candidates = r.works.filter { it.id > 0 }
+            val exact = candidates.firstOrNull { w ->
+                val sameExt = !extId.isNullOrBlank() && w.extId == extId
+                val sameTitle = w.titleOrig?.equals(titleOrig, ignoreCase = true) == true ||
+                    w.title.equals(title, ignoreCase = true)
+                sameExt || sameTitle
+            }
+            (exact ?: candidates.firstOrNull())?.id ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
     }
 
     /**

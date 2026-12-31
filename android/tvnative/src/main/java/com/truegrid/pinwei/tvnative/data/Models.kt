@@ -121,14 +121,18 @@ data class Season(
 data class WorkDetail(
     val overview: String? = null,
     val directors: List<CrewMember> = emptyList(),
+    val writers: List<CrewMember> = emptyList(),   // 2.54-8：编剧（writers / crew.writer）
     val cast: List<CrewMember> = emptyList(),
     val tags: List<String> = emptyList(),      // 维度标签值（扁平，供 chips 展示）
     val backdrop: String? = null,              // 顶部横幅大图 w1280
     val posterHd: String? = null,              // 详情竖版高清海报 w500
     val seasons: List<Season> = emptyList(),   // FB-036：剧集分季分集（电影为单季单集，UI 据此隐藏选集区）
+    /** 2.54-7：产地（/v1/movies/{id} 的 domain_name；缺失按 countries[0] 映射本地化国名） */
+    val originLabel: String? = null,
 ) {
     val hasContent: Boolean
-        get() = !overview.isNullOrBlank() || directors.isNotEmpty() || cast.isNotEmpty() || tags.isNotEmpty() || seasons.isNotEmpty()
+        get() = !overview.isNullOrBlank() || directors.isNotEmpty() || writers.isNotEmpty() || cast.isNotEmpty() ||
+            tags.isNotEmpty() || seasons.isNotEmpty()
 
     /** 是否为多季剧集（选集区仅对多季/多集显示；电影单季单集不显示） */
     val hasEpisodes: Boolean

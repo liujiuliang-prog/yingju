@@ -70,7 +70,13 @@ data class UserTaste(
     val excludedKeys: Set<String> = emptySet(),
     val likedWorkIds: Set<String> = emptySet(),
     val derived: Boolean = false,
+    /** 2.54-5：用户显式偏好下推推荐硬约束（region / langTags 参数串；空偏好回退 all） */
+    val recoRegions: List<String> = emptyList(),
+    val recoLangTags: List<String> = emptyList(),
 ) {
+    val regionParam: String get() = recoRegions.takeIf { it.isNotEmpty() }?.joinToString(",") ?: "all"
+    val langTagsParam: String get() = recoLangTags.takeIf { it.isNotEmpty() }?.joinToString(",") ?: "all"
+
     val hasSignals: Boolean
         get() = likedGenres.isNotEmpty() || likedLangs.isNotEmpty() || likedCountries.isNotEmpty() ||
             likedActors.isNotEmpty() || likedDirectors.isNotEmpty()
@@ -195,6 +201,31 @@ data class UserTaste(
             val derived = (explicitGenres.isEmpty() && g.isNotEmpty()) ||
                 (explicitLangs.isEmpty() && l.isNotEmpty()) ||
                 (explicitCountryCodes.isEmpty() && c.isNotEmpty())
+            // 2.54-5：显式偏好 → 推荐硬约束参数（region 桶码 / langTags 语言桶）
+            val allowedRegions = setOf(
+                "cn", "hk", "tw", "huayu", "us", "eu", "jp", "kr", "gb", "th", "es", "in", "it",
+                "latam", "sea", "other",
+            )
+            val recoRegions = mutableListOf<String>()
+            countriesRaw.forEach { raw ->
+                val c = raw.lowercase()
+                val mapped = when (c) {
+                    "ca" -> "us"
+                    "br", "mx", "ar", "cl", "co", "pe" -> "latam"
+                    "sg", "my", "vn", "ph", "id" -> "sea"
+                    else -> c
+                }
+                if (mapped in allowedRegions && mapped !in recoRegions) recoRegions.add(mapped)
+            }
+            val allowedLangBuckets = setOf(
+                "hans", "hant", "yue", "ja", "ko", "en", "hi", "fr", "de", "ru", "es", "th", "it", "other",
+            )
+            val recoLangTags = mutableListOf<String>()
+            rawLangs.forEach { raw ->
+                val c = raw.lowercase()
+                val expanded = FilterSpec.LANG_EXPAND[c] ?: listOf(c)
+                expanded.forEach { b -> if (b in allowedLangBuckets && b !in recoLangTags) recoLangTags.add(b) }
+            }
             return UserTaste(
                 likedGenres = g,
                 likedLangs = l,
@@ -204,6 +235,8 @@ data class UserTaste(
                 excludedKeys = excluded,
                 likedWorkIds = likedWorks.map { it.itemKey }.toSet(),
                 derived = derived,
+                recoRegions = recoRegions,
+                recoLangTags = recoLangTags,
             )
         }
     }

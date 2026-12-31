@@ -140,12 +140,12 @@ class Two48UiRegressionTest {
         rule.onNodeWithTag("guess_watched_q").assertExists()
         rule.onAllNodesWithTag("guess_rating_favorite").assertCountEquals(0)
 
-        // 喜欢吗：点开弹层，↓ 超爱 + OK 确认
+        // 喜欢吗：四态平铺，方向键移焦 + OK 直接提交；当前无评价 → 默认落焦「喜欢」，← 移到「超爱」再 OK
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_DOWN))
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
         )
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))

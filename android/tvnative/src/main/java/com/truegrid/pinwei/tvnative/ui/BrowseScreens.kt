@@ -500,6 +500,8 @@ fun SearchScreen(
 
     fun runSearch(q: String) {
         if (q.isBlank()) return
+        // 2.57：先把焦点交回常驻的显示态搜索栏，再卸载编辑框，避免焦点落空回退左栏把页面切回趋势
+        if (editing) runCatching { displayRequester.requestFocus() }
         editing = false
         query = q
         vm.addSearchHistory(q)
@@ -537,37 +539,21 @@ fun SearchScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (editing) {
-                TextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(t("search_placeholder")) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(editRequester)
-                        .then(firstLeft)
-                        // 2.50-5：编辑态同样使用全端唯一 2dp FocusOutline 焦点环
-                        .border(2.dp, TvSpec.FocusOutline, RoundedCornerShape(12.dp)),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = TvSpec.Card,
-                        unfocusedContainerColor = TvSpec.Card,
-                        focusedTextColor = TvSpec.Text,
-                        unfocusedTextColor = TvSpec.Text,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = TvSpec.Text,
-                    ),
-                )
-            } else {
+            // 2.57：搜索栏显示态节点常驻（编辑态仅透明），编辑态进出先移焦再切节点，
+            // 避免 TextField 与显示态互相替换时焦点落空、被左栏趋势项接管而把页面切回趋势
+            Box(Modifier.weight(1f)) {
                 // R73：焦点移入仅高亮；按 OK 才进入编辑态并唤出系统输入法
                 var fieldFocused by remember { mutableStateOf(false) }
                 val shape = RoundedCornerShape(12.dp)
                 Row(
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            alpha = if (editing) 0f else 1f
+                            val s = if (fieldFocused) 1.04f else 1f
+                            scaleX = s
+                            scaleY = s
+                        }
                         .clip(shape)
                         .background(TvSpec.Card)
                         .border(
@@ -575,9 +561,9 @@ fun SearchScreen(
                             color = if (fieldFocused) TvSpec.FocusOutline else TvSpec.Border,
                             shape = shape,
                         )
-                        .graphicsLayer { val s = if (fieldFocused) 1.04f else 1f; scaleX = s; scaleY = s }
                         .focusRequester(displayRequester)
                         .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+                        .testTag("search_field")
                         .focusProperties {
                             left = railRequester.orCancel()
                             up = railRequester.orCancel()
@@ -590,11 +576,38 @@ fun SearchScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (query.isBlank()) t("search_placeholder") else query,
+                        // 编辑态显示节点仅透明保留以稳住焦点，清空文案避免与编辑框 label 重复
+                        if (editing) "" else if (query.isBlank()) t("search_placeholder") else query,
                         color = if (query.isBlank()) TvSpec.Dim else TvSpec.FocusText,
                         fontSize = fs(20f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (editing) {
+                    TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = { Text(t("search_placeholder")) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(editRequester)
+                            .testTag("search_edit")
+                            .then(firstLeft)
+                            // 2.50-5：编辑态同样使用全端唯一 2dp FocusOutline 焦点环
+                            .border(2.dp, TvSpec.FocusOutline, RoundedCornerShape(12.dp)),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = TvSpec.Card,
+                            unfocusedContainerColor = TvSpec.Card,
+                            focusedTextColor = TvSpec.Text,
+                            unfocusedTextColor = TvSpec.Text,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            cursorColor = TvSpec.Text,
+                        ),
                     )
                 }
             }

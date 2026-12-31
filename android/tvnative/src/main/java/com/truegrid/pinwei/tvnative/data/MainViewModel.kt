@@ -755,10 +755,15 @@ class MainViewModel : ViewModel() {
                 withTimeout(25_000L) {
                     val uid = if (_auth.value.isLoggedIn) _auth.value.user!!.userId else "guest"
                     val excl = recoExclude(kind)
+                    // 2.54-5：按用户 preferred_directions 下推国家/语言硬约束；游客或空偏好仍为 all
+                    val taste = _taste.value
+                    val regParam = if (_auth.value.isLoggedIn) taste?.regionParam ?: "all" else "all"
+                    val langParam = if (_auth.value.isLoggedIn) taste?.langTagsParam ?: "all" else "all"
                     val res = curatedForTest?.invoke(kind, batch, uid, ApiClient.uiLang, excl)
                         ?: ApiClient.curatedRecommend(
                             kind = kind, batch = batch, userId = uid,
                             lang = ApiClient.uiLang, exclude = excl,
+                            region = regParam, langTags = langParam,
                         )
                     // R23：栏目标题走五语词表（zh 保持「我猜你喜欢的X」，与手机端译文一致）
                     val title = com.truegrid.pinwei.tvnative.ui.I18n.t(
@@ -1020,21 +1025,43 @@ class MainViewModel : ViewModel() {
         val seq = ++filterSeq
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
-            try {
-                withTimeout(30_000L) {
-                    val r = ApiClient.filterQuery(filters)
-                    if (seq != filterSeq) return@withTimeout
-                    val (items, total) = excludeAnimeWorks(r.items, r.total, filters.optString("channel"))
-                    _browse.value = BrowseState(
-                        works = items, total = total,
-                        message = if (items.isEmpty()) "没有找到符合条件的作品" else null,
-                    )
+            // 2.54-4：延长超时（30s→60s/次）并对只读查询自动重试一次；仅两次确实失败才出失败态
+            var lastErr: Throwable? = null
+            var result: FilterResult? = null
+            for (attempt in 0 until 2) {
+                try {
+                    result = withTimeout(60_000L) { ApiClient.filterQuery(filters) }
+                    lastErr = null
+                    break
+                } catch (e: TimeoutCancellationException) {
+                    lastErr = e
+                    if (seq != filterSeq) return@launch
+                    if (attempt == 0) delay(400)
+                } catch (e: ApiClient.ApiException) {
+                    // 后端明确 4xx 业务错误（如参数非法/403）不重试
+                    lastErr = e
+                    break
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    lastErr = e
+                    if (seq != filterSeq) return@launch
+                    if (attempt == 0) delay(400)
                 }
-            } catch (e: Exception) {
-                if (seq != filterSeq) return@launch
+            }
+            if (seq != filterSeq) return@launch
+            val r = result
+            if (r != null) {
+                val (items, total) = excludeAnimeWorks(r.items, r.total, filters.optString("channel"))
+                _browse.value = BrowseState(
+                    works = items, total = total,
+                    message = if (items.isEmpty()) "没有找到符合条件的作品" else null,
+                )
+            } else {
                 _browse.value = BrowseState(
                     // H9：中文大白话，绝不裸露英文 Connection closed by peer
-                    message = "筛选加载失败：${ApiClient.friendlyBrowseError(e)}", failed = true,
+                    message = "筛选加载失败：${ApiClient.friendlyBrowseError(lastErr ?: Exception())}",
+                    failed = true,
                 )
             }
         }

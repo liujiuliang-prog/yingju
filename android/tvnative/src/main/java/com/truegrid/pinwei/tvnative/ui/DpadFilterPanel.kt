@@ -287,10 +287,10 @@ internal fun CompactFilterBar(
                             .onFocusChanged { hasFocus = it.isFocused }
                             .testTag("filter_summary_${dim.key}")
                             .semantics { selected = isExpanded }
-                            .clickableTvRequester(singleClick = true) {
-                                // 顶栏导航胶囊：鼠标左键单击一次即展开/收起并转移焦点（不再要求二次确认）。
+                            .clickableTvRequester {
+                                // 全端统一两段式（liu 8255248125）：鼠标首次左键只移焦，再次左键才展开/收起；
                                 // 遥控器方向键只移焦（↓ 直达海报区），OK 展开或收起二级菜单；
-                                // 下拉内的选项仍走两段式确认，保证多选必须明确确认。
+                                // 下拉内的选项同样两段式确认，保证多选必须明确确认。
                                 if (expandedKey == dim.key) {
                                     collapse(toSummary = true)
                                 } else {

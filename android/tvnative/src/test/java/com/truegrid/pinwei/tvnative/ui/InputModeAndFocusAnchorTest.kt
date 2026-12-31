@@ -298,9 +298,10 @@ class InputModeAndFocusAnchorTest {
     }
 
     @Test
-    fun singleClickTopBarChipTransfersOnFirstPointerClick() {
+    fun pointerTwoStageAppliesUniformlyToEveryControl() {
+        // liu 8255248125：撤销 singleClick 例外，所有控件（含顶栏胶囊）一律两段式
         var normalClicks = 0
-        var singleClicks = 0
+        var topBarClicks = 0
         rule.setContent {
             CompositionLocalProvider(
                 LocalTvFocusAnchor provides rememberAnchorStoreForTest(),
@@ -317,19 +318,22 @@ class InputModeAndFocusAnchorTest {
                         Modifier
                             .size(80.dp)
                             .testTag("top_bar_chip")
-                            .clickableTvRequester(singleClick = true) { singleClicks++ },
+                            .clickableTvRequester { topBarClicks++ },
                     )
                 }
             }
         }
         rule.waitForIdle()
-        // 顶栏导航胶囊：首次左键即移焦并执行，一键完成转移
+        // 顶栏胶囊同样两段式：首次左键只移焦，再次左键才执行
         rule.onNodeWithTag("top_bar_chip").performClick()
         rule.waitForIdle()
-        assertEquals(1, singleClicks)
+        assertEquals(0, topBarClicks)
         rule.onNodeWithTag("top_bar_chip").assertIsFocused()
+        rule.onNodeWithTag("top_bar_chip").performClick()
+        rule.waitForIdle()
+        assertEquals(1, topBarClicks)
 
-        // 其他控件仍保持两段式：首次左键只移焦，再次左键才确认
+        // 普通控件同样两段式：首次左键只移焦，再次左键才确认
         rule.onNodeWithTag("two_step").performClick()
         rule.waitForIdle()
         assertEquals(0, normalClicks)
