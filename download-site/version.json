@@ -4,11 +4,11 @@
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.48.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.48.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.49.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.49.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.48.0(56) / 手机 v1.0.50(53)：修复 2.47 反馈——详情返回恢复筛选/趋势状态与焦点、偏好测试三处入口、四态打分（含超爱）、简介评分入库（含电视剧负 id）、初始一级菜单焦点；24 部/批四态推荐合成。v2.48.0 起改用正式签名 C4:BC:7E…:4D:C9，与 v2.47.0 及更早版本签名不同，需先卸载旧版再安装；账号与标记云端同步，重装后重新登录即可。",
+  "notes": "TV v2.49.0(57) / 手机 v1.0.50(53)：修复 2.48 真机反馈 12 条——账号页左上角返回弹回「我的」、口味测试按六步规格重做（性别→年龄段→题材→产地→电影/电视剧/演员/导演输入→猜片评分）、搜索归一化与影人角色自动归类、候选库知名度门槛与地区配比、猜片「选中即确认」及「没看过/跳过」、服务端区域趋势缺表回落 P0。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 同签名可直接覆盖安装；从 v2.47.0 及更早版本升级仍需先卸载旧版再安装，账号与标记云端同步。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,13 +21,13 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 56,
-      "latest_version": "2.48.0",
+      "latest_code": 57,
+      "latest_version": "2.49.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.48.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.49.0.apk",
       "download_url": "/",
-      "notes": "v2.48.0：修复 2.47 反馈 2.47-1~5（Home 常驻+覆盖层栈恢复详情返回前筛选/趋势状态与焦点、偏好测试入口、四态打分含超爱、评分入库含电视剧负 id、初始一级菜单焦点），24 部/批四态推荐合成。正式签名 C4:BC:7E…:4D:C9，与 v2.47.0 不同，需先卸载旧版再安装。",
+      "notes": "v2.49.0：修复 2.48 反馈 2.48-1~12（账号页返回弹回、口味测试六步重做与重测跳过资料、搜索归一化/分组过滤/角色自动归类、候选库知名度门槛与地区配比、猜片选中即确认与没看过/跳过、全端鼠标与遥控器可独立完成）。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 同签名可直接覆盖安装。",
       "updated": "2026-12-31"
     },
     "tvx5": {
@@ -48,8 +48,8 @@
       "apk_url": "/apk/pinwei-v1.0.50-phone.apk"
     },
     "tv": {
-      "latest_version": "2.47.0",
-      "apk_url": "/apk/pinwei-tvnative-v2.47.0.apk"
+      "latest_version": "2.48.0",
+      "apk_url": "/apk/pinwei-tvnative-v2.48.0.apk"
     },
     "signing": "4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5"
   }
