@@ -52,14 +52,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * TV 端口味测试（liu 8223950217）。
+ * TV 端口味测试（liu 8223950217 + 偏好与看过分开定稿）。
  *
- * 四步：1/4 年龄段 → 2/4 喜欢的电影 → 3/4 喜欢的演员/导演 → 4/4 猜片四向评价。
+ * 四步：1/4 年龄段 → 2/4 喜欢的电影 → 3/4 喜欢的演员/导演 → 4/4 猜片与偏好评价。
  * - 所有候选/搜索结果来自后端真实接口（/v1/taste/options、/search、/candidates、/profile），
  *   原始输入文本绝不直接入画像；
- * - 猜片环节复用 [FourWayRatingDialog]，两步确认（OK 打开 → 方向键选中 → OK 确认 → BACK 跳过）；
- * - 四向信号映射：favorite / like / neutral / dislike；BACK 或「跳过」= unknown，不写 mark；
- * - 提交走 POST /v1/taste/profile，后端写 spoken_likes=movie favorite、calibrated=1 并失效推荐库；
+ * - 猜片卡片与简介页共用 [MarkSection]：海报 + 简介 + 导演/编剧/演员 + 「喜欢吗？」四向四态 +
+ *   「看过吗？」独立布尔，唯一差异是不显示播放/片花/影评跳转链接；
+ * - 偏好写 mark.state（favorite / want_watch / neutral / not_watch），看过写 user_watched；
+ *   BACK /「跳过（不认识 / 不评价）」= signal unknown 不写 mark，看过与否可单独回答；
+ * - 提交走 POST /v1/taste/profile，后端写 spoken_likes=movie favorite、watched 同步、calibrated=1 并失效推荐库；
  * - 不做冷启动强制拦截，推荐空态仅给轻量引导。
  */
 @Composable
@@ -77,7 +79,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val feedback = remember { mutableStateListOf<JSONObject>() }
     var candidates by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var candIdx by remember { mutableIntStateOf(0) }
-    var ratingTarget by remember { mutableStateOf<JSONObject?>(null) }
+    var markDialogOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
@@ -93,6 +95,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val labelErrOpFailed = t("err_operation_failed")
     val labelTasteSaved = t("taste_saved")
     val labelTasteStepAge = t("taste_step_age")
+    val labelLoginHint = t("mark_login_hint")
 
     fun body(): JSONObject = JSONObject().apply {
         put("token", token)
@@ -163,21 +166,41 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    fun recordFeedback(c: JSONObject, signal: String) {
-        feedback.add(JSONObject().apply {
-            put("movie_id", c.optInt("id"))
+    /** 偏好与看过分开：同一候选可分别记录 signal 与 watched，互不覆盖；跳过 = unknown 不写 mark */
+    fun recordAnswer(c: JSONObject, signal: String? = null, watched: Boolean? = null) {
+        val mid = c.optInt("id")
+        if (mid <= 0) return
+        val idx = feedback.indexOfFirst { it.optInt("movie_id") == mid }
+        val o = if (idx >= 0) feedback[idx] else JSONObject().apply {
+            put("movie_id", mid)
             put("slot_type", c.optString("slot_type", "discovery"))
             put("in_list", c.optBoolean("in_list"))
             put("outside_trigger", c.optString("outside_trigger", ""))
-            put("signal", signal)
+            put("signal", "unknown")
             put("title", c.optString("title", ""))
-        })
-        ratingTarget = null
+        }
+        if (signal != null) o.put("signal", signal)
+        if (watched != null) o.put("watched", watched)
+        if (idx < 0) feedback.add(o) else {
+            feedback.removeAt(idx)
+            feedback.add(idx, o)
+        }
+    }
+
+    fun advance() {
+        val c = candidates.getOrNull(candIdx)
+        if (c != null && feedback.none { it.optInt("movie_id") == c.optInt("id") }) {
+            recordAnswer(c, signal = "unknown")
+        }
         candIdx += 1
     }
 
     fun submit() {
         if (busy || ageBand == null) return
+        val c = candidates.getOrNull(candIdx)
+        if (c != null && feedback.none { it.optInt("movie_id") == c.optInt("id") }) {
+            recordAnswer(c, signal = "unknown")
+        }
         busy = true
         status = labelSubmitting
         scope.launch(Dispatchers.IO) {
@@ -215,8 +238,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    // 子步骤先用返回键回退；第 1 步交还 MainActivity 全局返回键退出测试
-    BackHandler(enabled = step > 1 && ratingTarget == null && !saved) {
+    // 子步骤先用返回键回退；弹层打开时由弹层自身消费 BACK，第 1 步交还 MainActivity 全局返回键退出测试
+    BackHandler(enabled = step > 1 && !markDialogOpen && !saved) {
         step -= 1
         status = null
     }
@@ -232,6 +255,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 TvButton(
                     t("back"),
                     onClick = {
+                        if (markDialogOpen) return@TvButton
                         if (step > 1) { step -= 1; status = null } else onBack()
                     },
                     focusRequester = backReq,
@@ -290,9 +314,25 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 else -> GuessStep(
                     candidates = candidates,
                     index = candIdx,
-                    feedbackCount = feedback.size,
+                    feedback = feedback.toList(),
                     busy = busy,
-                    onRate = { ratingTarget = it },
+                    saved = saved,
+                    isLoggedIn = token.isNotBlank(),
+                    onLoginRequired = { status = labelLoginHint },
+                    onRating = { c, rating ->
+                        val signal = when (rating) {
+                            "favorite" -> "favorite"
+                            "like" -> "like"
+                            "so-so" -> "neutral"
+                            "dislike" -> "dislike"
+                            else -> "unknown"
+                        }
+                        recordAnswer(c, signal = signal)
+                    },
+                    onWatched = { c, w -> recordAnswer(c, watched = w) },
+                    onSkip = { c -> recordAnswer(c, signal = "unknown") },
+                    onDialogOpenChanged = { markDialogOpen = it },
+                    onAdvance = { advance() },
                     onSubmit = { submit() },
                 )
             }
@@ -301,27 +341,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Text(status!!, color = TvSpec.AccentLight, fontSize = fs(18f))
             }
         }
-    }
-
-    val target = ratingTarget
-    if (target != null) {
-        FourWayRatingDialog(
-            title = target.optString("title").ifBlank { t("taste_step_guess") },
-            showSkip = true,
-            backMeansSkip = true,
-            onConfirm = { rating ->
-                val signal = when (rating) {
-                    "favorite" -> "favorite"
-                    "like" -> "like"
-                    "so-so" -> "neutral"
-                    "dislike" -> "dislike"
-                    else -> "unknown"
-                }
-                recordFeedback(target, signal)
-            },
-            onCancel = { ratingTarget = null },
-            onSkip = { recordFeedback(target, "unknown") },
-        )
     }
 }
 
@@ -467,13 +486,24 @@ private fun PeopleStep(
     }
 }
 
+/**
+ * 猜片卡片：与简介页共用 [MarkSection]，补足简介与导演/编剧/演员辅助评价；
+ * 唯一差异是不显示播放 / 片花 / 影评跳转链接（避免测试流程被内容消费打断）。
+ */
 @Composable
 private fun GuessStep(
     candidates: List<JSONObject>,
     index: Int,
-    feedbackCount: Int,
+    feedback: List<JSONObject>,
     busy: Boolean,
-    onRate: (JSONObject) -> Unit,
+    saved: Boolean,
+    isLoggedIn: Boolean,
+    onLoginRequired: () -> Unit,
+    onRating: (JSONObject, String) -> Unit,
+    onWatched: (JSONObject, Boolean) -> Unit,
+    onSkip: (JSONObject) -> Unit,
+    onDialogOpenChanged: (Boolean) -> Unit,
+    onAdvance: () -> Unit,
     onSubmit: () -> Unit,
 ) {
     Text(t("taste_step_guess"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
@@ -481,50 +511,112 @@ private fun GuessStep(
         Text(t("loading"), color = TvSpec.Dim, fontSize = fs(18f))
         return
     }
+    if (saved) {
+        Text(t("taste_saved"), color = TvSpec.AccentLight, fontSize = fs(22f))
+        return
+    }
     if (index >= candidates.size) {
         Text(
-            "${t("taste_submit")}（${feedbackCount}）",
+            "${t("taste_submit")}（${feedback.size}）",
             color = TvSpec.Text, fontSize = fs(20f),
         )
         TvButton(t("taste_submit"), primary = true, onClick = onSubmit)
         return
     }
     val c = candidates[index]
+    val mid = c.optInt("id")
+    val fb = feedback.firstOrNull { it.optInt("movie_id") == mid }
+    val state = when (fb?.optString("signal")) {
+        "favorite" -> "favorite"
+        "like" -> "want_watch"
+        "neutral" -> "neutral"
+        "dislike" -> "not_watch"
+        else -> null
+    }
+    val watched = if (fb != null && fb.has("watched")) fb.optBoolean("watched") else null
     val title = c.optString("title")
     val poster = c.optString("poster")
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(TvSpec.Panel)
-            .border(1.dp, TvSpec.Border, RoundedCornerShape(14.dp))
-            .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .width(120.dp)
-                .height(170.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(TvSpec.FocusBg),
-        ) {
-            if (poster.isNotBlank()) {
-                AsyncImage(poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+    val overview = c.optString("overview")
+    val credits = c.optJSONObject("credits")
+    val crew = listOfNotNull(
+        credits?.let { crewLine(t("director"), it.optJSONArray("director")) },
+        credits?.let { crewLine(t("writer"), it.optJSONArray("writer")) },
+        credits?.let { crewLine(t("actor"), it.optJSONArray("actor")) },
+    ).joinToString("  ·  ")
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(TvSpec.Panel)
+                    .border(1.dp, TvSpec.Border, RoundedCornerShape(14.dp))
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(
+                    Modifier
+                        .width(120.dp)
+                        .height(170.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(TvSpec.FocusBg),
+                ) {
+                    if (poster.isNotBlank()) {
+                        AsyncImage(poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold, maxLines = 2)
+                    val sub = listOfNotNull(
+                        c.optInt("year").takeIf { it > 0 }?.toString(),
+                        c.optDouble("score").takeIf { it > 0 }?.let { String.format("%.1f", it) },
+                        c.optString("slot_type").takeIf { it.isNotBlank() },
+                    ).joinToString(" · ")
+                    Text(sub, color = TvSpec.Dim, fontSize = fs(16f))
+                    Text("${index + 1} / ${candidates.size}", color = TvSpec.Dim, fontSize = fs(16f))
+                    if (overview.isNotBlank()) {
+                        Text(overview, color = TvSpec.Text, fontSize = fs(18f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (crew.isNotBlank()) {
+                        Text(crew, color = TvSpec.Dim, fontSize = fs(16f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold, maxLines = 2)
-            val sub = listOfNotNull(
-                c.optInt("year").takeIf { it > 0 }?.toString(),
-                c.optDouble("score").takeIf { it > 0 }?.let { String.format("%.1f", it) },
-                c.optString("slot_type").takeIf { it.isNotBlank() },
-            ).joinToString(" · ")
-            Text(sub, color = TvSpec.Dim, fontSize = fs(16f))
-            Text("${index + 1} / ${candidates.size}", color = TvSpec.Dim, fontSize = fs(16f))
-            TvButton("OK · ${t("like_q")}", primary = true, onClick = { onRate(c) })
+        item {
+            MarkSection(
+                state = state,
+                watched = watched,
+                isLoggedIn = isLoggedIn,
+                onRating = { r -> onRating(c, r) },
+                onWatched = { w -> onWatched(c, w) },
+                onLoginRequired = onLoginRequired,
+                showSkip = true,
+                backMeansSkip = true,
+                onSkip = { onSkip(c) },
+                onDialogOpenChanged = onDialogOpenChanged,
+                sectionKey = "guess_${mid}_$index",
+            )
+        }
+        item {
+            TvButton(
+                if (index + 1 >= candidates.size) t("taste_submit") else t("taste_next"),
+                primary = true,
+                onClick = if (index + 1 >= candidates.size) onSubmit else onAdvance,
+            )
         }
     }
+}
+
+private fun JSONArray?.strings(): List<String> {
+    if (this == null) return emptyList()
+    return (0 until length()).mapNotNull { optString(it).takeIf { s -> s.isNotBlank() } }
+}
+
+private fun crewLine(label: String, arr: JSONArray?): String? {
+    val names = arr.strings()
+    return if (names.isEmpty()) null else "$label：${names.joinToString("、")}"
 }
 
 @Composable

@@ -263,13 +263,22 @@ fun DetailScreen(
                 }
             }
 
-            // ===== R27：双胶囊评价区（喜欢吗？/ 看过吗？）——两维度独立、互不清除 =====
+            // ===== 全 APP 统一评价区（喜欢吗？/ 看过吗？）——与口味测试页共用同一组件 =====
             item(key = "mark_section") {
+                val loginHint = t("mark_login_hint")
+                fun showMarkError(msg: String?) {
+                    if (!msg.isNullOrBlank()) {
+                        Toast.makeText(context, I18n.localizeMessage(uiLang, msg), Toast.LENGTH_SHORT).show()
+                    }
+                }
                 MarkSection(
-                    item = item,
-                    mark = mark,
+                    state = mark?.state,
+                    watched = mark?.watched,
                     isLoggedIn = isLoggedIn,
-                    onSubmitMark = onSubmitMark,
+                    onRating = { r -> onSubmitMark(r, false, null) { showMarkError(it) } },
+                    onWatched = { w -> onSubmitMark(null, false, w) { showMarkError(it) } },
+                    onLoginRequired = { Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show() },
+                    sectionKey = item.itemKey,
                 )
             }
 
@@ -959,259 +968,6 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
 private fun Modifier.clickableTV(onClick: () -> Unit): Modifier =
     this.clickableTvRequester(enabled = true, onClick = onClick)
 
-/**
- * R27 + liu 8223879346：双胶囊评价区——「喜欢吗？」「看过吗？」。
- * - 喜欢吗？：四向四态（超爱 favorite / 喜欢 want_watch / 一般般 neutral / 不喜欢 not_watch），
- *   复用 [FourWayRatingDialog] 两步确认：OK 打开 → 方向键选中高亮 → OK 确认提交 → BACK 取消不写库；
- *   四态互斥、无「再选一次取消」语义，焦点移动不提交、无长按；
- * - 看过吗？：看过了 / 没看过（独立布尔，与评价互不干扰，移动即确认）；
- * - 两维度分别提交 `POST /v1/user/marks/full`（rating 与 watched 只传各自变更项），读 marksFull 回显；
- * - 关闭后精准还焦触发胶囊、Back 先收起不退出。
- */
-@Composable
-private fun MarkSection(
-    item: WorkItem,
-    mark: MarkedWork?,
-    isLoggedIn: Boolean,
-    onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit,
-) {
-    val context = LocalContext.current
-    val markLang = LocalUiLang.current
-    // 四态偏好（liu 8223879346）：favorite / want_watch / neutral / not_watch
-    val rating: String? = mark?.state?.takeIf {
-        it in setOf("favorite", "want_watch", "neutral", "not_watch")
-    }
-    val watched: Boolean? = mark?.watched
-    val ratingLabel = when (rating) {
-        "favorite" -> t("favorite")
-        "want_watch" -> t("like")
-        "neutral" -> t("normal")
-        "not_watch" -> t("dislike")
-        else -> t("not_set")
-    }
-    val watchedLabel = when (watched) {
-        true -> t("watched_yes")
-        false -> t("watched_no")
-        else -> t("not_set")
-    }
-    val loginHint = t("mark_login_hint")
-    var openKind by remember(item.itemKey) { mutableStateOf<String?>(null) }
-    var pendingRestore by remember(item.itemKey) { mutableStateOf<String?>(null) }
-    var submitting by remember(item.itemKey) { mutableStateOf(false) }
-    val likeReq = remember(item.itemKey) { FocusRequester() }
-    val watchedReq = remember(item.itemKey) { FocusRequester() }
-    val optReqs = remember(openKind) { List(2) { FocusRequester() } }
-
-    val anchorStore = LocalTvFocusAnchor.current
-    LaunchedEffect(openKind) {
-        if (openKind != null) anchorStore.openDialog() else anchorStore.closeDialog()
-    }
-
-    fun closeDialog(kind: String) {
-        openKind = null
-        pendingRestore = kind
-    }
-
-    // 关闭后精准还焦触发胶囊
-    LaunchedEffect(openKind, pendingRestore) {
-        if (openKind == null && pendingRestore != null) {
-            val kind = pendingRestore
-            pendingRestore = null
-            val target = if (kind == "rating") likeReq else watchedReq
-            repeat(4) {
-                kotlinx.coroutines.delay(60)
-                runCatching { target.requestFocus() }
-            }
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("mark_section"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            MarkCapsule(
-                text = "${t("like_q")} $ratingLabel",
-                selected = rating != null,
-                requester = likeReq,
-                testTag = "mark_like_q",
-                onClick = {
-                    if (!isLoggedIn) {
-                        Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show()
-                    } else openKind = "rating"
-                },
-            )
-            MarkCapsule(
-                text = "${t("watched_q")} $watchedLabel",
-                selected = watched != null,
-                requester = watchedReq,
-                testTag = "mark_watched_q",
-                onClick = {
-                    if (!isLoggedIn) {
-                        Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show()
-                    } else openKind = "watched"
-                },
-            )
-        }
-    }
-
-    if (openKind == "rating") {
-        // 四向四态两步确认：OK 打开 → 方向键选中高亮 → OK 确认 → BACK 取消不写库
-        FourWayRatingDialog(
-            title = t("like_q"),
-            initialState = rating,
-            onConfirm = { r ->
-                if (submitting) return@FourWayRatingDialog
-                submitting = true
-                onSubmitMark(r, false, null) { msg ->
-                    submitting = false
-                    if (msg.isNullOrBlank()) closeDialog("rating")
-                    else Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show()
-                }
-            },
-            onCancel = { closeDialog("rating") },
-        )
-    } else if (openKind == "watched") {
-        // 观看两选一：焦点移动即确认（沿用 R27 既有遥控器习惯）
-        val values = listOf("true", "false")
-        val labels = listOf(t("watched_yes"), t("watched_no"))
-        val currentIdx = values.indexOf((watched ?: true).toString()).coerceAtLeast(0)
-        Dialog(
-            onDismissRequest = { closeDialog("watched") },
-            properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false),
-        ) {
-            var guard by remember("watched") { mutableStateOf(true) }
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(TvSpec.Panel)
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    labels.forEachIndexed { idx, label ->
-                        val value = values[idx]
-                        val isSel = value.toBoolean() == watched
-                        var focused by remember("watched", value) { mutableStateOf(false) }
-                        val shape = RoundedCornerShape(999.dp)
-                        Box(
-                            Modifier
-                                .widthIn(min = 120.dp)
-                                .clip(shape)
-                                .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-                                .border(
-                                    width = if (focused) 2.dp else 1.dp,
-                                    color = if (focused) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
-                                    shape = shape,
-                                )
-                                .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
-                                .testTag("mark_watched_opt_$value")
-                                .focusRequester(optReqs[idx])
-                                .focusProperties {
-                                    left = if (idx == 0) FocusRequester.Cancel else optReqs[idx - 1].orCancel()
-                                    right = if (idx == labels.lastIndex) FocusRequester.Cancel else optReqs[idx + 1].orCancel()
-                                    up = FocusRequester.Cancel
-                                    down = FocusRequester.Cancel
-                                }
-                                .onFocusChanged {
-                                    val was = focused
-                                    focused = it.isFocused
-                                    if (it.isFocused && !was) {
-                                        if (guard) guard = false
-                                        else selectWatched(
-                                            value = value,
-                                            onSubmitMark = onSubmitMark,
-                                            onDone = { closeDialog("watched") },
-                                            onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
-                                        )
-                                    }
-                                }
-                                .clickableTV {
-                                    selectWatched(
-                                        value = value,
-                                        onSubmitMark = onSubmitMark,
-                                        onDone = { closeDialog("watched") },
-                                        onError = { msg -> Toast.makeText(context, I18n.localizeMessage(markLang, msg), Toast.LENGTH_SHORT).show() },
-                                    )
-                                }
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                label,
-                                color = if (focused) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
-                                fontSize = fs(20f),
-                                fontWeight = if (focused || isSel) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
-            LaunchedEffect("watched") {
-                repeat(6) {
-                    runCatching { optReqs[currentIdx.coerceIn(0, labels.lastIndex)].requestFocus() }
-                    kotlinx.coroutines.delay(40)
-                }
-            }
-        }
-    }
-}
-
-/** 观看两选一直接提交布尔；评价提交改由 [FourWayRatingDialog] 的 onConfirm 两步确认完成 */
-private fun selectWatched(
-    value: String,
-    onSubmitMark: (rating: String?, clearRating: Boolean, watched: Boolean?, onDone: (String?) -> Unit) -> Unit,
-    onDone: () -> Unit,
-    onError: (String) -> Unit,
-) {
-    onSubmitMark(null, false, value.toBoolean()) { msg ->
-        if (msg.isNullOrBlank()) onDone() else onError(msg)
-    }
-}
-
-/** R27：评价区胶囊（焦点移入仅高亮，OK 弹选项；唯一 2dp 焦点环） */
-@Composable
-private fun MarkCapsule(
-    text: String,
-    selected: Boolean,
-    requester: FocusRequester,
-    testTag: String,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(999.dp)
-    Row(
-        Modifier
-            .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
-                shape = shape,
-            )
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
-            .testTag(testTag)
-            .focusRequester(requester)
-            .onFocusChanged { focused = it.isFocused }
-            .semantics { this.selected = selected }
-            .clickableTV(onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
-            fontSize = fs(20f),
-            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(16f))
-    }
-}
 
 /**
  * 长片名折行保护（B4 翻译口径对应）：Compose Text 默认 softWrap 不会在超长无空格串内部断行，

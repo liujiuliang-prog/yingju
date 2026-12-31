@@ -1552,8 +1552,16 @@ def _clean_taste_profile(body):
             continue
         if not (trig.startswith("genre:") or trig.startswith("country:")):
             trig = ""
+        # 偏好与看过分开：signal 只承载四态偏好/unknown；watched 为独立布尔（None=未作答，不写库）
+        w = x.get("watched")
+        if isinstance(w, bool):
+            watched = w
+        elif isinstance(w, str) and w.strip().lower() in ("true", "false"):
+            watched = w.strip().lower() == "true"
+        else:
+            watched = None
         feedback.append({"movie_id": mid, "slot_type": slot, "in_list": bool(x.get("in_list")),
-                         "outside_trigger": trig, "signal": sig,
+                         "outside_trigger": trig, "signal": sig, "watched": watched,
                          "title": str(x.get("title") or "")[:120]})
     out["guess_feedback"] = feedback
     excluded = set(movies) | {x["movie_id"] for x in feedback}
@@ -1786,6 +1794,27 @@ async def taste_candidates(env, b):
     # 2026-12-08 性能优化：偏好候选改用轻量快照，避免冷启动 parse 18MB CPU 超限。
     light, people, by_id = await taste_ctx(env)
     charts = await _taste_chart_titles(env)
+    # 简介/编剧辅助信息：不修改轻量快照生成器、不新增 KV 字段，
+    # 仅用已加载的 taste_people 一次性反查导演/编剧/主演；若快照含 overview 则透传截断。
+    credits_by_mid = {}
+    for name, rec in people.items():
+        if not isinstance(rec, dict):
+            continue
+        role = str(rec.get("r") or "")
+        is_dir = "导演" in role
+        is_writer = "编剧" in role
+        for mid in (rec.get("m") or []):
+            try:
+                k = int(mid)
+            except (TypeError, ValueError):
+                continue
+            c = credits_by_mid.setdefault(k, {"director": [], "writer": [], "actor": []})
+            if is_dir:
+                c["director"].append(name)
+            if is_writer:
+                c["writer"].append(name)
+            if not is_dir and not is_writer:
+                c["actor"].append(name)
     items = []
     used = set()
     # v1.46：已用系列键。用户已表态/已排除作品的系列也纳入，避免「说过大话西游1、又推大话西游2」。
@@ -1814,7 +1843,10 @@ async def taste_candidates(env, b):
                       "outside_trigger": trigger or "", "source_tags": source_tags or [],
                       "reason": reason, "score": round(float(m.get("_score") or m.get("vote_avg") or 0), 1),
                       "genres": json.loads(m.get("genres") or "[]"),
-                      "countries": m.get("countries") or [], "boost": round(boost, 2)})
+                      "countries": m.get("countries") or [], "boost": round(boost, 2),
+                      "overview": str(m.get("overview") or m.get("intro") or "")[:120],
+                      "credits": {k: (credits_by_mid.get(mid) or {}).get(k, [])[:lim]
+                                  for k, lim in (("director", 2), ("writer", 2), ("actor", 3))}})
         return True
 
     # 验证位：只从用户点名的影人里取；未点名的人不自动推断，不强行补位。
@@ -2003,6 +2035,8 @@ async def save_taste_profile(env, b):
         (uid, p["profile_version"], json.dumps(p, ensure_ascii=False)))
     # L1 显式标记（liu 8223950217）：口述最爱 spoken_likes 与四向「超爱」同级落 favorite；
     # 猜片四态 like/favorite/dislike/neutral，unknown（BACK/跳过）不写 mark。
+    # 偏好与看过分开全 APP 统一：mark.state 只存四态偏好，user_watched 只存看过布尔，
+    # 测试页「看过吗？」与详情页共用同一张表，未作答/跳过不写。
     # 大量片名时一次批量写入，避免逐条 D1 往返拖慢/超出 Worker 限额。
     l1 = [(int(mid), "favorite", "taste_v1_1") for mid in p["spoken_likes"]["movies"]]
     state_map = {"like": "want_watch", "favorite": "favorite", "dislike": "not_watch", "neutral": "neutral"}
@@ -2019,6 +2053,20 @@ async def save_taste_profile(env, b):
         for mid, state, scene in l1:
             args.extend((uid, mid, state, scene))
         await d1_run(env, sql, tuple(args))
+    ws_true = sorted({int(fb["movie_id"]) for fb in p["guess_feedback"] if fb["watched"] is True})
+    ws_false = sorted({int(fb["movie_id"]) for fb in p["guess_feedback"] if fb["watched"] is False})
+    if ws_true or ws_false:
+        await ensure_watched_table(env)
+    if ws_true:
+        await d1_run(env,
+                     "INSERT OR IGNORE INTO user_watched(user_id,movie_id,created_at) VALUES "
+                     + ",".join("(?,?,datetime('now'))" for _ in ws_true),
+                     tuple(v for mid in ws_true for v in (uid, mid)))
+    if ws_false:
+        await d1_run(env,
+                     "DELETE FROM user_watched WHERE user_id=? AND movie_id IN ("
+                     + ",".join("?" for _ in ws_false) + ")",
+                     (uid, *ws_false))
     await _sync_user_taste_from_profile(env, uid, p)
     await d1_run(env, "UPDATE app_user SET calibrated=1 WHERE id=?", (uid,))
     # v1.22：口味测试提交 → 物化推荐库失效，下次推荐按新画像重建
