@@ -29,6 +29,11 @@ KEYS += ["i18n_tags"]
 # v1.3 性能修复：预计算通用漏斗序列快照（由 build_recseq_v13.py 产出）
 for _l in ["zh", "en", "ja", "ko", "hant"]:
     KEYS += [f"recseq_{_l}"]
+# 区域趋势库 trend_{region}（Issue #8 liu 8245238124 / 8246787338）
+# catalog_precompute 是 precompute/catalog.json 的 CI 日更白名单（与旧版 catalog 键区分）
+TREND_REGIONS = ["cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in", "other"]
+KEYS += [f"trend_{r}" for r in TREND_REGIONS]
+KEYS += ["catalog_precompute"]
 
 
 def main():
@@ -52,6 +57,8 @@ def main():
         if only and key not in only:
             continue
         p = os.path.join(snap, key + ".json")
+        if key == "catalog_precompute":
+            p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "catalog.json")
         if key == "bili_video_v2":
             p = os.path.join(ROOT, "yingju-m1", "data", "bili_video.json")
             if not os.path.isfile(p):

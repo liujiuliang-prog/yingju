@@ -62,6 +62,18 @@ jobs:
           echo "TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}" > yingju-m1/config.env
           chmod 600 yingju-m1/config.env
 
+      # 2026-12-31：区域趋势 build_trend_region.py 需要预计算主表 catalog（42,504 部）作白名单。
+      # 生产 KV 的旧 catalog 键是老格式，不能复用；主线已单独上传 precompute/catalog.json
+      # 到 catalog_precompute 键。light / works_tv 用于补 langinfo（语言字段）。
+      - name: 拉取区域趋势白名单与语言信息
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 deploy/kv_download.py catalog_precompute --out yingju-m1/data/precompute/catalog.json --required
+          python3 deploy/kv_download.py light --out yingju-demo/cloud/snapshot/light.json || true
+          python3 deploy/kv_download.py works_tv --out yingju-demo/cloud/snapshot/works_tv.json || true
+
       # build_hot.py 会读 snapshot/light.json 与 snapshot/works_tv.json 补中文名与统一评分；
       # 两者缺失时自动跳过该部分（不报错），仅评分来源回退 TMDB。故本 job 不依赖电影库产物。
       - name: 每日热播 + 榜单快照（豆瓣 / Filmarks）
@@ -93,6 +105,12 @@ jobs:
         continue-on-error: true
         run: python3 yingju-m1/pipeline/build_charts_v086.py
 
+      # 2026-12-31 liu 8245238124 / 8246787338：11 区域 × 6 界面语言 × 4 频道趋势库，
+      # 供 Worker /v1/hot?region= 融合，端上契约不变；本地实测 264 格约 95s。
+      - name: 构建 11 区区域趋势快照（trend_*）
+        continue-on-error: true
+        run: python3 yingju-m1/pipeline/incremental/build_trend_region.py
+
       # 只上传本次链路的 3 个 key，绝不触碰 catalog / light / index / works_tv 等其它快照
       #
       # 失败保护（2026-12-25 新增）：若上方任一构建脚本失败，快照文件可能是
@@ -100,7 +118,7 @@ jobs:
       # 数据覆盖线上看起来"正常"的快照，反而掩盖失败。因此上传前先校验快照的
       # date 必须是今天，否则跳过上传并报错 —— 宁可线上保持旧值并暴露失败，
       # 也不能让陈旧数据冒充新鲜数据。
-      - name: 上传热播快照到 Cloudflare KV（仅 hot / hot_search / charts）
+      - name: 上传热播与区域趋势快照到 Cloudflare KV（hot / hot_search / charts / trend_*）
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -113,6 +131,16 @@ jobs:
               ('yingju-demo/cloud/snapshot/hot_search.json', 'hot_search'),
               ('yingju-demo/cloud/snapshot/charts.json', 'charts'),
           ]
+          # 区域趋势：若构建失败则本次跳过对应 key，绝不上传陈旧 trend_* 覆盖线上
+          trend_targets = [
+              ('yingju-m1/data/precompute/tables/trend_%s.json' % r, 'trend_' + r)
+              for r in ('cn', 'hk', 'tw', 'jp', 'kr', 'us', 'eu', 'latam', 'sea', 'in', 'other')
+          ]
+          for path, key in trend_targets:
+              if os.path.isfile(path):
+                  targets.append((path, key))
+              else:
+                  print('::warning::区域趋势快照缺失，本次跳过上传: %s' % key)
 
           def snap_date_of(d):
               """取快照日期。
@@ -148,9 +176,9 @@ jobs:
               sys.exit(1)
           print('快照日期校验通过，全部为 %s' % today)
           PY
-          python3 deploy/kv_upload.py --only hot,hot_search,charts
+          python3 deploy/kv_upload.py --only hot,hot_search,charts,trend_cn,trend_hk,trend_tw,trend_jp,trend_kr,trend_us,trend_eu,trend_latam,trend_sea,trend_in,trend_other
 
-      # 2026-12-31：Worker 的 CACHE["_hot"] 无 TTL，KV 更新后必须重载 Worker 才能生效。
+      # 2026-12-31：Worker 的 CACHE["_hot"] / CACHE["_trend_*"] 无 TTL，KV 更新后必须重载 Worker 才能生效。
       # 上传成功后触发 deploy-worker.yml，保证前台 APP 随时看到最新热播。
       - name: 触发 Worker 重载（刷新内存缓存 _hot）
         if: success()
@@ -184,4 +212,13 @@ jobs:
               s = json.load(open(q, encoding='utf-8'))
               print('- 热搜快照：%s，%d 格，ready=%s' % (
                   s.get('date'), len(s.get('cells') or {}), s.get('ready')))
+          tdir = 'yingju-m1/data/precompute/tables'
+          for r in ('cn', 'hk', 'tw', 'jp', 'kr'):
+              tp = os.path.join(tdir, 'trend_%s.json' % r)
+              if os.path.isfile(tp):
+                  td = json.load(open(tp, encoding='utf-8'))
+                  zh = (td.get('langs') or {}).get('zh') or {}
+                  print('- 区域趋势 %s：date=%s，movie_hot=%d，movie_rank=%d' % (
+                      r, td.get('date'), len((zh.get('movie') or {}).get('hot') or []),
+                      len((zh.get('movie') or {}).get('chart') or [])))
           

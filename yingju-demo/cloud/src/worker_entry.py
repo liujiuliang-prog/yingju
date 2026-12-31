@@ -138,6 +138,18 @@ LANG_QUOTA = {"zh": ("zh", 4), "zh-Hant": ("zh", 4), "zh-HK": ("zh", 4),
               "ja": ("ja", 4), "ko": ("ko", 4), "en": ("en_other", 6)}
 LANG_POOLS = ("zh", "ja", "ko", "en_other")
 REGIONS = ("cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in")
+# 区域趋势快照 trend_{region}（Issue #8 liu 8245238124 / 8246787338）：
+# /v1/hot 按 region 融合对应区域趋势，缺表时回落全局 hot，端上契约不变（只增字段）。
+TREND_REGIONS = ("cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in", "other")
+TREND_GROUP_MAP = {
+    ("movie", "hot"): "movie_hot", ("series", "hot"): "series_hot",
+    ("variety", "hot"): "variety_hot", ("anime", "hot"): "anime_hot",
+    ("movie", "chart"): "movie_rank", ("series", "chart"): "series_rank",
+    ("variety", "chart"): "variety_rank",
+}
+TREND_LANG_ALIAS = {"zh": "zh", "zh-Hans": "zh", "hans": "zh", "hant": "zh-Hant",
+                    "zh-Hant": "zh-Hant", "zh-HK": "zh-HK", "yue": "zh-HK",
+                    "en": "en", "ja": "ja", "ko": "ko"}
 
 # 观影偏好初探 v1.1：说出口的喜欢 / 偏爱方向 / 猜片反馈三层结构。
 # 用户可见文案一律写「国家/地区」，港台写「中国香港 / 中国台湾」。
@@ -5802,11 +5814,79 @@ async def hot_data(env):
     return d
 
 
+async def trend_data(env, region):
+    """按 region 读取区域趋势快照 trend_{region}；缺表返回 None（回落全局 hot）。"""
+    if region not in TREND_REGIONS:
+        return None
+    ck = "_trend_" + region
+    if ck in CACHE:
+        return CACHE[ck]
+    try:
+        d = await kv_json(env, "trend_" + region)
+    except RuntimeError:
+        CACHE[ck] = None
+        return None
+    if not isinstance(d, dict) or not (d.get("langs") or {}):
+        CACHE[ck] = None
+        return None
+    CACHE[ck] = d
+    return d
+
+
+def trend_groups_of(td, lang):
+    """把 trend_{region} 的 langs[界面语言][频道][hot|chart] 归一化为 /v1/hot 的 groups 结构。"""
+    langs = td.get("langs") or {}
+    key = TREND_LANG_ALIAS.get(str(lang or ""), "")
+    if key not in langs:
+        key = "zh" if "zh" in langs else ("en" if "en" in langs else next(iter(langs), ""))
+    if not key:
+        return {}
+    layer = langs.get(key) or {}
+    region = td.get("region") or ""
+    out = {}
+    for (ch, kind), gk in TREND_GROUP_MAP.items():
+        arr = ((layer.get(ch) or {}).get(kind)) or []
+        norm = []
+        for x in arr:
+            if not isinstance(x, dict):
+                continue
+            y = dict(x)
+            y["channel"] = y.get("channel") or y.get("work_type") or ch
+            # 区域趋势已按 region 取，条目无 country_names，打标记豁免后续区域过滤
+            y["_trend"] = 1
+            y["region"] = y.get("region") or region
+            norm.append(y)
+        out[gk] = norm
+    return out
+
+
+def merge_trend_groups(base_groups, trend_groups):
+    """区域趋势前置插排 + 按 (tmdb_id, work_type) 全局去重补足组数（liu 8246787338 方案 A）。"""
+    merged = dict(base_groups)
+    for gk, tarr in trend_groups.items():
+        barr = merged.get(gk) or []
+        seen, rows = set(), []
+        for x in tarr:
+            sig = (int(x.get("tmdb_id") or 0), str(x.get("work_type") or x.get("channel") or ""))
+            if sig[0] and sig not in seen:
+                seen.add(sig)
+                rows.append(x)
+        for x in barr:
+            sig = (int(x.get("tmdb_id") or 0), str(x.get("work_type") or x.get("channel") or ""))
+            if sig[0] and sig in seen:
+                continue
+            if sig[0]:
+                seen.add(sig)
+            rows.append(x)
+        merged[gk] = rows
+    return merged
+
+
 def hot_card(x):
-    """把 build_hot.py 的条目转成卡片：id 用负数表示剧/综艺/动画命名空间。"""
-    ch = x.get("channel") or "movie"
+    """把 build_hot.py / trend_{region} 的条目转成卡片：id 用负数表示剧/综艺/动画命名空间。"""
+    ch = x.get("channel") or x.get("work_type") or "movie"
     tid = int(x.get("tmdb_id") or 0)
-    return {"id": (-tid if tid and ch != "movie" else tid), "tmdb_id": tid,
+    card = {"id": (-tid if tid and ch != "movie" else tid), "tmdb_id": tid,
             "work_type": ch, "title": x.get("title") or "",
             "title_orig": x.get("title_orig") or x.get("title") or "",
             "overview": x.get("overview") or "",
@@ -5821,12 +5901,19 @@ def hot_card(x):
                          "score": float(x.get("score") or 0), "count": x.get("count") or 0}],
             "poster": x.get("poster") or None, "rank": x.get("rank") or 0,
             "uri": x.get("uri") or ""}
+    # trend_* 条目下推原生字段；现有全局 hot 条目无这些字段，契约只增不减
+    for k in ("genre_ids", "fetched_at", "window_bucket", "region", "original_language", "langs"):
+        if k in x:
+            card[k] = x[k]
+    return card
 
 
 def _hot_region_match(x, region):
     """热播地区筛选：与发现页/推荐共用 _region_group_match，按 region+country_names 判定。
     前端 REGION_MATRIX 展开的后端 11 桶码（cn/hk/tw/us/eu/jp/kr/latam/sea/in/other）
     直接走共用算法；旧语言码（zh/ja/ko/en/west）保留兜底兼容历史链接。"""
+    if x.get("_trend"):
+        return True
     codes = parse_reco_codes(region)
     if codes:
         # 热播条目的 country_names 实为国家代码（如 ['US']），作为 countries 细项传入共用算法。
@@ -5878,6 +5965,14 @@ async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, ye
     """
     d = await hot_data(env)
     groups = d.get("groups") or {}
+    # 单区域码时融合 trend_{region}（区域趋势前置插排 + 全局去重补足）；缺表/多区域/ALL 回落全局 hot
+    td = None
+    if region and "," not in str(region) and str(region) in TREND_REGIONS:
+        td = await trend_data(env, str(region))
+    if td:
+        groups = merge_trend_groups(groups, trend_groups_of(td, lang))
+    trend_date = (td or {}).get("date")
+    trend_region = (td or {}).get("region")
     if group:
         rows = groups.get(group) or []
         rows = [x for x in rows if _hot_region_match(x, region)]
@@ -5898,11 +5993,13 @@ async def hot_list(env, group="", lang="zh", region="", sort="", min_score=0, ye
         if yf > 0:
             rows = [x for x in rows if int(x.get("year") or 0) >= yf]
         rows = _sort_items(rows, sort)
-        return J({"group": group, "date": d.get("date"), "region": region or "all",
+        return J({"group": group, "date": d.get("date"), "trend_date": trend_date,
+                  "trend_region": trend_region, "region": region or "all",
                   "min_score": ms, "year_from": yf, "sort": sort or "default", "total": len(rows),
                   "algorithm": d.get("algorithm") or {},
                   "items": [hot_card(x) for x in rows]})
-    return J({"date": d.get("date"), "sources": d.get("sources") or [],
+    return J({"date": d.get("date"), "trend_date": trend_date, "trend_region": trend_region,
+              "sources": d.get("sources") or [],
               "groups": {k: len(v) for k, v in groups.items()}})
 
 
