@@ -16,6 +16,10 @@ on:
     - cron: '10 4,10,16,22 * * *'  # 每 6 小时：北京 00:10/06:10/12:10/18:10
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: write
+
 concurrency:
   group: yingju-hot
   cancel-in-progress: false
@@ -180,7 +184,4 @@ jobs:
               s = json.load(open(q, encoding='utf-8'))
               print('- 热搜快照：%s，%d 格，ready=%s' % (
                   s.get('date'), len(s.get('cells') or {}), s.get('ready')))
-          PYpermissions:/n  contents: read
-  actions: write
-
-
+          
