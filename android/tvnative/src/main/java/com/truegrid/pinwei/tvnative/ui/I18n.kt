@@ -721,6 +721,8 @@ object I18n {
         "taste_continue" to listOf("下一步", "下一步", "Next", "次へ", "다음"),
         "taste_next" to listOf("下一部 ▶", "下一部 ▶", "Next title ▶", "次の作品 ▶", "다음 작품 ▶"),
         "taste_added" to listOf("已添加", "已新增", "Added", "追加済み", "추가됨"),
+        "taste_add" to listOf("添加", "新增", "Add", "追加", "추가"),
+        "taste_selected" to listOf("已选中", "已選取", "Selected", "選択済み", "선택됨"),
         "rate_saved" to listOf("已标记评价", "已標記評價", "Rating saved", "評価を保存しました", "평가가 저장되었습니다"),
         "fourway_hint" to listOf("方向键选中 · OK 确认提交 · BACK 取消", "方向鍵選中 · OK 確認提交 · BACK 取消", "D-pad to select · OK to confirm · BACK to cancel", "方向キーで選択 · OK で確定 · BACK でキャンセル", "방향키 선택 · OK 확인 · BACK 취소"),
         "watched_hint" to listOf("方向键选择 · OK 确认提交 · BACK 取消", "方向鍵選擇 · OK 確認提交 · BACK 取消", "D-pad to select · OK to confirm · BACK to cancel", "方向キーで選択 · OK で確定 · BACK でキャンセル", "방향키 선택 · OK 확인 · BACK 취소"),

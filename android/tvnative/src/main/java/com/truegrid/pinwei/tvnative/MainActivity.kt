@@ -334,31 +334,33 @@ private fun PinweiTvAppContent(
                     keysBlocked && ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
                 },
         ) {
-            saveableStateHolder.SaveableStateProvider("home:${currentTab.name}") {
-                MainScaffold(
-                    vm = inputVm,
-                    currentTab = currentTab,
-                    onTab = { tab ->
-                        if (tab == RailTab.AccountHelp) {
-                            // liu 8242315930 §4：账户入口不改 currentTab，返回后仍在进入前的 tab
-                            push(Screen.Account)
-                        } else currentTab = tab
-                    },
-                    onOpenDetail = { push(Screen.Detail(it)) },
-                    onOpenPerson = { id, name ->
-                        inputVm.loadPerson(id)
-                        push(Screen.Person(id, name))
-                    },
-                    onOpenInfo = { kind -> push(Screen.Info(kind)) },
-                    onOpenRemoteInput = { push(Screen.RemoteInput) },
-                    onScanLogin = { push(Screen.ScanLogin) },
-                    onLogin = { push(Screen.ScanLogin) },
-                    onOpenTasteQuiz = {
-                        push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
-                    },
-                    onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
-                )
-            }
+            // 2.49-9：Home 这层不得按 currentTab 重新 key SaveableStateProvider。
+            // 之前按 currentTab 包住整个 MainScaffold，切栏时 ReusableContent 反激活/重激活，
+            // 焦点被清掉又落回左栏「趋势」，onFocused 立刻把 currentTab 写回 Trend，导致其余栏目全进不去。
+            // 各栏目状态改由 MainScaffold 内部仅对内容区保存/恢复，左栏焦点节点保持稳定。
+            MainScaffold(
+                vm = inputVm,
+                currentTab = currentTab,
+                onTab = { tab ->
+                    if (tab == RailTab.AccountHelp) {
+                        // liu 8242315930 §4：账户入口不改 currentTab，返回后仍在进入前的 tab
+                        push(Screen.Account)
+                    } else currentTab = tab
+                },
+                onOpenDetail = { push(Screen.Detail(it)) },
+                onOpenPerson = { id, name ->
+                    inputVm.loadPerson(id)
+                    push(Screen.Person(id, name))
+                },
+                onOpenInfo = { kind -> push(Screen.Info(kind)) },
+                onOpenRemoteInput = { push(Screen.RemoteInput) },
+                onScanLogin = { push(Screen.ScanLogin) },
+                onLogin = { push(Screen.ScanLogin) },
+                onOpenTasteQuiz = {
+                    push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
+                },
+                onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
+            )
         }
 
         // ── 覆盖层：按栈顺序叠加渲染，BACK 逐层 pop，Home 始终在第 0 层 ──

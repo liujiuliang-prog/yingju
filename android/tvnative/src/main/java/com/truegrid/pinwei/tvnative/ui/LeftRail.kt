@@ -179,7 +179,8 @@ private fun RailNavItem(
             // R44：焦点移动到哪个栏目即切换对应内容，无需再按 OK
             if (it.isFocused && !was) onFocused()
         }
-        .clickableTvRequester(onClick = onClick)
+        // 2.49-8：左栏只负责移焦/点击，不写入覆盖层返回锚点，避免账户页返回后焦点环留在「我的」
+        .clickableTvRequester(rememberAnchor = false, onClick = onClick)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,

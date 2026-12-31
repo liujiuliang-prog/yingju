@@ -202,6 +202,8 @@ internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester
 @Composable
 fun Modifier.clickableTvRequester(
     enabled: Boolean = true,
+    // liu 8249117616（2.49-8）：左栏栏目不得成为覆盖层返回锚点，否则账户页返回后焦点环落回「我的」
+    rememberAnchor: Boolean = true,
     onClick: () -> Unit,
 ): Modifier {
     val requester = remember { FocusRequester() }
@@ -212,7 +214,7 @@ fun Modifier.clickableTvRequester(
         .focusRequester(requester)
         .onFocusChanged {
             focused = it.isFocused
-            if (it.isFocused) anchorStore.rememberAnchor(requester)
+            if (it.isFocused && rememberAnchor) anchorStore.rememberAnchor(requester)
         }
         .clickable(enabled = enabled) {
             if (pointerMode && !focused) {

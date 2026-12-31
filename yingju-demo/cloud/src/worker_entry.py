@@ -1800,6 +1800,7 @@ def _taste_movie_item(x):
             "name": x.get("title") or x.get("original_title") or "",
             "year": int((x.get("release_date") or "0000")[:4] or 0),
             "poster": (TMDB_IMG + pp) if pp else "",
+            "overview": x.get("overview") or "",
             "known_for": x.get("original_title") or "", "matched_field": "name",
             "type": "movie", "score": round(float(x.get("vote_average") or 0), 1)}
 
@@ -1813,6 +1814,7 @@ def _taste_tv_item(x):
             "name": x.get("name") or x.get("original_name") or "",
             "year": int((x.get("first_air_date") or "0000")[:4] or 0),
             "poster": (TMDB_IMG + pp) if pp else "",
+            "overview": x.get("overview") or "",
             "known_for": x.get("original_name") or "", "matched_field": "name",
             "type": "tv", "score": round(float(x.get("vote_average") or 0), 1)}
 
@@ -1853,6 +1855,7 @@ async def _taste_search_local(env, q, kind):
                           "name": m.get("title_cn") or m.get("title_orig") or "",
                           "year": int(m.get("year") or 0),
                           "poster": poster_url(m.get("poster_path")) or "",
+                          "overview": m.get("overview") or "",
                           "known_for": "", "matched_field": "name", "type": "movie"})
             if len(items) >= 10:
                 break
@@ -1875,6 +1878,7 @@ async def _taste_search_local(env, q, kind):
                               "name": m.get("title_cn") or m.get("title_orig") or "",
                               "year": int(m.get("year") or 0),
                               "poster": poster_url(m.get("poster_path")) or "",
+                              "overview": m.get("overview") or "",
                               "known_for": "", "matched_field": "name", "type": "tv",
                               "score": round(float(m.get("vote_avg") or 0), 1)})
                 if len(items) >= 10:

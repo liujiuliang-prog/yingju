@@ -40,6 +40,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,7 +105,10 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
     val backReq = remember { FocusRequester() }
+    val inputReq = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }
+    // liu 8249117616（2.49-6/7）：猜片页「方向键移入即选中」标记，由页面根节点统一捕获方向键
+    var guessArmed by remember { mutableStateOf(false) }
     // 局部函数运行在协程/回调上下文中，文案先在 composable 作用域解析
     val labelLoading = t("loading")
     val labelNoContent = t("no_content")
@@ -287,6 +295,9 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
+    // 切步骤或换片时清掉方向键待确认标记，防止新页面自动落焦被误当成用户选择
+    LaunchedEffect(step, candIdx) { guessArmed = false }
+
     // 子步骤先用返回键回退；第 1 步交还 MainActivity 全局返回键退出测试
     BackHandler(enabled = step > 1 && !saved) {
         goPrevStep()
@@ -296,7 +307,18 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
+            // 2.49-6/7：方向键只要在测试页内按下就置待确认，焦点随后移入任一评价胶囊即提交；
+            // 放在页面根节点，从卡片、按钮或任意方向进入胶囊都能生效。
+            .onPreviewKeyEvent { ev ->
+                if (ev.type == KeyEventType.KeyDown &&
+                    (ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight ||
+                        ev.key == Key.DirectionUp || ev.key == Key.DirectionDown)
+                ) {
+                    guessArmed = true
+                }
+                false
+            },
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -377,6 +399,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     series = spokenSeries.toList(),
                     actors = spokenActors.toList(),
                     directors = spokenDirectors.toList(),
+                    inputRequester = inputReq,
+                    // 2.49-2/4：四类均支持多选；添加/取消后清空输入框与结果，并把焦点送回输入框，便于连续搜下一部
                     onToggleMedia = { item ->
                         val isTv = inputTab == "tv"
                         val id = kotlin.math.abs(item.optInt("tmdb_id").takeIf { it > 0 } ?: item.optInt("id"))
@@ -385,6 +409,12 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                         val target = if (isTv) spokenSeries else spokenMovies
                         if (target.any { it.first == id }) target.removeAll { it.first == id }
                         else target.add(id to name)
+                        clearSearch()
+                        status = null
+                        scope.launch {
+                            kotlinx.coroutines.delay(60)
+                            runCatching { inputReq.requestFocus() }
+                        }
                     },
                     onTogglePerson = { item ->
                         val id = item.optString("id").ifBlank { item.optString("tmdb_id") }
@@ -396,7 +426,17 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                         val target = if (role == "director") spokenDirectors else spokenActors
                         if (target.any { it.first == id }) target.removeAll { it.first == id }
                         else target.add(id to name)
+                        clearSearch()
+                        status = null
+                        scope.launch {
+                            kotlinx.coroutines.delay(60)
+                            runCatching { inputReq.requestFocus() }
+                        }
                     },
+                    onRemoveMovie = { id -> spokenMovies.removeAll { it.first == id } },
+                    onRemoveSeries = { id -> spokenSeries.removeAll { it.first == id } },
+                    onRemoveActor = { id -> spokenActors.removeAll { it.first == id } },
+                    onRemoveDirector = { id -> spokenDirectors.removeAll { it.first == id } },
                     onNext = {
                         clearSearch()
                         step = 6
@@ -425,6 +465,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     onSkip = { c -> recordAnswer(c, signal = "unknown") },
                     onAdvance = { advance() },
                     onSubmit = { submit() },
+                    armed = guessArmed,
+                    onArmedConsume = { guessArmed = false },
                 )
             }
 
@@ -704,6 +746,7 @@ private fun inputTabLabel(tab: String): String = when (tab) {
     else -> "taste_input_director"
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InputStep(
     tab: String,
@@ -717,15 +760,21 @@ private fun InputStep(
     series: List<Pair<Int, String>>,
     actors: List<Pair<String, String>>,
     directors: List<Pair<String, String>>,
+    inputRequester: FocusRequester,
     onToggleMedia: (JSONObject) -> Unit,
     onTogglePerson: (JSONObject) -> Unit,
+    onRemoveMovie: (Int) -> Unit,
+    onRemoveSeries: (Int) -> Unit,
+    onRemoveActor: (String) -> Unit,
+    onRemoveDirector: (String) -> Unit,
     onNext: () -> Unit,
 ) {
     StepHeader("taste_step_input", "taste_multi_hint")
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf("movie", "tv", "actor", "director").forEach { key ->
+            // 2.49-1：词条定义在 I18n 五语表，必须经 t() 解析后再显示，不能把内部 key 直接当文案
             TasteButton(
-                inputTabLabel(key),
+                t(inputTabLabel(key)),
                 selected = tab == key,
                 primary = tab == key,
                 onClick = { onTab(key) },
@@ -739,7 +788,7 @@ private fun InputStep(
             value = query,
             onValueChange = onQuery,
             label = { Text(t(inputFieldKey(tab))) },
-            modifier = Modifier.width(420.dp),
+            modifier = Modifier.width(420.dp).focusRequester(inputRequester),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = TvSpec.Card,
                 unfocusedContainerColor = TvSpec.Card,
@@ -751,26 +800,42 @@ private fun InputStep(
         )
         TasteButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
     }
+    // 2.49-2：已选清单可见且可点掉取消（四类均多选）
     if (movies.isNotEmpty() || series.isNotEmpty() || actors.isNotEmpty() || directors.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (movies.isNotEmpty()) {
-                Text(
-                    "${t("taste_input_movie")}：${movies.joinToString(" · ") { it.second }}",
-                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                Text(t("taste_input_movie"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    movies.forEach { (id, name) ->
+                        TasteButton("$name ✕", selected = true, onClick = { onRemoveMovie(id) })
+                    }
+                }
             }
             if (series.isNotEmpty()) {
-                Text(
-                    "${t("taste_input_tv")}：${series.joinToString(" · ") { it.second }}",
-                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                Text(t("taste_input_tv"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    series.forEach { (id, name) ->
+                        TasteButton("$name ✕", selected = true, onClick = { onRemoveSeries(id) })
+                    }
+                }
             }
             if (actors.isNotEmpty() || directors.isNotEmpty()) {
-                Text(
-                    "${t("taste_input_actor")}：${actors.joinToString("、") { it.second }.ifBlank { "—" }}  ·  " +
-                        "${t("taste_input_director")}：${directors.joinToString("、") { it.second }.ifBlank { "—" }}",
-                    color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
+                if (actors.isNotEmpty()) {
+                    Text(t("taste_input_actor"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        actors.forEach { (id, name) ->
+                            TasteButton("$name ✕", selected = true, onClick = { onRemoveActor(id) })
+                        }
+                    }
+                }
+                if (directors.isNotEmpty()) {
+                    Text(t("taste_input_director"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        directors.forEach { (id, name) ->
+                            TasteButton("$name ✕", selected = true, onClick = { onRemoveDirector(id) })
+                        }
+                    }
+                }
             }
         }
     }
@@ -788,8 +853,10 @@ private fun InputStep(
                 QuizOptionRow(
                     title = name,
                     sub = sub,
-                    action = if (added) "✓ ${t("taste_added")}" else "＋ $roleLabel",
+                    action = if (added) "✓ ${t("taste_selected")}" else "＋ $roleLabel",
                     selected = added,
+                    poster = item.optString("image"),
+                    overview = item.optString("known_for"),
                     onClick = { onTogglePerson(item) },
                 )
             } else {
@@ -799,14 +866,18 @@ private fun InputStep(
                 val added = selectedList.any { it.first == id }
                 val year = item.optInt("year")
                 val score = item.optDouble("score")
+                // 2.49-3：结果行带海报 + 一句简介，重名/同名片可辨认
+                // 2.49-5：未添加显示「＋添加」，已添加显示「✓已选中」
                 QuizOptionRow(
                     title = name,
                     sub = listOfNotNull(
                         year.takeIf { it > 0 }?.toString(),
                         score.takeIf { it > 0 }?.let { String.format("%.1f", it) },
                     ).joinToString(" · "),
-                    action = if (added) "✓ ${t("taste_added")}" else "＋ ${t("taste_added")}",
+                    action = if (added) "✓ ${t("taste_selected")}" else "＋ ${t("taste_add")}",
                     selected = added,
+                    poster = item.optString("poster"),
+                    overview = item.optString("overview"),
                     onClick = { onToggleMedia(item) },
                 )
             }
@@ -832,6 +903,8 @@ private fun GuessStep(
     onSkip: (JSONObject) -> Unit,
     onAdvance: () -> Unit,
     onSubmit: () -> Unit,
+    armed: Boolean = false,
+    onArmedConsume: () -> Unit = {},
 ) {
     Text(t("taste_step_guess"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
     Text(t("taste_instant_hint"), color = TvSpec.Dim, fontSize = fs(16f))
@@ -922,6 +995,8 @@ private fun GuessStep(
                 onSkip = { onSkip(c) },
                 onLoginRequired = onLoginRequired,
                 sectionKey = "guess_${mid}_$index",
+                armed = armed,
+                onArmedConsume = onArmedConsume,
             )
         }
         item(key = "actions_$mid") {
@@ -953,6 +1028,8 @@ private fun QuizOptionRow(
     action: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    poster: String = "",
+    overview: String = "",
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -966,13 +1043,33 @@ private fun QuizOptionRow(
             .focusable()
             .clickable(onClick = onClick)
             .onFocusChanged { focused = it.isFocused }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
+        // 2.49-3：海报 / 头像缩略图，便于辨认重名与同名片
+        Box(
+            Modifier
+                .width(46.dp)
+                .height(64.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(TvSpec.FocusBg),
+        ) {
+            if (poster.isNotBlank()) {
+                AsyncImage(
+                    poster,
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(20f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sub.isNotBlank()) Text(sub, color = TvSpec.Dim, fontSize = fs(14f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (overview.isNotBlank()) {
+                Text(overview, color = TvSpec.Dim, fontSize = fs(14f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (action.isNotBlank()) {
             Text(action, color = if (selected) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(18f))

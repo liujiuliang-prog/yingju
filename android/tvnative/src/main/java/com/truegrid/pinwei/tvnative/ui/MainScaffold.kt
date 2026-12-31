@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -56,13 +57,21 @@ fun MainScaffold(
     val railRequester = remember { FocusRequester() }
     val contentRequester = remember { FocusRequester() }
     val railFocused = remember { mutableStateOf(false) }
+    // 2.49-9：只对内容区按栏目保存状态，左栏不得随切栏被反激活，否则焦点被弹回「趋势」导致其他栏目进不去
+    val tabContentStates = rememberSaveableStateHolder()
+    val anchorStore = LocalTvFocusAnchor.current
 
     Row(Modifier.fillMaxSize().background(TvSpec.Bg)) {
         // R30：左栏宽 112→104dp（仍在 3.0 规范 96–120dp 内）
         Box(Modifier.width(104.dp).fillMaxHeight()) {
             LeftRail(
                 currentTab = currentTab,
-                onTab = onTab,
+                onTab = { tab ->
+                    // 2.49-8：从「我的」进入账户页前，把返回锚点定在当前栏目内容区（不是左栏），
+                    // 返回后焦点落回趋势内容项，左栏「我的」不再残留焦点环。
+                    if (tab == RailTab.AccountHelp) anchorStore.rememberAnchor(contentRequester)
+                    onTab(tab)
+                },
                 railRequester = railRequester,
                 contentRequester = contentRequester,
                 onRailFocusChanged = { railFocused.value = it },
@@ -70,6 +79,7 @@ fun MainScaffold(
         }
 
         Box(Modifier.weight(1f).fillMaxHeight()) {
+            tabContentStates.SaveableStateProvider("home_tab:${currentTab.name}") {
             when (currentTab) {
                 RailTab.Recommend -> RecommendScreen(
                     vm = vm, onOpenDetail = onOpenDetail, onLogin = onLogin,
@@ -111,6 +121,7 @@ fun MainScaffold(
                     contentRequester = contentRequester,
                     onScanLogin = onScanLogin,
                 )
+            }
             }
         }
     }

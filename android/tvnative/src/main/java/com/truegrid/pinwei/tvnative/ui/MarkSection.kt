@@ -276,6 +276,7 @@ internal fun MarkCapsule(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    var wasFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(999.dp)
     Row(
         Modifier
@@ -327,12 +328,14 @@ internal fun GuessMarkChips(
     onLoginRequired: () -> Unit,
     modifier: Modifier = Modifier,
     sectionKey: Any = Unit,
+    // liu 8249117616（2.49-6/7）：方向键移动信号由页面根节点统一捕获后传入，
+    // 不再依赖按键恰好经过胶囊外层 Column（从卡片/「下一部」进入时收不到，导致遥控器永远不提交）。
+    armed: Boolean = false,
+    onArmedConsume: () -> Unit = {},
 ) {
     val validRating = state?.takeIf {
         it in setOf("favorite", "want_watch", "neutral", "not_watch")
     }
-    // 进入卡片时不自动提交：只有发生过方向键移动（armed）后焦点落到选项才提交
-    var armed by remember(sectionKey) { mutableStateOf(false) }
 
     fun ratingCommit(r: String) {
         if (!isLoggedIn) onLoginRequired() else onRating(r)
@@ -345,16 +348,7 @@ internal fun GuessMarkChips(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("guess_mark_chips")
-            .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown &&
-                    (ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight ||
-                        ev.key == Key.DirectionUp || ev.key == Key.DirectionDown)
-                ) {
-                    armed = true
-                }
-                false // 不消费，交还 Compose 焦点系统移动焦点
-            },
+            .testTag("guess_mark_chips"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(t("like_q"), color = TvSpec.AccentLight, fontSize = fs(22f), fontWeight = FontWeight.Bold)
@@ -368,7 +362,7 @@ internal fun GuessMarkChips(
                     selected = validRating == r.rating,
                     testTag = "guess_rating_${r.rating}",
                     armed = armed,
-                    onArmedConsume = { armed = false },
+                    onArmedConsume = onArmedConsume,
                     onClick = { ratingCommit(r.rating) },
                 )
             }
@@ -383,7 +377,7 @@ internal fun GuessMarkChips(
                 selected = watched == true,
                 testTag = "guess_watched_true",
                 armed = armed,
-                onArmedConsume = { armed = false },
+                onArmedConsume = onArmedConsume,
                 onClick = { watchedCommit(true) },
             )
             InstantMarkChip(
@@ -391,7 +385,7 @@ internal fun GuessMarkChips(
                 selected = watched == false,
                 testTag = "guess_watched_false",
                 armed = armed,
-                onArmedConsume = { armed = false },
+                onArmedConsume = onArmedConsume,
                 onClick = { watchedCommit(false) },
             )
             InstantMarkChip(
@@ -399,7 +393,7 @@ internal fun GuessMarkChips(
                 selected = false,
                 testTag = "guess_skip",
                 armed = armed,
-                onArmedConsume = { armed = false },
+                onArmedConsume = onArmedConsume,
                 onClick = { if (isLoggedIn) onSkip() else onLoginRequired() },
             )
         }
@@ -416,6 +410,7 @@ private fun InstantMarkChip(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    var wasFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(999.dp)
     Row(
         Modifier
@@ -430,13 +425,18 @@ private fun InstantMarkChip(
             .testTag(testTag)
             .onFocusChanged {
                 focused = it.isFocused
-                // 选中即确认：方向键移动后焦点进入该选项即提交
-                if (it.isFocused && armed) {
+                // 选中即确认：只要本次焦点是由方向键移入（页面根节点已置 armed），进入即提交；
+                // 卡片初次自动落焦不提交，避免未操作就写入评价。
+                if (it.isFocused && !wasFocused && armed) {
                     onArmedConsume()
                     onClick()
                 }
+                wasFocused = it.isFocused
             }
-            .clickable(onClick = onClick)
+            .clickable {
+                onArmedConsume()
+                onClick()
+            }
             .semantics { this.selected = selected }
             .padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
