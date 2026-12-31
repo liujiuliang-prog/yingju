@@ -4,11 +4,11 @@
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.52.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.52.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.54.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.54.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.52.0(60) / 手机 v1.0.50(53)：回退 5891331 两段式鼠标确认，按《TV端鼠标与D-Pad焦点防冲突交互规范》重建单次点击落焦+执行、全局唯一焦点与全端统一白环；修复 2.50 反馈——口味测试遥控器/鼠标可独立完成、猜片「喜欢吗/看过吗」双胶囊入口点开才选、喜欢的作品真实入库、详情返回恢复进入前状态、筛选多选逐个点击返回才关闭、退出一次确认。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装；从 v2.47.0 及更早版本升级仍需先卸载旧版再安装，账号与标记云端同步。",
+  "notes": "TV v2.54.0(62) / 手机 v1.0.50(53)：彻底统一焦点与状态视觉——全 APP 唯一 2dp 白环代表焦点、胶囊一律同底色同字色、状态全中性色去金色；落地 2.52 反馈 7 条（胶囊/菜单色彩统一、榜单海报+简介、喜欢吗/看过吗双通道可操作、库页喜欢作品全量滚动可见）；含 2.53.0(61) 的按键屏蔽修复但去金色更彻底，2.53.0 作废。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装；从 v2.47.0 及更早版本升级仍需先卸载旧版再安装，账号与标记云端同步。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,13 +21,13 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 60,
-      "latest_version": "2.52.0",
+      "latest_code": 62,
+      "latest_version": "2.54.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.52.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.54.0.apk",
       "download_url": "/",
-      "notes": "v2.52.0：回退鼠标两段式确认，焦点环全端统一白环；修复 2.50-1~6 与 2.49-10（操控规范、一致性、口味测试双胶囊入口与入库、筛选多选保持展开、退出一次确认）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
+      "notes": "v2.54.0：彻底去金色状态、全端唯一白环焦点、顶部筛选栏同底色同字色；修复 2.52-1~7（色彩统一、榜单海报+简介、喜欢吗/看过吗双通道、库页滚动全量可见）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
       "updated": "2026-12-31"
     },
     "tvx5": {
@@ -48,8 +48,8 @@
       "apk_url": "/apk/pinwei-v1.0.50-phone.apk"
     },
     "tv": {
-      "latest_version": "2.51.0",
-      "apk_url": "/apk/pinwei-tvnative-v2.51.0.apk"
+      "latest_version": "2.52.0",
+      "apk_url": "/apk/pinwei-tvnative-v2.52.0.apk"
     },
     "signing": "4A:9E:15:5C:F7:86:F2:E1:0B:AB:B8:A8:A6:A6:83:29:FC:F3:FA:1B:B8:76:F4:90:61:84:D1:52:31:5F:9B:C5"
   }
