@@ -150,9 +150,7 @@ private fun RailNavItem(
     var focused by remember { mutableStateOf(false) }
     var mod = Modifier
         .width(96.dp)   // M3：96dp 容纳英/日/韩标签（Recommend / マイページ / 마이페이지）不省略
-        // R30：取消 selected 常驻 1dp 金框；clip/background/border 仅作用于 focused 项（唯一 2dp 焦点环）
-        .then(if (focused) Modifier.clip(RoundedCornerShape(14.dp)) else Modifier)
-        .background(if (focused) TvSpec.FocusBg else Color.Transparent)
+        // 2.54：焦点态全端统一——唯一 2dp 白色焦点环 + 轻微放大，不换底色；选中态只用中性亮字加粗，无金色
         .then(
             if (focused) Modifier.border(
                 width = 2.dp,
@@ -186,10 +184,10 @@ private fun RailNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim)
+        RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.Text else TvSpec.Dim)
         Text(
             tab.label(),
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim,
+            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.Text else TvSpec.Dim,
             fontSize = fs(15f),
             fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,

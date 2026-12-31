@@ -202,7 +202,7 @@ fun MeScreen(
 /**
  * R39/R41：一级菜单项视觉语义拆分：
  * - 选中态（当前所在栏目）：细金色竖条 + 浅金文字 + 1dp 细边，不做整块黄底；
- * - 焦点态（遥控器当前所在）：统一金边 2dp + FocusBg + 轻微放大，全屏只此一处「焦点环」。
+ * - 焦点态（遥控器当前所在）：统一白色 2dp 焦点环 + 轻微放大，全屏只此一处「焦点环」。
  */
 @Composable
 private fun MeMenuButton(
@@ -246,12 +246,12 @@ private fun MeMenuButton(
                 .width(4.dp)
                 .height(22.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(if (isSelected) TvSpec.Accent else Color.Transparent),
+                .background(if (isSelected) TvSpec.Text else Color.Transparent),
         )
         Spacer(Modifier.width(12.dp))
         Text(
             label,
-            color = if (focused) TvSpec.FocusText else if (isSelected) TvSpec.AccentLight else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(21f),
             fontWeight = if (isSelected || focused) FontWeight.Bold else FontWeight.Medium,
         )
@@ -297,7 +297,7 @@ private fun AccountSection(
     Text(t("me_account_hint"), color = TvSpec.Dim, fontSize = fs(18f))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(56.dp).clip(CircleShape).background(TvSpec.Border), contentAlignment = Alignment.Center) {
-            Text("☺", color = TvSpec.OnAccent, fontSize = fs(32f))
+            Text("☺", color = TvSpec.Text, fontSize = fs(32f))
         }
         Spacer(Modifier.width(16.dp))
         Column {
@@ -480,7 +480,7 @@ private fun InfoBlockCard(heading: String, body: String, first: FocusRequester?)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(heading, color = if (focused) TvSpec.FocusText else TvSpec.AccentLight,
+        Text(heading, color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(20f), fontWeight = FontWeight.Bold)
         Text(body, color = TvSpec.Text, fontSize = fs(17f))
     }

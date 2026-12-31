@@ -288,7 +288,7 @@ private fun RecommendContent(
 
 /**
  * R44：选项按钮统一视觉语法——
- * - focused：全屏唯一焦点环（2dp 金边 + FocusBg + 轻微放大）；
+ * - focused：全屏唯一焦点环（2dp 白环 + 轻微放大，不换底色）；
  * - selected：降权为轻量标识（1dp 细边 + 小圆点 + 淡金文字），绝不做实心高亮，避免与焦点抢戏；
  * - F1/F3：方向键只移动焦点，按 OK / 点击才确立选中（onClick），避免移动即请求。
  */
@@ -320,12 +320,12 @@ private fun RecoChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Box(Modifier.size(7.dp).clip(RoundedCornerShape(999.dp)).background(TvSpec.Accent))
+            Box(Modifier.size(7.dp).clip(RoundedCornerShape(999.dp)).background(if (focused) TvSpec.FocusText else TvSpec.Text))
             Spacer(Modifier.width(7.dp))
         }
         Text(
             label,
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
         )
@@ -348,7 +348,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
     ) {
         Text(
             t("change_batch"),
-            color = if (focused) TvSpec.FocusText else TvSpec.AccentLight,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(16f),
             fontWeight = FontWeight.Bold,
         )

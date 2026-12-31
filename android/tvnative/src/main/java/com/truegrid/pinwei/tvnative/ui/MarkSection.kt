@@ -310,7 +310,7 @@ private fun WatchedCell(
     ) {
         Text(
             (if (isSel) "✓ " else "") + label,
-            color = if (focused) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (focused || isSel) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
@@ -318,7 +318,7 @@ private fun WatchedCell(
     }
 }
 
-/** 评价胶囊：唯一焦点环 + 轻金色已选标识（详情页与口味测试页共用） */
+/** 评价胶囊：同底色 + 唯一白环焦点 + 中性已选标识（详情页与口味测试页共用） */
 @Composable
 internal fun MarkCapsule(
     text: String,
@@ -350,17 +350,17 @@ internal fun MarkCapsule(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Text("●", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(11f))
+            Text("●", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(11f))
             Spacer(Modifier.width(6.dp))
         }
         Text(
             text,
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
         )
         Spacer(Modifier.width(6.dp))
-        Text("▾", color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(16f))
+        Text("▾", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(16f))
     }
 }
 

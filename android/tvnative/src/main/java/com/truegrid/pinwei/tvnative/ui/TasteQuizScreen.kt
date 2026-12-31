@@ -1059,7 +1059,7 @@ private fun QuizOptionRow(
             }
         }
         if (action.isNotBlank()) {
-            Text(action, color = if (selected) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(18f))
+            Text(action, color = if (selected) TvSpec.Text else TvSpec.Dim, fontSize = fs(18f))
         }
     }
 }

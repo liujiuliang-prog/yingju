@@ -99,7 +99,7 @@ internal fun TvButton(
     val fg = when {
         !enabled -> TvSpec.Dim
         focused -> TvSpec.FocusText
-        primary || selected -> TvSpec.AccentLight
+        primary -> TvSpec.AccentLight
         else -> TvSpec.Text
     }
     // 2.50-5：焦点环全端统一 2dp 白色 FocusOutline；primary / selected 改用底色 + 文字/圆点，不再描边
@@ -132,7 +132,7 @@ internal fun TvButton(
                 Modifier
                     .size(7.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(TvSpec.Accent),
+                    .background(if (focused) TvSpec.FocusText else TvSpec.Text),
             )
             Spacer(Modifier.width(7.dp))
         }
@@ -451,7 +451,7 @@ private fun TvField(
     var focused by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }   // BUG-005：密码显隐
     Column {
-        Text(label, color = if (focused) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(18f))
+        Text(label, color = if (focused) TvSpec.FocusText else TvSpec.Dim, fontSize = fs(18f))
         var mod = Modifier
             .fillMaxWidth()
             .border(
@@ -659,7 +659,7 @@ private fun AccordionGroup(
             .clickableTvRequester { onToggle(if (isOpen) "" else key) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+            Text(title, color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
             Text(if (isOpen) t("collapse_label") else t("expand_label"), color = TvSpec.Dim, fontSize = fs(18f))
         }
         if (isOpen) {

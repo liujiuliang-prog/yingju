@@ -123,13 +123,13 @@ private fun Chip(
                 Modifier
                     .size(7.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(TvSpec.Accent),
+                    .background(if (focused) TvSpec.FocusText else TvSpec.Text),
             )
             Spacer(Modifier.width(7.dp))
         }
         Text(
             label,
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(20f),
             fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 2,
@@ -778,7 +778,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .semantics { contentDescription = qrLabel },
         contentAlignment = Alignment.Center,
     ) {
-        Text("▦", color = if (focused) TvSpec.FocusText else TvSpec.Accent, fontSize = fs(30f))
+        Text("▦", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(30f))
     }
 }
 
@@ -955,12 +955,12 @@ private fun PersonChip(name: String, onClick: () -> Unit) {
             Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(999.dp))
-                .background(if (focused) TvSpec.Accent else TvSpec.Accent.copy(alpha = 0.35f)),
+                .background(TvSpec.Border),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?",
-                color = if (focused) TvSpec.OnAccent else TvSpec.Text,
+                color = TvSpec.Text,
                 fontSize = fs(20f),
                 fontWeight = FontWeight.Bold,
             )

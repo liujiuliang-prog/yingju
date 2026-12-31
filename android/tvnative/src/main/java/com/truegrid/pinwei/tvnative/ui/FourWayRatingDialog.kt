@@ -168,7 +168,7 @@ fun FourWayRatingDialog(
                 ) {
                     Text(
                         "OK",
-                        color = if (okFocused) TvSpec.FocusText else TvSpec.AccentLight,
+                        color = if (okFocused) TvSpec.FocusText else TvSpec.Text,
                         fontSize = fs(22f),
                         fontWeight = FontWeight.Bold,
                     )
@@ -208,7 +208,7 @@ fun FourWayRatingDialog(
                 ) {
                     Text(
                         t("taste_skip"),
-                        color = if (skipFocused) TvSpec.FocusText else TvSpec.Dim,
+                        color = if (skipFocused) TvSpec.FocusText else TvSpec.Text,
                         fontSize = fs(18f),
                     )
                 }

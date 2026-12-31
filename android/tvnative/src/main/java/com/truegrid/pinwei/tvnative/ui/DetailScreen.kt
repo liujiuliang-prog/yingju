@@ -452,7 +452,7 @@ private fun ClipSearchCard(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("⌕  $label", color = if (focused) TvSpec.AccentLight else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+        Text("⌕  $label", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
         Text(t("clips_search_on").replace("%s", platform), color = TvSpec.Dim, fontSize = fs(14f))
         Text(t("clips_pick_hint"), color = TvSpec.Dim, fontSize = fs(13f))
     }
@@ -529,7 +529,7 @@ private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit, onF
     var focused by remember { mutableStateOf(false) }
     Text(
         text,
-        color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
+        color = if (focused) TvSpec.FocusText else TvSpec.Text,
         fontSize = fs(15f),
         fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
@@ -556,7 +556,7 @@ private fun EpisodeChip(text: String, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Text(
         text,
-        color = if (focused) TvSpec.AccentLight else TvSpec.Text,
+        color = if (focused) TvSpec.FocusText else TvSpec.Text,
         fontSize = fs(14f),
         maxLines = 1,
         modifier = Modifier
@@ -634,13 +634,13 @@ private fun CrewCard(
             Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(50))
-                .background(TvSpec.Accent),
+                .background(TvSpec.Border),
             contentAlignment = Alignment.Center,
         ) {
             if (!m.photo.isNullOrBlank()) {
                 AsyncImage(m.photo, contentDescription = m.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Text(m.name.take(1), color = TvSpec.OnAccent, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                Text(m.name.take(1), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
             }
         }
         // 名字：可点开=按钮（边框+聚焦+OK进详情）；不可点=纯文本无边框
@@ -648,7 +648,7 @@ private fun CrewCard(
             var focused by remember { mutableStateOf(false) }
             Text(
                 m.name,
-                color = if (focused) TvSpec.AccentLight else TvSpec.Text,
+                color = if (focused) TvSpec.FocusText else TvSpec.Text,
                 fontSize = fs(15f),
                 maxLines = 1,
                 modifier = Modifier
@@ -666,7 +666,7 @@ private fun CrewCard(
             Text(
                 text = if (liked) "♥" else "♡",
                 color = when {
-                    liked -> TvSpec.Accent
+                    liked -> TvSpec.Text
                     hf -> TvSpec.Text
                     else -> Color.White.copy(alpha = 0.85f)
                 },
@@ -894,12 +894,12 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
                 Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(TvSpec.Accent),
+                    .background(TvSpec.Border),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     target.appLabel.take(1),
-                    color = TvSpec.OnAccent,
+                    color = TvSpec.Text,
                     fontSize = fs(20f),
                     fontWeight = FontWeight.Bold,
                 )

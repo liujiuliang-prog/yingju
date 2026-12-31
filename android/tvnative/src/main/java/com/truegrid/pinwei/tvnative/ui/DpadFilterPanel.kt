@@ -306,13 +306,13 @@ internal fun CompactFilterBar(
                                 Modifier
                                     .size(6.dp)
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(if (hasFocus) TvSpec.FocusText else TvSpec.Accent),
+                                    .background(if (hasFocus) TvSpec.FocusText else TvSpec.Text),
                             )
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(
                             shownText,
-                            color = if (hasFocus) TvSpec.FocusText else if (chosen) TvSpec.AccentLight else TvSpec.Dim,
+                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                             fontSize = fs(17f),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -321,7 +321,7 @@ internal fun CompactFilterBar(
                         Spacer(Modifier.width(2.dp))
                         Text(
                             if (isExpanded) "▴" else "▾",
-                            color = if (hasFocus) TvSpec.FocusText else if (chosen) TvSpec.AccentLight else TvSpec.Dim,
+                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                             fontSize = fs(14f),
                         )
                     }
@@ -432,7 +432,7 @@ internal fun CompactFilterBar(
     }
 }
 
-/** 筛选项胶囊（非下拉就地展开 / R21 下拉浮层共用，唯一焦点环 + 轻金色选中标识） */
+/** 筛选项胶囊（非下拉就地展开 / R21 下拉浮层共用：同底色、唯一白环焦点、选中仅加粗 + 中性圆点） */
 @Composable
 private fun FilterOptionChip(
     label: String,
@@ -467,13 +467,13 @@ private fun FilterOptionChip(
                     Modifier
                         .size(6.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .background(if (hasFocus) TvSpec.FocusText else TvSpec.Accent),
+                        .background(if (hasFocus) TvSpec.FocusText else TvSpec.Text),
                 )
                 Spacer(Modifier.width(6.dp))
             }
             Text(
                 label,
-                color = if (hasFocus) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+                color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                 fontSize = fs(18f),
                 fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
