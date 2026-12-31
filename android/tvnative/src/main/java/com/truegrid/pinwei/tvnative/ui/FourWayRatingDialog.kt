@@ -130,7 +130,7 @@ fun FourWayRatingDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(title, color = TvSpec.AccentLight, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text(title, color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
             Text(t("fourway_hint"), color = TvSpec.Dim, fontSize = fs(16f))
             Spacer(Modifier.height(4.dp))
             // 十字排布：↑ 一般般 / ← 不喜欢 · OK 确认 · → 喜欢 / ↓ 超爱
@@ -247,7 +247,7 @@ private fun FourWayCell(
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag("fourway_opt_${cell.rating}")
             .focusRequester(requester)
             .onFocusChanged {

@@ -629,18 +629,12 @@ private fun ExitConfirmButton(
 ) {
     var focused by remember { mutableStateOf(false) }
     val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current
-    // 2.50-5：主按钮用金色底色区分，焦点态统一 2dp FocusOutline 描边 + FocusBg，不使用金框
+    // 2.55：全端按钮唯一外观——同底色 Card、不换焦点底、不用金底区分主按钮；焦点只留 2dp 白环 + 1.04 放大
     var mod = Modifier
         .clip(RoundedCornerShape(10.dp))
-        .background(
-            when {
-                focused -> pal.FocusBg
-                primary -> pal.Accent.copy(alpha = 0.22f)
-                else -> pal.Card
-            }
-        )
+        .background(pal.Card)
         .border(if (focused) 2.dp else 1.dp, if (focused) pal.FocusOutline else pal.Border, RoundedCornerShape(10.dp))
-        .scale(if (focused) 1.06f else 1f)
+        .scale(if (focused) 1.04f else 1f)
         .padding(horizontal = 36.dp, vertical = 12.dp)
     // R33：requester 必须在 clickable（唯一 focus target）之前
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
@@ -649,6 +643,6 @@ private fun ExitConfirmButton(
         .clickableTvRequester(onClick = onClick)
     Box(mod, contentAlignment = Alignment.Center) {
         val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current
-        Text(text, color = if (primary) pal.AccentLight else pal.Text, fontSize = com.truegrid.pinwei.tvnative.ui.fs(22f), fontWeight = FontWeight.Bold)
+        Text(text, color = if (focused) pal.FocusText else pal.Text, fontSize = com.truegrid.pinwei.tvnative.ui.fs(22f), fontWeight = FontWeight.Bold)
     }
 }

@@ -121,7 +121,7 @@ fun UpdateDialog(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF0D0F12))
+            .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
         contentAlignment = Alignment.Center,
     ) {
@@ -131,7 +131,7 @@ fun UpdateDialog(
         ) {
             Text(
                 if (info.isForced) t("update_forced_title") else t("update_found_new"),
-                color = TvSpec.AccentLight, fontSize = fs(34f), fontWeight = FontWeight.Bold,
+                color = TvSpec.Text, fontSize = fs(34f), fontWeight = FontWeight.Bold,
             )
             Text(String.format(java.util.Locale.ROOT, t("update_current_latest"), info.currentCode, info.latestVersion, info.latestCode), color = TvSpec.Dim, fontSize = fs(20f))
             if (info.notes.isNotBlank()) {
@@ -140,7 +140,7 @@ fun UpdateDialog(
 
             Spacer(Modifier.height(4.dp))
             if (info.isForced) {
-                Text(t("update_forced_hint"), color = Color(0xFFE6A15C), fontSize = fs(18f))
+                Text(t("update_forced_hint"), color = TvSpec.Text, fontSize = fs(18f))
             }
 
             // 二维码 + 说明：无浏览器/禁止未知来源安装时，手机扫码下载最稳

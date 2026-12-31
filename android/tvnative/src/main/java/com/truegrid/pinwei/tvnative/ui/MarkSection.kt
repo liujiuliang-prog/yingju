@@ -216,7 +216,7 @@ private fun WatchedDialog(
                 .testTag("mark_watched_dialog"),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+            Text(t("watched_q"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
             Text(t("watched_hint"), color = TvSpec.Dim, fontSize = fs(16f))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 WatchedCell(
@@ -296,7 +296,7 @@ private fun WatchedCell(
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag(testTag)
             .focusRequester(requester)
             .onFocusChanged {
@@ -340,7 +340,7 @@ internal fun MarkCapsule(
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag(testTag)
             .focusRequester(requester)
             .onFocusChanged { focused = it.isFocused }

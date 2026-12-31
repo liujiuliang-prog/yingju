@@ -82,7 +82,6 @@ fun LeftRail(
     /** 左栏焦点归属回调：内容页首帧锚定据此避免抢走用户正在操作的左栏焦点 */
     onRailFocusChanged: (Boolean) -> Unit = {},
 ) {
-    val accent = TvSpec.Accent
     val accentLight = TvSpec.AccentLight
     val bg = TvSpec.Bg
     Column(
@@ -158,7 +157,7 @@ private fun RailNavItem(
                 shape = RoundedCornerShape(14.dp),
             ) else Modifier
         )
-        .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
     // R33：focusRequester 必须位于唯一 focus target（clickable）之前，否则 requester 悬空不生效
     if (attachRequester != null) mod = mod.focusRequester(attachRequester)
     mod = mod

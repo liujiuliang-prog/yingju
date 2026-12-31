@@ -38,6 +38,8 @@ data class TvPalette(
     val FocusBg: Color,
     val isDark: Boolean,
 ) {
+    /** 唯一错误语义色（深色亮红 / 浅色深红），全端错误提示统一引用，不再各页硬编码 */
+    val Danger: Color get() = if (isDark) Color(0xFFE88B8B) else Color(0xFFB3261E)
     /**
      * R57 焦点视觉语法（参考 Stremio 的高亮 + 加粗 + 细白外框，不使用其品牌资产）：
      * - 焦点描边：深色主题用亮白细边，浅色主题用深墨细边，保证 10-foot 对比度；

@@ -265,7 +265,7 @@ private fun RecommendContent(
                 Text(displayTitle, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 if (row.subtitle.isNotBlank()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(row.subtitle, color = TvSpec.AccentLight, fontSize = fs(16f), maxLines = 1)
+                    Text(row.subtitle, color = TvSpec.Text, fontSize = fs(16f), maxLines = 1)
                 }
                 Spacer(Modifier.height(6.dp))
                 // R68/R69：单类型结果自动换行成多行等宽网格，上下键跨行、左右键行内
@@ -312,7 +312,7 @@ private fun RecoChip(
                 if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape,
             )
-            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .semantics { this.selected = selected }
             .onFocusChanged { focused = it.isFocused }
@@ -340,7 +340,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
             .clip(RoundedCornerShape(999.dp))
             .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(999.dp))
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickableTvRequester(onClick = onClick),
@@ -359,7 +359,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
 private fun LoadingState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
+            CircularProgressIndicator(color = TvSpec.Text, modifier = Modifier.size(48.dp))
             SpacerH(16.dp)
             Text(t("loading_curated"), color = TvSpec.Dim, fontSize = fs(20f))
         }
@@ -372,7 +372,7 @@ private fun ErrorState(msg: String, retry: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t("load_failed"), color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
             SpacerH(8.dp)
-            Text(msg, color = TvSpec.Dim, fontSize = fs(16f))
+            Text(msg, color = TvSpec.Danger, fontSize = fs(16f))
             SpacerH(16.dp)
             TvButton(t("retry"), primary = true, onClick = retry)
         }

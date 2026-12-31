@@ -161,7 +161,7 @@ private fun DownloadActions(lang: UiLang) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(I18n.t(lang, "download_scan_hint"), color = TvSpec.Dim, fontSize = fs(18f))
-                Text(url, color = TvSpec.AccentLight, fontSize = fs(18f))
+                Text(url, color = TvSpec.Text, fontSize = fs(18f))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvButton(
                         I18n.t(lang, "download_open_page"),
@@ -193,7 +193,7 @@ private fun DownloadActions(lang: UiLang) {
                     )
                 }
                 if (status != null) {
-                    Text(status!!, color = TvSpec.AccentLight, fontSize = fs(18f))
+                    Text(status!!, color = TvSpec.Text, fontSize = fs(18f))
                 }
             }
         }
@@ -209,12 +209,12 @@ private fun InfoBlock(heading: String, body: String) {
             .clip(RoundedCornerShape(12.dp))
             .background(TvSpec.Panel)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(12.dp))
-            .graphicsLayer { val s = if (focused) 1.01f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }
             .padding(18.dp),
     ) {
-        Text(heading, color = TvSpec.AccentLight, fontSize = fs(21f), fontWeight = FontWeight.Bold)
+        Text(heading, color = TvSpec.Text, fontSize = fs(21f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(body, color = TvSpec.Text, fontSize = fs(18f), lineHeight = 28.sp)
     }
@@ -490,7 +490,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
                 Text(t("my_feedback"), color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
             }
             Text(opt("feedback_hint"), color = TvSpec.Dim, fontSize = fs(18f))
-            Text("${t("account")}：$username", color = TvSpec.AccentLight, fontSize = fs(20f))
+            Text("${t("account")}：$username", color = TvSpec.Text, fontSize = fs(20f))
             TextField(
                 value = content,
                 onValueChange = { content = it; status = null },
@@ -512,7 +512,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
                     unfocusedTextColor = TvSpec.Text,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    cursorColor = TvSpec.Accent,
+                    cursorColor = TvSpec.Text,
                 ),
             )
             TvButton(
@@ -529,7 +529,7 @@ private fun FeedbackInputScreen(vm: MainViewModel, auth: AuthState, onBack: () -
                 },
             )
             if (status != null) {
-                Text(status!!, color = TvSpec.AccentLight, fontSize = fs(18f))
+                Text(status!!, color = TvSpec.Text, fontSize = fs(18f))
             }
         }
     }

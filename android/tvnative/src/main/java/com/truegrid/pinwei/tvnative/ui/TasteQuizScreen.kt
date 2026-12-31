@@ -453,7 +453,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
 
             if (status != null) {
-                Text(status!!, color = TvSpec.AccentLight, fontSize = fs(18f))
+                Text(status!!, color = TvSpec.Text, fontSize = fs(18f))
             }
         }
     }
@@ -577,7 +577,7 @@ private fun applyTasteProfile(
 @Composable
 private fun StepHeader(titleKey: String, hintKey: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(t(titleKey), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+        Text(t(titleKey), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
         if (hintKey != null) Text(t(hintKey), color = TvSpec.Dim, fontSize = fs(16f))
     }
 }
@@ -787,7 +787,7 @@ private fun InputStep(
                 unfocusedTextColor = TvSpec.Text,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
-                cursorColor = TvSpec.Accent,
+                cursorColor = TvSpec.Text,
             ),
         )
         TasteButton(t("search_go"), primary = true, enabled = query.isNotBlank() && !searching, onClick = onSearch)
@@ -796,7 +796,7 @@ private fun InputStep(
     if (movies.isNotEmpty() || series.isNotEmpty() || actors.isNotEmpty() || directors.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (movies.isNotEmpty()) {
-                Text(t("taste_input_movie"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                Text(t("taste_input_movie"), color = TvSpec.Text, fontSize = fs(15f))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     movies.forEach { (id, name) ->
                         TasteButton("$name ✕", selected = true, onClick = { onRemoveMovie(id) })
@@ -804,7 +804,7 @@ private fun InputStep(
                 }
             }
             if (series.isNotEmpty()) {
-                Text(t("taste_input_tv"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                Text(t("taste_input_tv"), color = TvSpec.Text, fontSize = fs(15f))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     series.forEach { (id, name) ->
                         TasteButton("$name ✕", selected = true, onClick = { onRemoveSeries(id) })
@@ -813,7 +813,7 @@ private fun InputStep(
             }
             if (actors.isNotEmpty() || directors.isNotEmpty()) {
                 if (actors.isNotEmpty()) {
-                    Text(t("taste_input_actor"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                    Text(t("taste_input_actor"), color = TvSpec.Text, fontSize = fs(15f))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         actors.forEach { (id, name) ->
                             TasteButton("$name ✕", selected = true, onClick = { onRemoveActor(id) })
@@ -821,7 +821,7 @@ private fun InputStep(
                     }
                 }
                 if (directors.isNotEmpty()) {
-                    Text(t("taste_input_director"), color = TvSpec.AccentLight, fontSize = fs(15f))
+                    Text(t("taste_input_director"), color = TvSpec.Text, fontSize = fs(15f))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         directors.forEach { (id, name) ->
                             TasteButton("$name ✕", selected = true, onClick = { onRemoveDirector(id) })
@@ -896,14 +896,14 @@ private fun GuessStep(
     onAdvance: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    Text(t("taste_step_guess"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+    Text(t("taste_step_guess"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
     Text(t("taste_instant_hint"), color = TvSpec.Dim, fontSize = fs(16f))
     if (busy) {
         Text(t("loading"), color = TvSpec.Dim, fontSize = fs(18f))
         return
     }
     if (saved) {
-        Text(t("taste_saved"), color = TvSpec.AccentLight, fontSize = fs(22f))
+        Text(t("taste_saved"), color = TvSpec.Text, fontSize = fs(22f))
         return
     }
     if (index >= candidates.size) {
@@ -1027,7 +1027,7 @@ private fun QuizOptionRow(
             .clip(RoundedCornerShape(10.dp))
             .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.02f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .clickableTvRequester(onClick = onClick)
             .onFocusChanged { focused = it.isFocused }
             .padding(horizontal = 16.dp, vertical = 8.dp),

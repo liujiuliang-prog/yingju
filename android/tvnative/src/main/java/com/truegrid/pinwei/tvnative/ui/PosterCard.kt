@@ -122,13 +122,13 @@ fun PosterCard(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-                // 设计书 A8：焦点态金边 + 阴影（仅激活卡片，远距离一眼可辨）
+                // 焦点态白边 + 阴影（仅激活卡片，远距离一眼可辨）
                 shadowElevation = if (isVisuallyActive) 12.dp.toPx() else if (isLightHover) 4.dp.toPx() else 0f
                 ambientShadowColor = Color(0x80000000)
                 spotShadowColor = Color(0x80000000)
             }
             .clip(shape)
-            .background(if (isLightHover) TvSpec.FocusBg else TvSpec.Panel)
+            .background(TvSpec.Panel)
             // R57：高亮白色细外框（浅色主题为深墨细框），替代粗黄框；标题同步高亮加粗
             .then(
                 if (isVisuallyActive) Modifier.border(BorderStroke(2.dp, TvSpec.FocusOutline), shape)

@@ -129,11 +129,11 @@ fun MeScreen(
                     .border(1.dp, TvSpec.Border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("☺", color = TvSpec.AccentLight, fontSize = fs(24f))
+                Text("☺", color = TvSpec.Text, fontSize = fs(24f))
             }
             Spacer(Modifier.width(14.dp))
             Column {
-                Text(t("me_title"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                Text(t("me_title"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 Text(
                     if (auth.isLoggedIn && auth.user != null) auth.user!!.username else t("guest"),
                     color = TvSpec.Text, fontSize = fs(18f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -181,7 +181,7 @@ fun MeScreen(
             ) {
                 // R55/R56：应用简介、使用帮助右侧直接渲染正文，不再重复标题与多余按钮
                 if (section != MeSection.AppIntro && section != MeSection.Help) {
-                    Text(t(section.key), color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold)
+                    Text(t(section.key), color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
                 }
                 when (section) {
                     MeSection.Account -> AccountSection(vm, auth, onChangePassword, subFirst, onScanLogin, onPasswordLogin, onOpenTasteQuiz)
@@ -201,7 +201,7 @@ fun MeScreen(
 
 /**
  * R39/R41：一级菜单项视觉语义拆分：
- * - 选中态（当前所在栏目）：细金色竖条 + 浅金文字 + 1dp 细边，不做整块黄底；
+ * - 选中态（当前所在栏目）：中性白竖条 + 亮字加粗，不做整块底、不用金色；
  * - 焦点态（遥控器当前所在）：统一白色 2dp 焦点环 + 轻微放大，全屏只此一处「焦点环」。
  */
 @Composable
@@ -218,7 +218,7 @@ private fun MeMenuButton(
     Row(
         Modifier
             .fillMaxWidth()
-            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(10.dp))
             .background(TvSpec.Card)
             // 2.50-5 / 2.52-3：focused 独享 2dp 白色焦点环；selected 仅左侧竖条 + 文字色，不描边不换底
@@ -327,7 +327,7 @@ private fun AccountSection(
         TvButton(t("me_change_password"), enabled = auth.isLoggedIn, onClick = onChangePassword)
         TvButton(t("me_change_avatar"), onClick = { notice = avatarPlaceholder })
     }
-    if (notice.isNotBlank()) Text(notice, color = TvSpec.AccentLight, fontSize = fs(18f))
+    if (notice.isNotBlank()) Text(notice, color = TvSpec.Text, fontSize = fs(18f))
 }
 
 @Composable
@@ -362,7 +362,7 @@ private fun SwitchSection(
         TvButton(t("me_login_other_scan"), focusRequester = if (saved.isEmpty()) first else null, onClick = onScanLogin)
         TvButton(t("me_login_other_pwd"), onClick = onPasswordLogin)
     }
-    if (status.isNotBlank()) Text(status, color = TvSpec.AccentLight, fontSize = fs(18f))
+    if (status.isNotBlank()) Text(status, color = TvSpec.Text, fontSize = fs(18f))
 }
 
 @Composable
@@ -430,7 +430,7 @@ private fun UpdateSection(vm: MainViewModel, onOpenInfo: (InfoKind) -> Unit, fir
     if (status != null) {
         Text(
             status,
-            color = if (update.error != null) Color(0xFFE88B8B) else TvSpec.AccentLight,
+            color = if (update.error != null) TvSpec.Danger else TvSpec.Text,
             fontSize = fs(19f),
         )
     }
@@ -472,8 +472,9 @@ private fun InfoBlockCard(heading: String, body: String, first: FocusRequester?)
     Column(
         Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(TvSpec.Card)
+            .background(TvSpec.Panel)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .then(if (first != null) Modifier.focusRequester(first) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
@@ -496,7 +497,7 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
     var contactFocused by remember { mutableStateOf(false) }
     val username = auth.user?.username ?: t("guest")
     val sentLabel = opt("feedback_sent")
-    Text("${t("me_feedback_auto_user")}：$username", color = TvSpec.AccentLight, fontSize = fs(18f))
+    Text("${t("me_feedback_auto_user")}：$username", color = TvSpec.Text, fontSize = fs(18f))
     TextField(
         value = content, onValueChange = { content = it; status = "" },
         label = { Text(t("me_feedback_content")) },
@@ -516,7 +517,7 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
             focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
             focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = TvSpec.Accent,
+            cursorColor = TvSpec.Text,
         ),
     )
     TextField(
@@ -534,7 +535,7 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
             focusedContainerColor = TvSpec.Card, unfocusedContainerColor = TvSpec.Card,
             focusedTextColor = TvSpec.Text, unfocusedTextColor = TvSpec.Text,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = TvSpec.Accent,
+            cursorColor = TvSpec.Text,
         ),
     )
     TvButton(t("feedback_submit"), primary = true,
@@ -547,7 +548,7 @@ private fun FeedbackSection(vm: MainViewModel, auth: AuthState, first: FocusRequ
                 if (err == null) { content = ""; contact = "" }
             }
         })
-    if (status.isNotBlank()) Text(status, color = TvSpec.AccentLight, fontSize = fs(18f))
+    if (status.isNotBlank()) Text(status, color = TvSpec.Text, fontSize = fs(18f))
 }
 
 @Composable

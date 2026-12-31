@@ -89,17 +89,13 @@ internal fun TvButton(
     var focused by remember { mutableStateOf(false) }
     // R44/R57 统一视觉语法：focused 是唯一显著态（细白/深墨描边 + 高亮加粗文字 + 轻微放大）；
     // primary / selected 均为轻量强调（不铺实心高亮、不做粗黄框），杜绝「第二焦点」观感。
-    // 2.52-1/2/3：按钮/胶囊底色统一规则——同色底（主按钮保留轻强调底），
-    // 焦点只用唯一 2dp 白环，选中态只用文字色 + 圆点，不再随焦点/选中切换第二种底色
-    val bg = when {
-        !enabled -> TvSpec.Card
-        primary -> TvSpec.Accent.copy(alpha = 0.12f)
-        else -> TvSpec.Card
-    }
+    // 2.55：全端按钮/菜单唯一外观——任何状态（默认/主按钮/选中/焦点）同一底色 TvSpec.Card、
+    // 同一文字色系（常态 Text / 焦点 FocusText / 禁用 Dim）；焦点只多 2dp 白环 + 1.04 放大，
+    // primary/selected 只保留加粗与圆点语义，不再用金底/金字区分
+    val bg = TvSpec.Card
     val fg = when {
         !enabled -> TvSpec.Dim
         focused -> TvSpec.FocusText
-        primary -> TvSpec.AccentLight
         else -> TvSpec.Text
     }
     // 2.50-5：焦点环全端统一 2dp 白色 FocusOutline；primary / selected 改用底色 + 文字/圆点，不再描边
@@ -138,7 +134,7 @@ internal fun TvButton(
         }
         Text(
             text, color = fg, fontSize = labelSize ?: fs(20f),
-            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (focused || selected || primary) FontWeight.Bold else FontWeight.Medium,
             maxLines = 2, softWrap = true, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
@@ -183,16 +179,16 @@ fun ScanLoginPanel(
             Text(t("scan_login_sub"), color = TvSpec.Dim, fontSize = fs(20f))
 
             when {
-                pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
+                pair.loading -> CircularProgressIndicator(color = TvSpec.Text)
                 pair.error != null -> {
-                    Text(I18n.localizeMessage(lang, pair.error!!), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    Text(I18n.localizeMessage(lang, pair.error!!), color = TvSpec.Danger, fontSize = fs(20f))
                     TvButton(t("retry"), onClick = { vm.refreshPairCode() })
                 }
                 pair.success -> {
-                    Text(t("login_success"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                    Text(t("login_success"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
                 }
                 pair.expired -> {
-                    Text(t("qr_expired"), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    Text(t("qr_expired"), color = TvSpec.Danger, fontSize = fs(20f))
                     TvButton(t("qr_refresh"), onClick = { vm.refreshPairCode() })
                 }
                 else -> {
@@ -218,7 +214,7 @@ fun ScanLoginPanel(
                         Text(t("pair_code"), color = TvSpec.Dim, fontSize = fs(18f))
                         Text(
                             pair.code.chunked(3).joinToString(" "),
-                            color = TvSpec.AccentLight,
+                            color = TvSpec.Text,
                             fontSize = fs(30f),
                             fontWeight = FontWeight.Bold,
                         )
@@ -279,13 +275,13 @@ fun RemoteInputPanel(
                 color = TvSpec.Dim, fontSize = fs(18f),
             )
             when {
-                pair.loading -> CircularProgressIndicator(color = TvSpec.Accent)
+                pair.loading -> CircularProgressIndicator(color = TvSpec.Text)
                 pair.error != null -> {
-                    Text(I18n.localizeMessage(lang, pair.error!!), color = Color(0xFFE88B8B), fontSize = fs(18f))
+                    Text(I18n.localizeMessage(lang, pair.error!!), color = TvSpec.Danger, fontSize = fs(18f))
                     TvButton(t("retry"), onClick = { vm.refreshPairCode() })
                 }
                 pair.expired -> {
-                    Text(t("qr_expired"), color = Color(0xFFE88B8B), fontSize = fs(20f))
+                    Text(t("qr_expired"), color = TvSpec.Danger, fontSize = fs(20f))
                     TvButton(t("qr_refresh"), onClick = { vm.refreshPairCode() })
                 }
                 else -> {
@@ -310,12 +306,12 @@ fun RemoteInputPanel(
                         Text(t("pair_code"), color = TvSpec.Dim, fontSize = fs(16f))
                         Text(
                             pair.code.chunked(3).joinToString(" "),
-                            color = TvSpec.AccentLight, fontSize = fs(28f), fontWeight = FontWeight.Bold,
+                            color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold,
                         )
                     }
                     Text(
                         if (pair.statusMsg.isNotBlank()) I18n.localizeMessage(lang, pair.statusMsg) else t("remote_waiting"),
-                        color = if (pair.statusMsg.isNotBlank()) TvSpec.AccentLight else TvSpec.Dim,
+                        color = if (pair.statusMsg.isNotBlank()) TvSpec.Text else TvSpec.Dim,
                         fontSize = fs(18f),
                     )
                 }
@@ -416,7 +412,7 @@ fun AuthFormScreen(
                         val err = localError ?: auth.error
                         if (err != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(I18n.localizeMessage(lang, err), color = Color(0xFFE88B8B), fontSize = fs(18f))
+                                Text(I18n.localizeMessage(lang, err), color = TvSpec.Danger, fontSize = fs(18f))
                                 // 030：明确告诉用户"改好网络后再按登录即可重试"，且文案已是中文大白话
                                 Text(I18n.t(lang, "retry_after_fix").replace("%s", if (isRegister) t("register_and_login") else t("scan_login_short")),
                                     color = TvSpec.Dim, fontSize = fs(14f))
@@ -459,18 +455,18 @@ private fun TvField(
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
-            .background(Color(0xFF0D0F12), RoundedCornerShape(10.dp))
+            .background(TvSpec.Card, RoundedCornerShape(10.dp))
         if (focusRequester != null) mod = mod.focusRequester(focusRequester)
         TextField(
             value = value,
             onValueChange = onChange,
             modifier = mod,
             singleLine = true,
-            placeholder = { Text(placeholder, color = Color(0xFF5A6472), fontSize = fs(18f)) },
+            placeholder = { Text(placeholder, color = TvSpec.Dim, fontSize = fs(18f)) },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = TvSpec.Text,
                 unfocusedTextColor = TvSpec.Text,
-                cursorColor = TvSpec.Accent,
+                cursorColor = TvSpec.Text,
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
@@ -484,7 +480,7 @@ private fun TvField(
                 {
                     PasswordEye(
                         revealed = reveal,
-                        color = TvSpec.AccentLight,
+                        color = if (focused) TvSpec.FocusText else TvSpec.Text,
                         modifier = Modifier
                             .clickableTvRequester { reveal = !reveal }
                             .padding(horizontal = 8.dp),
@@ -544,7 +540,7 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF0D0F12))
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -560,7 +556,7 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
             Text(t("field_sec_question"), color = TvSpec.Dim, fontSize = fs(16f))
             Text(t("sq_${q.key}").takeIf { it != "sq_${q.key}" } ?: q.label, color = TvSpec.Text, fontSize = fs(20f))
         }
-        Text(t("switch_option"), color = TvSpec.Accent, fontSize = fs(18f))
+        Text(t("switch_option"), color = TvSpec.Text, fontSize = fs(18f))
     }
 }
 
@@ -592,7 +588,7 @@ fun AccountMenuScreen(
         ) {
             Text(t("account_manage_title"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
             // FB-047/FB-006：只显示账号名，不显示内部 id / 会员号
-            Text(user.username, color = TvSpec.AccentLight, fontSize = fs(20f))
+            Text(user.username, color = TvSpec.Text, fontSize = fs(20f))
 
             Box(Modifier.width(760.dp).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(20.dp)) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -725,7 +721,7 @@ fun ChangePasswordScreen(
                     TvField(t("field_old_password"), oldPw, { oldPw = it }, firstField, password = true)
                     TvField(t("field_new_password"), newPw, { newPw = it }, password = true)
                     TvField(t("field_new_password2"), newPw2, { newPw2 = it }, password = true)
-                    if (msg.isNotBlank()) Text(msg, color = TvSpec.AccentLight, fontSize = fs(18f))
+                    if (msg.isNotBlank()) Text(msg, color = TvSpec.Text, fontSize = fs(18f))
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         TvButton(if (busy) t("submitting") else t("confirm_change"), primary = true, enabled = !busy, onClick = { submit() })
                         TvButton(t("back"), onClick = onDone)

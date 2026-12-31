@@ -107,7 +107,7 @@ private fun Chip(
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 18.dp, vertical = 8.dp)
             .semantics { this.selected = selected }
             .onFocusChanged {
@@ -185,7 +185,7 @@ private fun BrowseStatus(
     ) {
         if (loading) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
+                CircularProgressIndicator(color = TvSpec.Text, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(12.dp))
                 Text(t("loading_dots"), color = TvSpec.Dim, fontSize = fs(18f))
             }
@@ -197,7 +197,7 @@ private fun BrowseStatus(
                 Text(
                     // R23：ViewModel/ApiClient 直出的状态文案按当前界面语言本地化
                     I18n.localizeMessage(LocalUiLang.current, message),
-                    color = if (failed) Color(0xFFE88B8B) else TvSpec.Dim,
+                    color = if (failed) TvSpec.Danger else TvSpec.Dim,
                     fontSize = fs(20f),
                 )
                 if (failed && onRetry != null) {
@@ -558,7 +558,7 @@ fun SearchScreen(
                         unfocusedTextColor = TvSpec.Text,
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = TvSpec.Accent,
+                        cursorColor = TvSpec.Text,
                     ),
                 )
             } else {
@@ -575,7 +575,7 @@ fun SearchScreen(
                             color = if (fieldFocused) TvSpec.FocusOutline else TvSpec.Border,
                             shape = shape,
                         )
-                        .graphicsLayer { val s = if (fieldFocused) 1.02f else 1f; scaleX = s; scaleY = s }
+                        .graphicsLayer { val s = if (fieldFocused) 1.04f else 1f; scaleX = s; scaleY = s }
                         .focusRequester(displayRequester)
                         .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                         .focusProperties {
@@ -771,7 +771,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             // 2.52-3：全 APP 胶囊/按钮同底色，焦点只留唯一 2dp 白环
             .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickableTvRequester(onClick = onClick)
@@ -888,7 +888,7 @@ fun LibraryScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(opt("liked_people_hint"), color = TvSpec.Dim, fontSize = fs(18f))
-                        personHint?.let { Text(it, color = Color(0xFFE88B8B), fontSize = fs(17f)) }
+                        personHint?.let { Text(it, color = TvSpec.Danger, fontSize = fs(17f)) }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             people.forEach { name ->
                                 PersonChip(
@@ -944,7 +944,7 @@ private fun PersonChip(name: String, onClick: () -> Unit) {
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .onFocusChanged { focused = it.isFocused }
             .clickableTvRequester(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),

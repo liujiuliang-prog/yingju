@@ -69,7 +69,7 @@ fun PersonDetailScreen(
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = TvSpec.Accent, modifier = Modifier.size(48.dp))
+                    CircularProgressIndicator(color = TvSpec.Text, modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(t("person_loading"), color = TvSpec.Dim, fontSize = fs(18f))
                 }
@@ -124,7 +124,7 @@ private fun PersonContent(
                     detail.birthday?.let { add(t("person_born").replace("%s", it)) }
                     detail.placeOfBirth?.let { add(it) }
                 }.joinToString(" · ")
-                if (meta.isNotBlank()) Text(meta, color = TvSpec.AccentLight, fontSize = fs(18f))
+                if (meta.isNotBlank()) Text(meta, color = TvSpec.Text, fontSize = fs(18f))
                 Spacer(Modifier.height(10.dp))
                 val bio = detail.biography
                 if (!bio.isNullOrBlank()) {
@@ -185,7 +185,7 @@ private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
             .clip(RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
-            .background(TvSpec.Panel, RoundedCornerShape(10.dp))
+            .background(TvSpec.Card, RoundedCornerShape(10.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickableTvRequester(onClick = onClick)
             .padding(8.dp),
@@ -195,7 +195,7 @@ private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(200.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(TvSpec.Card),
+                .background(TvSpec.FocusBg),
             contentAlignment = Alignment.Center,
         ) {
             if (!work.poster.isNullOrBlank()) {

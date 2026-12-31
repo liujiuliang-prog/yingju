@@ -241,7 +241,7 @@ fun DetailScreen(
                             Spacer(Modifier.height(10.dp))
                         }
                         item.reason?.let {
-                            Text(it, color = TvSpec.Accent, fontSize = fs(16f))
+                            Text(it, color = TvSpec.Text, fontSize = fs(16f))
                             Spacer(Modifier.height(10.dp))
                         }
                         // 004：简介（FB-030：按需折叠）
@@ -432,7 +432,7 @@ private fun openClipSearch(
     }
 }
 
-/** 024：片花/影评搜索入口卡（遥控器 OK 打开搜索页，焦点放大+金边）。 */
+/** 024：片花/影评搜索入口卡（遥控器 OK 打开搜索页；同底色 Card + 唯一白环焦点）。 */
 @Composable
 private fun ClipSearchCard(
     label: String,
@@ -444,9 +444,9 @@ private fun ClipSearchCard(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
+            .background(TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick)
             .padding(16.dp),
@@ -492,7 +492,7 @@ private fun SeasonEpisodeBlock(
     val seasonLang = LocalUiLang.current
 
     Column {
-        Text(t("seasons"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("seasons"), color = TvSpec.Text, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         // 季切换 chip（横滑、遥控器可聚焦）
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -561,8 +561,8 @@ private fun EpisodeChip(text: String, onClick: () -> Unit) {
         maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .background(TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick),
@@ -589,7 +589,7 @@ private fun CreditRows(
         return
     }
     if (directors.isNotEmpty()) {
-        Text(t("director"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("director"), color = TvSpec.Text, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(directors, key = { "d_${it.name}" }) { m ->
@@ -599,7 +599,7 @@ private fun CreditRows(
         Spacer(Modifier.height(10.dp))
     }
     if (cast.isNotEmpty()) {
-        Text(t("actor"), color = TvSpec.AccentLight, fontSize = fs(17f), fontWeight = FontWeight.Bold)
+        Text(t("actor"), color = TvSpec.Text, fontSize = fs(17f), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(cast, key = { "a_${it.name}" }) { m ->
@@ -624,7 +624,7 @@ private fun CrewCard(
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(TvSpec.Panel.copy(alpha = 0.5f))
+            .background(TvSpec.Panel)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -652,7 +652,7 @@ private fun CrewCard(
                 fontSize = fs(15f),
                 maxLines = 1,
                 modifier = Modifier
-                    .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                    .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
                     .onFocusChanged { focused = it.isFocused }
                     .clickableTV { onOpenPerson(m.id ?: "", m.name) },
@@ -666,13 +666,13 @@ private fun CrewCard(
             Text(
                 text = if (liked) "♥" else "♡",
                 color = when {
-                    liked -> TvSpec.Text
-                    hf -> TvSpec.Text
-                    else -> Color.White.copy(alpha = 0.85f)
+                    liked -> if (hf) TvSpec.FocusText else TvSpec.Text
+                    hf -> TvSpec.FocusText
+                    else -> TvSpec.Dim
                 },
                 fontSize = fs(20f),
                 modifier = Modifier
-                    .border(if (hf) 2.dp else 1.dp, if (hf) TvSpec.FocusOutline else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                    .border(if (hf) 2.dp else 1.dp, if (hf) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(50))
                     .padding(horizontal = 6.dp)
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {
@@ -704,7 +704,7 @@ private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit)
             Spacer(Modifier.height(4.dp))
             Text(
                 text = if (expanded) t("collapse_overview") else t("expand_overview"),
-                color = TvSpec.Accent,
+                color = TvSpec.Text,
                 fontSize = fs(15f),
                 modifier = Modifier
                     .clickableTvRequester { onToggle() }
@@ -799,7 +799,7 @@ private fun LaunchPickerDialog(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text(t("picker_title"), color = TvSpec.AccentLight, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text(t("picker_title"), color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
             Text(t("picker_sub").replace("%s", titleQuery), color = TvSpec.Dim, fontSize = fs(16f))
 
             if (legalTargets.isNotEmpty()) {
@@ -864,9 +864,9 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
     Column(
         modifier = Modifier
             .size(width = 150.dp, height = 96.dp)
-            .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.Panel else TvSpec.Card)
+            .background(TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
@@ -925,17 +925,20 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
                 target.strategy == com.truegrid.pinwei.tvnative.platform.LaunchStrategy.MEDIA_PLAY_SEARCH -> t("picker_sub_direct_search")
             else -> t("picker_sub_open_app")
         }
-        Text(sub, color = if (sub.endsWith("100")) TvSpec.Accent else TvSpec.Dim, fontSize = fs(12f))
+        Text(sub, color = TvSpec.Dim, fontSize = fs(12f))
     }
 }
 
 @Composable
 private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(TvSpec.Panel)
+            .background(TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(8.dp))
+            .onFocusChanged { focused = it.isFocused }
             .padding(12.dp)
             .clickableTV(onPlay),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -958,7 +961,7 @@ private fun VideoRow(video: VideoItem, onPlay: () -> Unit) {
             val sub = listOfNotNull(video.type ?: video.category, source).joinToString(" · ")
             Text(sub, color = TvSpec.Dim, fontSize = fs(13f))
         }
-        Text(t("play"), color = TvSpec.Accent, fontSize = fs(15f), fontWeight = FontWeight.Bold)
+        Text(t("play"), color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(15f), fontWeight = FontWeight.Bold)
     }
 }
 
