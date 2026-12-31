@@ -7353,11 +7353,11 @@ async def credits_i18n(env, mid, lang):
 
 
 async def tv_detail(env, tid, uid, lang="zh"):
-    """电视剧 / 综艺 / 动漫详情：本地轻快照取基础信息，TMDB /tv/{id} 补简介与主创。
-    2.58：works_tv 快照未收录的剧集/综艺/动漫（热播/推荐榜新片）不再直接 404——
-    由 TMDB /tv/{id} 数据合成等价 brief，避免详情页缺简介与演职员表。"""
+    """电视剧 / 综艺详情：本地轻快照取基础信息，TMDB /tv/{id} 补简介与主创。"""
     d = await works_data(env)
     m = next((x for x in d["items"] if int(x["id"]) == tid), None)
+    if not m:
+        return J({"detail": "title not found"}, 404)
     key = await tmdb_key(env)
     data = {}
     if key:
@@ -7368,34 +7368,6 @@ async def tv_detail(env, tid, uid, lang="zh"):
             data = to_py(await (await fetch(url)).json())
         except Exception:
             data = {}
-    if not m:
-        if not data or not data.get("id"):
-            return J({"detail": "title not found"}, 404)
-        first = data.get("first_air_date") or ""
-        genres = data.get("genres") or []
-        gnames = [g.get("name") for g in genres if g.get("name")]
-        gids = [g.get("id") for g in genres if g.get("id")]
-        oc = data.get("origin_country") or []
-        probe = (" ".join(str(x).lower() for x in gnames) + " " + str(data.get("type") or "").lower())
-        wtype = "series"
-        if any(k in probe for k in ("动画", "animation", "anime")):
-            wtype = "anime"
-        elif any(k in probe for k in ("真人秀", "脱口秀", "综艺", "reality", "talk", "variety")):
-            wtype = "variety"
-        m = {
-            "id": tid, "type": wtype,
-            "title_cn": data.get("name") or data.get("original_name") or "",
-            "title_orig": data.get("original_name") or "",
-            "year": int(first[:4]) if first[:4].isdigit() else None,
-            "first_air_date": first,
-            "countries": oc, "country_names": oc, "langs": [],
-            "genres_cn": gnames, "genre_ids": gids,
-            "vote_avg": round(float(data.get("vote_average") or 0), 1),
-            "vote_count": data.get("vote_count") or 0,
-            "poster_path": data.get("poster_path"),
-            "seasons": data.get("number_of_seasons") or 0,
-            "episodes": data.get("number_of_episodes") or 0,
-        }
     out = work_brief(m, lang)
     ov = data.get("overview") or ""
     # v0.9.2：剧集简体简介缺失 → 取 TMDB 繁体（zh-TW）自动转简体（与电影详情口径一致）
@@ -7793,13 +7765,10 @@ async def detail(env, mid, uid, lang="zh"):
         "seasons": [{"season": 1, "episodes": [{"episode": 1, "title": out.get("title")}]}],
     }
     out["watch_options"] = await watch_options_for(env, mid, m)
-    for role, name in (await people_reverse(env)).get(mid, []):
-        if role == "导演" and len(out["directors"]) < 5:
-            out["directors"].append(name)
-        elif role == "演员" and len(out["cast"]) < 8:
-            out["cast"].append(name)
     # v0.9.0：TMDB credits 优先（跨语言补齐主演，中文尤其需要），失败回退 people 反查。
     # v0.9.1：同一 TMDB 请求顺带取 overview，简介也改为 TMDB 实时优先、快照兜底。
+    # 2.54-9：people 快照约 7.9MB，每次解析会推高 Pyodide 内存/CPU 引发 500/503；
+    # 仅当 TMDB 结果缺少导演或主演时才回退加载 people_reverse。
     local = await credits_i18n(env, mid, lang)
     if local:
         if local.get("overview"):
@@ -7817,6 +7786,12 @@ async def detail(env, mid, uid, lang="zh"):
             out["writers"] = local["writers"]
         if local.get("crew"):
             out["crew"] = local["crew"]
+    if not (out["directors"] and out["cast"]):
+        for role, name in (await people_reverse(env)).get(mid, []):
+            if role == "导演" and len(out["directors"]) < 5:
+                out["directors"].append(name)
+            elif role == "演员" and len(out["cast"]) < 8:
+                out["cast"].append(name)
     if uid:
         marks = await marks_of(env, uid)
         out["my_state"] = marks.get(mid, {}).get("state")
