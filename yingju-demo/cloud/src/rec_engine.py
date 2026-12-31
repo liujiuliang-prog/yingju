@@ -926,10 +926,19 @@ def assemble_curated(ctx, sig):
             pass
         return False
 
+    no_cast = ctx.get("cast_available") is False
+    quota = dict(CURATED_QUOTA)
+    if no_cast:
+        # 2.54-15：无演员图时降级结果不冒充 person/substitute 配额，
+        # 名额转给有效信号（hard +6 / adventure +3），meta 如实标注。
+        quota["person"] = 0
+        quota["substitute"] = 0
+        quota["hard"] += 6
+        quota["adventure"] += 3
     H = strategy_hard(ctx, sig)
-    P = strategy_person(ctx, sig)
-    S = strategy_substitute(ctx, sig)
-    A = strategy_d(ctx, sig, n=CURATED_QUOTA["adventure"])
+    P = [] if no_cast else strategy_person(ctx, sig)
+    S = [] if no_cast else strategy_substitute(ctx, sig)
+    A = strategy_d(ctx, sig, n=quota["adventure"])
 
     groups = [("hard", H), ("person", P), ("substitute", S), ("adventure", A)]
     used = set()
@@ -951,9 +960,9 @@ def assemble_curated(ctx, sig):
         key=lambda x: -(float(x.get("q") or 0) * 0.65 + float(x.get("p") or 0) * 0.35))
 
     # 配额硬约束：某类不足，从其它类的余额按优先级补齐，保持总数 20
-    order = ["hard", "person", "adventure", "substitute"]
+    order = ["hard", "adventure"] if no_cast else ["hard", "person", "adventure", "substitute"]
     for k in order:
-        need = CURATED_QUOTA[k] - len(picked[k])
+        need = quota[k] - len(picked[k])
         while need > 0:
             donor = None
             for d in order:
@@ -961,9 +970,9 @@ def assemble_curated(ctx, sig):
                     continue
                 # 只从超额的类里借（这里各池独立，借用其原始候选）
                 extra = {
-                    "hard": lambda: [x for x in strategy_hard(ctx, sig, quota=20) if x[0] not in used and not blocked(x[0])],
-                    "person": lambda: [x for x in strategy_person(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
-                    "substitute": lambda: [x for x in strategy_substitute(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
+                    "hard": lambda: [x for x in strategy_hard(ctx, sig, quota=quota["hard"]) if x[0] not in used and not blocked(x[0])],
+                    "person": lambda: [] if no_cast else [x for x in strategy_person(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
+                    "substitute": lambda: [] if no_cast else [x for x in strategy_substitute(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
                     "adventure": lambda: [x for x in strategy_d(ctx, sig, n=20) if x[0] not in used and not blocked(x[0])],
                 }
                 cand = extra[d]()
@@ -1025,8 +1034,9 @@ def assemble_curated(ctx, sig):
             "curated": True,
             "total": len(main),
             "bucket_counts": counts,
-            "quota": dict(CURATED_QUOTA),
+            "quota": quota,
             "cast_available": bool(ctx.get("cast_available", True)),
+            "person_signal": not no_cast,
         },
     }
 
