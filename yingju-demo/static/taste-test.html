@@ -3,200 +3,129 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>品味 · 认识你的观影口味</title>
+<title>口味测试 · 品味</title>
 <style>
-:root{--bg:#0B0D11;--panel:#141920;--panel2:#1B212A;--line:#282E37;--text:#ECEFF3;--dim:#9BA4B0;--accent:#C6A15C;--accent2:#E6CD97;--ok:#5FBE97;--bad:#D97474}
+:root{--bg:#0D0F12;--panel:#181C22;--card:#1A1E25;--line:#2A3140;--text:#EDEFF2;--dim:#9DA6B2;--accent:#C6A15C;--accent2:#E6CD97;--ok:#6EE7B7;--bad:#E88B8B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(900px 520px at 50% -20%,#151A20,transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:14px;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{flex:none;height:58px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(7,10,15,.8)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-.title{font-size:15px;font-weight:800}
-.subtitle{font-size:11px;color:var(--dim);white-space:nowrap}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.back{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.back:hover{border-color:#414A57}
+.head-t{min-width:0}
+.head-t .title{font-size:16px;font-weight:800;white-space:nowrap}
+.head-t .guide{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 .spacer{flex:1}
-.dots{display:flex;gap:6px}
-.dots i{width:22px;height:5px;border-radius:3px;background:#2A313B;transition:.25s}
-.dots i.on{background:var(--accent);box-shadow:0 0 10px rgba(198,161,92,.45)}
+.dots{display:flex;gap:5px}
+.dots i{width:16px;height:5px;border-radius:3px;background:#2A3140;transition:.2s}
+.dots i.on{background:var(--accent)}
 .dots i.done{background:#497A68}
-.link{border:0;background:none;color:var(--dim);font-size:13px;cursor:pointer;padding:8px}
-.link:hover{color:var(--text)}
-main{flex:1;min-height:0;overflow-y:auto;padding:26px 20px 110px}
-.wrap{max-width:860px;margin:0 auto}
-.step-head{margin-bottom:22px}
-.step-head .kicker{font-size:12px;color:var(--accent2);font-weight:800;letter-spacing:1px}
-.step-head h1{font-size:26px;margin:8px 0 8px;line-height:1.25}
-.step-head p{font-size:13px;color:var(--dim);line-height:1.7;margin:0}
-.step-head p.sub-note{font-size:12px;color:var(--dim);opacity:.85}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.card h2{font-size:15px;margin:0 0 6px}
-.hint{font-size:12px;color:var(--dim);line-height:1.7}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+main{flex:1;min-height:0;overflow-y:auto;padding:20px 16px 96px}
+.wrap{max-width:920px;margin:0 auto}
+.step-head{margin-bottom:16px}
+.step-head h1{font-size:21px;margin:0 0 6px;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+.step-head .hint{font-size:13px;color:var(--dim);line-height:1.6}
+.retake-hint{font-size:12px;color:var(--dim);margin:-8px 0 14px}
+.hint{font-size:12px;color:var(--dim);line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
-.opt:hover{border-color:#414A57;color:var(--text)}
-.opt.on{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
+.opt{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 15px;font-size:14px;font-weight:600;cursor:pointer;line-height:1.3}
+.opt:hover{border-color:#414A57}
+.opt.sel{border-color:var(--accent);color:var(--accent2);font-weight:800;background:rgba(198,161,92,.10)}
+.opt.sel::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent2);margin-right:7px;vertical-align:1px}
+.opt.dis{color:var(--bad);border-color:rgba(232,139,139,.55);background:rgba(232,139,139,.08)}
+.opt.dis::before{background:var(--bad)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .muted{color:var(--dim)}
-.field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
-.field label{font-size:13px;font-weight:800}
-input.search{width:100%;border:1px solid var(--line);background:#11151B;color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
-input.search:focus{border-color:var(--accent)}
-.results{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;max-height:420px;overflow-y:auto;padding:2px}
-.res{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);background:#11151B;border-radius:12px;padding:8px;min-width:0}
-.res img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#1C222A}
-.res .who{min-width:0}
-.res .who b{display:block;font-size:12px;line-height:1.4;height:34px;overflow:hidden;text-overflow:ellipsis;white-space:normal}
-.res .who span{font-size:10px;color:var(--dim);display:block;height:28px;overflow:hidden}
-.res button{width:100%;border:1px solid var(--accent);background:rgba(198,161,92,.15);color:var(--accent2);border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chip{border:1px solid var(--accent);background:rgba(198,161,92,.15);color:var(--accent2);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
-.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;line-height:1}
-/* v1.45：喜欢原因——点选作品后就地轻问一句「主要喜欢它的什么」，可多选/跳过 */
-.reason-bar{margin-top:12px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:rgba(198,161,92,.07)}
-.reason-bar .rb-q{font-size:13px;font-weight:800;color:var(--accent2);margin-bottom:2px}
-.reason-bar .rb-sub{font-size:11px;color:var(--dim);margin-bottom:10px}
-.reason-bar .rb-opts{display:flex;gap:8px;flex-wrap:wrap}
-.reason-bar .rb-opt{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer}
-.reason-bar .rb-opt.on{background:rgba(198,161,92,.18);border-color:var(--accent);color:var(--accent2)}
-.reason-bar .rb-done{border:1px solid var(--ok);background:rgba(95,190,151,.14);color:var(--ok);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
-.chip .rb-mini{font-size:10px;opacity:.8;font-weight:500}
-.coverage-block{margin-top:12px;padding:12px;border:1px dashed var(--accent);border-radius:10px;background:rgba(198,161,92,.05)}
-.coverage{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.coverage button{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
-.coverage button.on{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
-/* 逐个填写：一次只出现一个空框，确认后自动追加下一个；跳过进入下一种 */
-.speak-progress{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:var(--dim)}
-.speak-progress span{padding:5px 11px;border-radius:999px;background:#171C23}
-.speak-progress span.on{background:rgba(198,161,92,.16);color:var(--accent2);font-weight:800}
-.speak-progress span.done{color:#5B8F7C}
-.speak-progress i{font-style:normal;color:#3A424E}
-.speak-card{padding:18px}
-.speak-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.speak-head h2{margin:0}
-.speak-back{margin-bottom:10px;padding:4px 0}
-.speak-entry{display:flex;gap:8px;align-items:center}
-.speak-entry .search{flex:1;min-width:0}
-.speak-entry .skip{flex:none;background:#171C23;border-color:var(--line);color:var(--dim)}
-.speak-entry .skip:hover{color:var(--text);border-color:#414A57}
-.genre-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-@media(max-width:640px){.genre-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.genre{border:1px solid var(--line);background:#171C23;color:var(--dim);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer}
-.genre.on{border-color:var(--accent);color:var(--accent2);background:rgba(198,161,92,.14)}
-.genre.dislike{border-color:#b5564d;color:#e08a82;background:rgba(181,86,77,.14)}
-.genre .g-mark{font-size:11px;margin-left:2px}
-.strength{display:flex;gap:5px;margin-top:6px}
-.strength button{flex:1;border:1px solid var(--line);background:#11151B;color:var(--dim);border-radius:6px;padding:5px 2px;font-size:10px;cursor:pointer}
-.strength button.on{background:var(--accent);border-color:var(--accent);color:#161206;font-weight:800}
-.candidate{display:flex;gap:16px;align-items:flex-start}
-.candidate img{width:132px;height:190px;object-fit:cover;border-radius:12px;background:#1C222A;flex:none}
-@media(max-width:640px){.candidate img{width:96px;height:140px}}
-.candidate h2{font-size:22px;margin:4px 0 8px}
-.reason{font-size:13px;color:var(--accent2);line-height:1.7;margin:10px 0}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 8px}
-.verdicts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.verdicts button{border:1px solid var(--line);background:#171C23;color:var(--text);border-radius:10px;padding:10px 4px;font-size:12px;font-weight:800;cursor:pointer}
-.verdicts button:hover{border-color:var(--accent)}
-.verdicts button.confirm{background:rgba(33,230,193,.18);border-color:var(--ok);color:var(--ok)}
-.verdicts button{color:var(--text)}
-.progress-note{font-size:12px;color:var(--dim);margin-top:12px}
-.summary{line-height:1.9;font-size:14px}
-.summary b{color:var(--accent2)}
-.summary .line{padding:6px 0;border-bottom:1px solid rgba(36,49,65,.6)}
-footer{flex:none;border-top:1px solid var(--line);background:rgba(7,10,15,.9);padding:12px 20px}
-.footer-inner{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.btn{border:1px solid var(--line);background:#171C23;color:var(--text);border-radius:10px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#161206}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tabs .grow{flex:1}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:11px 13px;font-size:14px;outline:none}
+.search-row input:focus{border-color:var(--accent)}
+.picked{margin:12px 0 4px}
+.picked h3{font-size:13px;margin:10px 0 6px;color:var(--text);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--accent2);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.res-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.res{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;width:100%;color:inherit}
+.res:hover{border-color:#414A57}
+.res.sel{border-color:rgba(198,161,92,.65)}
+.thumb{width:44px;height:62px;border-radius:6px;overflow:hidden;background:#222833;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.res .info{flex:1;min-width:0}
+.res .info b{display:block;font-size:14px;font-weight:700;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .info span{display:block;font-size:12px;color:var(--dim);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .info em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:11px;color:var(--dim);line-height:1.45;margin-top:2px}
+.res .act{flex:none;font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}
+.res.sel .act{color:var(--accent2)}
+.cand{display:flex;gap:14px;align-items:flex-start}
+.cand .poster{width:104px;height:150px;border-radius:8px;overflow:hidden;background:#222833;flex:none}
+.cand .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.cand .meta{flex:1;min-width:0}
+.cand h2{font-size:19px;margin:0 0 6px;line-height:1.3;font-weight:800}
+.cand .sub{font-size:12px;color:var(--dim);margin-bottom:4px}
+.cand .idx{font-size:12px;color:var(--dim);margin-bottom:6px}
+.cand .ov{font-size:13px;line-height:1.6;margin-bottom:6px}
+.cand .crew{font-size:12px;color:var(--dim);line-height:1.5}
+.qblock{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.qlabel{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.qlabel .qval{font-size:12px;font-weight:600;color:var(--dim)}
+.qlabel .qval.set{color:var(--accent2)}
+.rate-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rate{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:11px 4px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3}
+.rate:hover{border-color:#414A57}
+.rate.sel{border-color:var(--accent);color:var(--accent2);font-weight:800;background:rgba(198,161,92,.10)}
+.rate .ar{display:block;font-size:11px;color:var(--dim);font-weight:600}
+.skiprow{margin-top:10px}
+.skip{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer}
+.skip.sel{border-color:var(--accent);color:var(--accent2)}
+.skip:hover{color:var(--text);border-color:#414A57}
+.status{font-size:13px;color:var(--text);margin-top:14px;line-height:1.6}
+.status.err{color:var(--bad)}
+footer{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 16px}
+.footer-inner{max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:#414A57}
+.btn.primary{border-color:var(--accent);color:var(--accent2);font-weight:800}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.err{color:#F09BA6;font-size:12px;margin-top:10px}
 .hidden{display:none!important}
-/* v1.34 PC/宽屏适配：桌面 Firefox 下不再像手机竖屏——内容铺开、字号放大、间距收紧、选片横排。手机端(min-width:960px 以下)完全沿用原样式。 */
+.err{color:var(--bad);font-size:13px;line-height:1.6}
+.center{text-align:center}
 @media(min-width:960px){
-  body{font-size:16px}
-  header{height:66px;padding:0 34px}
-  .brand{font-size:18px}
-  .brand i{width:11px;height:11px}
-  .title{font-size:19px}
-  .subtitle{font-size:13px}
-  .dots i{width:30px;height:6px}
-  .link{font-size:15px}
-  main{padding:22px 34px 120px}
-  .wrap{max-width:1240px}
-  .step-head{margin-bottom:16px}
-  .step-head .kicker{font-size:13px}
-  .step-head h1{font-size:30px;margin:6px 0}
-  .step-head p{font-size:15px;line-height:1.6}
-  .step-head p.sub-note{font-size:14px}
-  .card{padding:18px 20px;margin-bottom:14px;border-radius:14px}
-  .card h2{font-size:17px}
-  .hint{font-size:14px;line-height:1.6}
-  .opt{font-size:15px;padding:9px 16px}
-  .field label{font-size:15px}
-  input.search{font-size:15px;padding:12px 14px}
-  /* 选片结果横排：宽屏改成「左侧小海报 + 右侧信息/按钮」的横向卡片，一排多个，减少竖向翻滚 */
-  .results{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;max-height:none;overflow:visible}
-  /* 搜索结果按分组包了一层 div，宽屏下用 contents 让卡片直接成为 grid item 才能横排 */
-  .results>div{display:contents}
-  .res{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 12px;align-items:start;padding:10px}
-  .res img{grid-row:1/3;width:76px;height:112px;aspect-ratio:auto}
-  .res .who{grid-column:2}
-  .res .who b{font-size:15px;height:auto;min-height:0;white-space:nowrap;line-height:1.5}
-  .res .who span{font-size:13px;height:auto;min-height:0;white-space:nowrap}
-  .res button{grid-column:2;width:100%;font-size:14px;padding:9px}
-  .chips{margin-top:12px}
-  .chip{font-size:14px;padding:7px 12px}
-  .reason-bar{padding:14px 16px;margin-top:14px}
-  .reason-bar .rb-q{font-size:15px}
-  .reason-bar .rb-sub{font-size:13px}
-  .reason-bar .rb-opt{font-size:14px;padding:9px 16px}
-  .reason-bar .rb-done{font-size:14px;padding:9px 18px}
-  .coverage button{font-size:13px;padding:8px 11px}
-  .speak-card{padding:20px}
-  .speak-head h2{font-size:18px}
-  .speak-progress{font-size:14px;margin-bottom:12px}
-  .speak-progress span{padding:6px 14px}
-  .genre-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
-  .genre{padding:14px 8px;font-size:15px}
-  .genre .opt{font-size:15px}
-  .strength button{font-size:12px;padding:7px 2px}
-  .candidate{gap:22px}
-  .candidate img{width:180px;height:258px}
-  .candidate h2{font-size:28px}
-  .reason{font-size:15px}
-  .tag{font-size:13px;padding:5px 10px}
-  .verdicts button{font-size:14px;padding:12px 4px}
-  .progress-note{font-size:13px}
-  .summary{font-size:16px;line-height:1.8}
-  .summary .line{padding:8px 0}
-  footer{padding:14px 34px}
-  .footer-inner{max-width:1240px}
+  body{font-size:15px}
+  header{padding:12px 32px}
+  .head-t .title{font-size:18px}
+  .head-t .guide{font-size:13px;max-width:none}
+  main{padding:24px 32px 104px}
+  .wrap{max-width:1100px}
+  .step-head h1{font-size:26px}
+  .step-head .hint{font-size:14px}
+  .opt{font-size:15px;padding:11px 17px}
+  .res-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
+  .cand .poster{width:140px;height:202px}
+  .cand h2{font-size:24px}
+  .cand .ov{font-size:14px}
+  .rate{font-size:14px;padding:12px 4px}
+  footer{padding:12px 32px}
+  .footer-inner{max-width:1100px}
   .btn{font-size:15px;padding:12px 22px}
-  .err{font-size:14px}
 }
-@media(min-width:960px) and (max-width:1280px){
-  .wrap,.footer-inner{max-width:1100px}
-}
-/* v1.37 精致化：与主站一致的字体与内敛观感 */
-html,body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
-.step-head h1{font-weight:750;letter-spacing:-.01em}
-.opt.on{background:rgba(198,161,92,.16)}
-.btn.primary{background:rgba(198,161,92,.16);border-color:var(--accent);color:var(--accent2)}
-.btn.primary:hover{background:rgba(198,161,92,.24)}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><i></i><span>品味</span></div>
-    <div><div class="title">认识你的观影口味</div><div class="subtitle">先说喜欢，再让我们猜；说过的，不再问第二遍</div></div>
+    <button class="back" id="back-btn">返回</button>
+    <div class="head-t"><div class="title">口味测试</div><div class="guide">越用越懂你，花 2 分钟建立你的口味档案</div></div>
     <div class="spacer"></div>
     <div class="dots" id="dots"></div>
-    <button class="link" id="leave">暂时离开</button>
   </header>
-  <main><div class="wrap" id="stage"><div class="card muted">正在准备…</div></div></main>
-  <footer><div class="footer-inner"><button class="btn" id="prev">上一步</button><div class="spacer"></div><span class="hint" id="foot-note"></span><button class="btn primary" id="next">下一步</button></div></footer>
+  <main><div class="wrap" id="stage"><div class="card muted">正在加载…</div></div></main>
+  <footer><div class="footer-inner"><button class="btn" id="prev">上一步</button><div class="spacer"></div><button class="btn primary" id="next">下一步</button></div></footer>
 </div>
 <script src="config.js"></script>
 <script>
@@ -204,405 +133,461 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 'use strict';
 const API=window.YJ_API_BASE||'';
 const Q=new URLSearchParams(location.search);
-const DRAFT_KEY='yj_taste_draft_v1_1';
+const DRAFT_KEY='yj_taste_draft_v2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,opt){const r=await fetch(API+path,opt);const txt=await r.text();let d={};try{d=JSON.parse(txt)}catch(e){}if(!r.ok)throw new Error(d.error||('请求失败 '+r.status));return d;}
 async function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});}
 function token(){return localStorage.getItem('yj_auth_token')||'';}
 
-const SPEAK_GROUPS=[
-  {key:'movies',kind:'movie',label:'喜欢的电影',short:'电影',unit:'部',ph:'输入一部电影名，例如：无间道 / Inception'},
-  // v0.8.5：影视都能填。剧集用独立 TMDB tv id，进画像但不写电影 mark，避免 id 冲突。
-  {key:'series',kind:'tv',label:'喜欢的电视剧',short:'电视剧',unit:'部',ph:'输入一部电视剧名，例如：绝命律师 / Breaking Bad'},
-  {key:'actors',kind:'actor',label:'喜欢的演员',short:'演员',unit:'位',ph:'输入一位演员，例如：梁朝伟 / Tom Hanks'},
-  {key:'directors',kind:'director',label:'喜欢的导演',short:'导演',unit:'位',ph:'输入一位导演，例如：诺兰 / Christopher Nolan'}
-];
-// v1.45：喜欢原因枚举（题材/演员/导演/其它），只问电影与剧集，值与后端白名单一致。
-const REASONS=[['genre','题材 / 故事'],['actor','演员'],['director','导演'],['other','其它 / 说不清']];
-const REASON_LABEL={genre:'题材',actor:'演员',director:'导演',other:'其它'};
-const S={step:1,token:token(),opts:null,demo:{age_band:'',gender:'undisclosed'},
-  spoken:{movies:[],series:[],actors:[],directors:[]},spokenStage:0,genreSel:[],genres:{},countries:[],
-  candidates:[],candIndex:0,feedback:[],undo:[],covOpen:false,editFromSummary:false,
-  reasonFor:null}; // v1.45：{key,idx} 表示正在追问原因的那部作品；null 表示无
-let searchSeq={},searchTimer={};
+// 与 TV 端 TasteQuizScreen 对齐的六步：性别 → 年龄 → 题材 → 产地 → 输入喜欢的作品/影人 → 猜片与偏好评价
+const INPUT_TABS=[['movie','电影','输入电影片名'],['tv','电视剧','输入电视剧片名'],['actor','演员','输入演员姓名'],['director','导演','输入导演姓名']];
+const TAB_LABEL={movie:'电影',tv:'电视剧',actor:'演员',director:'导演'};
+const RATINGS=[['favorite','♥','超爱'],['like','✓','喜欢'],['neutral','○','一般般'],['dislike','✕','不喜欢']];
+const RATING_LABEL={favorite:'超爱',like:'喜欢',neutral:'一般般',dislike:'不喜欢'};
+const GENRE_CN={28:'动作',12:'冒险',16:'动画',35:'喜剧',80:'犯罪',99:'纪录片',9648:'悬疑',18:'剧情',10751:'家庭',14:'奇幻',36:'历史',27:'恐怖',10402:'音乐',10749:'爱情',878:'科幻',10770:'电视电影',53:'惊悚',10752:'战争',37:'西部'};
 
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({demo:S.demo,spoken:S.spoken,spokenStage:S.spokenStage,genreSel:S.genreSel,genres:S.genres,countries:S.countries,candidates:S.candidates,candIndex:S.candIndex,feedback:S.feedback,step:S.step,reasonFor:S.reasonFor}))}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;const sp=d.spoken||S.spoken;if(!sp.series)sp.series=[];Object.assign(S,{demo:d.demo||S.demo,spoken:sp,spokenStage:Math.min(Math.max(Number(d.spokenStage)||0,0),SPEAK_GROUPS.length),genreSel:d.genreSel||[],genres:d.genres||{},countries:d.countries||[],candidates:d.candidates||[],candIndex:d.candIndex||0,feedback:d.feedback||[],step:Math.min(Math.max(d.step||1,1),6),reasonFor:d.reasonFor||null});
-    S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');}catch(e){}}
+const S={token:token(),opts:null,isRetake:false,draftLoaded:false,
+  step:1,gender:'',ageBand:null,genres:{},countries:[],
+  spoken:{movies:[],series:[],actors:[],directors:[]},
+  inputTab:'movie',query:'',results:[],searching:false,
+  candidates:[],candIdx:0,feedback:[],
+  busy:false,saved:false,status:'',statusErr:false,loadingCand:false,loadErr:''};
+let focusInputAfterRender=false;
+
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({
+  gender:S.gender,ageBand:S.ageBand,genres:S.genres,countries:S.countries,
+  spoken:S.spoken,step:S.step,candIdx:S.candIdx,feedback:S.feedback}))}catch(e){}}
+function loadDraft(){try{
+  const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!d)return;
+  const sp=d.spoken||{};
+  S.gender=typeof d.gender==='string'?d.gender:'';
+  S.ageBand=d.ageBand||null;
+  S.genres=(d.genres&&typeof d.genres==='object')?d.genres:{};
+  S.countries=Array.isArray(d.countries)?d.countries:[];
+  S.spoken={movies:Array.isArray(sp.movies)?sp.movies:[],series:Array.isArray(sp.series)?sp.series:[],
+    actors:Array.isArray(sp.actors)?sp.actors:[],directors:Array.isArray(sp.directors)?sp.directors:[]};
+  S.step=Math.min(Math.max(Number(d.step)||1,1),6);
+  S.candIdx=Math.max(Number(d.candIdx)||0,0);
+  S.feedback=Array.isArray(d.feedback)?d.feedback:[];
+  S.draftLoaded=true;
+}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
-function profileJSON(){
-  // v1.47：题材三态——love / dislike / 跳过。dislike 作为强信号进推荐一票否决。
-  const genres=Object.keys(S.genres).filter(id=>S.genres[id]==='love'||S.genres[id]==='dislike')
+function profileBody(){
+  const pickGenres=Object.keys(S.genres).filter(id=>S.genres[id]==='love'||S.genres[id]==='dislike')
     .map(id=>({genre_id:Number(id),strength:S.genres[id]}));
-  // v1.45：把每部喜欢作品的原因打平为 [{kind:'movie'|'tv',id,reasons}]；无原因的作品不发送。
-  const likeReasons=[
-    ...S.spoken.movies.filter(x=>x.reasons&&x.reasons.length).map(x=>({kind:'movie',id:Number(x.id),reasons:x.reasons})),
-    ...S.spoken.series.filter(x=>x.reasons&&x.reasons.length).map(x=>({kind:'tv',id:Number(x.id),reasons:x.reasons}))];
-  return {profile_version:'taste_v1_3',
-    demographics:{age_band:S.demo.age_band,gender:S.demo.gender||'undisclosed'},
-    spoken_likes:{movies:S.spoken.movies.map(x=>Number(x.id)),
-      series:S.spoken.series.map(x=>Number(x.id)),
-      actors:S.spoken.actors.map(x=>({id:String(x.id||x.name),name:x.name,coverage:x.coverage||null})),
-      directors:S.spoken.directors.map(x=>({id:String(x.id||x.name),name:x.name,coverage:x.coverage||null}))},
-    preferred_directions:{genres,countries:S.countries},
-    like_reasons:likeReasons,
-    guess_feedback:S.feedback.map(x=>({movie_id:Number(x.id),slot_type:x.slot_type,in_list:!!x.in_list,outside_trigger:x.outside_trigger||'',signal:x.signal,title:x.title||''})),
-    excluded_ids:[...new Set([...S.spoken.movies.map(x=>Number(x.id)),...S.feedback.map(x=>Number(x.id))])],
-    session_meta:{target_count:10,feedback_count:S.feedback.length,
-      series_count:S.spoken.series.length,
-      unknown_count:S.feedback.filter(x=>x.signal==='unknown').length,
-      coverage_missing_count:[...S.spoken.actors,...S.spoken.directors].filter(x=>!x.coverage).length,
-      outside_list_count:S.feedback.filter(x=>!x.in_list).length,
-      reason_count:likeReasons.length}};
+  const people=list=>(list||[]).map(x=>({id:String(x.id||x.name),name:String(x.name||''),coverage:'partial'}));
+  const fb=S.feedback.map(x=>{
+    const o={movie_id:Number(x.movie_id),slot_type:x.slot_type||'discovery',in_list:!!x.in_list,
+      outside_trigger:x.outside_trigger||'',signal:x.signal||'unknown',title:x.title||''};
+    if(typeof x.watched==='boolean')o.watched=x.watched;
+    return o;
+  });
+  return {token:S.token,profile_version:'taste_v1_1',
+    demographics:{age_band:S.ageBand||'',gender:S.gender||'undisclosed'},
+    spoken_likes:{movies:(S.spoken.movies||[]).map(x=>Number(x.id)),
+      series:(S.spoken.series||[]).map(x=>Number(x.id)),
+      actors:people(S.spoken.actors),directors:people(S.spoken.directors)},
+    preferred_directions:{genres:pickGenres,countries:S.countries.slice()},
+    guess_feedback:fb,excluded_ids:[],
+    session_meta:{target_count:10,feedback_count:fb.length,
+      unknown_count:fb.filter(x=>x.signal==='unknown').length}};
 }
 
+// ---------- 渲染骨架 ----------
 function renderDots(){
   $('#dots').innerHTML=[1,2,3,4,5,6].map(i=>`<i class="${i===S.step?'on':(i<S.step?'done':'')}"></i>`).join('');
   $('#prev').disabled=S.step===1;
-  // v1.30：第2步底部按钮承担"下一项"——未到最后一类时切到下一类，最后一类显示"下一步"。
-  const step2Next=S.step===2&&S.spokenStage<SPEAK_GROUPS.length-1;
-  // v1.33：从确认页进来修改时，按钮直接提示「返回确认」。
-  $('#next').textContent=S.editFromSummary?'返回确认':(step2Next?'下一项':(S.step===5?'生成小档案':(S.step===6?'完成':'下一步')));
-  $('#next').disabled=(S.step===1&&!S.demo.age_band)||(S.step===5&&S.feedback.length<3);
-  $('#foot-note').textContent=S.step===5?`已判断 ${S.feedback.length} / ${S.candidates.length}`:'';
-  // v1.46：第6步的操作全部收进卡片里那一个「完成并返回首页」，底部「上一步 / 完成」隐藏，
-  // 避免「返回 / 完成 / 返回首页」三处重复、以及底部「完成」点了没反应的误会。
-  $('#prev').classList.toggle('hidden',S.step===6);
-  $('#next').classList.toggle('hidden',S.step===6);
+  let label='下一步', disabled=false;
+  if(S.step===1)disabled=!S.gender;
+  else if(S.step===2)disabled=!S.ageBand;
+  else if(S.step===3||S.step===4)disabled=false;
+  else if(S.step===5)disabled=S.searching;
+  else if(S.step===6){
+    label=(S.candidates.length&&S.candIdx+1>=S.candidates.length)?'提交口味档案':'下一部 ▶';
+    disabled=S.busy||S.saved||S.loadingCand;
+  }
+  $('#next').textContent=label;$('#next').disabled=disabled;
 }
-function go(n){
-  const to=Math.min(Math.max(n,1),6);
-  // 从别的步骤回到第 2 步时重新从电影开始，避免停在「已完成」的空态。
-  if(to===2&&S.step!==2&&S.spokenStage>=SPEAK_GROUPS.length)S.spokenStage=0;
-  S.step=to;saveDraft();render();
-}
+function setStatus(t,isErr){S.status=t||'';S.statusErr=!!isErr;const el=$('#status');if(el){el.textContent=S.status;el.className='status'+(S.statusErr?' err':'');el.classList.toggle('hidden',!S.status);}}
+function statusHTML(){return `<div class="status${S.statusErr?' err':''}${S.status?'':' hidden'}" id="status">${esc(S.status)}</div>`;}
+
 async function render(){
   renderDots();
-  const stage=$('#stage');
-  if(!S.opts){stage.innerHTML='<div class="card muted">正在加载选项…</div>';return;}
-  if(S.step===1)renderStep1(stage);
-  else if(S.step===2)renderStep2(stage);
-  else if(S.step===3)renderStep3(stage);
-  else if(S.step===4)renderStep4(stage);
-  else if(S.step===5)renderStep5(stage);
-  else renderStep6(stage);
+  const el=$('#stage');
+  if(!S.opts){el.innerHTML='<div class="card muted">正在加载选项…</div>';return;}
+  if(S.step===1)renderGender(el);
+  else if(S.step===2)renderAge(el);
+  else if(S.step===3)renderGenre(el);
+  else if(S.step===4)renderCountry(el);
+  else if(S.step===5)renderInput(el);
+  else renderGuess(el);
+}
+function head(title,hint){return `<div class="step-head"><h1>${esc(title)}</h1>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>${S.isRetake&&S.step<=3?'<div class="retake-hint">已回填上次资料，可直接继续；也可返回上一步修改</div>':''}`;}
+function go(n){
+  const to=Math.min(Math.max(n,1),6);
+  if(to===6&&S.step!==6){S.query='';S.results=[];S.status='';}
+  if(to!==6&&S.step===6){S.query='';S.results=[];}
+  S.status='';S.statusErr=false;
+  S.step=to;saveDraft();render();
+  if(to===6)ensureCandidates();
+}
+function goPrev(){
+  if(S.step<=1)return;
+  if(S.step===6){S.query='';S.results=[];}
+  S.step--;S.status='';S.statusErr=false;saveDraft();render();
+}
+function leave(){saveDraft();location.href='index.html';}
+
+// ---------- ① 性别 ----------
+function renderGender(el){
+  const list=(S.opts.genders||[]).slice().sort((a,b)=>({male:0,female:1,non_binary:2,undisclosed:3}[a.value]??9)-({male:0,female:1,non_binary:2,undisclosed:3}[b.value]??9));
+  el.innerHTML=head('1/6 · 选择性别')+`<div class="card"><div class="opts">${list.map(x=>`<button class="opt ${S.gender===x.value?'sel':''}" data-g="${esc(x.value)}">${esc(x.name)}</button>`).join('')}</div></div>${statusHTML()}`;
+  el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.gender=b.dataset.g;saveDraft();render();});
 }
 
-// v1.37：性别选项按直觉顺序展示——男在前、女在后，其余（非二元/不愿透露）随后。
-// 前端兜底排序：即使后端 /v1/taste/options 仍是旧顺序也能立刻生效，不依赖部署。
-function genderOpts(){
-  const rank={male:0,female:1,non_binary:2,undisclosed:3};
-  return (S.opts.genders||[]).slice().sort((a,b)=>(rank[a.value]??9)-(rank[b.value]??9));
-}
-function renderStep1(el){
-  el.innerHTML=`<div class="step-head"><div class="kicker">① 先认识一下你</div><h1>先花十秒钟，让我们大概知道你是谁</h1><p>年龄必选；性别可以选「不愿透露」，不影响推荐。我们只采集分段，不采集生日。</p></div>
-  <div class="card"><h2>你的年龄分段</h2><div class="opts" id="ages">${S.opts.age_bands.map(x=>`<button class="opt ${S.demo.age_band===x.value?'on':''}" data-age="${x.value}">${esc(x.name)}</button>`).join('')}</div></div>
-  <div class="card"><h2>性别（选填）</h2><div class="opts" id="genders">${genderOpts().map(x=>`<button class="opt ${S.demo.gender===x.value?'on':''}" data-gender="${x.value}">${esc(x.name)}</button>`).join('')}</div><div class="hint" style="margin-top:10px">只作弱参考，不做「选男就推动作片」这类硬规则。</div></div>`;
-  el.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{S.demo.age_band=b.dataset.age;saveDraft();renderStep1(el);renderDots();});
-  el.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{S.demo.gender=b.dataset.gender;saveDraft();renderStep1(el);});
+// ---------- ② 年龄段 ----------
+function renderAge(el){
+  el.innerHTML=head('2/6 · 选择年龄段')+`<div class="card"><div class="opts">${(S.opts.age_bands||[]).map(x=>`<button class="opt ${S.ageBand===x.value?'sel':''}" data-a="${esc(x.value)}">${esc(x.name)}</button>`).join('')}</div></div>${statusHTML()}`;
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.ageBand=b.dataset.a;saveDraft();render();});
 }
 
-function renderStep2(el){
-  const conf=S.opts.coverages;
-  const g=SPEAK_GROUPS[Math.min(S.spokenStage,SPEAK_GROUPS.length-1)];
-  const picked=S.spoken[g.key];
-  const isPerson=g.key==='actors'||g.key==='directors';
-  const last=S.spokenStage>=SPEAK_GROUPS.length-1;
-  const progress=`<div class="speak-progress">${SPEAK_GROUPS.map((x,i)=>`<span class="${i===S.spokenStage?'on':(i<S.spokenStage?'done':'')}">${esc(x.short)}</span>`).join('<i>›</i>')}</div>`;
-  const chips=picked.map((x,i)=>{
-    const mini=(x.reasons&&x.reasons.length)?`<span class="rb-mini"> · ${esc(x.reasons.map(r=>REASON_LABEL[r]||r).join('/'))}</span>`:'';
-    return `<span class="chip">${esc(x.name||x.id)}${mini}<button data-rm="${g.key}|${i}" aria-label="移除">×</button></span>`;
-  }).join('');
-  // v1.45：点选喜欢作品后就地追问原因。一次只问一部，可多选/跳过。
-  const isWork=(g.key==='movies'||g.key==='series');
-  let reasonBar='';
-  if(isWork&&S.reasonFor&&S.reasonFor.key===g.key&&picked[S.reasonFor.idx]){
-    const target=picked[S.reasonFor.idx];
-    const chosen=target.reasons||[];
-    reasonBar=`<div class="reason-bar">
-      <div class="rb-q">你喜欢《${esc(target.name||target.id)}》主要因为什么？</div>
-      <div class="rb-sub">可多选，也可全部跳过；这会帮我们更准确地找同类作品。</div>
-      <div class="rb-opts">${REASONS.map(([v,l])=>`<button class="rb-opt ${chosen.includes(v)?'on':''}" data-reason="${v}">${esc(l)}</button>`).join('')}<button class="rb-done" id="rb-done">${chosen.length?'就这样':'跳过'}</button></div>
-    </div>`;
-  }
-  // v1.33：选完艺人后只显示名字（chip），熟悉程度默认收起——不再一上来铺开所有条件/候选，
-  // 太啰嗦占空间。需要一个可选的「补充熟悉程度」入口，点击才展开（可完全跳过，后端按默认处理）。
-  const covs=isPerson&&picked.length?`<div class="coverage-block">${
-    S.covOpen
-      ? `<div class="hint" style="color:var(--accent2);font-weight:800;margin-bottom:6px">熟悉程度（可选，帮我们判断推荐多少他们的作品）</div>${picked.map((x,i)=>`<div class="coverage"><span class="hint">${esc(x.name)}：</span>${conf.map(c=>`<button class="${x.coverage===c.value?'on':''}" data-cov="${g.key}|${i}|${c.value}">${esc(c.name)}</button>`).join('')}${x.coverage?'':'<span class="hint" style="color:var(--accent2)">← 待选</span>'}</div>`).join('')}<button class="link" id="cov-collapse" style="margin-top:6px">收起熟悉程度</button>`
-      : `<button class="link" id="cov-expand">♡ 为这些人补充熟悉程度（可选，可跳过）</button>`
-  }</div>`:'';
-  el.innerHTML=`<div class="step-head"><div class="kicker">② 你喜欢的影视作品和人</div><h1>先把你已经喜欢的东西说出来</h1><p>这里填的是你喜欢的<strong>电影、电视剧</strong>和<strong>影人</strong>。输入一个关键词即可，从 TMDB 全库结果里点选作品、再看海报点确认，之后自动再出现一个空框；填完一类点「下一项」。剧集会单独记进你的剧集口味，不会当成电影。全部选填，数量不限。</p></div>
-  ${progress}
-  <div class="card speak-card">
-    <div class="speak-head"><h2>${esc(g.label)}</h2><span class="hint">已确认 ${picked.length} ${esc(g.unit)} · ${last?'填完进入下一步':'填完进入下一项'}</span></div>
-    ${S.spokenStage>0?'<button class="link speak-back" id="speak-back">‹ 返回上一种</button>':''}
-    ${chips?`<div class="chips">${chips}</div>`:''}
-    ${reasonBar}
-    ${covs}
-    <div class="speak-entry"><input class="search" data-input="${g.kind}" data-key="${g.key}" placeholder="${esc(g.ph)}" autocomplete="off"><button class="btn primary" id="speak-search">搜索</button></div>
-    <div class="results" id="res-${g.key}"><div class="hint">输入关键词后，点「搜索」或按回车，从 TMDB 全库查找（中英文、不完整片名都可以，例如「罗汉」「Tom Hanks」）。</div></div>
-  </div>`;
-  const box=el.querySelector('#res-'+g.key), inp=el.querySelector('[data-input]');
-  // v1.30：改为「按确认才搜索」——点搜索按钮或回车触发，不再边打字边发请求（省流量、避免结果乱跳）。
-  const doSearch=async()=>{
-    const q=inp.value.trim();
-    if(q.length<1){box.innerHTML='<div class="hint">先输入关键词，再点「搜索」或按回车。</div>';inp.focus();return;}
-    box.innerHTML='<div class="hint">正在搜索…</div>';
-    const seq=(searchSeq[g.key]||0)+1; searchSeq[g.key]=seq;
-    try{
-      const d=await post('/v1/taste/search',{q,kind:g.kind,lang:S.opts.lang||'zh'});
-      if(seq!==searchSeq[g.key])return;
-      const groups=d.groups||[];
-      if(!groups.length||!groups.some(x=>(x.items||[]).length)){box.innerHTML='<div class="hint">没找到匹配，试试更短或不同的关键词。</div>';return;}
-      box.innerHTML=groups.map(gr=>`<div><div class="hint" style="margin:4px 0">${esc(gr.label)}</div>${(gr.items||[]).map(x=>{
-        const payload=encodeURIComponent(JSON.stringify(x));
-        const img=x.poster||x.image||'';
-        // v1.33：艺人（演员/导演）按钮文案改「喜欢 ♥」，作品仍用「喜欢这部」。
-        const pickLabel=isPerson?'♥ 喜欢':'+ 喜欢这部';
-        return `<div class="res">${img?`<img src="${esc(img)}" alt="">`:'<img alt="">'}<div class="who"><b>${esc(x.name||'')}</b><span>${esc(x.known_for||'')}${x.year?' · '+esc(x.year):''}${x.score?' · TMDB '+esc(x.score):''}</span></div><button data-pick="${g.key}" data-payload="${payload}">${pickLabel}</button></div>`;
-      }).join('')}</div>`).join('');
-      box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
-        const x=JSON.parse(decodeURIComponent(b.dataset.payload));
-        const pid=g.kind==='movie'||g.kind==='tv'?x.tmdb_id:(x.local_id||x.id);
-        if(S.spoken[g.key].some(y=>String(y.id)===String(pid))){box.innerHTML='<div class="hint">这条已经记下了，换一个试试。</div>';return;}
-        let addedIdx=-1;
-        if(g.key==='movies'){S.spoken.movies.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster,reasons:[]});addedIdx=S.spoken.movies.length-1;}
-        else if(g.key==='series'){S.spoken.series.push({id:x.tmdb_id,name:x.name,year:x.year,poster:x.poster,reasons:[]});addedIdx=S.spoken.series.length-1;}
-        else S.spoken[g.key].push({id:pid,name:x.name,known_for:x.known_for,coverage:null});
-        // v1.45：作品类点选后先追问喜欢原因，答完（或跳过）再回到搜索框。
-        if(addedIdx>=0){S.reasonFor={key:g.key,idx:addedIdx};saveDraft();renderStep2(el);renderDots();
-          el.querySelector('.reason-bar .rb-q')?.scrollIntoView({block:'nearest'});}
-        else{saveDraft();renderStep2(el);renderDots();el.querySelector('[data-input]')?.focus({preventScroll:true});}
-      });
-    }catch(e){if(seq===searchSeq[g.key])box.innerHTML='<div class="err">搜索服务暂时不可用，可换个关键词再试。</div>';}
-  };
-  el.querySelector('#speak-search').onclick=doSearch;
-  // 回车：有唯一结果时先确认该结果，否则触发搜索（兼顾遥控器/键盘与搜索确认）
-  inp.onkeydown=e=>{
-    if(e.key!=='Enter')return;
-    const one=box.querySelectorAll('[data-pick]');
-    if(one.length===1){e.preventDefault();one[0].click();}
-    else{e.preventDefault();doSearch();}
-  };
-  const back=el.querySelector('#speak-back');
-  if(back)back.onclick=()=>{S.reasonFor=null;S.spokenStage=Math.max(0,S.spokenStage-1);saveDraft();renderStep2(el);renderDots();};
-  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
-    const [k,i]=b.dataset.rm.split('|'),idx=Number(i);
-    S.spoken[k].splice(idx,1);
-    // v1.45：删掉正在追问原因的那部（或其前面那部导致下标变化）时，取消追问避免错位。
-    if(S.reasonFor&&S.reasonFor.key===k){if(S.reasonFor.idx===idx||S.reasonFor.idx>idx)S.reasonFor=null;}
-    saveDraft();renderStep2(el);renderDots();
-  });
-  const covExpand=el.querySelector('#cov-expand');
-  if(covExpand)covExpand.onclick=()=>{S.covOpen=true;saveDraft();renderStep2(el);};
-  const covCollapse=el.querySelector('#cov-collapse');
-  if(covCollapse)covCollapse.onclick=()=>{S.covOpen=false;saveDraft();renderStep2(el);};
-  el.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{
-    const [k,i,v]=b.dataset.cov.split('|');S.spoken[k][Number(i)].coverage=v;saveDraft();renderStep2(el);
-  });
-  // v1.45：喜欢原因——多选 toggle；完成/跳过后清除追问并回到搜索框。
-  el.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{
-    if(!S.reasonFor)return;
-    const t=S.spoken[S.reasonFor.key][S.reasonFor.idx];
-    t.reasons=t.reasons||[];
-    const v=b.dataset.reason,i=t.reasons.indexOf(v);
-    if(i>=0)t.reasons.splice(i,1);else t.reasons.push(v);
-    saveDraft();renderStep2(el);
-  });
-  const rbDone=el.querySelector('#rb-done');
-  if(rbDone)rbDone.onclick=()=>{S.reasonFor=null;saveDraft();renderStep2(el);el.querySelector('[data-input]')?.focus({preventScroll:true});};
-}
-
-function renderStep3(el){
-  const st=g=>S.genres[String(g.id)]||'';
-  const loveN=S.opts.genres.filter(g=>st(g)==='love').length;
-  const disN=S.opts.genres.filter(g=>st(g)==='dislike').length;
-  el.innerHTML=`<div class="step-head"><div class="kicker">③ 你偏爱的题材</div><h1>哪些故事更对你胃口？</h1><p>点一下=喜欢，再点一下=不喜欢，第三下=跳过。题材指剧情、科幻、悬疑这类<strong>故事类型</strong>（不是电影/电视这种载体）。标了「不喜欢」的题材我们不会推荐给你。</p></div>
-  <div class="card"><div class="genre-grid">${S.opts.genres.map(g=>{
-    const s=st(g);
-    const mark=s==='love'?'<span class="g-mark">✓喜欢</span>':(s==='dislike'?'<span class="g-mark">✕不喜欢</span>':'');
-    return `<div class="genre ${s==='love'?'on':(s==='dislike'?'dislike':'')}"><button class="opt" style="width:100%;border:0;background:none;color:inherit;padding:0" data-genre="${g.id}">${esc(g.name)}${mark}</button></div>`;
-  }).join('')}</div><div class="hint" style="margin-top:12px">喜欢 ${loveN} 个 · 不喜欢 ${disN} 个；不点的题材当作「还没想好」。</div></div>`;
+// ---------- ③ 题材（点一次=喜欢 · 再点=不喜欢 · 再点=取消） ----------
+function renderGenre(el){
+  const list=S.opts.genres||[];
+  el.innerHTML=head('3/6 · 喜欢的题材（选填，可跳过）','点一次=喜欢 · 再点=不喜欢 · 再点=取消')+
+    `<div class="card"><div class="opts">${list.map(g=>{
+      const st=S.genres[String(g.id)]||'';
+      const name=GENRE_CN[Number(g.id)]||g.name||'';
+      const label=st==='love'?`♥ ${name} · 喜欢`:(st==='dislike'?`✕ ${name} · 不喜欢`:name);
+      return `<button class="opt ${st==='love'?'sel':(st==='dislike'?'dis sel':'')}" data-genre="${g.id}">${esc(label)}</button>`;
+    }).join('')}</div></div>${statusHTML()}`;
   el.querySelectorAll('[data-genre]').forEach(b=>b.onclick=()=>{
     const id=String(b.dataset.genre);
     const next=S.genres[id]==='love'?'dislike':(S.genres[id]==='dislike'?null:'love');
     if(next)S.genres[id]=next;else delete S.genres[id];
-    // 同步兼容字段 genreSel（只含 love），供草稿/旧逻辑使用。
-    S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');
-    saveDraft();renderStep3(el);
+    saveDraft();render();
   });
 }
 
-function renderStep4(el){
-  el.innerHTML=`<div class="step-head"><div class="kicker">④ 产地偏好</div><h1>你喜欢看哪里的故事？</h1><p class="sub-note">国家 / 地区可以跳过。让我们据此推荐你喜欢产地的电影；不选时按题材从各来源均匀取样。欧洲保持整体选项，生成候选时会展开到具体国家。</p></div>
-  <div class="card"><div class="opts">${S.opts.countries.map(x=>`<button class="opt ${S.countries.includes(x.value)?'on':''}" data-country="${x.value}">${esc(x.name)}</button>`).join('')}</div><div class="hint" style="margin-top:12px">可多选，也可以不选；不选时按类型从各来源均匀取样。</div></div>`;
-  el.querySelectorAll('[data-country]').forEach(b=>b.onclick=()=>{
-    const v=b.dataset.country,i=S.countries.indexOf(v);
+// ---------- ④ 产地 ----------
+function renderCountry(el){
+  el.innerHTML=head('4/6 · 喜欢的产地（选填，可多选）','可多选；不选则不限产地')+
+    `<div class="card"><div class="opts">${(S.opts.countries||[]).map(x=>`<button class="opt ${S.countries.includes(x.value)?'sel':''}" data-c="${esc(x.value)}">${esc(x.name)}</button>`).join('')}</div></div>${statusHTML()}`;
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.c,i=S.countries.indexOf(v);
     if(i>=0)S.countries.splice(i,1);else S.countries.push(v);
-    saveDraft();renderStep4(el);
+    saveDraft();render();
   });
 }
 
-async function renderStep5(el){
-  el.innerHTML=`<div class="step-head"><div class="kicker">⑤ 猜几部给你看看</div><h1>这会决定我们接下来推什么</h1><p>只问你还没说过的片子。判断满 3 条即可结束，目标是走完约 10 部；「还没看过，说不好」不会当成「一般般」。</p></div><div class="card muted">正在准备候选…</div>`;
+// ---------- ⑤ 输入喜欢的电影 / 电视剧 / 演员 / 导演 ----------
+function normQuery(raw){
+  let s=String(raw||'');
+  try{s=s.normalize('NFKC')}catch(e){}
+  return s.replace(/\s+/g,' ').trim();
+}
+function splitQuery(raw){
+  const n=normQuery(raw);if(!n)return [];
+  return n.split(/\s*[,，、;；]\s*/).map(s=>s.trim()).filter(Boolean);
+}
+function searchKind(tab){return tab==='movie'?'movie':(tab==='tv'?'tv':(tab==='actor'?'actor':'director'));}
+function filterGroups(d,tab){
+  const want=(tab==='movie')?'movie':(tab==='tv'?'tv':'person');
+  const out=[],seen=new Set();
+  ((d&&d.groups)||[]).forEach(g=>{
+    if(!g||g.type!==want)return;
+    (g.items||[]).forEach(it=>{
+      if(!it)return;
+      const key=String(it.id||it.tmdb_id||'');
+      if(!key||seen.has(key))return;
+      seen.add(key);out.push(it);
+    });
+  });
+  return out;
+}
+function personId(it){return String(it.id||it.tmdb_id||'');}
+function mediaId(it){const t=Number(it.tmdb_id);const n=(t>0)?t:Number(String(it.id||'').replace(/^[mt]/,''));return Number.isFinite(n)&&n>0?n:0;}
+function mediaName(it){return it.name||it.title||'';}
+
+function renderInput(el){
+  const tab=S.inputTab;
+  const tabMeta=INPUT_TABS.find(x=>x[0]===tab)||INPUT_TABS[0];
+  const isPerson=tab==='actor'||tab==='director';
+  const pickedBlock=()=>{
+    let h='';
+    const grp=(label,list,key)=>list.length?`<h3>${esc(label)}</h3><div class="chips">${list.map(x=>`<button class="chip" data-rm="${key}|${esc(String(x.id))}">${esc(x.name||x.id)} ✕</button>`).join('')}</div>`:'';
+    h+=grp('电影',S.spoken.movies,'movies')+grp('电视剧',S.spoken.series,'series')+grp('演员',S.spoken.actors,'actors')+grp('导演',S.spoken.directors,'directors');
+    return h?`<div class="picked">${h}</div>`:'';
+  };
+  const rows=S.results.map((it,idx)=>{
+    if(isPerson){
+      const id=personId(it),name=it.name||'';
+      const added=S.spoken.actors.some(x=>String(x.id)===id)||S.spoken.directors.some(x=>String(x.id)===id);
+      const role=it.role||(tab==='director'?'director':'actor');
+      const roleLabel=role==='director'?'导演':'演员';
+      const sub=[roleLabel,it.known_for].filter(Boolean).join(' · ');
+      const img=it.image||'';
+      return `<button class="res ${added?'sel':''}" data-res="${idx}">
+        <span class="thumb">${img?`<img src="${esc(img)}" alt="">`:''}</span>
+        <span class="info"><b>${esc(name)}</b><span>${esc(sub)}</span>${it.known_for?`<em>${esc(it.known_for)}</em>`:''}</span>
+        <span class="act">${added?'✓ 已选中':'＋ '+roleLabel}</span></button>`;
+    }
+    const id=mediaId(it),name=mediaName(it);
+    const selectedList=tab==='tv'?S.spoken.series:S.spoken.movies;
+    const added=selectedList.some(x=>Number(x.id)===id);
+    const parts=[];
+    if(Number(it.year)>0)parts.push(String(it.year));
+    if(Number(it.score)>0)parts.push(Number(it.score).toFixed(1));
+    const img=it.poster||'';
+    return `<button class="res ${added?'sel':''}" data-res="${idx}">
+      <span class="thumb">${img?`<img src="${esc(img)}" alt="">`:''}</span>
+      <span class="info"><b>${esc(name)}</b><span>${esc(parts.join(' · '))}</span>${it.overview?`<em>${esc(it.overview)}</em>`:''}</span>
+      <span class="act">${added?'✓ 已选中':'＋ 添加'}</span></button>`;
+  }).join('');
+  el.innerHTML=head('5/6 · 输入喜欢的电影 / 电视剧 / 演员 / 导演（选填，可跳过）','搜一次、逐个点选，可多选，可跳过')+
+    `<div class="tabs">${INPUT_TABS.map(([k,l])=>`<button class="opt ${tab===k?'sel':''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>
+     <div class="search-row"><input id="q" value="${esc(S.query)}" placeholder="${esc(tabMeta[2])}" autocomplete="off" enterkeyhint="search"><button class="btn primary" id="go">搜索 ▶</button></div>
+     ${pickedBlock()}
+     <div class="res-list">${rows}</div>
+     ${S.searching?'<div class="status">正在搜索…</div>':''}
+     ${statusHTML()}`;
+  const inp=el.querySelector('#q');
+  inp.oninput=()=>{S.query=inp.value;};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSearch();}};
+  el.querySelector('#go').onclick=()=>doSearch();
+  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    if(S.inputTab===b.dataset.tab)return;
+    S.inputTab=b.dataset.tab;S.query='';S.results=[];S.status='';S.statusErr=false;render();
+  });
+  el.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{
+    const it=S.results[Number(b.dataset.res)];if(!it)return;
+    if(isPerson){
+      const id=personId(it),name=it.name||'';
+      if(!id||!name)return;
+      const role=it.role||(tab==='director'?'director':'actor');
+      const target=role==='director'?S.spoken.directors:S.spoken.actors;
+      if(target.some(x=>String(x.id)===id))target.splice(target.findIndex(x=>String(x.id)===id),1);
+      else target.push({id,name});
+    }else{
+      const id=mediaId(it),name=mediaName(it);
+      if(id<=0||!name)return;
+      const target=tab==='tv'?S.spoken.series:S.spoken.movies;
+      if(target.some(x=>Number(x.id)===id))target.splice(target.findIndex(x=>Number(x.id)===id),1);
+      else target.push({id,name});
+    }
+    S.query='';S.results=[];S.status='';S.statusErr=false;
+    focusInputAfterRender=true;saveDraft();render();
+  });
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+    const [key,id]=b.dataset.rm.split('|');
+    const arr=S.spoken[key];if(!arr)return;
+    const i=arr.findIndex(x=>String(x.id)===String(id));
+    if(i>=0)arr.splice(i,1);
+    saveDraft();render();
+  });
+  if(focusInputAfterRender){
+    focusInputAfterRender=false;
+    try{const q=el.querySelector('#q');q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length);}catch(e){}
+  }
+}
+async function doSearch(){
+  if(S.searching)return;
+  const tokens=splitQuery(S.query);
+  if(!tokens.length){setStatus('先输入关键词，再点「搜索 ▶」或按回车');return;}
+  const tab=S.inputTab,kind=searchKind(tab);
+  S.searching=true;setStatus('正在搜索…');renderDots();
+  try{
+    const merged=[],seen=new Set();
+    for(const tk of tokens.slice(0,4)){
+      const d=await post('/v1/taste/search',{q:tk,kind,lang:'zh'});
+      filterGroups(d,tab).forEach(it=>{
+        const key=String(it.id||it.tmdb_id||'');
+        if(key&&!seen.has(key)){seen.add(key);merged.push(it);}
+      });
+    }
+    S.results=merged.slice(0,24);
+    S.searching=false;
+    if(!S.results.length)setStatus('没搜到，换个更短的片名或人名试试',true);
+    else{S.status='';S.statusErr=false;}
+  }catch(e){
+    S.searching=false;setStatus('搜索服务暂时不可用，可换个关键词再试',true);
+  }
+  render();
+}
+
+// ---------- ⑥ 猜片与偏好评价 ----------
+function fbOf(mid){return S.feedback.find(x=>Number(x.movie_id)===Number(mid));}
+function recordAnswer(c,opt){
+  const mid=Number(c.id);if(!(mid>0))return;
+  const idx=S.feedback.findIndex(x=>Number(x.movie_id)===mid);
+  const o=idx>=0?S.feedback[idx]:{movie_id:mid,slot_type:c.slot_type||'discovery',in_list:!!c.in_list,
+    outside_trigger:c.outside_trigger||'',signal:'unknown',title:c.title||''};
+  if(opt&&opt.signal!=null)o.signal=opt.signal;
+  if(opt&&typeof opt.watched==='boolean')o.watched=opt.watched;
+  if(idx<0)S.feedback.push(o);else S.feedback[idx]=o;
+  saveDraft();
+}
+async function ensureCandidates(){
+  if(S.loadingCand||S.candidates.length)return;
+  S.loadingCand=true;S.loadErr='';renderDots();render();
+  try{
+    const d=await post('/v1/taste/candidates',profileBody());
+    S.candidates=Array.isArray(d.items)?d.items:[];
+    S.candIdx=Math.max(0,Math.min(S.candIdx,S.candidates.length?S.candidates.length-1:0));
+  }catch(e){S.loadErr=e.message||'候选暂时没能加载';}
+  S.loadingCand=false;
+  if(S.step===6)render();
+}
+function creditsLine(c){
+  const cr=(c&&c.credits)||{};
+  const line=(label,arr)=>Array.isArray(arr)&&arr.length?`${label}：${arr.slice(0,4).join('、')}`:'';
+  return [line('导演',cr.director),line('编剧',cr.writer),line('演员',cr.actor)].filter(Boolean).join('  ·  ');
+}
+function renderGuess(el){
+  if(S.loadingCand&&!S.candidates.length){
+    el.innerHTML=head('6/6 · 猜片与偏好评价')+`<div class="card muted">正在准备候选…</div>${statusHTML()}`;return;
+  }
+  if(S.loadErr&&!S.candidates.length){
+    el.innerHTML=head('6/6 · 猜片与偏好评价')+`<div class="card"><div class="err">${esc(S.loadErr)}</div><button class="btn" id="retry-cand" style="margin-top:12px">重试</button></div>${statusHTML()}`;
+    el.querySelector('#retry-cand').onclick=()=>{S.loadErr='';ensureCandidates();};
+    return;
+  }
+  if(S.saved){
+    el.innerHTML=head('6/6 · 猜片与偏好评价')+`<div class="card"><div class="status">口味档案已保存，推荐已按新画像更新</div></div>`;return;
+  }
   if(!S.candidates.length){
-    try{
-      const d=await post('/v1/taste/candidates',{...profileJSON(),token:S.token});
-      S.candidates=d.items||[];S.candIndex=0;saveDraft();
-    }catch(e){el.innerHTML=`<div class="step-head"><div class="kicker">⑤ 猜几部给你看看</div><h1>候选暂时没能加载</h1></div><div class="card"><div class="err">${esc(e.message)}</div><button class="btn" id="retry-cand">重试</button></div>`;$('#retry-cand').onclick=()=>renderStep5(el);return;}
-  }
-  drawCandidate(el);
-}
-function drawCandidate(el){
-  if(S.candIndex>=S.candidates.length){
-    el.innerHTML=`<div class="step-head"><div class="kicker">⑤ 猜几部给你看看</div><h1>已经看完候选了</h1><p>你判断了 ${S.feedback.length} 部，其中 ${S.feedback.filter(x=>x.signal==='unknown').length} 部记为「还没看过」，不会被当成「一般般」。</p></div><div class="card"><button class="btn" id="cand-back">回看上一部</button></div>`;
-    $('#cand-back').onclick=()=>{S.candIndex=Math.max(0,S.candidates.length-1);saveDraft();drawCandidate(el);};
+    el.innerHTML=head('6/6 · 猜片与偏好评价')+`<div class="card muted">暂时没有可猜的片子</div><button class="btn" id="retry-cand" style="margin-top:12px">重试</button>${statusHTML()}`;
+    el.querySelector('#retry-cand').onclick=()=>{S.candidates=[];ensureCandidates();};
     return;
   }
-  const x=S.candidates[S.candIndex];
-  el.innerHTML=`<div class="step-head"><div class="kicker">⑤ 猜几部给你看看 · 第 ${S.candIndex+1} / ${S.candidates.length} 部</div><h1>这部合你的口味吗？</h1></div>
-  <div class="card"><div class="candidate">
-    ${x.poster?`<img src="${esc(x.poster)}" alt="">`:'<img alt="">'}
-    <div style="flex:1;min-width:0"><h2>${esc(x.title)}</h2><div class="hint">${esc(x.year||'年份未标注')} · ${esc((x.genres||[]).slice(0,3).join(' / ')||'类型未标注')}</div>
-      <div class="reason">${esc(x.reason||'我们想请你判断它是否合你的口味。')}</div>
-      <div class="tags">${(x.source_tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-      <div class="verdicts">${[['like','喜欢'],['dislike','不喜欢'],['neutral','一般般'],['unknown','还没看过，说不好']].map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('')}</div>
-      <div class="progress-note">${S.feedback.length&&S.feedback.length%5===0?'已经记下 '+S.feedback.length+' 部，可以继续，也可以随时结束。':''}</div>
-      ${S.undo.length?'<button class="link" id="undo">撤销上一条</button>':''}
-    </div></div></div>`;
-  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
-    if(b.classList.contains('confirm'))return;
-    b.classList.add('confirm');await sleep(200);
-    S.feedback.push({id:x.id,title:x.title,slot_type:x.slot_type,in_list:x.in_list,outside_trigger:x.outside_trigger,signal:b.dataset.v});
-    S.undo.push(true);S.candIndex++;saveDraft();drawCandidate(el);renderDots();
+  if(S.candIdx>=S.candidates.length){
+    const unknown=S.feedback.filter(x=>x.signal==='unknown').length;
+    el.innerHTML=head('6/6 · 猜片与偏好评价')+
+      `<div class="card"><div class="status">已评价 ${S.feedback.length} 部，其中 ${unknown} 部记为「跳过 / 不认识」，不会被当成「一般般」。</div>
+       <button class="btn primary" id="submit-last" style="margin-top:14px">提交口味档案</button></div>${statusHTML()}`;
+    const b=el.querySelector('#submit-last');b.disabled=S.busy;b.onclick=()=>submitProfile();
+    return;
+  }
+  const c=S.candidates[S.candIdx];
+  const fb=fbOf(c.id);
+  const sig=fb?fb.signal:'';
+  const watched=(fb&&typeof fb.watched==='boolean')?fb.watched:null;
+  const rateLabel=RATING_LABEL[sig]||(sig==='unknown'?'跳过':'未设置');
+  const watchedLabel=watched===true?'看过了':(watched===false?'没看过':'未设置');
+  const sub=[Number(c.year)>0?String(c.year):'',Number(c.score)>0?Number(c.score).toFixed(1):'',c.slot_type||''].filter(Boolean).join(' · ');
+  const crew=creditsLine(c);
+  el.innerHTML=head('6/6 · 猜片与偏好评价','点选即提交 · 可跳过（不认识 / 不评价）')+
+    `<div class="card">
+      <div class="cand">
+        <div class="poster">${c.poster?`<img src="${esc(c.poster)}" alt="">`:''}</div>
+        <div class="meta">
+          <h2>${esc(c.title||'')}</h2>
+          <div class="sub">${esc(sub)}</div>
+          <div class="idx">${S.candIdx+1} / ${S.candidates.length}</div>
+          ${c.overview?`<div class="ov">${esc(c.overview)}</div>`:''}
+          ${crew?`<div class="crew">${esc(crew)}</div>`:''}
+        </div>
+      </div>
+      <div class="qblock">
+        <div class="qlabel">喜欢吗？<span class="qval ${sig&&sig!=='unknown'?'set':''}">${esc(rateLabel)}</span></div>
+        <div class="rate-row">${RATINGS.map(([v,ar,l])=>`<button class="rate ${sig===v?'sel':''}" data-rate="${v}"><span class="ar">${ar}</span>${sig===v?'✓ ':''}${esc(l)}</button>`).join('')}</div>
+        <div class="skiprow"><button class="skip ${sig==='unknown'?'sel':''}" data-skip="1">跳过（不认识 / 不评价）</button></div>
+      </div>
+      <div class="qblock">
+        <div class="qlabel">看过吗？<span class="qval ${watched!==null?'set':''}">${esc(watchedLabel)}</span></div>
+        <div class="rate-row two">
+          <button class="rate ${watched===true?'sel':''}" data-watched="1">${watched===true?'✓ ':''}看过了</button>
+          <button class="rate ${watched===false?'sel':''}" data-watched="0">${watched===false?'✓ ':''}没看过</button>
+        </div>
+      </div>
+    </div>${statusHTML()}`;
+  el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.rate;
+    const cur=fbOf(c.id);
+    // 同项再点取消评价（对齐 TV 四向：同项再点 = 取消/跳过）
+    recordAnswer(c,{signal:(cur&&cur.signal===v)?'unknown':v});
+    S.status='';S.statusErr=false;render();
   });
-  const ub=$('#undo');if(ub)ub.onclick=()=>{
-    if(!S.undo.length||S.candIndex===0)return;
-    S.undo.pop();S.candIndex--;S.feedback.pop();saveDraft();drawCandidate(el);renderDots();
-  };
+  el.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{recordAnswer(c,{signal:'unknown'});S.status='';S.statusErr=false;render();});
+  el.querySelectorAll('[data-watched]').forEach(b=>b.onclick=()=>{
+    recordAnswer(c,{watched:b.dataset.watched==='1'});S.status='';S.statusErr=false;render();
+  });
+}
+function advance(){
+  const c=S.candidates[S.candIdx];
+  if(c&&!fbOf(c.id))recordAnswer(c,{signal:'unknown'});
+  S.candIdx++;saveDraft();render();renderDots();
+  try{$('main').scrollTop=0}catch(e){}
+}
+async function submitProfile(){
+  if(S.busy)return;
+  if(!S.ageBand){S.step=2;setStatus('请先选择年龄段',true);saveDraft();render();return;}
+  const c=S.candidates[S.candIdx];
+  if(c&&!fbOf(c.id))recordAnswer(c,{signal:'unknown'});
+  S.busy=true;setStatus('正在提交…');renderDots();
+  try{
+    const d=await post('/v1/taste/profile',profileBody());
+    if(!d.ok&&d.error)throw new Error(d.error);
+    S.busy=false;S.saved=true;S.status='口味档案已保存，推荐已按新画像更新';S.statusErr=false;
+    clearDraft();render();
+    setTimeout(()=>{location.href='index.html';},900);
+  }catch(e){S.busy=false;setStatus(e.message||'提交失败，请稍后再试',true);render();}
 }
 
-function renderStep6(el){
-  const p=profileJSON();
-  const genreNames=Object.fromEntries(S.opts.genres.map(x=>[x.id,x.name]));
-  const stName=Object.fromEntries(S.opts.strengths.map(x=>[x.value,x.name]));
-  const covName=Object.fromEntries(S.opts.coverages.map(x=>[x.value,x.name]));
-  const gs=p.preferred_directions.genres.filter(x=>x.strength!=='dislike').map(x=>genreNames[x.genre_id]).join('、')||'还没想好';
-  const gd=p.preferred_directions.genres.filter(x=>x.strength==='dislike').map(x=>genreNames[x.genre_id]).join('、');
-  const people=[...p.spoken_likes.actors,...p.spoken_likes.directors];
-  const peopleLine=people.length?people.map(x=>x.coverage?`${x.name}（${covName[x.coverage]}）`:`${x.name}（熟悉程度还没选，我们会按「看过一部分」处理，不降权）`).join('、'):'没有点名影人，验证位为 0，不会替你推断';
-  const movies=p.spoken_likes.movies.length;
-  const series=p.spoken_likes.series.length;
-  const unknown=p.session_meta.unknown_count;
-  const judged=p.session_meta.feedback_count;
-  // v1.45：按原因汇总，让用户看到「为什么喜欢」已被记下。
-  const reasonCount={};
-  (p.like_reasons||[]).forEach(lr=>(lr.reasons||[]).forEach(r=>{reasonCount[r]=(reasonCount[r]||0)+1;}));
-  const reasonLine=Object.keys(reasonCount).length
-    ?Object.entries(reasonCount).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${REASON_LABEL[r]||r} ${n}`).join('、')
-    :'还没说，跳过也不影响推荐';
-  el.innerHTML=`<div class="step-head"><div class="kicker">⑥ 你的观影口味小档案</div><h1>这是你刚才告诉我们的</h1><p>测试结果会进入你的用户数据：说出口的喜欢与判断写入显式标记，猜片反馈单独保存，不会被后续判断回溯削弱。</p></div>
-  <div class="card summary">
-    <div class="line">你喜欢的题材：<b>${esc(gs)}</b> <button class="link" data-edit="3">修改</button></div>
-    ${gd?`<div class="line">你不喜欢的题材：<b>${esc(gd)}</b>（这些类型的作品不会推荐给你） <button class="link" data-edit="3">修改</button></div>`:''}
-    <div class="line">你提到的电影：已确认 <b>${movies}</b> 部；这些片子不会再出现在猜片里。 <button class="link" data-edit="2">修改</button></div>
-    <div class="line">你喜欢的电视剧：${series?`<b>${series}</b> 部，已记进剧集口味。`:'还没填，会根据你的电影偏好推断（例如喜欢《偷天陷阱》这类犯罪 / 悬疑片，会推荐《绝命毒师》《绝命律师》；喜欢喜剧则推荐《老友记》）。'} <button class="link" data-edit="2">${series?'修改':'去补充'}</button></div>
-    <div class="line">你喜欢这些作品的缘由：<b>${esc(reasonLine)}</b> <button class="link" data-edit="2">修改</button></div>
-    <div class="line">你提到的人：${esc(peopleLine)} <button class="link" data-edit="2">修改</button></div>
-    <div class="line">想看的国家 / 地区：<b>${esc(S.opts.countries.filter(c=>S.countries.includes(c.value)).map(c=>c.name).join('、')||'未选择，可跳过')}</b> <button class="link" data-edit="4">修改</button></div>
-    <div class="line">猜片判断：${judged} 部，其中 <b>${unknown}</b> 部「还没看过」，这部分不会当成「一般」。 <button class="link" data-edit="5">修改</button></div>
-  </div>
-  // v1.46：底部只留一个主操作「完成并返回首页」——保存成功即回首页，不再有
-  // 「已保存 / 返回品味首页 / 完成」多按钮啰嗦重复、点了没反应的误会。
-  <div class="card"><div class="err hidden" id="save-err"></div><button class="btn primary" id="save-taste">完成并返回首页</button><button class="btn" id="retest" style="margin-left:8px">重新测试</button></div>`;
-  // v1.33：从确认页点「修改」进入某步，标记来源；改完点下一步直接回确认页，不再走完整流程。
-  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{S.editFromSummary=true;go(Number(b.dataset.edit));});
-  $('#save-taste').onclick=async()=>{
-    const btn=$('#save-taste'),err=$('#save-err');btn.disabled=true;btn.textContent='正在保存…';err.classList.add('hidden');
-    try{
-      await post('/v1/taste/profile',{...p,token:S.token});
-      clearDraft();
-      location.href='index.html'; // v1.46：完成即回首页
-    }catch(e){err.textContent=e.message;err.classList.remove('hidden');btn.disabled=false;btn.textContent='完成并返回首页';}
-  };
-  $('#retest').onclick=()=>{clearDraft();location.href='taste-test.html?edit=new'+(S.token?'&t=1':'');};
-}
-
+// ---------- 底部 / 顶部按钮 ----------
 $('#next').onclick=()=>{
-  if(S.step===1&&!S.demo.age_band)return;
-  if(S.step===5&&S.feedback.length<3)return;
-  if(S.step===6)return;
-  // v1.33：从确认页点「修改」进来后，改完直接回确认页，不再走完整测试流程。
-  if(S.editFromSummary){
-    S.editFromSummary=false;
-    // renderStep6 每次都用 profileJSON() 从 S 重新生成，直接回第6步即拿到修改后的结果。
-    go(6);
-    return;
+  if(S.step===1){if(!S.gender)return;S.step=2;saveDraft();render();return;}
+  if(S.step===2){if(!S.ageBand)return;S.step=3;saveDraft();render();return;}
+  if(S.step===3){S.step=4;S.status='';saveDraft();render();return;}
+  if(S.step===4){S.step=5;S.status='';saveDraft();render();return;}
+  if(S.step===5){if(S.searching)return;S.query='';S.results=[];S.status='';S.step=6;S.candidates=[];S.candIdx=0;saveDraft();render();ensureCandidates();return;}
+  if(S.step===6){
+    if(S.busy||S.saved||S.loadingCand)return;
+    const last=S.candidates.length&&S.candIdx+1>=S.candidates.length;
+    if(last||S.candIdx>=S.candidates.length)submitProfile();else advance();
   }
-  // v1.30：第2步底部「下一步/下一项」——未到最后一种时只切到下一类（电影→剧→演员→导演），
-  // 最后一种才真正进入第3步。移除卡片内重复的「下一项」按钮后，此处为唯一推进入口。
-  if(S.step===2&&S.spokenStage<SPEAK_GROUPS.length-1){
-    S.reasonFor=null;S.spokenStage++;saveDraft();render();
-    return;
-  }
-  if(S.step===2)S.spokenStage=SPEAK_GROUPS.length;
-  go(S.step+1);
 };
-// v1.33：第2步内「上一步」退回上一个影人类别（导演→演员→电视剧→电影），而不是跳回性别年龄。
-$('#prev').onclick=()=>{
-  if(S.step===2&&S.spokenStage>0){S.reasonFor=null;S.spokenStage--;saveDraft();render();return;}
-  go(S.step-1);
-};
-$('#leave').onclick=()=>{saveDraft();location.href='index.html';};
+$('#prev').onclick=()=>goPrev();
+$('#back-btn').onclick=()=>{if(S.step>1)goPrev();else leave();};
 
 async function init(){
   loadDraft();
-  if(!S.token){$('#stage').innerHTML='<div class="card"><h2>请先登录</h2><p class="hint">偏好测试属于你的账号数据，登录后才能保存。</p><button class="btn primary" id="need-login">去登录</button></div>';$('#need-login').onclick=()=>{location.href='index.html';};return;}
-  // v1.30 提速：选项与旧档案两个请求并行拉取（原本串行，Worker 冷启动时代价翻倍）。
-  // 两个请求互不依赖：options 填下拉选项，profile 只在 edit≠new 时回填草稿。
-  const [optsRes, profileRes]=await Promise.allSettled([
-    api('/v1/taste/options'),
-    api('/v1/taste/profile?token='+encodeURIComponent(S.token))
-  ]);
-  if(optsRes.status==='fulfilled'){
-    S.opts=optsRes.value;
-    // v0.8.1：题材是故事类型，不是电影/电视这种载体。
-    // 18=Drama 显示为「剧情片」并标注英文；10770=TV Movie 属载体，从题材列表移除。
-    if(S.opts&&Array.isArray(S.opts.genres)){
-      S.opts.genres=S.opts.genres.filter(g=>Number(g.id)!==10770).map(g=>
-        Number(g.id)===18?{...g,name:'剧情片 · Drama'}:g);
-    }
-  }else{
-    $('#stage').innerHTML='<div class="card err">选项加载失败：'+esc(optsRes.reason&&optsRes.reason.message||'')+'</div>';return;
+  if(!S.token){
+    $('#stage').innerHTML='<div class="card"><h2 style="margin:0 0 8px">请先登录</h2><div class="hint">口味测试属于你的账号数据，登录后才能保存。</div><button class="btn primary" id="need-login" style="margin-top:14px">去登录</button></div>';
+    $('#need-login').onclick=()=>{location.href='index.html';};
+    $('#prev').classList.add('hidden');$('#next').classList.add('hidden');$('#back-btn').innerText='返回';
+    return;
   }
-  if(profileRes.status==='fulfilled'){
-    const d=profileRes.value;
-    if(d.profile&&Q.get('edit')!=='new'){
-      const p=d.profile;
-      S.demo=p.demographics||S.demo;S.spoken=p.spoken_likes||S.spoken;if(!S.spoken.series)S.spoken.series=[];
-      // v1.45：后端把电影/剧集存成纯 id 数字数组；回填时规范成 {id,...} 对象，
-      // 既能正确显示、保存，也方便把 like_reasons 挂回对应作品（兼容旧档案无 reasons）。
-      ['movies','series'].forEach(k=>{S.spoken[k]=(S.spoken[k]||[]).map(x=>
-        (x&&typeof x==='object')?x:{id:x,reasons:[]});});
-      (p.like_reasons||[]).forEach(lr=>{
-        const arr=lr&&lr.kind==='tv'?S.spoken.series:(lr&&lr.kind==='movie'?S.spoken.movies:null);
-        if(!arr||!Array.isArray(lr.reasons))return;
-        const it=arr.find(x=>String(x.id)===String(lr.id));
-        if(it)it.reasons=lr.reasons.slice();
-      });
-      S.genres=Object.fromEntries((p.preferred_directions?.genres||[]).map(x=>[String(x.genre_id),x.strength]));
-      S.genreSel=Object.keys(S.genres).filter(k=>S.genres[k]==='love');
-      S.countries=p.preferred_directions?.countries||[];
-      // v0.8.1：已有档案（含年龄/性别）即以旧值为缺省，直接从第 6 步小档案展示；
-      // 想重新测请带 ?edit=new 或点小档案里的「重新测试」。
-      if(d.profile)S.step=6;
-    }
+  let optsRes,profRes;
+  try{
+    [optsRes,profRes]=await Promise.all([
+      api('/v1/taste/options'),
+      api('/v1/taste/profile?token='+encodeURIComponent(S.token)).catch(()=>({profile:null}))
+    ]);
+  }catch(e){
+    $('#stage').innerHTML='<div class="card err">选项加载失败：'+esc(e.message||'')+'</div><button class="btn" id="retry-init" style="margin-top:12px">重试</button>';
+    const b=$('#retry-init');if(b)b.onclick=()=>init();
+    return;
   }
+  S.opts=optsRes||{};
+  const prof=profRes&&profRes.profile;
+  if(prof){
+    S.isRetake=true;
+    const demo=prof.demographics||{};
+    if(!S.gender&&demo.gender)S.gender=demo.gender;
+    if(!S.ageBand&&demo.age_band)S.ageBand=demo.age_band;
+    const dirs=prof.preferred_directions||{};
+    const gp={};
+    (dirs.genres||[]).forEach(x=>{const gid=Number(x.genre_id);const st=x.strength;if(gid>0&&(st==='love'||st==='dislike'))gp[String(gid)]=st;});
+    if(!Object.keys(S.genres).length&&Object.keys(gp).length)S.genres=gp;
+    if(!S.countries.length&&Array.isArray(dirs.countries))S.countries=dirs.countries.slice();
+    if(!S.draftLoaded){const start=Q.get('edit')==='new'?1:(S.ageBand?3:1);S.step=start;}
+  }
+  if(S.step===6&&S.draftLoaded&&S.candIdx>0&&!S.candidates.length){/* 候选重新拉取，仍从第 1 部继续 */}
   render();
+  if(S.step===6)ensureCandidates();
 }
 init();
 })();
