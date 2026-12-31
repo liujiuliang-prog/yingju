@@ -170,7 +170,7 @@ internal fun MarkSection(
     }
 }
 
-/** 观看两选一（偏好与看过分开）：← 看过了 / → 没看过；OK 确认；BACK / 跳过 = 不评价（测试页） */
+/** 观看两选一（偏好与看过分开）：← 看过了 / → 没看过，OK 或再次左键确认；BACK / 跳过 = 不评价 */
 @Composable
 private fun WatchedDialog(
     current: Boolean?,
@@ -179,10 +179,17 @@ private fun WatchedDialog(
     showSkip: Boolean = false,
     onSkip: () -> Unit = {},
 ) {
-    val options = listOf(true, false)
-    val labels = listOf(t("watched_yes"), t("watched_no"))
     var selected by remember(current) { mutableStateOf(current ?: true) }
-    val centerReq = remember { FocusRequester() }
+    val yesReq = remember { FocusRequester() }
+    val noReq = remember { FocusRequester() }
+    val skipReq = remember { FocusRequester() }
+    var skipFocused by remember { mutableStateOf(false) }
+    var anyOptionFocused by remember { mutableStateOf(false) }
+
+    fun moveTo(value: Boolean) {
+        selected = value
+        runCatching { (if (value) yesReq else noReq).requestFocus() }
+    }
 
     Dialog(
         onDismissRequest = { if (showSkip) onSkip() else onCancel() },
@@ -194,15 +201,13 @@ private fun WatchedDialog(
                 .clip(RoundedCornerShape(16.dp))
                 .background(TvSpec.Panel)
                 .padding(24.dp)
-                .focusRequester(centerReq)
-                .focusable()
                 .onPreviewKeyEvent { ev ->
                     if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
                         onConfirm(selected); true
                     } else when (ev.key) {
-                        Key.DirectionLeft -> { selected = true; true }
-                        Key.DirectionRight -> { selected = false; true }
+                        Key.DirectionLeft -> { moveTo(true); true }
+                        Key.DirectionRight -> { moveTo(false); true }
                         Key.Enter -> { onConfirm(selected); true }
                         Key.Back -> { if (showSkip) onSkip() else onCancel(); true }
                         else -> false
@@ -214,54 +219,102 @@ private fun WatchedDialog(
             Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
             Text(t("watched_hint"), color = TvSpec.Dim, fontSize = fs(16f))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                labels.forEachIndexed { idx, label ->
-                    val value = options[idx]
-                    val isSel = selected == value
-                    val shape = RoundedCornerShape(999.dp)
-                    Box(
-                        Modifier
-                            .widthIn(min = 160.dp)
-                            .clip(shape)
-                            // 选中态只用底色 + 文字色 + 勾选标记，不与焦点环同形态描边
-                            .background(if (isSel) TvSpec.Accent.copy(alpha = 0.16f) else TvSpec.Card)
-                            .border(1.dp, TvSpec.Border, shape)
-                            .graphicsLayer { val s = if (isSel) 1.05f else 1f; scaleX = s; scaleY = s }
-                            .testTag("mark_watched_opt_$value")
-                            .clickable { onConfirm(value) }
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            (if (isSel) "✓ " else "") + label,
-                            color = if (isSel) TvSpec.AccentLight else TvSpec.Text,
-                            fontSize = fs(20f),
-                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
-                    }
-                }
+                WatchedCell(
+                    label = t("watched_yes"),
+                    value = true,
+                    selected = selected,
+                    requester = yesReq,
+                    testTag = "mark_watched_opt_true",
+                    onFocused = { selected = true; anyOptionFocused = true },
+                    onClick = { onConfirm(true) },
+                )
+                WatchedCell(
+                    label = t("watched_no"),
+                    value = false,
+                    selected = selected,
+                    requester = noReq,
+                    testTag = "mark_watched_opt_false",
+                    onFocused = { selected = false; anyOptionFocused = true },
+                    onClick = { onConfirm(false) },
+                )
             }
             if (showSkip) {
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(TvSpec.Card)
-                        .border(1.dp, TvSpec.Border, RoundedCornerShape(999.dp))
-                        .clickable { onSkip() }
+                        .background(if (skipFocused) TvSpec.FocusBg else TvSpec.Card)
+                        .border(
+                            width = if (skipFocused) 2.dp else 1.dp,
+                            color = if (skipFocused) TvSpec.FocusOutline else TvSpec.Border,
+                            shape = RoundedCornerShape(999.dp),
+                        )
+                        .focusRequester(skipReq)
+                        .onFocusChanged { skipFocused = it.isFocused }
+                        .clickableTvRequester { onSkip() }
                         .padding(horizontal = 22.dp, vertical = 9.dp)
                         .testTag("watched_skip"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(t("taste_skip"), color = TvSpec.Dim, fontSize = fs(16f))
+                    Text(
+                        t("taste_skip"),
+                        color = if (skipFocused) TvSpec.FocusText else TvSpec.Dim,
+                        fontSize = fs(16f),
+                    )
                 }
             }
         }
     }
     LaunchedEffect(Unit) {
-        repeat(6) {
-            runCatching { centerReq.requestFocus() }
+        for (i in 0 until 6) {
+            if (anyOptionFocused) break
+            runCatching { (if (selected) yesReq else noReq).requestFocus() }
             kotlinx.coroutines.delay(40)
         }
+    }
+}
+
+@Composable
+private fun WatchedCell(
+    label: String,
+    value: Boolean,
+    selected: Boolean,
+    requester: FocusRequester,
+    testTag: String,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+) {
+    val isSel = selected == value
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        Modifier
+            .widthIn(min = 160.dp)
+            .clip(shape)
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
+            .testTag(testTag)
+            .focusRequester(requester)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .clickableTvRequester(onClick = onClick)
+            .semantics { this.selected = isSel }
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            (if (isSel) "✓ " else "") + label,
+            color = if (focused) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (focused || isSel) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 

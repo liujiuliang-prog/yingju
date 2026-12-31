@@ -302,4 +302,142 @@ class Two49TvSpecTest {
         assertEquals("y", singlePick)
     }
 
+    @Test
+    fun pointerOnlyMouseCompletesGuessChipsWithTwoStepClicks() {
+        var rating: String? = null
+        var watched: Boolean? = null
+        var skips = 0
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                CompositionLocalProvider(LocalTvInputMode provides TvInputMode.Pointer) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) {
+                        GuessMarkChips(
+                            state = null,
+                            watched = null,
+                            isLoggedIn = true,
+                            onRating = { rating = it },
+                            onWatched = { watched = it },
+                            onSkip = { skips += 1 },
+                            onLoginRequired = {},
+                            sectionKey = "pointer_test",
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // 首次左键只把焦点移到胶囊，不打开弹层；再次左键才打开
+        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+        rule.onNodeWithTag("guess_like_q").assertIsFocused()
+        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
+
+        // 弹层内：首次左键只移焦/选中（白环跟随），不提交；再次左键才是确认
+        rule.onNodeWithTag("fourway_opt_favorite").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(null, rating)
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
+        rule.onNodeWithTag("fourway_opt_favorite").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("favorite", rating)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+
+        // 看过吗：两段左键打开 → 首次点「没看过」只移焦 → 再次点确认
+        rule.onNodeWithTag("guess_watched_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("guess_watched_q").assertIsFocused()
+        rule.onNodeWithTag("guess_watched_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(null, watched)
+        rule.onNodeWithTag("mark_watched_opt_false").assertIsFocused()
+        rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(false, watched)
+        assertEquals("favorite", rating)
+        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
+
+        // 跳过按钮同样两段确认，且不改写已有评价
+        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_skip").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(0, skips)
+        rule.onNodeWithTag("fourway_skip").assertIsFocused()
+        rule.onNodeWithTag("fourway_skip").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(1, skips)
+        assertEquals(false, watched)
+    }
+
+    @Test
+    fun pointerOnlyMousePicksMultipleFilterOptionsAndClosesWithDone() {
+        var genrePick by mutableStateOf(setOf<String>("a"))
+        var dropdownSeen = true
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                CompositionLocalProvider(LocalTvInputMode provides TvInputMode.Pointer) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) {
+                        CompactFilterBar(
+                            dimensions = listOf(
+                                FilterDimension(
+                                    key = "genre", label = "题材",
+                                    summary = if (genrePick.isEmpty()) "全部" else genrePick.size.toString(),
+                                    options = listOf(
+                                        FilterOption("动作", "a"),
+                                        FilterOption("喜剧", "b"),
+                                        FilterOption("科幻", "c"),
+                                    ),
+                                    selectedValues = genrePick, singleSelect = false,
+                                    onPick = { v -> genrePick = if (v in genrePick) genrePick - v else genrePick + v },
+                                ),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // 胶囊首次左键只落焦，再次左键才展开
+        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
+        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+
+        // 选项首次左键只落焦不切换；再次左键才确认多选；下拉保持展开
+        rule.onNodeWithTag("filter_genre_opt_b").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(setOf("a"), genrePick)
+        rule.onNodeWithTag("filter_genre_opt_b").assertIsFocused()
+        rule.onNodeWithTag("filter_genre_opt_b").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(setOf("a", "b"), genrePick)
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+
+        rule.onNodeWithTag("filter_genre_opt_c").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_genre_opt_c").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(setOf("a", "b", "c"), genrePick)
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+
+        // 「完成」同样两段确认：首次只移焦，再次左键收起
+        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
+    }
 }

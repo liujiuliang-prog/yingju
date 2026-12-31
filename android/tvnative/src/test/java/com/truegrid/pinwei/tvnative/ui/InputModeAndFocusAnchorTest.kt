@@ -38,8 +38,8 @@ import org.robolectric.annotation.Config
  * 《TV 端应用输入交互与焦点管理规范》3.1 / 3.2 / 3.3 + 铁律二回归：
  * - 3.1 输入模式仲裁键码集合（方向键/OK/返回/标准键盘，排除音量与媒体键）
  * - 3.2 飞鼠 Deadzone 防抖（1~3px 微抖不打断遥控器；>8px 或窗口内累计越阈才切 Pointer）
- * - 铁律二 Dpad / Pointer 点击未聚焦控件时，同一次点击完成 Focus 迁移 + Click（禁止两段式），
- *   之后方向键从该处继续寻址
+ * - 铁律二 Dpad 点击未聚焦控件时同一次完成 Focus 迁移 + Click；
+ *   Pointer（鼠标/空鼠）首次左键只迁移焦点，再次左键才执行；两者各自都能独立操作
  * - 3.3 弹窗焦点记忆与精准还焦、底层按键屏蔽
  */
 @RunWith(AndroidJUnit4::class)
@@ -155,7 +155,7 @@ class InputModeAndFocusAnchorTest {
     }
 
     @Test
-    fun pointerModeSingleClickMigratesFocusAndExecutes() {
+    fun pointerModeFirstClickFocusesSecondClickExecutes() {
         var clicksA = 0
         var clicksB = 0
         rule.setContent {
@@ -181,24 +181,28 @@ class InputModeAndFocusAnchorTest {
             }
         }
         rule.waitForIdle()
-        // Pointer 左键一次点击即完成焦点迁移 + 执行（不许第一下只落焦）
+        // 首次左键：只迁移唯一焦点，不执行
+        rule.onNodeWithTag("btn_a").performClick()
+        rule.waitForIdle()
+        assertEquals(0, clicksA)
+        rule.onNodeWithTag("btn_a").assertIsFocused()
+        // 再次左键才是确认
         rule.onNodeWithTag("btn_a").performClick()
         rule.waitForIdle()
         assertEquals(1, clicksA)
-        rule.onNodeWithTag("btn_a").assertIsFocused()
-        // 直接点未聚焦的 B 同样一步到位
+
+        // 点未聚焦的 B：首次同样只落焦，不执行
+        rule.onNodeWithTag("btn_b").performClick()
+        rule.waitForIdle()
+        assertEquals(0, clicksB)
+        rule.onNodeWithTag("btn_b").assertIsFocused()
         rule.onNodeWithTag("btn_b").performClick()
         rule.waitForIdle()
         assertEquals(1, clicksB)
-        rule.onNodeWithTag("btn_b").assertIsFocused()
         assertEquals(
             1,
             rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().size,
         )
-        // 参数可锚点但仍为一次点击生效
-        rule.onNodeWithTag("btn_a").performClick()
-        rule.waitForIdle()
-        assertEquals(2, clicksA)
     }
 
     @Test

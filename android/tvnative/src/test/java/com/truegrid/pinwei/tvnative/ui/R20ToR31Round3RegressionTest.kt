@@ -328,9 +328,13 @@ class R20ToR31Round3RegressionTest {
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
-        rule.onNodeWithTag("fourway_opt_dislike").performClick()
+        // 方向键 ← 选中「不喜欢」并迁移焦点，不立即提交
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
+        )
         rule.waitForIdle()
-        assertEquals("unset", rating) // 仅方向选中，不写库
+        assertEquals("unset", rating)
+        rule.onNodeWithTag("fourway_opt_dislike").assertIsFocused()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER))
         )

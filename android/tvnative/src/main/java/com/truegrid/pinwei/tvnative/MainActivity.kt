@@ -135,8 +135,26 @@ class MainActivity : ComponentActivity() {
      * 飞鼠静置 1~3px 微抖不打断遥控器；滚轮是明确指针输入，直接切 Pointer。
      * 只切模式，不消费事件（返回 super），不影响焦点树与点击。
      */
+    /** 鼠标右键 = 系统返回：先收起筛选下拉/关闭弹窗/逐层回退，不直接退出应用 */
+    private fun handleMouseSecondaryClick(event: MotionEvent): Boolean {
+        // minSdk 21 兼容：用 buttonState（API 14+）判断右键按下，不调用 API 23 的 actionButton
+        if (event.action == MotionEvent.ACTION_BUTTON_PRESS &&
+            (event.buttonState and MotionEvent.BUTTON_SECONDARY) != 0
+        ) {
+            onBackPressedDispatcher.onBackPressed()
+            return true
+        }
+        return false
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (handleMouseSecondaryClick(ev)) return true
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun onGenericMotionEvent(event: MotionEvent?): Boolean {
         if (event != null) {
+            if (handleMouseSecondaryClick(event)) return true
             when (event.action) {
                 MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER ->
                     inputVm.reportPointerMove(event.x, event.y)
