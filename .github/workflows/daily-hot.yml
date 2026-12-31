@@ -13,7 +13,7 @@ name: 影视荐 · 每日热播 / 热搜快照（独立链路）
 on:
   schedule:
     # UTC 16:10 = 北京时间次日 00:10（比电影库日更晚 10 分钟，错开避免同一分钟抢配额）
-    - cron: '10 16 * * *'
+    - cron: '10 4,10,16,22 * * *'  # 每 6 小时：北京 00:10/06:10/12:10/18:10
   workflow_dispatch:
 
 concurrency:
@@ -145,6 +145,21 @@ jobs:
           print('快照日期校验通过，全部为 %s' % today)
           PY
           python3 deploy/kv_upload.py --only hot,hot_search,charts
+
+      # 2026-12-31：Worker 的 CACHE["_hot"] 无 TTL，KV 更新后必须重载 Worker 才能生效。
+      # 上传成功后触发 deploy-worker.yml，保证前台 APP 随时看到最新热播。
+      - name: 触发 Worker 重载（刷新内存缓存 _hot）
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy-worker.yml/dispatches \
+            -d '{"ref":"main"}'
+          echo "已触发 deploy-worker.yml 重载"
 
       - name: 汇报本轮热播四组条数
         if: always()
