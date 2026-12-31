@@ -4452,6 +4452,7 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
     _codes = parse_reco_codes(region)
     _lcodes = parse_reco_langs(lang_codes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], by_id, _codes, _lcodes)
+    ctx["pools"] = _reco_filter_pools_admission(ctx["pools"], by_id, "movie")
     ex = set(int(x) for x in (exclude or []))
     # v1.21：batch_seed 真正参与选片——把筛选池中按质量序排在前 (batch_seed×20) 部的影片
     # 加入本轮排除，实现「池内顺序翻页」。旧实现 batch_seed 只进 meta，换批靠 exclude 碰运气，
@@ -4466,9 +4467,17 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
     RE.expand_like_reasons(sig, profile, ctx)
     rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
-    items = RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main")
+    items = _reco_exit_gate(
+        RE.to_items_curated(rig["items"], by_id, brief, dn, lang, zone="main"),
+        "movie", _codes, _lcodes)
     # 换一批入口：前端整批 exclude，这里不再做游标记数
     meta_out = dict(rig["meta"])
+    meta_out["total"] = len(items)
+    _bc = {}
+    for _it in items:
+        _bk = _it.get("bucket") or "hard"
+        _bc[_bk] = _bc.get(_bk, 0) + 1
+    meta_out["bucket_counts"] = _bc
     meta_out["batch_seed"] = int(batch_seed or 0)
     meta_out["curated_version"] = "curated_v1"
     return J({"items": items, "meta": meta_out,
@@ -4537,6 +4546,7 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     _codes = parse_reco_codes(region)
     _lcodes = parse_reco_langs(lang_codes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], ctx["by_id"], _codes, _lcodes)
+    ctx["pools"] = _reco_filter_pools_admission(ctx["pools"], ctx["by_id"], "tv")
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
@@ -4544,9 +4554,17 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     RE.expand_like_reasons(sig, profile, ctx)
     rig = _curated_with_recycle(ctx, sig, batch_seed)
     dn = domain_names(meta)
-    items = RE.to_items_curated(
-        rig["items"], ctx["by_id"], lambda m, d, l: work_brief(m, l), dn, lang, zone="main")
+    items = _reco_exit_gate(
+        RE.to_items_curated(
+            rig["items"], ctx["by_id"], lambda m, d, l: work_brief(m, l), dn, lang, zone="main"),
+        "tv", _codes, _lcodes)
     meta_out = dict(rig["meta"])
+    meta_out["total"] = len(items)
+    _bc = {}
+    for _it in items:
+        _bk = _it.get("bucket") or "hard"
+        _bc[_bk] = _bc.get(_bk, 0) + 1
+    meta_out["bucket_counts"] = _bc
     meta_out["batch_seed"] = int(batch_seed or 0)
     meta_out["curated_version"] = "curated_v1"
     return J({"items": items, "meta": meta_out,
@@ -4581,15 +4599,95 @@ LIB_TTL = 86400          # 库超过 24h 视为过期，下次推荐懒重建（
 FAVORITE_SIM_MIN = 6     # 有超爱种子时，24 部中相似档 ≥6 部来自超爱种子（liu 8223879346）
 
 
+# 2.54-15：推荐出口票数准入（liu 8258484296）
+# 沿用猜片池 vc<300 知名度门槛；综艺/动漫投票量天然偏低，按频道下调到 100，
+# 仍足以剔除 9.7~9.9 分但仅 10~18 票的假高分作品。
+_RECO_VC_MIN = {"movie": 300, "tv": 300, "variety": 100, "anime": 100}
+
+
+def _reco_cn_genres(m):
+    """兼容中文题材列表（推荐卡片 genres / 样本 genres_cn / JSON 字符串）。"""
+    out = set()
+    for key in ("genres", "genres_cn"):
+        v = m.get(key)
+        if isinstance(v, list):
+            out |= {str(x) for x in v}
+        elif isinstance(v, str):
+            try:
+                arr = json.loads(v)
+                if isinstance(arr, list):
+                    out |= {str(x) for x in arr}
+            except Exception:
+                pass
+    return out
+
+
+def _reco_channel_ok(m, kind):
+    """四频道硬隔离：按 genre_ids 与中文 genres 双判，动画归 anime、综艺/脱口秀/真人秀归 variety。"""
+    gids = set(int(x) for x in (m.get("genre_ids") or []) if str(x).isdigit())
+    cn = _reco_cn_genres(m)
+    is_anime = (16 in gids) or ("动画" in cn)
+    is_variety = bool(cn & {"脱口秀", "真人秀", "综艺"})
+    if kind == "anime":
+        return is_anime
+    if kind == "variety":
+        return is_variety
+    return not is_anime and not is_variety  # movie / tv(series)：均排除动画与综艺
+
+
+def _reco_admission_ok(m, kind):
+    """票数准入：过滤极低票数高分假作品，按频道下限。"""
+    try:
+        vc = int(m.get("vote_count") or 0)
+    except (TypeError, ValueError):
+        vc = 0
+    return vc >= _RECO_VC_MIN.get(kind, 300)
+
+
+def _reco_exit_gate(items, kind, codes=None, lcodes=None):
+    """2.54-14/15 推荐出口最后一道闸门：地区∩语言硬约束 + 四频道隔离 + 票数准入。
+
+    任何路径（池内/回收/影人/平替/大冒险/冷启动/用户库）都不得绕过；
+    允许少于 24 部，绝不用约束外或低质影片凑数。
+    """
+    out = []
+    for it in (items or []):
+        if not isinstance(it, dict):
+            continue
+        mid = abs(int(it.get("tmdb_id") or it.get("id") or 0))
+        if _cn_hidden(mid) or not _reco_redline_ok(it, kind, mid):
+            continue
+        if not _reco_admission_ok(it, kind):
+            continue
+        if codes and not _region_group_match(codes, it.get("region"), it.get("countries")):
+            continue
+        if lcodes and not reco_lang_match(lcodes, it):
+            continue
+        out.append(it)
+    return out
+
+
+def _reco_filter_pools_admission(pools, by_id, kind):
+    """把频道隔离与票数准入下推到候选池，避免低质影片先占满配额再被出口砍掉。"""
+    out = []
+    for p in pools:
+        m = by_id.get(int(p.get("id") or 0)) or {}
+        if not _reco_redline_ok(m, kind, int(p.get("id") or 0)):
+            continue
+        if not _reco_admission_ok(m, kind):
+            continue
+        out.append(p)
+    return out
+
+
 def _reco_redline_ok(m, kind, mid=0):
     """四条红线确定性闸门（合成后渲染前必过）：四频道硬隔离 / CN 合规 / 未来作品 / 假作品。"""
     if not isinstance(m, dict):
         return False
     if _cn_hidden(mid or m.get("id") or 0):
         return False
-    gids = set(int(x) for x in (m.get("genre_ids") or []) if str(x).isdigit())
-    if 16 in gids and kind in ("movie", "tv"):
-        return False  # 动画含成人向一律归 anime，不混入电影/电视剧
+    if not _reco_channel_ok(m, kind):
+        return False  # 2.54-15：genre_ids 与中文 genres 双判，动画/综艺不混入电影/剧集
     import datetime as _dt
     today = _dt.date.today().isoformat()
     for k in ("release_date", "first_air_date"):
@@ -4734,7 +4832,7 @@ def _lib_sig(uid, kind, lang, profile, taste, marks, prefs, learned=None, watche
         "marks": sorted((str(k), (v or {}).get("state") or "") for k, v in (marks or {}).items()),
         "prefs": prefs or {}, "learned": _learned_digest(learned),
         # v1.59：已观看纳入签名——标记「已观看」后库即时重建，一票否决不入库生效。
-        "watched": sorted(int(w) for w in (watched or set())), "v": "ulib7",
+        "watched": sorted(int(w) for w in (watched or set())), "v": "ulib8",
     }
     return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                   default=str).encode("utf-8")).hexdigest()
@@ -5167,16 +5265,14 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
 
         codes = parse_reco_codes(region)
         lcodes = parse_reco_langs(lang_codes)
+        # 2.54-14：空 kept 不得回退未过滤 items；出口统一过三道闸门（含频道/票数准入）
+        items = _reco_exit_gate(items, kind, codes, lcodes)
         if codes or lcodes:
-            kept = []
-            for it in items:
-                if codes and not _region_group_match(codes, it.get("region"), it.get("countries")):
-                    continue
-                if lcodes and not reco_lang_match(lcodes, it):
-                    continue
-                kept.append(it)
-            if kept:
-                items = kept
+            if not items:
+                return J({"items": [], "meta": {"curated": True, "total": 0,
+                                                "source": "userlib", "empty_by_constraint": True},
+                          "batch": uuid.uuid4().hex[:12],
+                          "version": "userlib_v6_four_state"})
 
         st = await d1_all(env,
             "SELECT shown FROM user_reco_state WHERE user_id=? AND kind=?", (uid, kind))
@@ -8171,7 +8267,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:movie:v22:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:movie:v23:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
@@ -8181,7 +8277,7 @@ class Default(WorkerEntrypoint):
             resp = await recommend_curated(env, uid, _lang, excluded, _bseed, _region, _ltags)
             if resp is None:
                 return J({"error": "推荐算法暂不可用", "items": []}, 503)
-            # v1.21：地区/语言筛选已在 recommend_curated 内下推到候选池，出口不再二次过滤
+            # 2.54-14/15：地区/语言/频道/票数三道闸门已在 recommend_curated 内下推并完成出口复检
             # （否则会把"回收补足"的影片再砍一遍导致不足 20）；排序维度（若有）仍走出口。
             final = resp
             if _ck:
@@ -8216,7 +8312,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:tv:v22:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:tv:v23:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
