@@ -140,10 +140,35 @@ def make_item(row, channel, idx, langinfo, kind, now_iso, today, rank):
 
 
 def hot_rows(region, lang, channel):
-    """复用 build_hot_search.collect_cell，返回 (rows, dropped)。"""
+    """复用 build_hot_search.collect_cell，兼容 dict 与 (raw, source, relaxed) 元组两种返回。
+
+    2026-12-31 修正：远程 main 的 build_hot_search.collect_cell 返回 (x, source, relaxed)
+    元组（标题决策后移），本地旧版返回 to_row_hot_search 的 dict；CI 按远程版跑时原代码
+    调 row.get() 触发 246/264 格 AttributeError，产出空 trend_*。此处统一归一化。
+    """
     group = GROUP_OF_CHANNEL[channel]
-    rows = HS.collect_cell(region, lang, group)
-    return rows
+    out = []
+    for row in HS.collect_cell(region, lang, group):
+        if isinstance(row, dict):
+            out.append(row)
+            continue
+        if isinstance(row, (tuple, list)) and len(row) >= 3:
+            x, source = row[0], row[1]
+            if not isinstance(x, dict):
+                continue
+            title = ((x.get("title") if channel == "movie" else x.get("name"))
+                     or x.get("original_title") or x.get("original_name") or "")
+            orig = x.get("original_title") or x.get("original_name") or title
+            pp = x.get("poster_path")
+            out.append({
+                "tmdb_id": int(x.get("id") or 0),
+                "title": title,
+                "title_orig": orig,
+                "poster": (BH.TMDB_IMG + pp) if pp else "",
+                "score": round(float(x.get("vote_average") or 0), 1),
+                "source": source,
+            })
+    return out
 
 
 def chart_rows(region, lang, channel):

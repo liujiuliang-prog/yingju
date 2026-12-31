@@ -169,6 +169,17 @@ jobs:
               except Exception as exc:
                   print('::error::快照无法解析: %s (%s)' % (path, exc))
                   sys.exit(1)
+              # 区域趋势空壳保护：build_trend_region.py 异常被 continue-on-error 吞掉时，
+              # 会写出 date=今天但 264 格全空的 trend_*，不得覆盖线上有效快照。
+              if key.startswith('trend_'):
+                  cells = d.get('langs') or {}
+                  n_items = sum(len(cells.get(l, {}).get(ch, {}).get(k, []))
+                                for l in cells
+                                for ch in ('movie', 'series', 'variety', 'anime')
+                                for k in ('hot', 'chart'))
+                  if n_items == 0:
+                      stale.append('%s=(空壳 0 条)' % key)
+                      continue
               snap_date = snap_date_of(d)
               expected = today_bj if key.startswith('trend_') else today
               if not snap_date.startswith(expected):
