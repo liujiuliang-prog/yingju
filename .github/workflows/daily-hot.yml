@@ -180,4 +180,7 @@ jobs:
               s = json.load(open(q, encoding='utf-8'))
               print('- 热搜快照：%s，%d 格，ready=%s' % (
                   s.get('date'), len(s.get('cells') or {}), s.get('ready')))
-          PY
+          PYpermissions:/n  contents: read
+  actions: write
+
+
