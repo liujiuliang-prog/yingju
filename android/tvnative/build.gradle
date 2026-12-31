@@ -9,12 +9,12 @@ def cfgKeystore = System.getenv('SIGNING_KEYSTORE')
 def cfgStorePass = System.getenv('SIGNING_PASSWORD') ?: 'android'
 def cfgKeyAlias = System.getenv('SIGNING_ALIAS') ?: 'androiddebugkey'
 def cfgKeyPass = System.getenv('SIGNING_KEY_PASSWORD') ?: cfgStorePass
-// M1：签名与线上 2.47.0 / 2.46.0 / 手机 v1.0.50 保持一致（CN=Pinwei Fixed Test ... L=Shenzhen，
-// 证书 SHA-256 4a9e155c…9bc5），保证用户电视可直接覆盖升级、无需卸载。
-// CI 通过 SIGNING_KEYSTORE 注入同签名 keystore；本地默认路径仅用于开发冒烟。
+// M1：签名与 CI Secret ANDROID_SIGNING_B64 保持一致（CN=TrueGrid Pinwei，
+// 证书 SHA-256 c4bc7e3e…dc9），与电视已装 2.47.0 测试签名不同，升级需先卸载一次。
+// CI 通过 SIGNING_KEYSTORE 注入正式 keystore；本地默认路径仅用于开发冒烟。
 def fixedTestKeystore = '/opt/pinwei-signing/pinwei-fixed-test-b.jks'
 def effectiveKeystore = cfgKeystore ?: (new File(fixedTestKeystore).exists() ? fixedTestKeystore : null)
-def expectedSigningSha256 = '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5'
+def expectedSigningSha256 = 'c4bc7e3ef530282ce9a48852099cc8a93486cf1e9479d17c3a3ff7349b094dc9'
 
 android {
     namespace 'com.truegrid.pinwei.tvnative'
@@ -122,7 +122,7 @@ dependencies {
 // M1：出包前签名指纹防呆校验（与线上固定签名一致，杜绝 A/B 交替导致无法覆盖安装）
 tasks.register('verifySigningFingerprint') {
     group = 'verification'
-    description = '校验当前 keystore 证书 SHA-256 是否为线上固定签名（4a9e155c…9bc5）'
+    description = '校验当前 keystore 证书 SHA-256 是否为正式签名（c4bc7e3e…dc9）'
     doLast {
         if (effectiveKeystore == null) {
             logger.lifecycle('[signing] 未配置 keystore，将使用 Android 默认 debug 签名')

@@ -75,11 +75,12 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: M1 签名指纹防呆（与线上 2.47.0 固定签名一致）
+      - name: M1 签名指纹防呆（与 ANDROID_SIGNING_B64 正式签名一致）
         env:
-          # 线上 2.47.0 / 2.46.0 / v1.0.50 实际签名（CN=Pinwei Fixed Test ... L=Shenzhen），
-          # 与用户电视已装包同签名可直接覆盖升级；仓库变量 EXPECTED_SIGNING_SHA256 可覆盖。
-          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5' }}
+          # ANDROID_SIGNING_B64 Secret 实际证书 CN=TrueGrid Pinwei（c4bc7e3e…dc9）；
+          # 与电视已装 2.47.0 测试签名（4a9e155c…9bc5）不同，升级需先卸载一次。
+          # 仓库变量 EXPECTED_SIGNING_SHA256 可覆盖。
+          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || 'c4bc7e3ef530282ce9a48852099cc8a93486cf1e9479d17c3a3ff7349b094dc9' }}
         run: |
           ACTUAL=$(keytool -list -v -keystore "$SIGNING_KEYSTORE" \
             -storepass "$SIGNING_PASSWORD" -alias "$SIGNING_ALIAS" \

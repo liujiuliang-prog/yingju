@@ -98,10 +98,10 @@ jobs:
             echo "已生成临时测试密钥"
           fi
 
-      - name: M1 签名指纹防呆（与线上 1.0.50 固定签名一致）
+      - name: M1 签名指纹防呆（与 ANDROID_SIGNING_B64 正式签名一致）
         env:
-          # 线上 v1.0.50 / TV 2.47.0 实际签名（CN=Pinwei Fixed Test ... L=Shenzhen）
-          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || '4a9e155cf786f2e10babb8a8a6a68329fcf3fa1bb876f4906184d152315f9bc5' }}
+          # ANDROID_SIGNING_B64 Secret 实际证书 CN=TrueGrid Pinwei（c4bc7e3e…dc9）
+          EXPECTED_SHA: ${{ vars.EXPECTED_SIGNING_SHA256 || 'c4bc7e3ef530282ce9a48852099cc8a93486cf1e9479d17c3a3ff7349b094dc9' }}
         run: |
           ACTUAL=$(keytool -list -v -keystore "$SIGNING_KEYSTORE" \
             -storepass "$SIGNING_PASSWORD" -alias "$SIGNING_ALIAS" \
