@@ -32,7 +32,8 @@ for _l in ["zh", "en", "ja", "ko", "hant"]:
 # 区域趋势库 trend_{region}（Issue #8 liu 8245238124 / 8246787338）
 # catalog_precompute 是 precompute/catalog.json 的 CI 日更白名单（与旧版 catalog 键区分）
 TREND_REGIONS = ["cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in", "other"]
-KEYS += [f"trend_{r}" for r in TREND_REGIONS]
+TREND_KEYS = [f"trend_{r}" for r in TREND_REGIONS]
+KEYS += TREND_KEYS
 KEYS += ["catalog_precompute"]
 
 
@@ -57,6 +58,10 @@ def main():
         if only and key not in only:
             continue
         p = os.path.join(snap, key + ".json")
+        # build_trend_region.py 的产出目录是 yingju-m1/data/precompute/tables/，
+        # 不在 snapshot/；2026-12-31 修正路径映射，避免 11 个 trend_* 被静默跳过。
+        if key in TREND_KEYS:
+            p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "tables", key + ".json")
         if key == "catalog_precompute":
             p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "catalog.json")
         if key == "bili_video_v2":

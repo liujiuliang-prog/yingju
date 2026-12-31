@@ -126,6 +126,9 @@ jobs:
           python3 - <<'PY'
           import datetime, json, os, sys
           today = datetime.datetime.now().strftime('%Y-%m-%d')
+          # trend_* 由 build_trend_region.py 按北京时间(+08:00)写 date；UTC 16:10 排程时
+          # UTC 日期比北京时间晚一天，故趋势键单独用北京时间校验，避免跨日误判陈旧。
+          today_bj = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d')
           targets = [
               ('yingju-demo/cloud/snapshot/hot.json', 'hot'),
               ('yingju-demo/cloud/snapshot/hot_search.json', 'hot_search'),
@@ -167,11 +170,12 @@ jobs:
                   print('::error::快照无法解析: %s (%s)' % (path, exc))
                   sys.exit(1)
               snap_date = snap_date_of(d)
-              if not snap_date.startswith(today):
+              expected = today_bj if key.startswith('trend_') else today
+              if not snap_date.startswith(expected):
                   stale.append('%s=%s' % (key, snap_date or '(无日期)'))
           if stale:
-              print('::error::以下快照日期不是今天(%s)，判定为陈旧数据，拒绝上传以免覆盖线上新鲜快照: %s'
-                    % (today, ', '.join(stale)))
+              print('::error::以下快照日期不是当日(%s/%s 北京)，判定为陈旧数据，拒绝上传以免覆盖线上新鲜快照: %s'
+                    % (today, today_bj, ', '.join(stale)))
               print('::error::请检查 build_hot.py / build_hot_search.py / build_charts_v086.py 的执行日志')
               sys.exit(1)
           print('快照日期校验通过，全部为 %s' % today)
