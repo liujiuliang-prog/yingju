@@ -978,7 +978,8 @@ object ApiClient {
         val q = titleOrig?.takeIf { it.isNotBlank() } ?: title
         return try {
             val r = search(q, "all", lang)
-            val candidates = r.works.filter { it.id > 0 }
+            // 2.58：搜索命中的剧集/综艺/动漫 id 为负，同样是合法详情 id（后端按 abs 处理），不再只留正数
+            val candidates = r.works.filter { it.id != 0L }
             val exact = candidates.firstOrNull { w ->
                 val sameExt = !extId.isNullOrBlank() && w.extId == extId
                 val sameTitle = w.titleOrig?.equals(titleOrig, ignoreCase = true) == true ||

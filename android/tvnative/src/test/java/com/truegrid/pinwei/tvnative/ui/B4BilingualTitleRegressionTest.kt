@@ -10,11 +10,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.truegrid.pinwei.tvnative.data.ApiClient
 import com.truegrid.pinwei.tvnative.data.WorkItem
 import com.truegrid.pinwei.tvnative.platform.DefaultAppRules
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,8 +35,22 @@ class B4BilingualTitleRegressionTest {
     @get:Rule
     val rule = createComposeRule()
 
+    private var oldBase = ""
+
+    @Before
+    fun setUp() {
+        // 2.58：负 id 改为一律直连详情接口；测试里把基址指到本机拒绝端口，保证不触达生产网络且立即失败
+        oldBase = ApiClient.baseUrl
+        ApiClient.baseUrl = "http://127.0.0.1:1"
+    }
+
+    @After
+    fun tearDown() {
+        ApiClient.baseUrl = oldBase
+    }
+
     private fun work(title: String, titleOrig: String?): WorkItem = WorkItem(
-        id = -1, // 跳过详情/embed 网络请求，纯本地确定性回归
+        id = -1, // 详情/embed 请求被本机拒绝端口即时失败，纯本地确定性回归
         title = title,
         titleOrig = titleOrig,
         poster = null,

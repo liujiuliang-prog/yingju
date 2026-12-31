@@ -130,16 +130,18 @@ fun DetailScreen(
         }
     }
 
-    // 2.54-9：数字 id 直接取详情；extId 字符串 id 用 title_orig 调 /v1/search 反查数字 ID 后再取详情
+    // 2.57：数字 id 直接取详情；extId 字符串 id 用 title_orig 调 /v1/search 反查数字 ID 后再取详情
+    // 2.58：负数 id 是剧集/综艺/动漫的合法 TMDB 命名空间（后端 /v1/movies/{id} 与 videos/embed 均按 abs 处理），
+    // 此前用 id > 0 把负 id 当成无效 id 去搜索反查，导致趋势/筛选/推荐里的剧集、综艺、动漫详情缺简介与演职员。
     LaunchedEffect(item.itemKey) {
         overviewExpanded = false
         detailLoading = true
         detail = null
         embed = null
-        val mid = if (item.id > 0) item.id
+        val mid = if (item.id != 0L) item.id
         else ApiClient.reverseLookupId(item.extId, item.title, item.titleOrig)
-        embed = if (mid > 0) ApiClient.embed(mid) else null
-        detail = if (mid > 0) ApiClient.detailParsed(mid) else null
+        embed = if (mid != 0L) ApiClient.embed(mid) else null
+        detail = if (mid != 0L) ApiClient.detailParsed(mid) else null
         detailLoading = false
     }
     // 2.54-3/6：影评客户端候选 = 本机已装的 B站 / YouTube 客户端（不引导安装）
