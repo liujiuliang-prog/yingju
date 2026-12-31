@@ -181,9 +181,13 @@ class R20ToR31Round3RegressionTest {
             }
         }
         rule.waitForIdle()
-        // 焦点移入汇总胶囊 → 下拉浮层出现，焦点自动落入选项（Focus Trap）
+        // 焦点移入汇总胶囊只落焦，不展开下拉；↓ 应直达海报区（此处无海报则保持焦点）
         rule.onNodeWithTag("filter_summary_board").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_board").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_board").assertIsFocused()
+        // 按 OK 确认才展开下拉，焦点自动落入选项（Focus Trap）
+        dpad(KeyEvent.KEYCODE_DPAD_CENTER)
         rule.onNodeWithTag("filter_dropdown_board").assertExists()
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
         // 首落点不误触发
@@ -213,6 +217,14 @@ class R20ToR31Round3RegressionTest {
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_board").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_board").assertIsFocused()
+        // 同一胶囊再次按 OK 可 toggle 收起，杜绝「展开后无法回收」
+        dpad(KeyEvent.KEYCODE_DPAD_CENTER)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_board").assertExists()
+        dpad(KeyEvent.KEYCODE_DPAD_CENTER)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_board").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_board").assertIsFocused()
     }
 
     // ------------------------------ R22 ------------------------------
@@ -229,8 +241,10 @@ class R20ToR31Round3RegressionTest {
         rule.waitForIdle()
         // 热播模式有区域维度
         rule.onNodeWithTag("filter_summary_region").assertExists()
-        // M9：热播/榜单切换独立胶囊；切到榜单模式后区域维度退场，只剩类型/榜单名/切换/排序
+        // M9：热播/榜单切换独立胶囊；按 OK 确认展开后切到榜单模式，区域维度退场
         rule.onNodeWithTag("filter_summary_board_kind").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
+        dpad(KeyEvent.KEYCODE_DPAD_CENTER)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_board_kind_opt_chart").performClick()
         rule.waitForIdle()

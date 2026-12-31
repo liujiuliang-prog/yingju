@@ -2,9 +2,15 @@ package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -138,12 +144,52 @@ class M8ToM11RegressionTest {
         positions.groupBy { it.top }.values.forEach { row ->
             assertEquals(row.sortedBy { it.left }.map { it.left }, row.map { it.left })
         }
-        // 统一浮层下拉；评分为区间多选，含「完成」按钮
+        // 统一浮层下拉；仅焦点移入不展开，按 OK/点击确认才展开；评分为区间多选，含「完成」按钮
         rule.onNodeWithTag("filter_summary_score").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_score").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_score").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_score").assertExists()
         rule.onNodeWithTag("filter_score_opt_6.0").assertExists()
         rule.onNodeWithTag("filter_done_score").assertExists()
+    }
+
+    @Test
+    fun trendTypeSurvivesDetailRoundTrip() {
+        val vm = vm()
+        var inDetail by mutableStateOf(false)
+        rule.setContent {
+            val holder = rememberSaveableStateHolder()
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1280.dp, 720.dp)) {
+                    // 与 MainActivity 一致：路由切换由 SaveableStateHolder 保存/恢复 rememberSaveable 状态
+                    holder.SaveableStateProvider(if (inDetail) "detail" else "trend") {
+                        if (inDetail) {
+                            Box(Modifier.size(1.dp))
+                        } else {
+                            TrendScreen(vm = vm, onOpenDetail = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        // 从电影切到电视剧
+        rule.onNodeWithTag("filter_summary_type").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_type_opt_type_series").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_type").assert(hasText(I18nOptions.t(UiLang.ZH, "type_series")))
+
+        // 进入详情页再返回（组合卸载 → 重挂），类型不得复位回电影
+        rule.runOnIdle { inDetail = true }
+        rule.waitForIdle()
+        rule.runOnIdle { inDetail = false }
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_type").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_type_opt_type_series").assertIsFocused()
     }
 
     @Test

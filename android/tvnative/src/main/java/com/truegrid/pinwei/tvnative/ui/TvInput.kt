@@ -185,8 +185,9 @@ internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester
 
 /**
  * 铁律二 / 自检 2、3：通用点击锚定（全局唯一焦点状态机）。
- * 鼠标左键点击未聚焦控件时，在同一次点击内先 requestFocus() 再触发 onClick，
- * 使系统唯一焦点与点击目标同步；之后方向键从该控件继续寻址。
+ * - Dpad：OK 即确认已聚焦项，直接执行 onClick；
+ * - Pointer（鼠标/飞鼠）：先聚焦确认焦点，再点击才执行 onClick，
+ *   杜绝「鼠标未确认焦点就直接执行」（第一下只落焦，第二下才触发动作）。
  * Hover 绝不调用本方法，因此不会产生双焦点。
  */
 @Composable
@@ -196,12 +197,21 @@ fun Modifier.clickableTvRequester(
 ): Modifier {
     val requester = remember { FocusRequester() }
     val anchorStore = LocalTvFocusAnchor.current
+    val pointerMode = LocalTvInputMode.current == TvInputMode.Pointer
+    var focused by remember { mutableStateOf(false) }
     return this
         .focusRequester(requester)
-        .onFocusChanged { if (it.isFocused) anchorStore.rememberAnchor(requester) }
+        .onFocusChanged {
+            focused = it.isFocused
+            if (it.isFocused) anchorStore.rememberAnchor(requester)
+        }
         .clickable(enabled = enabled) {
-            runCatching { requester.requestFocus() }
-            onClick()
+            if (pointerMode && !focused) {
+                runCatching { requester.requestFocus() }
+            } else {
+                runCatching { requester.requestFocus() }
+                onClick()
+            }
         }
 }
 

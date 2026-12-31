@@ -103,7 +103,6 @@ internal fun CompactFilterBar(
 ) {
     if (dimensions.isEmpty()) return
     var expandedKey by remember { mutableStateOf<String?>(null) }
-    var justCollapsed by remember { mutableStateOf(false) }
     val dimKeySig = remember(dimensions) { dimensions.joinToString("|") { it.key } }
     val summaryRequesters = remember(dimKeySig) { List(dimensions.size) { FocusRequester() } }
     val active = dimensions.firstOrNull { it.key == expandedKey }
@@ -130,7 +129,6 @@ internal fun CompactFilterBar(
         val triggerKey = active?.key
         val idx = activeIdx
         expandedKey = null
-        justCollapsed = true
         pendingReturnKey = null
         if (toSummary) {
             // 同步还焦触发胶囊，避免依赖浮层消失后的自动焦点回退引发「收起即重开」竞态
@@ -140,14 +138,6 @@ internal fun CompactFilterBar(
                 runCatching { summaryRequesters[targetIdx].requestFocus() }
             }
             if (newIdx < 0) pendingReturnKey = triggerKey
-        }
-    }
-
-    // justCollapsed 仅作短时防重开保护，由计时统一清除，不让 onFocusChanged 消费（避免时序竞态）
-    LaunchedEffect(justCollapsed) {
-        if (justCollapsed) {
-            kotlinx.coroutines.delay(80)
-            justCollapsed = false
         }
     }
 
@@ -289,23 +279,15 @@ internal fun CompactFilterBar(
                                 val p = coords.positionInParent()
                                 recordPosition(idx, p.x, p.y)
                             }
-                            .onFocusChanged {
-                                val was = hasFocus
-                                hasFocus = it.isFocused
-                                if (it.isFocused && !was) {
-                                    if (!justCollapsed && expandedKey != dim.key) {
-                                        expandedKey = onActiveKey(dim.key)
-                                        pendingFocusOption = true
-                                    }
-                                }
-                            }
+                            .onFocusChanged { hasFocus = it.isFocused }
                             .testTag("filter_summary_${dim.key}")
                             .semantics { selected = isExpanded }
                             .clickableTvRequester {
-                                // M10：点击锚定焦点会先触发 onFocusChanged 自动展开，
-                                // 若此处再 toggle 收起会造成「点开又立刻关」竞态；点击统一为展开，
-                                // 收起由 BACK 或「移动即确认」完成。
-                                if (expandedKey != dim.key) {
+                                // 遥控器焦点语义：方向键只移焦（↓ 直达海报区），OK/点击才展开或收起二级菜单。
+                                // 同胶囊再次确认即 toggle 收起，避免「展开后无法回收」。
+                                if (expandedKey == dim.key) {
+                                    collapse(toSummary = true)
+                                } else {
                                     expandedKey = onActiveKey(dim.key)
                                     pendingFocusOption = true
                                 }

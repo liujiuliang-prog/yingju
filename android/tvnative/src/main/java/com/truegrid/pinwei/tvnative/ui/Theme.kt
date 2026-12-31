@@ -7,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -77,6 +78,8 @@ data class TvPalette(
 val LocalPalette = staticCompositionLocalOf { TvPalette.Dark }
 val LocalUiLang = staticCompositionLocalOf { UiLang.ZH }
 val LocalFontScale = staticCompositionLocalOf { 1.00f }
+/** 当前输入模式：Dpad 焦点优先 / Pointer 鼠标两段式（先聚焦确认，再点击执行） */
+val LocalTvInputMode = compositionLocalOf { TvInputMode.Dpad }
 
 /** 主题色板：替代原 object TvSpec，各页面 TvSpec.Bg 等引用自动随深浅色切换 */
 val TvSpec: TvPalette
@@ -117,12 +120,14 @@ fun PinweiTvTheme(
     lang: UiLang = UiLang.ZH,
     fontSize: FontSize = FontSize.STANDARD,
     themeMode: ThemeMode = ThemeMode.DARK,
+    inputMode: TvInputMode = TvInputMode.Dpad,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalPalette provides TvPalette.of(themeMode),
         LocalUiLang provides lang,
         LocalFontScale provides fontSize.scale,
+        LocalTvInputMode provides inputMode,
     ) {
         // 字号档位同时作用于 MaterialTheme 默认排版：未显式指定 fontSize 的 Text 也随档位缩放
         val base = Typography()

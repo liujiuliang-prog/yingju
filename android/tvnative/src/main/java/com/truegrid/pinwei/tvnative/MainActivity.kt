@@ -31,6 +31,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,11 +108,13 @@ class MainActivity : ComponentActivity() {
             val langCode by inputVm.uiLangCode.collectAsState()
             val fontSizeKey by inputVm.fontSizeKey.collectAsState()
             val themeKey by inputVm.themeModeKey.collectAsState()
+            val inputMode by inputVm.inputMode.collectAsState()
             val lang = UiLang.fromCode(langCode) ?: UiLang.detectSystemLang()
             PinweiTvTheme(
                 lang = lang,
                 fontSize = FontSize.fromKey(fontSizeKey),
                 themeMode = ThemeMode.fromKey(themeKey),
+                inputMode = inputMode,
             ) {
                 PinweiTvApp(
                     inputVm = inputVm,
@@ -213,6 +216,9 @@ private fun PinweiTvAppContent(
     val autoCheck by inputVm.autoCheckUpdate.collectAsState()
     val likedCrew by inputVm.likedCrew.collectAsState()
     val myMarks by inputVm.myMarks.collectAsState()
+    // 路由/栏目切换时保存并恢复各页面 rememberSaveable 状态：
+    // 从电视剧简介返回趋势/筛选页，类型、模式、题材、排序等条件不复位回电影
+    val saveableStateHolder = rememberSaveableStateHolder()
 
     // R27：进入详情页时按需加载我的标记（仅当已登录且本地为空）
     androidx.compose.runtime.LaunchedEffect(screen, auth.isLoggedIn) {
@@ -278,6 +284,8 @@ private fun PinweiTvAppContent(
                     ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
             },
     ) {
+    val routeStateKey = if (screen is Screen.Home) "home:${currentTab.name}" else screen::class.java.name
+    saveableStateHolder.SaveableStateProvider(routeStateKey) {
     when (val s = screen) {
         Screen.Home -> MainScaffold(
             vm = inputVm,
@@ -426,6 +434,7 @@ private fun PinweiTvAppContent(
                 NoPlayerHint(video = s.video, onBack = { screen = Screen.Detail(s.from) })
             }
         }
+    }
     }
     }
 

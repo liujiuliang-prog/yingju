@@ -38,7 +38,8 @@ import org.robolectric.annotation.Config
  * 《TV 端应用输入交互与焦点管理规范》3.1 / 3.2 / 3.3 + 铁律二回归：
  * - 3.1 输入模式仲裁键码集合（方向键/OK/返回/标准键盘，排除音量与媒体键）
  * - 3.2 飞鼠 Deadzone 防抖（1~3px 微抖不打断遥控器；>8px 或窗口内累计越阈才切 Pointer）
- * - 铁律二 点击未聚焦控件时同一次完成 Focus 迁移 + Click，之后方向键从该处继续寻址
+ * - 铁律二 Dpad 点击未聚焦控件时同一次完成 Focus 迁移 + Click，之后方向键从该处继续寻址；
+ *   Pointer（鼠标/飞鼠）两段式：第一下只落焦确认、第二下才执行业务动作
  * - 3.3 弹窗焦点记忆与精准还焦、底层按键屏蔽
  */
 @RunWith(AndroidJUnit4::class)
@@ -151,6 +152,57 @@ class InputModeAndFocusAnchorTest {
         // 方向键从最后点击处继续寻址，而非回到 A
         dpad(AndroidKeyEvent.KEYCODE_DPAD_LEFT)
         rule.onNodeWithTag("btn_a").assertIsFocused()
+    }
+
+    @Test
+    fun pointerModeClickOnlyFocusesFirstThenExecutesOnSecondClick() {
+        var clicksA = 0
+        var clicksB = 0
+        rule.setContent {
+            val store = rememberAnchorStoreForTest()
+            CompositionLocalProvider(
+                LocalTvFocusAnchor provides store,
+                LocalTvInputMode provides TvInputMode.Pointer,
+            ) {
+                Row(Modifier.testTag("root")) {
+                    Box(
+                        Modifier
+                            .size(80.dp)
+                            .testTag("btn_a")
+                            .clickableTvRequester { clicksA++ },
+                    )
+                    Box(
+                        Modifier
+                            .size(80.dp)
+                            .testTag("btn_b")
+                            .clickableTvRequester { clicksB++ },
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        // Pointer 第一下只落焦确认，不执行动作
+        rule.onNodeWithTag("btn_a").performClick()
+        rule.waitForIdle()
+        assertEquals(0, clicksA)
+        rule.onNodeWithTag("btn_a").assertIsFocused()
+        // 已聚焦后再点击才执行
+        rule.onNodeWithTag("btn_a").performClick()
+        rule.waitForIdle()
+        assertEquals(1, clicksA)
+
+        // 切到未聚焦的 B：第一下同样只落焦
+        rule.onNodeWithTag("btn_b").performClick()
+        rule.waitForIdle()
+        assertEquals(0, clicksB)
+        rule.onNodeWithTag("btn_b").assertIsFocused()
+        rule.onNodeWithTag("btn_b").performClick()
+        rule.waitForIdle()
+        assertEquals(1, clicksB)
+        assertEquals(
+            1,
+            rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().size,
+        )
     }
 
     @Test

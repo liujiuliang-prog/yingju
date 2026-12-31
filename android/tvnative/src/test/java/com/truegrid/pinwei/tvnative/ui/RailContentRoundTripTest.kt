@@ -5,9 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -102,7 +104,8 @@ class RailContentRoundTripTest {
     fun everyContentTabReturnsToItsOwnSelectedRailItemFromPoster() {
         val vm = seededVm()
         setScaffold(vm)
-        // 紧凑筛选栏焦点移入即就地展开：左栏 → 直接落当前维度选项行，再 ↓ 即到海报首卡
+        // 紧凑筛选栏：左栏 → 首个汇总胶囊（焦点移入不展开），↓ 直达海报首卡；
+        // OK 确认才弹出二级下拉，BACK 分层收起并还焦胶囊
         listOf(
             RailTab.Trend, RailTab.Discover, RailTab.Recommend, RailTab.Library,
         ).forEach { tab ->
@@ -116,13 +119,16 @@ class RailContentRoundTripTest {
             assertSingleFocus()
 
             if (tab == RailTab.Trend || tab == RailTab.Discover) {
-                // M10/H1：趋势/筛选页统一浮层下拉——焦点移入首个汇总胶囊即进入下拉（Focus Trap），
-                // 趋势页 H1 将「热播/榜单」置顶，筛选页首个仍为「类型」；
-                // BACK 先收起下拉并还焦胶囊，再 ↓ 进海报区
                 val dropdownTag = if (tab == RailTab.Trend) "filter_dropdown_board_kind" else "filter_dropdown_type"
+                val summaryTag = if (tab == RailTab.Trend) "filter_summary_board_kind" else "filter_summary_type"
+                rule.onAllNodesWithTag(dropdownTag).assertCountEquals(0)
+                dpad(android.view.KeyEvent.KEYCODE_DPAD_CENTER)
+                rule.waitForIdle()
                 rule.onNodeWithTag(dropdownTag).assertExists()
                 dpad(android.view.KeyEvent.KEYCODE_BACK)
                 rule.waitForIdle()
+                rule.onAllNodesWithTag(dropdownTag).assertCountEquals(0)
+                rule.onNodeWithTag(summaryTag).assertIsFocused()
             }
 
             dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
@@ -143,9 +149,8 @@ class RailContentRoundTripTest {
         rule.onNodeWithTag("rail_Discover").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
-        // M10：筛选页下拉模式，BACK 先收起下拉再 ↓ 进海报
-        rule.onNodeWithTag("filter_dropdown_type").assertExists()
-        dpad(android.view.KeyEvent.KEYCODE_BACK)
+        // 焦点移入胶囊不展开；↓ 直接进海报区（OK 才弹出下拉）
+        rule.onAllNodesWithTag("filter_dropdown_type").assertCountEquals(0)
         dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
         rule.onNodeWithContentDescription("测试片1").assertIsFocused()
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)

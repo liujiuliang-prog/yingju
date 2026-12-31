@@ -43,6 +43,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -219,21 +220,24 @@ fun DiscoverScreen(
     val firstPosterRequester = remember { FocusRequester() }
     val browse by vm.browse.collectAsState()
     val genreOptions by vm.genreOptions.collectAsState()
-    var type by remember { mutableStateOf("movie") }
-    var sort by remember { mutableStateOf("hot") }
-    var selectedYearEnds by remember { mutableStateOf(listOf<Int>()) }    // H2：年代最多 2 个端点（档位索引）
-    var selectedScoreEnds by remember { mutableStateOf(listOf<Double>()) } // H4：评分最多 2 个端点（档位下界）
-    var selectedRegions by remember { mutableStateOf(setOf<String>()) }
-    var selectedLangs by remember { mutableStateOf(setOf<String>()) }
-    var selectedGenres by remember { mutableStateOf(setOf<Any>()) }
+    // 从详情页/其他 tab 返回时保留筛选条件，避免「电视剧选完返回又变回电影」
+    var type by rememberSaveable { mutableStateOf("movie") }
+    var sort by rememberSaveable { mutableStateOf("hot") }
+    var selectedYearEnds by rememberSaveable { mutableStateOf(listOf<Int>()) }    // H2：年代最多 2 个端点（档位索引）
+    var selectedScoreEnds by rememberSaveable { mutableStateOf(listOf<Double>()) } // H4：评分最多 2 个端点（档位下界）
+    var selectedRegions by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var selectedLangs by rememberSaveable { mutableStateOf(setOf<String>()) }
+    // 题材值统一以字符串保存（电影为中文名、剧集为数字 id）：
+    // Set<String> 可被 rememberSaveable 原生持久化，从详情页返回时题材筛选不丢失
+    var selectedGenres by rememberSaveable { mutableStateOf(setOf<String>()) }
     var lastBody by remember { mutableStateOf<org.json.JSONObject?>(null) }
 
     LaunchedEffect(type) { vm.ensureGenreOptions(type) }
 
     fun submit() {
         val genres: List<Any> = if (type == "movie") {
-            FilterSpec.movieGenreTags(selectedGenres.mapNotNull { it as? String })
-        } else selectedGenres.toList()
+            FilterSpec.movieGenreTags(selectedGenres.toList())
+        } else selectedGenres.map { it.toIntOrNull() ?: it }
         // H2：两端点合并为单个连续区间，替代原先离散并集
         val bands = FilterSpec.yearBandOfEndpoints(selectedYearEnds)
         // H4：6+/7+/8+/9+ = [6,7)/[7,8)/[8,9)/[9,10]，两端点取 min 下界与 max 上界
@@ -265,8 +269,8 @@ fun DiscoverScreen(
     }
     val isAnime = type == "anime"
 
-    // R58：遥控器专用双栏菜单区——默认仅「类型 / 排序 / 地区」+「更多筛选」，
-    // 焦点移到「更多筛选」即就地展开语言/题材/年代/评分，无需 OK 展开/收起。
+    // R58：遥控器专用紧凑胶囊栏——方向键只移焦（↓ 直达海报区），
+    // OK/点击确认才弹出二级下拉（同胶囊再次确认或 BACK 收起），杜绝焦点触发二级菜单无法回收。
     val typeOpts = FilterSpec.TYPES.map { (labelKey, value) -> FilterOption(opt(labelKey), value) }
     val sortOpts = FilterSpec.SORTS.map { (labelKey, value) -> FilterOption(opt(labelKey), value) }
     val regionOptionsList = listOf(FilterOption(opt("all"), "")) +
@@ -283,7 +287,7 @@ fun DiscoverScreen(
 
     val regionSel = if (selectedRegions.isEmpty()) setOf("") else selectedRegions
     val langSel = if (selectedLangs.isEmpty()) setOf("") else selectedLangs
-    val genreSel = if (selectedGenres.isEmpty()) setOf("") else selectedGenres.map { it.toString() }.toSet()
+    val genreSel = if (selectedGenres.isEmpty()) setOf("") else selectedGenres
     val yearSel = if (selectedYearEnds.isEmpty()) setOf("") else selectedYearEnds.map { it.toString() }.toSet()
     val scoreSel = if (selectedScoreEnds.isEmpty()) setOf("") else selectedScoreEnds.map { it.toString() }.toSet()
     // H2/H4：区间摘要（含两端点覆盖的全部年份/分数）
@@ -318,8 +322,8 @@ fun DiscoverScreen(
                         if (v.isBlank()) {
                             selectedGenres = emptySet()
                         } else {
-                            val target = genreOpts.firstOrNull { it.second.toString() == v }?.second
-                                ?: genreOpts.firstOrNull { it.first == v }?.second
+                            val target = genreOpts.firstOrNull { it.second.toString() == v }?.second?.toString()
+                                ?: genreOpts.firstOrNull { it.first == v }?.second?.toString()
                             if (target != null) {
                                 selectedGenres = if (target in selectedGenres) selectedGenres - target else selectedGenres + target
                             }
@@ -1034,12 +1038,13 @@ fun TrendScreen(
     val firstPosterRequester = remember { FocusRequester() }
     val trend by vm.trend.collectAsState()
     val tabs = vm.trendTabs
-    var mode by remember { mutableStateOf("hot") }        // hot / chart
-    var typeKey by remember { mutableStateOf("type_movie") }
-    var region by remember { mutableStateOf("all") }
-    var sortHot by remember { mutableStateOf("hot") }
-    var sortChart by remember { mutableStateOf("default") }
-    var chartKey by remember { mutableStateOf("") }
+    // 从电视剧简介返回时保留趋势类型/模式等状态，避免复位回「电影」打断连续操作
+    var mode by rememberSaveable { mutableStateOf("hot") }        // hot / chart
+    var typeKey by rememberSaveable { mutableStateOf("type_movie") }
+    var region by rememberSaveable { mutableStateOf("all") }
+    var sortHot by rememberSaveable { mutableStateOf("hot") }
+    var sortChart by rememberSaveable { mutableStateOf("default") }
+    var chartKey by rememberSaveable { mutableStateOf("") }
     val tabKey = trendTabKey(mode, typeKey)
     val tab = tabs.firstOrNull { it.key == tabKey } ?: tabs.first()
     val isChart = mode == "chart"
