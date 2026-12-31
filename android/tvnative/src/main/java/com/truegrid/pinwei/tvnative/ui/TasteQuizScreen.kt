@@ -39,12 +39,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,8 +103,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val backReq = remember { FocusRequester() }
     val inputReq = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }
-    // liu 8249117616（2.49-6/7）：猜片页「方向键移入即选中」标记，由页面根节点统一捕获方向键
-    var guessArmed by remember { mutableStateOf(false) }
     // 局部函数运行在协程/回调上下文中，文案先在 composable 作用域解析
     val labelLoading = t("loading")
     val labelNoContent = t("no_content")
@@ -231,7 +225,13 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 
     fun submit() {
-        if (busy || ageBand == null) return
+        if (busy) return
+        // 2.50-4：守卫不再静默拦截；缺年龄段时明确提示并回退补填，避免「点了提交没反应/喜欢未入库」
+        if (ageBand == null) {
+            status = labelTasteStepAge
+            step = 2
+            return
+        }
         val c = candidates.getOrNull(candIdx)
         if (c != null && feedback.none { it.optInt("movie_id") == c.optInt("id") }) {
             recordAnswer(c, signal = "unknown")
@@ -295,9 +295,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    // 切步骤或换片时清掉方向键待确认标记，防止新页面自动落焦被误当成用户选择
-    LaunchedEffect(step, candIdx) { guessArmed = false }
-
     // 子步骤先用返回键回退；第 1 步交还 MainActivity 全局返回键退出测试
     BackHandler(enabled = step > 1 && !saved) {
         goPrevStep()
@@ -307,18 +304,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(TvSpec.Bg)
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical)
-            // 2.49-6/7：方向键只要在测试页内按下就置待确认，焦点随后移入任一评价胶囊即提交；
-            // 放在页面根节点，从卡片、按钮或任意方向进入胶囊都能生效。
-            .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown &&
-                    (ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight ||
-                        ev.key == Key.DirectionUp || ev.key == Key.DirectionDown)
-                ) {
-                    guessArmed = true
-                }
-                false
-            },
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -465,8 +451,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     onSkip = { c -> recordAnswer(c, signal = "unknown") },
                     onAdvance = { advance() },
                     onSubmit = { submit() },
-                    armed = guessArmed,
-                    onArmedConsume = { guessArmed = false },
                 )
             }
 
@@ -501,7 +485,6 @@ private fun TasteButton(
         onFocusChanged = onFocusChanged,
         selected = selected,
         onFocused = onFocused,
-        instantClick = true,
     )
 }
 
@@ -770,6 +753,7 @@ private fun InputStep(
     onNext: () -> Unit,
 ) {
     StepHeader("taste_step_input", "taste_multi_hint")
+    var inputFocused by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         listOf("movie", "tv", "actor", "director").forEach { key ->
             // 2.49-1：词条定义在 I18n 五语表，必须经 t() 解析后再显示，不能把内部 key 直接当文案
@@ -903,8 +887,6 @@ private fun GuessStep(
     onSkip: (JSONObject) -> Unit,
     onAdvance: () -> Unit,
     onSubmit: () -> Unit,
-    armed: Boolean = false,
-    onArmedConsume: () -> Unit = {},
 ) {
     Text(t("taste_step_guess"), color = TvSpec.AccentLight, fontSize = fs(24f), fontWeight = FontWeight.Bold)
     Text(t("taste_instant_hint"), color = TvSpec.Dim, fontSize = fs(16f))
@@ -995,8 +977,6 @@ private fun GuessStep(
                 onSkip = { onSkip(c) },
                 onLoginRequired = onLoginRequired,
                 sectionKey = "guess_${mid}_$index",
-                armed = armed,
-                onArmedConsume = onArmedConsume,
             )
         }
         item(key = "actions_$mid") {
@@ -1037,8 +1017,14 @@ private fun QuizOptionRow(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(10.dp))
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Card
+                }
+            )
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.02f else 1f; scaleX = s; scaleY = s }
             .focusable()
             .clickable(onClick = onClick)

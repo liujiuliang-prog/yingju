@@ -78,7 +78,7 @@ data class TvPalette(
 val LocalPalette = staticCompositionLocalOf { TvPalette.Dark }
 val LocalUiLang = staticCompositionLocalOf { UiLang.ZH }
 val LocalFontScale = staticCompositionLocalOf { 1.00f }
-/** 当前输入模式：Dpad 焦点优先 / Pointer 鼠标两段式（先聚焦确认，再点击执行） */
+/** 当前输入模式：Dpad 焦点优先 / Pointer 鼠标优先（左键一次点击同时落焦并执行） */
 val LocalTvInputMode = compositionLocalOf { TvInputMode.Dpad }
 
 /** 主题色板：替代原 object TvSpec，各页面 TvSpec.Bg 等引用自动随深浅色切换 */

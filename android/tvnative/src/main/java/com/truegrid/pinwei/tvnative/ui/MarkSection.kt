@@ -170,26 +170,27 @@ internal fun MarkSection(
     }
 }
 
-/** 观看两选一：偏好与看过分开，Dpad 方向键只移焦、OK 确认，鼠标两段式点击确认 */
+/** 观看两选一（偏好与看过分开）：← 看过了 / → 没看过；OK 确认；BACK / 跳过 = 不评价（测试页） */
 @Composable
 private fun WatchedDialog(
     current: Boolean?,
     onConfirm: (Boolean) -> Unit,
     onCancel: () -> Unit,
+    showSkip: Boolean = false,
+    onSkip: () -> Unit = {},
 ) {
     val options = listOf(true, false)
     val labels = listOf(t("watched_yes"), t("watched_no"))
-    val optReqs = remember { List(2) { FocusRequester() } }
     var selected by remember(current) { mutableStateOf(current ?: true) }
     val centerReq = remember { FocusRequester() }
 
     Dialog(
-        onDismissRequest = onCancel,
+        onDismissRequest = { if (showSkip) onSkip() else onCancel() },
         properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false),
     ) {
         Column(
             modifier = Modifier
-                .widthIn(min = 460.dp)
+                .widthIn(min = 480.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(TvSpec.Panel)
                 .padding(24.dp)
@@ -203,7 +204,7 @@ private fun WatchedDialog(
                         Key.DirectionLeft -> { selected = true; true }
                         Key.DirectionRight -> { selected = false; true }
                         Key.Enter -> { onConfirm(selected); true }
-                        Key.Back -> { onCancel(); true }
+                        Key.Back -> { if (showSkip) onSkip() else onCancel(); true }
                         else -> false
                     }
                 }
@@ -216,51 +217,49 @@ private fun WatchedDialog(
                 labels.forEachIndexed { idx, label ->
                     val value = options[idx]
                     val isSel = selected == value
-                    var focused by remember(value) { mutableStateOf(false) }
                     val shape = RoundedCornerShape(999.dp)
                     Box(
                         Modifier
-                            .widthIn(min = 140.dp)
+                            .widthIn(min = 160.dp)
                             .clip(shape)
-                            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-                            .border(
-                                width = if (focused) 2.dp else 1.dp,
-                                color = if (focused) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
-                                shape = shape,
-                            )
-                            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+                            // 选中态只用底色 + 文字色 + 勾选标记，不与焦点环同形态描边
+                            .background(if (isSel) TvSpec.Accent.copy(alpha = 0.16f) else TvSpec.Card)
+                            .border(1.dp, TvSpec.Border, shape)
+                            .graphicsLayer { val s = if (isSel) 1.05f else 1f; scaleX = s; scaleY = s }
                             .testTag("mark_watched_opt_$value")
-                            .focusRequester(optReqs[idx])
-                            .focusProperties {
-                                left = if (idx == 0) FocusRequester.Cancel else optReqs[idx - 1].orCancel()
-                                right = if (idx == labels.lastIndex) FocusRequester.Cancel else optReqs[idx + 1].orCancel()
-                                up = FocusRequester.Cancel
-                                down = FocusRequester.Cancel
-                            }
-                            .onFocusChanged {
-                                focused = it.isFocused
-                                // 焦点移动只改高亮，不提交；OK / 点击才确认
-                                if (it.isFocused) selected = value
-                            }
-                            .clickableTvRequester { onConfirm(value) }
+                            .clickable { onConfirm(value) }
                             .padding(horizontal = 20.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            label,
-                            color = if (focused) TvSpec.FocusText else if (isSel) TvSpec.AccentLight else TvSpec.Text,
+                            (if (isSel) "✓ " else "") + label,
+                            color = if (isSel) TvSpec.AccentLight else TvSpec.Text,
                             fontSize = fs(20f),
-                            fontWeight = if (focused || isSel) FontWeight.Bold else FontWeight.Medium,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                         )
                     }
+                }
+            }
+            if (showSkip) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(TvSpec.Card)
+                        .border(1.dp, TvSpec.Border, RoundedCornerShape(999.dp))
+                        .clickable { onSkip() }
+                        .padding(horizontal = 22.dp, vertical = 9.dp)
+                        .testTag("watched_skip"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(t("taste_skip"), color = TvSpec.Dim, fontSize = fs(16f))
                 }
             }
         }
     }
     LaunchedEffect(Unit) {
         repeat(6) {
-            runCatching { optReqs[if (current == false) 1 else 0].requestFocus() }
+            runCatching { centerReq.requestFocus() }
             kotlinx.coroutines.delay(40)
         }
     }
@@ -281,10 +280,17 @@ internal fun MarkCapsule(
     Row(
         Modifier
             .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Card
+                }
+            )
+            // 焦点环统一 2dp 白色描边；选中态只用底色 + 文字色，不再用同形态金色描边
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
@@ -309,14 +315,12 @@ internal fun MarkCapsule(
 
 
 /**
- * 猜片页即时评价条（liu 8246465661 / 2.48-9 口径）：
- * - 偏好与看过分开：四态偏好（↑ 一般 / ↓ 超爱 / → 喜欢 / ← 不喜欢）+ 看过（看过了 / 没看过）；
- * - 选中即确认：遥控器方向键移动到选项即提交，鼠标单击即提交，取消「先移焦再 OK」二段式；
- * - 另给「跳过」入口：signal=unknown，不写 mark、不计入偏好；
- * - 「没看过」写 watched=false，不写 mark（unknown 仍不入偏好）。
- * 与详情页 [MarkSection] 共用同一 FourWayRating 枚举、同一 signal 语义与同一落库口径。
+ * 猜片页评价入口（liu 8250345598 2.50-3 + 用户 2026-12-31 拍板）：
+ * - 两个胶囊入口「喜欢吗？」「看过吗？」，OK / 鼠标左键点开弹层，不再平铺四+三胶囊；
+ * - 喜欢吗：← 不喜欢 · → 喜欢 · ↑ 一般般 · ↓ 超爱，OK 确认；BACK / 跳过弹层内按钮 = 跳过（unknown，不写 mark）；
+ * - 看过吗：← 看过了 · → 没看过，OK 确认；跳过同上；
+ * - 与详情页 MarkSection 共用同一 FourWayRating / signal / 落库口径（偏好写 mark.state，看过写 user_watched）。
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GuessMarkChips(
     state: String?,
@@ -328,124 +332,99 @@ internal fun GuessMarkChips(
     onLoginRequired: () -> Unit,
     modifier: Modifier = Modifier,
     sectionKey: Any = Unit,
-    // liu 8249117616（2.49-6/7）：方向键移动信号由页面根节点统一捕获后传入，
-    // 不再依赖按键恰好经过胶囊外层 Column（从卡片/「下一部」进入时收不到，导致遥控器永远不提交）。
-    armed: Boolean = false,
-    onArmedConsume: () -> Unit = {},
 ) {
     val validRating = state?.takeIf {
         it in setOf("favorite", "want_watch", "neutral", "not_watch")
     }
-
-    fun ratingCommit(r: String) {
-        if (!isLoggedIn) onLoginRequired() else onRating(r)
+    val ratingLabel = when (validRating) {
+        "favorite" -> t("favorite")
+        "want_watch" -> t("like")
+        "neutral" -> t("normal")
+        "not_watch" -> t("dislike")
+        else -> t("not_set")
     }
-
-    fun watchedCommit(w: Boolean) {
-        if (!isLoggedIn) onLoginRequired() else onWatched(w)
+    val watchedLabel = when (watched) {
+        true -> t("watched_yes")
+        false -> t("watched_no")
+        else -> t("not_set")
+    }
+    var openKind by remember(sectionKey) { mutableStateOf<String?>(null) }
+    var pendingRestore by remember(sectionKey) { mutableStateOf<String?>(null) }
+    val likeReq = remember(sectionKey) { FocusRequester() }
+    val watchedReq = remember(sectionKey) { FocusRequester() }
+    val anchorStore = LocalTvFocusAnchor.current
+    LaunchedEffect(openKind) {
+        if (openKind != null) anchorStore.openDialog() else anchorStore.closeDialog()
+    }
+    fun close(kind: String) {
+        openKind = null
+        pendingRestore = kind
+    }
+    LaunchedEffect(openKind, pendingRestore) {
+        if (openKind == null && pendingRestore != null) {
+            val kind = pendingRestore
+            pendingRestore = null
+            val target = if (kind == "rating") likeReq else watchedReq
+            repeat(4) {
+                kotlinx.coroutines.delay(60)
+                runCatching { target.requestFocus() }
+            }
+        }
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("guess_mark_chips"),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(t("like_q"), color = TvSpec.AccentLight, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FourWayRating.entries.forEach { r ->
-                InstantMarkChip(
-                    text = "${r.arrow} ${t(r.labelKey)}",
-                    selected = validRating == r.rating,
-                    testTag = "guess_rating_${r.rating}",
-                    armed = armed,
-                    onArmedConsume = onArmedConsume,
-                    onClick = { ratingCommit(r.rating) },
-                )
-            }
-        }
-        Text(t("watched_q"), color = TvSpec.AccentLight, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            InstantMarkChip(
-                text = t("watched_yes"),
-                selected = watched == true,
-                testTag = "guess_watched_true",
-                armed = armed,
-                onArmedConsume = onArmedConsume,
-                onClick = { watchedCommit(true) },
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            MarkCapsule(
+                text = "${t("like_q")} $ratingLabel",
+                selected = validRating != null,
+                requester = likeReq,
+                testTag = "guess_like_q",
+                onClick = { if (!isLoggedIn) onLoginRequired() else openKind = "rating" },
             )
-            InstantMarkChip(
-                text = t("watched_no"),
-                selected = watched == false,
-                testTag = "guess_watched_false",
-                armed = armed,
-                onArmedConsume = onArmedConsume,
-                onClick = { watchedCommit(false) },
-            )
-            InstantMarkChip(
-                text = t("taste_skip"),
-                selected = false,
-                testTag = "guess_skip",
-                armed = armed,
-                onArmedConsume = onArmedConsume,
-                onClick = { if (isLoggedIn) onSkip() else onLoginRequired() },
+            MarkCapsule(
+                text = "${t("watched_q")} $watchedLabel",
+                selected = watched != null,
+                requester = watchedReq,
+                testTag = "guess_watched_q",
+                onClick = { if (!isLoggedIn) onLoginRequired() else openKind = "watched" },
             )
         }
     }
-}
 
-@Composable
-private fun InstantMarkChip(
-    text: String,
-    selected: Boolean,
-    testTag: String,
-    armed: Boolean,
-    onArmedConsume: () -> Unit,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    var wasFocused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(999.dp)
-    Row(
-        Modifier
-            .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(
-                if (focused) 2.dp else 1.dp,
-                if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
-                shape,
-            )
-            .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
-            .testTag(testTag)
-            .onFocusChanged {
-                focused = it.isFocused
-                // 选中即确认：只要本次焦点是由方向键移入（页面根节点已置 armed），进入即提交；
-                // 卡片初次自动落焦不提交，避免未操作就写入评价。
-                if (it.isFocused && !wasFocused && armed) {
-                    onArmedConsume()
-                    onClick()
-                }
-                wasFocused = it.isFocused
-            }
-            .clickable {
-                onArmedConsume()
-                onClick()
-            }
-            .semantics { this.selected = selected }
-            .padding(horizontal = 18.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
-            fontSize = fs(20f),
-            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+    if (openKind == "rating") {
+        FourWayRatingDialog(
+            title = t("like_q"),
+            initialState = validRating,
+            showSkip = true,
+            backMeansSkip = true,
+            onConfirm = { r ->
+                onRating(r)
+                close("rating")
+            },
+            onCancel = { close("rating") },
+            onSkip = {
+                onSkip()
+                close("rating")
+            },
+        )
+    } else if (openKind == "watched") {
+        WatchedDialog(
+            current = watched,
+            showSkip = true,
+            onConfirm = { w ->
+                onWatched(w)
+                close("watched")
+            },
+            onCancel = { close("watched") },
+            onSkip = {
+                onSkip()
+                close("watched")
+            },
         )
     }
 }

@@ -100,10 +100,16 @@ private fun Chip(
             // FB-060：选项胶囊字号放大（10-foot 远距离可读），长文案允许两行换行
             .widthIn(max = 300.dp)
             .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Card
+                }
+            )
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
@@ -758,7 +764,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(2.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .onFocusChanged { focused = it.isFocused }

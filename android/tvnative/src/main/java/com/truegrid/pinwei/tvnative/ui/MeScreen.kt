@@ -220,11 +220,17 @@ private fun MeMenuButton(
             .fillMaxWidth()
             .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            // R44：selected 仅 1dp 细边 + 4dp 竖条轻标识；focused 独享 2dp 金边 + FocusBg
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    isSelected -> TvSpec.Accent.copy(alpha = 0.14f)
+                    else -> TvSpec.Card
+                }
+            )
+            // 2.50-5：focused 独享 2dp 白色焦点环；selected 仅底色 + 竖条/文字，不描边
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else if (isSelected) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .focusRequester(requester)

@@ -446,7 +446,7 @@ private fun ClipSearchCard(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
-            .border(2.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
             .graphicsLayer { val s = if (focused) 1.03f else 1f; scaleX = s; scaleY = s }
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick)
@@ -530,16 +530,22 @@ private fun SeasonChip(text: String, selected: Boolean, onClick: () -> Unit, onF
     var focused by remember { mutableStateOf(false) }
     Text(
         text,
-        color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Text,
+        color = if (focused) TvSpec.FocusText else if (selected) TvSpec.AccentLight else TvSpec.Text,
         fontSize = fs(15f),
         fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
             // R44：selected 降权为 1dp 细边 + 淡金文字（不再整块实心黄底），focused 才是 2dp 金边 + FocusBg
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Panel)
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Panel
+                }
+            )
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.AccentLight else if (selected) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f),
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.4f),
                 shape = RoundedCornerShape(18.dp),
             )
             .padding(horizontal = 14.dp, vertical = 6.dp)
@@ -563,7 +569,7 @@ private fun EpisodeChip(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused) TvSpec.Panel else TvSpec.Panel.copy(alpha = 0.6f))
-            .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick),
@@ -653,7 +659,7 @@ private fun CrewCard(
                 fontSize = fs(15f),
                 maxLines = 1,
                 modifier = Modifier
-                    .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                    .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Dim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
                     .onFocusChanged { focused = it.isFocused }
                     .clickableTV { onOpenPerson(m.id ?: "", m.name) },
@@ -673,7 +679,7 @@ private fun CrewCard(
                 },
                 fontSize = fs(20f),
                 modifier = Modifier
-                    .border(1.dp, if (hf || liked) TvSpec.Accent else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                    .border(if (hf) 2.dp else 1.dp, if (hf) TvSpec.FocusOutline else Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
                     .padding(horizontal = 6.dp)
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {
@@ -870,7 +876,7 @@ private fun PlatformCard(target: InstalledAppAction, imdbId: String?, onClick: (
             .background(if (focused) TvSpec.Panel else TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(12.dp)

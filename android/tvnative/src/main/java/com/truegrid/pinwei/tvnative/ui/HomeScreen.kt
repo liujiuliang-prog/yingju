@@ -306,10 +306,16 @@ private fun RecoChip(
         modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(shape)
-            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .background(
+                when {
+                    focused -> TvSpec.FocusBg
+                    selected -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Card
+                }
+            )
             .border(
                 if (focused) 2.dp else 1.dp,
-                if (focused) TvSpec.FocusOutline else if (selected) TvSpec.Accent else TvSpec.Border,
+                if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape,
             )
             .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
@@ -339,7 +345,7 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
         Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Accent, RoundedCornerShape(999.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.05f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }

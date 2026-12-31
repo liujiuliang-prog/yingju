@@ -84,8 +84,7 @@ internal fun TvButton(
     selected: Boolean = false,
     // R44：焦点移入即生效（选项类按钮免按 OK）
     onFocused: (() -> Unit)? = null,
-    // liu 8246465661（2.48-9）：测试页等「选中即确认」场景，鼠标单击即执行，不走两段式
-    instantClick: Boolean = false,
+    // 统一走 clickableTvRequester（鼠标左键一次点击落焦+执行），不再保留绕开的即时点击分支
 ) {
     var focused by remember { mutableStateOf(false) }
     // R44/R57 统一视觉语法：focused 是唯一显著态（细白/深墨描边 + 高亮加粗文字 + 轻微放大）；
@@ -94,6 +93,7 @@ internal fun TvButton(
         !enabled -> TvSpec.Card
         focused -> TvSpec.FocusBg
         primary -> TvSpec.Accent.copy(alpha = 0.12f)
+        selected -> TvSpec.Accent.copy(alpha = 0.16f)
         else -> TvSpec.Card
     }
     val fg = when {
@@ -102,12 +102,8 @@ internal fun TvButton(
         primary || selected -> TvSpec.AccentLight
         else -> TvSpec.Text
     }
-    val borderColor = when {
-        focused && enabled -> TvSpec.FocusOutline
-        primary && enabled -> TvSpec.Accent
-        selected -> TvSpec.Accent
-        else -> TvSpec.Border
-    }
+    // 2.50-5：焦点环全端统一 2dp 白色 FocusOutline；primary / selected 改用底色 + 文字/圆点，不再描边
+    val borderColor = if (focused && enabled) TvSpec.FocusOutline else TvSpec.Border
     var mod = modifier
         .graphicsLayer { val s = if (focused && enabled) 1.04f else 1f; scaleX = s; scaleY = s }
         .clip(RoundedCornerShape(10.dp))
@@ -129,10 +125,7 @@ internal fun TvButton(
             onFocusChanged(it.isFocused)
             if (it.isFocused && !was) onFocused?.invoke()
         }
-        .then(
-            if (instantClick) Modifier.clickable(enabled = enabled, onClick = onClick)
-            else Modifier.clickableTvRequester(enabled = enabled, onClick = onClick)
-        )
+        .clickableTvRequester(enabled = enabled, onClick = onClick)
     Row(mod, verticalAlignment = Alignment.CenterVertically) {
         if (selected) {
             Box(
@@ -463,7 +456,7 @@ private fun TvField(
             .fillMaxWidth()
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .background(Color(0xFF0D0F12), RoundedCornerShape(10.dp))
@@ -554,7 +547,7 @@ private fun SecurityQuestionPicker(index: Int, onChange: (Int) -> Unit) {
             .background(Color(0xFF0D0F12))
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -654,10 +647,10 @@ private fun AccordionGroup(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(TvSpec.Card)
+            .background(if (isOpen) TvSpec.Accent.copy(alpha = 0.12f) else TvSpec.Card)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.Accent else TvSpec.Border,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = RoundedCornerShape(10.dp),
             )
             .padding(14.dp)

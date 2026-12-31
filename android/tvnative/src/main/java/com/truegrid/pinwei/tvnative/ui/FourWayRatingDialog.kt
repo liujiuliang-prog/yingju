@@ -182,12 +182,9 @@ private fun FourWayCell(
         Modifier
             .widthIn(min = 196.dp)
             .clip(shape)
-            .background(if (isSel) TvSpec.FocusBg else TvSpec.Card)
-            .border(
-                width = if (isSel) 2.dp else 1.dp,
-                color = if (isSel) TvSpec.FocusOutline else TvSpec.Border,
-                shape = shape,
-            )
+            // 选中态用底色 + 文字色 + 勾选标记，不与全 APP 唯一白色 2dp 焦点环同形态
+            .background(if (isSel) TvSpec.Accent.copy(alpha = 0.16f) else TvSpec.Card)
+            .border(1.dp, TvSpec.Border, shape)
             .graphicsLayer { val s = if (isSel) 1.08f else 1f; scaleX = s; scaleY = s }
             .clickable { onSelect(cell) }
             .semantics { this.selected = isSel }
@@ -196,11 +193,11 @@ private fun FourWayCell(
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(cell.arrow, color = if (isSel) TvSpec.FocusText else cell.tint, fontSize = fs(22f), fontWeight = FontWeight.Bold)
+            Text(cell.arrow, color = if (isSel) TvSpec.AccentLight else TvSpec.Dim, fontSize = fs(22f), fontWeight = FontWeight.Bold)
             Text(cell.icon, color = if (isSel) cell.tint else TvSpec.Dim, fontSize = fs(20f))
             Text(
-                t(cell.labelKey),
-                color = if (isSel) TvSpec.FocusText else TvSpec.Text,
+                (if (isSel) "✓ " else "") + t(cell.labelKey),
+                color = if (isSel) TvSpec.AccentLight else TvSpec.Text,
                 fontSize = fs(22f),
                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
             )

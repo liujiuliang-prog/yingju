@@ -155,6 +155,11 @@ class R44ToR46RegressionTest {
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
         rule.onNodeWithTag("filter_region_opt_huayu").performClick()
         rule.waitForIdle()
+        // 2.50-6：地区为多选维度，点击后保持展开，按「完成」才收起并还焦触发胶囊
+        rule.onNodeWithTag("filter_dropdown_region").assertExists()
+        rule.onNodeWithTag("filter_done_region").assertExists()
+        rule.onNodeWithTag("filter_done_region").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_region").assertIsFocused()
         rule.onNodeWithText("华语区", substring = true).assertExists()

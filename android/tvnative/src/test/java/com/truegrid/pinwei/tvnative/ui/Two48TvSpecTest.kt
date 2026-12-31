@@ -6,7 +6,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.test.performClick
@@ -112,7 +114,7 @@ class Two48UiRegressionTest {
     }
 
     @Test
-    fun guessChipsConfirmOnSingleClickAndKeepDimensionsSeparate() {
+    fun guessChipsOpenDialogsAndConfirmByDpadOrClick() {
         var rating: String? = null
         var watched: Boolean? = null
         var skips = 0
@@ -133,21 +135,48 @@ class Two48UiRegressionTest {
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithTag("guess_rating_favorite").performClick()
+        // 两个胶囊入口，不再平铺四+三选项
+        rule.onNodeWithTag("guess_like_q").assertExists()
+        rule.onNodeWithTag("guess_watched_q").assertExists()
+        rule.onAllNodesWithTag("guess_rating_favorite").assertCountEquals(0)
+
+        // 喜欢吗：点开弹层，↓ 超爱 + OK 确认
+        rule.onNodeWithTag("guess_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_DOWN))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
         assertEquals("favorite", rating)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 没看过：只写 watched=false，不覆盖偏好
-        rule.onNodeWithTag("guess_watched_false").performClick()
+        // 看过吗：点开弹层，← 看过 / → 没看过，OK 确认；不覆盖偏好
+        rule.onNodeWithTag("guess_watched_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
         assertEquals(false, watched)
         assertEquals("favorite", rating)
+        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
 
-        // 跳过：signal=unknown 由上层处理，不覆盖 watched
-        rule.onNodeWithTag("guess_skip").performClick()
+        // 跳过：弹层内点跳过 → unknown 由上层处理，不覆盖偏好/看过
+        rule.onNodeWithTag("guess_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_skip").performClick()
         rule.waitForIdle()
         assertEquals(1, skips)
         assertEquals(false, watched)
         assertEquals("favorite", rating)
     }
+
 }

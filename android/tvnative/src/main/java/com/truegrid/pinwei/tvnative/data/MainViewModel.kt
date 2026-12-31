@@ -1244,6 +1244,8 @@ class MainViewModel : ViewModel() {
             }
             cachedPersonLevel = emptyMap()
             runCatching { loadTaste() }
+            // 2.50-4：口味测试提交会把 spoken_likes 写入 mark；同步刷新库页/详情标记，避免「喜欢未入库」
+            runCatching { loadLibrary() }
             runCatching { loadHome() }
             onResult(null)
         }

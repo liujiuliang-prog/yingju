@@ -208,7 +208,7 @@ private fun InfoBlock(heading: String, body: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(TvSpec.Panel)
-            .border(1.dp, if (focused) TvSpec.Accent else TvSpec.Border, RoundedCornerShape(12.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(12.dp))
             .graphicsLayer { val s = if (focused) 1.01f else 1f; scaleX = s; scaleY = s }
             .focusable(true)
             .onFocusChanged { focused = it.isFocused }

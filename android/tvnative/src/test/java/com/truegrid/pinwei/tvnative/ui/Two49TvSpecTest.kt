@@ -7,11 +7,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -154,12 +157,10 @@ class Two49TvSpecTest {
     }
 
     @Test
-    fun guessingChipsCommitOnFocusWhenArmedAndIgnoreInitialFocus() {
+    fun guessingCapsulesOpenAndDpadArrowsPickRatingWatched() {
         var rating: String? = null
         var watched: Boolean? = null
         var skips = 0
-        var armed by mutableStateOf(false)
-        var consumed = 0
         rule.setContent {
             PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) {
@@ -172,32 +173,133 @@ class Two49TvSpecTest {
                         onSkip = { skips += 1 },
                         onLoginRequired = {},
                         sectionKey = "guess_test",
-                        armed = armed,
-                        onArmedConsume = { armed = false; consumed += 1 },
                     )
                 }
             }
         }
         rule.waitForIdle()
-        // 初始落焦（armed=false）不自动提交
-        rule.onNodeWithTag("guess_rating_favorite").performSemanticsAction(SemanticsActions.RequestFocus)
+        // 喜欢吗：← 不喜欢 / → 喜欢 / ↑ 一般般 / ↓ 超爱 + OK
+        rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
-        assertEquals(null, rating)
-        // 方向键已移动（页面根节点置 armed=true）后，焦点移入即提交
-        rule.runOnIdle { armed = true }
-        rule.onNodeWithTag("guess_rating_like").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
+        rule.waitForIdle()
+        assertEquals("dislike", rating)
+
+        rule.onNodeWithTag("guess_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
         assertEquals("like", rating)
-        assertEquals(1, consumed)
-        // 「看过吗」同理
-        rule.runOnIdle { armed = true }
-        rule.onNodeWithTag("guess_watched_false").performSemanticsAction(SemanticsActions.RequestFocus)
+
+        rule.onNodeWithTag("guess_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_UP))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
+        rule.waitForIdle()
+        assertEquals("so-so", rating)
+
+        // 看过吗：← 看过 / → 没看过 + OK
+        rule.onNodeWithTag("guess_watched_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
+        )
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
+        rule.waitForIdle()
+        assertEquals(true, watched)
+
+        rule.onNodeWithTag("guess_watched_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
         assertEquals(false, watched)
-        // 跳过
-        rule.runOnIdle { armed = true }
-        rule.onNodeWithTag("guess_skip").performSemanticsAction(SemanticsActions.RequestFocus)
+
+        // 跳过：弹层内跳过按钮 → 计 1 次，不改写评价
+        rule.onNodeWithTag("guess_watched_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("watched_skip").performClick()
         rule.waitForIdle()
         assertEquals(1, skips)
+        assertEquals(false, watched)
     }
+
+    @Test
+    fun multiSelectFilterStaysOpenUntilDoneSingleSelectClosesOnce() {
+        var active by mutableStateOf(RailTab.Trend)
+        var genrePick by mutableStateOf(setOf<String>("a"))
+        var singlePick by mutableStateOf("x")
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) {
+                    CompactFilterBar(
+                        dimensions = listOf(
+                            FilterDimension(
+                                key = "genre", label = "题材", summary = if (genrePick.isEmpty()) "全部" else genrePick.size.toString(),
+                                options = listOf(
+                                    FilterOption("动作", "a"),
+                                    FilterOption("喜剧", "b"),
+                                    FilterOption("科幻", "c"),
+                                ),
+                                selectedValues = genrePick, singleSelect = false,
+                                onPick = { v -> genrePick = if (v in genrePick) genrePick - v else genrePick + v },
+                            ),
+                            FilterDimension(
+                                key = "type", label = "类型", summary = singlePick,
+                                options = listOf(FilterOption("电影", "x"), FilterOption("剧集", "y")),
+                                selectedValues = setOf(singlePick), singleSelect = true,
+                                onPick = { v -> singlePick = v },
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_genre").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+        // 多选：逐个点击保持展开，带「完成」
+        rule.onNodeWithTag("filter_genre_opt_b").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+        rule.onNodeWithTag("filter_done_genre").assertExists()
+        rule.onNodeWithTag("filter_genre_opt_c").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
+        // 按「完成」收起
+        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
+
+        // 单选：确认一次即收起
+        rule.onNodeWithTag("filter_summary_type").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_dropdown_type").assertExists()
+        rule.onNodeWithTag("filter_type_opt_y").performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("filter_dropdown_type").assertCountEquals(0)
+        assertEquals("y", singlePick)
+    }
+
 }

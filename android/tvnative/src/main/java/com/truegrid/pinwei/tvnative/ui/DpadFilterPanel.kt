@@ -260,10 +260,16 @@ internal fun CompactFilterBar(
                         Modifier
                             .widthIn(min = 92.dp, max = 300.dp)
                             .clip(shape)
-                            .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
+                            .background(
+                                when {
+                                    hasFocus -> TvSpec.FocusBg
+                                    isExpanded || !isDefault -> TvSpec.Accent.copy(alpha = 0.14f)
+                                    else -> TvSpec.Card
+                                }
+                            )
                             .border(
                                 width = if (hasFocus) 2.dp else 1.dp,
-                                color = if (hasFocus) TvSpec.FocusOutline else if (isExpanded) TvSpec.Accent else if (isDefault) TvSpec.Border else TvSpec.Accent,
+                                color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
                                 shape = shape,
                             )
                             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
@@ -343,7 +349,9 @@ internal fun CompactFilterBar(
         if (dropdownMode && active != null) {
             val density = LocalDensity.current
             val topPad = with(density) { summaryHeightPx.toDp() } + 6.dp
-            val keepOpen = active.keepDropdownAfterPick && active.options.isNotEmpty()
+            // 2.50-6：多选维度（题材/地区/语言/年代/评分等）逐个点击保持展开，按「完成」或 BACK 才收起；
+            // 单选维度（类型/排序/榜单等）确认一次即收起并还焦触发胶囊。
+            val keepOpen = (active.keepDropdownAfterPick || !active.singleSelect) && active.options.isNotEmpty()
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -429,10 +437,16 @@ private fun FilterOptionChip(
         modifier
             .widthIn(min = 96.dp, max = 240.dp)
             .clip(shape)
-            .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
+            .background(
+                when {
+                    hasFocus -> TvSpec.FocusBg
+                    isSel -> TvSpec.Accent.copy(alpha = 0.16f)
+                    else -> TvSpec.Card
+                }
+            )
             .border(
                 width = if (hasFocus) 2.dp else 1.dp,
-                color = if (hasFocus) TvSpec.FocusOutline else if (isSel) TvSpec.Accent else TvSpec.Border,
+                color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
