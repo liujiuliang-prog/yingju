@@ -8368,7 +8368,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:movie:v23:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:movie:v24:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
@@ -8413,7 +8413,7 @@ class Default(WorkerEntrypoint):
                 import hashlib
                 _raw = "|".join([_lang, _region, _ltags, str(_bseed),
                                  ",".join(str(x) for x in excluded[:60])])
-                _ck = "rcur:tv:v23:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
+                _ck = "rcur:tv:v24:" + hashlib.md5(_raw.encode("utf-8")).hexdigest()
                 try:
                     _hit = await env.KV.get(_ck, "text")
                     if _hit:
