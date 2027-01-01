@@ -302,7 +302,12 @@ async def taste_ctx(env):
     不必每次 parse 12.85MB light + 5.28MB people（冷启动 CPU 超限 503）。
     taste_light/taste_people 由 build_taste_light.py 从原快照派生，
     内容与候选准入口径一致（榜内 或 统一分≥7.5）。
+
+    2.62-9：三个返回值在 isolate 生命周期内缓存，避免每个猜片请求重复 parse
+    1.01MB + 0.81MB 并重建 by_id；KV 更新由 Worker 重载同步刷新缓存。
     """
+    if "_taste_ctx" in CACHE:
+        return CACHE["_taste_ctx"]
     light = await kv_json(env, "taste_light")
     people = await kv_json(env, "taste_people")
     by_id = {}
@@ -311,7 +316,8 @@ async def taste_ctx(env):
         if _cn_hidden(_tid):
             continue
         by_id[_tid] = m
-    return light, people, by_id
+    CACHE["_taste_ctx"] = (light, people, by_id)
+    return CACHE["_taste_ctx"]
 
 
 async def light_ctx(env, lang="zh", need_index=True, need_tags=True):
@@ -394,6 +400,17 @@ def series_keys(m):
             continue
         # 副标题：中文「之」、冒号、英文括号后的内容都去掉
         core = re.split(r"之|[:：]|\(", s)[0]
+        # 2.62-13：「X与Y」结构（哈利·波特与魔法石 / 与密室）取 X 为主干；
+        # 仅当 X 归一化后 ≥3 字才拆，避免「速度与激情」被误切成「速度」误伤普通片名。
+        m_yu = re.match(r"^(.*?)\s*与\s*\S", core)
+        if m_yu:
+            left = m_yu.group(1).strip()
+            if len(norm(left)) >= 3:
+                core = left
+        # 2.62-13：英文系列 "Harry Potter and the ..." / "X and the Y" 取 and the 前主干
+        m_and = re.split(r"\s+and\s+the\s+", core, flags=re.I)[0].strip()
+        if m_and and len(norm(m_and)) >= 4:
+            core = m_and
         # 尾部数字序号（第3部 / 3 / Ⅱ）去掉
         core = re.sub(r"[第]?\s*[0-9０-９]+\s*[部集]?\s*$", "", core).strip()
         # 英文 part/vol/roman 序号
@@ -1528,8 +1545,14 @@ def _clean_taste_profile(body):
             if not ident:
                 continue
             cov = x.get("coverage")
+            # 2.62-8：影人头像 photo 白名单（仅 http/https，最长 300），无则空串不伪造
+            ph = x.get("photo")
+            ph = str(ph).strip()[:300] if isinstance(ph, str) else ""
+            if not (ph.startswith("http://") or ph.startswith("https://")):
+                ph = ""
             item = {"id": ident, "name": str(x.get("name") or ident)[:80],
-                    "coverage": cov if cov in TASTE_COVERAGES else None}
+                    "coverage": cov if cov in TASTE_COVERAGES else None,
+                    "photo": ph}
             (actors if key == "actors" else directors).append(item)
     out["spoken_likes"] = {"movies": movies, "series": series, "actors": actors, "directors": directors}
     # v1.45：喜欢原因。只接收白名单 kind/reasons，且 id 必须在本人的作品列表里，
@@ -1672,6 +1695,9 @@ def _taste_primary_region(m):
 
 
 async def _taste_chart_titles(env):
+    # 2.62-9：charts 0.29MB 每次重新 parse + 扫描 5 个榜，按 isolate 缓存，冷启动只算一次。
+    if "_taste_chart_titles" in CACHE:
+        return CACHE["_taste_chart_titles"]
     charts = (await kv_json(env, "charts")).get("charts") or {}
     out = {}
     for key, label in (("douban_top250", "豆瓣 Top 250"), ("imdb_top200", "IMDb Top 200"),
@@ -1684,6 +1710,7 @@ async def _taste_chart_titles(env):
                 t = norm(x.get(field))
                 if t and label not in out.get(t, []):
                     out.setdefault(t, []).append(label)
+    CACHE["_taste_chart_titles"] = out
     return out
 
 
@@ -1840,6 +1867,114 @@ def _taste_person_item(x):
             "type": "person", "role": role, "department": dept}
 
 
+async def _people_avatar_maps(env):
+    """KV people_avatar（name → TMDB 头像 URL）两种索引：原名 与 norm 归一。缺键返回空。"""
+    try:
+        av = await kv_json(env, "people_avatar")
+    except Exception:
+        av = {}
+    if not isinstance(av, dict):
+        av = {}
+    av_norm = {}
+    for k, v in av.items():
+        if v:
+            av_norm.setdefault(norm(k), v)
+    return av, av_norm
+
+
+def _fill_profile_photos(profile, av, av_norm):
+    """2.62-8：/v1/taste/profile 出口补齐 photo（已存优先，其次 people_avatar 实时解析，无则空串）。"""
+    if not isinstance(profile, dict):
+        return profile
+    sp = profile.get("spoken_likes")
+    if not isinstance(sp, dict):
+        return profile
+    for key in ("actors", "directors"):
+        arr = sp.get(key)
+        if not isinstance(arr, list):
+            continue
+        for x in arr:
+            if not isinstance(x, dict):
+                continue
+            ph = str(x.get("photo") or "").strip()
+            if not ph:
+                nm = str(x.get("name") or x.get("id") or "")
+                ph = (av.get(nm) if isinstance(av, dict) else "") or av_norm.get(norm(nm)) or ""
+            x["photo"] = ph or ""
+    return profile
+
+
+async def _taste_person_photo_lookup(env, name):
+    """名字 → (person_id, photo)。先 KV 缓存（pav:<norm>），未命中查 TMDB /search/person 并回写 KV。"""
+    nq = norm(name)
+    if not nq:
+        return "", ""
+    ck = "pav:" + hashlib.md5(nq.encode("utf-8")).hexdigest()[:16]
+    try:
+        raw = to_py(await env.KV.get(ck, "text"))
+        if raw:
+            d = json.loads(raw)
+            return str(d.get("person_id") or ""), str(d.get("photo") or "")
+    except Exception:
+        pass
+    key = await tmdb_key(env)
+    pid, photo = "", ""
+    if key:
+        try:
+            u = ("https://api.themoviedb.org/3/search/person?api_key=" + key +
+                 "&language=zh-CN&query=" + quote(name) + "&page=1")
+            d = to_py(await (await fetch(u)).json())
+            for x in (d.get("results") or []):
+                pp = x.get("profile_path")
+                if not pp:
+                    continue
+                pid = str(x.get("id") or "")
+                photo = TMDB_IMG + pp
+                break
+        except Exception:
+            pid, photo = "", ""
+    try:
+        await env.KV.put(ck, json.dumps({"person_id": pid, "photo": photo}, ensure_ascii=False),
+                         {"expirationTtl": 86400 * 7 if photo else 86400})
+    except Exception:
+        pass
+    return pid, photo
+
+
+async def taste_people_avatar(env, b):
+    """2.62-8：存量「喜欢的明星/导演」批量头像解析（名字 → 人物 id → TMDB profile，KV 缓存）。
+    入参 {"names": ["..."]}；未命中返回空串，不返回假数据。"""
+    names = (b or {}).get("names") or []
+    if not isinstance(names, list):
+        names = []
+    clean, seen = [], set()
+    for x in names[:60]:
+        nm = str(x or "").strip()[:80]
+        if nm and nm not in seen:
+            seen.add(nm)
+            clean.append(nm)
+    av, av_norm = await _people_avatar_maps(env)
+    out, miss = [], []
+    for nm in clean:
+        photo = (av.get(nm) if isinstance(av, dict) else "") or av_norm.get(norm(nm)) or ""
+        out.append({"name": nm, "person_id": "", "photo": photo or ""})
+        if not photo:
+            miss.append(len(out) - 1)
+    # 未命中离线表的名字走 TMDB（带 KV 缓存），单次请求最多 12 个，避免子请求/CPU 超限
+    done = 0
+    for idx in miss:
+        if done >= 12:
+            break
+        nm = out[idx]["name"]
+        pid, photo = await _taste_person_photo_lookup(env, nm)
+        if pid or photo:
+            out[idx]["person_id"] = pid
+            out[idx]["photo"] = photo
+        done += 1
+    resolved = sum(1 for x in out if x["photo"])
+    return J({"items": out, "total": len(out), "resolved": resolved})
+
+
 async def _taste_search_local(env, q, kind):
     """TMDB 不可用时的降级：本地轻量快照精确子串匹配（旧逻辑，能力有限但不会更差）。"""
     try:
@@ -1958,27 +2093,8 @@ async def taste_candidates(env, b):
     # 2026-12-08 性能优化：偏好候选改用轻量快照，避免冷启动 parse 18MB CPU 超限。
     light, people, by_id = await taste_ctx(env)
     charts = await _taste_chart_titles(env)
-    # 简介/编剧辅助信息：不修改轻量快照生成器、不新增 KV 字段，
-    # 仅用已加载的 taste_people 一次性反查导演/编剧/主演；若快照含 overview 则透传截断。
-    credits_by_mid = {}
-    for name, rec in people.items():
-        if not isinstance(rec, dict):
-            continue
-        role = str(rec.get("r") or "")
-        is_dir = "导演" in role
-        is_writer = "编剧" in role
-        for mid in (rec.get("m") or []):
-            try:
-                k = int(mid)
-            except (TypeError, ValueError):
-                continue
-            c = credits_by_mid.setdefault(k, {"director": [], "writer": [], "actor": []})
-            if is_dir:
-                c["director"].append(name)
-            if is_writer:
-                c["writer"].append(name)
-            if not is_dir and not is_writer:
-                c["actor"].append(name)
+    # 2.62-9：不再为全库预建 credits 反查索引（16,745 人 / 24,621 条关系，冷启动 CPU 大头）；
+    # 选完 ≤10 部后再按需补齐这些片的演职员。
     items = []
     used = set()
     # v1.46：已用系列键。用户已表态/已排除作品的系列也纳入，避免「说过大话西游1、又推大话西游2」。
@@ -2009,8 +2125,7 @@ async def taste_candidates(env, b):
                       "genres": json.loads(m.get("genres") or "[]"),
                       "countries": m.get("countries") or [], "boost": round(boost, 2),
                       "overview": str(m.get("overview") or m.get("intro") or "")[:120],
-                      "credits": {k: (credits_by_mid.get(mid) or {}).get(k, [])[:lim]
-                                  for k, lim in (("director", 2), ("writer", 2), ("actor", 3))}})
+                      "credits": {}})
         return True
 
     # 2.48-10/11：先解析偏好（必须在验证位循环前定义 dislike，修复 UnboundLocalError）
@@ -2133,7 +2248,9 @@ async def taste_candidates(env, b):
     picked_regions = collections.Counter()
     picked_decades = collections.Counter()
     outside = 0
-    remaining = pool[:]
+    # 2.62-9：按地区预分组一次（原实现每轮 8 组×全池重建列表，冷启动 CPU 重）
+    _REG_CODES = ("cn", "hk", "tw", "us", "jp", "kr", "eu", "other")
+    region_buckets = {code: [c for c in pool if code in c["regions"]] for code in _REG_CODES}
 
     def _adj(c):
         a = c["score"]
@@ -2331,6 +2448,13 @@ async def get_taste_profile(env, b):
         data = json.loads(rows[0].get("data") or "null")
     except Exception:
         data = None
+    # 2.62-8：库页「喜欢的明星/导演」带头像；存量条目用 people_avatar 实时解析，无则空串
+    try:
+        if isinstance(data, dict):
+            _av, _avn = await _people_avatar_maps(env)
+            data = _fill_profile_photos(data, _av, _avn)
+    except Exception:
+        pass
     return J({"profile": data, "updated_at": rows[0].get("updated_at") or ""})
 
 
@@ -2370,6 +2494,9 @@ async def taste_like_person(env, b):
     if role not in ("actor", "director"):
         role = "actor"
     like = (action == "like")
+    # 2.62-8：前端点心时上报 crew 的 photo，持久化到 spoken_likes 条目（无则空串，不伪造）
+    photo_raw = str((b or {}).get("photo") or "").strip()[:300]
+    photo = photo_raw if photo_raw.startswith(("http://", "https://")) else ""
     uid = r["id"]
 
     await ensure_taste_profile_table(env)
@@ -2394,7 +2521,7 @@ async def taste_like_person(env, b):
         arr = []
     arr = [x for x in arr if isinstance(x, dict) and str(x.get("name") or x.get("id") or "") != name]
     if like:
-        arr.append({"id": name, "name": name, "coverage": None})
+        arr.append({"id": name, "name": name, "coverage": None, "photo": photo})
     spoken[key] = arr[:100]
     p["spoken_likes"] = spoken
 
@@ -4194,6 +4321,65 @@ async def apply_reco_filters(resp, region="all", sort="", lang="zh", lang_codes=
         return resp
 
 
+_MOVIE_GENRE_KEY = "movie_genres"
+
+
+async def _movie_genre_map(env):
+    """2.62-14：电影 tmdb_id → 中文题材（KV movie_genres，紧凑表）。
+    缺键/坏 JSON 静默返回空表，不阻塞剧集推荐。"""
+    if "_movie_genres" in CACHE:
+        return CACHE["_movie_genres"]
+    try:
+        d = await kv_json(env, _MOVIE_GENRE_KEY)
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    CACHE["_movie_genres"] = d
+    return d
+
+
+def _positive_movie_ids(profile, marks):
+    """口述最爱电影 + 四态正向（favorite/want_watch）电影 id（只取正数=电影命名空间）。"""
+    ids = set()
+    sp = (profile or {}).get("spoken_likes") or {}
+    for x in (sp.get("movies") or []):
+        try:
+            mid = int(x)
+        except (TypeError, ValueError):
+            continue
+        if mid > 0:
+            ids.add(mid)
+    for k, rec in (marks or {}).items():
+        try:
+            mid = int(k)
+        except (TypeError, ValueError):
+            continue
+        if mid > 0 and str((rec or {}).get("state") or "") in ("favorite", "want_watch"):
+            ids.add(mid)
+    return ids
+
+
+async def _bridge_genres_from_movies(env, profile, marks=None):
+    """2.62-14 跨媒介题材桥接：从喜欢的电影（口述 + 标记正向）提取题材，作剧集软信号。
+    返回 (题材中文集合, 命中电影数)。只读不写档案、不伪造显式偏好。"""
+    ids = _positive_movie_ids(profile, marks)
+    if not ids:
+        return set(), 0
+    gm = await _movie_genre_map(env)
+    out, hits = set(), 0
+    for mid in ids:
+        g = gm.get(str(mid))
+        if not g:
+            continue
+        hits += 1
+        if isinstance(g, str):
+            out |= {x.strip() for x in g.split("|") if x.strip()}
+        elif isinstance(g, list):
+            out |= {str(x).strip() for x in g if str(x).strip()}
+    return out, hits
+
+
 async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
                        offset=0, limit=12, exclude=None, lang_codes=""):
     """电视剧个性化推荐（菜单构造 CSV）：基于 works_tv 剧集库 + 用户偏好召回。
@@ -4218,6 +4404,14 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
     # 契约推荐机制（旧库降级）：把喜欢的演员/导演及其平替影人的戏路题材并入召回
     contract_cn, contract_hint = await contract_people_genres(env, profile)
     effective_love = love_cn | contract_cn
+    # 2.62-14：跨媒介题材桥接（喜欢的电影题材 → 剧集软信号，权重低于显式剧集喜好）
+    _mks = {}
+    if uid:
+        try:
+            _mks = await marks_of(env, uid)
+        except Exception:
+            _mks = {}
+    bridge_g, _bridge_n = await _bridge_genres_from_movies(env, profile, _mks)
     like_countries = set(str(x).lower() for x in (directions.get("countries") or []))
     anchors = [m for m in works if int(m.get("id") or 0) in like_ids]
     anchor_genres = set()
@@ -4243,6 +4437,9 @@ async def recommend_tv(env, uid="", lang="zh", region="all", sort="hot",
         if gset & anchor_genres:
             w += 3.0
             reasons.append("与你喜欢的剧集题材相近")
+        elif gset & bridge_g:
+            w += 1.0
+            reasons.append("根据你喜欢的电影题材推测")
         if gset & effective_love:
             w += 3.0 * len(gset & effective_love)
             if (gset & contract_cn) and not (gset & love_cn):
@@ -4569,6 +4766,11 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
+    # 2.62-14：跨媒介题材桥接——喜欢的电影（口述+标记正向）题材作软信号，
+    # 单独放在 sig.bridge_genres，绝不写回 profile/sig.genres（不伪造显式偏好）
+    bridge_g, bridge_movies = await _bridge_genres_from_movies(env, profile, marks)
+    if bridge_g:
+        sig.bridge_genres = bridge_g
     # v1.45：剧集侧同样展开喜欢原因（kind=tv 的题材/主创信号）。
     RE.expand_like_reasons(sig, profile, ctx)
     rig = _curated_with_recycle(ctx, sig, batch_seed)
@@ -4586,6 +4788,8 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     meta_out["bucket_counts"] = _bc
     meta_out["batch_seed"] = int(batch_seed or 0)
     meta_out["curated_version"] = "curated_v1"
+    meta_out["bridge_genres"] = sorted(bridge_g)[:12]
+    meta_out["bridge_movies"] = int(bridge_movies)
     return J({"items": items, "meta": meta_out,
               "batch": uuid.uuid4().hex[:12], "version": "curated_v1"})
 
@@ -5819,6 +6023,28 @@ async def filter_works(env, f, lang="zh", count_only=False):
 
     d = await works_data(env)
     items = d["items"]
+    # 2.62-16：variety/anime 推荐路径与 movie/tv 同源硬约束（端上 curatedRecommend
+    # 下推 regions/langTags）。约束内为空就明确返回空 items，绝不无约束回退、不伪造。
+    hard = bool(f.get("hard_constraints") or f.get("strict_constraints"))
+    curated_sig = (channel in ("variety", "anime")
+                   and str(f.get("sort") or "") == "hot"
+                   and bool(q.get("regions") or q.get("langTags"))
+                   and not q.get("genres") and not q.get("yearBands") and not years)
+    if hard or curated_sig:
+        codes = [str(x).lower() for x in (q.get("regions") or []) if str(x).strip()]
+        lcodes = [str(x).lower() for x in (q.get("langTags") or []) if str(x).strip()]
+        rows = [m for m in items if _work_match(m, q, True, True, True)]
+        rows = _reco_exit_gate(rows, channel, codes=codes, lcodes=lcodes)
+        rows.sort(key=lambda m: -(m.get("popularity") or 0))
+        off = int(f.get("offset", 0) or 0)
+        lim = min(int(f.get("limit", 60) or 60), 120)
+        if count_only:
+            return J({"total": len(rows), "relaxed": "", "channel": channel,
+                      "constrained": True, "candidate_pool": len(items)})
+        return J({"items": [work_brief(m, lang) for m in rows[off:off + lim]],
+                  "total": len(rows), "has_more": off + lim < len(rows),
+                  "relaxed": "", "channel": channel, "constrained": True,
+                  "candidate_pool": len(items)})
     # 0 结果放宽：用户一旦明确选了年代（yearBands / yearRange），年代绝不放宽，
     # 否则「日剧 2026」会被放宽成 1971 年的老剧。评分下限 6.0 永远不变。
     # 交集(and)是用户明确的核心意图，题材也不可放宽。只允许放宽国别。
@@ -8343,6 +8569,9 @@ class Default(WorkerEntrypoint):
             return await seed_talents_list(env)
         if method == "POST" and path == "/v1/taste/like-person":
             return await taste_like_person(env, to_py(await request.json()))
+        # 2.62-8：存量喜欢影人批量头像解析（名字 → person_id + photo，KV 缓存）
+        if method == "POST" and path == "/v1/taste/people_avatar":
+            return await taste_people_avatar(env, to_py(await request.json()))
         if method == "POST" and path == "/v1/taste/profile":
             return await save_taste_profile(env, to_py(await request.json()))
         if path == "/v1/coldstart/options":

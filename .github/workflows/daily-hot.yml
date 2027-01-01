@@ -190,6 +190,31 @@ jobs:
               print('::error::请检查 build_hot.py / build_hot_search.py / build_charts_v086.py 的执行日志')
               sys.exit(1)
           print('快照日期校验通过，全部为 %s' % today)
+          # 2.62-1：每次日更输出可审计的「新鲜度指纹」，方便区分「真的没变化」与「旧键/旧缓存」。
+          import hashlib
+          hot_path = 'yingju-demo/cloud/snapshot/hot.json'
+          hd = json.load(open(hot_path, encoding='utf-8'))
+          digest = hashlib.sha256(open(hot_path, 'rb').read()).hexdigest()[:16]
+          print('[FRESHNESS] hot date=%s sha256=%s groups=%d' % (
+              hd.get('date'), digest, len(hd.get('groups') or {})))
+          for gk, arr in (hd.get('groups') or {}).items():
+              print('[FRESHNESS]   %s n=%d top3=%s' % (
+                  gk, len(arr), [x.get('title') for x in arr[:3]]))
+          for path, key in trend_targets:
+              if not os.path.isfile(path):
+                  continue
+              td = json.load(open(path, encoding='utf-8'))
+              zh = (td.get('langs') or {}).get('zh') or {}
+              mh = (zh.get('movie') or {}).get('hot') or []
+              sh = (zh.get('series') or {}).get('hot') or []
+              cells = sum(len((lg.get(ch) or {}).get(k, []))
+                          for lg in (td.get('langs') or {}).values()
+                          for ch in ('movie', 'series', 'variety', 'anime')
+                          for k in ('hot', 'chart'))
+              print('[FRESHNESS] %s date=%s gen=%s cells=%d fetched_at=%s window=%s zh_movie_hot=%d zh_series_hot=%d' % (
+                  key, td.get('date'), td.get('generated_at'), cells,
+                  (mh[0].get('fetched_at') if mh else ''),
+                  (mh[0].get('window_bucket') if mh else ''), len(mh), len(sh)))
           PY
           python3 deploy/kv_upload.py --only hot,hot_search,charts,trend_cn,trend_hk,trend_tw,trend_jp,trend_kr,trend_us,trend_eu,trend_latam,trend_sea,trend_in,trend_other
 

@@ -35,6 +35,8 @@ TREND_REGIONS = ["cn", "hk", "tw", "jp", "kr", "us", "eu", "latam", "sea", "in",
 TREND_KEYS = [f"trend_{r}" for r in TREND_REGIONS]
 KEYS += TREND_KEYS
 KEYS += ["catalog_precompute"]
+# 2.62-14：电影 tmdb_id → 中文题材（跨媒介桥接软信号，由 build_movie_genres.py 产出）
+KEYS += ["movie_genres"]
 
 
 def main():

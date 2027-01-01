@@ -88,6 +88,8 @@ class Signals:
             (36, "历史"), (27, "恐怖"), (10402, "音乐"), (10749, "爱情"), (878, "科幻"),
             (10770, "电视电影"), (53, "惊悚"), (10752, "战争"), (37, "西部"))}
         self.genres = set()
+        # 2.62-14：跨媒介桥接题材（喜欢的电影 → 剧集软信号），权限低于显式 genres
+        self.bridge_genres = set()
         self.disliked_genres = set()   # v1.47：显式「不喜欢」题材，一票否决，强信号不推荐
         self.disliked_gids = set()     # 数字 id，供按 id 判断的候选池过滤
         for x in (directions.get("genres") or []):
@@ -713,6 +715,7 @@ def strategy_hard(ctx, sig, quota=CURATED_QUOTA["hard"]):
     """
     by_id, th = ctx["by_id"], ctx["th"]
     want_g = set(sig.genres)
+    bridge_g = set(getattr(sig, "bridge_genres", None) or ()) - want_g
     want_r = {str(x).lower() for x in (sig.regions or []) if str(x)}
     want_l = {str(x).lower() for x in (sig.langs or []) if str(x)}
     buckets = {"strict": [], "partial": [], "union": []}
@@ -725,23 +728,40 @@ def strategy_hard(ctx, sig, quota=CURATED_QUOTA["hard"]):
             continue
         gs = _m_genres(m)
         n_hit = len(gs & want_g) if want_g else 0
-        if n_hit < 1:
-            continue  # 题材是硬偏好核心，无交集不进
-        geo = _geo_ok(m, want_r, want_l)
-        if n_hit >= 2 and geo:
-            tier = "strict"
-        elif n_hit >= 1 and geo:
-            tier = "partial"
-        else:
-            tier = "union"
-        reason = {"strict": "题材多项交集 · 国别语言全中",
-                  "partial": "命中你的题材 · 主要偏好相符",
-                  "union": "题材相关 · 放宽匹配"}[tier]
-        buckets[tier].append((mid, "hard_" + tier,
-                              {"reason": reason, "overlap": n_hit, "tier": tier}))
+        b_hit = len(gs & bridge_g) if bridge_g else 0
+        if want_g:
+            if n_hit < 1:
+                continue  # 显式题材是硬偏好核心，无交集不进
+            geo = _geo_ok(m, want_r, want_l)
+            if n_hit >= 2 and geo:
+                tier = "strict"
+            elif n_hit >= 1 and geo:
+                tier = "partial"
+            else:
+                tier = "union"
+            reason = {"strict": "题材多项交集 · 国别语言全中",
+                      "partial": "命中你的题材 · 主要偏好相符",
+                      "union": "题材相关 · 放宽匹配"}[tier]
+            arg = {"reason": reason, "overlap": n_hit, "tier": tier}
+            if b_hit:
+                # 桥接题材只做小幅加权（低于一个显式题材重合），不改变显式档位
+                arg["bridge_hit"] = b_hit
+            buckets[tier].append((mid, "hard_" + tier, arg))
+        elif b_hit >= 1:
+            # 2.62-14：用户没填显式题材，但有喜欢的电影题材 → 软推断（不标「全中」）
+            geo = _geo_ok(m, want_r, want_l)
+            tier = "partial" if (b_hit >= 2 and geo) else "union"
+            buckets[tier].append((mid, "hard_" + tier, {
+                "reason": "根据你喜欢的电影题材推测", "overlap": b_hit, "tier": tier,
+                "label": "按电影口味推测", "bridge_only": True}))
     # 各档按质量分排序后按梯度取，档内不足则把余额顺延到下一档
+    # 2.62-14：显式题材命中为主；桥接命中仅作小幅加分（≤0.12），权重明显低于显式
+    def _sort_key(x):
+        _m = by_id.get(x[0]) or {}
+        _bh = min(2, int((x[2] or {}).get("bridge_hit") or 0))
+        return -(_q(_m) + 0.06 * _bh)
     for tier in buckets:
-        buckets[tier].sort(key=lambda x: -_q(by_id.get(x[0]) or {}))
+        buckets[tier].sort(key=_sort_key)
     out = []
     carry = 0
     for tier, need in HARD_TIERS:

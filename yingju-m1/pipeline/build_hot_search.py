@@ -369,6 +369,7 @@ def to_row_hot_search(x, group, lang, rank, source, relaxed, order, en_title="")
         "score": score,
         "source": src,
         "poster": (BH.TMDB_IMG + pp) if pp else "",
+        "overview": str(x.get("overview") or "")[:240],
         "genres": [BH.GENRE_CN.get(g) for g in sorted(gids) if BH.GENRE_CN.get(g)],
         "country_names": list(x.get("origin_country") or []),
         "_order": order,
