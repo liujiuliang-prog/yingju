@@ -460,7 +460,7 @@ def domain_names(meta):
 
 # 统一评分模型：按「界面语言≈用户国籍≈评分文化」选本土评分源，全部归一到 5 分制。
 # 关键决策：不做多源加权平均——不同文化打分分布差异大（日媒偏严/TMDB偏松），
-# 平均后两边都不讨好。改为按用户语言选单一来源，缺失才降级到综合分。
+# 平均后两边都不讨好。改为按用户语言选单一来源，缺失才降级到 TMDB 分（B7：不再标「综合」）。
 # 当前快照仅收录豆瓣分（华语少数）与 TMDB 分；映画.com/IMDb/Naver 字段预留，
 # 用户提供真实数据文件后按 tmdb_id 导入即可生效，绝不虚构本土分数。
 LANG_SCORE_FIELD = {
@@ -481,10 +481,10 @@ def unified_score(m, lang="zh"):
     # 华语界面且是华语片：用已收录的豆瓣分（唯一真实本土数据）
     if lang in ("zh", "zh-Hant") and m.get("douban_score"):
         return round(max(0, min(5, float(m["douban_score"]) / 2)), 1), "豆瓣"
-    # 降级：TMDB 10 分制归 5，来源诚实标注"综合"（不冒充本土源）
+    # B7 降级：TMDB 10 分制归 5，来源诚实标注"TMDB"（不冒充本土源，也不承诺多源综合）
     v = m.get("vote_avg")
     if v:
-        return round(max(0, min(5, float(v) / 2)), 1), "综合"
+        return round(max(0, min(5, float(v) / 2)), 1), "TMDB"
     return 0.0, ""
 
 
@@ -4044,13 +4044,33 @@ def reco_lang_match(codes, work):
     return _lang_matrix_match(codes, tags)
 
 
+# B7 统一 sort 词表：filter_query / filter_works / charts._sort_items / reco_sort 四处同源。
+# rating(评分) / hot(热度) / year(新旧) / mix(默认综合)，其余别名一律归一化，杜绝未知值静默落默认。
+SORT_ALIASES = {
+    "rating": "rating", "score": "rating", "vote_average.desc": "rating",
+    "hot": "hot", "popularity.desc": "hot",
+    "year": "year", "new": "year", "first_air_date.desc": "year",
+}
+
+
+def canon_sort(sort):
+    """把各端 sort 别名归一到 rating / hot / year / mix。"""
+    return SORT_ALIASES.get(str(sort or "").lower(), "mix")
+
+
+def visible_score5(m, lang="zh"):
+    """卡片角标可见分（5 分制，与 brief/work_brief 的 score5 同源）。"""
+    return unified_score(m, lang)[0]
+
+
 def reco_sort(items, sort, key_score="score5", key_hot="vote_count"):
     """推荐筛选排序：rating 评分 / hot 热度 / year 新旧；默认保留召回顺序。"""
-    if sort == "rating":
+    s = canon_sort(sort)
+    if s == "rating":
         return sorted(items, key=lambda x: float(x.get(key_score) or x.get("vote_avg") or 0), reverse=True)
-    if sort == "hot":
+    if s == "hot":
         return sorted(items, key=lambda x: float(x.get(key_hot) or x.get("vote_count") or 0), reverse=True)
-    if sort == "year" or sort == "new":
+    if s == "year":
         return sorted(items, key=lambda x: int(x.get("year") or 0), reverse=True)
     return items
 
@@ -6077,9 +6097,12 @@ async def filter_works(env, f, lang="zh", count_only=False):
             relaxed = names[i]
             break
     sort = str(f.get("sortBy") or f.get("sort") or "popularity.desc")
-    if sort in ("score", "vote_average.desc"):
-        rows.sort(key=lambda m: (-(m.get("vote_avg") or 0), -(m.get("vote_count") or 0)))
-    elif sort in ("year", "first_air_date.desc"):
+    s = canon_sort(sort)
+    if s == "rating":
+        # 与 work_brief 的 score5 同源（round 后 5 分制），角标数字严格同序
+        rows.sort(key=lambda m: (-round(max(0, min(5, float(m.get("vote_avg") or 0) / 2)), 1),
+                                 -(m.get("vote_count") or 0)))
+    elif s == "year":
         rows.sort(key=lambda m: -(m.get("year") or 0))
     else:
         rows.sort(key=lambda m: -(m.get("popularity") or 0))
@@ -6237,13 +6260,18 @@ async def filter_query(env, f, lang="zh", count_only=False):
             domains.update(c2d.get(str(c).upper(), ()))
         if domains:
             rows = [m for m in rows if m.get("domain") in domains]
-    # 排序按同池分位，不跨语区硬比原始评分（评分筛选用的是用户可见的原始分）
-    key = {"score": lambda m: -(m.get("q") if m.get("q") is not None else m.get("_score", 0)),
-           "year": lambda m: -(m.get("year") or 0),
-           "hot": lambda m: -(m.get("p") if m.get("p") is not None else (m.get("vote_count") or 0))}.get(
-        f.get("sort", "mix"),
-        lambda m: -(0.55 * (m.get("q") if m.get("q") is not None else 0)
-                    + 0.45 * (m.get("p") if m.get("p") is not None else 0)))
+    # B7：rating/score 按用户可见分（brief 的 score5 = unified_score(m, lang)）排序，
+    # 角标数字严格同序；其余排序仍按同池分位，仅 mix/default 用加权分位。
+    s = canon_sort(f.get("sort", "mix"))
+    if s == "rating":
+        key = lambda m: (-visible_score5(m, lang), -(m.get("vote_count") or 0))
+    elif s == "year":
+        key = lambda m: -(m.get("year") or 0)
+    elif s == "hot":
+        key = lambda m: -(m.get("p") if m.get("p") is not None else (m.get("vote_count") or 0))
+    else:
+        key = lambda m: -(0.55 * (m.get("q") if m.get("q") is not None else 0)
+                          + 0.45 * (m.get("p") if m.get("p") is not None else 0))
     rows = sorted(rows, key=key)
     off, lim = f.get("offset", 0), f.get("limit", 60)
     if count_only:
@@ -6394,13 +6422,14 @@ def _hot_region_match(x, region):
 
 
 def _sort_items(items, sort):
-    """统一排序：default 保留原始顺序；rating 评分、hot 热度、year 新旧。"""
+    """统一排序：default 保留原始顺序；rating 评分、hot 热度、year 新旧（含 new/score 别名）。"""
     # 热播原始条目用 score/count，榜单条目用 rating/popularity，两者都要覆盖
-    if sort == "rating":
+    s = canon_sort(sort)
+    if s == "rating":
         return sorted(items, key=lambda x: float(x.get("vote_avg") or x.get("rating") or x.get("score") or 0), reverse=True)
-    if sort == "hot":
+    if s == "hot":
         return sorted(items, key=lambda x: float(x.get("vote_count") or x.get("popularity") or x.get("count") or 0), reverse=True)
-    if sort == "year":
+    if s == "year":
         return sorted(items, key=lambda x: int(x.get("year") or 0), reverse=True)
     return items
 
