@@ -69,6 +69,8 @@ internal fun TvPosterGrid(
     rowSpacing: androidx.compose.ui.unit.Dp = 16.dp,
     /** 供回归测试定位海报的 testTag 前缀，最终拼接 "${prefix}_${item.id}" */
     testTagPrefix: String? = null,
+    /** R87：来源语义 focusId 前缀，最终拼接 "${prefix}:${item.itemKey}" 供覆盖层返回精准还焦 */
+    focusIdPrefix: String? = null,
     /** 2.52-7：库页等独立内容区自持滚动容器；筛选/榜单页外层已有 verticalScroll 时保持 false */
     ownScroll: Boolean = false,
     modifier: Modifier = Modifier,
@@ -133,6 +135,7 @@ internal fun TvPosterGrid(
                             inputMode = inputMode,
                             cardWidth = cardWidth,
                             testTag = testTagPrefix?.let { "${it}_${item.id}" },
+                            focusId = focusIdPrefix?.let { "$it:${item.itemKey}" },
                             modifier = Modifier
                                 .width(cardWidth)
                                 .focusRequester(req)

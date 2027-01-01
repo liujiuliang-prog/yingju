@@ -296,8 +296,8 @@ private fun RecommendContent(
                 val displayTitle = when (row.key) {
                     "reco_movie" -> t("guess_movie")
                     "reco_tv" -> t("guess_series")
-                    "reco_variety" -> t("guess_variety")
-                    "reco_anime" -> t("guess_anime")
+                    "reco_variety" -> t("hot_variety_only")
+                    "reco_anime" -> t("hot_anime_only")
                     else -> row.title
                 }
                 Text(displayTitle, color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
@@ -456,11 +456,19 @@ private fun EmptyState(
 @Composable
 private fun CategoryEmptyState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            t("reco_kind_empty"),
-            color = TvSpec.Text, fontSize = fs(22f),
-            modifier = Modifier.padding(horizontal = 48.dp),
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // R99：分频道无个性化信号时统一文案 + 去发现页引导，不拿通用热榜充数
+            Text(
+                t("reco_no_personal"),
+                color = TvSpec.Text, fontSize = fs(22f),
+                modifier = Modifier.padding(horizontal = 48.dp),
+            )
+            SpacerH(8.dp)
+            Text(
+                t("reco_go_discover"),
+                color = TvSpec.Dim, fontSize = fs(16f),
+            )
+        }
     }
 }
 

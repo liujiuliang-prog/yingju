@@ -82,6 +82,8 @@ fun DetailScreen(
     onBack: () -> Unit,
     onPlay: (VideoItem) -> Unit,
     likedCrew: Set<String> = emptySet(),
+    /** R89：影人喜欢请求进行中（乐观反馈 + 幂等防连按） */
+    busyCrew: Set<String> = emptySet(),
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit = { _, _, cb -> cb("请先登录后再评价影人") },
     onOpenPerson: (String, String) -> Unit = { _, _ -> },  // FB-031：点名字打开人物详情(id,name)
     initialSeason: Int? = null,  // FB-036：搜索/筛选命中某季时默认展开该季（null=第1季）
@@ -290,6 +292,7 @@ fun DetailScreen(
                                 writers = crewWriters,
                                 cast = crewCast,
                                 likedCrew = likedCrew,
+                                busyCrew = busyCrew,
                                 onToggleCrewLike = onToggleCrewLike,
                                 onOpenPerson = onOpenPerson,
                                 context = context,
@@ -702,6 +705,7 @@ private fun CreditRows(
     writers: List<com.truegrid.pinwei.tvnative.data.CrewMember> = emptyList(),
     cast: List<com.truegrid.pinwei.tvnative.data.CrewMember>,
     likedCrew: Set<String>,
+    busyCrew: Set<String> = emptySet(),
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
     onOpenPerson: (String, String) -> Unit,
     context: android.content.Context,
@@ -715,7 +719,7 @@ private fun CreditRows(
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(directors, key = { "d_${it.name}" }) { m ->
-                CrewCard(m, "director", likedCrew, onToggleCrewLike, onOpenPerson, context)
+                CrewCard(m, "director", likedCrew, busyCrew, onToggleCrewLike, onOpenPerson, context)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -726,7 +730,7 @@ private fun CreditRows(
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(writers, key = { "w_${it.name}" }) { m ->
-                CrewCard(m, "writer", likedCrew, onToggleCrewLike, onOpenPerson, context)
+                CrewCard(m, "writer", likedCrew, busyCrew, onToggleCrewLike, onOpenPerson, context)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -736,7 +740,7 @@ private fun CreditRows(
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(cast, key = { "a_${it.name}" }) { m ->
-                CrewCard(m, "actor", likedCrew, onToggleCrewLike, onOpenPerson, context)
+                CrewCard(m, "actor", likedCrew, busyCrew, onToggleCrewLike, onOpenPerson, context)
             }
         }
     }
@@ -748,11 +752,14 @@ private fun CrewCard(
     m: com.truegrid.pinwei.tvnative.data.CrewMember,
     role: String,
     likedCrew: Set<String>,
+    busyCrew: Set<String> = emptySet(),
     onToggleCrewLike: (String, String, (String?) -> Unit) -> Unit,
     onOpenPerson: (String, String) -> Unit,
     context: android.content.Context,
 ) {
     val liked = likedCrew.contains("$role:${m.name}")
+    val busy = busyCrew.contains("$role:${m.name}")
+    val personUnavailable = t("person_unavailable")
     val crewLang = LocalUiLang.current
     Row(
         modifier = Modifier
@@ -790,7 +797,14 @@ private fun CrewCard(
                     .border(if (focused) 2.dp else 0.dp, if (focused) TvSpec.FocusOutline else Color.Transparent, RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
                     .onFocusChanged { focused = it.isFocused }
-                    .clickableTV { onOpenPerson(m.id ?: "", m.name) },
+                    .clickableTV {
+                        val pid = m.id
+                        if (pid.isNullOrBlank()) {
+                            Toast.makeText(context, personUnavailable, Toast.LENGTH_SHORT).show()
+                        } else {
+                            onOpenPerson(pid, m.name)
+                        }
+                    },
             )
         } else {
             Text(m.name, color = TvSpec.Dim, fontSize = fs(15f), maxLines = 1)
@@ -799,7 +813,7 @@ private fun CrewCard(
         if (m.canLike) {
             var hf by remember { mutableStateOf(false) }
             Text(
-                text = if (liked) "♥" else "♡",
+                text = if (busy) "…" else if (liked) "♥" else "♡",
                 color = when {
                     liked -> if (hf) TvSpec.FocusText else TvSpec.Text
                     hf -> TvSpec.FocusText
@@ -811,6 +825,7 @@ private fun CrewCard(
                     .padding(horizontal = 6.dp)
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {
+                        if (busy) return@clickableTV
                         onToggleCrewLike(m.name, role) { msg ->
                             if (!msg.isNullOrBlank()) Toast.makeText(context, I18n.localizeMessage(crewLang, msg), Toast.LENGTH_SHORT).show()
                         }

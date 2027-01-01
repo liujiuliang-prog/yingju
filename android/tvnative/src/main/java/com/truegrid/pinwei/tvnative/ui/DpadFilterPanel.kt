@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,11 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -46,6 +50,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+
+/** R95：规范 v1.1 唯一选中色——金色轻量标记与选中文字（焦点仍为白色竖条，二者不撞脸） */
+private val SelectGold = Color(0xFFE5B769)
 
 /** 单个筛选项（label 已本地化） */
 internal data class FilterOption(val label: String, val value: String)
@@ -288,7 +295,7 @@ internal fun CompactFilterBar(
                 dimensions.forEachIndexed { idx, dim ->
                     val isExpanded = dim.key == expandedKey
                     var hasFocus by remember(dim.key) { mutableStateOf(false) }
-                    val shape = RoundedCornerShape(999.dp)
+                    val shape = RoundedCornerShape(8.dp)  // R96：去胶囊化，列表/选项统一细白竖条焦点
                     val isDefault = dim.summary == opt("all") || dim.summary == opt("any")
                     val shownText = if (isDefault) dim.label else compactFilterSummary(dim.summary)
                     val (row, col) = rowOf(idx)
@@ -312,15 +319,9 @@ internal fun CompactFilterBar(
                         Modifier
                             .widthIn(min = 92.dp, max = 300.dp)
                             .clip(shape)
-                            // 2.52-1/2/3：所有筛选胶囊底色一律同色；焦点只留唯一 2dp 白环；
-                            // 已选/展开只用文字色 + 小圆点 + 箭头，不再用金色底/第二种描边
-                            .background(TvSpec.Card)
-                            .border(
-                                width = if (hasFocus) 2.dp else 1.dp,
-                                color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
-                                shape = shape,
-                            )
-                            .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
+                            // R96：焦点 = 左侧 4dp 白竖条 + 微亮底色 + 文字加粗提亮，不画闭合胶囊、不缩放；
+                            // 选中 = 金色实心勾 + 文字转金加粗（R95），槽位固定占位不抖动
+                            .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
                             .focusRequester(summaryRequesters[idx])
                             .then(if (idx == 0 && contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
                             .focusProperties {
@@ -351,18 +352,24 @@ internal fun CompactFilterBar(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val chosen = isExpanded || !isDefault
-                        if (chosen) {
-                            Box(
-                                Modifier
-                                    .size(6.dp)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (hasFocus) TvSpec.FocusText else TvSpec.Text),
-                            )
-                            Spacer(Modifier.width(6.dp))
+                        // R96：左侧固定 4dp 竖条槽位（聚焦白、未聚焦透明），内容 x 不随焦点跳动
+                        Box(
+                            Modifier
+                                .size(width = 4.dp, height = 22.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(if (hasFocus) TvSpec.FocusOutline else Color.Transparent),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        // R95：固定 20dp 勾选槽位，未选不画任何符号
+                        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                            if (chosen) {
+                                Icon(Icons.Filled.Check, contentDescription = null, tint = SelectGold, modifier = Modifier.size(20.dp))
+                            }
                         }
+                        Spacer(Modifier.width(2.dp))
                         Text(
                             shownText,
-                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
+                            color = if (chosen) SelectGold else if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                             fontSize = fs(17f),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -371,7 +378,7 @@ internal fun CompactFilterBar(
                         Spacer(Modifier.width(2.dp))
                         Text(
                             if (isExpanded) "▴" else "▾",
-                            color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
+                            color = if (chosen) SelectGold else if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                             fontSize = fs(14f),
                         )
                     }
@@ -437,6 +444,22 @@ internal fun CompactFilterBar(
                     .testTag("filter_dropdown_${active.key}"),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // R97：多选维度二级菜单固定结构 = 标题 / 说明行 / 选项区 / 底部操作提示
+                    Text(
+                        text = active.label,
+                        color = TvSpec.Text,
+                        fontSize = fs(20f),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("filter_dropdown_title_${active.key}"),
+                    )
+                    active.hint?.takeIf { it.isNotBlank() }?.let { hintText ->
+                        Text(
+                            text = hintText,
+                            color = TvSpec.Dim,
+                            fontSize = fs(18f),
+                            modifier = Modifier.testTag("filter_hint_${active.key}"),
+                        )
+                    }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -474,7 +497,7 @@ internal fun CompactFilterBar(
                     Text(
                         text = opt("filter_back_hint"),
                         color = TvSpec.Dim,
-                        fontSize = fs(14f),
+                        fontSize = fs(16f),
                         modifier = Modifier.testTag("filter_back_hint"),
                     )
                 }
@@ -493,38 +516,38 @@ private fun FilterOptionChip(
     onClick: () -> Unit,
 ) {
     var hasFocus by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(999.dp)
+    val shape = RoundedCornerShape(8.dp)
     Box(
         modifier
             .widthIn(min = 96.dp, max = 240.dp)
             .clip(shape)
-            .background(TvSpec.Card)
-            .border(
-                width = if (hasFocus) 2.dp else 1.dp,
-                color = if (hasFocus) TvSpec.FocusOutline else TvSpec.Border,
-                shape = shape,
-            )
-            .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
+            // R96：微亮底色 + 左侧 4dp 白竖条，无闭合边框、无缩放
+            .background(if (hasFocus) TvSpec.FocusBg else TvSpec.Card)
             .testTag(testTag)
             .onFocusChanged { hasFocus = it.isFocused }
             .semantics { selected = isSel }
             .clickableTvRequester(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (isSel) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (hasFocus) TvSpec.FocusText else TvSpec.Text),
-                )
-                Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier
+                    .size(width = 4.dp, height = 24.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (hasFocus) TvSpec.FocusOutline else Color.Transparent),
+            )
+            Spacer(Modifier.width(6.dp))
+            // R95：固定 20dp 勾选槽位，选中 = 金色实心勾 + 文字转金加粗，未选不画符号
+            Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                if (isSel) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = SelectGold, modifier = Modifier.size(20.dp))
+                }
             }
+            Spacer(Modifier.width(4.dp))
             Text(
                 label,
-                color = if (hasFocus) TvSpec.FocusText else TvSpec.Text,
+                color = if (isSel) SelectGold else if (hasFocus) TvSpec.FocusText else TvSpec.Text,
                 fontSize = fs(18f),
                 fontWeight = if (hasFocus || isSel) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,

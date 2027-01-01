@@ -640,10 +640,17 @@ object ApiClient {
     }
 
     /**
-     * 按内置榜单下拉作品：{@link BuiltinChart.query} 用 channel+sort 口径。
-     * 数据侧修好 chart 参数后，只需改 BuiltinChart.query，UI 与 ViewModel 无需改。
+     * 按内置榜单下拉作品。
+     * R93：「实时热门电影 / 实时热门剧集 / 实时热门综艺」改走 /v1/hot?group=*_hot
+     * （trending/week + 近三年年份闸，与趋势页热播同源同序），不再走静态 popularity 榜与 sort=hot；
+     * 「高分 *_ 榜」保持 filter/query 的 score 口径不变。
      */
-    suspend fun chartWorks(chart: BuiltinChart): FilterResult = filterQuery(chart.query)
+    suspend fun chartWorks(chart: BuiltinChart): FilterResult = when (chart.key) {
+        "hot_movie" -> hotBoard("movie_hot")
+        "hot_series" -> hotBoard("series_hot")
+        "hot_variety" -> hotBoard("variety_hot")
+        else -> filterQuery(chart.query)
+    }
 
     /**
      * 趋势·热播真实接口（/v1/hot?group=&region=&langTags=&minScore=&yearFrom=&sort=）。
@@ -798,6 +805,21 @@ object ApiClient {
      * 返回 {key,title,count,note,sort,items}；sort=default/rating/hot/year。
      */
     suspend fun chartDetail(key: String, sort: String = "default"): FilterResult = withContext(Dispatchers.IO) {
+        // R93：「实时热门 movie/tv/variety」统改走 /v1/hot（trending/week + 近三年年份闸），
+        // 与趋势页「热播电影/电视剧/综艺」同源同序；其余口碑/高分榜保持 /v1/charts 不变。
+        val hotGroup = when (key) {
+            "hot_movie" -> "movie_hot"
+            "hot_tv" -> "series_hot"
+            "hot_variety" -> "variety_hot"
+            else -> null
+        }
+        if (hotGroup != null) {
+            val hotSort = when (sort) {
+                "rating", "year" -> sort
+                else -> "hot"
+            }
+            return@withContext hotBoard(hotGroup, sort = hotSort)
+        }
         // G1：同 hotBoard，不把请求失败伪装成「暂无内容」
         val d = getJson("/v1/charts?key=$key&sort=$sort")
         FilterResult(items = parseItems(d.optJSONArray("items")), total = d.optInt("count", 0))
@@ -859,15 +881,21 @@ object ApiClient {
                     // card 是 brief，id 用 movie_id 兜底（剧集 card 可能缺 id）
                     parseOne(card).copy(id = card.optLong("id", o.optLong("movie_id", 0)))
                 } else {
-                    // 剧集 card 留空：用外层条目构造最小 WorkItem（id 已按 movie_id 兜底）。
-                    // 剧集标记为负 id（-tmdb_id），外层可能缺 work_type：兜底 series，
-                    // 否则库页 workTypeBucket() 为空，电视剧永远不进「喜欢的电视剧」（2.47-3）。
+                    // R86：禁止「作品 #-<id>」编号占位；优先真实标题，取不到显示「未知作品」，
+                    // work_type 严格按后端字段分流（不把未知条目硬塞进电视剧组），缺项由 loadLibrary 回查补齐。
                     val mid = o.optLong("movie_id", 0)
+                    val realTitle = o.optString("title").takeIf { it.isNotBlank() }
+                        ?: o.optString("name").takeIf { it.isNotBlank() }
+                        ?: o.optString("title_cn").takeIf { it.isNotBlank() }
+                        ?: o.optString("title_orig").takeIf { it.isNotBlank() }
+                        ?: "未知作品"
+                    val wt = o.optString("work_type").takeIf { it.isNotBlank() }
+                        ?: o.optString("type").takeIf { it.isNotBlank() }
+                        ?: o.optString("channel").takeIf { it.isNotBlank() }
                     parseOne(o).copy(
-                        title = "作品 #$mid",
-                        workType = o.optString("work_type").takeIf { it.isNotBlank() }
-                            ?: o.optString("type").takeIf { it.isNotBlank() }
-                            ?: if (mid < 0) "series" else null,
+                        id = mid,
+                        title = realTitle,
+                        workType = wt,
                     )
                 }
                 MarkedWork(
@@ -890,6 +918,8 @@ object ApiClient {
 
     /** 人物详情（/v1/person/detail）：个人信息 + 简介 + 代表作 credits。 */
     suspend fun personDetail(id: String, lang: String = uiLang): PersonDetail = withContext(Dispatchers.IO) {
+        // R91：空 id 直接返回空详情（UI 走「影人信息暂不可用」错误态），不发畸形请求
+        if (id.isBlank()) return@withContext PersonDetail()
         try {
             val d = getJson("/v1/person/detail?id=${enc(id)}&lang=${enc(lang)}")
             if (d.has("error")) return@withContext PersonDetail()

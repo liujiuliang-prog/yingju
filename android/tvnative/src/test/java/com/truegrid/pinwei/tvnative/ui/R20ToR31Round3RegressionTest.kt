@@ -152,7 +152,8 @@ class R20ToR31Round3RegressionTest {
         assertEquals("TMDB 7.5", tmdb.scoreTextFor(UiLang.ZH))
         assertEquals("TMDB 7.5", tmdb.scoreTextFor(UiLang.EN))
         val composite = w.copy(douban = null, voteAvg = 7.0, scoreSrc = "composite")
-        assertEquals(I18n.t(UiLang.EN, "score_src_composite") + " 7.0", composite.scoreTextFor(UiLang.EN))
+        // R94②：后端 composite 实为 TMDB 单源降级分，诚实标注 TMDB 而非「综合」
+        assertEquals("TMDB 7.0", composite.scoreTextFor(UiLang.EN))
 
         assertEquals(I18n.t(UiLang.EN, "mark_login_hint"), I18n.localizeMessage(UiLang.EN, "请先登录后再评价"))
         assertEquals(I18n.t(UiLang.EN, "scan_login"), I18n.localizeMessage(UiLang.EN, "扫码登录"))
@@ -509,9 +510,9 @@ class R20ToR31Round3RegressionTest {
         onAllNodes(androidx.compose.ui.test.hasContentDescription(text))
 
     @Test
-    fun r31MarkedWorkBucketMappingMergesAnimeIntoMovie() {
+    fun r86MarkedWorkBucketMappingSeparatesFourGroups() {
         assertEquals("movie", MarkedWork(work = work(1, "a", "movie")).workTypeBucket())
-        assertEquals("movie", MarkedWork(work = work(2, "b", "anime")).workTypeBucket())
+        assertEquals("anime", MarkedWork(work = work(2, "b", "anime")).workTypeBucket())
         assertEquals("series", MarkedWork(work = work(3, "c", "tv")).workTypeBucket())
         assertEquals("series", MarkedWork(work = work(4, "d", "series")).workTypeBucket())
         assertEquals("variety", MarkedWork(work = work(5, "e", "variety")).workTypeBucket())

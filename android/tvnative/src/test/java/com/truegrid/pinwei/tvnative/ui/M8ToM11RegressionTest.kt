@@ -317,7 +317,7 @@ class M8ToM11RegressionTest {
         rule.onNodeWithTag("filter_dropdown_year").assertExists()
         rule.onNodeWithTag("filter_year_opt_10").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        rule.onNodeWithText("2010年代 – 2023").assertExists()
+        rule.onNodeWithText("2010–2019 – 2023").assertExists()  // R97：年代选项改为区间写法
         rule.onNodeWithTag("filter_summary_year").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_year").assertCountEquals(0)

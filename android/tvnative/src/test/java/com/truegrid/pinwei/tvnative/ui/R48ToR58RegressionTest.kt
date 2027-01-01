@@ -134,7 +134,7 @@ class R48ToR58RegressionTest {
         // R56：应用简介即时展示正文
         rule.onNodeWithText("应用简介").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        rule.onNodeWithText("多源交叉判断烂片", substring = true).assertExists()
+        rule.onNodeWithText("结合 TMDB、豆瓣等来源的评分与口碑过滤低分作品", substring = true).assertExists()
     }
 
     @Test

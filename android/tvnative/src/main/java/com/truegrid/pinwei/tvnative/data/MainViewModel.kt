@@ -111,6 +111,11 @@ class MainViewModel : ViewModel() {
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
 
+    /** R87：库页来源分组跨覆盖层持久化，进详情返回必须回到原分组 */
+    private val _libraryTab = MutableStateFlow("like_movie")
+    val libraryTab: StateFlow<String> = _libraryTab
+    fun selectLibraryTab(key: String) { if (key != _libraryTab.value) _libraryTab.value = key }
+
     /** R27：我的作品标记（/v1/user/marks/full，key = 作品 itemKey），供详情页双胶囊回显 */
     private val _myMarks = MutableStateFlow<Map<String, MarkedWork>>(emptyMap())
     val myMarks: StateFlow<Map<String, MarkedWork>> = _myMarks
@@ -138,6 +143,9 @@ class MainViewModel : ViewModel() {
 
     /** BUG-006：详情页已喜欢的影人（name -> role），本地记忆，本轮点击态 */
     private val _likedCrew = MutableStateFlow<Set<String>>(emptySet())
+    /** R89：影人喜欢请求进行中（点击后立即乐观反馈 + 幂等防连按） */
+    private val _crewLikeBusy = MutableStateFlow<Set<String>>(emptySet())
+    val crewLikeBusy: StateFlow<Set<String>> = _crewLikeBusy
     val likedCrew: StateFlow<Set<String>> = _likedCrew
 
     // ---------- 阶段 B：账户与登录 ----------
@@ -673,12 +681,14 @@ class MainViewModel : ViewModel() {
     }
 
     private fun recoExclude(kind: String): List<Int> {
-        // R47：按推荐类别各自记账（综艺/动画不再错用电影已看列表，避免串类误排除）；
-        // 只对本类别自己的已看 + 用户标记做 exclude，最多 300 个，换批时随 batch 前进不受影响。
-        val seen = curatedSeen[recoSeenKey(kind)].orEmpty()
-        val marked = _browse.value.markedWorks.mapNotNull { it.work.itemKey.toLongOrNull() }
+        // R100①：按频道严格隔离 + 仅保留最近 2 批（48 条），不累积 300 条把约束内池子挖空
+        val box = when (kind) { "tv" -> "series"; "variety" -> "variety"; "anime" -> "anime"; else -> "movie" }
+        val seen = curatedSeen[recoSeenKey(kind)].orEmpty().takeLast(48)
+        val marked = _browse.value.markedWorks
+            .filter { it.workTypeBucket() == box }
+            .mapNotNull { it.work.itemKey.toLongOrNull() }
             .map { kotlin.math.abs(it).toInt() }
-        return (seen + marked).distinct().takeLast(300)
+        return (seen + marked).distinct().takeLast(48)
     }
 
     /**
@@ -745,12 +755,20 @@ class MainViewModel : ViewModel() {
     @androidx.annotation.VisibleForTesting
     internal var markWriterForTest: (suspend (movieId: Long, rating: String?, clearRating: Boolean, watched: Boolean?) -> List<MarkedWork>?)? = null
 
-    /** M8：是否存在个性化推荐所需的偏好数据（评价/看过、喜欢的演员或导演） */
-    internal fun hasRecommendPreference(): Boolean {
-        if (!_auth.value.isLoggedIn) return false
-        return _taste.value != null || _myMarks.value.isNotEmpty() ||
-            _likedPeople.value.first.isNotEmpty() || _likedPeople.value.second.isNotEmpty()
+    /** R99：分频道个性化门槛——某频道无任何偏好信号时统一给该频道空态，不拿通用热榜充数 */
+    internal fun hasRecommendPreference(kind: String): Boolean {
+        if (!_auth.value.isLoggedIn) return true
+        val box = when (kind) { "tv" -> "series"; "variety" -> "variety"; "anime" -> "anime"; else -> "movie" }
+        val markHit = _myMarks.value.values.any { mw ->
+            mw.state in setOf("favorite", "want_watch", "neutral", "not_watch") &&
+                mw.workTypeBucket() == box
+        }
+        // 显式口味画像仅对具备后端策展接口的电影/剧集生效；综艺/动画无策展时不冒充个性化
+        val tasteHit = kind in setOf("movie", "tv") && (_taste.value?.hasSignals == true ||
+            _likedPeople.value.first.isNotEmpty() || _likedPeople.value.second.isNotEmpty())
+        return markHit || tasteHit
     }
+    internal fun hasRecommendPreference(): Boolean = hasRecommendPreference(_home.value.recoKind)
 
     /** 后端策展原始行（未端上重排），供推荐页切换排序时即时重排、无需重拉网络 */
     private var rawHomeRows: List<ContentRow> = emptyList()
@@ -782,6 +800,11 @@ class MainViewModel : ViewModel() {
         val kind = cur.recoKind
         val batch = cur.recoBatch
         viewModelScope.launch {
+            // R99：分频道偏好门槛（登录态某频道无信号 → 该频道空态，四栏规则一致）
+            if (!hasRecommendPreference(kind)) {
+                _home.value = cur.copy(loading = false, rows = emptyList(), error = null, switchingKey = "")
+                return@launch
+            }
             // 2.59-5：保留 switchingKey，让「换批中…」在整次请求期间持续可见
             _home.value = cur.copy(loading = true, error = null)
             // IP 归属 / 唤起规则表并行加载（失败有兜底，不阻塞推荐流）
@@ -795,26 +818,53 @@ class MainViewModel : ViewModel() {
                     val taste = _taste.value
                     val regParam = if (_auth.value.isLoggedIn) taste?.regionParam ?: "all" else "all"
                     val langParam = if (_auth.value.isLoggedIn) taste?.langTagsParam ?: "all" else "all"
-                    val res = curatedForTest?.invoke(kind, batch, uid, ApiClient.uiLang, excl)
+                    var res = curatedForTest?.invoke(kind, batch, uid, ApiClient.uiLang, excl)
                         ?: ApiClient.curatedRecommend(
                             kind = kind, batch = batch, userId = uid,
                             lang = ApiClient.uiLang, exclude = excl,
                             region = regParam, langTags = langParam,
                         )
-                    // R23：栏目标题走五语词表（zh 保持「我猜你喜欢的X」，与手机端译文一致）
-                    val title = com.truegrid.pinwei.tvnative.ui.I18n.t(
-                        com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(ApiClient.uiLang),
-                        when (kind) { "tv" -> "guess_series"; "variety" -> "guess_variety"; "anime" -> "guess_anime"; else -> "guess_movie" },
-                    )
-                    // 2.61-1：端上二次闸门复检（与后端 _region_group_match 同源）——
-                    // region=null 时以 countries 兜底判定，严守硬约束、不做无约束回退
-                    val gated = RecoGate.filterHardConstraints(res.items, regParam, langParam)
+                    // 2.61-1：端上二次闸门复检（与后端 _region_group_match 同源，region=null 以 countries 兜底）
+                    var gated = RecoGate.filterHardConstraints(res.items, regParam, langParam)
+                    var relaxed = false
+                    // R100②：闸门只剔除不合约束条目，不足 24 时逐级放宽约束重取，不把整批砍到 0
+                    if (curatedForTest == null && gated.size < 24 && (regParam != "all" || langParam != "all")) {
+                        val tries = buildList {
+                            if (regParam != "all" && langParam != "all") add(regParam to "all")
+                            if (regParam != "all") add("all" to langParam)
+                            add("all" to "all")
+                        }
+                        for ((r, l) in tries) {
+                            if (gated.size >= 24) break
+                            if (r == regParam && l == langParam) continue
+                            val retry = ApiClient.curatedRecommend(
+                                kind = kind, batch = batch, userId = uid,
+                                lang = ApiClient.uiLang, exclude = excl, region = r, langTags = l,
+                            )
+                            val rg = RecoGate.filterHardConstraints(retry.items, r, l)
+                            if (rg.size > gated.size) {
+                                res = retry; gated = rg; relaxed = true
+                            }
+                        }
+                    }
+                    val uiLangApi = com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(ApiClient.uiLang)
+                    val i18n = com.truegrid.pinwei.tvnative.ui.I18n
+                    // R98：variety/anime 无后端策展接口，标题如实标「热门」，不冒充「我猜你喜欢」
+                    val title = i18n.t(uiLangApi, when (kind) {
+                        "tv" -> "guess_series"; "variety" -> "hot_variety_only"
+                        "anime" -> "hot_anime_only"; else -> "guess_movie"
+                    })
+                    val subtitle = buildList<String> {
+                        if (kind in setOf("variety", "anime")) add(i18n.t(uiLangApi, "reco_non_personal_sub"))
+                        if (relaxed) add(i18n.t(uiLangApi, "reco_relaxed_hint"))
+                        if (gated.size < 24) add(i18n.t(uiLangApi, "reco_count_hint").replace("%s", gated.size.toString()))
+                    }.joinToString(" · ")
                     val seenKey = recoSeenKey(kind)
                     val list = curatedSeen.getOrPut(seenKey) { mutableListOf() }
                     list.addAll(gated.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
                     while (list.size > 200) list.removeAt(0)
                     val rows = if (gated.isNotEmpty()) {
-                        listOf(ContentRow(title = title, items = gated, key = "reco_$kind", offset = batch))
+                        listOf(ContentRow(title = title, subtitle = subtitle, items = gated, key = "reco_$kind", offset = batch))
                     } else emptyList()
                     rawHomeRows = rows
                     recoRowsByKind[kind] = rows to res.bucketCounts
@@ -1009,15 +1059,23 @@ class MainViewModel : ViewModel() {
         val token = _auth.value.token
         if (token.isNullOrBlank()) { onResult("请先登录后再评价影人"); return }
         val key = "$role:$name"
+        // R89：立即置忙碌并乐观标记，重复点击直接吞掉（幂等），消除「无反馈 → 连按 → 反向取消」
+        if (_crewLikeBusy.value.contains(key)) return
         val wasLiked = _likedCrew.value.contains(key)
+        val nextLiked = !wasLiked
+        _crewLikeBusy.value = _crewLikeBusy.value + key
+        _likedCrew.value = if (nextLiked) _likedCrew.value + key else _likedCrew.value - key
         viewModelScope.launch {
-            val err = ApiClient.likePerson(token, name, role, !wasLiked)
+            val err = ApiClient.likePerson(token, name, role, nextLiked)
+            _crewLikeBusy.value = _crewLikeBusy.value - key
             if (err == null) {
-                _likedCrew.value = if (wasLiked) _likedCrew.value - key else _likedCrew.value + key
                 cachedPersonLevel = emptyMap()
                 runCatching { loadTaste() }   // T10 喜欢明星/导演与首页三级算法同步刷新
-                onResult(if (wasLiked) "已取消喜欢：$name" else "已记录喜欢：$name")
+                runCatching { loadLibrary() } // R88：影人分组即时回显
+                resetRecoSeenAndReload()      // R90：偏好立即计入推荐
+                onResult(if (nextLiked) "已记录喜欢：$name" else "已取消喜欢：$name")
             } else {
+                _likedCrew.value = if (wasLiked) _likedCrew.value + key else _likedCrew.value - key
                 onResult(err)
             }
         }
@@ -1166,7 +1224,12 @@ class MainViewModel : ViewModel() {
             if (seq != filterSeq) return@launch
             val r = result
             if (r != null) {
-                val (items, total) = excludeAnimeWorks(r.items, r.total, filters.optString("channel"))
+                val (rawItems, total) = excludeAnimeWorks(r.items, r.total, filters.optString("channel"))
+                // R94③：评分排序与用户可见角标严格同源同序（豆瓣优先 → 缺失才 TMDB），
+                // 后端按同池分位 q 排序会出现 9.0 排在 8.6 前的错序
+                val items = if (filters.optString("sort") == "rating") {
+                    rawItems.sortedByDescending { it.douban?.takeIf { v -> v > 0 } ?: it.voteAvg ?: 0.0 }
+                } else rawItems
                 _browse.value = BrowseState(
                     works = items, total = total,
                     message = if (items.isEmpty()) "没有找到符合条件的作品" else null,
@@ -1369,6 +1432,8 @@ class MainViewModel : ViewModel() {
             cachedPersonLevel = emptyMap()
             // 先回执关闭弹窗/还焦，口味档案在后台静默刷新（不阻塞交互）
             onResult(null)
+            // R90：标记成功后立即清本机会话记账并重载推荐，确保偏好计入结果
+            resetRecoSeenAndReload()
             runCatching { loadTaste() }
         }
     }
@@ -1411,6 +1476,30 @@ class MainViewModel : ViewModel() {
                         markedWorks = items,
                         message = if (items.isEmpty()) "还没有标记，去筛选页挑几部吧" else null,
                     )
+                    // R86：card 缺失导致标题/类型占位时异步回查补齐，不阻塞首屏、不显示编号占位
+                    val missing = items.filter { it.work.title == "未知作品" || it.work.workType.isNullOrBlank() }.take(12)
+                    if (missing.isNotEmpty()) launch {
+                        val patched = items.toMutableList()
+                        missing.forEach { mw ->
+                            val d = runCatching { ApiClient.detail(kotlin.math.abs(mw.work.id)) }.getOrNull() ?: return@forEach
+                            val title = d.optString("title_cn").takeIf { it.isNotBlank() }
+                                ?: d.optString("title").takeIf { it.isNotBlank() }
+                                ?: d.optString("title_orig").takeIf { it.isNotBlank() }
+                            val wt = d.optString("work_type").takeIf { it.isNotBlank() }
+                                ?: d.optString("type").takeIf { it.isNotBlank() }
+                            if (title != null || wt != null) {
+                                val idx = patched.indexOfFirst { it.work.itemKey == mw.work.itemKey }
+                                if (idx >= 0) patched[idx] = mw.copy(work = mw.work.copy(
+                                    title = title ?: mw.work.title,
+                                    workType = wt ?: mw.work.workType,
+                                ))
+                            }
+                        }
+                        if (_browse.value.markedWorks.isNotEmpty()) {
+                            _browse.value = _browse.value.copy(markedWorks = patched)
+                            _myMarks.value = patched.associateBy { it.work.itemKey }
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 _browse.value = BrowseState(message = e.message ?: "加载失败")

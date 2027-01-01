@@ -60,6 +60,8 @@ fun PosterCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     testTag: String? = null,
+    /** R87：进入来源语义 id（如「库:喜欢的电视剧:作品键」），覆盖层返回精准还焦到原卡片 */
+    focusId: String? = null,
     inputMode: TvInputMode = TvInputMode.Dpad,
     degradeLevel: ScrollDegradeLevel = ScrollDegradeLevel.NORMAL,
     onFocusChanged: (Boolean) -> Unit = {},
@@ -103,7 +105,9 @@ fun PosterCard(
         label = "cardScale",
     )
     val shape = RoundedCornerShape(10.dp)
-    val imageUrl = posterUrlForTier(item.poster, tier, PinweiTvApp.isLowMemoryDevice(context))
+    // R84：已成功加载的海报锁定同一 URL，焦点移动 / 缩放降级绝不换档重取，彻底消除闪黑
+    var loadedUrl by remember(item.poster) { mutableStateOf<String?>(null) }
+    val imageUrl = loadedUrl ?: posterUrlForTier(item.poster, tier, PinweiTvApp.isLowMemoryDevice(context))
 
     val posterHeight = cardWidth * 1.45f
     Column(
@@ -135,7 +139,7 @@ fun PosterCard(
                 else Modifier
             )
             // §10 + 铁律二：点击前先同步系统焦点到本卡，再执行 onClick；Hover 不抢焦
-            .clickableTvRequester(enabled = true, onClick = onClick)
+            .clickableTvRequester(enabled = true, focusId = focusId, onClick = onClick)
             .then(hoverWatcher),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -152,6 +156,7 @@ fun PosterCard(
                     model = imageUrl,
                     contentDescription = item.title,
                     contentScale = ContentScale.Crop,
+                    onSuccess = { loadedUrl = imageUrl },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -167,12 +172,24 @@ fun PosterCard(
                 contentAlignment = Alignment.BottomStart,
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    if (item.scoreTextFor(uiLang).isNotBlank()) {
+                    // R92：海报左下角角标只显示分值，来源缩写过重不占卡片空间
+                    val score = item.douban?.takeIf { it > 0 } ?: item.voteAvg?.takeIf { it > 0 }
+                    if (score != null) {
                         Text(
-                            item.scoreTextFor(uiLang),
+                            String.format(java.util.Locale.ROOT, "%.1f", score),
                             color = TvSpec.Text,
                             fontSize = fs(14f),
                             fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    // R102：每张卡片显示推荐理由，可解释「为什么推它」
+                    item.reason?.takeIf { it.isNotBlank() }?.let { reason ->
+                        Text(
+                            reason,
+                            color = TvSpec.Text,
+                            fontSize = fs(12f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

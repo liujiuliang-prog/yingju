@@ -328,6 +328,7 @@ internal fun PinweiTvAppContent(
     val update by inputVm.update.collectAsState()
     val autoCheck by inputVm.autoCheckUpdate.collectAsState()
     val likedCrew by inputVm.likedCrew.collectAsState()
+    val crewLikeBusy by inputVm.crewLikeBusy.collectAsState()
     val myMarks by inputVm.myMarks.collectAsState()
     // 路由/栏目切换时保存并恢复各页面 rememberSaveable 状态：
     // 从电视剧简介返回趋势/筛选页，类型、模式、题材、排序等条件不复位回电影
@@ -574,6 +575,7 @@ private fun OverlayContent(
             isMainland = isMainland,
             routingRules = routingRules,
             likedCrew = likedCrew,
+            busyCrew = inputVm.crewLikeBusy.collectAsState().value,
             // R27：进入详情即确保我的标记已加载（不覆盖搜索/筛选状态），双胶囊读 marksFull 回显
             mark = myMarks[s.item.itemKey],
             isLoggedIn = auth.isLoggedIn,

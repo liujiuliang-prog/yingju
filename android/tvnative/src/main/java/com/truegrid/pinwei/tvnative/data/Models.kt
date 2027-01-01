@@ -48,17 +48,16 @@ data class WorkItem(
     val scoreText: String
         get() = scoreTextFor(UiLang.ZH)
 
-    /** R23：按界面语言渲染评分标签（豆瓣 / 综合 / tmdb / 评分 五语） */
+    /** R94②：来源诚实标注——后端 composite/综合 实为 TMDB 单源降级分，不再冒充多源综合 */
     fun scoreTextFor(lang: UiLang): String = when {
         douban != null && douban > 0 ->
             "${I18n.t(lang, "score_src_douban")} ${String.format(java.util.Locale.ROOT, "%.1f", douban)}"
         voteAvg != null && voteAvg > 0 -> {
             val src = when {
-                scoreSrc.isNullOrBlank() -> I18n.t(lang, "score_src_default")
+                scoreSrc.isNullOrBlank() ||
+                    scoreSrc.equals("composite", true) || scoreSrc == "综合" -> I18n.t(lang, "score_src_tmdb")
                 scoreSrc.equals("douban", true) -> I18n.t(lang, "score_src_douban")
-                scoreSrc.equals("tmdb", true) -> I18n.t(lang, "score_src_tmdb")
-                scoreSrc.equals("composite", true) || scoreSrc == "综合" -> I18n.t(lang, "score_src_composite")
-                else -> scoreSrc
+                else -> I18n.t(lang, "score_src_tmdb")
             }
             "$src ${String.format(java.util.Locale.ROOT, "%.1f", voteAvg)}"
         }
@@ -264,11 +263,12 @@ data class MarkedWork(
     val state: String? = null,
     val watched: Boolean = false,
 ) {
-    /** R31：库页「喜欢」分桶（anime 并入 movie；tv 兼容为 series） */
+    /** R86：库页「喜欢」四组硬隔离（movie / series / variety / anime），tv 兼容为 series */
     fun workTypeBucket(): String = when (work.workType?.lowercase()) {
         "series", "tv" -> "series"
         "variety" -> "variety"
-        "movie", "anime" -> "movie"
+        "anime" -> "anime"
+        "movie" -> "movie"
         else -> work.workType?.lowercase() ?: ""
     }
 }

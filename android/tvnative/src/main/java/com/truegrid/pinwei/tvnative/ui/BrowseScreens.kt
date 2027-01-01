@@ -160,6 +160,7 @@ private fun ResultRow(
     lastRowDown: FocusRequester? = null,
     onFirstFocus: () -> Unit = {},
     testTagPrefix: String? = null,
+    focusIdPrefix: String? = null,
     ownScroll: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -172,6 +173,7 @@ private fun ResultRow(
         lastRowDown = lastRowDown,
         onFirstFocus = onFirstFocus,
         testTagPrefix = testTagPrefix,
+        focusIdPrefix = focusIdPrefix,
         ownScroll = ownScroll,
         modifier = modifier,
     )
@@ -291,8 +293,11 @@ fun DiscoverScreen(
         FilterSpec.LANG_OPTS.map { (labelKey, key) -> FilterOption(opt(labelKey), key) }
     val genreOptionsList = listOf(FilterOption(opt("all"), "")) +
         genreOpts.map { (label, key) -> FilterOption(label, key.toString()) }
+    // R97：年代直接写成区间（1990–1999 / 2000–2009），避免「1990」被误读为单年
+    fun yearStopLabel(stop: FilterSpec.YearStop): String =
+        if (stop.lo == stop.hi) "${stop.lo}" else "${stop.lo}–${stop.hi}"
     val yearOptionsList = listOf(FilterOption(opt("any"), "")) +
-        FilterSpec.YEAR_STOPS.mapIndexed { idx, stop -> FilterOption(opt(stop.label), idx.toString()) }
+        FilterSpec.YEAR_STOPS.mapIndexed { idx, stop -> FilterOption(yearStopLabel(stop), idx.toString()) }
     // H4：不限清空端点，选项标签改为明确的区间写法 6-7/7-8/8-9/9-10
     val scoreOptionsList = listOf(FilterOption(opt("any"), "")) +
         FilterSpec.SCORE_STOPS.map { (labelKey, min) -> FilterOption(opt(labelKey), min.toString()) }
@@ -305,9 +310,9 @@ fun DiscoverScreen(
     // H2/H4：区间摘要（含两端点覆盖的全部年份/分数）
     val yearSummary = if (selectedYearEnds.isEmpty()) opt("any") else {
         val s = selectedYearEnds.sorted()
-        val a = FilterSpec.YEAR_STOPS[s.first()].label
-        val b = FilterSpec.YEAR_STOPS[s.last()].label
-        if (a == b) opt(a) else "${opt(a)} – ${opt(b)}"
+        val a = yearStopLabel(FilterSpec.YEAR_STOPS[s.first()])
+        val b = yearStopLabel(FilterSpec.YEAR_STOPS[s.last()])
+        if (a == b) a else "$a – $b"
     }
     val scoreSummary = if (selectedScoreEnds.isEmpty()) opt("any") else {
         val s = selectedScoreEnds.sorted()
@@ -317,7 +322,7 @@ fun DiscoverScreen(
     val dimensions = buildList {
         add(
             FilterDimension(
-                key = "type", label = t("filter_type"),
+                key = "type", label = t("filter_type"), hint = t("filter_hint_type"),
                 summary = filterSummary(typeOpts, setOf(type), opt("all")),
                 options = typeOpts, selectedValues = setOf(type), singleSelect = true,
                 onPick = { v -> type = v; selectedRegions = emptySet(); selectedGenres = emptySet() },
@@ -327,7 +332,7 @@ fun DiscoverScreen(
         if (!isAnime) {
             add(
                 FilterDimension(
-                    key = "genre", label = t("genre"),
+                    key = "genre", label = t("genre"), hint = t("filter_hint_genre"),
                     summary = filterSummary(genreOptionsList, genreSel, opt("all")),
                     options = genreOptionsList, selectedValues = genreSel, singleSelect = false,
                     onPick = { v ->
@@ -346,7 +351,7 @@ fun DiscoverScreen(
         }
         add(
             FilterDimension(
-                key = "region", label = t("region"),
+                key = "region", label = t("region"), hint = t("filter_hint_region"),
                 summary = filterSummary(regionOptionsList, regionSel, opt("all")),
                 options = regionOptionsList, selectedValues = regionSel, singleSelect = false,
                 onPick = { v ->
@@ -358,7 +363,7 @@ fun DiscoverScreen(
         if (!isAnime) {
             add(
                 FilterDimension(
-                    key = "lang", label = t("language_filter"),
+                    key = "lang", label = t("language_filter"), hint = t("filter_hint_lang"),
                     summary = filterSummary(langOptionsList, langSel, opt("all")),
                     options = langOptionsList, selectedValues = langSel, singleSelect = false,
                     onPick = { v ->
@@ -369,7 +374,7 @@ fun DiscoverScreen(
             )
             add(
                 FilterDimension(
-                    key = "year", label = t("decade"),
+                    key = "year", label = t("decade"), hint = t("filter_hint_year"),
                     summary = yearSummary,
                     options = yearOptionsList, selectedValues = yearSel, singleSelect = false,
                     keepDropdownAfterPick = true,
@@ -386,7 +391,7 @@ fun DiscoverScreen(
             )
             add(
                 FilterDimension(
-                    key = "score", label = t("score_range"),
+                    key = "score", label = t("score_range"), hint = t("filter_hint_score"),
                     summary = scoreSummary,
                     options = scoreOptionsList, selectedValues = scoreSel, singleSelect = false,
                     keepDropdownAfterPick = true,
@@ -806,7 +811,7 @@ private fun QrIconButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 // R31/M12/F7：库页 5 组——去掉「全部」（不同类别不混排）、去掉「已观看」（不必显示）；
 // 喜欢按 workType 拆为电影/电视剧/综艺；「不喜欢」从显示的库退场（数据仍入库供推荐降权）
 private val LIBRARY_TABS = listOf(
-    "like_movie", "like_series", "like_variety", "liked_actors", "liked_directors",
+    "like_movie", "like_series", "like_variety", "like_anime", "liked_actors", "liked_directors",
 )
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
@@ -815,6 +820,7 @@ private fun libTabLabel(key: String): String = when (key) {
     "like_movie" -> t("lib_like_movie")
     "like_series" -> t("lib_like_series")
     "like_variety" -> t("lib_like_variety")
+    "like_anime" -> t("lib_like_anime")
     else -> t(key)
 }
 
@@ -838,7 +844,8 @@ fun LibraryScreen(
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
     val likedPeopleMeta by vm.likedPeopleMeta.collectAsState()
-    var tab by remember { mutableStateOf("like_movie") }   // F7：去掉「已观看」，默认落在「想看电影」
+    // R87：来源分组由 ViewModel 持久化，进详情返回必须回到原来的分组与卡片
+    val tab by vm.libraryTab.collectAsState()
     var personHint by remember { mutableStateOf<String?>(null) }
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContent = remember { FocusRequester() }
@@ -856,6 +863,7 @@ fun LibraryScreen(
             "like_movie" -> base.filter { liked(it) && it.workTypeBucket() == "movie" }
             "like_series" -> base.filter { liked(it) && it.workTypeBucket() == "series" }
             "like_variety" -> base.filter { liked(it) && it.workTypeBucket() == "variety" }
+            "like_anime" -> base.filter { liked(it) && it.workTypeBucket() == "anime" }
             "liked_actors", "liked_directors" -> emptyList()
             else -> emptyList()   // M12：无「全部」分组，任何未知 key 不混排
         }.map { it.work }
@@ -867,8 +875,9 @@ fun LibraryScreen(
             .background(TvSpec.Bg)
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
     ) {
+        // R85：顶部标签栏是内容区顶界，按上必须停在顶部，不得越界跳左侧竖栏
         val firstLeft = Modifier
-            .focusProperties { left = railRequester.orCancel(); up = railRequester.orCancel() }
+            .focusProperties { left = railRequester.orCancel(); up = FocusRequester.Cancel }
         if (!auth.isLoggedIn) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -885,7 +894,7 @@ fun LibraryScreen(
                 LIBRARY_TABS.forEachIndexed { idx, key ->
                     Chip(
                         libTabLabel(key), selected = tab == key,
-                        onClick = { tab = key },
+                        onClick = { vm.selectLibraryTab(key) },
                         modifier = if (idx == 0) {
                             firstLeft
                                 .focusRequester(firstContent)
@@ -896,7 +905,7 @@ fun LibraryScreen(
                                 }
                         } else Modifier,
                         // R44：焦点移到哪个库分类即切到哪个分类
-                        onFocused = { if (tab != key) tab = key },
+                        onFocused = { if (tab != key) vm.selectLibraryTab(key) },
                     )
                 }
             }
@@ -942,6 +951,7 @@ fun LibraryScreen(
                     "like_movie" -> t("lib_empty_like_movie")
                     "like_series" -> t("lib_empty_like_series")
                     "like_variety" -> t("lib_empty_like_variety")
+                    "like_anime" -> t("lib_empty_like_anime")
                     else -> browse.message?.let { I18n.localizeMessage(curLang, it) } ?: t("lib_empty_default")
                 }
                 BrowseStatus(false, hint)
@@ -952,6 +962,8 @@ fun LibraryScreen(
                     filtered, onOpenDetail, railRequester,
                     contentRequester = firstPosterRequester,
                     firstRowUp = contentRequester,
+                    // R87：来源分组 + 源卡片 focusId，详情返回按入口精准还焦
+                    focusIdPrefix = "lib:$tab",
                     ownScroll = true,
                     modifier = Modifier.weight(1f),
                 )

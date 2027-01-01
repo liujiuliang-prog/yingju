@@ -250,6 +250,13 @@ class R47RecommendAndFilterRegressionTest {
                 vm.startPairLogin()
                 runCurrent()
                 assertTrue("登录态应已建立", vm.auth.value.isLoggedIn)
+                // R99：分频道偏好门槛——登录态需有各频道偏好信号才放行对应推荐
+                vm.seedMarksForTest(listOf("movie", "series", "variety", "anime").mapIndexed { idx, box ->
+                    MarkedWork(
+                        work = WorkItem((idx + 1).toLong(), "seed", null, null, box, 2024, null, null, null, null, null, null, null, null, null),
+                        state = "want_watch",
+                    )
+                })
             }
             val calls = mutableListOf<Triple<String, String, List<Int>>>()
             vm.curatedForTest = { kind, _, userId, _, exclude ->

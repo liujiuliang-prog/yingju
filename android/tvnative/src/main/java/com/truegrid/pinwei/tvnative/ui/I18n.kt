@@ -740,6 +740,21 @@ object I18n {
         "mark_updated" to listOf("已更新", "已更新", "Updated", "更新しました", "업데이트됨"),
         // ---- R31 库页 7 组 ----
         "lib_like_movie" to listOf("喜欢的电影", "喜歡的電影", "Liked Movies", "好きな映画", "좋아하는 영화"),
+        "lib_like_anime" to listOf("喜欢的动画", "喜歡的動畫", "Liked Anime", "好きなアニメ", "좋아하는 애니"),
+        "lib_empty_like_anime" to listOf("还没有标记喜欢的动画", "還沒有標記喜歡的動畫", "No liked anime yet", "好きなアニメはまだありません", "좋아하는 애니가 아직 없습니다"),
+        "filter_hint_type" to listOf("影片类型为「或」关系，可多选", "影片類型為「或」關係，可多選", "Types are combined with OR; select multiple", "作品タイプは「または」関係・複数選択可", "작품 유형은 OR 관계이며 복수 선택 가능"),
+        "filter_hint_genre" to listOf("可多选；同一题材下的子标签为「且」关系，不同题材之间为「或」关系", "可多選；同一題材下的子標籤為「且」關係，不同題材之間為「或」關係", "Multi-select; sub-tags within a genre use AND, different genres use OR", "複数選択可・同一ジャンル内のサブタグは AND、異なるジャンル間は OR", "복수 선택 가능 · 같은 장르 내 하위 태그는 AND, 다른 장르 간은 OR"),
+        "filter_hint_region" to listOf("可多选；不选表示全部区域", "可多選；不選表示全部區域", "Multi-select; leave empty for all regions", "複数選択可・未選択なら全地域", "복수 선택 가능 · 미선택 시 모든 지역"),
+        "filter_hint_lang" to listOf("可多选；不选表示全部语言", "可多選；不選表示全部語言", "Multi-select; leave empty for all languages", "複数選択可・未選択なら全言語", "복수 선택 가능 · 미선택 시 모든 언어"),
+        "filter_hint_year" to listOf("按年代区间筛选，可多选，每个年代包含 10 年（如 1990–1999）", "按年代區間篩選，可多選，每個年代包含 10 年（如 1990–1999）", "Filter by decade range, multi-select; each decade spans 10 years (e.g. 1990–1999)", "年代範囲で絞り込み・複数選択可・各年代は10年（例：1990–1999）", "연대 구간으로 필터링 · 복수 선택 가능 · 각 연대는 10년(예: 1990–1999)"),
+        "filter_hint_score" to listOf("可多选；每个区间为「评分 ≥ 门槛」", "可多選；每個區間為「評分 ≥ 門檻」", "Multi-select; each band means score ≥ threshold", "複数選択可・各区間は「評価 ≥ 下限」", "복수 선택 가능 · 각 구간은「평점 ≥ 기준」"),
+        "hot_variety_only" to listOf("热门综艺", "熱門綜藝", "Popular Variety", "人気バラエティ", "인기 예능"),
+        "hot_anime_only" to listOf("热门动画", "熱門動畫", "Popular Anime", "人気アニメ", "인기 애니"),
+        "reco_count_hint" to listOf("按你的偏好只有 %s 部", "依你的偏好只有 %s 部", "Only %s titles match your preferences", "設定に一致する作品は %s 本のみ", "선호에 맞는 작품은 %s편뿐입니다"),
+        "reco_relaxed_hint" to listOf("已放宽地区 / 语言约束为你补足推荐", "已放寬地區 / 語言約束為你補足推薦", "Region / language constraints relaxed to show more", "地域・言語の条件を緩めて補いました", "지역/언어 조건을 완화해 추천을 보완했습니다"),
+        "reco_non_personal_sub" to listOf("热度榜 · 非个性化", "熱度榜 · 非個人化", "Popular list · not personalized", "人気ランキング · 非パーソナライズ", "인기 순위 · 비개인화"),
+        "reco_no_personal" to listOf("该类型暂无个性化推荐", "該類型暫無個人化推薦", "No personalized picks in this category yet", "このジャンルのパーソナライズ推薦はまだありません", "이 장르의 맞춤 추천이 아직 없습니다"),
+        "reco_go_discover" to listOf("去发现页看看", "去發現頁看看", "Explore in Discover", "「見つける」で探す", "발견 페이지에서 둘러보기"),
         "lib_like_series" to listOf("喜欢的电视剧", "喜歡的電視劇", "Liked Series", "好きなドラマ", "좋아하는 드라마"),
         "lib_like_variety" to listOf("喜欢的综艺", "喜歡的綜藝", "Liked Variety", "好きなバラエティ", "좋아하는 예능"),
         "lib_empty_like_movie" to listOf("还没有标记喜欢的电影", "還沒有標記喜歡的電影", "No liked movies yet", "好きな映画はまだありません", "좋아하는 영화가 아직 없습니다"),
@@ -1070,7 +1085,7 @@ object I18n {
 object I18nOptions {
     private val zh = mapOf(
         "all" to "全部", "all_lang" to "全部语言", "any" to "不限", "done" to "完成",
-        "filter_back_hint" to "按返回键完成选择",
+        "filter_back_hint" to "方向键浏览 · OK 选中 · 返回收起",
         "type_movie" to "电影", "type_series" to "电视剧", "type_variety" to "综艺", "type_anime" to "动画",
         "sort_match" to "匹配度", "sort_hot" to "热度", "sort_rating" to "评分", "sort_year" to "新旧", "sort_default" to "默认",
         "region_huayu" to "华语区", "region_us" to "美加", "region_eu" to "欧洲", "region_jp" to "日本",
@@ -1086,7 +1101,7 @@ object I18nOptions {
         "year_3y" to "近三年", "year_2y" to "近两年", "year_this" to "本年",
         "more_filter_hint" to "移入展开更多条件",
         "app_intro_title" to "品味 · 双端影视推荐",
-        "app_intro_p1" to "多源交叉判断烂片：综合 TMDB、豆瓣、Filmarks、CGV 金蛋等评分与口碑，烂片不推荐、筛选不可见，但片名仍可直接搜索。",
+        "app_intro_p1" to "结合 TMDB、豆瓣等来源的评分与口碑过滤低分作品：烂片不推荐、筛选不可见，但片名仍可直接搜索。",
         "app_intro_p2" to "双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单； TV 端为遥控器优化，方向键移动焦点即生效，无需反复按 OK。",
         "app_intro_p3" to "搜索与扫码：电视左栏进入搜索，可用手机扫码当写字板发送片名，搜索栏右侧按 🔎 提交，结果自动按类型分类。",
         "genre_intersect" to "题材（交集）", "tab_hot" to "热播", "tab_chart" to "榜单",
@@ -1099,7 +1114,7 @@ object I18nOptions {
     )
     private val hant = mapOf(
         "all" to "全部", "all_lang" to "全部語言", "any" to "不限", "done" to "完成",
-        "filter_back_hint" to "按返回鍵完成選擇",
+        "filter_back_hint" to "方向鍵瀏覽 · OK 選中 · 返回收起",
         "type_movie" to "電影", "type_series" to "電視劇", "type_variety" to "綜藝", "type_anime" to "動畫",
         "sort_match" to "匹配度", "sort_hot" to "熱度", "sort_rating" to "評分", "sort_year" to "新舊", "sort_default" to "預設",
         "region_huayu" to "華語區", "region_us" to "美加", "region_eu" to "歐洲", "region_jp" to "日本",
@@ -1115,7 +1130,7 @@ object I18nOptions {
         "year_3y" to "近三年", "year_2y" to "近兩年", "year_this" to "本年",
         "more_filter_hint" to "移入展開更多條件",
         "app_intro_title" to "品味 · 雙端影視推薦",
-        "app_intro_p1" to "多源交叉判斷爛片：綜合 TMDB、豆瓣、Filmarks、CGV 金蛋等評分與口碑，爛片不推薦、篩選不可見，但片名仍可直接搜尋。",
+        "app_intro_p1" to "結合 TMDB、豆瓣等來源的評分與口碑過濾低分作品：爛片不推薦、篩選不可見，但片名仍可直接搜尋。",
         "app_intro_p2" to "雙端同源：手機與電視共用推薦、趨勢、篩選、庫與「我的」選單； TV 端為遙控器優化，方向鍵移動焦點即生效，無需反覆按 OK。",
         "app_intro_p3" to "搜尋與掃碼：電視左欄進入搜尋，可用手機掃碼當寫字板傳送片名，搜尋欄右側按 🔎 提交，結果自動依類型分類。",
         "genre_intersect" to "題材（交集）", "tab_hot" to "熱播", "tab_chart" to "榜單",
@@ -1128,7 +1143,7 @@ object I18nOptions {
     )
     private val en = mapOf(
         "all" to "All", "all_lang" to "All Languages", "any" to "Any", "done" to "Done",
-        "filter_back_hint" to "Press Back to finish",
+        "filter_back_hint" to "D-pad: browse · OK: select · Back: close",
         "type_movie" to "Movies", "type_series" to "Series", "type_variety" to "Variety", "type_anime" to "Anime",
         "sort_match" to "Match", "sort_hot" to "Popular", "sort_rating" to "Rating", "sort_year" to "Newest", "sort_default" to "Default",
         "region_huayu" to "Chinese", "region_us" to "US & Canada", "region_eu" to "Europe", "region_jp" to "Japan",
@@ -1144,7 +1159,7 @@ object I18nOptions {
         "year_3y" to "Last 3 yrs", "year_2y" to "Last 2 yrs", "year_this" to "This year",
         "more_filter_hint" to "Move here for more",
         "app_intro_title" to "Pinwei · TV & Phone",
-        "app_intro_p1" to "Multi-source bad-film filtering across TMDB, Douban, Filmarks and CGV Golden Egg: low-rated titles are excluded from recommendations and filters, but can still be found by exact title search.",
+        "app_intro_p1" to "Bad-film filtering using TMDB, Douban and other ratings: low-rated titles are excluded from recommendations and filters, but can still be found by exact title search.",
         "app_intro_p2" to "Same data on both ends: recommendations, trends, filters, library and the Me menu stay aligned. On TV, moving the D-pad focus applies the choice immediately — no repeated OK presses.",
         "app_intro_p3" to "Search: open Search from the left rail, use your phone as a notepad via QR, then press the 🔎 button to submit. Results are grouped by type automatically.",
         "genre_intersect" to "Genre (all)", "tab_hot" to "Popular", "tab_chart" to "Charts",
@@ -1157,7 +1172,7 @@ object I18nOptions {
     )
     private val ja = mapOf(
         "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし", "done" to "完了",
-        "filter_back_hint" to "戻るキーで選択を完了",
+        "filter_back_hint" to "方向キーで移動 · OKで選択 · 戻るで閉じる",
         "type_movie" to "映画", "type_series" to "ドラマ", "type_variety" to "バラエティ", "type_anime" to "アニメ",
         "sort_match" to "マッチ度", "sort_hot" to "人気", "sort_rating" to "評価", "sort_year" to "新しい順", "sort_default" to "デフォルト",
         "region_huayu" to "華語圏", "region_us" to "米加", "region_eu" to "欧州", "region_jp" to "日本",
@@ -1173,7 +1188,7 @@ object I18nOptions {
         "year_3y" to "直近3年", "year_2y" to "直近2年", "year_this" to "今年",
         "more_filter_hint" to "移動で条件を展開",
         "app_intro_title" to "品味 · TV＆スマホ",
-        "app_intro_p1" to "TMDB・豆瓣・Filmarks・CGV 等多源で低評価作品を判定。おすすめと絞り込みには表示しませんが、タイトル検索は可能です。",
+        "app_intro_p1" to "TMDB・豆瓣などの評価で低評価作品を判定。おすすめと絞り込みには表示しませんが、タイトル検索は可能です。",
         "app_intro_p2" to "端末間で同じデータ：おすすめ・トレンド・絞り込み・ライブラリ・マイメニュー。TV は方向キーでフォーカスを動かすだけで即決定します。",
         "app_intro_p3" to "検索は左バーから。QR でスマホを入力板として使い、🔎 で送信。結果は種類別に自動分類されます。",
         "genre_intersect" to "ジャンル（すべて）", "tab_hot" to "人気", "tab_chart" to "ランキング",
@@ -1186,7 +1201,7 @@ object I18nOptions {
     )
     private val ko = mapOf(
         "all" to "전체", "all_lang" to "전체 언어", "any" to "전체", "done" to "완료",
-        "filter_back_hint" to "뒤로 키로 선택 완료",
+        "filter_back_hint" to "방향키 이동 · OK 선택 · 뒤로 닫기",
         "type_movie" to "영화", "type_series" to "드라마", "type_variety" to "예능", "type_anime" to "애니",
         "sort_match" to "매칭도", "sort_hot" to "인기", "sort_rating" to "평점", "sort_year" to "최신순", "sort_default" to "기본",
         "region_huayu" to "중화권", "region_us" to "미·캐", "region_eu" to "유럽", "region_jp" to "일본",
@@ -1202,7 +1217,7 @@ object I18nOptions {
         "year_3y" to "최근 3년", "year_2y" to "최근 2년", "year_this" to "올해",
         "more_filter_hint" to "이동하면 조건 펼침",
         "app_intro_title" to "핀위 · TV & 휴대폰",
-        "app_intro_p1" to "TMDB·두반·Filmarks·CGV 등 여러 소스로 저평가작을 판별합니다. 추천과 필터에서는 숨기지만 제목 검색은 가능합니다.",
+        "app_intro_p1" to "TMDB·두반 등의 평가로 저평가작을 판별합니다. 추천과 필터에서는 숨기지만 제목 검색은 가능합니다.",
         "app_intro_p2" to "양쪽 동일 데이터: 추천·트렌드·필터·보관함·내 메뉴. TV는 방향키로 초점을 옮기면 즉시 적용됩니다.",
         "app_intro_p3" to "검색은 왼쪽 바에서. QR로 휴대폰을 입력판으로 쓰고 🔎 로 제출하면 유형별로 자동 분류됩니다.",
         "genre_intersect" to "장르(모두)", "tab_hot" to "인기", "tab_chart" to "차트",

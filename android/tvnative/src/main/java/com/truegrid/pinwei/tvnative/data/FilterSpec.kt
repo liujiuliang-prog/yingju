@@ -192,7 +192,12 @@ object FilterSpec {
             put("channel", "anime")
             put("limit", limit)
             put("offset", offset)
-            put("sort", sort.takeIf { it in setOf("hot", "rating", "year") } ?: "hot")
+            // R94①：filter/query 的评分词是 score，不认 rating（会静默降级成 mix）
+            put("sort", when (sort) {
+                "rating" -> "score"
+                "year" -> "year"
+                else -> "hot"
+            })
             if (regions.isNotEmpty()) {
                 put("regions", JSONArray().apply { expandRegionKeys(regions, type).forEach { put(it) } })
             }
