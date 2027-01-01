@@ -347,7 +347,10 @@ fun AuthFormScreen(
     var localError by remember { mutableStateOf<String?>(null) }
 
     val firstField = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(120); runCatching { firstField.requestFocus() } }
+    var firstFieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        anchorFocus(firstField, isFocused = { firstFieldFocused }, attempts = 16, intervalMs = 40L)
+    }
 
     fun validate(): String? = when {
         username.trim().length !in 2..64 -> I18n.t(lang, "err_username_len")
@@ -400,7 +403,13 @@ fun AuthFormScreen(
                     .padding(24.dp)
             ) {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    item { TvField(t("field_account"), username, { username = it }, firstField, placeholder = t("field_account_ph")) }
+                    item {
+                        TvField(
+                            t("field_account"), username, { username = it }, firstField,
+                            placeholder = t("field_account_ph"),
+                            onFocusChanged = { firstFieldFocused = it },
+                        )
+                    }
                     item { TvField(t("field_password"), password, { password = it }, placeholder = t("field_password_ph"), password = true) }
                     if (isRegister) {
                         item { TvField(t("field_password2"), password2, { password2 = it }, placeholder = t("field_password2_ph"), password = true) }
@@ -443,6 +452,7 @@ private fun TvField(
     placeholder: String = "",
     password: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
+    onFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }   // BUG-005：密码显隐
@@ -456,6 +466,10 @@ private fun TvField(
                 shape = RoundedCornerShape(10.dp),
             )
             .background(TvSpec.Card, RoundedCornerShape(10.dp))
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
         if (focusRequester != null) mod = mod.focusRequester(focusRequester)
         TextField(
             value = value,
@@ -691,7 +705,10 @@ fun ChangePasswordScreen(
     var msg by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val firstField = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(120); runCatching { firstField.requestFocus() } }
+    var firstFieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        anchorFocus(firstField, isFocused = { firstFieldFocused }, attempts = 16, intervalMs = 40L)
+    }
 
     fun submit() {
         when {
@@ -718,7 +735,11 @@ fun ChangePasswordScreen(
             Text(t("change_password"), color = TvSpec.Text, fontSize = fs(32f), fontWeight = FontWeight.Bold)
             Box(Modifier.width(680.dp).heightIn(max = 460.dp).verticalScroll(rememberScrollState()).background(TvSpec.Panel, RoundedCornerShape(16.dp)).padding(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    TvField(t("field_old_password"), oldPw, { oldPw = it }, firstField, password = true)
+                    TvField(
+                        t("field_old_password"), oldPw, { oldPw = it }, firstField,
+                        password = true,
+                        onFocusChanged = { firstFieldFocused = it },
+                    )
                     TvField(t("field_new_password"), newPw, { newPw = it }, password = true)
                     TvField(t("field_new_password2"), newPw2, { newPw2 = it }, password = true)
                     if (msg.isNotBlank()) Text(msg, color = TvSpec.Text, fontSize = fs(18f))

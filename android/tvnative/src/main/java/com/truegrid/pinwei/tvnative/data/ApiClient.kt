@@ -942,9 +942,30 @@ object ApiClient {
                 } catch (e: Exception) { null }
             }
         }
-        // 2.54-8：编剧字段契约 writers / crew.writer（散人补齐前缺失即为空，UI 自动隐藏该栏）
-        val writers = parseCrew(d.optJSONArray("writers"))
-            .ifEmpty { parseCrew(d.optJSONObject("crew")?.optJSONArray("writer")) }
+        // 2.54-18：结构化 crew.{director,writer,actor} 为主源（带 TMDB person id / photo），
+        // 保留原纯字符串数组兜底；重名去重，保证三栏影人均可进 Screen.Person。
+        val crewObj = d.optJSONObject("crew")
+        fun parseCrewMerged(ja: org.json.JSONArray?, structured: org.json.JSONArray?): List<com.truegrid.pinwei.tvnative.data.CrewMember> {
+            val seen = HashSet<String>()
+            return (parseCrew(structured) + parseCrew(ja)).filter { seen.add(it.name) }
+        }
+        val directors = parseCrewMerged(d.optJSONArray("directors"), crewObj?.optJSONArray("director"))
+        val writers = parseCrewMerged(d.optJSONArray("writers"), crewObj?.optJSONArray("writer"))
+        val cast = parseCrewMerged(d.optJSONArray("cast"), crewObj?.optJSONArray("actor"))
+        // 2.54-16：简介头题材（优先 tr_label.genres，兼容顶层 genres / tags.genres）
+        fun parseGenres(ja: org.json.JSONArray?): List<String> {
+            if (ja == null) return emptyList()
+            return (0 until ja.length()).mapNotNull { i ->
+                when (val v = ja.opt(i)) {
+                    is org.json.JSONObject -> v.optString("name").ifBlank { v.optString("label") }
+                    else -> ja.optString(i)
+                }.takeIf { it.isNotBlank() }
+            }
+        }
+        val detailGenres = parseGenres(d.optJSONObject("tr_label")?.optJSONArray("genres"))
+            .ifEmpty { parseGenres(d.optJSONArray("genres")) }
+            .ifEmpty { parseGenres(d.optJSONObject("tags")?.optJSONArray("genres")) }
+            .distinct()
         // 2.54-7：产地——优先 domain_name（后端按 lang 本地化），空则按 countries[0] 映射本地化国名
         val origin = d.optString("domain_name").takeIf { it.isNotBlank() }
             ?: d.optJSONArray("countries")?.let { arr ->
@@ -957,14 +978,15 @@ object ApiClient {
             }
         WorkDetail(
             overview = d.optString("overview").takeIf { it.isNotBlank() },
-            directors = parseCrew(d.optJSONArray("directors")),
+            directors = directors,
             writers = writers,
-            cast = parseCrew(d.optJSONArray("cast")),
+            cast = cast,
             tags = tags.distinct(),
             backdrop = d.optString("backdrop").takeIf { it.isNotBlank() },
             posterHd = d.optString("poster_hd").takeIf { it.isNotBlank() },
             seasons = parseSeasons(),
             originLabel = origin,
+            genres = detailGenres,
         )
     }
 

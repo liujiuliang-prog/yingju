@@ -170,7 +170,7 @@ fun PosterCard(
                     if (item.scoreTextFor(uiLang).isNotBlank()) {
                         Text(
                             item.scoreTextFor(uiLang),
-                            color = TvSpec.AccentLight,
+                            color = TvSpec.Text,
                             fontSize = fs(14f),
                             fontWeight = FontWeight.Bold,
                         )

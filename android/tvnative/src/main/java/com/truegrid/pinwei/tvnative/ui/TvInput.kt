@@ -40,14 +40,31 @@ suspend fun anchorFocus(
     attempts: Int = 20,
     intervalMs: Long = 50L,
 ) {
+    var requested = 0
     repeat(attempts) {
         if (isFocused()) return
         withFrameNanos { }
-        runCatching { requester.requestFocus() }
-        if (isFocused()) return
+        val ok = runCatching { requester.requestFocus(); true }.getOrDefault(false)
+        if (ok) {
+            requested++
+            // 已 attach 并成功请求后最多补 2 帧（覆盖窗口未获焦竞态）即停，
+            // 避免默认 isFocused={false} 时持续数百毫秒反复抢走用户已移走的焦点。
+            if (requested >= 3 || isFocused()) return
+        }
         delay(intervalMs)
     }
 }
+
+/**
+ * Home 常驻层按键屏蔽判定（2.54-17 根因 C）：
+ * 仅在覆盖层 / 全局弹窗 / 页内弹窗打开时屏蔽底层方向键与 OK；
+ * 返回键永远交还 BackHandler。纯函数便于开关矩阵单测。
+ */
+internal fun homeShouldBlockKeys(
+    overlayActive: Boolean,
+    dialogActive: Boolean,
+    dialogOpen: Boolean,
+): Boolean = overlayActive || dialogActive || dialogOpen
 
 /**
  * 覆盖层按键屏蔽判定：非顶层永远屏蔽；顶层只在全局弹窗（更新/退出确认）或页内弹窗
@@ -167,15 +184,19 @@ internal class PointerDeadzone(
 internal class TvFocusAnchorStore {
     private var lastAnchor: FocusRequester? = null
     private var dialogAnchor: FocusRequester? = null
-    var dialogOpen: Boolean = false
-        private set
+    private var _dialogOpen by mutableStateOf(false)
+    val dialogOpen: Boolean get() = _dialogOpen
 
     /**
      * liu 8242315930：覆盖层（Detail/Player/Account 等）打开期间冻结 lastAnchor 更新，
      * 使进入前那张卡片的锚点不被覆盖层内焦点覆盖；返回时由导航层精准还焦。
      * 与 dialogOpen 分离，避免与 DetailScreen/MarkSection 内部弹窗互相抢占。
+     * 2.54-17 根因 C：状态化为 Compose State，组合期读取可正确订阅重组，杜绝粘滞吞键。
      */
-    var overlayOpen: Boolean = false
+    private var _overlayOpen by mutableStateOf(false)
+    var overlayOpen: Boolean
+        get() = _overlayOpen
+        set(value) { _overlayOpen = value }
 
     fun currentAnchor(): FocusRequester? = lastAnchor
 
@@ -184,16 +205,16 @@ internal class TvFocusAnchorStore {
     }
 
     fun openDialog() {
-        if (!dialogOpen) {
+        if (!_dialogOpen) {
             dialogAnchor = lastAnchor
-            dialogOpen = true
+            _dialogOpen = true
         }
     }
 
     fun closeDialog(): FocusRequester? {
         val target = dialogAnchor
         dialogAnchor = null
-        dialogOpen = false
+        _dialogOpen = false
         return target
     }
 }

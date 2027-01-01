@@ -129,6 +129,8 @@ data class WorkDetail(
     val seasons: List<Season> = emptyList(),   // FB-036：剧集分季分集（电影为单季单集，UI 据此隐藏选集区）
     /** 2.54-7：产地（/v1/movies/{id} 的 domain_name；缺失按 countries[0] 映射本地化国名） */
     val originLabel: String? = null,
+    /** 2.54-16：本地化题材数组（tr_label.genres / genres），供简介头部「国别 · 年代 · 题材」使用 */
+    val genres: List<String> = emptyList(),
 ) {
     val hasContent: Boolean
         get() = !overview.isNullOrBlank() || directors.isNotEmpty() || writers.isNotEmpty() || cast.isNotEmpty() ||

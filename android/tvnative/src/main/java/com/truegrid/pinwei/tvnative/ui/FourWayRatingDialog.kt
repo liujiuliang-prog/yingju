@@ -57,9 +57,10 @@ enum class FourWayRating(
     val icon: String,
     val tint: Color,
 ) {
-    FAVORITE("favorite", "favorite", "↓", "♥", Color(0xFFFF6B81)),
-    LIKE("like", "like", "→", "✓", Color(0xFF6EE7B7)),
-    NEUTRAL("so-so", "normal", "↑", "○", Color(0xFFFBBF24)),
+    // 2.54-12：箭头/图标统一中性灰（文字只允许 Text/FocusText/Dim/Danger 口径），状态差异靠箭头/图标/✓ 表达
+    FAVORITE("favorite", "favorite", "↓", "♥", Color(0xFF94A3B8)),
+    LIKE("like", "like", "→", "✓", Color(0xFF94A3B8)),
+    NEUTRAL("so-so", "normal", "↑", "○", Color(0xFF94A3B8)),
     DISLIKE("dislike", "dislike", "←", "✕", Color(0xFF94A3B8));
 
     companion object {

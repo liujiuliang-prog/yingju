@@ -80,6 +80,7 @@ import com.truegrid.pinwei.tvnative.ui.TvFocusAnchorStore
 import com.truegrid.pinwei.tvnative.ui.TvInputMode
 import com.truegrid.pinwei.tvnative.ui.anchorFocus
 import com.truegrid.pinwei.tvnative.ui.clickableTvRequester
+import com.truegrid.pinwei.tvnative.ui.homeShouldBlockKeys
 import com.truegrid.pinwei.tvnative.ui.isDpadInputKey
 import com.truegrid.pinwei.tvnative.ui.overlayShouldBlockKeys
 import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
@@ -294,7 +295,8 @@ private fun PinweiTvAppContent(
 
     val updateActive = update.info != null && !update.dismissed
     val dialogActive = confirmExit || updateActive
-    val keysBlocked = overlayActive || dialogActive || focusAnchorStore.dialogOpen
+    // 2.54-17 根因 C：dialogOpen 已状态化，组合期读取可订阅重组，避免 keysBlocked 粘滞吞键
+    val keysBlocked = homeShouldBlockKeys(overlayActive, dialogActive, focusAnchorStore.dialogOpen)
 
     // 返回键：覆盖层逐层 pop（Player→Detail→列表…）；Home 层弹「是否真的退出」确认框
     BackHandler(enabled = navStack.size > 1 && !confirmExit && !updateActive) {
@@ -350,7 +352,8 @@ private fun PinweiTvAppContent(
                 .fillMaxSize()
                 // 规范 3.3 + liu 8242315930 §2：覆盖层/弹窗期间屏蔽底层方向键/OK（返回键留给 BackHandler）
                 .onPreviewKeyEvent { ev ->
-                    keysBlocked && ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
+                    homeShouldBlockKeys(overlayActive, dialogActive, focusAnchorStore.dialogOpen) &&
+                        ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
                 },
         ) {
             // 2.49-9：Home 这层不得按 currentTab 重新 key SaveableStateProvider。
@@ -387,15 +390,8 @@ private fun PinweiTvAppContent(
             val isTop = index == navStack.size - 2
             val stateKey = TvNav.stateKey(index, s)
             androidx.compose.runtime.key(stateKey) {
-                val entryRequester = remember { FocusRequester() }
-                LaunchedEffect(isTop) {
-                    if (isTop) {
-                        // Home 常驻后焦点可能仍在底层卡片：按帧送入覆盖层，再下移到页面首个可聚焦项
-                        anchorFocus(entryRequester, attempts = 12, intervalMs = 40L)
-                        kotlinx.coroutines.delay(60)
-                        runCatching { focusManager.moveFocus(FocusDirection.Down) }
-                    }
-                }
+                // 2.54-17 根因 A：删除 1dp 不可见 entryRequester 与一次性盲移 moveFocus(Down)。
+                // 改为每个覆盖层页面自身 anchorFocus 到第一个可见可聚焦控件并带 isFocused 校验。
                 saveableStateHolder.SaveableStateProvider(stateKey) {
                     Box(
                         Modifier
@@ -408,8 +404,6 @@ private fun PinweiTvAppContent(
                                     ev.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_BACK
                             },
                     ) {
-                        // 覆盖层入口焦点锚点（1dp 不可见，仅把焦点从常驻 Home 迁入覆盖层）
-                        Spacer(Modifier.size(1.dp).focusRequester(entryRequester).focusable())
                         OverlayContent(
                             s = s,
                             inputVm = inputVm,
@@ -597,8 +591,16 @@ private fun OverlayContent(
 @Composable
 private fun ExitConfirmDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
     val yesRequester = remember { FocusRequester() }
-    // R33：对话框首帧可能尚未 attach/获焦，按帧重试锚定「是」
-    LaunchedEffect(Unit) { com.truegrid.pinwei.tvnative.ui.anchorFocus(yesRequester, attempts = 10) }
+    val yesFocused = remember { androidx.compose.runtime.mutableStateOf(false) }
+    // R33：对话框首帧可能尚未 attach/获焦，按帧重试锚定「是」；带 isFocused 校验不抢用户焦点
+    LaunchedEffect(Unit) {
+        com.truegrid.pinwei.tvnative.ui.anchorFocus(
+            yesRequester,
+            isFocused = { yesFocused.value },
+            attempts = 12,
+            intervalMs = 40L,
+        )
+    }
     Dialog(onDismissRequest = onCancel) {
         Column(
             modifier = Modifier
@@ -613,7 +615,13 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
                 fontSize = com.truegrid.pinwei.tvnative.ui.fs(26f), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                ExitConfirmButton(com.truegrid.pinwei.tvnative.ui.t("yes"), primary = true, focusRequester = yesRequester, onClick = onConfirm)
+                ExitConfirmButton(
+                    com.truegrid.pinwei.tvnative.ui.t("yes"),
+                    primary = true,
+                    focusRequester = yesRequester,
+                    onFocusChanged = { yesFocused.value = it },
+                    onClick = onConfirm,
+                )
                 ExitConfirmButton(com.truegrid.pinwei.tvnative.ui.t("no"), primary = false, onClick = onCancel)
             }
         }
@@ -625,6 +633,7 @@ private fun ExitConfirmButton(
     text: String,
     primary: Boolean,
     focusRequester: FocusRequester? = null,
+    onFocusChanged: (Boolean) -> Unit = {},
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -639,7 +648,10 @@ private fun ExitConfirmButton(
     // R33：requester 必须在 clickable（唯一 focus target）之前
     if (focusRequester != null) mod = mod.focusRequester(focusRequester)
     mod = mod
-        .onFocusChanged { focused = it.isFocused }
+        .onFocusChanged {
+            focused = it.isFocused
+            onFocusChanged(it.isFocused)
+        }
         .clickableTvRequester(onClick = onClick)
     Box(mod, contentAlignment = Alignment.Center) {
         val pal = com.truegrid.pinwei.tvnative.ui.LocalPalette.current

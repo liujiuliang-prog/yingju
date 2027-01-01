@@ -85,7 +85,10 @@ fun UpdateDialog(
     }
     // 规范 3.3 焦点锁定：弹窗主按钮为默认焦点，底层页面不得接收方向键
     val primaryRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { anchorFocus(primaryRequester, attempts = 10) }
+    val primaryFocused = remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        anchorFocus(primaryRequester, isFocused = { primaryFocused.value }, attempts = 12, intervalMs = 40L)
+    }
     // 在 Composable 作用域解析文案，再以纯字符串传给广播与下载辅助函数
     val msgStarted = t("download_started")
     val msgNoBrowser = t("download_no_browser")
@@ -163,6 +166,7 @@ fun UpdateDialog(
                     t("download_direct"),
                     primary = true,
                     focusRequester = primaryRequester,
+                    onFocusChanged = { primaryFocused.value = it },
                     onClick = {
                         startDirectDownload(
                             context, info, apkName, msgStarted, msgNoApk, msgNoPermission,

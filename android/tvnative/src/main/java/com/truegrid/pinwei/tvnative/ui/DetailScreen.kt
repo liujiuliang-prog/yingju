@@ -144,10 +144,8 @@ fun DetailScreen(
         detail = if (mid != 0L) ApiClient.detailParsed(mid) else null
         detailLoading = false
     }
-    // 2.54-3/6：影评客户端候选 = 本机已装的 B站 / YouTube 客户端（不引导安装）
-    val reviewClients = remember(installedTargets) {
-        installedTargets.filter { it.id == "bilibili" || it.id == "youtube" }
-    }
+    // 2.54-3 返工：APP 不预设任何平台，列出本机已装全部可用应用由用户自选（与「去哪看」同源）
+    val reviewClients = installedTargets
     fun openReviewEntry() {
         if (reviewClients.isNotEmpty()) {
             showReviewPicker = true
@@ -238,18 +236,30 @@ fun DetailScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         if (item.scoreTextFor(LocalUiLang.current).isNotBlank()) {
-                            Text(item.scoreTextFor(LocalUiLang.current), color = TvSpec.AccentLight, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+                            Text(item.scoreTextFor(LocalUiLang.current), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(item.metaLineFor(LocalUiLang.current), color = TvSpec.Dim, fontSize = fs(16f))
-                        // 2.54-7：产地独立一行（domain_name 已按界面语言本地化；缺失回退 countries[0]）
-                        detail?.originLabel?.takeIf { it.isNotBlank() }?.let { origin ->
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "${t("origin")} · $origin",
-                                color = TvSpec.Dim,
-                                fontSize = fs(16f),
-                            )
+                        // 2.54-16：简介头部唯一元信息行「国别 · 年代 · 题材」，缺项跳过、不显示空点；
+                        // 三要素来自卡片 brief 即可显示，详情加载后若有更精确的本地化值平滑替换。
+                        val metaLang = LocalUiLang.current
+                        val country = detail?.originLabel?.takeIf { it.isNotBlank() }
+                            ?: item.countryCodes?.firstOrNull()?.takeIf { it.isNotBlank() }
+                                ?.let { com.truegrid.pinwei.tvnative.data.FilterSpec.ipCountryLabel(metaLang, it) }
+                            ?: item.region?.takeIf { it.isNotBlank() }?.let { raw ->
+                                if (raw.length <= 2 && raw.all { c -> c.isLetter() })
+                                    com.truegrid.pinwei.tvnative.data.FilterSpec.ipCountryLabel(metaLang, raw)
+                                else raw
+                            }
+                        val genreLine = (detail?.genres?.takeIf { it.isNotEmpty() } ?: item.genres.orEmpty())
+                            .take(3)
+                            .joinToString(" / ")
+                        val headlineMeta = buildList {
+                            country?.let { add(it) }
+                            item.year?.let { add(it.toString()) }
+                            genreLine.takeIf { it.isNotBlank() }?.let { add(it) }
+                        }.joinToString(" · ")
+                        if (headlineMeta.isNotBlank()) {
+                            Text(headlineMeta, color = TvSpec.Dim, fontSize = fs(16f))
                         }
                         Spacer(Modifier.height(12.dp))
                         // 2.52-5：评价区上移到首屏头部内，保证遥控器/鼠标都能直接到达「喜欢吗 / 看过吗」；
@@ -263,6 +273,7 @@ fun DetailScreen(
                             onClearRating = { onSubmitMark(null, true, null) { showMarkError(it) } },
                             onLoginRequired = { Toast.makeText(context, loginHint, Toast.LENGTH_SHORT).show() },
                             sectionKey = item.itemKey,
+                            initialFocus = true,
                         )
                         Spacer(Modifier.height(12.dp))
                         // 004：软标签（FB-031：全部显示、/ 分隔、纯文本无边框）
@@ -338,18 +349,12 @@ fun DetailScreen(
             // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
             // 应用列表不再常驻平铺，避免抢占海报/片花的视觉焦点。
 
-            // 2.54-3/6：去掉「片花」卡，影评与长影评合并为一个入口；
-            // 点击弹本机已装 B站 / YouTube 客户端自选弹层（锁焦 + 默认落首个可选项 + 关闭还焦触发卡），
-            // 不写死搜索页、不直接进浏览器；无客户端才回落浏览器并给出明确提示。
+            // 2.54-3 返工：只保留一个「影评」入口，不预设哔哩哔哩 / YouTube、不与标题重名；
+            // 点击弹本机已装全部应用自选弹层（锁焦 + 默认落首项 + 关闭还焦触发卡），无已装应用才回落浏览器。
             item {
-                val platformName = if (isMainland) t("platform_bili") else "YouTube"
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(t("review"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
-                    Text(t("search_by_title"), color = TvSpec.Dim, fontSize = fs(14f))
-                    Spacer(Modifier.height(4.dp))
                     ReviewEntryCard(
-                        label = t("review"),
-                        platform = platformName,
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(reviewTriggerRequester),
@@ -379,7 +384,7 @@ fun DetailScreen(
             )
         }
 
-        // 2.54-3/6：影评客户端自选弹层（列出本机已装 B站 / YouTube 客户端；无则回落浏览器）
+        // 2.54-3 返工：影评应用自选弹层（列出本机已装全部应用，不预设平台）
         if (showReviewPicker && reviewClients.isNotEmpty()) {
             ReviewPickerDialog(
                 targets = reviewClients,
@@ -406,11 +411,11 @@ fun DetailScreen(
 }
 
 /**
- * 029-A + 2.54-3/6：影评 = 按片名搜索入口（影评与长影评合并为单一入口）。
+ * 029-A + 2.54-3 返工：影评 = 按片名搜索入口（单一入口，APP 不预设平台）。
  * - 语言：中文界面用中文片名，其余界面用英文原名；
  * - 关键词：界面语言对应「影评」词；
- * - 唤起：优先本机已装 B站 / YouTube 客户端（弹层自选 → AppLaunchRouter 显式 setPackage 带词深链），
- *   无客户端才回落浏览器搜索页并给出明确中文提示。
+ * - 唤起：弹层列出本机已装全部应用由用户自选（AppLaunchRouter 显式 setPackage 带词深链），
+ *   无已装应用才回落浏览器搜索页并给出中性提示。
  */
 private fun reviewKindWord(uiLang: UiLang): String = when (uiLang) {
     UiLang.ZH -> "影评"
@@ -460,8 +465,6 @@ private fun openReviewInBrowser(
 /** 2.54-3/6：合并后的影评入口卡（卡片同底色 Card + 唯一白环焦点；点击弹客户端自选） */
 @Composable
 private fun ReviewEntryCard(
-    label: String,
-    platform: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -478,9 +481,8 @@ private fun ReviewEntryCard(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("⌕  $label", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-        Text(t("clips_search_on").replace("%s", platform), color = TvSpec.Dim, fontSize = fs(14f))
-        Text(t("clips_pick_hint"), color = TvSpec.Dim, fontSize = fs(13f))
+        Text(t("search_by_title"), color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+        Text(t("clips_pick_hint"), color = TvSpec.Dim, fontSize = fs(14f))
     }
 }
 
@@ -498,9 +500,10 @@ private fun ReviewPickerDialog(
 ) {
     val anchorStore = LocalTvFocusAnchor.current
     val firstRequester = remember { FocusRequester() }
+    val firstFocused = remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         anchorStore.openDialog()
-        anchorFocus(firstRequester, attempts = 10, intervalMs = 40L)
+        anchorFocus(firstRequester, isFocused = { firstFocused.value }, attempts = 12, intervalMs = 40L)
     }
     DisposableEffect(Unit) { onDispose { anchorStore.closeDialog() } }
     Dialog(
@@ -541,7 +544,10 @@ private fun ReviewPickerDialog(
                                 shape = RoundedCornerShape(10.dp),
                             )
                             .padding(12.dp)
-                            .onFocusChanged { focused = it.isFocused }
+                            .onFocusChanged {
+                                focused = it.isFocused
+                                if (idx == 0) firstFocused.value = it.isFocused
+                            }
                             .testTag("review_client_${target.id}")
                             .clickableTV { onPick(target) },
                         verticalArrangement = Arrangement.Center,
@@ -775,7 +781,8 @@ private fun CrewCard(
                 Text(m.name.take(1), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
             }
         }
-        // 名字：可点开=按钮（边框+聚焦+OK进详情）；不可点=纯文本无边框
+        // 2.54-18：有 person id 的名字为超链接（下划线 + 聚焦唯一 2dp 白环，OK/鼠标两段式进影人简介）；
+        // 常态无第二种描边，与全端「唯一白框焦点」一致。
         if (m.canOpen) {
             var focused by remember { mutableStateOf(false) }
             Text(
@@ -783,8 +790,9 @@ private fun CrewCard(
                 color = if (focused) TvSpec.FocusText else TvSpec.Text,
                 fontSize = fs(15f),
                 maxLines = 1,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                 modifier = Modifier
-                    .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(16.dp))
+                    .border(if (focused) 2.dp else 0.dp, if (focused) TvSpec.FocusOutline else Color.Transparent, RoundedCornerShape(16.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
                     .onFocusChanged { focused = it.isFocused }
                     .clickableTV { onOpenPerson(m.id ?: "", m.name) },
@@ -792,7 +800,7 @@ private fun CrewCard(
         } else {
             Text(m.name, color = TvSpec.Dim, fontSize = fs(15f), maxLines = 1)
         }
-        // 心形：仅可加心时显示——♡ 透明白边 / ♥ 实心
+        // 心形：仅可加心时显示——♡ / ♥，常态无描边，仅聚焦时唯一 2dp 白环
         if (m.canLike) {
             var hf by remember { mutableStateOf(false) }
             Text(
@@ -804,7 +812,7 @@ private fun CrewCard(
                 },
                 fontSize = fs(20f),
                 modifier = Modifier
-                    .border(if (hf) 2.dp else 1.dp, if (hf) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(50))
+                    .border(if (hf) 2.dp else 0.dp, if (hf) TvSpec.FocusOutline else Color.Transparent, RoundedCornerShape(50))
                     .padding(horizontal = 6.dp)
                     .onFocusChanged { hf = it.isFocused }
                     .clickableTV {

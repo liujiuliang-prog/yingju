@@ -71,6 +71,8 @@ internal fun MarkSection(
     onDialogOpenChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
     sectionKey: Any = Unit,
+    /** 2.54-17 根因 A：详情页作为覆盖层首屏可见首焦锚定到「喜欢吗」胶囊 */
+    initialFocus: Boolean = false,
 ) {
     val validRating = state?.takeIf {
         it in setOf("favorite", "want_watch", "neutral", "not_watch")
@@ -91,6 +93,16 @@ internal fun MarkSection(
     var pendingRestore by remember(sectionKey) { mutableStateOf<String?>(null) }
     val likeReq = remember(sectionKey) { FocusRequester() }
     val watchedReq = remember(sectionKey) { FocusRequester() }
+    val likeFocused = remember(sectionKey) { mutableStateOf(false) }
+    val watchedFocused = remember(sectionKey) { mutableStateOf(false) }
+
+    // 2.54-17 根因 A：详情页覆盖层不再用 1dp 不可见锚点 + 盲移 moveFocus(Down)，
+    // 直接锚定首屏可见的「喜欢吗」胶囊；带 isFocused 校验，用户移焦后立即停止。
+    if (initialFocus) {
+        LaunchedEffect(sectionKey) {
+            anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 16, intervalMs = 40L)
+        }
+    }
 
     val anchorStore = LocalTvFocusAnchor.current
     LaunchedEffect(openKind) {
@@ -109,10 +121,8 @@ internal fun MarkSection(
             val kind = pendingRestore
             pendingRestore = null
             val target = if (kind == "rating") likeReq else watchedReq
-            repeat(4) {
-                kotlinx.coroutines.delay(60)
-                runCatching { target.requestFocus() }
-            }
+            val focused = if (kind == "rating") likeFocused else watchedFocused
+            anchorFocus(target, isFocused = { focused.value }, attempts = 10, intervalMs = 40L)
         }
     }
 
@@ -128,6 +138,7 @@ internal fun MarkSection(
                 selected = validRating != null,
                 requester = likeReq,
                 testTag = "mark_like_q",
+                onFocusChanged = { likeFocused.value = it },
                 onClick = {
                     if (!isLoggedIn) onLoginRequired() else openKind = "rating"
                 },
@@ -137,6 +148,7 @@ internal fun MarkSection(
                 selected = watched != null,
                 requester = watchedReq,
                 testTag = "mark_watched_q",
+                onFocusChanged = { watchedFocused.value = it },
                 onClick = {
                     if (!isLoggedIn) onLoginRequired() else openKind = "watched"
                 },
@@ -267,11 +279,8 @@ private fun WatchedDialog(
     LaunchedEffect(Unit) {
         val initial = current ?: true
         focusedValue = initial
-        for (i in 0 until 10) {
-            if (landedValue == initial) break
-            runCatching { (if (initial) yesReq else noReq).requestFocus() }
-            kotlinx.coroutines.delay(40)
-        }
+        val target = if (initial) yesReq else noReq
+        anchorFocus(target, isFocused = { landedValue == initial }, attempts = 10, intervalMs = 40L)
     }
 }
 
@@ -328,6 +337,7 @@ internal fun MarkCapsule(
     requester: FocusRequester,
     testTag: String,
     onClick: () -> Unit,
+    onFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     var wasFocused by remember { mutableStateOf(false) }
@@ -345,7 +355,10 @@ internal fun MarkCapsule(
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag(testTag)
             .focusRequester(requester)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
             .semantics { this.selected = selected }
             .clickableTvRequester(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -385,6 +398,8 @@ internal fun GuessMarkChips(
     onLoginRequired: () -> Unit,
     modifier: Modifier = Modifier,
     sectionKey: Any = Unit,
+    /** 2.54-11：猜片进入 / 切换候选时锚定当前候选「喜欢吗」胶囊 */
+    initialFocus: Boolean = false,
 ) {
     val validRating = state?.takeIf {
         it in setOf("favorite", "want_watch", "neutral", "not_watch")
@@ -405,6 +420,14 @@ internal fun GuessMarkChips(
     var pendingRestore by remember(sectionKey) { mutableStateOf<String?>(null) }
     val likeReq = remember(sectionKey) { FocusRequester() }
     val watchedReq = remember(sectionKey) { FocusRequester() }
+    val likeFocused = remember(sectionKey) { mutableStateOf(false) }
+    val watchedFocused = remember(sectionKey) { mutableStateOf(false) }
+    // 2.54-11：进入 / 切换候选（sectionKey 变化 → remember 重置 + 本 Effect 重跑）锚定「喜欢吗」
+    if (initialFocus) {
+        LaunchedEffect(sectionKey) {
+            anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 16, intervalMs = 40L)
+        }
+    }
     val anchorStore = LocalTvFocusAnchor.current
     LaunchedEffect(openKind) {
         if (openKind != null) anchorStore.openDialog() else anchorStore.closeDialog()
@@ -418,10 +441,8 @@ internal fun GuessMarkChips(
             val kind = pendingRestore
             pendingRestore = null
             val target = if (kind == "rating") likeReq else watchedReq
-            repeat(4) {
-                kotlinx.coroutines.delay(60)
-                runCatching { target.requestFocus() }
-            }
+            val focused = if (kind == "rating") likeFocused else watchedFocused
+            anchorFocus(target, isFocused = { focused.value }, attempts = 10, intervalMs = 40L)
         }
     }
 
@@ -437,6 +458,7 @@ internal fun GuessMarkChips(
                 selected = validRating != null,
                 requester = likeReq,
                 testTag = "guess_like_q",
+                onFocusChanged = { likeFocused.value = it },
                 onClick = {
                     if (!isLoggedIn) onLoginRequired() else openKind = "rating"
                 },
@@ -446,6 +468,7 @@ internal fun GuessMarkChips(
                 selected = watched != null,
                 requester = watchedReq,
                 testTag = "guess_watched_q",
+                onFocusChanged = { watchedFocused.value = it },
                 onClick = { if (!isLoggedIn) onLoginRequired() else openKind = "watched" },
             )
         }

@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -57,6 +59,12 @@ fun MainScaffold(
     val railRequester = remember { FocusRequester() }
     val contentRequester = remember { FocusRequester() }
     val railFocused = remember { mutableStateOf(false) }
+    var railHasFocus by remember { mutableStateOf(false) }
+    // 2.54-17 根因 B：Home 冷启动首帧把全局唯一焦点锚到左栏当前项（默认「趋势」），
+    // 保证首屏必有可见白环、方向键可直接连续移动；带 isFocused 校验，不抢用户已移走的焦点。
+    LaunchedEffect(Unit) {
+        anchorFocus(railRequester, isFocused = { railHasFocus }, attempts = 16, intervalMs = 40L)
+    }
     // 2.49-9：只对内容区按栏目保存状态，左栏不得随切栏被反激活，否则焦点被弹回「趋势」导致其他栏目进不去
     val tabContentStates = rememberSaveableStateHolder()
     val anchorStore = LocalTvFocusAnchor.current
@@ -74,7 +82,10 @@ fun MainScaffold(
                 },
                 railRequester = railRequester,
                 contentRequester = contentRequester,
-                onRailFocusChanged = { railFocused.value = it },
+                onRailFocusChanged = {
+                    railFocused.value = it
+                    railHasFocus = it
+                },
             )
         }
 

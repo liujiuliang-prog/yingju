@@ -25,12 +25,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -59,6 +61,14 @@ fun PersonDetailScreen(
     onBack: () -> Unit,
 ) {
     val state by vm.personDetail.collectAsState()
+    // 2.54-17 根因 A：错误态可见首焦锚到「返回」按钮
+    val errorBackReq = remember { FocusRequester() }
+    val errorBackFocused = remember { mutableStateOf(false) }
+    LaunchedEffect(state.error, state.detail) {
+        if (state.error != null || state.detail == null) {
+            anchorFocus(errorBackReq, isFocused = { errorBackFocused.value }, attempts = 12, intervalMs = 40L)
+        }
+    }
 
     Box(
         Modifier
@@ -80,7 +90,12 @@ fun PersonDetailScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(I18n.localizeMessage(LocalUiLang.current, state.error), color = TvSpec.Dim, fontSize = fs(16f))
                     Spacer(Modifier.height(16.dp))
-                    TvButton(t("back"), onClick = onBack)
+                    TvButton(
+                        t("back"),
+                        onClick = onBack,
+                        focusRequester = errorBackReq,
+                        onFocusChanged = { errorBackFocused.value = it },
+                    )
                 }
             }
             else -> PersonContent(detail = state.detail!!, fallbackName = fallbackName, onOpenWork = onOpenWork, onBack = onBack)
@@ -95,10 +110,21 @@ private fun PersonContent(
     onOpenWork: (WorkItem) -> Unit,
     onBack: () -> Unit,
 ) {
+    // 2.54-17 根因 A：覆盖层首帧锚定到顶部可见「返回」按钮，方向键可自然下行进入代表作
+    val backReq = remember { FocusRequester() }
+    val backFocused = remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        anchorFocus(backReq, isFocused = { backFocused.value }, attempts = 16, intervalMs = 40L)
+    }
     Column(Modifier.fillMaxSize()) {
         // 顶部：返回 + 姓名
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TvButton(t("back"), onClick = onBack)
+            TvButton(
+                t("back"),
+                onClick = onBack,
+                focusRequester = backReq,
+                onFocusChanged = { backFocused.value = it },
+            )
             Spacer(Modifier.width(20.dp))
             Text(detail.name.ifBlank { fallbackName }, color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
         }

@@ -309,7 +309,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                 TasteButton(
                     t("back"),
                     onClick = {
-                        if (step > 1) goPrevStep() else onBack()
+                        // 2.54-13：完成态（saved=true）任何返回入口都一次退出，不再回退子步骤
+                        if (step > 1 && !saved) goPrevStep() else onBack()
                     },
                     focusRequester = backReq,
                     onFocusChanged = { backFocused = it },
@@ -449,6 +450,13 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     onSkip = { c -> recordAnswer(c, signal = "unknown") },
                     onAdvance = { advance() },
                     onSubmit = { submit() },
+                    onPrev = if (candIdx > 0) {
+                        {
+                            // 2.54-11：回上一部候选，保留已记录答案；不自动清除当前部
+                            candIdx -= 1
+                        }
+                    } else null,
+                    onBack = onBack,
                 )
             }
 
@@ -895,6 +903,10 @@ private fun GuessStep(
     onSkip: (JSONObject) -> Unit,
     onAdvance: () -> Unit,
     onSubmit: () -> Unit,
+    // 2.54-11：显式「上一部」回退（candIdx > 0 才可见），与 BACK / 顶栏返回完全分离
+    onPrev: (() -> Unit)? = null,
+    // 2.54-13：完成态一次退出
+    onBack: () -> Unit = {},
 ) {
     Text(t("taste_step_guess"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
     Text(t("taste_instant_hint"), color = TvSpec.Dim, fontSize = fs(16f))
@@ -903,7 +915,21 @@ private fun GuessStep(
         return
     }
     if (saved) {
+        // 2.54-13：完成态提供显式「完成 / 返回」按钮并锚定焦点，与 BACK / 顶栏返回同义，一次退出
+        val doneReq = remember { FocusRequester() }
+        val doneFocused = remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            anchorFocus(doneReq, isFocused = { doneFocused.value }, attempts = 12, intervalMs = 40L)
+        }
         Text(t("taste_saved"), color = TvSpec.Text, fontSize = fs(22f))
+        Spacer(Modifier.height(8.dp))
+        TasteButton(
+            t("back"),
+            onClick = onBack,
+            primary = true,
+            focusRequester = doneReq,
+            onFocusChanged = { doneFocused.value = it },
+        )
         return
     }
     if (index >= candidates.size) {
@@ -976,6 +1002,8 @@ private fun GuessStep(
             }
         }
         item(key = "chips_$mid") {
+            // 2.54-11：进入 / 切换候选（sectionKey 随 mid+index 重建）必锚定当前候选「喜欢吗」胶囊，
+            // 焦点不得掉回顶栏返回或悬空
             GuessMarkChips(
                 state = state,
                 watched = watched,
@@ -985,10 +1013,15 @@ private fun GuessStep(
                 onSkip = { onSkip(c) },
                 onLoginRequired = onLoginRequired,
                 sectionKey = "guess_${mid}_$index",
+                initialFocus = true,
             )
         }
         item(key = "actions_$mid") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // 2.54-11：显式「上一部」，保留 feedback 已记录答案；candIdx==0 隐藏
+                if (onPrev != null) {
+                    TasteButton(t("taste_prev_movie"), onClick = onPrev)
+                }
                 TasteButton(
                     if (index + 1 >= candidates.size) t("taste_submit") else t("taste_next"),
                     primary = true,

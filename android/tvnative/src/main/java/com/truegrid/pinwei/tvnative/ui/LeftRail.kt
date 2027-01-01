@@ -82,7 +82,6 @@ fun LeftRail(
     /** 左栏焦点归属回调：内容页首帧锚定据此避免抢走用户正在操作的左栏焦点 */
     onRailFocusChanged: (Boolean) -> Unit = {},
 ) {
-    val accentLight = TvSpec.AccentLight
     val bg = TvSpec.Bg
     Column(
         modifier = Modifier
@@ -104,7 +103,7 @@ fun LeftRail(
             Spacer(Modifier.height(4.dp))
             Text(
                 t("app_name"),
-                color = accentLight,
+                color = TvSpec.Text,
                 fontSize = fs(16f),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
