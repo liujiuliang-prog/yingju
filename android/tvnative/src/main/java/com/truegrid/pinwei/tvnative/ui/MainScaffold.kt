@@ -3,15 +3,21 @@
 package com.truegrid.pinwei.tvnative.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -21,9 +27,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
@@ -42,6 +53,8 @@ fun MainScaffold(
     vm: MainViewModel,
     currentTab: RailTab,
     onTab: (RailTab) -> Unit,
+    /** 2.59-1：左栏 OK/点击确认；「我的」移焦只切内容页，OK 才进账号详情 */
+    onConfirm: (RailTab) -> Unit = onTab,
     onOpenDetail: (WorkItem) -> Unit,
     onOpenPerson: (String, String) -> Unit,
     onOpenInfo: (InfoKind) -> Unit,
@@ -74,11 +87,13 @@ fun MainScaffold(
         Box(Modifier.width(104.dp).fillMaxHeight()) {
             LeftRail(
                 currentTab = currentTab,
-                onTab = { tab ->
-                    // 2.49-8：从「我的」进入账户页前，把返回锚点定在当前栏目内容区（不是左栏），
-                    // 返回后焦点落回趋势内容项，左栏「我的」不再残留焦点环。
+                // 2.59-1：焦点移入任意栏目（含「我的」）一律只切右侧内容，绝不 push 覆盖层
+                onTab = onTab,
+                onConfirm = { tab ->
+                    // 2.49-8 / 2.59-1：从「我的」按 OK 进入账号详情前，把返回锚点定在「我的」内容区首元素
+                    // （不是左栏栏位），返回后焦点落回内容区，不触发再次 push，杜绝闪回。
                     if (tab == RailTab.AccountHelp) anchorStore.rememberAnchor(contentRequester)
-                    onTab(tab)
+                    onConfirm(tab)
                 },
                 railRequester = railRequester,
                 contentRequester = contentRequester,
@@ -116,12 +131,13 @@ fun MainScaffold(
                     railRequester = railRequester,
                     contentRequester = contentRequester,
                 )
-                RailTab.AccountHelp -> Column(
-                    Modifier
-                        .fillMaxSize()
-                        .focusRequester(contentRequester)
-                        .focusable(),
-                ) {}
+                RailTab.AccountHelp -> MeHomeContent(
+                    auth = auth,
+                    railRequester = railRequester,
+                    contentRequester = contentRequester,
+                    onOpenAccount = { onConfirm(RailTab.AccountHelp) },
+                    onOpenTasteQuiz = onOpenTasteQuiz,
+                )
                 RailTab.Search -> SearchScreen(
                     vm = vm,
                     onOpenDetail = onOpenDetail,
@@ -135,5 +151,87 @@ fun MainScaffold(
             }
             }
         }
+    }
+}
+
+/**
+ * 2.59-1：「我的」普通内容页（不再由左栏焦点移入直接 push 覆盖层）。
+ * - 焦点移入左栏「我的」即显示本页；按 → 落到首个按钮（contentRequester），按 ← / ↑ 回到左栏当前项，
+ *   左右焦点链双向闭环，切换瞬间不残留另一个焦点环；
+ * - 按 OK 在左栏「我的」或在内容页「账号信息」按钮进入账号详情覆盖层；
+ * - 覆盖层返回锚点已定在本页首元素，还焦不落在左栏栏位，杜绝闪回。
+ */
+@Composable
+private fun MeHomeContent(
+    auth: com.truegrid.pinwei.tvnative.data.AuthState,
+    railRequester: FocusRequester,
+    contentRequester: FocusRequester,
+    onOpenAccount: () -> Unit,
+    onOpenTasteQuiz: () -> Unit,
+) {
+    val firstReq = remember { FocusRequester() }
+    val secondReq = remember { FocusRequester() }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Text(t("me_title"), color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
+        val who = auth.user?.username
+        Text(
+            if (who.isNullOrBlank()) t("reco_guest_hint") else who,
+            color = TvSpec.Dim,
+            fontSize = fs(18f),
+            maxLines = 2,
+        )
+        Spacer(Modifier.height(4.dp))
+        MeHomeButton(
+            text = t("me_account_info"),
+            focusRequester = firstReq,
+            attachContentRequester = contentRequester,
+            modifier = Modifier.focusProperties {
+                left = railRequester.orCancel()
+                up = railRequester.orCancel()
+                down = secondReq.orCancel()
+            },
+            onClick = onOpenAccount,
+        )
+        MeHomeButton(
+            text = t("taste_quiz_title"),
+            focusRequester = secondReq,
+            modifier = Modifier.focusProperties {
+                left = railRequester.orCancel()
+                up = firstReq.orCancel()
+            },
+            onClick = onOpenTasteQuiz,
+        )
+    }
+}
+
+@Composable
+private fun MeHomeButton(
+    text: String,
+    focusRequester: FocusRequester,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    attachContentRequester: FocusRequester? = null,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var mod = modifier
+        .background(TvSpec.Card, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+        .border(
+            width = if (focused) 2.dp else 1.dp,
+            color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+        )
+        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+        .padding(horizontal = 24.dp, vertical = 14.dp)
+    if (attachContentRequester != null) mod = mod.focusRequester(attachContentRequester)
+    mod = mod.focusRequester(focusRequester)
+        .onFocusChanged { focused = it.isFocused }
+        .clickableTvRequester(onClick = onClick)
+    Box(mod, contentAlignment = Alignment.Center) {
+        Text(text, color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
     }
 }

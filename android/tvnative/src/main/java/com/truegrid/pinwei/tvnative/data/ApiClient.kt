@@ -1323,11 +1323,21 @@ object ApiClient {
     }
 
     /** 口味测试候选（验证位 + 发现位约 10 部）；body 直接透传当前清洗前画像 */
-    suspend fun tasteCandidates(body: JSONObject): JSONObject? = withContext(Dispatchers.IO) {
+    suspend fun tasteCandidates(body: JSONObject): JSONObject? = tasteCandidatesResult(body).first
+
+    /**
+     * 2.59-4：与 [tasteCandidates] 同源，额外返回大白话错误，供端上区分「加载失败可重试」与「真的没候选」，
+     * 避免失败被静默吞成空候选、直接落到「提交（0）」的完成页假象。
+     */
+    suspend fun tasteCandidatesResult(body: JSONObject): Pair<JSONObject?, String?> = withContext(Dispatchers.IO) {
         try {
             val d = postJson("/v1/taste/candidates", body)
-            if (d.has("error")) null else d
-        } catch (e: Exception) { null }
+            if (d.has("error")) {
+                null to d.optString("error").ifBlank { "候选暂时没能加载" }
+            } else d to null
+        } catch (e: Exception) {
+            null to friendlyError(e)
+        }
     }
 
     /** 提交口味测试画像；返回 ok / calibrated=1，后端同步写 L1 标记并使推荐库失效 */

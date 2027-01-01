@@ -239,7 +239,14 @@ class MainViewModel : ViewModel() {
     private val _savedAccounts = MutableStateFlow<List<TokenStore.SavedAccount>>(emptyList())
     val savedAccounts: StateFlow<List<TokenStore.SavedAccount>> = _savedAccounts
 
-    fun setUiLang(code: String?) { _uiLangCode.value = code; tokenStore?.uiLangCode = code; applyApiLang(code) }
+    fun setUiLang(code: String?) {
+        _uiLangCode.value = code
+        tokenStore?.uiLangCode = code
+        applyApiLang(code)
+        // 2.59-5：界面语言变更后清本机推荐已见记账，配合调用方立即重载
+        curatedSeen.clear()
+        lastRecoSignature = ""
+    }
     fun setFontSize(key: String) { _fontSizeKey.value = key; tokenStore?.fontSizeKey = key }
     fun setThemeMode(key: String) { _themeModeKey.value = key; tokenStore?.themeModeKey = key }
 
@@ -645,6 +652,10 @@ class MainViewModel : ViewModel() {
     /** 本机会话内已推荐 id（与手机 state.curatedSeen 同口径，换批时累积、作为 exclude 传入） */
     private val curatedSeen = mutableMapOf<String, MutableList<Int>>()
 
+    /** 2.59-5：最近一次推荐条目签名，用于端上兜底检测「换一批返回同一批」 */
+    private var lastRecoSignature: String = ""
+    private var switchRepeat = 0
+
     private fun recoSeenKey(kind: String): String = when (kind) {
         "tv" -> "tv"
         "variety" -> "variety"
@@ -738,6 +749,8 @@ class MainViewModel : ViewModel() {
     /** M8：无偏好时清空推荐态，不请求策展 24 部，交由空态引导 */
     internal fun clearHomeForNoPreference() {
         rawHomeRows = emptyList()
+        curatedSeen.clear()
+        lastRecoSignature = ""
         _home.value = HomeState(loading = false, rows = emptyList())
     }
 
@@ -747,7 +760,8 @@ class MainViewModel : ViewModel() {
         val kind = cur.recoKind
         val batch = cur.recoBatch
         viewModelScope.launch {
-            _home.value = cur.copy(loading = true, error = null, switchingKey = "")
+            // 2.59-5：保留 switchingKey，让「换批中…」在整次请求期间持续可见
+            _home.value = cur.copy(loading = true, error = null)
             // IP 归属 / 唤起规则表并行加载（失败有兜底，不阻塞推荐流）
             launch { _geo.value = ApiClient.geo() }
             launch { ApiClient.appRoutingRules()?.let { _routingRules.value = it } }
@@ -779,16 +793,31 @@ class MainViewModel : ViewModel() {
                     } else emptyList()
                     rawHomeRows = rows
                     val sort = _home.value.recoSort
+                    // 2.59-5：换一批若命中缓存/相同 exclude 导致返回同一批，端上自动再推进一次 batch，
+                    // 确保用户每次「换一批」都确有不同条目（最多补拉 2 次，避免死循环）
+                    val sig = rows.firstOrNull()?.items?.joinToString(",") { it.itemKey } ?: ""
+                    val isSwitching = _home.value.switchingKey.isNotBlank()
+                    if (isSwitching && sig.isNotEmpty() && sig == lastRecoSignature && switchRepeat < 2) {
+                        switchRepeat++
+                        _home.value = _home.value.copy(recoBatch = batch + 1)
+                        loadHome()
+                        return@withTimeout
+                    }
+                    lastRecoSignature = sig
+                    switchRepeat = 0
                     _home.value = HomeState(
                         loading = false, rows = sortRecoRows(rows, sort), recoKind = kind,
                         recoBatch = batch, recoSort = sort, bucketCounts = res.bucketCounts,
+                        switchingKey = "",
                     )
                 }
             } catch (e: TimeoutCancellationException) {
-                _home.value = cur.copy(loading = false, error = "连接超时，请检查网络后重试")
+                switchRepeat = 0
+                _home.value = cur.copy(loading = false, error = "连接超时，请检查网络后重试", switchingKey = "")
             } catch (e: Exception) {
                 // R47：请求失败走错误态（含重试），不再与「暂无推荐内容」混淆
-                _home.value = cur.copy(loading = false, error = "推荐加载失败：${e.message ?: "请稍后重试"}")
+                switchRepeat = 0
+                _home.value = cur.copy(loading = false, error = "推荐加载失败：${e.message ?: "请稍后重试"}", switchingKey = "")
             }
         }
     }
@@ -823,11 +852,25 @@ class MainViewModel : ViewModel() {
         else -> items
     }
 
-    /** 换一批：batch_seed 递进，与手机端 state.curatedBatch 同口径 */
+    /** 换一批：batch_seed 递进，与手机端 state.curatedBatch 同口径；给出明确「换批中…」反馈 */
     fun nextRecoBatch() {
         val cur = _home.value
         if (cur.loading) return
-        _home.value = cur.copy(recoBatch = cur.recoBatch + 1, error = null)
+        switchRepeat = 0
+        _home.value = cur.copy(recoBatch = cur.recoBatch + 1, error = null, switchingKey = "reco")
+        loadHome()
+    }
+
+    /**
+     * 2.59-5：偏好 / 账号 / 画像变更后清空本机 curatedSeen 与 recoExclude 记账，
+     * 立即重载推荐，避免旧 exclude 把约束内候选池越攒越窄。
+     */
+    private fun resetRecoSeenAndReload() {
+        if (skipNetworkForTest) return
+        curatedSeen.clear()
+        lastRecoSignature = ""
+        switchRepeat = 0
+        _home.value = _home.value.copy(recoBatch = 0, loading = false, error = null, switchingKey = "")
         loadHome()
     }
 
@@ -841,18 +884,19 @@ class MainViewModel : ViewModel() {
         val token = _auth.value.token
         val uid = _auth.value.user?.userId
         if (token == null || uid == null) {
+            val hadPref = _taste.value != null || _myMarks.value.isNotEmpty()
             _taste.value = null
             _likedPeople.value = emptyList<String>() to emptyList()
             _myMarks.value = emptyMap()
+            // 2.59-5：退出登录后偏好清空，立即清记账重载游客推荐
+            if (hadPref) resetRecoSeenAndReload()
             return UserTaste()
         }
         val marks = ApiClient.marksFull(token, uid)
-        // R27：详情页评价/观看胶囊回显数据源（与库页同源）
-        _myMarks.value = marks.associateBy { it.work.itemKey }
+        val marksMap = marks.associateBy { it.work.itemKey }
         val profile = ApiClient.tasteProfile(token)
         val up = ApiClient.userProfile(token)
         val taste = UserTaste.build(profile, up, marks)
-        _taste.value = taste
         fun names(key: String): List<String> {
             val arr = profile?.optJSONObject("spoken_likes")?.optJSONArray(key) ?: return emptyList()
             return (0 until arr.length()).mapNotNull { i ->
@@ -861,7 +905,14 @@ class MainViewModel : ViewModel() {
                 n.takeIf { it.isNotBlank() }
             }
         }
-        _likedPeople.value = names("actors") to names("directors")
+        val liked = names("actors") to names("directors")
+        // 2.59-5：画像 / 标记 / 喜欢影人发生变化时，清 curatedSeen 与 recoExclude 立即重载
+        val changed = _taste.value != taste || _myMarks.value != marksMap || _likedPeople.value != liked
+        // R27：详情页评价/观看胶囊回显数据源（与库页同源）
+        _myMarks.value = marksMap
+        _taste.value = taste
+        _likedPeople.value = liked
+        if (changed) resetRecoSeenAndReload()
         return taste
     }
 
@@ -1272,8 +1323,8 @@ class MainViewModel : ViewModel() {
             cachedPersonLevel = emptyMap()
             runCatching { loadTaste() }
             // 2.50-4：口味测试提交会把 spoken_likes 写入 mark；同步刷新库页/详情标记，避免「喜欢未入库」
+            // 2.59-5：loadTaste() 已清记账并重载首页，无需再重复拉一次
             runCatching { loadLibrary() }
-            runCatching { loadHome() }
             onResult(null)
         }
     }

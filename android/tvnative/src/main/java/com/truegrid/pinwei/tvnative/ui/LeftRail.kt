@@ -81,6 +81,8 @@ fun LeftRail(
     contentRequester: FocusRequester,
     /** 左栏焦点归属回调：内容页首帧锚定据此避免抢走用户正在操作的左栏焦点 */
     onRailFocusChanged: (Boolean) -> Unit = {},
+    /** 2.59-1：OK/点击确认（与「焦点移入即切换内容」分离；仅「我的」需要 OK 进账号详情） */
+    onConfirm: (RailTab) -> Unit = onTab,
 ) {
     val bg = TvSpec.Bg
     Column(
@@ -122,10 +124,11 @@ fun LeftRail(
                 RailNavItem(
                     tab = tab,
                     selected = selected,
-                    onClick = { onTab(tab) },
-                    // liu 8246138759 / 8246465661（2.48-1）：AccountHelp 是覆盖层入口，不得「焦点移入即打开」。
-                    // 否则覆盖层 pop 后还焦到该栏位会立刻再次 push(Screen.Account)，表现为闪回趋势又弹回「我的」。
-                    onFocused = { if (!selected && tab != RailTab.AccountHelp) onTab(tab) },
+                    onClick = { onConfirm(tab) },
+                    // 2.59-1（liu 8275897845）：左栏所有栏目统一「焦点移入即切换右侧内容」，「我的」不得例外。
+                    // 2.48-1 的 AccountHelp 例外已移除；「我的」现在是普通内容页，覆盖层 pop 后还焦到
+                    // 内容区首元素（不是左栏栏位），且 onFocused 绝不 push 覆盖层，因此不会闪回。
+                    onFocused = { if (!selected) onTab(tab) },
                     attachRequester = if (selected) railRequester else null,
                     contentRequester = contentRequester,
                     onRailFocusChanged = onRailFocusChanged,

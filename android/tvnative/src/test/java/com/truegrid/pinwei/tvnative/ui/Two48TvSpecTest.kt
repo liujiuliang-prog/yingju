@@ -83,14 +83,18 @@ class Two48UiRegressionTest {
     val rule = createComposeRule()
 
     @Test
-    fun accountHelpRailItemDoesNotOpenOnFocusAndOpensOnClick() {
+    fun accountHelpRailItemSwitchesOnFocusAndConfirmsOnClick() {
+        // 2.59-1：移除 2.48-1 的 AccountHelp 例外；左栏所有栏目统一「焦点移入即切换右侧内容」，
+        // 仅「OK/点击确认」与「焦点移入」分离，供「我的」进入账号详情使用。
         val calls = mutableListOf<RailTab>()
+        val confirms = mutableListOf<RailTab>()
         rule.setContent {
             PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
                 Box(Modifier.size(104.dp, 700.dp)) {
                     LeftRail(
                         currentTab = RailTab.Trend,
                         onTab = { calls.add(it) },
+                        onConfirm = { confirms.add(it) },
                         railRequester = remember { FocusRequester() },
                         contentRequester = remember { FocusRequester() },
                     )
@@ -98,15 +102,17 @@ class Two48UiRegressionTest {
             }
         }
         rule.waitForIdle()
-        // 覆盖层返回后还焦到「我的」栏位：只落焦，不得自动 push 导致弹回「我的」
+        // 焦点移入「我的」即切右侧内容页，不得例外
         rule.onNodeWithTag("rail_AccountHelp").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        assertTrue(calls.isEmpty())
-        // 显式确认才进入「我的」（语义点击；真机为 OK/鼠标）
+        assertEquals(listOf(RailTab.AccountHelp), calls)
+        assertTrue(confirms.isEmpty())
+        // 显式确认（OK / 鼠标点击）才进入账号详情
         rule.onNodeWithTag("rail_AccountHelp").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
+        assertEquals(listOf(RailTab.AccountHelp), confirms)
         assertEquals(listOf(RailTab.AccountHelp), calls)
-        // 普通栏目仍保持「焦点移入即切换」
+        // 普通栏目同样保持「焦点移入即切换」
         calls.clear()
         rule.onNodeWithTag("rail_Discover").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()

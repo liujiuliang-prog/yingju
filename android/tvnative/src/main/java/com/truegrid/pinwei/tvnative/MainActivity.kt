@@ -363,11 +363,11 @@ private fun PinweiTvAppContent(
             MainScaffold(
                 vm = inputVm,
                 currentTab = currentTab,
-                onTab = { tab ->
-                    if (tab == RailTab.AccountHelp) {
-                        // liu 8242315930 §4：账户入口不改 currentTab，返回后仍在进入前的 tab
-                        push(Screen.Account)
-                    } else currentTab = tab
+                // 2.59-1：焦点移入左栏任意项（含「我的」）统一只切右侧内容，绝不 push 覆盖层
+                onTab = { tab -> currentTab = tab },
+                // 2.59-1：OK 确认「我的」才进账号详情；移焦与确认分离，覆盖层返回不闪回
+                onConfirm = { tab ->
+                    if (tab == RailTab.AccountHelp) push(Screen.Account) else currentTab = tab
                 },
                 onOpenDetail = { push(Screen.Detail(it)) },
                 onOpenPerson = { id, name ->

@@ -101,17 +101,14 @@ class Two49TvSpecTest {
         val h = setScaffold()
         rule.onNodeWithTag("rail_Trend").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        // 2.49-9：除趋势外其余栏目必须可进入，且焦点留在左栏对应项，不得被 state 容器弹回趋势
-        val downOrder = listOf(RailTab.Discover, RailTab.Recommend, RailTab.Search, RailTab.Library)
+        // 2.49-9 / 2.59-1：除趋势外其余栏目（含「我的」）必须可进入，且焦点留在左栏对应项，
+        // 不得被 state 容器弹回趋势，也不得对「我的」设焦点移入例外
+        val downOrder = listOf(RailTab.Discover, RailTab.Recommend, RailTab.Search, RailTab.Library, RailTab.AccountHelp)
         downOrder.forEach { expected ->
             dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
             assertEquals(expected, h.tab)
             rule.onNodeWithTag("rail_${expected.name}").assertIsFocused()
         }
-        // 从库继续向下到「我的」不切换 tab（覆盖层入口只移焦）
-        dpad(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
-        assertEquals(RailTab.Library, h.tab)
-        rule.onNodeWithTag("rail_AccountHelp").assertIsFocused()
         // 向上回到库仍可切换
         dpad(android.view.KeyEvent.KEYCODE_DPAD_UP)
         assertEquals(RailTab.Library, h.tab)

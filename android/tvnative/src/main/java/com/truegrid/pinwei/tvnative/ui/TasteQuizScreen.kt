@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -90,6 +91,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val spokenDirectors = remember { mutableStateListOf<Pair<String, String>>() }
     val feedback = remember { mutableStateListOf<JSONObject>() }
     var candidates by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    /** 2.59-4：候选加载失败的错误文案（区别于「真的没有候选」），供 6/6 显式重试 */
+    var candError by remember { mutableStateOf<String?>(null) }
     var candIdx by remember { mutableIntStateOf(0) }
     var inputTab by remember { mutableStateOf("movie") }   // movie / tv / actor / director
     var query by remember { mutableStateOf("") }
@@ -110,6 +113,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val labelTasteStepAge = t("taste_step_age")
     val labelSearchEmpty = t("taste_search_empty")
     val labelLoginHint = t("mark_login_hint")
+    val labelRetry = t("retry")
 
     fun body(): JSONObject = JSONObject().apply {
         put("token", token)
@@ -144,17 +148,31 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         })
     }
 
+    /**
+     * 2.59-4：候选加载必须区分「请求失败」与「真的没候选」。
+     * 原实现把 API 失败 / null 静默吞成空列表，导致 6/6 直接落到「提交（0）」的完成页假象，
+     * 用户体感就是「缺少猜片环节」。现在失败给大白话错误 + 重试，不落到空态/提交页。
+     */
     fun loadCandidates() {
         if (busy) return
         busy = true
+        candError = null
         status = labelLoading
         scope.launch(Dispatchers.IO) {
-            val d = ApiClient.tasteCandidates(body())
+            val (d, err) = ApiClient.tasteCandidatesResult(body())
             launch(Dispatchers.Main) {
                 busy = false
+                if (err != null) {
+                    candidates = emptyList()
+                    candIdx = 0
+                    candError = I18n.localizeMessage(lang, err)
+                    status = null
+                    return@launch
+                }
                 val arr = d?.optJSONArray("items")
                 candidates = if (arr != null) (0 until arr.length()).mapNotNull { arr.optJSONObject(it) } else emptyList()
                 candIdx = 0
+                candError = null
                 status = if (candidates.isEmpty()) labelNoContent else null
             }
         }
@@ -270,7 +288,9 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        anchorFocus(backReq, isFocused = { backFocused })
+        // 2.59-3：重测直接从 3/6 进入时，首焦由 TasteOptionGrid 锚定首个题材选项，
+        // 此处不再抢焦到顶栏返回，避免与 3/6 唯一焦点竞争
+        if (step != 3) anchorFocus(backReq, isFocused = { backFocused })
         scope.launch(Dispatchers.IO) {
             val d = ApiClient.tasteOptions()
             val prof = if (token.isNotBlank()) ApiClient.tasteProfile(token) else null
@@ -434,6 +454,10 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     feedback = feedback.toList(),
                     busy = busy,
                     saved = saved,
+                    candError = candError,
+                    retryLabel = labelRetry,
+                    emptyLabel = labelNoContent,
+                    onRetryCandidates = { loadCandidates() },
                     isLoggedIn = token.isNotBlank(),
                     onLoginRequired = { status = labelLoginHint },
                     onRating = { c, rating ->
@@ -480,6 +504,7 @@ private fun TasteButton(
     onFocusChanged: (Boolean) -> Unit = {},
     selected: Boolean = false,
     onFocused: (() -> Unit)? = null,
+    stateTextColor: Color? = null,
 ) {
     TvButton(
         text = text,
@@ -491,6 +516,7 @@ private fun TasteButton(
         onFocusChanged = onFocusChanged,
         selected = selected,
         onFocused = onFocused,
+        stateTextColor = stateTextColor,
     )
 }
 
@@ -506,6 +532,13 @@ internal fun splitTasteQuery(raw: String): List<String> =
         .split(Regex("\\s*[,，、;；]\\s*"))
         .map { it.trim() }
         .filter { it.isNotEmpty() }
+
+/**
+ * 2.59-2：影人结果头像字段兜底（后端 /v1/search person 可能给 image 或 profile）。
+ * 供「演员 / 导演」搜索项显示 46×64 头像 + 姓名，便于重名辨认；影片仍走 poster 字段。
+ */
+internal fun tastePersonPoster(item: JSONObject): String =
+    item.optString("image").ifBlank { item.optString("profile") }
 
 /** 2.48-7：严格按 kind 过滤 groups，避免把电影结果摊进演员/导演列表 */
 internal fun filterTasteGroups(d: JSONObject?, tab: String): List<JSONObject> {
@@ -641,7 +674,6 @@ private fun genreLabel(id: Int, fallback: String): String {
     return table[id] ?: fallback
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GenreStep(
     options: List<Pair<Int, String>>,
@@ -652,41 +684,41 @@ private fun GenreStep(
     StepHeader("taste_step_genre", "taste_genre_hint")
     val likeLabel = t("taste_genre_love")
     val dislikeLabel = t("taste_genre_dislike")
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                options.forEach { (id, fallback) ->
-                    val st = pick[id]
-                    val prefix = when (st) {
-                        "love" -> "♥ "
-                        "dislike" -> "✕ "
-                        else -> ""
-                    }
-                    val suffix = when (st) {
-                        "love" -> " · $likeLabel"
-                        "dislike" -> " · $dislikeLabel"
-                        else -> ""
-                    }
-                    TasteButton(
-                        text = prefix + genreLabel(id, fallback) + suffix,
-                        selected = st != null,
-                        primary = st == "love",
-                        onClick = { onCycle(id) },
-                    )
-                }
-            }
+    val requesters = remember(options.size) { List(options.size) { FocusRequester() } }
+    val labels = options.map { (id, fallback) ->
+        val st = pick[id]
+        val prefix = when (st) {
+            "love" -> "♥ "
+            "dislike" -> "✕ "
+            else -> ""
         }
-        item {
-            Spacer(Modifier.height(6.dp))
-            TasteButton(t("taste_continue"), primary = true, onClick = onNext)
+        val suffix = when (st) {
+            "love" -> " · $likeLabel"
+            "dislike" -> " · $dislikeLabel"
+            else -> ""
+        }
+        prefix + genreLabel(id, fallback) + suffix
+    }
+    // 2.59-3：三层状态仅文字色区分（喜欢=主文字色，不喜欢=警示色，未选=次级文字色），
+    // 底色恒为 Card、描边仅焦点 2dp 白环，焦点态统一 FocusText
+    val textColors = options.map { (id, _) ->
+        when (pick[id]) {
+            "love" -> TvSpec.Text
+            "dislike" -> TvSpec.Danger
+            else -> TvSpec.Dim
         }
     }
+    TasteOptionGrid(
+        labels = labels,
+        textColors = textColors,
+        selectedFlags = options.map { pick[it.first] != null },
+        requesters = requesters,
+        onPick = { onCycle(options[it].first) },
+        onContinue = onNext,
+        continueText = t("taste_continue"),
+    )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CountryStep(
     options: List<Pair<String, String>>,
@@ -695,28 +727,83 @@ private fun CountryStep(
     onNext: () -> Unit,
 ) {
     StepHeader("taste_step_country", "taste_country_hint")
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                options.forEach { (value, fallback) ->
-                    val key = "country_$value"
-                    val label = opt(key).takeIf { it != key } ?: fallback
+    val requesters = remember(options.size) { List(options.size) { FocusRequester() } }
+    val labels = options.map { (value, fallback) ->
+        val key = "country_$value"
+        opt(key).takeIf { it != key } ?: fallback
+    }
+    TasteOptionGrid(
+        labels = labels,
+        textColors = options.map { if (it.first in picked) TvSpec.Text else TvSpec.Dim },
+        selectedFlags = options.map { it.first in picked },
+        requesters = requesters,
+        onPick = { onToggle(options[it].first) },
+        onContinue = onNext,
+        continueText = t("taste_continue"),
+    )
+}
+
+/** 2.59-3：3/6、4/6 选项网格——显式首焦锚定 + 左右/上下双向 D-Pad 链 + 顺畅到「继续」 */
+@Composable
+private fun TasteOptionGrid(
+    labels: List<String>,
+    textColors: List<Color>,
+    selectedFlags: List<Boolean>,
+    requesters: List<FocusRequester>,
+    onPick: (Int) -> Unit,
+    onContinue: () -> Unit,
+    continueText: String,
+    columns: Int = 4,
+) {
+    val focusedFlags = remember(labels.size) {
+        mutableStateListOf<Boolean>().apply { repeat(labels.size) { add(false) } }
+    }
+    val continueReq = remember { FocusRequester() }
+    var continueFocused by remember { mutableStateOf(false) }
+    // 2.59-3：进入 3/6 即把唯一焦点锚定到首个题材选项，不再停在顶栏返回按钮
+    LaunchedEffect(Unit) {
+        if (requesters.isNotEmpty()) {
+            anchorFocus(requesters.first(), isFocused = { focusedFlags[0] }, attempts = 20, intervalMs = 40L)
+        }
+    }
+    val rows = remember(labels.size, columns) { labels.indices.chunked(columns) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { i ->
+                    val nextIdx = i + 1
+                    val prevIdx = i - 1
+                    val downIdx = i + columns
+                    val upIdx = i - columns
                     TasteButton(
-                        text = label,
-                        selected = value in picked,
-                        primary = value in picked,
-                        onClick = { onToggle(value) },
+                        text = labels[i],
+                        selected = selectedFlags[i],
+                        stateTextColor = textColors[i],
+                        focusRequester = requesters[i],
+                        onFocusChanged = { focusedFlags[i] = it },
+                        modifier = Modifier.focusProperties {
+                            if (nextIdx < labels.size) right = requesters[nextIdx]
+                            if (prevIdx >= 0) left = requesters[prevIdx]
+                            if (downIdx < labels.size) down = requesters[downIdx]
+                            else down = continueReq
+                            if (upIdx >= 0) up = requesters[upIdx]
+                        },
+                        onClick = { onPick(i) },
                     )
                 }
             }
         }
-        item {
-            Spacer(Modifier.height(6.dp))
-            TasteButton(t("taste_continue"), primary = true, onClick = onNext)
-        }
+        Spacer(Modifier.height(6.dp))
+        TasteButton(
+            continueText,
+            primary = true,
+            focusRequester = continueReq,
+            onFocusChanged = { continueFocused = it },
+            modifier = Modifier.focusProperties {
+                up = requesters.getOrNull((rows.size - 1) * columns).orCancel()
+            },
+            onClick = onContinue,
+        )
     }
 }
 
@@ -855,7 +942,7 @@ private fun InputStep(
                     sub = sub,
                     action = if (added) "✓ ${t("taste_selected")}" else "＋ $roleLabel",
                     selected = added,
-                    poster = item.optString("image"),
+                    poster = tastePersonPoster(item),
                     overview = item.optString("known_for"),
                     onClick = { onTogglePerson(item) },
                 )
@@ -896,6 +983,10 @@ private fun GuessStep(
     feedback: List<JSONObject>,
     busy: Boolean,
     saved: Boolean,
+    candError: String? = null,
+    retryLabel: String = "",
+    emptyLabel: String = "",
+    onRetryCandidates: () -> Unit = {},
     isLoggedIn: Boolean,
     onLoginRequired: () -> Unit,
     onRating: (JSONObject, String) -> Unit,
@@ -932,12 +1023,65 @@ private fun GuessStep(
         )
         return
     }
+    // 2.59-4：候选加载失败 → 明确错误 + 重试，绝不等同于「没候选」直接落到提交/完成页
+    if (candError != null) {
+        val retryReq = remember { FocusRequester() }
+        var retryFocused by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            anchorFocus(retryReq, isFocused = { retryFocused }, attempts = 12, intervalMs = 40L)
+        }
+        Text(candError!!, color = TvSpec.Danger, fontSize = fs(20f))
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TasteButton(
+                retryLabel.ifBlank { t("retry") },
+                primary = true,
+                focusRequester = retryReq,
+                onFocusChanged = { retryFocused = it },
+                onClick = onRetryCandidates,
+            )
+            TasteButton(t("back"), onClick = onBack)
+        }
+        return
+    }
+    if (candidates.isEmpty()) {
+        // 真的没有候选：给明确空态与重试入口，焦点锚定可见按钮，不悬空
+        val retryReq = remember { FocusRequester() }
+        var retryFocused by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            anchorFocus(retryReq, isFocused = { retryFocused }, attempts = 12, intervalMs = 40L)
+        }
+        Text(emptyLabel.ifBlank { t("no_content") }, color = TvSpec.Dim, fontSize = fs(20f))
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TasteButton(
+                retryLabel.ifBlank { t("retry") },
+                primary = true,
+                focusRequester = retryReq,
+                onFocusChanged = { retryFocused = it },
+                onClick = onRetryCandidates,
+            )
+            TasteButton(t("taste_submit"), onClick = onSubmit)
+        }
+        return
+    }
     if (index >= candidates.size) {
+        val submitReq = remember { FocusRequester() }
+        var submitFocused by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            anchorFocus(submitReq, isFocused = { submitFocused }, attempts = 12, intervalMs = 40L)
+        }
         Text(
             "${t("taste_submit")}（${feedback.size}）",
             color = TvSpec.Text, fontSize = fs(20f),
         )
-        TasteButton(t("taste_submit"), primary = true, onClick = onSubmit)
+        TasteButton(
+            t("taste_submit"),
+            primary = true,
+            focusRequester = submitReq,
+            onFocusChanged = { submitFocused = it },
+            onClick = onSubmit,
+        )
         return
     }
     val c = candidates[index]

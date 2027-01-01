@@ -249,7 +249,10 @@ private fun RecommendContent(
                     modifier = Modifier.width(190.dp),
                 )
                 Spacer(Modifier.height(4.dp))
-                SwitchBatchButton(onClick = onNextBatch)
+                SwitchBatchButton(
+                    switching = state.switchingKey.isNotBlank() || state.loading,
+                    onClick = onNextBatch,
+                )
             }
         }
         itemsIndexed(state.rows, key = { _, row -> row.key.ifBlank { row.title } }) { idx, row ->
@@ -333,8 +336,9 @@ private fun RecoChip(
     }
 }
 
+/** 2.59-5：换批期间给明确「换批中…」反馈，并禁用重复点击，避免用户以为「点了没反应」 */
 @Composable
-private fun SwitchBatchButton(onClick: () -> Unit) {
+private fun SwitchBatchButton(switching: Boolean, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
@@ -344,11 +348,11 @@ private fun SwitchBatchButton(onClick: () -> Unit) {
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickableTvRequester(onClick = onClick),
+            .clickableTvRequester(enabled = !switching, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            t("change_batch"),
+            if (switching) t("changing") else t("change_batch"),
             color = if (focused) TvSpec.FocusText else TvSpec.Text,
             fontSize = fs(16f),
             fontWeight = FontWeight.Bold,

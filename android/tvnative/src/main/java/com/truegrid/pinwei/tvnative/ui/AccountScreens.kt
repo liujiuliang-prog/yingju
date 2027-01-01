@@ -84,6 +84,8 @@ internal fun TvButton(
     selected: Boolean = false,
     // R44：焦点移入即生效（选项类按钮免按 OK）
     onFocused: (() -> Unit)? = null,
+    // 2.59-3：三层状态仅用文字色区分（不改底色/描边）；焦点态始终优先 FocusText
+    stateTextColor: androidx.compose.ui.graphics.Color? = null,
     // 统一走 clickableTvRequester（首次左键移焦、再次左键确认；Dpad OK 一次确认）
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -96,6 +98,7 @@ internal fun TvButton(
     val fg = when {
         !enabled -> TvSpec.Dim
         focused -> TvSpec.FocusText
+        stateTextColor != null -> stateTextColor
         else -> TvSpec.Text
     }
     // 2.50-5：焦点环全端统一 2dp 白色 FocusOutline；primary / selected 改用底色 + 文字/圆点，不再描边
