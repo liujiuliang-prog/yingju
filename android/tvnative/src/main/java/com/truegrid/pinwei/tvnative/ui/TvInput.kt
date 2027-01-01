@@ -254,7 +254,7 @@ internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
 internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester.Cancel
 
 /**
- * 铁律二 / 自检 2、3：全端唯一点击规则（全局唯一焦点状态机，无任何控件例外）。
+ * 铁律二 / 自检 2、3：全端唯一点击规则（2.62.0(70) 已验收实现，保护项，不重写）。
  * - Dpad：方向键只移焦，OK 直接触发当前聚焦项（执行 onClick）；
  * - Pointer（鼠标/空鼠）：首次左键只把唯一焦点迁移到该控件，再次左键才执行 onClick；
  *   所有按钮/胶囊/选项/菜单项/卡片/弹窗内按钮一律同一套两段式（liu 8255248125 撤销 singleClick 例外）；
