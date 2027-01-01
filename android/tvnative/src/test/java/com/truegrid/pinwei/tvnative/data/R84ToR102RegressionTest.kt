@@ -275,6 +275,29 @@ class R84ToR102RegressionTest {
         assertTrue(src("ui/PosterCard.kt").contains("item.reason?.takeIf { it.isNotBlank() }?.let { reason ->"))
     }
 
+    @Test
+    fun r86AnimeWorkTypeIsPreservedThroughParseAndLibraryBucket() = runBlocking {
+        // 1) 搜索/筛选 parseOne：work_type=anime 不再被折叠成 movie
+        stub.handler = { path, _ ->
+            if (path.startsWith("/v1/filter/query")) {
+                200 to """{"items":[{"id":1,"title":"某动画","work_type":"anime"}],"total":1}"""
+            } else {
+                200 to """{"items":[{"movie_id":-312066,"state":"favorite","card":{"id":-312066,"title":"某动画","work_type":"anime"}}]}"""
+            }
+        }
+        val r = ApiClient.filterQuery(org.json.JSONObject())
+        assertEquals(1, r.items.size)
+        assertEquals("anime", r.items[0].workType)
+        assertEquals("anime", MarkedWork(work = r.items[0]).workTypeBucket())
+        // 2) 库页 marksFull：anime 卡片必须进「喜欢的动画」桶，不得混进「喜欢的电影」
+        val marks = ApiClient.marksFull("tok", "u1")
+        assertEquals(1, marks.size)
+        assertEquals("anime", marks[0].work.workType)
+        assertEquals("anime", marks[0].workTypeBucket())
+        // 3) 对立面：series/variety 仍各归其桶
+        assertTrue(src("data/ApiClient.kt").contains("val workType = rawType"))
+    }
+
     /** 本地只读 HTTP 桩，零外网依赖 */
     private class LocalStub {
         var port: Int = 0

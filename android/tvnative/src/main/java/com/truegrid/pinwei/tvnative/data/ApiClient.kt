@@ -1312,7 +1312,7 @@ object ApiClient {
     /**
      * 单个作品 brief → WorkItem。字段映射严格对齐网页版 normCard：
      * - poster 兼收 poster / poster_url / poster_path（/v1/charts 用 poster_url）
-     * - workType 兼收 work_type / type，且 anime 归为 movie（网页版 normCard）
+     * - workType 兼收 work_type / type；R86 修复：anime 不再折叠成 movie（四组独立分桶）
      * - 评分兼收 douban / vote_avg / rating + rating_source（/v1/charts 用 rating+rating_source）
      */
     private fun parseOne(o: JSONObject): WorkItem {
@@ -1321,7 +1321,7 @@ object ApiClient {
             ?: o.optString("poster_path").takeIf { it.isNotBlank() }
         val rawType = o.optString("work_type").takeIf { it.isNotBlank() }
             ?: o.optString("type").takeIf { it.isNotBlank() }
-        val workType = if (rawType == "anime") "movie" else rawType
+        val workType = rawType
         val src = o.optString("score_src").takeIf { it.isNotBlank() }
             ?: o.optString("score_source").takeIf { it.isNotBlank() }
             ?: o.optString("rating_source").takeIf { it.isNotBlank() }
