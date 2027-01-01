@@ -42,10 +42,11 @@ class R84ToR102RegressionTest {
     private lateinit var stub: LocalStub
     private val originalBaseUrl = ApiClient.baseUrl
     private val vms = mutableListOf<MainViewModel>()
+    private val dispatcher = StandardTestDispatcher()
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(StandardTestDispatcher())
+        Dispatchers.setMain(dispatcher)
         stub = LocalStub()
         stub.start()
         ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
@@ -58,6 +59,7 @@ class R84ToR102RegressionTest {
         clear.isAccessible = true
         vms.forEach { clear.invoke(it) }
         vms.clear()
+        dispatcher.scheduler.advanceUntilIdle()
         stub.stop()
         ApiClient.baseUrl = originalBaseUrl
         Dispatchers.resetMain()

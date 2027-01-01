@@ -61,6 +61,13 @@ android {
         unitTests.includeAndroidResources = true
     }
 
+    // 每个测试类独立 JVM：Robolectric Compose / Dispatchers.Main / 全局焦点锚点状态不跨类污染，
+    // 杜绝单类残留协程导致后续 Compose idle 连锁超时
+    tasks.withType(Test).configureEach {
+        forkEvery = 1
+        maxParallelForks = 1
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

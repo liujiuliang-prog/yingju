@@ -203,7 +203,8 @@ class NegativeIdDetailTest {
                     }
                 }
             }
-            rule.waitUntil(15_000) {
+            // 每类独立 JVM 冷启动时 Robolectric + Compose 首次组合较慢，给足 30s 避免环境抖动
+            rule.waitUntil(30_000) {
                 rule.onAllNodesWithText("维斯特洛大陆的权力斗争", substring = true)
                     .fetchSemanticsNodes().isNotEmpty()
             }

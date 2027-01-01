@@ -28,6 +28,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class R38AndR42RegressionTest {
     private val dispatcher = StandardTestDispatcher()
+    private val vms = mutableListOf<MainViewModel>()
+
+    private fun vm(): MainViewModel = MainViewModel().also { vms.add(it) }
 
     @Before
     fun setUp() {
@@ -36,13 +39,20 @@ class R38AndR42RegressionTest {
 
     @After
     fun tearDown() {
+        // 取消每个 ViewModel 的 viewModelScope，避免残留协程占用 Dispatchers.Main 污染后续测试
+        val clear = MainViewModel::class.java.getDeclaredMethod("onCleared")
+        clear.isAccessible = true
+        vms.forEach { runCatching { clear.invoke(it) } }
+        vms.clear()
+        // 让已排队的取消/轮询协程完全退出后再 resetMain，避免 TestMainDispatcher 并发读写
+        dispatcher.scheduler.advanceUntilIdle()
         Dispatchers.resetMain()
     }
 
     @Test
     fun pairLoginTakesEffectImmediatelyWithoutFixedDelay() = runTest(dispatcher.scheduler) {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
-        val vm = MainViewModel()
+        val vm = vm()
         // 避免 init 的自动检查更新触网
         vm.updateFetchForTest = { AppUpdateInfo(fromServer = false) }
         vm.init(ctx)
@@ -76,7 +86,7 @@ class R38AndR42RegressionTest {
 
     @Test
     fun cancelPairLoginStopsPollingAndClearsState() = runTest(dispatcher.scheduler) {
-        val vm = MainViewModel()
+        val vm = vm()
         vm.pairCreateForTest = { _, _ -> PairCodeInfo(code = "code-cancel") }
         vm.pairPollForTest = { emptyList() }
         vm.startPairLogin()
@@ -89,7 +99,7 @@ class R38AndR42RegressionTest {
 
     @Test
     fun manualCheckUpdateSurfacesFailureInsteadOfSilence() = runTest(dispatcher.scheduler) {
-        val vm = MainViewModel()
+        val vm = vm()
         vm.updateFetchForTest = { AppUpdateInfo(fromServer = false, error = "服务不可达") }
         vm.checkUpdate(auto = false)
         runCurrent()
@@ -101,7 +111,7 @@ class R38AndR42RegressionTest {
 
     @Test
     fun manualCheckUpdateReportsLatestAndNewVersion() = runTest(dispatcher.scheduler) {
-        val vm = MainViewModel()
+        val vm = vm()
         vm.updateFetchForTest = {
             AppUpdateInfo(
                 fromServer = true, currentCode = 44, latestCode = 44,

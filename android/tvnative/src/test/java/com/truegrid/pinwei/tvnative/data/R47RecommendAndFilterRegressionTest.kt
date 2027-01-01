@@ -44,6 +44,9 @@ import java.util.concurrent.Executors
 class R47RecommendAndFilterRegressionTest {
     private val dispatcher = StandardTestDispatcher()
     private var oldBase = ""
+    private val vms = mutableListOf<MainViewModel>()
+
+    private fun vm(): MainViewModel = MainViewModel().also { vms.add(it) }
 
     @Before
     fun setUp() {
@@ -53,6 +56,11 @@ class R47RecommendAndFilterRegressionTest {
 
     @After
     fun tearDown() {
+        val clear = MainViewModel::class.java.getDeclaredMethod("onCleared")
+        clear.isAccessible = true
+        vms.forEach { runCatching { clear.invoke(it) } }
+        vms.clear()
+        dispatcher.scheduler.advanceUntilIdle()
         ApiClient.baseUrl = oldBase
         Dispatchers.resetMain()
     }
@@ -217,7 +225,7 @@ class R47RecommendAndFilterRegressionTest {
 
     private fun freshVm(): MainViewModel {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
-        val vm = MainViewModel()
+        val vm = vm()
         vm.updateFetchForTest = { AppUpdateInfo(fromServer = false) }
         vm.init(ctx)
         vm.setUiLang("zh")
@@ -235,8 +243,13 @@ class R47RecommendAndFilterRegressionTest {
 
     @Test
     fun homeLoadsFourKindsForGuestAndLoginWithNonEmptyRows() = runTest(dispatcher.scheduler) {
-        // 防止任何未注入的 ApiClient 调用（geo / routing / taste）打到线上：本地桩回空 JSON
-        val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
+        // 防止任何未注入的 ApiClient 调用（geo / routing / taste）打到线上；
+        // marks/full 返回四频道偏好信号，避免异步 loadTaste() 覆盖 seedMarksForTest 造成竞态
+        val stub = MiniHttpServer { _, path, _, _ ->
+            if (path.startsWith("/v1/user/marks/full")) {
+                200 to """{"items":[{"movie_id":1,"state":"want_watch","work_type":"movie"},{"movie_id":2,"state":"want_watch","work_type":"series"},{"movie_id":3,"state":"want_watch","work_type":"variety"},{"movie_id":4,"state":"want_watch","work_type":"anime"}]}"""
+            } else 200 to "{}"
+        }
         stub.start()
         ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
         try {
@@ -332,7 +345,7 @@ class R47RecommendAndFilterRegressionTest {
 
     @Test
     fun recoSortOrdersByMatchHotRatingAndYear() = runTest(dispatcher.scheduler) {
-        val vm = MainViewModel().apply { skipNetworkForTest = true }
+        val vm = vm().apply { skipNetworkForTest = true }
         val items = listOf(
             WorkItem(id = 1, title = "甲", poster = null, workType = "movie", year = 2020, douban = 9.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 100),
             WorkItem(id = 2, title = "乙", poster = null, workType = "movie", year = 2025, douban = 7.0, voteAvg = null, scoreSrc = null, genres = null, reason = null, runtime = null, region = null, slot = null, slotKey = null, voteCount = 900),
@@ -429,7 +442,7 @@ class R47RecommendAndFilterRegressionTest {
 
     @Test
     fun doFilterExcludesAnimeWorksFromMoviePool() {
-        val vm = MainViewModel().apply { skipNetworkForTest = true }
+        val vm = vm().apply { skipNetworkForTest = true }
         val animMovie = WorkItem(id = 1, title = "动画电影", poster = null, workType = "movie", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("动画", "喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
         val liveMovie = WorkItem(id = 2, title = "真人电影", poster = null, workType = "movie", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
         val animeWork = WorkItem(id = 3, title = "动画频道", poster = null, workType = "anime", year = 2020, douban = null, voteAvg = null, scoreSrc = null, genres = listOf("喜剧"), reason = null, runtime = null, region = null, slot = null, slotKey = null)
