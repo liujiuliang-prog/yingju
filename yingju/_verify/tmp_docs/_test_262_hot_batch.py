@@ -109,6 +109,12 @@ got = TR.recent_new_rows("cn", "zh", "movie", today)
 check("中文新片优先", [r["tmdb_id"] for r in got[:2]] == [800002, 800001], [r["tmdb_id"] for r in got])
 check("剔除未来片与动画", all(r["tmdb_id"] not in (800003, 800004) for r in got))
 check("非 cn 不补充", TR.recent_new_rows("us", "en", "movie", today) == [])
+it = TR.make_item(got[0], "movie", {}, ({}, {}), "hot", "2027-01-01T00:00:00+08:00",
+                  "2027-01-01", 1, allow_recent=True)
+check("region_recent 豁免 catalog 白名单", it is not None and it["tmdb_id"] == 800002,
+      (it or {}).get("title"))
+check("普通条目仍受 catalog 白名单", TR.make_item(got[0], "movie", {}, ({}, {}),
+      "hot", "2027-01-01T00:00:00+08:00", "2027-01-01", 1) is None)
 TR.HS.fetch_cached = old_fetch
 
 print("\nRESULT OK=%d FAIL=%d" % (OK, FAIL))

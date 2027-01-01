@@ -113,19 +113,24 @@ def load_langinfo():
     return mi, ti
 
 
-def make_item(row, channel, idx, langinfo, kind, now_iso, today, rank):
+def make_item(row, channel, idx, langinfo, kind, now_iso, today, rank, allow_recent=False):
     tid = int(row.get("tmdb_id"))
     c = lookup(idx, channel, tid)
-    if not c:
+    if not c and not (allow_recent and row.get("source") == "region_recent"):
         return None
+    c = c or {}
     li = (langinfo[0] if ORIGIN_OF_CHANNEL[channel] == "movie" else langinfo[1]).get(tid) or {}
     langs = li.get("langs") or []
     orig_lang = li.get("original_language") or (langs[0] if langs else None)
+    if not c:
+        # cn 区域限定新片补充：catalog 尚未收录，但已过 TMDB 真实数据 / 票数 / 频道隔离闸
+        langs = [str(row.get("_lang") or row.get("lang") or "zh")]
+        orig_lang = langs[0]
     return {
         "tmdb_id": tid,
         "work_type": channel,
-        "genre_ids": list(c.get("genre_ids") or []),
-        "lang": c.get("lang"),
+        "genre_ids": list(c.get("genre_ids") or row.get("genre_ids") or []),
+        "lang": c.get("lang") or row.get("lang"),
         "langs": langs,
         "original_language": orig_lang,
         "title": row.get("title") or c.get("title") or "",
@@ -207,7 +212,9 @@ def recent_new_rows(region, lang, channel, today):
         if not d or d > today_s:
             continue
         sc = round(float(x.get("vote_average") or 0), 1)
-        if sc < HS.MIN_SCORE:
+        vc = int(x.get("vote_count") or 0)
+        # 新片尚未进 catalog 白名单，故提高票数门槛（>=20），杜绝低票高分假热
+        if sc < HS.MIN_SCORE or vc < 20:
             continue
         pp = x.get("poster_path")
         title = (x.get("title") if channel == "movie" else x.get("name")) or \
@@ -221,12 +228,15 @@ def recent_new_rows(region, lang, channel, today):
             "poster": (BH.TMDB_IMG + pp) if pp else "",
             "score": sc,
             "source": "region_recent",
+            "genre_ids": list(x.get("genre_ids") or []),
+            "lang": str(x.get("original_language") or ""),
             "_date": d,
             "_lang": str(x.get("original_language") or ""),
         })
     # 区域相关性（CN 已由 with_origin_country 保证）→ 华语语言优先 → 上映时间新→旧
     out.sort(key=lambda r: (r["_lang"] != "zh", -int(r["_date"].replace("-", ""))))
-    return out[:6]
+    print("  [CN_RECENT] %s|%s 真实候选=%d 取=%d" % (lang, channel, len(out), min(8, len(out))), flush=True)
+    return out[:8]
 
 
 def chart_rows(region, lang, channel):
@@ -291,13 +301,16 @@ def build_cell(region, lang, channel, idx, langinfo):
     # hot
     rows = hot_rows(region, lang, channel)
     seen_hot = {int(r.get("tmdb_id") or 0) for r in rows}
-    for extra in recent_new_rows(region, lang, channel, datetime.now(TZ).date()):
+    recent = recent_new_rows(region, lang, channel, datetime.now(TZ).date())
+    for extra in recent:
         tid = int(extra.get("tmdb_id") or 0)
         if tid and tid not in seen_hot:
             rows.append(extra)
             seen_hot.add(tid)
     for row in rows:
-        it = make_item(row, channel, idx, langinfo, "hot", now_iso, today, len(res["hot"]) + 1)
+        is_recent = row.get("source") == "region_recent"
+        it = make_item(row, channel, idx, langinfo, "hot", now_iso, today,
+                       len(res["hot"]) + 1, allow_recent=is_recent)
         if it is None:
             res["drop"]["hot"] += 1
             continue
