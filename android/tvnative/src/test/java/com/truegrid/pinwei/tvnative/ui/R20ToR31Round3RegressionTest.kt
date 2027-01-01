@@ -288,6 +288,7 @@ class R20ToR31Round3RegressionTest {
         var clear = true
         var watched: Boolean? = null
         var last: Boolean? = null
+        var ratingCalls = 0
         var loggedIn by mutableStateOf(false)
         rule.setContent {
             PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
@@ -301,6 +302,7 @@ class R20ToR31Round3RegressionTest {
                         mark = MarkedWork(work = w, state = "want_watch", watched = true),
                         isLoggedIn = loggedIn,
                         onSubmitMark = { r, c, wd, cb ->
+                            if (r != null || c) ratingCalls++
                             rating = r
                             clear = c
                             watched = wd
@@ -322,19 +324,18 @@ class R20ToR31Round3RegressionTest {
         rule.waitForIdle()
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 登录态（liu 8255248125 2.54-2 定案）：四态平铺，方向键只移焦、OK 直接提交当前聚焦项
+        // 登录态（2.54-10 单一 MarkPanel）：四态与看过两态同屏平铺，点选即提交对应维度且面板不关
         rule.runOnIdle { loggedIn = true }
         rule.waitForIdle()
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
-        // 当前态为「喜欢」，默认落焦「喜欢」；方向键 → 移到「一般」→「不喜欢」，仅移焦不提交
-        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
-        )
-        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
-        )
+        // 点「喜欢吗」落焦首项「超爱」；方向键 → 移到「喜欢」→「一般」→「不喜欢」，仅移焦不提交
+        repeat(3) {
+            rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+                ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+            )
+        }
         rule.waitForIdle()
         assertEquals("unset", rating)
         rule.onNodeWithTag("fourway_opt_dislike").assertIsFocused()
@@ -345,19 +346,21 @@ class R20ToR31Round3RegressionTest {
         assertEquals("dislike", rating)
         assertFalse(clear)
         assertNull(watched)
-        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+        // 2.54-10：提交后单一面板保持打开，可在同屏继续设「看过吗」
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 观看胶囊选「看过了」→ 只提交 watched，rating 为 null
-        rule.onNodeWithTag("mark_watched_q").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_opt_true").assertExists()
+        // 同屏选「没看过」→ 只提交 watched，rating 回调不被触发
+        val ratingCallsBefore = ratingCalls
         rule.onNodeWithTag("mark_watched_opt_false").performClick()
         rule.waitForIdle()
-        assertNull(rating)
+        assertEquals(ratingCallsBefore, ratingCalls)
         assertEquals(false, watched)
         assertEquals(false, last)
+        rule.onNodeWithTag("mark_done").performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 再次打开四向浮层后 BACK 取消 → 不提交任何评分
+        // 再次打开单一面板后 BACK 取消 → 不提交任何评分
         rating = "unset"
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()

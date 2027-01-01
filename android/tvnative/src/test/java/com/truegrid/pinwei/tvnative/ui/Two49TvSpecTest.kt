@@ -175,20 +175,26 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 喜欢吗：四态平铺（超爱/喜欢/一般/不喜欢），方向键只移焦、OK 直接提交当前聚焦项
+        // 2.54-10 单一 MarkPanel：点「喜欢吗」落焦首项「超爱」，四态与看过两态同屏，面板不关
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
-        )
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
         assertEquals("favorite", rating)
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        rule.onNodeWithTag("guess_like_q").performClick()
+        // 右移到「喜欢」→ 再右移到「一般」，提交后面板依然不关
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
+        )
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+        )
         rule.waitForIdle()
+        assertEquals("like", rating)
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
         )
@@ -197,12 +203,6 @@ class Two49TvSpecTest {
         )
         rule.waitForIdle()
         assertEquals("so-so", rating)
-
-        rule.onNodeWithTag("guess_like_q").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
-        )
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
         )
@@ -211,30 +211,24 @@ class Two49TvSpecTest {
         )
         rule.waitForIdle()
         assertEquals("dislike", rating)
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 再次打开后默认落焦「喜欢」，OK 直接提交当前态；这里状态未回写仍为 null，只验证「点选即提交」不残留弹层
-        rule.onNodeWithTag("guess_like_q").performClick()
-        rule.waitForIdle()
+        // 下移按列落到「没看过」（右侧列），左移回「看过」+ OK；再右移「没看过」+ OK
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_DOWN))
         )
         rule.waitForIdle()
-        assertEquals("like", rating)
-
-        // 看过吗：← 看过 / → 没看过 + OK
-        rule.onNodeWithTag("guess_watched_q").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+        rule.onNodeWithTag("mark_watched_opt_false").assertIsFocused()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
         )
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
         rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
         assertEquals(true, watched)
-
-        rule.onNodeWithTag("guess_watched_q").performClick()
-        rule.waitForIdle()
         rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
         )
@@ -244,13 +238,12 @@ class Two49TvSpecTest {
         rule.waitForIdle()
         assertEquals(false, watched)
 
-        // 跳过：弹层内跳过按钮 → 计 1 次，不改写评价
-        rule.onNodeWithTag("guess_watched_q").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("watched_skip").performClick()
+        // 跳过：同屏跳过按钮 → 计 1 次、关闭面板，不改写评价
+        rule.onNodeWithTag("fourway_skip").performClick()
         rule.waitForIdle()
         assertEquals(1, skips)
         assertEquals(false, watched)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
     }
 
     @Test
@@ -335,7 +328,7 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 首次左键只把焦点移到胶囊，不打开弹层；再次左键才打开
+        // 首次左键只把焦点移到胶囊，不打开面板；再次左键才打开单一 MarkPanel
         rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
@@ -344,23 +337,17 @@ class Two49TvSpecTest {
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 弹层内：首次左键只移焦/选中（白环跟随），不提交；再次左键才是确认
-        rule.onNodeWithTag("fourway_opt_favorite").performSemanticsAction(SemanticsActions.OnClick)
+        // 面板内首项「超爱」已落焦；点未聚焦的「喜欢」：首次左键只移焦，再次左键才确认，面板不关
+        rule.onNodeWithTag("fourway_opt_like").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(null, rating)
-        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
-        rule.onNodeWithTag("fourway_opt_favorite").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("fourway_opt_like").assertIsFocused()
+        rule.onNodeWithTag("fourway_opt_like").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        assertEquals("favorite", rating)
-        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+        assertEquals("like", rating)
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 看过吗：两段左键打开 → 首次点「没看过」只移焦 → 再次点确认
-        rule.onNodeWithTag("guess_watched_q").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("guess_watched_q").assertIsFocused()
-        rule.onNodeWithTag("guess_watched_q").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        // 同屏「看过吗」：首次点「没看过」只移焦 → 再次点确认，面板不关
         rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(null, watched)
@@ -368,8 +355,16 @@ class Two49TvSpecTest {
         rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(false, watched)
-        assertEquals("favorite", rating)
-        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
+        assertEquals("like", rating)
+        rule.onNodeWithTag("mark_done").assertExists()
+
+        // 「完成」同样两段确认后关闭面板
+        rule.onNodeWithTag("mark_done").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_done").assertIsFocused()
+        rule.onNodeWithTag("mark_done").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
         // 跳过按钮同样两段确认，且不改写已有评价
         rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)

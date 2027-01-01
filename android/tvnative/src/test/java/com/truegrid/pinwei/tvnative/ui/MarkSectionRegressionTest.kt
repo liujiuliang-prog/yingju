@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,10 +22,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * 全 APP 统一评价组件（详情页 / 口味测试猜片页共用）回归：
- * - 「喜欢吗？」四向四态两步确认，showSkip 时跳过 = unknown，不写 mark；
- * - 「看过吗？」独立布尔，方向键只移焦、OK 确认，BACK 取消不写 watched；
- * - 两个维度互不覆盖，与 liu 8223879346 / 8225300740 及「偏好与看过分开」一致。
+ * 全 APP 统一评价组件（详情页 / 口味测试猜片页共用）回归，2.54-10 单一 MarkPanel：
+ * - 两个胶囊打开同一个面板，四态 + 看过两态同屏平铺；
+ * - 点选即提交对应维度、面板不关闭；跳过 = unknown，不写 mark；
+ * - 两个维度互不覆盖，与 liu 8223879346 / 8225300740 / 8258057167 一致。
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
@@ -34,7 +35,7 @@ class MarkSectionRegressionTest {
     val rule = createComposeRule()
 
     @Test
-    fun watchedRequiresOkConfirmAndIsIndependentOfRatingSkip() {
+    fun singlePanelSubmitsWatchedWithoutClosingAndSkipStaysIndependent() {
         var rating: String? = null
         var watched: Boolean? = null
         var skips = 0
@@ -60,36 +61,49 @@ class MarkSectionRegressionTest {
         rule.waitForIdle()
         assertEquals(false, dialogOpen)
 
-        // 看过胶囊：方向键只移焦，不提交
+        // 看过胶囊：打开单一面板，默认落焦「看过」；方向键只移焦，不提交
         rule.onNodeWithTag("mark_watched_q").performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
         rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
         assertEquals(true, dialogOpen)
-        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
         )
         rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_opt_false").assertIsFocused()
         assertNull(watched)
 
-        // OK 确认：只写 watched，不写 rating
-        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+        // OK 确认：只写 watched，不写 rating；面板不关闭
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
-        assertEquals(true, watched)
+        assertEquals(false, watched)
         assertNull(rating)
-        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
-        assertEquals(false, dialogOpen)
+        rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        assertEquals(true, dialogOpen)
 
-        // 偏好胶囊：跳过 = unknown，不写 mark，也不改 watched
-        rule.onNodeWithTag("mark_like_q").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
-        rule.onNodeWithTag("fourway_skip").performClick()
+        // 跳过 = unknown，不写 mark、不改 watched，并关闭面板
+        rule.onNodeWithTag("watched_skip").performClick()
         rule.waitForIdle()
         assertEquals(1, skips)
         assertNull(rating)
-        assertEquals(true, watched)
+        assertEquals(false, watched)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+        assertEquals(false, dialogOpen)
+
+        // 偏好胶囊：同一面板，跳过标签随触发胶囊切换为 fourway_skip
+        rule.onNodeWithTag("mark_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
+        rule.onNodeWithTag("fourway_skip").performClick()
+        rule.waitForIdle()
+        assertEquals(2, skips)
+        assertNull(rating)
+        assertEquals(false, watched)
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
     }
 
@@ -114,11 +128,11 @@ class MarkSectionRegressionTest {
         }
         rule.onNodeWithTag("mark_watched_q").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
         )
         rule.waitForIdle()
         assertNull(watched)
-        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
     }
 }

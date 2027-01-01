@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -146,24 +147,24 @@ class Two48UiRegressionTest {
         rule.onNodeWithTag("guess_watched_q").assertExists()
         rule.onAllNodesWithTag("guess_rating_favorite").assertCountEquals(0)
 
-        // 喜欢吗：四态平铺，方向键移焦 + OK 直接提交；当前无评价 → 默认落焦「喜欢」，← 移到「超爱」再 OK
+        // 2.54-10 单一 MarkPanel：点「喜欢吗」落焦首项「超爱」，OK 直接提交且面板不关
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
-        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
-            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT))
-        )
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER))
         )
         rule.waitForIdle()
         assertEquals("favorite", rating)
-        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
+        rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 看过吗：点开弹层，← 看过 / → 没看过，OK 确认；不覆盖偏好
-        rule.onNodeWithTag("guess_watched_q").performClick()
+        // 不关面板，直接下移到「看过吗」；→ 没看过 + OK 确认，不覆盖偏好
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_DOWN))
+        )
         rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_dialog").assertExists()
+        rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
         rule.onNodeWithTag("mark_watched_dialog").performKeyPress(
             ComposeKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT))
         )
@@ -173,9 +174,11 @@ class Two48UiRegressionTest {
         rule.waitForIdle()
         assertEquals(false, watched)
         assertEquals("favorite", rating)
-        rule.onAllNodesWithTag("mark_watched_dialog").assertCountEquals(0)
+        rule.onNodeWithTag("mark_done").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 跳过：弹层内点跳过 → unknown 由上层处理，不覆盖偏好/看过
+        // 跳过：单一面板内点跳过 → unknown 由上层处理，不覆盖偏好/看过
         rule.onNodeWithTag("guess_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_skip").performClick()

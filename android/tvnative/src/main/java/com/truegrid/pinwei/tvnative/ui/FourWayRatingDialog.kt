@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -41,14 +42,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /**
- * 四态偏好选择浮层（liu 8255200203 2.54-2 + 8255248125 定案）。
- *
- * 口径（2.54-2 平铺四态，点选即提交）：
- * - 四态 `↓超爱 / →喜欢 / ↑一般 / ←不喜欢` 为四个**独立可聚焦按钮平铺**，不再使用十字评分 + OK 二次确认；
- * - 遥控器：方向键只移焦，OK 直接提交当前聚焦项；
- * - 鼠标/空鼠：全端统一两段式（首次左键落焦、再次左键提交），无额外 OK 确认步；
- * - 同项再点（再次确认已成立的当前态）= 取消评价（onClear）；BACK 取消/跳过；
- * - 详情页与偏好测试猜片环节共用同一组件，不另写评分逻辑。
+ * 四态偏好枚举（liu 8255200203 2.54-2 + 8255248125 定案）。
+ * 2.54-10 起四态与「看过吗」两态合并进同一个 [MarkPanel]，本枚举继续承担状态映射与文案键。
  */
 enum class FourWayRating(
     val rating: String,
@@ -75,36 +70,64 @@ enum class FourWayRating(
     }
 }
 
+/**
+ * 2.54-10（liu 8258057167 / 8276344935）：单一「标记」面板。
+ *
+ * - 「喜欢吗？」四态平铺 +「看过吗？」两态平铺同屏放于**同一个** Dialog，不再两个胶囊各弹一层；
+ * - 点「喜欢吗」落焦首项「超爱」，点「看过吗」落焦首项「看过」；
+ * - 每格独立可聚焦、同底色 Card、唯一 2dp 白环，点选即提交**对应维度**（只传 rating 或只传 watched）；
+ * - 提交后面板不关闭，可连续设完两项或随时改任一项；同项再点取消评价，不影响 watched；
+ * - 底部单个「完成」按钮（或 BACK / 鼠标右键）关闭并精准还焦到触发胶囊；
+ * - 遥控器 D-Pad 移焦 + OK 直接触发；鼠标两段式（首键落焦、次键执行）；Hover 绝不抢焦；
+ * - 测试页 showSkip=true 时提供既有「跳过（不认识 / 不评价）」= unknown，不写 mark。
+ */
 @Composable
-fun FourWayRatingDialog(
-    title: String,
-    initialState: String? = null,
+internal fun MarkPanel(
+    rating: String?,
+    watched: Boolean?,
+    initialDimension: String,
     showSkip: Boolean = false,
-    /** BACK 是否按「不认识/没看过」跳过（偏好测试=true，详情页=false 仅取消不写库） */
     backMeansSkip: Boolean = false,
-    onConfirm: (String) -> Unit,
-    /** 2.54-2：同项再点取消评价（详情页清空 mark，猜片页按 unknown 跳过不写 mark） */
-    onClear: () -> Unit = {},
-    onCancel: () -> Unit,
-    onSkip: () -> Unit = {},
+    onRating: (String) -> Unit,
+    onClearRating: () -> Unit,
+    onWatched: (Boolean) -> Unit,
+    onSkip: () -> Unit,
+    onClose: () -> Unit,
 ) {
-    val current = remember(initialState) { FourWayRating.fromState(initialState) }
-    var focusedCell by remember { mutableStateOf(current ?: FourWayRating.LIKE) }
-    val cellReqs = remember {
-        FourWayRating.entries.associateWith { FocusRequester() }
-    }
+    val currentRating = remember(rating) { FourWayRating.fromState(rating) }
+    val currentWatched = watched
+    val ratingReqs = remember { FourWayRating.entries.associateWith { FocusRequester() } }
+    val watchedReqs = remember { listOf(FocusRequester(), FocusRequester()) }
     val skipReq = remember { FocusRequester() }
-    var skipFocused by remember { mutableStateOf(false) }
-    // 记录「真正落到焦点的选项」：Dialog 打开时系统会先把焦点给首个可聚焦项（超爱），
-    // 不能拿任意聚焦当初始落焦完成，否则当前态的默认落焦会被抢走。
-    var landedCell by remember { mutableStateOf<FourWayRating?>(null) }
+    val doneReq = remember { FocusRequester() }
+    val initialTarget = if (initialDimension == "watched") "watched:true" else "rating:favorite"
+    var focusedTarget by remember { mutableStateOf(initialTarget) }
+    var landedTarget by remember { mutableStateOf<String?>(null) }
 
-    fun submit(cell: FourWayRating) {
-        if (cell == current) onClear() else onConfirm(cell.rating)
+    fun submitRating(cell: FourWayRating) {
+        if (cell == currentRating) onClearRating() else onRating(cell.rating)
+    }
+
+    fun dispatchCenter() {
+        when (focusedTarget) {
+            "skip" -> onSkip()
+            "done" -> onClose()
+            else -> {
+                val parts = focusedTarget.split(":")
+                when (parts[0]) {
+                    "rating" -> FourWayRating.entries.firstOrNull { it.rating == parts[1] }?.let { submitRating(it) }
+                    "watched" -> if (parts.size > 1) onWatched(parts[1] == "true")
+                }
+            }
+        }
+    }
+
+    fun dismiss() {
+        if (showSkip && backMeansSkip) onSkip() else onClose()
     }
 
     Dialog(
-        onDismissRequest = { if (backMeansSkip) onSkip() else onCancel() },
+        onDismissRequest = { dismiss() },
         properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false),
     ) {
         Column(
@@ -113,75 +136,132 @@ fun FourWayRatingDialog(
                 .clip(RoundedCornerShape(20.dp))
                 .background(TvSpec.Panel)
                 .padding(horizontal = 32.dp, vertical = 24.dp)
-                // 锁定焦点：OK/Enter 直接提交当前聚焦项；BACK 取消/跳过；方向键交给焦点树自然移焦
+                // 锁焦：OK/Enter 直接提交当前聚焦格；BACK/右键关闭；方向键交给显式焦点链自然移焦
                 .onPreviewKeyEvent { ev ->
                     if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
-                        if (skipFocused && showSkip) onSkip() else submit(focusedCell); true
+                        dispatchCenter(); true
                     } else when (ev.key) {
-                        Key.Enter -> { if (skipFocused && showSkip) onSkip() else submit(focusedCell); true }
-                        Key.Back -> { if (backMeansSkip) onSkip() else onCancel(); true }
+                        Key.Enter -> { dispatchCenter(); true }
+                        Key.Back -> { dismiss(); true }
                         else -> false
                     }
                 }
+                // 兼容既有遥控器 / 指针回归用例的定位 tag（同一个面板，不再有两个 Dialog）
                 .testTag("fourway_rating_dialog"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(title, color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text(t("like_q"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
             Text(t("fourway_hint"), color = TvSpec.Dim, fontSize = fs(16f))
-            Spacer(Modifier.height(4.dp))
-            // 2.54-2：四态平铺（不再十字评分、不再 OK 二次确认）
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FourWayRating.entries.forEach { cell ->
+                FourWayRating.entries.forEachIndexed { idx, cell ->
+                    val prev = FourWayRating.entries.getOrNull(idx - 1)
+                    val next = FourWayRating.entries.getOrNull(idx + 1)
+                    val downWatched = if (idx < 2) watchedReqs[0] else watchedReqs[1]
                     FlatRatingCell(
                         cell = cell,
-                        isCurrent = current == cell,
-                        modifier = Modifier.weight(1f),
-                        requester = cellReqs.getValue(cell),
-                        onFocused = { focusedCell = cell; landedCell = cell },
-                        onClick = { submit(cell) },
+                        isCurrent = currentRating == cell,
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusProperties {
+                                if (prev != null) left = ratingReqs.getValue(prev)
+                                if (next != null) right = ratingReqs.getValue(next)
+                                down = downWatched
+                                up = doneReq
+                            },
+                        requester = ratingReqs.getValue(cell),
+                        onFocused = {
+                            focusedTarget = "rating:${cell.rating}"
+                            landedTarget = focusedTarget
+                        },
+                        onClick = { submitRating(cell) },
                     )
                 }
             }
-            if (showSkip) {
-                Spacer(Modifier.height(4.dp))
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(TvSpec.Card)
-                        .border(
-                            width = if (skipFocused) 2.dp else 1.dp,
-                            color = if (skipFocused) TvSpec.FocusOutline else TvSpec.Border,
-                            shape = RoundedCornerShape(999.dp),
+            Spacer(Modifier.height(4.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("mark_watched_dialog"),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(t("watched_q"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
+                Text(t("watched_hint"), color = TvSpec.Dim, fontSize = fs(16f))
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    listOf(true, false).forEachIndexed { idx, value ->
+                        val other = 1 - idx
+                        val upRating = if (idx == 0) FourWayRating.FAVORITE else FourWayRating.NEUTRAL
+                        MarkWatchedCell(
+                            label = if (value) t("watched_yes") else t("watched_no"),
+                            value = value,
+                            selected = currentWatched == value,
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusProperties {
+                                    left = watchedReqs[other]
+                                    right = watchedReqs[other]
+                                    up = ratingReqs.getValue(upRating)
+                                    down = if (showSkip) skipReq else doneReq
+                                },
+                            requester = watchedReqs[idx],
+                            onFocused = {
+                                focusedTarget = "watched:$value"
+                                landedTarget = focusedTarget
+                            },
+                            onClick = { onWatched(value) },
                         )
-                        .focusRequester(skipReq)
-                        .onFocusChanged { skipFocused = it.isFocused }
-                        .clickableTvRequester { onSkip() }
-                        .padding(horizontal = 24.dp, vertical = 10.dp)
-                        .testTag("fourway_skip"),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        t("taste_skip"),
-                        color = if (skipFocused) TvSpec.FocusText else TvSpec.Text,
-                        fontSize = fs(18f),
+                    }
+                }
+                if (showSkip) {
+                    MarkPanelButton(
+                        text = t("taste_skip"),
+                        tag = if (initialDimension == "watched") "watched_skip" else "fourway_skip",
+                        requester = skipReq,
+                        modifier = Modifier.focusProperties {
+                            up = watchedReqs[1]
+                            down = doneReq
+                            left = doneReq
+                            right = doneReq
+                        },
+                        onFocused = {
+                            focusedTarget = "skip"
+                            landedTarget = "skip"
+                        },
+                        onClick = onSkip,
                     )
                 }
+                MarkPanelButton(
+                    text = t("done"),
+                    tag = "mark_done",
+                    requester = doneReq,
+                    primary = true,
+                    modifier = Modifier.focusProperties {
+                        up = if (showSkip) skipReq else watchedReqs[1]
+                        left = if (showSkip) skipReq else watchedReqs[0]
+                        right = if (showSkip) skipReq else watchedReqs[1]
+                    },
+                    onFocused = {
+                        focusedTarget = "done"
+                        landedTarget = "done"
+                    },
+                    onClick = onClose,
+                )
             }
         }
     }
 
     LaunchedEffect(Unit) {
-        val initial = current ?: FourWayRating.LIKE
-        focusedCell = initial
-        for (i in 0 until 10) {
-            if (landedCell == initial) break
-            runCatching { cellReqs.getValue(initial).requestFocus() }
+        focusedTarget = initialTarget
+        val targetReq = if (initialDimension == "watched") watchedReqs[0]
+        else ratingReqs.getValue(FourWayRating.FAVORITE)
+        for (i in 0 until 12) {
+            if (landedTarget == initialTarget) break
+            runCatching { targetReq.requestFocus() }
             kotlinx.coroutines.delay(40)
         }
     }
@@ -236,5 +316,90 @@ private fun FlatRatingCell(
                 fontWeight = if (focused || isCurrent) FontWeight.Bold else FontWeight.Medium,
             )
         }
+    }
+}
+
+@Composable
+private fun MarkWatchedCell(
+    label: String,
+    value: Boolean,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    requester: FocusRequester,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier
+            .widthIn(min = 160.dp)
+            .clip(shape)
+            .background(TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+            .testTag("mark_watched_opt_$value")
+            .focusRequester(requester)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .clickableTvRequester(onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            (if (selected) "✓ " else "") + label,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
+            fontSize = fs(20f),
+            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun MarkPanelButton(
+    text: String,
+    tag: String,
+    requester: FocusRequester,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        modifier
+            .clip(shape)
+            .background(TvSpec.Card)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+                shape = shape,
+            )
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+            .testTag(tag)
+            .focusRequester(requester)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .clickableTvRequester(onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
+            fontSize = fs(18f),
+            fontWeight = if (focused || primary) FontWeight.Bold else FontWeight.Medium,
+        )
     }
 }
