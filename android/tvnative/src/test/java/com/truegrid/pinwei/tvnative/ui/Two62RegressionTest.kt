@@ -8,8 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyPress
@@ -78,6 +80,36 @@ class Two62RegressionTest {
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(dpad(KeyEvent.KEYCODE_DPAD_CENTER))
         rule.waitForIdle()
         assertEquals(listOf("rating:favorite", "clearRating"), calls)
+    }
+
+    @Test
+    fun backWithSkipCountsOnceAndClosesPanel() {
+        var skips = 0
+        rule.setContent {
+            PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
+                Box(Modifier.size(1000.dp, 700.dp)) {
+                    MarkSection(
+                        state = null,
+                        watched = null,
+                        isLoggedIn = true,
+                        onRating = {},
+                        onWatched = {},
+                        onLoginRequired = {},
+                        showSkip = true,
+                        backMeansSkip = true,
+                        onSkip = { skips += 1 },
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_like_q").performClick()
+        rule.waitForIdle()
+        // 2.62-12：BACK 只触发一次 onSkip（不与 Dialog(onDismissRequest) 双触发）
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(dpad(KeyEvent.KEYCODE_BACK))
+        rule.waitForIdle()
+        assertEquals(1, skips)
+        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
     }
 
     @Test
