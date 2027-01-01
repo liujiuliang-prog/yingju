@@ -687,7 +687,7 @@ private fun UpdateSection(
     }
 }
 
-/** R56：应用简介——介绍产品定位、多源烂片口径、双端同源与遥控器交互 */
+/** R56：应用简介——介绍产品定位、TMDB 评分过滤口径、双端同源与遥控器交互 */
 @Composable
 private fun AppIntroSection(first: FocusRequester, parentMenu: FocusRequester) {
     val blocks = listOf(

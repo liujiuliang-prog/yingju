@@ -10288,23 +10288,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!ov || !box) return;
     var cc = (state.lang && state.lang.code) || 'zh';
     var txt = {
-      zh: ['多源交叉判断烂片：综合 TMDB、豆瓣、Filmarks、CGV 金蛋等评分与口碑，烂片不推荐、筛选不可见，但片名仍可直接搜索。',
+      zh: ['按 TMDB 评分过滤低分作品：低分不推荐、筛选不可见，但片名仍可直接搜索。',
            '双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单；TV 端为遥控器优化，方向键移动焦点即生效，无需反复按 OK。',
            '搜索与扫码：电视左栏进入搜索，可用手机当写字板发送片名，搜索栏右侧按 🔎 提交，结果自动按类型分类。'],
-      hant: ['多源交叉判斷爛片：綜合 TMDB、豆瓣、Filmarks、CGV 金蛋等評分與口碑，爛片不推薦、篩選不可見，但片名仍可直接搜尋。',
+      hant: ['按 TMDB 評分過濾低分作品：低分不推薦、篩選不可見，但片名仍可直接搜尋。',
              '雙端同源：手機與電視共用推薦、趨勢、篩選、庫與「我的」選單；TV 端為遙控器優化，方向鍵移動焦點即生效，無需反覆按 OK。',
              '搜尋與掃碼：電視左欄進入搜尋，可用手機當寫字板傳送片名，搜尋欄右側按 🔎 提交，結果自動依類型分類。'],
-      en: ['Multi-source bad-film filtering across TMDB, Douban, Filmarks and CGV Golden Egg: low-rated titles are excluded from recommendations and filters, but can still be found by exact title search.',
+      en: ['Low-rated titles are filtered by TMDB rating: they stay hidden from recommendations and filters, but can still be found by exact title search.',
            'Same data on both ends: recommendations, trends, filters, library and Me menu stay aligned. On TV, moving the D-pad focus applies the choice immediately.',
            'Search: open Search from the left rail, use your phone as a notepad via QR, press 🔎 to submit; results group by type automatically.'],
-      ja: ['TMDB・豆瓣・Filmarks・CGV 等多源で低評価作品を判定。おすすめと絞り込みには表示しませんが、タイトル検索は可能です。',
+      ja: ['TMDB の評価で低評価作品を判定。おすすめと絞り込みには表示しませんが、タイトル検索は可能です。',
            '端末間で同じデータ。TV は方向キーでフォーカスを動かすだけで即決定します。',
            '検索は左バーから。QR でスマホを入力板として使い、🔎 で送信すると種類別に自動分類されます。'],
-      ko: ['TMDB·두반·Filmarks·CGV 등 여러 소스로 저평가작을 판별합니다. 추천과 필터에서는 숨기지만 제목 검색은 가능합니다.',
+      ko: ['TMDB 평점으로 저평가작을 판별합니다. 추천과 필터에서는 숨기지만 제목 검색은 가능합니다.',
            '양쪽 동일 데이터. TV는 방향키로 초점을 옮기면 즉시 적용됩니다.',
            '검색은 왼쪽 바에서. QR로 휴대폰을 입력판으로 쓰고 🔎 로 제출하면 유형별로 자동 분류됩니다.']
     }[cc] || null;
-    var paras = txt || ['多源交叉判断烂片：烂片不推荐、筛选不可见，但片名仍可直接搜索。','双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单；TV 端移动焦点即生效。','搜索与扫码：电视左栏进入搜索，手机写字板发送片名，🔎 提交后自动按类型分类。'];
+    var paras = txt || ['按 TMDB 评分过滤低分作品：低分不推荐、筛选不可见，但片名仍可直接搜索。','双端同源：手机与电视共用推荐、趋势、筛选、库与「我的」菜单；TV 端移动焦点即生效。','搜索与扫码：电视左栏进入搜索，手机写字板发送片名，🔎 提交后自动按类型分类。'];
     box.innerHTML = "<div class=\"sheet-head\"><b>" + esc(t('应用简介')) + "</b></div>" +
       paras.map(function (p) { return "<div class=\"help-sheet-node\" style=\"padding:10px 14px;color:var(--text)\">" + esc(p) + "</div>"; }).join('');
     ov.classList.add('on');
