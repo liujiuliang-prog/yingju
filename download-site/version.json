@@ -4,11 +4,11 @@
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.62.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.62.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.63.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.63.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.62.0(70) / 手机 v1.0.50(53)：推荐端上二次闸门与后端 _region_group_match 同源——region=null 时以 countries 细项兜底判定、严守地区/语言硬约束不做无约束回退，修复剧集 region=null 被误剔风险；15 组地区桶与后端逐字对齐并加同源静态校验。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装。",
+  "notes": "TV v2.63.0(71) / 手机 v1.0.50(53)：真机反馈 2.62-2~16 同包一次修完（P0 全含）——影评入口可达+影人页作品焦点链+覆盖层逐层还焦、「我的」恢复固定 9 项并 BACK 弹退出确认、筛选多行换行移焦与取消「完成」键改 BACK 收起、简介展开全文、库页明星导演头像卡、猜片 5xx/超时不再误报「登录遇到问题」并自动重试+登录后候选排除已标记、遥控器 OK 单次写入不再闪回「未设置」、loadTaste 失败不再静默清推荐+类型胶囊移出避免跳趋势、variety/anime 下推地区语言硬约束。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,13 +21,13 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 70,
-      "latest_version": "2.62.0",
+      "latest_code": 71,
+      "latest_version": "2.63.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.62.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.63.0.apk",
       "download_url": "/",
-      "notes": "v2.62.0：推荐端上二次闸门与后端 15 组地区桶同源，region=null 以 countries 兜底判定，严守硬约束不做无约束回退，杜绝合规剧集被端上误剔。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
+      "notes": "v2.63.0：2.62-2~16 同包修完（P0 全含）——影评入口/影人页作品焦点链/覆盖层逐层还焦、「我的」固定 9 项+BACK 退出确认+遥控器可回左栏、筛选多行换行移焦+取消「完成」键、简介展开全文、库页明星导演头像卡、猜片错误文案与重试、候选排除已标记、遥控器 OK 单次写入、推荐空态不再静默清空/不跳趋势、variety/anime 下推地区语言硬约束。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
       "updated": "2027-01-01"
     },
     "tvx5": {
