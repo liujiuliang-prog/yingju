@@ -1832,9 +1832,11 @@ def _taste_person_item(x):
     # 2.48-7：按 TMDB known_for_department 自动标注主身份，端上不再让用户猜「演员 / 导演」
     dept = str(x.get("known_for_department") or "")
     role = "director" if dept == "Directing" else "actor"
+    # 2.59-2：image 与 profile 同值双字段下发（端上 image 优先、profile 兜底）
+    img = (TMDB_IMG + pp) if pp else ""
     return {"id": str(pid), "local_id": str(pid), "tmdb_id": pid,
             "name": x.get("name") or "", "known_for": " / ".join(z for z in kf if z),
-            "image": (TMDB_IMG + pp) if pp else "", "matched_field": "name",
+            "image": img, "profile": img, "matched_field": "name",
             "type": "person", "role": role, "department": dept}
 
 
@@ -1891,6 +1893,15 @@ async def _taste_search_local(env, q, kind):
         except Exception:
             groups.append({"type": "tv", "label": "电视剧", "items": []})
     if kind in ("actor", "director", "person", "all"):
+        # 2.59-2：本地降级影人也带头像（KV people_avatar：name → TMDB 头像 URL；缺键回落空串）
+        try:
+            _avatar = await kv_json(env, "people_avatar")
+        except Exception:
+            _avatar = {}
+        _avatar_norm = {}
+        if isinstance(_avatar, dict):
+            for _an, _au in _avatar.items():
+                _avatar_norm.setdefault(norm(_an), _au)
         items = []
         for name, rec in people.items():
             if qq not in norm(name):
@@ -1899,8 +1910,11 @@ async def _taste_search_local(env, q, kind):
             role = "director" if "导演" in role_txt else "actor"
             if kind in ("actor", "director") and role != kind:
                 continue
+            _img = ((_avatar.get(name) if isinstance(_avatar, dict) else "")
+                    or _avatar_norm.get(norm(name)) or "")
             items.append({"id": name, "local_id": name, "name": name,
-                          "known_for": role_txt or "影人", "image": "",
+                          "known_for": role_txt or "影人",
+                          "image": _img, "profile": _img,
                           "matched_field": "name", "type": "person", "role": role})
             if len(items) >= 8:
                 break
@@ -4451,8 +4465,13 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
     # 让题材/影人/导演/平替策略在这个大池里滚动选 20 部，换批源源不断。
     _codes = parse_reco_codes(region)
     _lcodes = parse_reco_langs(lang_codes)
+    # 2.59-5：带地区/语言约束时用全量 light 池（旧 pools KV 仅 1,259 部，约束+闸门后常只剩几百部）
+    if _codes or _lcodes:
+        ctx["pools"] = _reco_expand_movie_pools(by_id)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], by_id, _codes, _lcodes)
     ctx["pools"] = _reco_filter_pools_admission(ctx["pools"], by_id, "movie")
+    # 2.59-5：batch_seed 递进时按质量序跳过前 seed×24 部，保证换批确有不同条目
+    ctx["pools"] = _reco_skip_batch_seed_pools(ctx["pools"], batch_seed, RE.CURATED_TOTAL)
     ex = set(int(x) for x in (exclude or []))
     # v1.21：batch_seed 真正参与选片——把筛选池中按质量序排在前 (batch_seed×20) 部的影片
     # 加入本轮排除，实现「池内顺序翻页」。旧实现 batch_seed 只进 meta，换批靠 exclude 碰运气，
@@ -4498,9 +4517,7 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     if RE is None:
         return None
     code = LANG_KEY.get(lang or "zh", "zh")
-    d = await works_data(env)
-    works = [m for m in (d.get("items") or [])
-             if str(m.get("type") or "") in ("series", "variety")]
+    works = await tv_curated_works(env)
     profile = await rec_profile_of(env, uid) if uid else {}
     taste = await taste_of(env, uid) if uid else {}
     marks = await marks_of(env, uid) if uid else {}
@@ -4547,6 +4564,8 @@ async def recommend_tv_curated(env, uid="", lang="zh", exclude=None, batch_seed=
     _lcodes = parse_reco_langs(lang_codes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], ctx["by_id"], _codes, _lcodes)
     ctx["pools"] = _reco_filter_pools_admission(ctx["pools"], ctx["by_id"], "tv")
+    # 2.59-5：batch_seed 递进时按质量序跳过前 seed×24 部，保证换批确有不同条目
+    ctx["pools"] = _reco_skip_batch_seed_pools(ctx["pools"], batch_seed, RE.CURATED_TOTAL)
     meta = await kv_json(env, "meta")
     sig = RE.Signals(profile=profile, taste=taste, marks=marks_pos, feedback=feedback,
                      excluded=ex, lang=code, year=current_year(meta))
@@ -4678,6 +4697,47 @@ def _reco_filter_pools_admission(pools, by_id, kind):
             continue
         out.append(p)
     return out
+
+
+def _reco_expand_movie_pools(by_id):
+    """2.59-5：约束筛选时以全量 light 库构造电影候选池，替换 1,259 部的 pools KV 小池。
+
+    实测（生产快照）：us,jp + en,ja 下旧 pools 池过三道闸门仅 272 部，
+    全量 light 21,983 部同条件有 5,026 部；池内只剩几百部时 exclude 累积很快见底，
+    _curated_with_recycle 回收把上一批又放回来 →「换一批不动作」。字段只需 id/q/p/pool。
+    """
+    out = []
+    for mid, m in (by_id or {}).items():
+        try:
+            imid = int(mid)
+        except (TypeError, ValueError):
+            continue
+        if not _reco_redline_ok(m, "movie", imid):
+            continue
+        if not _reco_admission_ok(m, "movie"):
+            continue
+        out.append({"id": imid, "q": float(m.get("q") or 0),
+                    "p": float(m.get("p") or 0),
+                    "pool": m.get("pool") or "en_other"})
+    return out
+
+
+def _reco_skip_batch_seed_pools(pools, batch_seed, total):
+    """2.59-5：batch_seed 真正参与选片——按质量序跳过前 (seed×24) 部（取模循环）。
+
+    旧实现 batch_seed 只写进 meta，换批完全依赖 exclude；端上只递进 batch_seed 时返回同一批。
+    """
+    seed = int(batch_seed or 0)
+    if seed <= 0 or not pools:
+        return pools
+    ordered = sorted(pools, key=lambda p: -(float(p.get("q") or 0) * 0.65
+                                            + float(p.get("p") or 0) * 0.35))
+    n = len(ordered)
+    skip_n = (seed * int(total or 24)) % n
+    if skip_n <= 0:
+        return pools
+    skip_ids = {int(p.get("id") or 0) for p in ordered[:skip_n]}
+    return [p for p in pools if int(p.get("id") or 0) not in skip_ids]
 
 
 def _reco_redline_ok(m, kind, mid=0):
@@ -4921,9 +4981,7 @@ async def _lib_ctx_movie(env, uid, lang):
 
 
 async def _lib_ctx_tv(env, uid, lang):
-    d = await works_data(env)
-    works = [m for m in (d.get("items") or [])
-             if str(m.get("type") or "") in ("series", "variety")]
+    works = await tv_curated_works(env)
     profile = await rec_profile_of(env, uid) if uid else {}
     taste = await taste_of(env, uid) if uid else {}
     marks = await marks_of(env, uid) if uid else {}
@@ -5286,6 +5344,11 @@ async def serve_user_reco_lib(env, uid, kind, lang, region="all", lang_codes="",
             return abs(int(c.get("tmdb_id") or 0) or int(c.get("id") or 0))
 
         fresh = [it for it in items if wid(it) not in shown_set]
+        # 2.59-5：带地区/语言约束时物化库（LIB_CAP=460，跨地区混装）过滤后常不足一批；
+        # 未显示项 < limit 时不拿回收旧批充数（否则换一批返回同一批），回退实时算法，
+        # 由全量约束池 + exclude/batch_seed 选出新条目。
+        if (codes or lcodes) and len(fresh) < limit:
+            return None
         # liu 8223879346 配比取数：相似 12（超爱种子 ≥6）/ 演员 4 + 导演 2 / 热播 4 / 大冒险 2 = 24。
         # 按 lane 分桶（列表已按库内顺序=优先级顺序排列，hard 档超爱相似排最前）。
         lane_items = {}
@@ -5549,6 +5612,37 @@ async def works_data(env):
     return d
 
 
+async def tv_curated_works(env):
+    """2.59-5：剧集推荐候选源 = works_tv + 可选补充库 works_tv_supp（仅 series/variety）。
+
+    works_tv 仅 4,345 部（series+variety 2,768），us,jp + en,ja 过闸门只剩 164 部；
+    合并 TV 扩容补充库后 708 部。补充库缺失/坏 JSON 时静默回落 works_tv，不影响推荐。
+    """
+    if "_tv_curated_works" in CACHE:
+        return CACHE["_tv_curated_works"]
+    d = await works_data(env)
+    base = [m for m in (d.get("items") or [])
+            if str(m.get("type") or "") in ("series", "variety")]
+    supp = []
+    try:
+        sd = await kv_json(env, "works_tv_supp")
+        supp = [m for m in (sd.get("items") if isinstance(sd, dict) else sd) or []
+                if str(m.get("type") or "") in ("series", "variety")]
+    except Exception:
+        supp = []
+    if supp:
+        seen = {int(m.get("id") or m.get("tmdb_id") or 0) for m in base}
+        out = list(base)
+        for m in supp:
+            tid = int(m.get("id") or m.get("tmdb_id") or 0)
+            if tid and tid not in seen:
+                seen.add(tid)
+                out.append(m)
+        base = out
+    CACHE["_tv_curated_works"] = base
+    return base
+
+
 def work_brief(m, lang="zh"):
     """输出与电影 brief() 对齐的卡片结构；id 取负数表示 TV 命名空间。"""
     code = LANG_KEY.get(lang, "zh")
@@ -5559,11 +5653,18 @@ def work_brief(m, lang="zh"):
         title = m["title_orig"]
     pp = m.get("poster_path")
     va = round(float(m.get("vote_avg") or 0), 1)
+    # 2.59-5：剧集卡片补 region / lang_tags（与电影 brief 对齐）。
+    # 旧版缺这两项 → /v1/recommend/tv/curated 返回 region=null，端上硬约束闸门把整批剔掉。
+    _cs = m.get("countries") or []
+    _rg = m.get("region") or ((str(_cs[0]).lower() if _cs and _cs[0] else None))
+    _rg = str(_rg).lower() if _rg else None
     return {
         "id": -int(m["id"]), "tmdb_id": int(m["id"]),
         "work_type": m.get("type") or "series",
         "title": title, "title_orig": m.get("title_orig") or "",
         "year": m.get("year"), "first_air_date": m.get("first_air_date"),
+        "region": _rg,
+        "lang_tags": list(m.get("lang_tags") or []),
         "countries": m.get("countries") or [],
         "country_names": m.get("country_names") or [],
         "langs": m.get("langs") or [],
