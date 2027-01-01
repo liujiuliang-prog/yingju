@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>品味 TV · 主要栏目示意图（趋势 / 筛选 / 推荐 / 库）</title>
+<style>
+  :root{
+    --bg:#0B0E13; --surface:#121820; --surface2:#171E28; --surface3:#1E2733;
+    --line:#28313F; --line-soft:rgba(245,248,255,.08);
+    --gold:#E8B04B; --gold-hi:#F6CE79; --gold-lo:#D9973C; --gold-wash:rgba(232,176,75,.14);
+    --focus:#F5F8FF; --text:#F2F5FA; --sub:#A7B3C4; --muted:#8492A4; --on-gold:#241A08;
+    --shadow:rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#06080c;color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 16px 28px}
+  .bar{width:100%;max-width:1280px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .bar h1{font-size:15px;font-weight:600;letter-spacing:.5px;margin-right:auto}
+  .bar .tag{font-size:11px;color:var(--muted)}
+  .tabs{display:flex;gap:6px}
+  .tabs button{background:var(--surface2);color:var(--sub);border:1px solid var(--line);
+       border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+  .tabs button.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi);font-weight:600}
+  .stage-wrap{width:100%;max-width:1280px;position:relative}
+  .stage{width:1280px;height:720px;position:absolute;top:0;left:0;transform-origin:top left;
+       background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  .hint{width:100%;max-width:1280px;margin-top:10px;font-size:12px;color:var(--muted);line-height:1.7}
+  .hint b{color:var(--sub);font-weight:600}
+  /* ===== TV 舞台内部（1280×720 ≈ 1920×1080 的 2/3） ===== */
+  .rail{position:absolute;left:0;top:0;bottom:0;width:88px;background:var(--surface);
+        border-right:1px solid var(--line-soft);display:flex;flex-direction:column;align-items:center;padding:26px 0}
+  .logo{width:34px;height:34px;display:grid;place-items:center;margin-bottom:4px}
+  .logo svg{width:30px;height:30px}
+  .brand{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:34px}
+  .rail-item{width:70px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        gap:5px;border-radius:8px;position:relative;color:var(--muted);font-size:11px;margin-bottom:8px}
+  .rail-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .rail-item.sel{color:var(--gold-hi);font-weight:600;background:var(--gold-wash)}
+  .rail-item.sel::before{content:"";position:absolute;left:-9px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--gold)}
+  .rail-item.sel svg{stroke:var(--gold)}
+  .main{position:absolute;left:88px;right:0;top:0;bottom:0;padding:36px 42px 30px 34px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:34px;margin-bottom:14px}
+  .topbar h2{font-size:21px;font-weight:700;letter-spacing:.5px}
+  .topbar .who{font-size:11px;color:var(--muted)}
+  /* 紧凑筛选条（一行，减少空白） */
+  .condrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .chip{height:34px;padding:0 14px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);
+        color:var(--sub);font-size:12px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .chip .k{color:var(--muted)}
+  .chip .arrow{font-size:9px;opacity:.7}
+  .chip.active{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+  .chip.focus{border:2px solid var(--focus);box-shadow:0 6px 18px var(--shadow)}
+  .scope-row{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+  .scope{padding:6px 14px;border-radius:999px;font-size:12px;color:var(--sub);background:var(--surface2);border:1px solid var(--line)}
+  .scope.on{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi);font-weight:600}
+  .scope.focus{border:2px solid var(--focus)}
+  .change-batch{margin-left:auto;font-size:12px;color:var(--sub);padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+  .change-batch.focus{border:2px solid var(--focus);color:var(--text);font-weight:600}
+  /* 区块标题：焦点仅变色加粗，不加金竖条 */
+  .sec-title{font-size:15px;font-weight:600;color:var(--sub);margin:2px 0 12px;display:flex;align-items:baseline;gap:8px}
+  .sec-title.lit{color:var(--text);font-weight:700}
+  .sec-title .cnt{font-size:11px;color:var(--muted);font-weight:400}
+  /* 海报网格：整数张铺满，不露半张 */
+  .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:12px}
+  .grid.two{margin-top:20px}
+  .poster{border-radius:6px;position:relative;aspect-ratio:2/3;overflow:hidden;cursor:pointer;
+        border:2px solid transparent;transition:transform .18s cubic-bezier(.2,0,0,1),border-color .18s}
+  .poster .art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}
+  .poster .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(8,11,16,.86) 100%)}
+  .poster .no{position:absolute;top:8px;left:9px;font-size:22px;font-weight:800;color:rgba(255,255,255,.22);z-index:1}
+  .poster .ptitle{position:relative;z-index:1;font-size:11px;font-weight:600;color:#fff;line-height:1.25;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .poster .pmeta{position:relative;z-index:1;font-size:9px;color:rgba(255,255,255,.72);margin-top:2px}
+  .poster .score{position:absolute;right:6px;top:6px;z-index:1;font-size:9px;background:rgba(0,0,0,.55);
+        color:var(--gold-hi);padding:2px 5px;border-radius:4px}
+  .poster.focus{border-color:var(--focus);transform:scale(1.06);box-shadow:0 12px 28px var(--shadow);z-index:3}
+  .poster.focus .ptitle{color:#fff;font-weight:800}
+  .poster.selected{border-color:var(--gold)}
+  .poster.selected::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;
+        background:var(--gold);z-index:4}
+  /* 库页明星头像行 */
+  .stars{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;margin-top:18px}
+  .star{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 0;border-radius:8px;
+        border:2px solid transparent}
+  .star .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:20px;
+        font-weight:700;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.12)}
+  .star .nm{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .star.focus{border-color:var(--focus);background:var(--surface2)}
+  .star.focus .nm{color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>品味 TV · 主要栏目视觉示意图</h1>
+  <div class="tabs">
+    <button class="on" data-p="trend">趋势</button>
+    <button data-p="filter">筛选</button>
+    <button data-p="reco">推荐</button>
+    <button data-p="lib">库</button>
+  </div>
+  <span class="tag">1920×1080 基准 · 暗金 + 细白框焦点</span>
+</div>
+
+<div class="stage-wrap" id="wrap">
+  <div class="stage" id="stage">
+    <!-- 左栏：按用户 10:21 最新口径 趋势/筛选/推荐/搜索/库/我的 -->
+    <div class="rail">
+      <div class="logo"><svg viewBox="0 0 32 32"><path d="M16 3 L29 16 L16 29 L3 16 Z" fill="#E8B04B"/><path d="M16 9 L23 16 L16 23 L9 16 Z" fill="#0B0E13"/></svg></div>
+      <div class="brand">品味</div>
+      <div class="rail-item" data-nav="trend"><svg viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 15 L21 6"/><path d="M15 6 H21 V12"/></svg>趋势</div>
+      <div class="rail-item" data-nav="filter"><svg viewBox="0 0 24 24"><path d="M3 5 H21 L14 13 V20 L10 18 V13 Z"/></svg>筛选</div>
+      <div class="rail-item" data-nav="reco"><svg viewBox="0 0 24 24"><path d="M3 10 L12 3 L21 10 V20 H3 Z"/><path d="M9 20 V13 H15 V20"/></svg>推荐</div>
+      <div class="rail-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16 L21 21"/></svg>搜索</div>
+      <div class="rail-item" data-nav="lib"><svg viewBox="0 0 24 24"><path d="M4 5 H10 V19 H4 Z M14 5 H20 V19 H14 Z"/></svg>库</div>
+      <div class="rail-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/></svg>我的</div>
+    </div>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<div class="hint">
+  <b>示意图口径（按你 10:10 / 10:21 最新反馈，未照搬 v2.0 旧布局）：</b>
+  ① 筛选/条件区收为<b>紧凑一行</b>，把绝大部分屏幕留给海报，减少空白；② 海报行<b>整数张铺满、不露半张黑边</b>；
+  ③ 推荐单类型结果<b>自动换行成多行网格</b>，遥控器上下键跨行选择；④ 左栏顺序按最新口径「趋势/筛选/推荐/<b>搜索</b>/库/我的」（与 v2.0 冲突，待 PM 拍板）；
+  ⑤ 焦点＝<b>2dp 细白框 + 抬升 + 文字加粗</b>，栏目标题仅变色加粗不加金条；选中＝轻量金。海报条目为版式占位。
+  <br>可用键盘 <b>方向键</b> 体验焦点移动（全屏唯一焦点环）；点击上方标签切换栏目。
+</div>
+
+<script>
+const PAL=[
+ ['#8E3B2E','#C96A3B'],['#C98A2E','#E8B04B'],['#23527A','#3E86B8'],
+ ['#2E6E5C','#4FB08B'],['#5B3B7A','#8C5EC0'],['#7A2E4E','#C2547C'],
+ ['#2B5E7A','#57A6C9'],['#6E5A2E','#B99A4A'],['#3A4A6E','#6B82B8']
+];
+const NAMES=['漫漫归途','沙丘回声','星海漫游','午后香气','雾都来信','长夜灯火','远山之上','旧城新事','海上明月','风起之时','沉默的岛','光年之外','青石巷','最后一课','春江花月','无声证词','逆风飞行','繁花旧梦','深蓝纪事','黎明之前'];
+function poster(i,row,opt={}){
+  const p=PAL[i%PAL.length], t=NAMES[i%NAMES.length];
+  const cls=['poster', opt.focus?'focus':'', opt.selected?'selected':''].join(' ');
+  return `<div class="${cls}" data-r="${row}" data-c="${i}" data-kind="poster">
+    <div class="art" style="background:linear-gradient(155deg,${p[0]} 0%,${p[1]} 100%)">
+      <div class="no">${String(i+1).padStart(2,'0')}</div>
+      <div class="score">${(7.4+(i%5)*0.3).toFixed(1)}</div>
+      <div class="ptitle">${t}</div>
+      <div class="pmeta">202${i%7} · 电影 · 12${i%9}分钟</div>
+    </div></div>`;
+}
+function row(title,cnt,start,rowIdx,focusIdx){
+  return `<div class="sec-title ${focusIdx!=null?'lit':''}">${title}<span class="cnt">${cnt}</span></div>
+  <div class="grid">${Array.from({length:9},(_,k)=>poster(start+k,rowIdx,{focus:k===focusIdx,selected:false})).join('')}</div>`;
+}
+const PAGES={
+ trend: `
+  <div class="topbar"><h2>趋势</h2><span class="who">已登录 · ljl</span></div>
+  <div class="condrow">
+    <div class="chip focus"><span class="k">类型</span> 热播 · 电影 <span class="arrow">▶</span></div>
+    <div class="chip"><span class="k">排序</span> 热度 <span class="arrow">▶</span></div>
+    <div class="chip"><span class="k">区域</span> 全部 <span class="arrow">▶</span></div>
+    <div class="chip">更多筛选</div>
+  </div>
+  ${row('热播 · 电影','60 部',0,0,0)}
+  ${row('榜单 · 电影','50 部',9,1,null)}
+ `,
+ filter: `
+  <div class="topbar"><h2>筛选</h2><span class="who">已登录 · ljl</span></div>
+  <div class="condrow">
+    <div class="chip active focus"><span class="k">类型</span> 电影 <span class="arrow">▶</span></div>
+    <div class="chip active"><span class="k">区域</span> 全部 <span class="arrow">▶</span></div>
+    <div class="chip"><span class="k">排序</span> 热度 <span class="arrow">▶</span></div>
+    <div class="chip">更多筛选</div>
+    <span style="margin-left:auto;font-size:11px;color:var(--muted)">条件即选即生效 · 共 24 部</span>
+  </div>
+  ${row('筛选结果 · 电影','24 部',0,0,2)}
+  ${row('继续浏览','',9,1,null)}
+ `,
+ reco: `
+  <div class="topbar"><h2>推荐</h2><span class="who">已登录 · ljl</span></div>
+  <div class="scope-row">
+    <span style="font-size:12px;color:var(--muted)">推荐类型</span>
+    <span class="scope on focus">电影</span><span class="scope">电视剧</span>
+    <span class="scope">综艺</span><span class="scope">动画</span>
+    <span class="change-batch">换一批</span>
+  </div>
+  <div class="sec-title lit">我猜你喜欢的电影<span class="cnt">自动换行 · 上下键跨行选片</span></div>
+  <div class="grid">${Array.from({length:9},(_,k)=>poster(k,0,{focus:k===0})).join('')}</div>
+  <div class="grid two">${Array.from({length:9},(_,k)=>poster(9+k,1,{})).join('')}</div>
+ `,
+ lib: `
+  <div class="topbar"><h2>库</h2><span class="who">已登录 · ljl</span></div>
+  <div class="scope-row">
+    <span class="scope on focus">喜欢的作品</span><span class="scope">喜欢的明星</span><span class="scope">喜欢的导演</span>
+  </div>
+  ${row('喜欢的作品','',0,0,0)}
+  <div class="sec-title">喜欢的明星<span class="cnt">圆形头像 + 名字</span></div>
+  <div class="stars">${['陈','林','张','李','王','周','吴','徐','孙'].map((c,i)=>
+    `<div class="star ${i===0?'focus':''}" data-r="2" data-c="${i}" data-kind="star">
+      <div class="av" style="background:linear-gradient(145deg,${PAL[i][0]},${PAL[i][1]})">${c}</div>
+      <div class="nm">${c}·示例</div></div>`).join('')}</div>
+ `
+};
+function render(p){
+  document.getElementById('main').innerHTML=PAGES[p];
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.rail-item').forEach(r=>r.classList.toggle('sel',r.dataset.nav===p));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>render(b.dataset.p));
+document.querySelectorAll('.rail-item[data-nav]').forEach(r=>r.onclick=()=>render(r.dataset.nav));
+document.addEventListener('keydown',e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!dir)return;
+  const items=[...document.querySelectorAll('[data-kind="poster"],[data-kind="star"]')];
+  const cur=document.querySelector('.focus');
+  if(!cur||!cur.dataset.kind)return;
+  e.preventDefault();
+  const r=+cur.dataset.r,c=+cur.dataset.c;
+  let t=items.find(x=>+x.dataset.r===r+dir[1] && +x.dataset.c===c+dir[0]);
+  if(!t)t=items.find(x=>+x.dataset.r===r+dir[1]);
+  if(!t&&dir[1]===0)t=items.find(x=>+x.dataset.r===r && +x.dataset.c===c+dir[0]);
+  if(t){items.forEach(x=>x.classList.remove('focus'));t.classList.add('focus');}
+});
+function fit(){
+  const w=document.getElementById('wrap').clientWidth;
+  document.getElementById('stage').style.transform='scale('+(w/1280)+')';
+  document.getElementById('wrap').style.height=(720*w/1280)+'px';
+}
+window.addEventListener('resize',fit);
+render('trend');fit();
+</script>
+</body>
+</html>
