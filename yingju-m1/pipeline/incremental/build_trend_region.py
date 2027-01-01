@@ -206,13 +206,16 @@ def recent_new_rows(region, lang, channel, today):
         return []
     out = []
     today_s = today.isoformat()
+    n_admit = n_date = 0
     for x in rows:
         tid = int(x.get("id") or 0)
         if not tid or not genre_ok(channel, x.get("genre_ids") or []) or not HS.admissible(x):
             continue
+        n_admit += 1
         d = str(x.get("release_date") or x.get("first_air_date") or "")[:10]
         if not d or d > today_s:
             continue
+        n_date += 1
         sc = round(float(x.get("vote_average") or 0), 1)
         vc = int(x.get("vote_count") or 0)
         # 新片尚未进 catalog 白名单，故提高票数门槛（>=20），杜绝低票高分假热
@@ -237,7 +240,8 @@ def recent_new_rows(region, lang, channel, today):
         })
     # 区域相关性（CN 已由 with_origin_country 保证）→ 华语语言优先 → 上映时间新→旧
     out.sort(key=lambda r: (r["_lang"] != "zh", -int(r["_date"].replace("-", ""))))
-    print("  [CN_RECENT] %s|%s 真实候选=%d 取=%d" % (lang, channel, len(out), min(8, len(out))), flush=True)
+    print("  [CN_RECENT] %s|%s raw=%d admit=%d date=%d pass=%d" % (
+        lang, channel, len(rows), n_admit, n_date, len(out)), flush=True)
     return out[:8]
 
 
