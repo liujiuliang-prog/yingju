@@ -84,6 +84,15 @@
         <intent>
             <action android:name="android.intent.action.SEARCH" />
         </intent>
+        <!-- 029-A：按平台搜索深链 scheme 动态发现规则表未收录的第三方 B站 / YouTube 客户端 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="bilibili" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="vnd.youtube" />
+        </intent>
     </queries>
 
     <application

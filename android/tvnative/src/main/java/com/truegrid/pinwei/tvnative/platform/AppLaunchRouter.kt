@@ -64,6 +64,41 @@ object AppLaunchRouter {
             }
         }
 
+        // 1.5) 029-A：按平台搜索深链 scheme 动态发现白名单未收录的第三方 B站 / YouTube 客户端，
+        //      归入对应平台分组并复用带词深链（用户选平台即可自动填关键词拉起，无需手填）。
+        //      仅探测 Manifest <queries> 声明的 scheme，不申请 QUERY_ALL_PACKAGES。
+        val platformDeepLinks = listOf(
+            Triple("bilibili", "bilibili", "bilibili://search?keyword={query}"),
+            Triple("youtube", "vnd.youtube", "vnd.youtube://results?search_query={query}"),
+        )
+        for ((platform, scheme, template) in platformDeepLinks) {
+            val handlers = try {
+                pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://")), 0)
+            } catch (e: Exception) {
+                emptyList()
+            }
+            for (info in handlers) {
+                val pkg = info.activityInfo.packageName
+                if (pkg == context.packageName) continue
+                if (installed.any { it.resolvedPackage == pkg }) continue
+                val meta = resolveMeta(pm, context, pkg)
+                if (!isLocalNasApp(pkg, meta.label) && isJunkApp(pkg, meta.label)) continue
+                installed += InstalledAppAction(
+                    id = platform,
+                    displayName = meta.label,
+                    appLabel = meta.label,
+                    appIcon = meta.icon,
+                    resolvedPackage = pkg,
+                    strategy = LaunchStrategy.DEEP_LINK_URI,
+                    uriTemplates = listOf(template),
+                    category = TargetCategory.LEGAL,
+                    supportsImdb = false,
+                    searchIntent = Intent.ACTION_VIEW,
+                    hasKeywordDeeplink = true,
+                )
+            }
+        }
+
         // 2) 动态补充：声明了标准媒体搜索协议的未知应用（TVBox 派生壳等），按包名去重。
         //    建议版 v2.0 第二层：MEDIA_PLAY_FROM_SEARCH 与 ACTION_SEARCH 两个意图都查，
         //    覆盖"只声明 SEARCH 不声明 MEDIA_PLAY"的国产播放器/派生壳。

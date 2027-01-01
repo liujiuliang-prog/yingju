@@ -120,15 +120,19 @@ fun DetailScreen(
     var detail by remember { mutableStateOf<WorkDetail?>(null) }
     var detailLoading by remember { mutableStateOf(true) }
     var overviewExpanded by remember { mutableStateOf(false) }
-    // 2.54-3/6：影评入口弹层（B站 / YouTube 客户端自选），锁焦并记忆还焦
-    var showReviewPicker by remember { mutableStateOf(false) }
+    // 029-A 回归：片花 / 影评双入口，点击弹「哔哩哔哩 / YouTube」平台二选一（非全应用列表），
+    // 关键词按用户所选界面语言自动填好；锁焦并按触发入口精准还焦。
+    var activeClipKind by remember { mutableStateOf<String?>(null) }
+    var clipTriggerKind by remember { mutableStateOf("clip") }
+    val clipTriggerRequester = remember { FocusRequester() }
     val reviewTriggerRequester = remember { FocusRequester() }
-    var reviewPickerWasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(showReviewPicker) {
-        if (showReviewPicker) reviewPickerWasOpen = true
-        else if (reviewPickerWasOpen) {
-            reviewPickerWasOpen = false
-            anchorFocus(reviewTriggerRequester, attempts = 10, intervalMs = 40L)
+    var clipPickerWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(activeClipKind) {
+        if (activeClipKind != null) clipPickerWasOpen = true
+        else if (clipPickerWasOpen) {
+            clipPickerWasOpen = false
+            val trigger = if (clipTriggerKind == "clip") clipTriggerRequester else reviewTriggerRequester
+            anchorFocus(trigger, attempts = 10, intervalMs = 40L)
         }
     }
 
@@ -146,15 +150,26 @@ fun DetailScreen(
         detail = if (mid != 0L) ApiClient.detailParsed(mid) else null
         detailLoading = false
     }
-    // 2.54-3 返工：APP 不预设任何平台，列出本机已装全部可用应用由用户自选（与「去哪看」同源）
-    val reviewClients = installedTargets
-    fun openReviewEntry() {
-        if (reviewClients.isNotEmpty()) {
-            showReviewPicker = true
-        } else {
-            // 无客户端才回落浏览器，并给出明确中文提示
-            openReviewInBrowser(context, item.title, item.titleOrig ?: item.title, isMainland, uiLang)
-            Toast.makeText(context, I18n.t(uiLang, "toast_no_review_client"), Toast.LENGTH_SHORT).show()
+    fun openClipPlatform(kind: String) {
+        clipTriggerKind = kind
+        activeClipKind = kind
+    }
+    fun launchClipTarget(target: InstalledAppAction, keyword: String) {
+        val result = AppLaunchRouter.launchTarget(context, target, titleQuery = keyword)
+        val msg = when (result) {
+            is LaunchResult.DirectOpened -> I18n.t(uiLang, "clip_toast_opened")
+                .replace("%s", target.appLabel).replace("%k", keyword)
+            is LaunchResult.OpenedWithClipboard -> I18n.t(uiLang, "clip_toast_copied").replace("%s", keyword)
+            is LaunchResult.Failed -> I18n.t(uiLang, "toast_picker_failed")
+        }
+        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    }
+    fun openClipBrowser(platform: ClipPlatform, keyword: String) {
+        val url = clipSearchUrl(keyword, platform)
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            Toast.makeText(context, I18n.t(uiLang, "toast_open_failed_browser"), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(routingRules) {
@@ -346,15 +361,25 @@ fun DetailScreen(
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        // 2.62-2：影评入口移入首屏信息列，从评价胶囊 / 演职员 / 简介 / 剧集选集逐段 ↓ 可连续到达；
-                        // 片花按 2.54-3 口径仍取消，只保留单一「影评」入口，不用不可见锚点。
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(t("review"), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
-                            ReviewEntryCard(
+                        // 029-A 回归：片花 / 影评两个独立入口（不是「按片名搜索」+ 选播放平台）；
+                        // 点击后弹「哔哩哔哩 / YouTube」平台二选一，关键词按界面语言自动填好。
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(t("clip_review_section"), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+                            ClipEntryCard(
+                                label = t("clip"),
+                                tag = "clip",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(clipTriggerRequester),
+                                onClick = { openClipPlatform("clip") },
+                            )
+                            ClipEntryCard(
+                                label = t("review"),
+                                tag = "review",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .focusRequester(reviewTriggerRequester),
-                                onClick = { openReviewEntry() },
+                                onClick = { openClipPlatform("review") },
                             )
                         }
                     }
@@ -382,87 +407,91 @@ fun DetailScreen(
             )
         }
 
-        // 2.54-3 返工：影评应用自选弹层（列出本机已装全部应用，不预设平台）
-        if (showReviewPicker && reviewClients.isNotEmpty()) {
-            ReviewPickerDialog(
-                targets = reviewClients,
-                titleQuery = titleQuery,
-                onDismiss = { showReviewPicker = false },
+        // 029-A 回归：片花 / 影评平台二选一弹层（哔哩哔哩系 / YouTube 系，含第三方客户端）
+        val clipKind = activeClipKind
+        if (clipKind != null) {
+            val kw = clipSearchKeyword(item.title, titleOrig, clipKind, uiLang)
+            ClipPlatformDialog(
+                targets = installedTargets,
+                keyword = kw,
+                defaultPlatform = defaultClipPlatform(isMainland),
+                onDismiss = { activeClipKind = null },
                 onPick = { target ->
-                    showReviewPicker = false
-                    val kw = reviewKeyword(item.title, item.titleOrig ?: item.title, isMainland, uiLang)
-                    val result = AppLaunchRouter.launchTarget(
-                        context = context,
-                        target = target,
-                        titleQuery = kw,
-                    )
-                    val msg = when (result) {
-                        is LaunchResult.DirectOpened -> I18n.t(uiLang, "toast_picker_opening").replace("%s", kw)
-                        is LaunchResult.OpenedWithClipboard -> I18n.t(uiLang, "toast_picker_clipboard").replace("%s", kw)
-                        is LaunchResult.Failed -> I18n.t(uiLang, "toast_picker_failed")
-                    }
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    activeClipKind = null
+                    launchClipTarget(target, kw)
+                },
+                onBrowser = { platform ->
+                    activeClipKind = null
+                    openClipBrowser(platform, kw)
                 },
             )
         }
     }
 }
 
+/** 片花 / 影评目标平台（含各自第三方客户端） */
+internal enum class ClipPlatform { BILIBILI, YOUTUBE }
+
 /**
- * 029-A + 2.54-3 返工：影评 = 按片名搜索入口（单一入口，APP 不预设平台）。
- * - 语言：中文界面用中文片名，其余界面用英文原名；
- * - 关键词：界面语言对应「影评」词；
- * - 唤起：弹层列出本机已装全部应用由用户自选（AppLaunchRouter 显式 setPackage 带词深链），
- *   无已装应用才回落浏览器搜索页并给出中性提示。
+ * 029-A 回归：片花 / 影评 = 关键词搜索入口，平台二选一 + 关键词自动预填（绝不手填）。
+ * - 关键词：按用户所选界面语言取简介页显示的作品名 + 对应词（片花/trailer 或 影评/review）；
+ * - 平台：弹层让用户判断哔哩哔哩（含 bbll 等第三方）还是 YouTube（含 SmartTube 等第三方），
+ *   默认首焦按 IP 归属（中国大陆 B站，其它地区 YouTube）；
+ * - 唤起：AppLaunchRouter 显式 setPackage 带词深链直达搜索结果页；未装该平台客户端才降级浏览器。
  */
-private fun reviewKindWord(uiLang: UiLang): String = when (uiLang) {
-    UiLang.ZH -> "影评"
-    UiLang.HANT -> "影評"
-    UiLang.EN -> "review"
-    UiLang.JA -> "レビュー"
-    UiLang.KO -> "리뷰"
+internal fun clipKindWord(kind: String, uiLang: UiLang): String = when (kind) {
+    "clip" -> when (uiLang) {
+        UiLang.ZH, UiLang.HANT -> "片花"
+        UiLang.EN -> "trailer"
+        UiLang.JA -> "予告編"
+        UiLang.KO -> "예고편"
+        else -> "片花"
+    }
+    else -> when (uiLang) {
+        UiLang.ZH -> "影评"
+        UiLang.HANT -> "影評"
+        UiLang.EN -> "review"
+        UiLang.JA -> "レビュー"
+        UiLang.KO -> "리뷰"
+        else -> "影评"
+    }
 }
 
-private fun reviewDisplayTitle(titleCn: String, titleOrig: String, uiLang: UiLang): String {
+internal fun clipDisplayTitle(titleCn: String, titleOrig: String?, uiLang: UiLang): String {
     val isCn = uiLang == UiLang.ZH || uiLang == UiLang.HANT
-    return if (isCn) titleCn else titleOrig
+    val orig = titleOrig?.takeIf { it.isNotBlank() }
+    return if (isCn) titleCn else (orig ?: titleCn)
 }
 
-private fun reviewKeyword(titleCn: String, titleOrig: String, isMainland: Boolean, uiLang: UiLang): String {
-    val title = reviewDisplayTitle(titleCn, titleOrig, uiLang)
-    return "$title ${reviewKindWord(uiLang)}"
-}
+internal fun clipSearchKeyword(titleCn: String, titleOrig: String?, kind: String, uiLang: UiLang): String =
+    "${clipDisplayTitle(titleCn, titleOrig, uiLang)} ${clipKindWord(kind, uiLang)}"
 
-private fun buildClipSearchUrl(title: String, kind: String, isMainland: Boolean): String {
-    val kw = if (!isMainland && kind == "review") "$title review -shorts" else "$title $kind"
-    val enc = java.net.URLEncoder.encode(kw, "UTF-8")
-    return if (isMainland) {
-        "https://search.bilibili.com/video?keyword=$enc&order=totalrank&duration=2"
-    } else {
-        "https://www.youtube.com/results?search_query=$enc"
+internal fun defaultClipPlatform(isMainland: Boolean): ClipPlatform =
+    if (isMainland) ClipPlatform.BILIBILI else ClipPlatform.YOUTUBE
+
+internal fun clipTargetsFor(
+    targets: List<InstalledAppAction>,
+    platform: ClipPlatform,
+): List<InstalledAppAction> = targets.filter { target ->
+    when (platform) {
+        ClipPlatform.BILIBILI -> target.id == "bilibili"
+        ClipPlatform.YOUTUBE -> target.id == "youtube"
     }
 }
 
-/** 无已装客户端时的浏览器兜底（仍带片名 + 影评关键词） */
-private fun openReviewInBrowser(
-    context: android.content.Context,
-    titleCn: String,
-    titleOrig: String,
-    isMainland: Boolean,
-    uiLang: UiLang,
-) {
-    val title = reviewDisplayTitle(titleCn, titleOrig, uiLang)
-    val url = buildClipSearchUrl(title, reviewKindWord(uiLang), isMainland)
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    } catch (e: Exception) {
-        Toast.makeText(context, I18n.t(uiLang, "toast_open_failed_browser"), Toast.LENGTH_SHORT).show()
+internal fun clipSearchUrl(keyword: String, platform: ClipPlatform): String {
+    val enc = java.net.URLEncoder.encode(keyword, "UTF-8")
+    return when (platform) {
+        ClipPlatform.BILIBILI -> "https://search.bilibili.com/video?keyword=$enc&order=totalrank&duration=2"
+        ClipPlatform.YOUTUBE -> "https://www.youtube.com/results?search_query=$enc"
     }
 }
 
-/** 2.54-3/6：合并后的影评入口卡（卡片同底色 Card + 唯一白环焦点；点击弹客户端自选） */
+/** 片花 / 影评入口卡（同底色 Card + 唯一白环焦点，不展示播放平台选择语义） */
 @Composable
-private fun ReviewEntryCard(
+private fun ClipEntryCard(
+    label: String,
+    tag: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -475,33 +504,36 @@ private fun ReviewEntryCard(
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
             .onFocusChanged { focused = it.isFocused }
             .clickableTV(onClick)
-            .testTag("detail_review_entry")
+            .testTag("detail_clip_entry_$tag")
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(t("search_by_title"), color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
-        Text(t("clips_pick_hint"), color = TvSpec.Dim, fontSize = fs(14f))
+        Text("⌕  $label", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+        Text(t("clip_search_hint"), color = TvSpec.Dim, fontSize = fs(14f))
     }
 }
 
 /**
- * 2.54-3/6：影评客户端自选弹层。
- * 弹层锁焦（anchorStore.openDialog + Focus Trap）、默认落首个可选项、关闭后由调用方还焦到触发卡。
+ * 029-A 回归：片花 / 影评平台二选一弹层（仅哔哩哔哩系与 YouTube 系，含第三方客户端）。
+ * 顶部展示已自动填好的关键词（用户无需手填）；按 IP 归属决定默认首焦平台，仍可切到另一平台。
+ * 弹层锁焦（anchorStore.openDialog）、关闭后由调用方还焦到触发入口卡。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReviewPickerDialog(
+private fun ClipPlatformDialog(
     targets: List<InstalledAppAction>,
-    titleQuery: String,
+    keyword: String,
+    defaultPlatform: ClipPlatform,
     onDismiss: () -> Unit,
     onPick: (InstalledAppAction) -> Unit,
+    onBrowser: (ClipPlatform) -> Unit,
 ) {
     val anchorStore = LocalTvFocusAnchor.current
-    val firstRequester = remember { FocusRequester() }
-    val firstFocused = remember { mutableStateOf(false) }
+    val defaultRequester = remember { FocusRequester() }
+    val defaultFocused = remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         anchorStore.openDialog()
-        anchorFocus(firstRequester, isFocused = { firstFocused.value }, attempts = 12, intervalMs = 40L)
+        anchorFocus(defaultRequester, isFocused = { defaultFocused.value }, attempts = 12, intervalMs = 40L)
     }
     DisposableEffect(Unit) { onDispose { anchorStore.closeDialog() } }
     Dialog(
@@ -510,75 +542,107 @@ private fun ReviewPickerDialog(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(min = 560.dp)
+                .widthIn(min = 620.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(TvSpec.Panel)
                 .padding(24.dp)
-                .testTag("review_picker_dialog"),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .testTag("clip_platform_dialog"),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(t("review_picker_title"), color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
+            Text(t("clip_platform_title"), color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
             Text(
-                t("review_picker_sub").replace("%s", titleQuery),
+                t("clip_platform_auto_keyword").replace("%s", keyword),
                 color = TvSpec.Dim,
                 fontSize = fs(16f),
+                modifier = Modifier.testTag("clip_auto_keyword"),
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                targets.forEachIndexed { idx, target ->
-                    var focused by remember { mutableStateOf(false) }
-                    Column(
-                        modifier = Modifier
-                            .then(if (idx == 0) Modifier.focusRequester(firstRequester) else Modifier)
-                            .size(width = 170.dp, height = 108.dp)
-                            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(TvSpec.Card)
-                            .border(
-                                width = if (focused) 2.dp else 1.dp,
-                                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
-                                shape = RoundedCornerShape(10.dp),
-                            )
-                            .padding(12.dp)
-                            .onFocusChanged {
-                                focused = it.isFocused
-                                if (idx == 0) firstFocused.value = it.isFocused
-                            }
-                            .testTag("review_client_${target.id}")
-                            .clickableTV { onPick(target) },
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
+            listOf(ClipPlatform.BILIBILI, ClipPlatform.YOUTUBE).forEach { platform ->
+                val apps = clipTargetsFor(targets, platform)
+                val label = if (platform == ClipPlatform.BILIBILI) t("clip_platform_bilibili") else t("clip_platform_youtube")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(label, color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (target.appIcon != null) {
-                            AsyncImage(
-                                model = target.appIcon,
-                                contentDescription = target.appLabel,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
+                        apps.forEachIndexed { idx, target ->
+                            val isDefault = platform == defaultPlatform && idx == 0
+                            ClipPlatformCard(
+                                label = target.appLabel,
+                                icon = target.appIcon,
+                                modifier = Modifier
+                                    .then(if (isDefault) Modifier.focusRequester(defaultRequester) else Modifier)
+                                    .testTag("clip_client_${target.id}"),
+                                onFocusChanged = { if (isDefault) defaultFocused.value = it },
+                                onClick = { onPick(target) },
                             )
-                        } else {
-                            Box(
-                                Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(TvSpec.Border),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(target.appLabel.take(1), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
-                            }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            target.appLabel,
-                            color = if (focused) TvSpec.FocusText else TvSpec.Text,
-                            fontSize = fs(16f),
-                            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1,
-                        )
+                        if (apps.isEmpty()) {
+                            ClipPlatformCard(
+                                label = t("clip_platform_browser"),
+                                icon = null,
+                                modifier = Modifier
+                                    .then(if (platform == defaultPlatform) Modifier.focusRequester(defaultRequester) else Modifier)
+                                    .testTag("clip_browser_${platform.name.lowercase()}"),
+                                onFocusChanged = { if (platform == defaultPlatform) defaultFocused.value = it },
+                                onClick = { onBrowser(platform) },
+                            )
+                        }
                     }
                 }
             }
             TvButton(t("picker_close"), onClick = onDismiss)
         }
+    }
+}
+
+@Composable
+private fun ClipPlatformCard(
+    label: String,
+    icon: android.graphics.drawable.Drawable?,
+    modifier: Modifier = Modifier,
+    onFocusChanged: (Boolean) -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        modifier = modifier
+            .size(width = 176.dp, height = 104.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (focused) TvSpec.FocusBg else TvSpec.Card)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .padding(12.dp)
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
+            .clickableTV(onClick),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (icon != null) {
+            AsyncImage(
+                model = icon,
+                contentDescription = label,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
+            )
+        } else {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)).background(TvSpec.Border),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label.take(1), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            label,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
+            fontSize = fs(16f),
+            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
+        )
     }
 }
 
