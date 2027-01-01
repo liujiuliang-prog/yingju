@@ -4,11 +4,11 @@
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.59.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.59.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.61.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.61.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.59.0(67) / 手机 v1.0.50(53)：P0 遥控器焦点收口——删除 1dp 不可见锚点与一次性盲移，覆盖层可见首焦（详情页「喜欢吗」/影人页返回/账号输入框）、Home 冷启动锚定左栏当前项、弹窗开关状态化杜绝粘滞吞键；影评入口去平台化（列本机已装全部应用自选）、猜片候选切换锚定+上一部、完成态一次返回、金黄清零、简介头「国别 · 年代 · 题材」、导演/编剧/演员超链接进影人简介。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
+  "notes": "TV v2.61.0(69) / 手机 v1.0.50(53)：2.59-1~5 与 2.54-10 同包落地——左栏「库→我的」焦点移入即切内容、3/6 题材与 4/6 产地显式 4 列遥控器焦点链、恢复 6/6 猜片环节、换一批确有不同条目并清 exclude 重载、搜索影人头像兜底；简介页与猜片页合并单一 MarkPanel（喜欢四态 + 看过两态同屏平铺、点选即提交对应维度、面板不关、完成关闭精准还焦）。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,13 +21,13 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 67,
-      "latest_version": "2.59.0",
+      "latest_code": 69,
+      "latest_version": "2.61.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.59.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.61.0.apk",
       "download_url": "/",
-      "notes": "v2.59.0：P0 焦点根因 A/B/C 收口（可见首焦、冷启动锚定、按键屏蔽状态化）；影评去平台化由用户自选应用；猜片「上一部」+候选切换锚定+完成态一次返回；金黄清零；简介头「国别 · 年代 · 题材」；导演/编剧/演员名字全部超链接进影人简介。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装。",
+      "notes": "v2.61.0：2.59-1~5（左栏全栏目焦点移入即切、3/6 题材遥控器焦点链、6/6 猜片恢复、换一批差异与重载、影人搜索头像）+ 2.54-10 单一 MarkPanel（两维度同屏平铺、点选即提交、面板不关、精准还焦）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
       "updated": "2027-01-01"
     },
     "tvx5": {
