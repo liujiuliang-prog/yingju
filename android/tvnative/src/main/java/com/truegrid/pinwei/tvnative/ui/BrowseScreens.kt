@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,6 +56,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -70,6 +75,7 @@ import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.MarkedWork
 import com.truegrid.pinwei.tvnative.data.TasteGraph
 import com.truegrid.pinwei.tvnative.data.WorkItem
+import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 
@@ -831,6 +837,7 @@ fun LibraryScreen(
 ) {
     val browse by vm.browse.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
+    val likedPeopleMeta by vm.likedPeopleMeta.collectAsState()
     var tab by remember { mutableStateOf("like_movie") }   // F7：去掉「已观看」，默认落在「想看电影」
     var personHint by remember { mutableStateOf<String?>(null) }
     val firstPosterRequester = remember { FocusRequester() }
@@ -883,7 +890,9 @@ fun LibraryScreen(
                             firstLeft
                                 .focusRequester(firstContent)
                                 .focusProperties {
-                                    down = if (filtered.isNotEmpty()) firstPosterRequester.orCancel() else FocusRequester.Cancel
+                                    val peopleCount = if (tab == "liked_actors") likedPeople.first.size else likedPeople.second.size
+                                    val peopleTab = (tab == "liked_actors" || tab == "liked_directors") && peopleCount > 0
+                                    down = if (filtered.isNotEmpty() || peopleTab) firstPosterRequester.orCancel() else FocusRequester.Cancel
                                 }
                         } else Modifier,
                         // R44：焦点移到哪个库分类即切到哪个分类
@@ -899,24 +908,32 @@ fun LibraryScreen(
                 if (people.isEmpty()) {
                     BrowseStatus(false, opt("no_liked_people"))
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxSize()) {
                         Text(opt("liked_people_hint"), color = TvSpec.Dim, fontSize = fs(18f))
-                        personHint?.let { Text(it, color = TvSpec.Danger, fontSize = fs(17f)) }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            people.forEach { name ->
-                                PersonChip(
-                                    name = name,
-                                    onClick = {
-                                        val pid = TasteGraph.personId(name)
-                                        if (pid.isNullOrBlank()) personHint = notFoundHint.replace("%s", name)
-                                        else {
-                                            personHint = null
-                                            onOpenPerson(pid, name)
-                                        }
-                                    },
-                                )
-                            }
+                        personHint?.let {
+                            Spacer(Modifier.height(6.dp))
+                            Text(it, color = TvSpec.Danger, fontSize = fs(17f))
                         }
+                        Spacer(Modifier.height(12.dp))
+                        // 2.62-8：明星/导演改头像卡（圆形头像 + 名字），与海报网格同级同间距；
+                        // 无 photo / 加载失败回退首字圆形占位，点击仍走 real pid → Screen.Person
+                        PersonAvatarGrid(
+                            names = people,
+                            meta = likedPeopleMeta,
+                            railRequester = railRequester,
+                            contentRequester = firstPosterRequester,
+                            firstRowUp = firstContent,
+                            modifier = Modifier.weight(1f),
+                            onClick = { name ->
+                                val pid = likedPeopleMeta[name]?.pid?.takeIf { it.isNotBlank() }
+                                    ?: TasteGraph.personId(name)
+                                if (pid.isNullOrBlank()) personHint = notFoundHint.replace("%s", name)
+                                else {
+                                    personHint = null
+                                    onOpenPerson(pid, name)
+                                }
+                            },
+                        )
                     }
                 }
             } else if (filtered.isEmpty()) {
@@ -943,48 +960,165 @@ fun LibraryScreen(
     }
 }
 
-/** R66：喜欢的明星圆形头像/首字占位，避免无头像时一片空白，且空 id 不崩溃 */
+/** 2.62-8：库页明星/导演头像网格（6 列等宽、与海报网格同间距；显式二维焦点链 + 滚动触边跟随） */
 @Composable
-private fun PersonChip(name: String, onClick: () -> Unit) {
+private fun PersonAvatarGrid(
+    names: List<String>,
+    meta: Map<String, MainViewModel.LikedPersonMeta>,
+    onClick: (String) -> Unit,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
+    firstRowUp: FocusRequester? = null,
+    modifier: Modifier = Modifier,
+) {
+    if (names.isEmpty()) return
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val spacing = 12.dp
+        val columns = 6
+        val cardWidth = ((maxWidth - spacing * (columns - 1)) / columns).coerceAtLeast(48.dp)
+        val lines = remember(names, columns) { names.chunked(columns) }
+        val gridRequesters = remember(lines) {
+            lines.map { row -> List(row.size) { FocusRequester() } }
+        }
+        val scrollState = rememberScrollState()
+        val density = LocalDensity.current
+        val viewportPx = if (maxHeight != androidx.compose.ui.unit.Dp.Infinity &&
+            maxHeight != androidx.compose.ui.unit.Dp.Unspecified
+        ) with(density) { maxHeight.toPx() } else 0f
+        var focusedRow by remember(names) { mutableStateOf(-1) }
+        var rowBounds by remember(names) { mutableStateOf(emptyMap<Int, Pair<Float, Float>>()) }
+        LaunchedEffect(focusedRow, viewportPx) {
+            if (focusedRow < 0 || viewportPx <= 0f) return@LaunchedEffect
+            val b = rowBounds[focusedRow] ?: return@LaunchedEffect
+            val pad = with(density) { 16.dp.toPx() }
+            val top = b.first
+            val bottom = b.first + b.second
+            val target = when {
+                top < scrollState.value -> (top - pad).coerceAtLeast(0f)
+                bottom > scrollState.value + viewportPx -> (bottom - viewportPx + pad).coerceAtLeast(0f)
+                else -> null
+            }
+            if (target != null) scrollState.animateScrollTo(target.toInt())
+        }
+        Column(
+            Modifier.fillMaxHeight().verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            lines.forEachIndexed { r, line ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .onGloballyPositioned { coords ->
+                            val top = coords.positionInParent().y
+                            val h = coords.size.height.toFloat()
+                            if (rowBounds[r]?.first != top || rowBounds[r]?.second != h) {
+                                rowBounds = rowBounds + (r to (top to h))
+                            }
+                        },
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                ) {
+                    line.forEachIndexed { c, name ->
+                        val isFirst = r == 0 && c == 0
+                        val prevRow = gridRequesters.getOrNull(r - 1)
+                        val nextRow = gridRequesters.getOrNull(r + 1)
+                        val req = gridRequesters[r][c]
+                        PersonAvatarCard(
+                            name = name,
+                            meta = meta[name],
+                            cardWidth = cardWidth,
+                            modifier = Modifier
+                                .width(cardWidth)
+                                .focusRequester(req)
+                                .then(
+                                    if (isFirst && contentRequester != null) Modifier.focusRequester(contentRequester)
+                                    else Modifier
+                                )
+                                .focusProperties {
+                                    left = if (c == 0) railRequester.orCancel() else gridRequesters[r][c - 1].orCancel()
+                                    right = if (c == line.lastIndex) FocusRequester.Cancel else gridRequesters[r][c + 1].orCancel()
+                                    up = if (r == 0) firstRowUp.orCancel()
+                                    else prevRow?.get(c.coerceAtMost(prevRow.lastIndex)).orCancel()
+                                    down = if (r == lines.lastIndex) FocusRequester.Cancel
+                                    else nextRow?.get(c.coerceAtMost(nextRow.lastIndex)).orCancel()
+                                },
+                            onFocusChanged = { if (it) focusedRow = r },
+                            onClick = { onClick(name) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonAvatarCard(
+    name: String,
+    meta: MainViewModel.LikedPersonMeta?,
+    cardWidth: androidx.compose.ui.unit.Dp,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFocusChanged: (Boolean) -> Unit = {},
+) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(999.dp)
-    Row(
-        Modifier
+    val photo = meta?.photo?.takeIf { it.isNotBlank() }
+    var imgFailed by remember(photo) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    val avatarSize = (cardWidth - 28.dp).coerceAtMost(140.dp)
+    Column(
+        modifier = modifier
             .clip(shape)
-            .background(TvSpec.Card)
+            .background(TvSpec.Panel)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
                 shape = shape,
             )
-            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .onFocusChanged { focused = it.isFocused }
+            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
+            .semantics { contentDescription = name }
+            .testTag("person_card_$name")
             .clickableTvRequester(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             Modifier
-                .size(40.dp)
+                .size(avatarSize)
                 .clip(RoundedCornerShape(999.dp))
-                .background(TvSpec.Border),
+                .background(TvSpec.Card)
+                .border(1.dp, TvSpec.Border, RoundedCornerShape(999.dp)),
             contentAlignment = Alignment.Center,
         ) {
+            // 无 photo / 加载失败：首字圆形占位（不编造头像）
             Text(
                 name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                 color = TvSpec.Text,
-                fontSize = fs(20f),
+                fontSize = fs(30f),
                 fontWeight = FontWeight.Bold,
             )
+            if (photo != null && !imgFailed) {
+                AsyncImage(
+                    model = photo,
+                    contentDescription = name,
+                    contentScale = ContentScale.Crop,
+                    onError = { imgFailed = true },
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(999.dp)),
+                )
+            }
         }
         Text(
             name,
             color = if (focused) TvSpec.FocusText else TvSpec.Text,
-            fontSize = fs(19f),
+            fontSize = fs(18f),
             fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }

@@ -281,16 +281,17 @@ class Two49TvSpecTest {
         rule.onNodeWithTag("filter_summary_genre").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
-        // 多选：逐个点击保持展开，带「完成」
+        // 2.62-7：多选逐个点击保持展开，无「完成」键，只留返回提示
         rule.onNodeWithTag("filter_genre_opt_b").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
-        rule.onNodeWithTag("filter_done_genre").assertExists()
+        rule.onAllNodesWithTag("filter_done_genre").assertCountEquals(0)
+        rule.onNodeWithTag("filter_back_hint").assertExists()
         rule.onNodeWithTag("filter_genre_opt_c").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
-        // 按「完成」收起
-        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        // 再点触发胶囊收起
+        rule.onNodeWithTag("filter_summary_genre").performClick()
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
 
@@ -435,11 +436,13 @@ class Two49TvSpecTest {
         assertEquals(setOf("a", "b", "c"), genrePick)
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
 
-        // 「完成」同样两段确认：首次只移焦，再次左键收起
-        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        // 2.62-7：无「完成」键；多选后点触发胶囊收起（指针两段式：首键移焦，次键收起）
+        rule.onAllNodesWithTag("filter_done_genre").assertCountEquals(0)
+        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
-        rule.onNodeWithTag("filter_done_genre").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
+        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_genre").assertIsFocused()

@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -264,11 +265,31 @@ private fun PinweiTvAppContent(
     val screen = navStack.last()
     val overlayActive = TvNav.isOverlay(navStack)
     var confirmExit by remember { mutableStateOf(false) }
+    // 2.62-2：逐层还焦——每 push 一层记录触发控件锚点，每次 pop 还焦到该层记录的触发控件
+    val returnAnchors = remember { mutableStateListOf<FocusRequester?>(null) }
+    var pendingReturnAnchor by remember { mutableStateOf<FocusRequester?>(null) }
     // currentTab 持久化：进程回收后仍恢复进入前的 tab（与 Trend/Discover 各自的 rememberSaveable 筛选条件配合）
     var currentTab by rememberSaveable { mutableStateOf(RailTab.Trend) }   // M8：趋势为默认落点
-    fun push(s: Screen) { navStack = TvNav.push(navStack, s) }
-    fun pop() { navStack = TvNav.pop(navStack) }
-    fun resetToHome() { navStack = TvNav.reset(navStack) }
+    fun push(s: Screen) {
+        returnAnchors.add(focusAnchorStore.currentAnchor())
+        navStack = TvNav.push(navStack, s)
+    }
+    fun pop() {
+        if (navStack.size <= 1) return
+        navStack = TvNav.pop(navStack)
+        // 2.62-2：被 pop 层的返回锚点就在栈顶，弹出即还焦到「触发进入该层」的控件（逐层返回不闪回）
+        pendingReturnAnchor = if (returnAnchors.size > 1) returnAnchors.removeAt(returnAnchors.lastIndex) else null
+    }
+    fun resetToHome() {
+        navStack = TvNav.reset(navStack)
+        while (returnAnchors.size > 1) returnAnchors.removeAt(returnAnchors.lastIndex)
+        focusAnchorStore.resetDialog()
+    }
+    LaunchedEffect(pendingReturnAnchor, navStack.size) {
+        val anchor = pendingReturnAnchor ?: return@LaunchedEffect
+        pendingReturnAnchor = null
+        anchorFocus(anchor, attempts = 12, intervalMs = 40L)
+    }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
     val routingRules by inputVm.routingRules.collectAsState()
@@ -305,12 +326,13 @@ private fun PinweiTvAppContent(
     BackHandler(enabled = !overlayActive && !confirmExit && !updateActive) {
         confirmExit = true
     }
-    // 确认框弹出时再按返回键=取消，避免直接闪退
+    // 确认框弹出时再按返回键=取消；2.62-4：取消后焦点仍留当前一级栏目内容区（不切趋势、不闪退）
     BackHandler(enabled = confirmExit) {
         confirmExit = false
+        pendingReturnAnchor = if (returnAnchors.isEmpty()) null else returnAnchors[returnAnchors.size - 1]
     }
 
-    // 规范 3.3：弹窗打开时记住触发控件；关闭后按帧重试精准还焦
+    // 规范 3.3：弹窗打开时记住触发控件；关闭后按帧重试精准还焦，并确保 dialogOpen 可靠复位（2.62-10）
     LaunchedEffect(dialogActive) {
         if (dialogActive) {
             focusAnchorStore.openDialog()
@@ -318,22 +340,14 @@ private fun PinweiTvAppContent(
             focusAnchorStore.closeDialog()?.let { anchor ->
                 anchorFocus(anchor, attempts = 10, intervalMs = 40L)
             }
+            focusAnchorStore.resetDialog()
         }
     }
 
-    // liu 8242315930 §2：覆盖层打开时冻结进入前卡片锚点；逐层返回到 Home 后显式还焦到原卡片
-    var overlayReturnAnchor by remember { mutableStateOf<FocusRequester?>(null) }
+    // 2.62-10：覆盖层进出强制复位 dialogOpen，杜绝粘滞吞方向键；逐层还焦已由 [returnAnchors] 承担
     LaunchedEffect(overlayActive) {
-        if (overlayActive) {
-            overlayReturnAnchor = focusAnchorStore.currentAnchor()
-            focusAnchorStore.overlayOpen = true
-        } else {
-            focusAnchorStore.overlayOpen = false
-            overlayReturnAnchor?.let { anchor ->
-                anchorFocus(anchor, attempts = 12, intervalMs = 40L)
-            }
-            overlayReturnAnchor = null
-        }
+        focusAnchorStore.resetDialog()
+        focusAnchorStore.overlayOpen = overlayActive
     }
 
     Box(
@@ -365,10 +379,8 @@ private fun PinweiTvAppContent(
                 currentTab = currentTab,
                 // 2.59-1：焦点移入左栏任意项（含「我的」）统一只切右侧内容，绝不 push 覆盖层
                 onTab = { tab -> currentTab = tab },
-                // 2.59-1：OK 确认「我的」才进账号详情；移焦与确认分离，覆盖层返回不闪回
-                onConfirm = { tab ->
-                    if (tab == RailTab.AccountHelp) push(Screen.Account) else currentTab = tab
-                },
+                // 2.62-3：「我的」OK 与移焦一致，仅确认右侧 9 项内容，绝不 push 覆盖层
+                onConfirm = { tab -> currentTab = tab },
                 onOpenDetail = { push(Screen.Detail(it)) },
                 onOpenPerson = { id, name ->
                     inputVm.loadPerson(id)
@@ -382,6 +394,7 @@ private fun PinweiTvAppContent(
                     push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
                 },
                 onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
+                onChangePassword = { push(Screen.ChangePassword) },
             )
         }
 
@@ -417,6 +430,7 @@ private fun PinweiTvAppContent(
                             pop = { pop() },
                             cancelPairLogin = { inputVm.cancelPairLogin() },
                             goSearch = { currentTab = RailTab.Search; resetToHome() },
+                            onBackToMeRail = { currentTab = RailTab.AccountHelp; pop() },
                         )
                     }
                 }
@@ -458,6 +472,7 @@ private fun OverlayContent(
     pop: () -> Unit,
     cancelPairLogin: () -> Unit,
     goSearch: () -> Unit,
+    onBackToMeRail: () -> Unit,
 ) {
     when (s) {
         Screen.Home -> Unit // Home 常驻在独立分支，永不作为覆盖层
@@ -507,6 +522,8 @@ private fun OverlayContent(
                 onOpenTasteQuiz = {
                     push(if (auth.isLoggedIn) Screen.TasteQuiz else Screen.ScanLogin)
                 },
+                // 2.62-10：过渡态 ← 退出并还焦左栏「我的」
+                onBackToRail = onBackToMeRail,
             )
         }
 

@@ -108,6 +108,8 @@ internal fun MarkPanel(
         if (cell == currentRating) onClearRating() else onRating(cell.rating)
     }
 
+    // 2.62-12：面板唯一键盘/遥控器 OK 入口——按当前托管焦点分发一次；
+    // 子格仅处理指针点击与语义点击，不再与预览层重复触发
     fun dispatchCenter() {
         when (focusedTarget) {
             "skip" -> onSkip()
@@ -136,16 +138,24 @@ internal fun MarkPanel(
                 .clip(RoundedCornerShape(20.dp))
                 .background(TvSpec.Panel)
                 .padding(horizontal = 32.dp, vertical = 24.dp)
-                // 锁焦：OK/Enter 直接提交当前聚焦格；BACK/右键关闭；方向键交给显式焦点链自然移焦
+                // 2.62-12：唯一 OK/Enter 入口（面板预览层），子格只处理指针/语义点击；
+                // 避免一次 OK 触发两次 submitRating 导致「写入后立刻取消」闪回未设置
                 .onPreviewKeyEvent { ev ->
-                    if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    if (ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
-                        dispatchCenter(); true
-                    } else when (ev.key) {
-                        Key.Enter -> { dispatchCenter(); true }
-                        Key.Back -> { dismiss(); true }
-                        else -> false
+                    val isOkKey = ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+                        ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+                        ev.key == Key.Enter
+                    if (isOkKey) {
+                        // 2.62-12：唯一 OK 入口——KeyDown 由预览层分发一次；
+                        // KeyUp 直接吞掉，避免聚焦格 clickable 在 KeyUp 再触发一次（真机双写回退「未设置」）
+                        return@onPreviewKeyEvent when (ev.type) {
+                            KeyEventType.KeyDown -> { dispatchCenter(); true }
+                            KeyEventType.KeyUp -> true
+                            else -> false
+                        }
                     }
+                    if (ev.type == KeyEventType.KeyDown && ev.key == Key.Back) {
+                        dismiss(); true
+                    } else false
                 }
                 // 兼容既有遥控器 / 指针回归用例的定位 tag（同一个面板，不再有两个 Dialog）
                 .testTag("fourway_rating_dialog"),

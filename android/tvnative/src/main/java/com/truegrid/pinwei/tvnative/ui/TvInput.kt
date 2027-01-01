@@ -217,6 +217,12 @@ internal class TvFocusAnchorStore {
         _dialogOpen = false
         return target
     }
+
+    /** 2.62-10：进入/退出覆盖层时强制复位弹窗态，杜绝 dialogOpen 粘滞吞方向键 */
+    fun resetDialog() {
+        dialogAnchor = null
+        _dialogOpen = false
+    }
 }
 
 internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
@@ -236,9 +242,12 @@ fun Modifier.clickableTvRequester(
     enabled: Boolean = true,
     // liu 8249117616（2.49-8）：左栏栏目不得成为覆盖层返回锚点，否则账户页返回后焦点环落回「我的」
     rememberAnchor: Boolean = true,
+    // 2.62-2：显式焦点链场景由调用方注入统一 requester（与点击态共用同一焦点节点）
+    requester: FocusRequester? = null,
     onClick: () -> Unit,
 ): Modifier {
-    val requester = remember { FocusRequester() }
+    val fallbackRequester = remember { FocusRequester() }
+    val requester = requester ?: fallbackRequester
     val anchorStore = LocalTvFocusAnchor.current
     val pointerMode = LocalTvInputMode.current == TvInputMode.Pointer
     var focused by remember { mutableStateOf(false) }

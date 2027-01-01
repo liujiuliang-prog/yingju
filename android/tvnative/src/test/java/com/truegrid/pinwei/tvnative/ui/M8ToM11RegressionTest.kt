@@ -152,7 +152,9 @@ class M8ToM11RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_score").assertExists()
         rule.onNodeWithTag("filter_score_opt_6.0").assertExists()
-        rule.onNodeWithTag("filter_done_score").assertExists()
+        // 2.62-7：取消「完成」键，区间多选保持展开，底部改为返回提示
+        rule.onAllNodesWithTag("filter_done_score").assertCountEquals(0)
+        rule.onNodeWithTag("filter_back_hint").assertExists()
     }
 
     @Test
@@ -307,14 +309,16 @@ class M8ToM11RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithTag("filter_summary_year").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        rule.onNodeWithTag("filter_done_year").assertExists()
+        // 2.62-7：无独立「完成」键，改为返回提示；区间多选保持展开，点触发胶囊收起
+        rule.onAllNodesWithTag("filter_done_year").assertCountEquals(0)
+        rule.onNodeWithTag("filter_back_hint").assertExists()
         rule.onNodeWithTag("filter_year_opt_6").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_year").assertExists()
         rule.onNodeWithTag("filter_year_opt_10").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("2010年代 – 2023").assertExists()
-        rule.onNodeWithTag("filter_done_year").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("filter_summary_year").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_year").assertCountEquals(0)
 
@@ -322,7 +326,8 @@ class M8ToM11RegressionTest {
         rule.onNodeWithTag("filter_summary_score").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("9-10").assertExists()
-        rule.onNodeWithTag("filter_done_score").assertExists()
+        rule.onAllNodesWithTag("filter_done_score").assertCountEquals(0)
+        rule.onNodeWithTag("filter_back_hint").assertExists()
         rule.onNodeWithTag("filter_score_opt_6.0").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_score").assertExists()

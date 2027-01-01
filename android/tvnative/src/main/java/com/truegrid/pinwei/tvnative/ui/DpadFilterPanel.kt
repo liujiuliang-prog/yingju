@@ -70,7 +70,7 @@ internal data class FilterDimension(
     val singleSelect: Boolean,
     val onPick: (String) -> Unit,
     val hint: String? = null,
-    /** H2/H4：两端点区间维度需要连选两次，OK 后保持下拉展开，按「完成」或返回收起 */
+    /** H2/H4 + 2.62-7：两端点区间维度需要连选两次，OK 后保持下拉展开，按 BACK / 右键收起 */
     val keepDropdownAfterPick: Boolean = false,
 )
 
@@ -87,7 +87,10 @@ internal data class FilterDimension(
  * - H3：汇总胶囊按内容自适应宽度（`FlowRow`，单行优先、超宽自动换行），
  *   默认态显示维度名、已选态只显示值（不再显示「类型：」前缀），多选超过 2 项折叠为「前两项 +N」；
  *   换行后按视觉行列重算 `focusProperties(left/right/up/down)`，保证 D-pad 跨行不断链。
- * - H2/H4：两端点区间维度（年代/评分）OK 后保持下拉展开，下拉内提供「完成」按钮收起。
+ * - 2.62-6：下拉/就地选项按 FlowRow 实测坐标递推视觉行，↑↓ 支持跨行移焦（同行按列对齐，缺列取最近列），
+ *   首行 ↑、末行 ↓ 仍受 Focus Trap 约束；
+ * - 2.62-7：取消独立「完成」键，多选与区间维度选完保持展开，按 BACK / 鼠标右键 / 点触发胶囊收起即完成，
+ *   面板底部仅显示一行不可聚焦提示「按返回键完成选择」。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -114,7 +117,6 @@ internal fun CompactFilterBar(
     val optionRequesters = remember(active?.key, active?.options?.size) {
         List(active?.options?.size ?: 0) { FocusRequester() }
     }
-    val doneRequester = remember { FocusRequester() }
     val initialOption = remember(active?.key, active?.selectedValues, active?.options) {
         active?.options?.indexOfFirst { it.value in active.selectedValues }?.coerceAtLeast(0) ?: 0
     }
@@ -214,6 +216,53 @@ internal fun CompactFilterBar(
         }
         val newRows = grouped.map { g -> g.sortedBy { nextMap[it]?.first ?: 0f } }
         if (newRows.size != layoutRows.size || newRows != layoutRows) layoutRows = newRows
+    }
+
+    // 2.62-6：选项 FlowRow 视觉行列（下拉与非下拉共用），按实测 x/y 递推，支持 ↑↓ 换行移焦
+    val optionSig = active?.key to active?.options?.size
+    var optionPositions by remember(optionSig) { mutableStateOf<Map<Int, Pair<Float, Float>>>(emptyMap()) }
+    var optionRows by remember(optionSig) {
+        mutableStateOf<List<List<Int>>>(listOf((0 until (active?.options?.size ?: 0)).toList()))
+    }
+
+    fun recordOptionPosition(idx: Int, x: Float, y: Float) {
+        val prev = optionPositions[idx]
+        if (prev != null && kotlin.math.abs(prev.first - x) <= 1f && kotlin.math.abs(prev.second - y) <= 1f) return
+        val nextMap = optionPositions + (idx to (x to y))
+        optionPositions = nextMap
+        val sorted = nextMap.entries.sortedWith(
+            compareBy<Map.Entry<Int, Pair<Float, Float>>> { it.value.second }.thenBy { it.value.first },
+        )
+        val grouped = mutableListOf<MutableList<Int>>()
+        var rowTopY = Float.NaN
+        for (entry in sorted) {
+            if (grouped.isEmpty() || entry.value.second - rowTopY > 12f) {
+                grouped.add(mutableListOf(entry.key))
+                rowTopY = entry.value.second
+            } else {
+                grouped.last().add(entry.key)
+            }
+        }
+        val newRows = grouped.map { g -> g.sortedBy { nextMap[it]?.first ?: 0f } }
+        if (newRows.size != optionRows.size || newRows != optionRows) optionRows = newRows
+    }
+
+    fun optionHorizontal(currentIdx: Int, delta: Int): FocusRequester? {
+        val row = optionRows.firstOrNull { currentIdx in it } ?: return null
+        val target = row.getOrNull(row.indexOf(currentIdx) + delta) ?: return null
+        return optionRequesters.getOrNull(target)
+    }
+
+    fun optionVertical(currentIdx: Int, deltaRow: Int): FocusRequester? {
+        val rows = optionRows
+        val curRow = rows.indexOfFirst { currentIdx in it }
+        if (curRow < 0) return null
+        val next = rows.getOrNull(curRow + deltaRow)?.takeIf { it.isNotEmpty() } ?: return null
+        // 同行按列偏移对齐：目标列无项时取 x 坐标最近列
+        val curX = optionPositions[currentIdx]?.first ?: 0f
+        val target = next.minByOrNull { idx -> kotlin.math.abs((optionPositions[idx]?.first ?: 0f) - curX) }
+            ?: next.first()
+        return optionRequesters.getOrNull(target)
     }
 
     Box(
@@ -343,11 +392,17 @@ internal fun CompactFilterBar(
                             testTag = "filter_${active.key}_opt_${opt.value}",
                             modifier = Modifier
                                 .focusRequester(optionRequesters[optIdx])
+                                .onGloballyPositioned { coords ->
+                                    val p = coords.positionInParent()
+                                    recordOptionPosition(optIdx, p.x, p.y)
+                                }
                                 .focusProperties {
-                                    left = summaryRequesters[activeIdx].orCancel()
-                                    up = summaryRequesters[activeIdx].orCancel()
-                                    down = if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel
-                                    if (optIdx == active.options.lastIndex) right = FocusRequester.Cancel
+                                    left = optionHorizontal(optIdx, -1)?.orCancel() ?: FocusRequester.Cancel
+                                    right = optionHorizontal(optIdx, 1)?.orCancel() ?: FocusRequester.Cancel
+                                    up = optionVertical(optIdx, -1)?.orCancel()
+                                        ?: summaryRequesters[activeIdx].orCancel()
+                                    down = optionVertical(optIdx, 1)?.orCancel()
+                                        ?: (if (posterReady) posterRequester.orCancel() else FocusRequester.Cancel)
                                 },
                             onClick = { active.onPick(opt.value) },
                         )
@@ -360,8 +415,8 @@ internal fun CompactFilterBar(
         if (dropdownMode && active != null) {
             val density = LocalDensity.current
             val topPad = with(density) { summaryHeightPx.toDp() } + 6.dp
-            // 2.50-6：多选维度（题材/地区/语言/年代/评分等）逐个点击保持展开，按「完成」或 BACK 才收起；
-            // 单选维度（类型/排序/榜单等）确认一次即收起并还焦触发胶囊。
+            // 2.62-7：多选维度（题材/地区/语言/年代/评分等）逐个点选保持展开，
+            // 按 BACK / 鼠标右键 / 点触发胶囊收起即完成；单选维度（类型/排序/榜单等）确认一次即收起。
             val keepOpen = (active.keepDropdownAfterPick || !active.singleSelect) && active.options.isNotEmpty()
             Box(
                 Modifier
@@ -381,52 +436,47 @@ internal fun CompactFilterBar(
                     }
                     .testTag("filter_dropdown_${active.key}"),
             ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    active.options.forEachIndexed { optIdx, opt ->
-                        val isSel = opt.value in active.selectedValues
-                        FilterOptionChip(
-                            label = opt.label,
-                            isSel = isSel,
-                            testTag = "filter_${active.key}_opt_${opt.value}",
-                            modifier = Modifier
-                                .focusRequester(optionRequesters[optIdx])
-                                .focusProperties {
-                                    // Focus Trap：屏蔽跨维度与底层 D-pad，仅在选项集合内线性移动
-                                    left = if (optIdx == 0) FocusRequester.Cancel else optionRequesters[optIdx - 1].orCancel()
-                                    right = if (optIdx == active.options.lastIndex) {
-                                        if (keepOpen) doneRequester.orCancel() else FocusRequester.Cancel
-                                    } else optionRequesters[optIdx + 1].orCancel()
-                                    up = FocusRequester.Cancel
-                                    down = FocusRequester.Cancel
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        active.options.forEachIndexed { optIdx, opt ->
+                            val isSel = opt.value in active.selectedValues
+                            FilterOptionChip(
+                                label = opt.label,
+                                isSel = isSel,
+                                testTag = "filter_${active.key}_opt_${opt.value}",
+                                modifier = Modifier
+                                    .focusRequester(optionRequesters[optIdx])
+                                    .onGloballyPositioned { coords ->
+                                        val p = coords.positionInParent()
+                                        recordOptionPosition(optIdx, p.x, p.y)
+                                    }
+                                    .focusProperties {
+                                        // 2.62-6/7：Focus Trap 内按视觉行列换行移焦；
+                                        // 首行 ↑、末行 ↓、行首 ←、行末 → 一律 Cancel，无独立「完成」键
+                                        left = optionHorizontal(optIdx, -1)?.orCancel() ?: FocusRequester.Cancel
+                                        right = optionHorizontal(optIdx, 1)?.orCancel() ?: FocusRequester.Cancel
+                                        up = optionVertical(optIdx, -1)?.orCancel() ?: FocusRequester.Cancel
+                                        down = optionVertical(optIdx, 1)?.orCancel() ?: FocusRequester.Cancel
+                                    },
+                                // F1/F3：方向键只移动焦点，不触发选中；按 OK / 点击才确认
+                                onClick = {
+                                    active.onPick(opt.value)
+                                    // 2.62-7：多选/区间维度保持展开；清空项（全部/不限）仍单点生效并收起
+                                    if (!keepOpen || opt.value.isBlank()) collapse(toSummary = true)
                                 },
-                            // F1/F3：方向键只移动焦点，不触发选中；按 OK / 点击才确认并收起
-                            onClick = {
-                                active.onPick(opt.value)
-                                // H2/H4：两端点区间维度连选时保持展开（清空值时直接收起）
-                                if (!keepOpen || opt.value.isBlank()) collapse(toSummary = true)
-                            },
-                        )
+                            )
+                        }
                     }
-                    // H2/H4：区间多选完成后按「完成」收起下拉并还焦触发胶囊
-                    if (keepOpen) {
-                        FilterOptionChip(
-                            label = opt("done"),
-                            isSel = false,
-                            testTag = "filter_done_${active.key}",
-                            modifier = Modifier
-                                .focusRequester(doneRequester)
-                                .focusProperties {
-                                    left = optionRequesters.last().orCancel()
-                                    right = FocusRequester.Cancel
-                                    up = FocusRequester.Cancel
-                                    down = FocusRequester.Cancel
-                                },
-                            onClick = { collapse(toSummary = true) },
-                        )
-                    }
+                    // 2.62-7：仅提示、不进焦点链、不设可聚焦控件
+                    Text(
+                        text = opt("filter_back_hint"),
+                        color = TvSpec.Dim,
+                        fontSize = fs(14f),
+                        modifier = Modifier.testTag("filter_back_hint"),
+                    )
                 }
             }
         }

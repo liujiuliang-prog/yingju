@@ -98,6 +98,15 @@ class MainViewModel : ViewModel() {
     private val _likedPeople = MutableStateFlow<Pair<List<String>, List<String>>>(emptyList<String>() to emptyList())
     val likedPeople: StateFlow<Pair<List<String>, List<String>>> = _likedPeople
 
+    /** 2.62-15：画像/标记加载失败的错误文案（非静默；推荐页据此给错误态 + 重试） */
+    private val _tasteError = MutableStateFlow<String?>(null)
+    val tasteError: StateFlow<String?> = _tasteError
+
+    /** 2.62-8：喜欢影人的真实头像与 id（仅来自后端 photo / 人物搜索，不编造；按姓名索引） */
+    data class LikedPersonMeta(val photo: String? = null, val pid: String? = null)
+    private val _likedPeopleMeta = MutableStateFlow<Map<String, LikedPersonMeta>>(emptyMap())
+    val likedPeopleMeta: StateFlow<Map<String, LikedPersonMeta>> = _likedPeopleMeta
+
     // ---------- 阶段 C：搜索 / 发现 / 榜单 / 库共用 ----------
     private val _browse = MutableStateFlow(BrowseState())
     val browse: StateFlow<BrowseState> = _browse
@@ -421,8 +430,8 @@ class MainViewModel : ViewModel() {
                 _pair.value = PairState(code = info.code, expiresIn = info.expiresIn)
                 startPolling(info.code)
             } catch (e: Exception) {
-                // 030：网络异常统一中文大白话，不裸露英文堆栈
-                _pair.value = PairState(error = ApiClient.friendlyError(e))
+                // 030 / 2.62-9：登录场景保留登录文案，不裸露英文堆栈
+                _pair.value = PairState(error = ApiClient.friendlyLoginError(e))
             }
         }
     }
@@ -746,12 +755,25 @@ class MainViewModel : ViewModel() {
     /** 后端策展原始行（未端上重排），供推荐页切换排序时即时重排、无需重拉网络 */
     private var rawHomeRows: List<ContentRow> = emptyList()
 
+    /** 2.62-15：按类别缓存已成功获取的推荐行，切到空类别后切回仍可立即看到 */
+    private val recoRowsByKind = mutableMapOf<String, Pair<List<ContentRow>, Map<String, Int>>>()
+
     /** M8：无偏好时清空推荐态，不请求策展 24 部，交由空态引导 */
     internal fun clearHomeForNoPreference() {
         rawHomeRows = emptyList()
+        recoRowsByKind.clear()
+        _tasteError.value = null
         curatedSeen.clear()
         lastRecoSignature = ""
         _home.value = HomeState(loading = false, rows = emptyList())
+    }
+
+    /** 2.62-15：画像加载失败后的显式重试入口 */
+    fun retryLoadTaste() {
+        viewModelScope.launch {
+            loadTaste()
+            if (hasRecommendPreference()) loadHome()
+        }
     }
 
     fun loadHome() {
@@ -795,6 +817,7 @@ class MainViewModel : ViewModel() {
                         listOf(ContentRow(title = title, items = gated, key = "reco_$kind", offset = batch))
                     } else emptyList()
                     rawHomeRows = rows
+                    recoRowsByKind[kind] = rows to res.bucketCounts
                     val sort = _home.value.recoSort
                     // 2.59-5：换一批若命中缓存/相同 exclude 导致返回同一批，端上自动再推进一次 batch，
                     // 确保用户每次「换一批」都确有不同条目（最多补拉 2 次，避免死循环）
@@ -830,9 +853,19 @@ class MainViewModel : ViewModel() {
         if (kind !in RECO_KINDS.map { it.first }) return
         val cur = _home.value
         if (cur.recoKind == kind) return
-        // 焦点安全：不清空 rows，避免 RecommendContent 整块卸载销毁当前焦点节点 →
-        // 焦点回落到左栏首项「趋势」并触发 onTab(Trend) 意外跳页。
-        _home.value = cur.copy(recoKind = kind, recoBatch = 0, loading = true, error = null)
+        // 2.62-15：切类别优先回填该类别缓存（切回电影/电视剧即见），同时保持 rows 不清空，
+        // 避免 RecommendContent 卸载导致焦点落回左栏「趋势」触发跳页。
+        val cached = recoRowsByKind[kind]
+        _home.value = cur.copy(
+            recoKind = kind,
+            recoBatch = 0,
+            loading = true,
+            error = null,
+            // 有该类别缓存优先显示；无缓存时保留旧 rows，避免加载瞬间内容节点卸载
+            rows = sortRecoRows(cached?.first ?: cur.rows, cur.recoSort),
+            bucketCounts = cached?.second ?: cur.bucketCounts,
+            switchingKey = "",
+        )
         loadHome()
     }
 
@@ -895,28 +928,55 @@ class MainViewModel : ViewModel() {
             if (hadPref) resetRecoSeenAndReload()
             return UserTaste()
         }
+        try {
         val marks = ApiClient.marksFull(token, uid)
         val marksMap = marks.associateBy { it.work.itemKey }
         val profile = ApiClient.tasteProfile(token)
         val up = ApiClient.userProfile(token)
         val taste = UserTaste.build(profile, up, marks)
+        val metaMap = mutableMapOf<String, LikedPersonMeta>()
         fun names(key: String): List<String> {
             val arr = profile?.optJSONObject("spoken_likes")?.optJSONArray(key) ?: return emptyList()
             return (0 until arr.length()).mapNotNull { i ->
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                val n = o.optString("name").ifBlank { o.optString("id") }
-                n.takeIf { it.isNotBlank() }
+                val n = o.optString("name").ifBlank { o.optString("id") }.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                // 2.62-8：后端补齐 {name,photo,id} 时直接消费真实头像与 id；id 等于 name 时不当 pid
+                val photo = o.optString("photo").ifBlank { o.optString("image") }.ifBlank { null }
+                val rawPid = (o.opt("id") as? Number)?.toString()
+                    ?: o.optString("id").ifBlank { o.optString("person_id") }.ifBlank { o.optString("tmdb_id") }
+                val pid = rawPid.takeUnless { it.isNullOrBlank() || it.equals(n, ignoreCase = true) }
+                if (photo != null || pid != null) {
+                    val prev = metaMap[n]
+                    metaMap[n] = LikedPersonMeta(photo ?: prev?.photo, pid ?: prev?.pid)
+                }
+                n
             }
         }
         val liked = names("actors") to names("directors")
+        _likedPeopleMeta.value = metaMap
+        // 2.62-8：画像未带 photo 时，异步用真实人物搜索按姓名精确匹配补头像/id；失败静默降级首字占位
+        val missingPhotos = (liked.first + liked.second).distinct().filter { metaMap[it]?.photo.isNullOrBlank() }
+        if (missingPhotos.isNotEmpty()) {
+            viewModelScope.launch {
+                val resolved = ApiClient.resolveLikedPersonMetas(missingPhotos)
+                if (resolved.isNotEmpty()) _likedPeopleMeta.value = _likedPeopleMeta.value + resolved
+            }
+        }
         // 2.59-5：画像 / 标记 / 喜欢影人发生变化时，清 curatedSeen 与 recoExclude 立即重载
         val changed = _taste.value != taste || _myMarks.value != marksMap || _likedPeople.value != liked
         // R27：详情页评价/观看胶囊回显数据源（与库页同源）
         _myMarks.value = marksMap
         _taste.value = taste
         _likedPeople.value = liked
+        _tasteError.value = null
         if (changed) resetRecoSeenAndReload()
         return taste
+        } catch (e: Exception) {
+            // 2.62-15：不得静默吞掉；记录错误供推荐页显示「加载失败 + 重试」，并保留已有推荐
+            _tasteError.value = ApiClient.friendlyError(e)
+            return _taste.value ?: UserTaste()
+        }
     }
 
     private var cachedPersonLevel: Map<String, Int> = emptyMap()
@@ -1324,6 +1384,8 @@ class MainViewModel : ViewModel() {
                 _auth.value = AuthState(user = user, token = token)
             }
             cachedPersonLevel = emptyMap()
+            _tasteError.value = null
+            // 2.62-15：session 刷新后强制重载 taste/marks（内部已捕获错误并落 tasteError）
             runCatching { loadTaste() }
             // 2.50-4：口味测试提交会把 spoken_likes 写入 mark；同步刷新库页/详情标记，避免「喜欢未入库」
             // 2.59-5：loadTaste() 已清记账并重载首页，无需再重复拉一次

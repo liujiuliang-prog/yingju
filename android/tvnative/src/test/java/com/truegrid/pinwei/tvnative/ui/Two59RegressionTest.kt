@@ -28,12 +28,17 @@ class Two59RegressionTest {
         assertTrue(rail.contains("onClick = { onConfirm(tab) }"))
 
         val scaffold = src("ui/MainScaffold.kt")
-        assertTrue(scaffold.contains("RailTab.AccountHelp -> MeHomeContent("))
+        // 2.62-3：「我的」移焦即切右侧呈现 MeScreen 本体（9 项），删除两按钮摘要页 MeHomeContent
+        assertTrue(scaffold.contains("RailTab.AccountHelp -> MeScreen("))
+        assertTrue(scaffold.contains("embeddedInHome = true"))
         assertTrue(scaffold.contains("anchorStore.rememberAnchor(contentRequester)"))
-        assertTrue(scaffold.contains("private fun MeHomeContent("))
+        assertFalse(scaffold.contains("private fun MeHomeContent("))
 
         val activity = src("MainActivity.kt")
-        assertTrue(activity.contains("if (tab == RailTab.AccountHelp) push(Screen.Account) else currentTab = tab"))
+        // 2.62-4：左栏切换/确认栏目只切右侧内容，不再 push 账户覆盖层
+        assertTrue(activity.contains("onTab = { tab -> currentTab = tab }"))
+        assertTrue(activity.contains("onConfirm = { tab -> currentTab = tab }"))
+        assertFalse(activity.contains("push(Screen.Account)"))
     }
 
     @Test

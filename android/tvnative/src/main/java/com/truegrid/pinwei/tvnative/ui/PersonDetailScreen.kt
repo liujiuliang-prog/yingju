@@ -5,7 +5,6 @@ package com.truegrid.pinwei.tvnative.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -32,7 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusProperties
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -116,15 +118,36 @@ private fun PersonContent(
     LaunchedEffect(Unit) {
         anchorFocus(backReq, isFocused = { backFocused.value }, attempts = 16, intervalMs = 40L)
     }
+    val rows = listOf(
+        t("person_works_movie") to detail.movies,
+        t("person_works_series") to detail.series,
+        t("person_works_variety") to detail.variety,
+    ).filter { it.second.isNotEmpty() }
+    // 2.62-2：显式焦点链 requester 矩阵，避免 focusGroup 的隐式就近焦点在 LazyRow/LazyColumn 交界断链
+    val rowsSignature = rows.joinToString("|") { (title, works) -> title + ":" + works.joinToString(",") { it.itemKey } }
+    val rowRequesters = remember(rowsSignature) {
+        rows.map { (_, works) -> List(works.size) { FocusRequester() } }
+    }
+    val firstWorkReq = rowRequesters.firstOrNull()?.firstOrNull()
+
     Column(Modifier.fillMaxSize()) {
-        // 顶部：返回 + 姓名
+        // 顶部：返回 + 姓名（↓ 必然进入第一行首卡，↑/←/→ 收紧到 Focus Trap）
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TvButton(
-                t("back"),
-                onClick = onBack,
-                focusRequester = backReq,
-                onFocusChanged = { backFocused.value = it },
-            )
+            Box(
+                Modifier.focusProperties {
+                    up = FocusRequester.Cancel
+                    down = firstWorkReq.orCancel()
+                    left = FocusRequester.Cancel
+                    right = FocusRequester.Cancel
+                },
+            ) {
+                TvButton(
+                    t("back"),
+                    onClick = onBack,
+                    focusRequester = backReq,
+                    onFocusChanged = { backFocused.value = it },
+                )
+            }
             Spacer(Modifier.width(20.dp))
             Text(detail.name.ifBlank { fallbackName }, color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
         }
@@ -170,22 +193,16 @@ private fun PersonContent(
 
         Spacer(Modifier.height(20.dp))
 
-        // 代表作三行
-        val rows = listOf(
-            t("person_works_movie") to detail.movies,
-            t("person_works_series") to detail.series,
-            t("person_works_variety") to detail.variety,
-        ).filter { it.second.isNotEmpty() }
-
+        // 代表作三行：↑↓ 按列对齐跨行、首行 ↑ 回「返回」、末行 ↓ 与行首 ←/行尾 → 聚焦陷阱
         if (rows.isEmpty()) {
             Text(t("person_no_works"), color = TvSpec.Dim, fontSize = fs(20f))
         } else {
             androidx.compose.foundation.lazy.LazyColumn(
-                modifier = Modifier.fillMaxSize().focusGroup(),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
-                items(rows, key = { it.first }) { (title, works) ->
+                itemsIndexed(rows, key = { _, pair -> pair.first }) { rowIdx, (title, works) ->
                     Column {
                         Text(title, color = TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
@@ -193,7 +210,29 @@ private fun PersonContent(
                             horizontalArrangement = Arrangement.spacedBy(TvSpec.CardSpacing),
                             contentPadding = PaddingValues(vertical = 4.dp),
                         ) {
-                            items(works, key = { it.itemKey }) { work -> PersonWorkCard(work, onClick = { onOpenWork(work) }) }
+                            itemsIndexed(works, key = { _, work -> work.itemKey }) { colIdx, work ->
+                                val upReq = if (rowIdx == 0) {
+                                    backReq
+                                } else {
+                                    rowRequesters[rowIdx - 1].getOrNull(colIdx)
+                                        ?: rowRequesters[rowIdx - 1].firstOrNull()
+                                        ?: backReq
+                                }
+                                val downReq = rowRequesters.getOrNull(rowIdx + 1)?.let { nextRow ->
+                                    nextRow.getOrNull(colIdx) ?: nextRow.firstOrNull()
+                                }
+                                PersonWorkCard(
+                                    work = work,
+                                    onClick = { onOpenWork(work) },
+                                    requester = rowRequesters[rowIdx][colIdx],
+                                    focusProperties = {
+                                        up = upReq.orCancel()
+                                        down = downReq.orCancel()
+                                        left = rowRequesters[rowIdx].getOrNull(colIdx - 1).orCancel()
+                                        right = rowRequesters[rowIdx].getOrNull(colIdx + 1).orCancel()
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -203,17 +242,24 @@ private fun PersonContent(
 }
 
 @Composable
-private fun PersonWorkCard(work: WorkItem, onClick: () -> Unit) {
+private fun PersonWorkCard(
+    work: WorkItem,
+    onClick: () -> Unit,
+    requester: FocusRequester? = null,
+    focusProperties: (FocusProperties.() -> Unit)? = null,
+) {
     var focused by remember { mutableStateOf(false) }
+    var cardModifier = Modifier
+        .width(150.dp)
+        .clip(RoundedCornerShape(10.dp))
+        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+        .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+        .background(TvSpec.Card, RoundedCornerShape(10.dp))
+        .onFocusChanged { focused = it.isFocused }
+    if (focusProperties != null) cardModifier = cardModifier.focusProperties(focusProperties)
     Column(
-        Modifier
-            .width(150.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
-            .background(TvSpec.Card, RoundedCornerShape(10.dp))
-            .onFocusChanged { focused = it.isFocused }
-            .clickableTvRequester(onClick = onClick)
+        cardModifier
+            .clickableTvRequester(requester = requester, onClick = onClick)
             .padding(8.dp),
     ) {
         Box(

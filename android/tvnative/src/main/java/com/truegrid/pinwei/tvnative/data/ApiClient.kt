@@ -63,10 +63,14 @@ object ApiClient {
                 if (!retryOnIo) throw e
                 delay(250)
                 block()
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                delay(250)
+                block()
             }
         }
 
-    private class RetryableServerException(val code: Int, msg: String) : RuntimeException(msg)
+    /** 2.62-9：5xx 瞬时故障异常类型开放给同模块单测 */
+    internal class RetryableServerException(val code: Int, msg: String) : RuntimeException(msg)
 
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
     private suspend fun getJson(path: String): JSONObject = retryOnceOnTransient {
@@ -130,12 +134,25 @@ object ApiClient {
     class ApiException(val serverMessage: String, val code: Int) : RuntimeException(serverMessage)
 
     /**
-     * 030：底层网络异常 → 大白话中文（绝不把英文堆栈裸露到 TV 登录页）。
-     * 设计书"大白话文案"铁律：用户只需知道"连不上、怎么办"，不需要看到堆栈。
+     * 2.62-9：通用（非登录）错误 → 大白话中文。5xx / 超时不再误显示「登录遇到问题」，
+     * 猜片等非登录场景一律中性可重试文案；绝不裸露英文堆栈。
      */
     fun friendlyError(e: Throwable): String = when (e) {
         is ApiException -> e.serverMessage          // 后端明确返回的中文 error，原样透传
+        is RetryableServerException -> "服务器忙，请按重试"
+        is java.net.SocketTimeoutException -> "加载超时，请按重试"
+        is kotlinx.coroutines.TimeoutCancellationException -> "加载超时，请按重试"
+        is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
+        is java.io.IOException -> "网络连接中断，请按重试"
+        else -> "出了点问题，请稍后再试"
+    }
+
+    /** 030 / 2.62-9：登录页专属文案，仅登录/配对流程使用，避免污染猜片等列表页 */
+    fun friendlyLoginError(e: Throwable): String = when (e) {
+        is ApiException -> e.serverMessage
+        is RetryableServerException -> "服务器忙，请稍后再试（可再按一次登录）"
         is java.net.SocketTimeoutException -> "连不上服务器，网络超时了，请检查网络后再按登录重试"
+        is kotlinx.coroutines.TimeoutCancellationException -> "连不上服务器，网络超时了，请检查网络后再按登录重试"
         is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
         is java.io.IOException -> "网络连接中断，请检查网络后再按登录重试"
         else -> "登录遇到问题，请稍后再试（可再按一次登录）"
@@ -161,9 +178,9 @@ object ApiClient {
                 val d = postJson("/v1/auth/login", body)
                 AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
             } catch (e: ApiException) {
-                AuthResult(error = friendlyError(e))
+                AuthResult(error = friendlyLoginError(e))
             } catch (e: Exception) {
-                AuthResult(error = friendlyError(e))
+                AuthResult(error = friendlyLoginError(e))
             }
         }
 
@@ -189,9 +206,9 @@ object ApiClient {
             val d = postJson("/v1/auth/register", body)
             AuthResult(token = d.optString("token").takeIf { it.isNotBlank() }, user = parseUser(d))
             } catch (e: ApiException) {
-                AuthResult(error = friendlyError(e))
+                AuthResult(error = friendlyLoginError(e))
             } catch (e: Exception) {
-                AuthResult(error = friendlyError(e))
+                AuthResult(error = friendlyLoginError(e))
             }
         }
 
@@ -394,12 +411,17 @@ object ApiClient {
             CuratedResult(parseItems(d.optJSONArray("items")), counts)
         } else {
             val channel = if (kind == "anime") "anime" else "variety"
+            // 2.62-16：variety/anime 与 movie/tv 同口径下推硬约束（后端 filter/query 认 regions/langTags 数组）
+            val regs = region.split(",").map { it.trim() }.filter { it.isNotBlank() && it != "all" }
+            val langs = langTags.split(",").map { it.trim() }.filter { it.isNotBlank() && it != "all" }
             val body = JSONObject().apply {
                 put("lang", lang)
                 put("channel", channel)
                 put("sort", "hot")
                 put("offset", batch * 24)
                 put("limit", 60)
+                if (regs.isNotEmpty()) put("regions", JSONArray(regs))
+                if (langs.isNotEmpty()) put("langTags", JSONArray(langs))
             }
             val d = postJson("/v1/filter/query", body, retryOnIo = true)
             val exSet = exclude.map { kotlin.math.abs(it.toLong()) }.toSet()
@@ -485,6 +507,37 @@ object ApiClient {
             val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
             parsePersons(arr)
         }
+
+    /**
+     * 2.62-8：为「喜欢的明星/导演」按真实姓名精确匹配解析头像与 person id。
+     * 仅消费 /v1/person/search 真实结果；模糊命中、失败、超时一律不写入，绝不编造头像。
+     * 单人失败隔离，不阻塞列表渲染。
+     */
+    suspend fun resolveLikedPersonMetas(
+        names: List<String>,
+        lang: String = uiLang,
+    ): Map<String, MainViewModel.LikedPersonMeta> = withContext(Dispatchers.IO) {
+        if (names.isEmpty()) return@withContext emptyMap()
+        val out = mutableMapOf<String, MainViewModel.LikedPersonMeta>()
+        names.take(20).forEach { name ->
+            val key = name.trim()
+            if (key.isBlank()) return@forEach
+            try {
+                val d = getJson("/v1/person/search?q=${enc(key)}&limit=8&lang=$lang")
+                val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
+                val hit = parsePersons(arr).firstOrNull { it.name.trim().equals(key, ignoreCase = true) }
+                if (hit != null && (!hit.image.isNullOrBlank() || hit.id.isNotBlank())) {
+                    out[key] = MainViewModel.LikedPersonMeta(
+                        photo = hit.image?.takeIf { it.isNotBlank() },
+                        pid = hit.id.takeIf { it.isNotBlank() },
+                    )
+                }
+            } catch (_: Exception) {
+                // 单人解析失败静默降级为名字/首字占位
+            }
+        }
+        out
+    }
 
     /** R52：兼收线上 /v1/person/search 结构（tmdb_id / profile / known_for[]） */
     internal fun parsePersons(arr: JSONArray?): List<PersonHit> {
@@ -1330,14 +1383,33 @@ object ApiClient {
      * 避免失败被静默吞成空候选、直接落到「提交（0）」的完成页假象。
      */
     suspend fun tasteCandidatesResult(body: JSONObject): Pair<JSONObject?, String?> = withContext(Dispatchers.IO) {
-        try {
-            val d = postJson("/v1/taste/candidates", body)
-            if (d.has("error")) {
-                null to d.optString("error").ifBlank { "候选暂时没能加载" }
-            } else d to null
-        } catch (e: Exception) {
-            null to friendlyError(e)
+        // 2.62-9：5xx / 超时在底层已有一次重试，这里再做最多 2 次指数退避（250ms / 500ms），
+        // 仍失败才落错误态；登录类异常绝不透传登录文案。
+        var attempt = 0
+        while (true) {
+            try {
+                val d = postJson("/v1/taste/candidates", body)
+                if (d.has("error")) {
+                    return@withContext null to d.optString("error").ifBlank { "候选暂时没能加载" }
+                }
+                return@withContext d to null
+            } catch (e: RetryableServerException) {
+                if (attempt >= 2) return@withContext null to friendlyError(e)
+                delay(250L * (1L shl attempt))
+                attempt++
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                if (attempt >= 2) return@withContext null to friendlyError(e)
+                delay(250L * (1L shl attempt))
+                attempt++
+            } catch (e: java.net.SocketTimeoutException) {
+                if (attempt >= 2) return@withContext null to friendlyError(e)
+                delay(250L * (1L shl attempt))
+                attempt++
+            } catch (e: Exception) {
+                return@withContext null to friendlyError(e)
+            }
         }
+        @Suppress("UNREACHABLE_CODE") null to friendlyError(IllegalStateException())
     }
 
     /** 提交口味测试画像；返回 ok / calibrated=1，后端同步写 L1 标记并使推荐库失效 */

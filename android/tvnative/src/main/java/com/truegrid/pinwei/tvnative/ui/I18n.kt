@@ -664,6 +664,9 @@ object I18n {
         "guess_series" to listOf("我猜你喜欢的电视剧", "我猜你喜歡的電視劇", "Series picked for you", "あなたへのドラマ", "당신을 위한 드라마"),
         "guess_variety" to listOf("我猜你喜欢的综艺", "我猜你喜歡的綜藝", "Variety picked for you", "あなたへのバラエティ", "당신을 위한 예능"),
         "guess_anime" to listOf("我猜你喜欢的动画", "我猜你喜歡的動畫", "Anime picked for you", "あなたへのアニメ", "당신을 위한 애니"),
+        // ---- 2.62-15 推荐空态与画像错误分层 ----
+        "reco_kind_empty" to listOf("当前类别暂无推荐内容，可切换其他类型查看", "目前類別暫無推薦內容，可切換其他類型查看", "No picks in this category yet — try another type", "このカテゴリのおすすめはまだありません。別の種類をお試しください", "이 카테고리에는 아직 추천이 없습니다. 다른 유형을 선택해 보세요"),
+        "reco_taste_failed" to listOf("偏好加载失败，请重试", "偏好載入失敗，請重試", "Failed to load your preferences — retry", "好みの読み込みに失敗しました。再試行してください", "취향 정보를 불러오지 못했습니다. 다시 시도하세요"),
         // ---- 作品元信息（Models 渲染层） ----
         "minute_unit" to listOf("分钟", "分鐘", "min", "分", "분"),
         "score_src_douban" to listOf("豆瓣", "豆瓣", "Douban", "豆瓣", "더우반"),
@@ -1067,6 +1070,7 @@ object I18n {
 object I18nOptions {
     private val zh = mapOf(
         "all" to "全部", "all_lang" to "全部语言", "any" to "不限", "done" to "完成",
+        "filter_back_hint" to "按返回键完成选择",
         "type_movie" to "电影", "type_series" to "电视剧", "type_variety" to "综艺", "type_anime" to "动画",
         "sort_match" to "匹配度", "sort_hot" to "热度", "sort_rating" to "评分", "sort_year" to "新旧", "sort_default" to "默认",
         "region_huayu" to "华语区", "region_us" to "美加", "region_eu" to "欧洲", "region_jp" to "日本",
@@ -1095,6 +1099,7 @@ object I18nOptions {
     )
     private val hant = mapOf(
         "all" to "全部", "all_lang" to "全部語言", "any" to "不限", "done" to "完成",
+        "filter_back_hint" to "按返回鍵完成選擇",
         "type_movie" to "電影", "type_series" to "電視劇", "type_variety" to "綜藝", "type_anime" to "動畫",
         "sort_match" to "匹配度", "sort_hot" to "熱度", "sort_rating" to "評分", "sort_year" to "新舊", "sort_default" to "預設",
         "region_huayu" to "華語區", "region_us" to "美加", "region_eu" to "歐洲", "region_jp" to "日本",
@@ -1123,6 +1128,7 @@ object I18nOptions {
     )
     private val en = mapOf(
         "all" to "All", "all_lang" to "All Languages", "any" to "Any", "done" to "Done",
+        "filter_back_hint" to "Press Back to finish",
         "type_movie" to "Movies", "type_series" to "Series", "type_variety" to "Variety", "type_anime" to "Anime",
         "sort_match" to "Match", "sort_hot" to "Popular", "sort_rating" to "Rating", "sort_year" to "Newest", "sort_default" to "Default",
         "region_huayu" to "Chinese", "region_us" to "US & Canada", "region_eu" to "Europe", "region_jp" to "Japan",
@@ -1151,6 +1157,7 @@ object I18nOptions {
     )
     private val ja = mapOf(
         "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし", "done" to "完了",
+        "filter_back_hint" to "戻るキーで選択を完了",
         "type_movie" to "映画", "type_series" to "ドラマ", "type_variety" to "バラエティ", "type_anime" to "アニメ",
         "sort_match" to "マッチ度", "sort_hot" to "人気", "sort_rating" to "評価", "sort_year" to "新しい順", "sort_default" to "デフォルト",
         "region_huayu" to "華語圏", "region_us" to "米加", "region_eu" to "欧州", "region_jp" to "日本",
@@ -1179,6 +1186,7 @@ object I18nOptions {
     )
     private val ko = mapOf(
         "all" to "전체", "all_lang" to "전체 언어", "any" to "전체", "done" to "완료",
+        "filter_back_hint" to "뒤로 키로 선택 완료",
         "type_movie" to "영화", "type_series" to "드라마", "type_variety" to "예능", "type_anime" to "애니",
         "sort_match" to "매칭도", "sort_hot" to "인기", "sort_rating" to "평점", "sort_year" to "최신순", "sort_default" to "기본",
         "region_huayu" to "중화권", "region_us" to "미·캐", "region_eu" to "유럽", "region_jp" to "일본",

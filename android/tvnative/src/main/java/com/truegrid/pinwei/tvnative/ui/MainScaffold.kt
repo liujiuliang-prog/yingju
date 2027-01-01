@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truegrid.pinwei.tvnative.data.MainViewModel
 import com.truegrid.pinwei.tvnative.data.WorkItem
+import kotlinx.coroutines.launch
 
 /**
  * 主框架（R70 栏目顺序 + R61/R67/R72 焦点与布局重排）：
@@ -67,8 +69,11 @@ fun MainScaffold(
     onOpenTasteQuiz: () -> Unit = {},
     /** F4：库页游客态「登录 / 注册」→ 账号密码表单（与扫码登录并列） */
     onPasswordLogin: () -> Unit = {},
+    /** 2.62-3：嵌入 Home 的「我的」9 项内仍需可达的覆盖层入口 */
+    onChangePassword: () -> Unit = {},
 ) {
     val auth by vm.auth.collectAsState()
+    val scope = rememberCoroutineScope()
     val railRequester = remember { FocusRequester() }
     val contentRequester = remember { FocusRequester() }
     val railFocused = remember { mutableStateOf(false) }
@@ -90,9 +95,14 @@ fun MainScaffold(
                 // 2.59-1：焦点移入任意栏目（含「我的」）一律只切右侧内容，绝不 push 覆盖层
                 onTab = onTab,
                 onConfirm = { tab ->
-                    // 2.49-8 / 2.59-1：从「我的」按 OK 进入账号详情前，把返回锚点定在「我的」内容区首元素
-                    // （不是左栏栏位），返回后焦点落回内容区，不触发再次 push，杜绝闪回。
-                    if (tab == RailTab.AccountHelp) anchorStore.rememberAnchor(contentRequester)
+                    // 2.62-3：左栏「我的」OK 直接聚焦右侧 9 项首项（仍不 push 覆盖层）；
+                    // 其余栏目 OK 保持仅确认栏目。
+                    if (tab == RailTab.AccountHelp) {
+                        anchorStore.rememberAnchor(contentRequester)
+                        scope.launch {
+                            anchorFocus(contentRequester, attempts = 12, intervalMs = 40L)
+                        }
+                    }
                     onConfirm(tab)
                 },
                 railRequester = railRequester,
@@ -131,12 +141,20 @@ fun MainScaffold(
                     railRequester = railRequester,
                     contentRequester = contentRequester,
                 )
-                RailTab.AccountHelp -> MeHomeContent(
+                // 2.62-3：「我的」移焦即切右侧直接呈现 MeScreen 本体（固定 9 项 + 偏好测试入口），
+                // 删除 MeHomeContent 两按钮摘要页；左栏 OK 仅确认栏目，不再 push 覆盖层。
+                RailTab.AccountHelp -> MeScreen(
+                    vm = vm,
                     auth = auth,
+                    onBack = {},
+                    onChangePassword = onChangePassword,
+                    onOpenInfo = onOpenInfo,
+                    onScanLogin = onScanLogin,
+                    onPasswordLogin = onPasswordLogin,
+                    onOpenTasteQuiz = onOpenTasteQuiz,
+                    embeddedInHome = true,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
-                    onOpenAccount = { onConfirm(RailTab.AccountHelp) },
-                    onOpenTasteQuiz = onOpenTasteQuiz,
                 )
                 RailTab.Search -> SearchScreen(
                     vm = vm,
@@ -154,84 +172,3 @@ fun MainScaffold(
     }
 }
 
-/**
- * 2.59-1：「我的」普通内容页（不再由左栏焦点移入直接 push 覆盖层）。
- * - 焦点移入左栏「我的」即显示本页；按 → 落到首个按钮（contentRequester），按 ← / ↑ 回到左栏当前项，
- *   左右焦点链双向闭环，切换瞬间不残留另一个焦点环；
- * - 按 OK 在左栏「我的」或在内容页「账号信息」按钮进入账号详情覆盖层；
- * - 覆盖层返回锚点已定在本页首元素，还焦不落在左栏栏位，杜绝闪回。
- */
-@Composable
-private fun MeHomeContent(
-    auth: com.truegrid.pinwei.tvnative.data.AuthState,
-    railRequester: FocusRequester,
-    contentRequester: FocusRequester,
-    onOpenAccount: () -> Unit,
-    onOpenTasteQuiz: () -> Unit,
-) {
-    val firstReq = remember { FocusRequester() }
-    val secondReq = remember { FocusRequester() }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = TvSpec.SafeHorizontal, vertical = TvSpec.SafeVertical),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Text(t("me_title"), color = TvSpec.Text, fontSize = fs(30f), fontWeight = FontWeight.Bold)
-        val who = auth.user?.username
-        Text(
-            if (who.isNullOrBlank()) t("reco_guest_hint") else who,
-            color = TvSpec.Dim,
-            fontSize = fs(18f),
-            maxLines = 2,
-        )
-        Spacer(Modifier.height(4.dp))
-        MeHomeButton(
-            text = t("me_account_info"),
-            focusRequester = firstReq,
-            attachContentRequester = contentRequester,
-            modifier = Modifier.focusProperties {
-                left = railRequester.orCancel()
-                up = railRequester.orCancel()
-                down = secondReq.orCancel()
-            },
-            onClick = onOpenAccount,
-        )
-        MeHomeButton(
-            text = t("taste_quiz_title"),
-            focusRequester = secondReq,
-            modifier = Modifier.focusProperties {
-                left = railRequester.orCancel()
-                up = firstReq.orCancel()
-            },
-            onClick = onOpenTasteQuiz,
-        )
-    }
-}
-
-@Composable
-private fun MeHomeButton(
-    text: String,
-    focusRequester: FocusRequester,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    attachContentRequester: FocusRequester? = null,
-) {
-    var focused by remember { mutableStateOf(false) }
-    var mod = modifier
-        .background(TvSpec.Card, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-        .border(
-            width = if (focused) 2.dp else 1.dp,
-            color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-        )
-        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-        .padding(horizontal = 24.dp, vertical = 14.dp)
-    if (attachContentRequester != null) mod = mod.focusRequester(attachContentRequester)
-    mod = mod.focusRequester(focusRequester)
-        .onFocusChanged { focused = it.isFocused }
-        .clickableTvRequester(onClick = onClick)
-    Box(mod, contentAlignment = Alignment.Center) {
-        Text(text, color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(22f), fontWeight = FontWeight.Bold)
-    }
-}

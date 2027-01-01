@@ -73,6 +73,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val lang = LocalUiLang.current
     val auth by vm.auth.collectAsState()
+    val myMarks by vm.myMarks.collectAsState()
     val token = auth.token.orEmpty()
     val isRetake = auth.user?.calibrated == true
     // 1 性别 / 2 年龄 / 3 题材 / 4 产地 / 5 输入 / 6 猜片
@@ -115,6 +116,17 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val labelLoginHint = t("mark_login_hint")
     val labelRetry = t("retry")
 
+    /** 2.62-11：已标记（四态 + 看过）与自填喜欢影片合并进 excluded_ids，候选不得含已标记作品 */
+    fun excludedIds(): List<Int> {
+        val out = LinkedHashSet<Int>()
+        myMarks.values.forEach { m ->
+            val id = m.work.id
+            if (id > 0 && id <= Int.MAX_VALUE) out.add(id.toInt())
+        }
+        spokenMovies.forEach { out.add(it.first) }
+        return out.toList()
+    }
+
     fun body(): JSONObject = JSONObject().apply {
         put("token", token)
         put("profile_version", "taste_v1_1")
@@ -140,7 +152,8 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
             put("countries", JSONArray(countryPick.toList()))
         })
         put("guess_feedback", JSONArray(feedback.toList()))
-        put("excluded_ids", JSONArray(emptyList<Int>()))
+        // 2.62-11：四态/看过标记 + 自填喜欢影片全部下推排除
+        put("excluded_ids", JSONArray(excludedIds()))
         put("session_meta", JSONObject().apply {
             put("target_count", 10)
             put("feedback_count", feedback.size)
@@ -158,6 +171,7 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         busy = true
         candError = null
         status = labelLoading
+        val excluded = excludedIds().toSet()
         scope.launch(Dispatchers.IO) {
             val (d, err) = ApiClient.tasteCandidatesResult(body())
             launch(Dispatchers.Main) {
@@ -170,7 +184,12 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     return@launch
                 }
                 val arr = d?.optJSONArray("items")
-                candidates = if (arr != null) (0 until arr.length()).mapNotNull { arr.optJSONObject(it) } else emptyList()
+                // 2.62-11：端上兜底再剔一次，即便后端未排除也不展示已标记作品
+                val list = if (arr != null) {
+                    (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+                        .filter { it.optInt("id") !in excluded }
+                } else emptyList()
+                candidates = list
                 candIdx = 0
                 candError = null
                 status = if (candidates.isEmpty()) labelNoContent else null
@@ -285,6 +304,11 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
         step -= 1
         status = null
+    }
+
+    // 2.62-11：进入 6/6 与登录态/token 变化时自动重拉候选（避免沿用登录前旧列表）
+    LaunchedEffect(step, token) {
+        if (step == 6) loadCandidates()
     }
 
     LaunchedEffect(Unit) {
@@ -445,7 +469,6 @@ fun TasteQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
                     onNext = {
                         clearSearch()
                         step = 6
-                        loadCandidates()
                     },
                 )
                 else -> GuessStep(

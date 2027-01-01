@@ -127,6 +127,7 @@ class R44ToR46RegressionTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "w1280dp-h720dp")
     fun discoverFilterSevenCapsulesUseDropdown() {
         val vm = MainViewModel().apply {
             skipNetworkForTest = true
@@ -155,10 +156,11 @@ class R44ToR46RegressionTest {
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
         rule.onNodeWithTag("filter_region_opt_huayu").performClick()
         rule.waitForIdle()
-        // 2.50-6：地区为多选维度，点击后保持展开，按「完成」才收起并还焦触发胶囊
+        // 2.62-7：地区为多选维度，点击后保持展开，无独立「完成」键，点触发胶囊收起并还焦
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
-        rule.onNodeWithTag("filter_done_region").assertExists()
-        rule.onNodeWithTag("filter_done_region").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onAllNodesWithTag("filter_done_region").assertCountEquals(0)
+        rule.onNodeWithTag("filter_back_hint").assertExists()
+        rule.onNodeWithTag("filter_summary_region").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_region").assertCountEquals(0)
         rule.onNodeWithTag("filter_summary_region").assertIsFocused()

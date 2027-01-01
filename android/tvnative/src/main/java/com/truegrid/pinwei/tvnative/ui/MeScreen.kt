@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -91,6 +92,12 @@ fun MeScreen(
     onPasswordLogin: () -> Unit,
     /** liu 8223950217：账号页口味测试入口 */
     onOpenTasteQuiz: () -> Unit = {},
+    /** 2.62-3：嵌入 Home 左栏「我的」内容区——不显示覆盖层返回键，首焦锚到 9 项菜单首项 */
+    embeddedInHome: Boolean = false,
+    railRequester: FocusRequester? = null,
+    contentRequester: FocusRequester? = null,
+    /** 2.62-10：覆盖层过渡态按 ← 退出并还焦左栏「我的」 */
+    onBackToRail: () -> Unit = {},
 ) {
     val langCode by vm.uiLangCode.collectAsState()
     val fontSizeKey by vm.fontSizeKey.collectAsState()
@@ -101,8 +108,14 @@ fun MeScreen(
     val menuRequesters = remember { MeSection.entries.map { FocusRequester() } }
     val subFirst = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }
-    // R33/R39：进入「我的」即锚定返回按钮；D-pad 上/下链路显式闭环（返回 ⇄ 一级菜单）
-    LaunchedEffect(Unit) { anchorFocus(backReq, isFocused = { backFocused }) }
+    var firstMenuFocused by remember { mutableStateOf(false) }
+    // R33/R39 + 2.62-3/10：仅覆盖层态锚定返回键；嵌入 Home 时移焦只切内容、聚焦留在左栏，
+    // 由左栏 OK 或 → 显式进入 9 项内容（不再自动抢焦，避免 rail_AccountHelp 失焦跳回趋势）
+    LaunchedEffect(embeddedInHome) {
+        if (!embeddedInHome) {
+            anchorFocus(backReq, isFocused = { backFocused })
+        }
+    }
 
     Column(
         Modifier
@@ -112,14 +125,16 @@ fun MeScreen(
     ) {
         // 顶部轻量账号锚点（仅展示，不可聚焦，避免出现无焦点环的隐形焦点站）
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
-            TvButton(
-                t("back"),
-                onClick = onBack,
-                focusRequester = backReq,
-                onFocusChanged = { backFocused = it },
-                modifier = Modifier.focusProperties { down = menuRequesters.first().orCancel() },
-            )
-            Spacer(Modifier.width(20.dp))
+            if (!embeddedInHome) {
+                TvButton(
+                    t("back"),
+                    onClick = onBack,
+                    focusRequester = backReq,
+                    onFocusChanged = { backFocused = it },
+                    modifier = Modifier.focusProperties { down = menuRequesters.first().orCancel() },
+                )
+                Spacer(Modifier.width(20.dp))
+            }
             // R41：装饰头像改为中性底色 + 细边，不再用强调色实心黄块，避免被误认成焦点
             Box(
                 Modifier
@@ -142,14 +157,24 @@ fun MeScreen(
         }
 
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            // 一级菜单：固定 8 项与顺序；焦点移动即切换二级内容（R41）
+            // 一级菜单：固定 9 项与顺序；焦点移动即切换二级内容（R41 / 2.62-3）
             Column(
                 Modifier
                     .width(320.dp)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .focusGroup()
-                    .focusRestorer { menuRequesters.first() },
+                    .focusRestorer { menuRequesters.first() }
+                    // 2.62-10：覆盖层过渡态按 ← 等价退出并还焦左栏「我的」（嵌入态由 focusProperties.left 直连左栏）
+                    .onPreviewKeyEvent { ev ->
+                        if (!embeddedInHome &&
+                            ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT &&
+                            ev.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN
+                        ) {
+                            onBackToRail()
+                            true
+                        } else false
+                    },
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 MeSection.entries.forEachIndexed { idx, item ->
@@ -159,7 +184,13 @@ fun MeScreen(
                         onClick = { section = item },
                         onFocused = { if (section != item) section = item },
                         requester = menuRequesters[idx],
-                        upRequester = if (idx == 0) backReq else menuRequesters[idx - 1],
+                        attachContentRequester = if (idx == 0 && embeddedInHome) contentRequester else null,
+                        upRequester = when {
+                            idx == 0 && embeddedInHome -> railRequester.orCancel()
+                            idx == 0 -> backReq
+                            else -> menuRequesters[idx - 1]
+                        },
+                        leftRequester = if (embeddedInHome) railRequester.orCancel() else FocusRequester.Cancel,
                         onRight = subFirst,
                     )
                 }
@@ -211,27 +242,32 @@ private fun MeMenuButton(
     onClick: () -> Unit,
     onFocused: () -> Unit,
     requester: FocusRequester,
+    attachContentRequester: FocusRequester? = null,
     upRequester: FocusRequester,
+    leftRequester: FocusRequester = FocusRequester.Cancel,
     onRight: FocusRequester,
 ) {
     var focused by remember { mutableStateOf(false) }
+    var mod = Modifier
+        .fillMaxWidth()
+        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+        .clip(RoundedCornerShape(10.dp))
+        .background(TvSpec.Card)
+        // 2.50-5 / 2.52-3：focused 独享 2dp 白色焦点环；selected 仅左侧竖条 + 文字色，不描边不换底
+        .border(
+            width = if (focused) 2.dp else 1.dp,
+            color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+            shape = RoundedCornerShape(10.dp),
+        )
+        .focusRequester(requester)
+        .then(if (attachContentRequester != null) Modifier.focusRequester(attachContentRequester) else Modifier)
+        .focusProperties {
+            left = leftRequester
+            up = upRequester.orCancel()
+            right = onRight.orCancel()
+        }
     Row(
-        Modifier
-            .fillMaxWidth()
-            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .clip(RoundedCornerShape(10.dp))
-            .background(TvSpec.Card)
-            // 2.50-5 / 2.52-3：focused 独享 2dp 白色焦点环；selected 仅左侧竖条 + 文字色，不描边不换底
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
-                shape = RoundedCornerShape(10.dp),
-            )
-            .focusRequester(requester)
-            .focusProperties {
-                up = upRequester.orCancel()
-                right = onRight.orCancel()
-            }
+        mod
             .onFocusChanged {
                 focused = it.isFocused
                 if (it.isFocused) onFocused()

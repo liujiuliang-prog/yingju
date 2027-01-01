@@ -81,6 +81,7 @@ fun RecommendScreen(
     val myMarks by vm.myMarks.collectAsState()
     val taste by vm.taste.collectAsState()
     val likedPeople by vm.likedPeople.collectAsState()
+    val tasteError by vm.tasteError.collectAsState()
     val inputMode by vm.inputMode.collectAsState()
     val firstPosterRequester = remember { FocusRequester() }
     val fallbackContentReq = remember { FocusRequester() }
@@ -94,9 +95,16 @@ fun RecommendScreen(
         taste != null || myMarks.isNotEmpty() ||
             likedPeople.first.isNotEmpty() || likedPeople.second.isNotEmpty()
         )
+    val isCalibrated = auth.isLoggedIn && auth.user?.calibrated == true
 
-    LaunchedEffect(hasPref) {
-        if (hasPref) vm.loadHome() else vm.clearHomeForNoPreference()
+    LaunchedEffect(hasPref, auth.isLoggedIn, auth.user?.calibrated, tasteError) {
+        when {
+            hasPref -> vm.loadHome()
+            // 2.62-15：已测完且 calibrated=true，或画像加载失败时，绝不清掉已存在的推荐
+            isCalibrated -> Unit
+            tasteError != null -> Unit
+            else -> vm.clearHomeForNoPreference()
+        }
     }
 
     // R33：首次拿到推荐数据时锚定一张真正可见的海报。
@@ -131,48 +139,136 @@ fun RecommendScreen(
         }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(TvSpec.Bg),
     ) {
-        when {
-            state.rows.isNotEmpty() -> RecommendContent(
-                state = state,
-                inputMode = inputMode,
-                firstPosterRequester = firstPosterRequester,
-                railRequester = railRequester,
-                contentRequester = contentRequester,
-                chipRequesters = chipRequesters,
-                onOpenDetail = onOpenDetail,
-                onSelectKind = { kind ->
-                    // 切换期间禁止首卡锚定抢走类型胶囊焦点
-                    anchored = true
-                    pendingKindFocus = kind
-                    vm.selectRecoKind(kind)
-                },
-                onSelectSort = { vm.selectRecoSort(it) },
-                onNextBatch = { vm.nextRecoBatch() },
-                onFirstFocus = { anchored = true },
-            )
-            // 加载/空态/错误态同样 attach contentRequester，保证左栏按 → 永不悬空崩溃
-            else -> Box(
-                Modifier
-                    .fillMaxSize()
-                    .focusRequester(firstContentReq)
-                    .focusable(),
+        // 2.62-15：类型胶囊提升到内容区之外——加载 / 空 / 错误态同样存在且保持焦点，
+        // 切换空类别不会卸载焦点节点导致落回左栏「趋势」跳页
+        RecoTopBar(
+            state = state,
+            railRequester = railRequester,
+            firstContentReq = firstContentReq,
+            firstPosterRequester = firstPosterRequester,
+            chipRequesters = chipRequesters,
+            onSelectKind = { kind ->
+                // 切换期间禁止首卡锚定抢走类型胶囊焦点
+                anchored = true
+                pendingKindFocus = kind
+                vm.selectRecoKind(kind)
+            },
+            onSelectSort = { vm.selectRecoSort(it) },
+            onNextBatch = { vm.nextRecoBatch() },
+        )
+        if (tasteError != null && state.rows.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TvSpec.SafeHorizontal),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                when {
-                    state.loading -> LoadingState()
-                    state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
-                    else -> EmptyState(
-                        isLoggedIn = auth.isLoggedIn,
-                        calibrated = auth.user?.calibrated == true,
-                        onLogin = onLogin,
-                        onOpenTasteQuiz = onOpenTasteQuiz,
-                    )
-                }
+                Text(
+                    t("reco_taste_failed") + "：" + tasteError,
+                    color = TvSpec.Danger, fontSize = fs(16f), modifier = Modifier.weight(1f),
+                )
+                TvButton(t("retry"), onClick = { vm.retryLoadTaste() })
             }
+        }
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                state.rows.isNotEmpty() -> RecommendContent(
+                    state = state,
+                    inputMode = inputMode,
+                    firstPosterRequester = firstPosterRequester,
+                    railRequester = railRequester,
+                    firstChipRequester = firstContentReq,
+                    onOpenDetail = onOpenDetail,
+                    onFirstFocus = { anchored = true },
+                )
+                state.loading -> LoadingState()
+                tasteError != null -> ErrorState(t("reco_taste_failed") + "：" + tasteError) { vm.retryLoadTaste() }
+                state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
+                // 2.62-15：空态文案区分「本类别暂无」与「确实未测」
+                hasPref || isCalibrated -> CategoryEmptyState()
+                else -> EmptyState(
+                    isLoggedIn = auth.isLoggedIn,
+                    calibrated = auth.user?.calibrated == true,
+                    onLogin = onLogin,
+                    onOpenTasteQuiz = onOpenTasteQuiz,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecoTopBar(
+    state: com.truegrid.pinwei.tvnative.data.HomeState,
+    railRequester: FocusRequester?,
+    firstContentReq: FocusRequester,
+    firstPosterRequester: FocusRequester,
+    chipRequesters: List<FocusRequester>,
+    onSelectKind: (String) -> Unit,
+    onSelectSort: (String) -> Unit,
+    onNextBatch: () -> Unit,
+) {
+    val hasRows = state.rows.isNotEmpty()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = TvSpec.SafeHorizontal, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(t("reco_kind"), color = TvSpec.Dim, fontSize = fs(18f))
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, _) ->
+                RecoChip(
+                    // R23：类型胶囊走五语词表（复用 I18nOptions type_*）
+                    label = opt(MainViewModel.recoKindLabelKey(key)),
+                    selected = state.recoKind == key,
+                    // F1/F3：方向键只移动焦点，按 OK / 点击才切换类型，避免移动即请求
+                    onClick = { onSelectKind(key) },
+                    focusRequester = chipRequesters.getOrNull(idx),
+                    // R61：左栏 → 首个类型胶囊，↓ 直达海报区首卡
+                    modifier = if (idx == 0) Modifier
+                        .focusRequester(firstContentReq)
+                        .focusProperties {
+                            left = railRequester.orCancel()
+                            up = railRequester.orCancel()
+                            down = if (hasRows) firstPosterRequester.orCancel() else FocusRequester.Cancel
+                        } else Modifier,
+                )
+            }
+        }
+        if (hasRows) {
+            // 推荐页排序：复用趋势/筛选已验收的浮层下拉（Focus Trap + OK 确认 + 精准还焦）
+            CompactFilterBar(
+                dimensions = listOf(
+                    FilterDimension(
+                        key = "reco_sort",
+                        label = t("reco_sort"),
+                        summary = opt(MainViewModel.recoSortLabelKey(state.recoSort)),
+                        options = MainViewModel.RECO_SORTS.map { (v, k) -> FilterOption(opt(k), v) },
+                        selectedValues = setOf(state.recoSort),
+                        singleSelect = true,
+                        onPick = onSelectSort,
+                    )
+                ),
+                railRequester = railRequester,
+                posterRequester = firstPosterRequester,
+                posterReady = hasRows,
+                modifier = Modifier.width(190.dp),
+            )
+            SwitchBatchButton(
+                switching = state.switchingKey.isNotBlank() || state.loading,
+                onClick = onNextBatch,
+            )
         }
     }
 }
@@ -183,16 +279,10 @@ private fun RecommendContent(
     inputMode: TvInputMode,
     firstPosterRequester: FocusRequester,
     railRequester: FocusRequester?,
-    contentRequester: FocusRequester?,
-    chipRequesters: List<FocusRequester>,
+    firstChipRequester: FocusRequester,
     onOpenDetail: (WorkItem) -> Unit,
-    onSelectKind: (String) -> Unit,
-    onSelectSort: (String) -> Unit,
-    onNextBatch: () -> Unit,
     onFirstFocus: () -> Unit = {},
 ) {
-    val fallbackContentReq = remember { FocusRequester() }
-    val firstContentReq = contentRequester ?: fallbackContentReq
     val rowRequesters = remember(state.rows) { List(state.rows.size) { FocusRequester() } }
     LazyColumn(
         modifier = Modifier
@@ -200,61 +290,6 @@ private fun RecommendContent(
             .padding(horizontal = TvSpec.SafeHorizontal, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(TvSpec.RowSpacing),
     ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(t("reco_kind"), color = TvSpec.Dim, fontSize = fs(18f))
-                androidx.compose.foundation.layout.FlowRow(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, _) ->
-                        RecoChip(
-                            // R23：类型胶囊走五语词表（复用 I18nOptions type_*）
-                            label = opt(MainViewModel.recoKindLabelKey(key)),
-                            selected = state.recoKind == key,
-                            // F1/F3：方向键只移动焦点，按 OK / 点击才切换类型，避免移动即请求
-                            onClick = { onSelectKind(key) },
-                            focusRequester = chipRequesters.getOrNull(idx),
-                            // R61：左栏 → 首个类型胶囊，↓ 直达海报区首卡
-                            modifier = if (idx == 0) Modifier
-                                .focusRequester(firstContentReq)
-                                .focusProperties {
-                                    left = railRequester.orCancel()
-                                    up = railRequester.orCancel()
-                                    down = firstPosterRequester.orCancel()
-                                } else Modifier,
-                        )
-                    }
-                }
-                // 推荐页排序：复用趋势/筛选已验收的浮层下拉（Focus Trap + OK 确认 + 精准还焦）
-                CompactFilterBar(
-                    dimensions = listOf(
-                        FilterDimension(
-                            key = "reco_sort",
-                            label = t("reco_sort"),
-                            summary = opt(MainViewModel.recoSortLabelKey(state.recoSort)),
-                            options = MainViewModel.RECO_SORTS.map { (v, k) -> FilterOption(opt(k), v) },
-                            selectedValues = setOf(state.recoSort),
-                            singleSelect = true,
-                            onPick = onSelectSort,
-                        )
-                    ),
-                    railRequester = railRequester,
-                    posterRequester = firstPosterRequester,
-                    posterReady = true,
-                    modifier = Modifier.width(190.dp),
-                )
-                Spacer(Modifier.height(4.dp))
-                SwitchBatchButton(
-                    switching = state.switchingKey.isNotBlank() || state.loading,
-                    onClick = onNextBatch,
-                )
-            }
-        }
         itemsIndexed(state.rows, key = { _, row -> row.key.ifBlank { row.title } }) { idx, row ->
             Column {
                 // R23：栏目标题按当前界面语言即时渲染（行 key 固定，切语言无需重拉数据）
@@ -277,7 +312,7 @@ private fun RecommendContent(
                     onOpenDetail = onOpenDetail,
                     railRequester = railRequester,
                     contentRequester = if (idx == 0) firstPosterRequester else rowRequesters[idx],
-                    firstRowUp = if (idx == 0) firstContentReq else null,
+                    firstRowUp = if (idx == 0) firstChipRequester else null,
                     lastRowDown = rowRequesters.getOrNull(idx + 1),
                     onFirstFocus = onFirstFocus,
                     inputMode = inputMode,
@@ -414,6 +449,18 @@ private fun EmptyState(
                 )
             }
         }
+    }
+}
+
+/** 2.62-15：已测得偏好但当前类别确实无内容时的空态（不再误报「尚未获取偏好」） */
+@Composable
+private fun CategoryEmptyState() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            t("reco_kind_empty"),
+            color = TvSpec.Text, fontSize = fs(22f),
+            modifier = Modifier.padding(horizontal = 48.dp),
+        )
     }
 }
 

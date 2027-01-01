@@ -342,24 +342,19 @@ fun DetailScreen(
                                 )
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        // 2.62-2：影评入口移入首屏信息列，从评价胶囊 / 演职员 / 简介 / 剧集选集逐段 ↓ 可连续到达；
+                        // 片花按 2.54-3 口径仍取消，只保留单一「影评」入口，不用不可见锚点。
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(t("review"), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
+                            ReviewEntryCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(reviewTriggerRequester),
+                                onClick = { openReviewEntry() },
+                            )
+                        }
                     }
-                }
-            }
-
-            // ===== 去哪看：收起为上方按钮，点击才弹选择器（详情主体回归干净）=====
-            // 应用列表不再常驻平铺，避免抢占海报/片花的视觉焦点。
-
-            // 2.54-3 返工：只保留一个「影评」入口，不预设哔哩哔哩 / YouTube、不与标题重名；
-            // 点击弹本机已装全部应用自选弹层（锁焦 + 默认落首项 + 关闭还焦触发卡），无已装应用才回落浏览器。
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(t("review"), color = TvSpec.Text, fontSize = fs(24f), fontWeight = FontWeight.Bold)
-                    ReviewEntryCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(reviewTriggerRequester),
-                        onClick = { openReviewEntry() },
-                    )
                 }
             }
         }
@@ -825,30 +820,28 @@ private fun CrewCard(
     }
 }
 
-/** FB-030：简介按需折叠——仅当文字真被截断（超过 3 行）才显示"展开"，短简介不出现多余按钮。 */
+/** 2.62-5：简介默认展示 ≥6 行（展开可看全文），展开/收起为可见可聚焦、带 2dp 白环的按钮并纳入 D-Pad 焦点链。 */
 @Composable
 private fun OverviewBlock(text: String, expanded: Boolean, onToggle: () -> Unit) {
-    var truncated by remember(text) { mutableStateOf(false) }
+    var truncated by remember(text, expanded) { mutableStateOf(false) }
     Column {
         Text(
             text = text,
             color = TvSpec.Text,
             fontSize = fs(16f),
             lineHeight = 24.sp,
-            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            maxLines = if (expanded) Int.MAX_VALUE else 6,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { res -> truncated = res.hasVisualOverflow },
         )
-        // 只有被截断或已展开时才显示按钮，短简介页面保持干净（FB-030 方案一）
+        // 仅被截断或已展开时才显示按钮，短简介页面保持干净
         if (truncated || expanded) {
-            Spacer(Modifier.height(4.dp))
-            Text(
+            Spacer(Modifier.height(6.dp))
+            TvButton(
                 text = if (expanded) t("collapse_overview") else t("expand_overview"),
-                color = TvSpec.Text,
-                fontSize = fs(15f),
-                modifier = Modifier
-                    .clickableTvRequester { onToggle() }
-                    .padding(vertical = 4.dp),
+                onClick = onToggle,
+                modifier = Modifier.testTag("detail_overview_toggle"),
+                labelSize = fs(16f),
             )
         }
     }
