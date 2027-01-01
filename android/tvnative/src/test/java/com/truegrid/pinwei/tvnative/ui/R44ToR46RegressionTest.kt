@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
 
 /**
  * R44 / R45 / R46 回归：
- * - R44：左栏焦点移动即切栏目且全屏唯一焦点；选中的 selected 语义只一项；设置项焦点移入即生效；
+ * - R44：左栏焦点移动即切栏目且全屏唯一焦点；选中的 selected 语义只一项（设置项 R79 起改为 OK 确认）；
  * - R67：趋势/筛选页改为紧凑一行汇总 + 焦点移入就地展开（取代 R58 常驻双栏），
  *   移动即生效，无需 OK 展开/收起/完成；
  * - R46：地区选项展示中文/本地化标签（华语区/美加…），不再是 huayu / region_huayu 原始码。
@@ -168,7 +168,7 @@ class R44ToR46RegressionTest {
     }
 
     @Test
-    fun meSettingsFontSizeAppliesOnFocusWithoutOk() {
+    fun meSettingsFontSizeAppliesOnlyOnConfirm() {
         val vm = MainViewModel().apply {
             skipNetworkForTest = true
             setUiLang("zh")
@@ -189,8 +189,12 @@ class R44ToR46RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithText("设置").performClick()
         rule.waitForIdle()
+        // R79（v2.64）：字号改为设置类可选项 —— 焦点移入只改焦点态，按 OK（点击确认）才生效
         rule.onNodeWithText("大").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        assertEquals("字号档位焦点移入即生效，无需 OK", "large", vm.fontSizeKey.value)
+        assertEquals("R79 焦点移入不得改字号", "standard", vm.fontSizeKey.value)
+        rule.onNodeWithText("大").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("R79 OK 确认后才改字号", "large", vm.fontSizeKey.value)
     }
 }

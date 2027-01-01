@@ -183,9 +183,14 @@ internal class PointerDeadzone(
  */
 internal class TvFocusAnchorStore {
     private var lastAnchor: FocusRequester? = null
+    private var lastAnchorId: String? = null
+    private val anchorsById = mutableMapOf<String, FocusRequester>()
     private var dialogAnchor: FocusRequester? = null
     private var _dialogOpen by mutableStateOf(false)
     val dialogOpen: Boolean get() = _dialogOpen
+    /** R78：最近真正持有系统焦点的控件（还焦校验用，避免「请求成功但被抢走」判成成功） */
+    var focusedRequester: FocusRequester? = null
+        private set
 
     /**
      * liu 8242315930：覆盖层（Detail/Player/Account 等）打开期间冻结 lastAnchor 更新，
@@ -200,8 +205,26 @@ internal class TvFocusAnchorStore {
 
     fun currentAnchor(): FocusRequester? = lastAnchor
 
-    fun rememberAnchor(requester: FocusRequester) {
-        if (!dialogOpen && !overlayOpen) lastAnchor = requester
+    /** R78：进入来源的语义 id（父级菜单项 / 触发控件 id），还焦优先按 id 解析而非坐标 */
+    fun currentAnchorId(): String? = lastAnchorId
+
+    fun rememberAnchor(requester: FocusRequester, focusId: String? = null) {
+        if (dialogOpen || overlayOpen) return
+        lastAnchor = requester
+        lastAnchorId = focusId
+        if (focusId != null) anchorsById[focusId] = requester
+    }
+
+    /** R78：按进入来源 id 解析还焦目标；同一 id 以最新注册 requester 为准，节点重建也不落空 */
+    fun resolveAnchor(requester: FocusRequester?, focusId: String?): FocusRequester? =
+        focusId?.let { anchorsById[it] } ?: requester
+
+    fun markFocused(requester: FocusRequester) {
+        focusedRequester = requester
+    }
+
+    fun markUnfocused(requester: FocusRequester) {
+        if (focusedRequester === requester) focusedRequester = null
     }
 
     fun openDialog() {
@@ -244,26 +267,33 @@ fun Modifier.clickableTvRequester(
     rememberAnchor: Boolean = true,
     // 2.62-2：显式焦点链场景由调用方注入统一 requester（与点击态共用同一焦点节点）
     requester: FocusRequester? = null,
+    // R78：进入来源语义 id（父级菜单项 / 触发控件），覆盖层返回按 id 还焦不按坐标
+    focusId: String? = null,
     onClick: () -> Unit,
 ): Modifier {
     val fallbackRequester = remember { FocusRequester() }
-    val requester = requester ?: fallbackRequester
+    val owner = requester ?: fallbackRequester
     val anchorStore = LocalTvFocusAnchor.current
     val pointerMode = LocalTvInputMode.current == TvInputMode.Pointer
     var focused by remember { mutableStateOf(false) }
     return this
-        .focusRequester(requester)
+        .focusRequester(owner)
         .onFocusChanged {
             focused = it.isFocused
-            if (it.isFocused && rememberAnchor) anchorStore.rememberAnchor(requester)
+            if (it.isFocused) {
+                anchorStore.markFocused(owner)
+                if (rememberAnchor) anchorStore.rememberAnchor(owner, focusId)
+            } else {
+                anchorStore.markUnfocused(owner)
+            }
         }
         // 用户原则（2026-12-31 明确，liu 8255248125 定案）：鼠标/空鼠首次左键只把唯一焦点移到该控件，
         // 再次左键才是确认执行；D-Pad 模式 OK 仍是一次确认。全端所有控件同一套规则，禁止按控件分叉。
         .clickable(enabled = enabled) {
             if (pointerMode && !focused) {
-                runCatching { requester.requestFocus() }
+                runCatching { owner.requestFocus() }
             } else {
-                runCatching { requester.requestFocus() }
+                runCatching { owner.requestFocus() }
                 onClick()
             }
         }

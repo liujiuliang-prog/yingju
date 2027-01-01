@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -88,6 +90,7 @@ import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
 import com.truegrid.pinwei.tvnative.ui.tvInputModeArbitrator
 import com.truegrid.pinwei.tvnative.ui.UpdateDialog
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -192,6 +195,9 @@ class MainActivity : ComponentActivity() {
  * liu 8242315930：从简介/播放器等覆盖层逐层返回时，Home 与子屏状态（tab、榜单/筛选、
  * 列表滚动位置、焦点）必须完整保留，因此改由 [TvNav] 栈管理覆盖层，Home 永不出栈。
  */
+/** R78：覆盖层返回锚点 = 进入来源（语义 id + 触发控件 requester） */
+internal data class ReturnAnchor(val requester: FocusRequester?, val focusId: String?)
+
 internal sealed interface Screen {
     data object Home : Screen
     data object Search : Screen
@@ -235,7 +241,7 @@ internal object TvNav {
 }
 
 @Composable
-private fun PinweiTvApp(
+internal fun PinweiTvApp(
     inputVm: MainViewModel,
     onRootChanged: (Boolean) -> Unit,
     onExit: () -> Unit,
@@ -252,7 +258,7 @@ private fun PinweiTvApp(
 }
 
 @Composable
-private fun PinweiTvAppContent(
+internal fun PinweiTvAppContent(
     inputVm: MainViewModel,
     onRootChanged: (Boolean) -> Unit,
     onExit: () -> Unit,
@@ -265,30 +271,55 @@ private fun PinweiTvAppContent(
     val screen = navStack.last()
     val overlayActive = TvNav.isOverlay(navStack)
     var confirmExit by remember { mutableStateOf(false) }
-    // 2.62-2：逐层还焦——每 push 一层记录触发控件锚点，每次 pop 还焦到该层记录的触发控件
-    val returnAnchors = remember { mutableStateListOf<FocusRequester?>(null) }
-    var pendingReturnAnchor by remember { mutableStateOf<FocusRequester?>(null) }
+    // 2.62-2 / R78：逐层还焦——每 push 一层记录「进入来源」(语义 id + 触发控件 requester)，
+    // 每次 pop 按 id 解析目标并在覆盖层卸载前预聚焦，再校验焦点确实落到目标上（不按坐标就近落焦）。
+    val returnAnchors = remember { mutableStateListOf<ReturnAnchor?>(null) }
+    val pendingReturnAnchor = remember { mutableStateOf<FocusRequester?>(null) }
+    var returnToken by remember { mutableIntStateOf(0) }
+    // R82：还焦窗口内暂停左栏「移焦即切栏」，杜绝覆盖层卸载时 Compose 把焦点兜底到左栏首项「趋势」
+    var restoringFocus by remember { mutableStateOf(false) }
     // currentTab 持久化：进程回收后仍恢复进入前的 tab（与 Trend/Discover 各自的 rememberSaveable 筛选条件配合）
     var currentTab by rememberSaveable { mutableStateOf(RailTab.Trend) }   // M8：趋势为默认落点
     fun push(s: Screen) {
-        returnAnchors.add(focusAnchorStore.currentAnchor())
+        returnAnchors.add(ReturnAnchor(focusAnchorStore.currentAnchor(), focusAnchorStore.currentAnchorId()))
         navStack = TvNav.push(navStack, s)
     }
     fun pop() {
         if (navStack.size <= 1) return
+        val raw = if (returnAnchors.size > 1) returnAnchors.removeAt(returnAnchors.lastIndex) else null
+        // R78：记住的是「进入来源」的父级/触发项 id，同一 id 以最新注册 requester 为准
+        val target = focusAnchorStore.resolveAnchor(raw?.requester, raw?.focusId)
+        // R81/R82：覆盖层仍在树上时先把焦点还给来源控件——否则卸载瞬间 Compose 会把焦点
+        // 兜底到根层第一个可聚焦项（左栏「趋势」），触发切栏并把还焦目标带出组合树
+        if (target != null) runCatching { target.requestFocus() }
+        restoringFocus = true
         navStack = TvNav.pop(navStack)
-        // 2.62-2：被 pop 层的返回锚点就在栈顶，弹出即还焦到「触发进入该层」的控件（逐层返回不闪回）
-        pendingReturnAnchor = if (returnAnchors.size > 1) returnAnchors.removeAt(returnAnchors.lastIndex) else null
+        pendingReturnAnchor.value = target
+        returnToken += 1
     }
     fun resetToHome() {
         navStack = TvNav.reset(navStack)
         while (returnAnchors.size > 1) returnAnchors.removeAt(returnAnchors.lastIndex)
+        pendingReturnAnchor.value = null
+        restoringFocus = false
         focusAnchorStore.resetDialog()
     }
-    LaunchedEffect(pendingReturnAnchor, navStack.size) {
-        val anchor = pendingReturnAnchor ?: return@LaunchedEffect
-        pendingReturnAnchor = null
-        anchorFocus(anchor, attempts = 12, intervalMs = 40L)
+    // 注意：不能把 pendingReturnAnchor 本身当 LaunchedEffect key 并在 effect 里置空——
+    // 写入 key 会重组并取消正在跑的重试协程（R78 还焦偶发失败的老根因之一）。
+    LaunchedEffect(returnToken) {
+        if (returnToken == 0) return@LaunchedEffect
+        val anchor = pendingReturnAnchor.value
+        if (anchor != null) {
+            var tries = 0
+            while (tries < 20 && focusAnchorStore.focusedRequester !== anchor) {
+                withFrameNanos { }
+                runCatching { anchor.requestFocus() }
+                tries++
+                delay(32L)
+            }
+        }
+        pendingReturnAnchor.value = null
+        restoringFocus = false
     }
     val geo by inputVm.geo.collectAsState()
     val isMainland = geo.isMainland
@@ -329,7 +360,6 @@ private fun PinweiTvAppContent(
     // 确认框弹出时再按返回键=取消；2.62-4：取消后焦点仍留当前一级栏目内容区（不切趋势、不闪退）
     BackHandler(enabled = confirmExit) {
         confirmExit = false
-        pendingReturnAnchor = if (returnAnchors.isEmpty()) null else returnAnchors[returnAnchors.size - 1]
     }
 
     // 规范 3.3：弹窗打开时记住触发控件；关闭后按帧重试精准还焦，并确保 dialogOpen 可靠复位（2.62-10）
@@ -395,6 +425,9 @@ private fun PinweiTvAppContent(
                 },
                 onPasswordLogin = { push(Screen.AuthForm(isRegister = false)) },
                 onChangePassword = { push(Screen.ChangePassword) },
+                // R81/R82：覆盖层/弹窗/还焦窗口内，左栏兜底焦点不得触发切栏；「我的」L2 BACK 让路给上层
+                railSwitchEnabled = !overlayActive && !dialogActive && !restoringFocus,
+                backGuardActive = overlayActive || dialogActive,
             )
         }
 
@@ -431,6 +464,7 @@ private fun PinweiTvAppContent(
                             cancelPairLogin = { inputVm.cancelPairLogin() },
                             goSearch = { currentTab = RailTab.Search; resetToHome() },
                             onBackToMeRail = { currentTab = RailTab.AccountHelp; pop() },
+                            accountBackGuard = navStack.size > 2 || dialogActive,
                         )
                     }
                 }
@@ -473,6 +507,8 @@ private fun OverlayContent(
     cancelPairLogin: () -> Unit,
     goSearch: () -> Unit,
     onBackToMeRail: () -> Unit,
+    /** R81：独立 Account 覆盖层被更深覆盖层/弹窗盖住时为 true，让其 L2 BACK 拦截让路 */
+    accountBackGuard: Boolean = false,
 ) {
     when (s) {
         Screen.Home -> Unit // Home 常驻在独立分支，永不作为覆盖层
@@ -524,6 +560,7 @@ private fun OverlayContent(
                 },
                 // 2.62-10：过渡态 ← 退出并还焦左栏「我的」
                 onBackToRail = onBackToMeRail,
+                backGuardActive = accountBackGuard,
             )
         }
 

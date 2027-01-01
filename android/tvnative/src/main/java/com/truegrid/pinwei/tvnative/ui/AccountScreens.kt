@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -82,10 +83,14 @@ internal fun TvButton(
     labelSize: androidx.compose.ui.unit.TextUnit? = null,
     // R44：选项类按钮（字号/主题等）的选中态，降权为小圆点 + 淡色文字
     selected: Boolean = false,
-    // R44：焦点移入即生效（选项类按钮免按 OK）
+    // R44：焦点移入即生效（选项类按钮免按 OK）——R79 起设置类选项不再使用，仅保留导航/筛选场景
     onFocused: (() -> Unit)? = null,
     // 2.59-3：三层状态仅用文字色区分（不改底色/描边）；焦点态始终优先 FocusText
     stateTextColor: androidx.compose.ui.graphics.Color? = null,
+    // R78：进入来源语义 id（覆盖层返回按 id 还焦）
+    focusId: String? = null,
+    // R78/R80：显式焦点链（← 回父级菜单项 / 左右跨行切换），在唯一焦点节点上生效
+    focusProps: (androidx.compose.ui.focus.FocusProperties.() -> Unit)? = null,
     // 统一走 clickableTvRequester（首次左键移焦、再次左键确认；Dpad OK 一次确认）
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -114,8 +119,9 @@ internal fun TvButton(
         )
         .widthIn(max = 480.dp)
         .padding(horizontal = 20.dp, vertical = 12.dp)
-    // R33：requester 置于 clickable（唯一 focus target）之前，才能被真正 attach
-    if (focusRequester != null) mod = mod.focusRequester(focusRequester)
+    // R33：requester 置于 clickable（唯一 focus target）之前，才能被真正 attach；
+    // R78：只保留唯一一个 FocusRequester（经 clickableTvRequester 注入），不再叠加第二个 requester
+    if (focusProps != null) mod = mod.focusProperties(focusProps)
     mod = mod
         .semantics { this.selected = selected }
         .onFocusChanged {
@@ -124,7 +130,7 @@ internal fun TvButton(
             onFocusChanged(it.isFocused)
             if (it.isFocused && !was) onFocused?.invoke()
         }
-        .clickableTvRequester(enabled = enabled, onClick = onClick)
+        .clickableTvRequester(enabled = enabled, requester = focusRequester, focusId = focusId, onClick = onClick)
     Row(mod, verticalAlignment = Alignment.CenterVertically) {
         if (selected) {
             Box(

@@ -138,7 +138,7 @@ class R48ToR58RegressionTest {
     }
 
     @Test
-    fun languageOptionAppliesOnFocusMoveWithoutOk() {
+    fun languageOptionAppliesOnlyOnConfirm() {
         val vm = vm()
         rule.setContent {
             PinweiTvTheme(lang = UiLang.ZH, fontSize = FontSize.STANDARD, themeMode = ThemeMode.DARK) {
@@ -149,9 +149,13 @@ class R48ToR58RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithText("设置").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
+        // R79（v2.64）：语言统一为设置类可选项 —— 移焦只改焦点态，OK 才确认生效
         rule.onNodeWithText("English").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        assertEquals("en", vm.uiLangCode.value)
+        assertEquals("R79 移焦经过语言项绝不改值", "zh", vm.uiLangCode.value)
+        rule.onNodeWithText("English").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("R79 OK 确认后才切换语言", "en", vm.uiLangCode.value)
     }
 
     @Test

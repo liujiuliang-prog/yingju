@@ -71,6 +71,10 @@ fun MainScaffold(
     onPasswordLogin: () -> Unit = {},
     /** 2.62-3：嵌入 Home 的「我的」9 项内仍需可达的覆盖层入口 */
     onChangePassword: () -> Unit = {},
+    /** R81/R82：覆盖层 pop 还焦窗口内暂停「左栏移焦即切栏」，防止 Compose 兜底焦点误切回「趋势」 */
+    railSwitchEnabled: Boolean = true,
+    /** R81：全局覆盖层/弹窗活跃时，禁用「我的」L2→L1 的 BACK 拦截（让上层先 pop/弹窗先关） */
+    backGuardActive: Boolean = false,
 ) {
     val auth by vm.auth.collectAsState()
     val scope = rememberCoroutineScope()
@@ -92,15 +96,22 @@ fun MainScaffold(
         Box(Modifier.width(104.dp).fillMaxHeight()) {
             LeftRail(
                 currentTab = currentTab,
-                // 2.59-1：焦点移入任意栏目（含「我的」）一律只切右侧内容，绝不 push 覆盖层
-                onTab = onTab,
+                // 2.59-1：焦点移入任意栏目（含「我的」）一律只切右侧内容，绝不 push 覆盖层；
+                // R82：还焦窗口内忽略兜底焦点触发的切栏，避免从覆盖层返回时被带到「趋势」
+                onTab = { tab -> if (railSwitchEnabled) onTab(tab) },
                 onConfirm = { tab ->
                     // 2.62-3：左栏「我的」OK 直接聚焦右侧 9 项首项（仍不 push 覆盖层）；
                     // 其余栏目 OK 保持仅确认栏目。
                     if (tab == RailTab.AccountHelp) {
                         anchorStore.rememberAnchor(contentRequester)
                         scope.launch {
-                            anchorFocus(contentRequester, attempts = 12, intervalMs = 40L)
+                            // R78：只在真正拿到焦点前重试，拿到即停，避免吞掉用户紧随其后的方向键
+                            anchorFocus(
+                                contentRequester,
+                                isFocused = { anchorStore.focusedRequester === contentRequester },
+                                attempts = 12,
+                                intervalMs = 32L,
+                            )
                         }
                     }
                     onConfirm(tab)
@@ -155,6 +166,7 @@ fun MainScaffold(
                     embeddedInHome = true,
                     railRequester = railRequester,
                     contentRequester = contentRequester,
+                    backGuardActive = backGuardActive,
                 )
                 RailTab.Search -> SearchScreen(
                     vm = vm,

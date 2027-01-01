@@ -160,8 +160,7 @@ private fun RailNavItem(
             ) else Modifier
         )
         .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-    // R33：focusRequester 必须位于唯一 focus target（clickable）之前，否则 requester 悬空不生效
-    if (attachRequester != null) mod = mod.focusRequester(attachRequester)
+    // R78：只经 clickableTvRequester 注入唯一 requester（R33：必须位于唯一 focus target 之前）
     mod = mod
         // 仅当前选中项显式指向内容区入口，避免非选中项（如切换瞬间）引用未 attach 的 requester
         .focusProperties { if (attachRequester != null) right = contentRequester.orCancel() }
@@ -179,7 +178,7 @@ private fun RailNavItem(
             if (it.isFocused && !was) onFocused()
         }
         // 2.49-8：左栏只负责移焦/点击，不写入覆盖层返回锚点，避免账户页返回后焦点环留在「我的」
-        .clickableTvRequester(rememberAnchor = false, onClick = onClick)
+        .clickableTvRequester(rememberAnchor = false, requester = attachRequester, onClick = onClick)
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,

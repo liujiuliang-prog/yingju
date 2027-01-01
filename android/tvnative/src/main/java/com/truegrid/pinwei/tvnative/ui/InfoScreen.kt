@@ -378,27 +378,27 @@ internal fun infoBlocks(
     InfoKind.Language -> when (lang) {
         UiLang.ZH -> listOf(
             "当前语言" to "品味提供 简体中文 / 繁體中文 / English / 日本語 / 한국어 五种界面语言。",
-            "切换方式" to "在「我的 → 设置 → 界面语言」选择，立即生效并自动记住；默认跟随系统语言。",
+            "切换方式" to "在「我的 → 设置 → 界面语言」用方向键移动焦点，按 OK 确认后生效并自动记住；默认跟随系统语言。",
             "内容语言" to "作品简介、演职员与片花/影评搜索关键词均按你选择的界面语言返回，缺失时回退其它语言。",
         )
         UiLang.HANT -> listOf(
             "目前語言" to "品味提供 简体中文 / 繁體中文 / English / 日本語 / 한국어 五種介面語言。",
-            "切換方式" to "在「我的 → 設定 → 介面語言」選擇，立即生效並自動記住；預設跟隨系統語言。",
+            "切換方式" to "在「我的 → 設定 → 介面語言」用方向鍵移動焦點，按 OK 確認後生效並自動記住；預設跟隨系統語言。",
             "內容語言" to "作品簡介、演職員與片花/影評搜尋關鍵字均按你選擇的介面語言回傳，缺失時回退其它語言。",
         )
         UiLang.EN -> listOf(
             "Languages" to "Pinwei offers five interface languages: 简体中文 / 繁體中文 / English / 日本語 / 한국어.",
-            "Switching" to "Choose under Me → Settings → Display Language; it applies immediately and is remembered. The default follows the system language.",
+            "Switching" to "Under Me → Settings → Display Language, move focus with the D-pad and press OK to confirm; it applies and is remembered. The default follows the system language.",
             "Content language" to "Overviews, cast and trailer/review search keywords are returned in your chosen language, falling back to other languages when missing.",
         )
         UiLang.JA -> listOf(
             "言語" to "品味は 简体中文 / 繁體中文 / English / 日本語 / 한국어 の 5 言語に対応しています。",
-            "切り替え" to "「マイページ → 設定 → 表示言語」で選択すると即時に反映され、記憶されます。初期値はシステム言語に従います。",
+            "切り替え" to "「マイページ → 設定 → 表示言語」で方向キーでフォーカスを移動し、OK で確定すると反映され、記憶されます。初期値はシステム言語に従います。",
             "コンテンツ言語" to "あらすじ・出演者・予告／レビューの検索語は選択した言語で返し、無い場合は他言語にフォールバックします。",
         )
         UiLang.KO -> listOf(
             "언어" to "품위는 简体中文 / 繁體中文 / English / 日本語 / 한국어 다섯 가지 인터페이스 언어를 제공합니다.",
-            "전환" to "「마이 → 설정 → 표시 언어」에서 선택하면 즉시 적용되고 저장됩니다. 기본값은 시스템 언어를 따릅니다.",
+            "전환" to "「마이 → 설정 → 표시 언어」에서 방향키로 초점을 옮기고 OK로 확인하면 적용되고 저장됩니다. 기본값은 시스템 언어를 따릅니다.",
             "콘텐츠 언어" to "줄거리·출연진·예고/리뷰 검색어는 선택한 언어로 제공되며, 없으면 다른 언어로 대체됩니다.",
         )
     }
