@@ -2249,8 +2249,10 @@ async def taste_candidates(env, b):
     picked_decades = collections.Counter()
     outside = 0
     # 2.62-9：按地区预分组一次（原实现每轮 8 组×全池重建列表，冷启动 CPU 重）
+    remaining = pool[:]
     _REG_CODES = ("cn", "hk", "tw", "us", "jp", "kr", "eu", "other")
     region_buckets = {code: [c for c in pool if code in c["regions"]] for code in _REG_CODES}
+    remaining_mids = {c["mid"] for c in pool}
 
     def _adj(c):
         a = c["score"]
@@ -2296,6 +2298,7 @@ async def taste_candidates(env, b):
         c = best[1]
         ok = _try_add(c)
         remaining.remove(c)
+        remaining_mids.discard(c["mid"])
         return ok
 
     attempts = 0
@@ -2303,12 +2306,12 @@ async def taste_candidates(env, b):
         attempts += 1
         if desired_order:
             # 按用户所选产地轮转各出一席（每个所选地区都有份额）
-            buckets = [[c for c in remaining if code in c["regions"]] for code in desired_order]
+            codes = desired_order
         else:
             # 未选产地：按地区轮转（优先尚未覆盖的地区），避免一水国产片
-            regs = ["cn", "hk", "tw", "us", "jp", "kr", "eu", "other"]
-            regs.sort(key=lambda r: (picked_regions.get(r, 0), r))
-            buckets = [[c for c in remaining if code in c["regions"]] for code in regs]
+            codes = sorted(_REG_CODES, key=lambda r: (picked_regions.get(r, 0), r))
+        buckets = [[c for c in region_buckets.get(code, ()) if c["mid"] in remaining_mids]
+                   for code in codes]
         progressed = False
         for bucket in buckets:
             if len(items) >= 10:

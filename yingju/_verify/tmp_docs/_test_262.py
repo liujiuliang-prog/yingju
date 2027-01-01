@@ -126,8 +126,14 @@ class KV:
             s = open(fp2, encoding="utf-8").read(); self.store[name] = s; return s
         return None
     async def put(self, k, v, opts=None): pass
+class _DB:
+    def prepare(self, sql): return self
+    def bind(self, *args): return self
+    async def all(self): return {"results": []}
+    async def first(self): return None
+    async def run(self): return {"success": True}
 class Env: pass
-env = Env(); env.KV = KV()
+env = Env(); env.KV = KV(); env.DB = _DB()
 
 async def a_main():
     # 2.62-9 缓存
@@ -158,6 +164,10 @@ async def a_main():
             W._region_group_match(["cn", "hk", "tw"], x.get("region"), x.get("countries")) for x in it0))
         print("  [POOL] %s us,jp+en,ja -> %d/%d | cn,hk,tw+ja -> %d" % (
             ch, len(it), r.get("total"), len(it0)))
+
+    # 2.62-9 taste_candidates 端到端（回归保护：remaining 未定义曾致 500）
+    r = await (await W.taste_candidates(env, {"step": 6, "token": "", "user_id": "guest"})).json()
+    check("taste_candidates_200", len(r.get("items") or []) == 10, r.get("error") or len(r.get("items") or []))
 
     # 2.62-8 批量头像解析（离线表命中，不触发 TMDB）
     r = await (await W.taste_people_avatar(env, {"names": ["汤姆·汉克斯", "不存在的人"]})).json()
