@@ -110,21 +110,24 @@ class R84ToR102RegressionTest {
     }
 
     @Test
-    fun r95R96R97FocusBarGoldCheckAndDropdownHintsAreWired() {
+    fun menuKeepsUnifiedWhiteRingAndR97DropdownHintsAreWired() {
         val panel = src("ui/DpadFilterPanel.kt")
-        assertTrue(panel.contains("private val SelectGold = Color(0xFFE5B769)"))
-        assertTrue(panel.contains("Icons.Filled.Check"))
-        assertTrue(panel.contains("Modifier.size(20.dp), contentAlignment = Alignment.Center"))
-        assertTrue(panel.contains("size(width = 4.dp, height = 22.dp)"))
-        assertTrue(panel.contains("size(width = 4.dp, height = 24.dp)"))
+        // 菜单统一规矩（2.52/2.55）：同底色 Card + 唯一 2dp 白环 + 1.04 缩放 + 中性小圆点，
+        // 严禁金勾 ✓、金色文字、白竖条与微亮 FocusBg（撤销 R95/R96 视觉偏离）
+        assertFalse("菜单不得出现 ✓ 图标", panel.contains("Icons.Filled.Check"))
+        assertFalse("菜单不得出现金色选中色", panel.contains("SelectGold") || panel.contains("0xFFE5B769"))
+        assertFalse("菜单不得出现白竖条焦点", panel.contains("size(width = 4.dp, height = 22.dp)") ||
+            panel.contains("size(width = 4.dp, height = 24.dp)"))
+        assertFalse("菜单不得用 FocusBg 做底色", panel.contains("TvSpec.FocusBg"))
+        assertTrue(panel.contains("RoundedCornerShape(999.dp)"))
+        assertTrue(panel.contains(".graphicsLayer"))
+        assertTrue("汇总胶囊、选项胶囊与下拉容器共 3 处边框",
+            Regex("\\.border\\(").findAll(panel).count() >= 3)
+        // R97 信息结构保留：下拉标题 / 说明行
         assertTrue(panel.contains("filter_dropdown_title_${'$'}{active.key}"))
         assertTrue(panel.contains("filter_hint_${'$'}{active.key}"))
         assertTrue(panel.contains("fontSize = fs(18f)"))
         assertTrue(panel.contains("fontSize = fs(16f)"))
-        // 焦点去胶囊化：选项与汇总均不再画闭合描边/缩放
-        assertFalse(panel.contains(".graphicsLayer"))
-        assertFalse(panel.contains("RoundedCornerShape(999.dp)"))
-        assertEquals("仅下拉浮层容器允许边框，选项/汇总项一律无描边", 1, Regex("\\.border\\(").findAll(panel).count())
 
         val browse = src("ui/BrowseScreens.kt")
         assertTrue(browse.contains("yearStopLabel(stop)"))

@@ -134,7 +134,8 @@ class R48ToR58RegressionTest {
         // R56：应用简介即时展示正文
         rule.onNodeWithText("应用简介").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        rule.onNodeWithText("结合 TMDB、豆瓣等来源的评分与口碑过滤低分作品", substring = true).assertExists()
+        // B7（v2.65.4）：TMDB 单源口径，不再承诺多源综合
+        rule.onNodeWithText("按 TMDB 评分过滤低分作品", substring = true).assertExists()
     }
 
     @Test

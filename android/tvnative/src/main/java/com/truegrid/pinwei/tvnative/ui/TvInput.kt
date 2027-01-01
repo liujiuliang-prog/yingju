@@ -22,6 +22,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import android.view.InputDevice
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -133,6 +134,20 @@ private val SystemOnlyKeyCodes = setOf(
 )
 
 fun isDpadInputKey(keyCode: Int): Boolean = keyCode !in SystemOnlyKeyCodes
+
+/**
+ * 规范 3.1 补强：只有来自遥控器 / 键盘的按键才把输入模式切回 Dpad。
+ * 部分 2.4G 飞鼠与蓝牙鼠标会把位移或左键同时上报为 DPAD 键（source 含 SOURCE_MOUSE /
+ * SOURCE_TOUCHPAD / SOURCE_STYLUS），若一律切回 Dpad，API 30+ 会把光标设为 TYPE_NULL，
+ * 用户看到的就是「全局鼠标失灵」。source=0（未知输入）保持兼容按遥控器处理。
+ */
+internal fun isRemoteKeySource(source: Int): Boolean {
+    val pointerSources = InputDevice.SOURCE_MOUSE or
+        InputDevice.SOURCE_MOUSE_RELATIVE or
+        InputDevice.SOURCE_TOUCHPAD or
+        InputDevice.SOURCE_STYLUS
+    return (source and pointerSources) == 0
+}
 
 /**
  * 规范 3.2 飞鼠 Deadzone 防抖（无 Android 依赖，便于单测）：
@@ -254,6 +269,29 @@ internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
 internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester.Cancel
 
 /**
+ * 铁律二的点击裁决（纯函数，便于单测）：
+ * Pointer 首次左键只迁移唯一焦点；若迁移抛异常（覆盖层/弹窗锁焦、requester 未 attach），
+ * 降级直接执行 onClick，杜绝「全局鼠标点死」。返回 true 表示焦点迁移成功，调用方置 pendingFocus。
+ */
+internal fun handleTvClick(
+    pointerMode: Boolean,
+    focused: Boolean,
+    pendingFocus: Boolean,
+    requestFocus: () -> Boolean,
+    onClick: () -> Unit,
+): Boolean {
+    if (pointerMode && !focused && !pendingFocus) {
+        val ok = runCatching(requestFocus).getOrDefault(false)
+        if (ok) return true
+        onClick()
+        return false
+    }
+    runCatching(requestFocus)
+    onClick()
+    return false
+}
+
+/**
  * 铁律二 / 自检 2、3：全端唯一点击规则（全局唯一焦点状态机，无任何控件例外）。
  * - Dpad：方向键只移焦，OK 直接触发当前聚焦项（执行 onClick）；
  * - Pointer（鼠标/空鼠）：首次左键只把唯一焦点迁移到该控件，再次左键才执行 onClick；
@@ -276,10 +314,13 @@ fun Modifier.clickableTvRequester(
     val anchorStore = LocalTvFocusAnchor.current
     val pointerMode = LocalTvInputMode.current == TvInputMode.Pointer
     var focused by remember { mutableStateOf(false) }
+    // 首次左键移焦成功但重组尚未完成时的即时标记：避免连点第二次仍走「只移焦」分支
+    var pendingFocus by remember { mutableStateOf(false) }
     return this
         .focusRequester(owner)
         .onFocusChanged {
             focused = it.isFocused
+            if (!it.isFocused) pendingFocus = false
             if (it.isFocused) {
                 anchorStore.markFocused(owner)
                 if (rememberAnchor) anchorStore.rememberAnchor(owner, focusId)
@@ -289,13 +330,15 @@ fun Modifier.clickableTvRequester(
         }
         // 用户原则（2026-12-31 明确，liu 8255248125 定案）：鼠标/空鼠首次左键只把唯一焦点移到该控件，
         // 再次左键才是确认执行；D-Pad 模式 OK 仍是一次确认。全端所有控件同一套规则，禁止按控件分叉。
+        // 防「全局点死」：若焦点迁移被弹窗/覆盖层锁住或 requester 未 attach 而失败，降级为单击直接执行。
         .clickable(enabled = enabled) {
-            if (pointerMode && !focused) {
-                runCatching { owner.requestFocus() }
-            } else {
-                runCatching { owner.requestFocus() }
-                onClick()
-            }
+            pendingFocus = handleTvClick(
+                pointerMode = pointerMode,
+                focused = focused,
+                pendingFocus = pendingFocus,
+                requestFocus = { owner.requestFocus(); true },
+                onClick = onClick,
+            )
         }
 }
 

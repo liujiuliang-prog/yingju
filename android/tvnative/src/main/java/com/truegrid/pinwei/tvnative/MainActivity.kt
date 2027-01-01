@@ -2,6 +2,7 @@ package com.truegrid.pinwei.tvnative
 
 import android.os.Build
 import android.os.Bundle
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.PointerIcon
@@ -85,6 +86,7 @@ import com.truegrid.pinwei.tvnative.ui.anchorFocus
 import com.truegrid.pinwei.tvnative.ui.clickableTvRequester
 import com.truegrid.pinwei.tvnative.ui.homeShouldBlockKeys
 import com.truegrid.pinwei.tvnative.ui.isDpadInputKey
+import com.truegrid.pinwei.tvnative.ui.isRemoteKeySource
 import com.truegrid.pinwei.tvnative.ui.overlayShouldBlockKeys
 import com.truegrid.pinwei.tvnative.ui.translateRemoteKey
 import com.truegrid.pinwei.tvnative.ui.tvInputModeArbitrator
@@ -153,34 +155,64 @@ class MainActivity : ComponentActivity() {
         return false
     }
 
+    /** 统一上报指针事件：在 View 层消费前完成 Deadzone 过滤与模式切换 */
+    private fun reportActivityPointerEvent(ev: MotionEvent) {
+        when (ev.action) {
+            MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER ->
+                inputVm.reportPointerMove(ev.x, ev.y)
+            MotionEvent.ACTION_SCROLL, MotionEvent.ACTION_BUTTON_PRESS -> {
+                inputVm.setInputMode(TvInputMode.Pointer)
+                inputVm.reportPointerMove(ev.x, ev.y)
+            }
+        }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // 部分 2.4G 飞鼠 / 有线鼠标走 Touch 路径（SOURCE_MOUSE / SOURCE_TOUCHPAD），
+        // 必须在 View 层消费前切 Pointer，否则 Dpad 模式下 TYPE_NULL 隐藏光标且点击不落焦。
+        if ((ev.source and (
+                InputDevice.SOURCE_MOUSE or
+                    InputDevice.SOURCE_MOUSE_RELATIVE or
+                    InputDevice.SOURCE_TOUCHPAD
+                )) != 0
+        ) {
+            inputVm.setInputMode(TvInputMode.Pointer)
+            when (ev.action) {
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP ->
+                    inputVm.reportPointerMove(ev.x, ev.y)
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
         if (handleMouseSecondaryClick(ev)) return true
+        reportActivityPointerEvent(ev)
         return super.dispatchGenericMotionEvent(ev)
     }
 
     override fun onGenericMotionEvent(event: MotionEvent?): Boolean {
         if (event != null) {
             if (handleMouseSecondaryClick(event)) return true
-            when (event.action) {
-                MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER ->
-                    inputVm.reportPointerMove(event.x, event.y)
-                MotionEvent.ACTION_SCROLL -> inputVm.setInputMode(TvInputMode.Pointer)
-            }
+            reportActivityPointerEvent(event)
         }
         return super.onGenericMotionEvent(event)
     }
 
     /**
-     * D7/FB-050 + 规范 3.1：鼠标与遥控器统一退出口径——不在 Activity 层吞掉鼠标右键，
-     * 两条路径都交给 Compose BackHandler 弹「是否真的退出」确认框（默认「是」）。
-     * 全局输入仲裁：任意方向键/OK/返回/标准键盘按下即切 DPAD_MODE，覆盖所有页面，
-     * 并清残留 Hover 态与飞鼠位移累计；音量/媒体等系统键不切模式。
+     * D7/FB-050 + 规范 3.1：鼠标与遥控器统一退出口径——两条路径都交给 Compose BackHandler
+     * 弹「是否真的退出」确认框（默认「是」）。
+     * 全局输入仲裁：仅遥控器/键盘按下切 DPAD_MODE 并清飞鼠位移累计；
+     * 来自鼠标/飞鼠（source 含 SOURCE_MOUSE/TOUCHPAD）的按键一律保持 POINTER_MODE，
+     * 避免光标被 TYPE_NULL 隐藏造成「全局鼠标失灵」；音量/媒体等系统键不切模式。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // 参照 Freshtube：在 Activity 入口统一归一非标遥控器键码，再交给焦点树
         val mapped = translateRemoteKey(event)
         if (mapped.action == KeyEvent.ACTION_DOWN && isDpadInputKey(mapped.keyCode)) {
-            inputVm.setInputMode(TvInputMode.Dpad)
+            inputVm.setInputMode(
+                if (isRemoteKeySource(mapped.source)) TvInputMode.Dpad else TvInputMode.Pointer,
+            )
         }
         return super.dispatchKeyEvent(mapped)
     }
