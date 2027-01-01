@@ -174,6 +174,61 @@ def hot_rows(region, lang, channel):
     return out
 
 
+def recent_new_rows(region, lang, channel, today):
+    """2.62-1 重开（liu 8283281985）：cn 区允许按 TMDB 真实数据做区域限定新片补充。
+
+    按「区域相关性 / 语言 / 上映时间」排序，过频道隔离与准入后追加到趋势 hot 格尾部；
+    仍须过 catalog 白名单（make_item 统一校验），不无约束硬凑、不伪造条目。
+    """
+    if region != "cn" or channel not in ("movie", "series"):
+        return []
+    path = "discover/movie" if channel == "movie" else "discover/tv"
+    date_field = "primary_release_date.gte" if channel == "movie" else "first_air_date.gte"
+    sort_by = "primary_release_date.desc" if channel == "movie" else "first_air_date.desc"
+    params = {
+        "language": HS.LANG_TMDB[lang],
+        "sort_by": sort_by,
+        date_field: (today - timedelta(days=45)).isoformat(),
+        "with_origin_country": HS.REGION_COUNTRY[region].replace(",", "|"),
+        "include_adult": "false",
+    }
+    try:
+        rows = HS.fetch_cached(path, params, pages=1)
+    except Exception as e:
+        print("  [warn] cn 近期新片补充失败 %s|%s: %s" % (lang, channel, e), flush=True)
+        return []
+    out = []
+    today_s = today.isoformat()
+    for x in rows:
+        tid = int(x.get("id") or 0)
+        if not tid or not genre_ok(channel, x.get("genre_ids") or []) or not HS.admissible(x):
+            continue
+        d = str(x.get("release_date") or x.get("first_air_date") or "")[:10]
+        if not d or d > today_s:
+            continue
+        sc = round(float(x.get("vote_average") or 0), 1)
+        if sc < HS.MIN_SCORE:
+            continue
+        pp = x.get("poster_path")
+        title = (x.get("title") if channel == "movie" else x.get("name")) or \
+                x.get("original_title") or x.get("original_name") or ""
+        orig = x.get("original_title") or x.get("original_name") or title
+        out.append({
+            "tmdb_id": tid,
+            "title": title,
+            "title_orig": orig,
+            "overview": str(x.get("overview") or "")[:240],
+            "poster": (BH.TMDB_IMG + pp) if pp else "",
+            "score": sc,
+            "source": "region_recent",
+            "_date": d,
+            "_lang": str(x.get("original_language") or ""),
+        })
+    # 区域相关性（CN 已由 with_origin_country 保证）→ 华语语言优先 → 上映时间新→旧
+    out.sort(key=lambda r: (r["_lang"] != "zh", -int(r["_date"].replace("-", ""))))
+    return out[:6]
+
+
 def chart_rows(region, lang, channel):
     """TMDB discover vote_average.desc + 区域 origin_country；返回 (rows, stats)。"""
     path, vc, extra = CHART_SPEC[channel]
@@ -234,7 +289,14 @@ def build_cell(region, lang, channel, idx, langinfo):
     res = {"hot": [], "chart": [], "drop": {"hot": 0, "chart": 0}, "chart_stats": {}}
 
     # hot
-    for row in hot_rows(region, lang, channel):
+    rows = hot_rows(region, lang, channel)
+    seen_hot = {int(r.get("tmdb_id") or 0) for r in rows}
+    for extra in recent_new_rows(region, lang, channel, datetime.now(TZ).date()):
+        tid = int(extra.get("tmdb_id") or 0)
+        if tid and tid not in seen_hot:
+            rows.append(extra)
+            seen_hot.add(tid)
+    for row in rows:
         it = make_item(row, channel, idx, langinfo, "hot", now_iso, today, len(res["hot"]) + 1)
         if it is None:
             res["drop"]["hot"] += 1

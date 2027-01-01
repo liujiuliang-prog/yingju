@@ -313,10 +313,33 @@ def main():
     series = by_type.get("series", [])
     variety = by_type.get("variety", [])
 
+    # B6：实时热门三榜以 hot.json 的 trending 组原始顺序为准；
+    # 不再按 popularity 倒序（含 40% 评分权重、基于历史累计值，不是实时热度）。
+    hot_path = os.path.join(SNAP, "hot.json")
+    hot_groups = (json.load(open(hot_path, encoding="utf-8")).get("groups") or {}) \
+        if os.path.isfile(hot_path) else {}
+    by_tid = {(x["type"], int(x.get("tmdb_id") or 0)): x for x in items if x.get("tmdb_id")}
+
+    def hot_from_trending(group_key, vtype, year_min):
+        out = []
+        for r in hot_groups.get(group_key) or []:
+            tid = int(r.get("tmdb_id") or 0)
+            x = by_tid.get((vtype, tid))
+            yr = int(r.get("year") or 0)
+            if x and (not yr or yr >= year_min):
+                out.append(x)
+            if len(out) >= 49:
+                break
+        return out
+
     # 电影榜
-    chart("hot_movie", "实时热门电影", sorted(movies, key=lambda x: -x["popularity"])[:49], "按 popularity 倒序 Top49")
+    chart("hot_movie", "实时热门电影",
+          hot_from_trending("movie_hot", "movie", datetime.now().year - 2) or
+          sorted([m for m in movies if (m.get("year") or 0) >= datetime.now().year - 2],
+                 key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49],
+          "TMDB 本周趋势（含当日趋势与近 30 天新片权重）+ 近 3 年窗口")
     week = [m for m in movies if (m.get("year") or 0) >= datetime.now().year - 1]
-    chart("week_movie", "一周口碑电影", sorted(week, key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49], "近一年作品，评分+热度加权")
+    chart("week_movie", "一周口碑电影", sorted(week, key=lambda x: -(x["rating"] or 0))[:49], "近一年作品，评分倒序（口碑榜，非热播趋势）")
     # 豆瓣 Top250（复用本地 csv）
     douban_rows = []
     try:
@@ -347,7 +370,11 @@ def main():
     chart("imdb_top200", "IMDb Top200", imdb_rows[:200], "本地IMDb Top250榜单前 200 部（IMDb 10分制）")
 
     # 剧集榜
-    chart("hot_tv", "实时热门剧集", sorted(series, key=lambda x: -x["popularity"])[:49], "按 popularity 倒序 Top49")
+    chart("hot_tv", "实时热门剧集",
+          hot_from_trending("series_hot", "series", datetime.now().year - 2) or
+          sorted([s for s in series if (s.get("year") or 0) >= datetime.now().year - 2],
+                 key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49],
+          "TMDB 本周趋势（含当日趋势与近 30 天新片权重）+ 近 3 年窗口")
     chart("rank_tv_global", "全球口碑剧集", sorted(series, key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49], "全语种评分倒序")
     cn_series = [s for s in series if any(r in ("中国大陆", "香港", "台湾") for r in s["regions"])]
     chart("rank_tv_cn", "华语口碑剧集", sorted(cn_series, key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49], "华语地区评分倒序")
@@ -357,7 +384,11 @@ def main():
           sorted(fm_series, key=lambda x: (-(x["rating"] or 0), -x["popularity"])),
           "Filmarks 评分剧集，按十分制评分倒序")
     # 综艺榜
-    chart("hot_variety", "实时热门综艺", sorted(variety, key=lambda x: -x["popularity"])[:49], "按 popularity 倒序 Top49")
+    chart("hot_variety", "实时热门综艺",
+          hot_from_trending("variety_hot", "variety", datetime.now().year - 1) or
+          sorted([v for v in variety if (v.get("year") or 0) >= datetime.now().year - 1],
+                 key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49],
+          "TMDB 本周趋势 + 近 2 年窗口")
     chart("rank_variety_cn", "国内口碑综艺", sorted([v for v in variety if any(r in ("中国大陆", "香港", "台湾") for r in v["regions"])], key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49], "华语地区评分倒序")
     chart("rank_variety_world", "国外口碑综艺", sorted([v for v in variety if not any(r in ("中国大陆", "香港", "台湾") for r in v["regions"])], key=lambda x: (-(x["rating"] or 0), -x["popularity"]))[:49], "非华语评分倒序")
     # 热播三榜（设计书 §4）

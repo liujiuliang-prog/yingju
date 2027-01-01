@@ -160,11 +160,67 @@ def region_has(x, name):
     return name in (x.get("regions") or [])
 
 
+def rebuild_hot_charts(charts, works, hot_path):
+    """B6：实时热门三榜改为取 hot.json 对应 trending 组原始顺序 + 年份闸。
+
+    根因（liu 8280702008）：charts 里的 hot_movie / hot_variety 是 build_works_master
+    按 popularity 倒序写死的历史底稿（含 40% 评分权重、无时间窗），导致《教父》1972
+    排「实时热门电影」第 3。换 sort 不能救底稿，必须按 hot.json 的 trending 口径重建。
+    """
+    if not os.path.isfile(hot_path):
+        print("  [warn] 缺少 %s，跳过实时热门三榜重建" % hot_path, flush=True)
+        return
+    hot = json.load(open(hot_path, encoding="utf-8")) or {}
+    groups = hot.get("groups") or {}
+    by_id = {}
+    for x in works:
+        if x.get("tmdb_id") and x.get("id"):
+            by_id[(x["type"], int(x["tmdb_id"]))] = x
+    specs = (
+        ("hot_movie", "实时热门电影", "movie_hot", "movie", YNOW - 2),
+        ("hot_tv", "实时热门剧集", "series_hot", "series", YNOW - 2),
+        ("hot_variety", "实时热门综艺", "variety_hot", "variety", YNOW - 1),
+    )
+    for key, title, gk, vtype, year_min in specs:
+        seen, rows = set(), []
+        for i, r in enumerate(groups.get(gk) or []):
+            tid = int(r.get("tmdb_id") or 0)
+            yr = int(r.get("year") or 0)
+            if not tid or tid in seen or (yr and yr < year_min):
+                continue
+            w = by_id.get((vtype, tid)) or {}
+            pu = str(r.get("poster") or w.get("poster_url") or "").replace("/w342/", "/w780/")
+            seen.add(tid)
+            rows.append({
+                "id": w.get("id") or "%s%d" % (vtype[0], tid),
+                "title": w.get("title") or r.get("title") or "",
+                "poster_url": pu or None,
+                "rating": w.get("rating") if w.get("rating") is not None else r.get("score"),
+                "rating_source": w.get("rating_source") or r.get("source") or "tmdb",
+                "year": yr or w.get("year"),
+                # 非实时热度，仅用于组内序位与旧字段兼容（不再以 popularity 名义展示）
+                "popularity": round(100.0 - min(len(rows), 49) * 1.5, 1),
+                "type": vtype,
+            })
+            if len(rows) >= 49:
+                break
+        note = "TMDB 本周趋势（含当日趋势与近 30 天新片权重）+ 近 %d 年窗口" % (YNOW - year_min + 1)
+        make(charts, key, title, rows, note)
+    # B6 顺带复核：week_movie 标题「一周口碑电影」但 note 写「近一年作品」且按评分+热度混排
+    wm = charts.get("week_movie")
+    if wm:
+        wm["note"] = "近一年作品，评分倒序（口碑榜，非热播趋势）"
+        wm["items"] = sorted(wm.get("items") or [], key=lambda x: -(x.get("rating") or 0))[:49]
+        wm["count"] = len(wm["items"])
+        print("  %-24s %3d  %s（口径对齐）" % ("week_movie", wm["count"], wm.get("title")), flush=True)
+
+
 def main():
     doc = json.load(open(CHARTS, encoding="utf-8"))
     charts = doc["charts"]
     works = load_works()
     print("charts rebuild v0.8.6 (YNOW=%d, works=%d)..." % (YNOW, len(works)), flush=True)
+    rebuild_hot_charts(charts, works, os.path.join(SNAP, "hot.json"))
 
     # 1) Filmarks 推荐电影榜：参照 /list/trend；本地近三年新片（含动画）按热度+评分。
     trend_m = filmarks_titles(FILM_TREND)

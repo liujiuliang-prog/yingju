@@ -1,0 +1,491 @@
+{
+ "date": "2027-01-01 10:50",
+ "groups": {
+  "movie_hot": [
+   {
+    "rank": 1,
+    "tmdb_id": 1003596,
+    "title": "复仇者联盟5",
+    "year": 2026,
+    "release_date": "2026-12-16",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 2,
+    "tmdb_id": 1170608,
+    "title": "沙丘3",
+    "year": 2026,
+    "release_date": "2026-12-15",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 3,
+    "tmdb_id": 1300968,
+    "title": "饥饿游戏：收获日出",
+    "year": 2026,
+    "release_date": "2026-11-18",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 4,
+    "tmdb_id": 1248832,
+    "title": "挖掘者",
+    "year": 2026,
+    "release_date": "2026-09-28",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 5,
+    "tmdb_id": 969681,
+    "title": "蜘蛛侠：崭新之日",
+    "year": 2026,
+    "release_date": "2026-07-29",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 6,
+    "tmdb_id": 1368337,
+    "title": "奥德赛",
+    "year": 2026,
+    "release_date": "2026-07-15",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 7,
+    "tmdb_id": 1567605,
+    "title": "寒夜怪谈",
+    "year": 2026,
+    "release_date": "2026-11-11",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 8,
+    "tmdb_id": 1562642,
+    "title": "鬼影战士",
+    "year": 2026,
+    "release_date": "2026-11-04",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 9,
+    "tmdb_id": 1457866,
+    "title": "克里夫·布斯的惊险再冒险",
+    "year": 2026,
+    "release_date": "2026-11-24",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 10,
+    "tmdb_id": 1421903,
+    "title": "狼人魔咒",
+    "year": 2026,
+    "release_date": "2026-12-24",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 11,
+    "tmdb_id": 1339713,
+    "title": "痴迷",
+    "year": 2026,
+    "release_date": "2026-05-13",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 12,
+    "tmdb_id": 1400336,
+    "title": "拜见岳父大人4",
+    "year": 2026,
+    "release_date": "2026-11-21",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 13,
+    "tmdb_id": 1260649,
+    "title": "勇敢者游戏3：失控世界",
+    "year": 2026,
+    "release_date": "2026-12-23",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 14,
+    "tmdb_id": 940009,
+    "title": "雷·古恩：黑暗星城",
+    "year": 2026,
+    "release_date": "2026-12-02",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 15,
+    "tmdb_id": 687163,
+    "title": "挽救计划",
+    "year": 2026,
+    "release_date": "2026-03-15",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 16,
+    "tmdb_id": 1423191,
+    "title": "生化危机：爆发夜",
+    "year": 2026,
+    "release_date": "2026-09-16",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 17,
+    "tmdb_id": 1765072,
+    "title": "一切如你所见",
+    "year": 2026,
+    "release_date": "2026-10-16",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 18,
+    "tmdb_id": 1400940,
+    "title": "泥面人",
+    "year": 2026,
+    "release_date": "2026-10-19",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 19,
+    "tmdb_id": 791523,
+    "title": "荒野丛林",
+    "year": 2026,
+    "release_date": "2026-10-22",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 20,
+    "tmdb_id": 1263337,
+    "title": "野兽之心",
+    "year": 2026,
+    "release_date": "2026-09-23",
+    "trend_source": "discover_en"
+   }
+  ],
+  "series_hot": [
+   {
+    "rank": 1,
+    "tmdb_id": 224377,
+    "title": "哈利·波特",
+    "year": 2026,
+    "release_date": "2026-12-25",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 2,
+    "tmdb_id": 259909,
+    "title": "嗜血法医：杀魔复生",
+    "year": 2025,
+    "release_date": "2025-07-13",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 3,
+    "tmdb_id": 256726,
+    "title": "梦响年代",
+    "year": 2026,
+    "release_date": "2026-12-11",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 4,
+    "tmdb_id": 337372,
+    "title": "埃什夫·泰克",
+    "year": 2026,
+    "release_date": "2026-12-15",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 5,
+    "tmdb_id": 290897,
+    "title": "我们生活在南京",
+    "year": 2026,
+    "release_date": "2026-12-31",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 6,
+    "tmdb_id": 291507,
+    "title": "青春共体",
+    "year": 2026,
+    "release_date": "2026-11-11",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 7,
+    "tmdb_id": 296244,
+    "title": "弗里斯科之王",
+    "year": 2026,
+    "release_date": "2026-12-18",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 8,
+    "tmdb_id": 224021,
+    "title": "奥勒谋杀案",
+    "year": 2025,
+    "release_date": "2025-02-06",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 9,
+    "tmdb_id": 250307,
+    "title": "匹兹堡医护前线",
+    "year": 2025,
+    "release_date": "2025-01-09",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 10,
+    "tmdb_id": 294484,
+    "title": "明日乐园",
+    "year": 2026,
+    "release_date": "2026-12-24",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 11,
+    "tmdb_id": 254630,
+    "title": "12 12 12",
+    "year": 2026,
+    "release_date": "2026-11-12",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 12,
+    "tmdb_id": 224372,
+    "title": "七王国的骑士",
+    "year": 2026,
+    "release_date": "2026-01-18",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 13,
+    "tmdb_id": 247718,
+    "title": "MobLand",
+    "year": 2025,
+    "release_date": "2025-03-30",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 14,
+    "tmdb_id": 292741,
+    "title": "夜行杀机",
+    "year": 2026,
+    "release_date": "2026-10-29",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 15,
+    "tmdb_id": 335981,
+    "title": "扯淡电影史",
+    "year": 2026,
+    "release_date": "2026-11-12",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 16,
+    "tmdb_id": 290856,
+    "title": "法警小队",
+    "year": 2026,
+    "release_date": "2026-03-01",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 17,
+    "tmdb_id": 248830,
+    "title": "Stick",
+    "year": 2025,
+    "release_date": "2025-06-03",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 18,
+    "tmdb_id": 213375,
+    "title": "幻视任务",
+    "year": 2026,
+    "release_date": "2026-10-13",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 19,
+    "tmdb_id": 273240,
+    "title": "校园之外",
+    "year": 2026,
+    "release_date": "2026-05-13",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 20,
+    "tmdb_id": 270476,
+    "title": "寡妇湾",
+    "year": 2026,
+    "release_date": "2026-04-28",
+    "trend_source": "discover_en"
+   }
+  ],
+  "variety_hot": [
+   {
+    "rank": 1,
+    "tmdb_id": 338938,
+    "title": "后会友期",
+    "year": 2026,
+    "release_date": "2026-10-22",
+    "trend_source": "trending_week"
+   },
+   {
+    "rank": 2,
+    "tmdb_id": 337116,
+    "title": "Unskilled Adult",
+    "year": 2026,
+    "release_date": "2026-11-01",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 3,
+    "tmdb_id": 319848,
+    "title": "The Neighbourhood",
+    "year": 2026,
+    "release_date": "2026-04-24",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 4,
+    "tmdb_id": 312384,
+    "title": "Mock the Week",
+    "year": 2026,
+    "release_date": "2026-02-01",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 5,
+    "tmdb_id": 312758,
+    "title": "The Pete Davidson Show",
+    "year": 2026,
+    "release_date": "2026-01-30",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 6,
+    "tmdb_id": 311231,
+    "title": "Delete",
+    "year": 2026,
+    "release_date": "2026-08-09",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 7,
+    "tmdb_id": 286940,
+    "title": "旺卡的金奖券争夺战",
+    "year": 2026,
+    "release_date": "2026-09-23",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 8,
+    "tmdb_id": 313865,
+    "title": "The Heat",
+    "year": 2026,
+    "release_date": "2026-02-24",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 9,
+    "tmdb_id": 322803,
+    "title": "终极生还组：丛林篇",
+    "year": 2026,
+    "release_date": "2026-06-10",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 10,
+    "tmdb_id": 341600,
+    "title": "莎莉希的12个圣诞游戏",
+    "year": 2026,
+    "release_date": "2026-11-28",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 11,
+    "tmdb_id": 322302,
+    "title": "抢答：流行文化大考验",
+    "year": 2026,
+    "release_date": "2026-05-11",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 12,
+    "tmdb_id": 256092,
+    "title": "美国角斗士",
+    "year": 2026,
+    "release_date": "2026-04-17",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 13,
+    "tmdb_id": 314487,
+    "title": "Canada's Drag Race: All Stars",
+    "year": 2026,
+    "release_date": "2026-07-09",
+    "trend_source": "discover_en"
+   },
+   {
+    "rank": 14,
+    "tmdb_id": 344318,
+    "title": "恋爱陷阱大实验",
+    "year": 2026,
+    "release_date": "2026-12-01",
+    "trend_source": "discover_ja"
+   },
+   {
+    "rank": 15,
+    "tmdb_id": 343634,
+    "title": "爆笑图鉴：逃出大喜利迷宫",
+    "year": 2026,
+    "release_date": "2026-11-25",
+    "trend_source": "discover_ja"
+   },
+   {
+    "rank": 16,
+    "tmdb_id": 344116,
+    "title": "有吉弘行のこの世に毒は必要なのか?",
+    "year": 2026,
+    "release_date": "2026-11-13",
+    "trend_source": "discover_ja"
+   },
+   {
+    "rank": 17,
+    "tmdb_id": 312066,
+    "title": "主咖和Ta的朋友们",
+    "year": 2026,
+    "release_date": "2026-01-24",
+    "trend_source": "discover_zh"
+   },
+   {
+    "rank": 18,
+    "tmdb_id": 317948,
+    "title": "乘风破浪的姐姐 第七季",
+    "year": 2026,
+    "release_date": "2026-04-02",
+    "trend_source": "discover_zh"
+   },
+   {
+    "rank": 19,
+    "tmdb_id": 310310,
+    "title": "八仙子团建日",
+    "year": 2026,
+    "release_date": "2026-01-03",
+    "trend_source": "discover_zh"
+   },
+   {
+    "rank": 20,
+    "tmdb_id": 312878,
+    "title": "周五晚高疯",
+    "year": 2026,
+    "release_date": "2026-02-06",
+    "trend_source": "discover_zh"
+   }
+  ]
+ }
+}

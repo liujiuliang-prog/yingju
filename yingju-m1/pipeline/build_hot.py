@@ -20,7 +20,7 @@ import os
 import re
 import html as html_mod
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import requests
 
@@ -52,6 +52,9 @@ VARIETY_DATE_MIN = f"{VARIETY_YEAR_MIN}-01-01"
 GROUPS = {
     "movie_hot": [
         ("trending/movie/week", {}, "movie", None, 2),
+        # 2.62-1 重开 / liu 8283281985 方案 (c)：week 之外引入当日趋势，
+        # 与近 30 天新片权重叠加，解决「每天重拉但前 20 仍是上周旧批」。
+        ("trending/movie/day", {}, "movie", None, 2),
         # 美 / 日 / 华 / 韩四语区趋势合集；每个语区独立配额，防止英语片占满整页。
         ("discover/movie", {"with_original_language": "en", "sort_by": "popularity.desc",
                             "primary_release_date.gte": HOT_DATE_MIN}, "movie", None, 3),
@@ -64,6 +67,7 @@ GROUPS = {
     ],
     "series_hot": [
         ("trending/tv/week", {}, "series", "no_anime", 2),
+        ("trending/tv/day", {}, "series", "no_anime", 2),
         ("discover/tv", {"with_original_language": "en", "sort_by": "popularity.desc",
                          "first_air_date.gte": HOT_DATE_MIN}, "series", "no_anime", 3),
         ("discover/tv", {"with_original_language": "ja", "sort_by": "popularity.desc",
@@ -395,11 +399,11 @@ def build_group(specs, key, local, group=""):
     # 全球趋势榜极易被好莱坞占满：给主榜设上限，给美/日/华/韩四语区留位置。
     caps = {}
     if group == "movie_hot":
-        caps = {("trending/movie/week", ""): 12,
+        caps = {("trending/movie/week", ""): 12, ("trending/movie/day", ""): 20,
                 ("discover/movie", "en"): 12, ("discover/movie", "ja"): 12,
                 ("discover/movie", "zh"): 12, ("discover/movie", "ko"): 12}
     elif group == "series_hot":
-        caps = {("trending/tv/week", ""): 12,
+        caps = {("trending/tv/week", ""): 12, ("trending/tv/day", ""): 20,
                 ("discover/tv", "en"): 12, ("discover/tv", "ja"): 12,
                 ("discover/tv", "zh"): 12, ("discover/tv", "ko"): 12}
     elif group == "variety_hot":
@@ -411,8 +415,9 @@ def build_group(specs, key, local, group=""):
             break
         lang = str(params.get("with_original_language") or "")
         cap = caps.get((path, lang), 999)
-        feed = "trending_week" if path.startswith("trending/") else \
-               ("discover_" + lang if lang else "discover")
+        # 2027-01-01：区分 trending/day 与 week，便于审计新增的当日趋势来源
+        feed = ("trending_day" if path.endswith("/day") else "trending_week") \
+               if path.startswith("trending/") else ("discover_" + lang if lang else "discover")
         ep_count = 0
         for page in range(1, pages + 1):
             try:
@@ -447,6 +452,73 @@ def build_group(specs, key, local, group=""):
     return rows
 
 
+def apply_freshness(rows, today=None, recent_days=30, target=7, cap=20):
+    """2.62-1 重开（liu 8283281985 方案 c）：trending/day + week 融合后的近 30 天新片权重。
+
+    目标：前 20 中留 6~8 席给近 30 天新片（参考目标，不硬凑）；原前 20 中非新片
+    不删除、不推翻，顺延到 21~60 或更靠后位置。排序综合「趋势源原始顺序 + 来源权重
+    + 上映时间衰减」，新片在前列均匀分布而非扎堆。
+    """
+    if not rows:
+        return rows
+    from datetime import date as _date
+    today = today or datetime.now().date()
+    if isinstance(today, str):
+        today = _date.fromisoformat(today[:10])
+    cutoff = today - timedelta(days=recent_days)
+    n = len(rows)
+    feed_w = {"trending_day": 1.12, "trending_week": 1.08, "filmarks_trend": 1.05}
+
+    def age_bonus(r):
+        try:
+            d = _date.fromisoformat(str(r.get("release_date") or "")[:10])
+        except ValueError:
+            return 0.0, False
+        if d > today:
+            return 0.0, False
+        if d >= cutoff:
+            # 越新权重越高（0.55 ~ 0.90）
+            frac = (d - cutoff).days / max(1, recent_days)
+            return 0.55 + 0.35 * frac, True
+        delta = (today - d).days
+        if delta <= 60:
+            return 0.35, False
+        if delta <= 90:
+            return 0.15, False
+        if delta <= 180:
+            return 0.05, False
+        return 0.0, False
+
+    scored = []
+    for i, r in enumerate(rows):
+        base = 1.0 - 0.40 * (i / max(1, n - 1))
+        bonus, is_recent = age_bonus(r)
+        w = feed_w.get(r.get("trend_source") or "", 1.0)
+        scored.append((base * w + bonus, is_recent, r))
+    scored.sort(key=lambda t: -t[0])
+    recent = [r for _, is_r, r in scored if is_r]
+    others = [r for _, is_r, r in scored if not is_r]
+    # 6~8 席参考目标：真实近 30 天新片不足 6 席时全部上，不无约束硬凑
+    n_recent = min(len(recent), 8 if len(recent) >= 8 else target)
+    recent = recent[:n_recent]
+    k = min(cap, len(scored))
+    head = []
+    ri = oi = 0
+    for pos in range(k):
+        want = int((pos + 1) * n_recent / k)
+        if ri < n_recent and ri < want:
+            head.append(recent[ri])
+            ri += 1
+        else:
+            head.append(others[oi])
+            oi += 1
+    used = {int(r.get("tmdb_id") or 0) for r in head}
+    out = head + [r for _, _, r in scored if int(r.get("tmdb_id") or 0) not in used]
+    for i, r in enumerate(out, 1):
+        r["rank"] = i
+    return out
+
+
 def main():
     key = api_key()
     if not key:
@@ -475,15 +547,28 @@ def main():
             rows = head + rows
             for i, r in enumerate(rows, 1):
                 r["rank"] = i
+        # 2.62-1 重开：movie_hot / series_hot 引入当日趋势 + 近 30 天新片权重
+        if name in ("movie_hot", "series_hot") and rows:
+            before = [(r["title"], r.get("release_date"), r.get("trend_source")) for r in rows[:20]]
+            rows = apply_freshness(rows)
+            after = [(r["title"], r.get("release_date"), r.get("trend_source")) for r in rows[:20]]
+            new_in = sum(1 for x in after if x not in before)
+            recent_n = sum(1 for r in rows[:20]
+                           if (str(r.get("release_date") or "")[:10] >=
+                               (datetime.now().date() - timedelta(days=30)).isoformat())
+                           and str(r.get("release_date") or "")[:10] <= datetime.now().date().isoformat())
+            print(f"    [FRESHNESS] {name} 前20 新进 {new_in} 部，近30天新片 {recent_n} 席", flush=True)
         groups[name] = rows
         print(f"  {name}: {len(rows)} 部（{','.join(s[0] for s in specs)}）", flush=True)
     payload = {"date": datetime.now().strftime("%Y-%m-%d %H:%M"),
                "sources": ["tmdb", "douban", "filmarks"],
                "algorithm": {
-                   "hot": "trending/week + en/ja/zh/ko popularity in recent years",
+                   "hot": "trending/day + trending/week + en/ja/zh/ko popularity in recent years, with 30-day new-release boost",
                    "movie_series_year_min": HOT_YEAR_MIN,
                    "variety_year_min": VARIETY_YEAR_MIN,
-                   "note": "口碑榜与热播分离；热播只用 trending/week（不加 day，避免重合）；年份区间交给筛选，不伪造月/年趋势榜"
+                   "recent_days": 30,
+                   "recent_target_top20": "6~8 (reference, no hard fill)",
+                   "note": "口碑榜与热播分离；热播融合 trending/day 与 week 并叠加近 30 天新片权重（liu 8283281985 方案 c）；年份区间交给筛选，不伪造月/年趋势榜"
                },
                "groups": groups}
     json.dump(payload, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
