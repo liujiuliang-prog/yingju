@@ -1725,8 +1725,8 @@ async def taste_search(env, b, lang="zh"):
         return J({"query": q, "groups": []})
     # 语言：优先请求体 lang，其次 query 参数，最后默认 zh
     lang = str((b or {}).get("lang") or lang or "zh")[:12]
-    # 2.48-4：缓存键升级到 tssearch3（q 已做 NFKC + 空白折叠归一化）
-    ck = "tssearch3:%s:%s:%s" % (lang, kind, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
+    # 2.59-2：缓存键升级到 tssearch4（清掉 2.59-2 之前 image-only / 无 profile 双字段的旧缓存）
+    ck = "tssearch4:%s:%s:%s" % (lang, kind, hashlib.md5(q.encode("utf-8")).hexdigest()[:12])
     try:
         cached = await env.KV.get(ck, "text")
         if cached:
@@ -4467,7 +4467,7 @@ async def recommend_curated(env, uid="", lang="zh", exclude=None, batch_seed=0,
     _lcodes = parse_reco_langs(lang_codes)
     # 2.59-5：带地区/语言约束时用全量 light 池（旧 pools KV 仅 1,259 部，约束+闸门后常只剩几百部）
     if _codes or _lcodes:
-        ctx["pools"] = _reco_expand_movie_pools(by_id)
+        ctx["pools"] = _reco_expand_movie_pools(by_id, _codes, _lcodes)
     ctx["pools"] = _reco_filter_pools(ctx["pools"], by_id, _codes, _lcodes)
     ctx["pools"] = _reco_filter_pools_admission(ctx["pools"], by_id, "movie")
     # 2.59-5：batch_seed 递进时按质量序跳过前 seed×24 部，保证换批确有不同条目
@@ -4699,18 +4699,29 @@ def _reco_filter_pools_admission(pools, by_id, kind):
     return out
 
 
-def _reco_expand_movie_pools(by_id):
-    """2.59-5：约束筛选时以全量 light 库构造电影候选池，替换 1,259 部的 pools KV 小池。
+_RECO_EXPAND_POOL_CAP = 600  # 2.59-5：约束内候选上限（全量 5,026 部在 Pyodide 下超 CPU 1102，按质量取前 600）
 
-    实测（生产快照）：us,jp + en,ja 下旧 pools 池过三道闸门仅 272 部，
-    全量 light 21,983 部同条件有 5,026 部；池内只剩几百部时 exclude 累积很快见底，
-    _curated_with_recycle 回收把上一批又放回来 →「换一批不动作」。字段只需 id/q/p/pool。
+
+def _reco_expand_movie_pools(by_id, codes=None, lcodes=None, cap=None):
+    """2.59-5：约束筛选时以 light 全量库构造「约束内」电影候选池（替换 1,259 部的 pools KV 小池）。
+
+    实测（生产快照）：us,jp + en,ja 下旧 pools 池过三道闸门仅 272 部，全量 light 同条件 5,026 部；
+    但 5,026 部全塞进 assemble_curated 在 Pyodide 下超 CPU（1102），按质量分取前 cap 部（默认 600）
+    既把约束池扩大一倍以上，又把候选量压在原本能跑通的 1,259 量级以内。
     """
+    cap = _RECO_EXPAND_POOL_CAP if cap is None else int(cap)
+    ck = "_reco_expand_movie:%s:%s:%d" % ("|".join(codes or ()), "|".join(lcodes or ()), cap)
+    if ck in CACHE:
+        return CACHE[ck]
     out = []
     for mid, m in (by_id or {}).items():
         try:
             imid = int(mid)
         except (TypeError, ValueError):
+            continue
+        if codes and not _region_group_match(codes, m.get("region"), m.get("countries")):
+            continue
+        if lcodes and not reco_lang_match(lcodes, m):
             continue
         if not _reco_redline_ok(m, "movie", imid):
             continue
@@ -4719,6 +4730,9 @@ def _reco_expand_movie_pools(by_id):
         out.append({"id": imid, "q": float(m.get("q") or 0),
                     "p": float(m.get("p") or 0),
                     "pool": m.get("pool") or "en_other"})
+    out.sort(key=lambda p: -(p["q"] * 0.65 + p["p"] * 0.35))
+    out = out[:cap]
+    CACHE[ck] = out
     return out
 
 
