@@ -188,12 +188,14 @@ def recent_new_rows(region, lang, channel, today):
     if region != "cn" or channel not in ("movie", "series"):
         return []
     path = "discover/movie" if channel == "movie" else "discover/tv"
-    date_field = "primary_release_date.gte" if channel == "movie" else "first_air_date.gte"
-    sort_by = "primary_release_date.desc" if channel == "movie" else "first_air_date.desc"
+    date_field = "primary_release_date" if channel == "movie" else "first_air_date"
+    sort_by = date_field + ".desc"
     params = {
         "language": HS.LANG_TMDB[lang],
         "sort_by": sort_by,
-        date_field: (today - timedelta(days=45)).isoformat(),
+        # 必加 lte=今天：按上映日期倒序时第一页全是未上映片，会被 admissible 全剔除
+        date_field + ".gte": (today - timedelta(days=90)).isoformat(),
+        date_field + ".lte": today.isoformat(),
         "with_origin_country": HS.REGION_COUNTRY[region].replace(",", "|"),
         "include_adult": "false",
     }
