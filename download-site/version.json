@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "version": "1.0.50",
   "versionCode": 53,
   "phoneApk": "/apk/pinwei-v1.0.50-phone.apk",
-  "tvApk": "/apk/pinwei-tvnative-v2.58.0.apk",
-  "tvNativeApk": "/apk/pinwei-tvnative-v2.58.0.apk",
+  "tvApk": "/apk/pinwei-tvnative-v2.59.0.apk",
+  "tvNativeApk": "/apk/pinwei-tvnative-v2.59.0.apk",
   "tvx5Apk": "/apk/pinwei-v1.0.11-tvx5.apk",
   "apk": "/apk/pinwei-v1.0.50-phone.apk",
-  "notes": "TV v2.58.0(66) / 手机 v1.0.50(53)：P0 操控收口——撤销 singleClick 例外、全端统一遥控器方向键移焦 OK 直接触发 / 鼠标两段式（首键落焦、次键执行）、Hover 绝不抢焦、右键返回；落地 2.54-1~9：喜欢吗四态平铺点选即提交、影评合并并弹 B站/YouTube 客户端自选、筛选 60s 超时+自动重试+加载中、推荐下推地区与语言、简介页产地、演职员编剧、详情负 id 与未入库作品兜底。配套 Worker 2.59 已上线。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装；从 v2.47.0 及更早升级仍需先卸载旧版再安装，账号与标记云端同步。",
+  "notes": "TV v2.59.0(67) / 手机 v1.0.50(53)：P0 遥控器焦点收口——删除 1dp 不可见锚点与一次性盲移，覆盖层可见首焦（详情页「喜欢吗」/影人页返回/账号输入框）、Home 冷启动锚定左栏当前项、弹窗开关状态化杜绝粘滞吞键；影评入口去平台化（列本机已装全部应用自选）、猜片候选切换锚定+上一部、完成态一次返回、金黄清零、简介头「国别 · 年代 · 题材」、导演/编剧/演员超链接进影人简介。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
   "apps": {
     "phone": {
       "latest_code": 53,
@@ -21,14 +21,14 @@
       "updated": "2026-12-29"
     },
     "tv": {
-      "latest_code": 66,
-      "latest_version": "2.58.0",
+      "latest_code": 67,
+      "latest_version": "2.59.0",
       "min_code": 8,
       "force": false,
-      "apk_url": "/apk/pinwei-tvnative-v2.58.0.apk",
+      "apk_url": "/apk/pinwei-tvnative-v2.59.0.apk",
       "download_url": "/",
-      "notes": "v2.58.0：P0 操控收口（撤销 singleClick、全端统一两段式，遥控器 OK 直接触发）；2.54-1~9 全量落地（喜欢吗四态平铺、影评客户端自选、产地/编剧、筛选超时重试、推荐约束、详情负 id 与未入库兜底）。正式签名 C4:BC:7E…:4D:C9，可直接覆盖安装。",
-      "updated": "2026-12-31"
+      "notes": "v2.59.0：P0 焦点根因 A/B/C 收口（可见首焦、冷启动锚定、按键屏蔽状态化）；影评去平台化由用户自选应用；猜片「上一部」+候选切换锚定+完成态一次返回；金黄清零；简介头「国别 · 年代 · 题材」；导演/编剧/演员名字全部超链接进影人简介。正式签名 C4:BC:7E…:4D:C9，与 v2.48.0 及之后同签名可直接覆盖安装。",
+      "updated": "2027-01-01"
     },
     "tvx5": {
       "latest_code": 13,
