@@ -784,12 +784,15 @@ class MainViewModel : ViewModel() {
                         com.truegrid.pinwei.tvnative.ui.UiLang.fromApi(ApiClient.uiLang),
                         when (kind) { "tv" -> "guess_series"; "variety" -> "guess_variety"; "anime" -> "guess_anime"; else -> "guess_movie" },
                     )
+                    // 2.61-1：端上二次闸门复检（与后端 _region_group_match 同源）——
+                    // region=null 时以 countries 兜底判定，严守硬约束、不做无约束回退
+                    val gated = RecoGate.filterHardConstraints(res.items, regParam, langParam)
                     val seenKey = recoSeenKey(kind)
                     val list = curatedSeen.getOrPut(seenKey) { mutableListOf() }
-                    list.addAll(res.items.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
+                    list.addAll(gated.mapNotNull { it.itemKey.toLongOrNull() }.map { kotlin.math.abs(it).toInt() })
                     while (list.size > 200) list.removeAt(0)
-                    val rows = if (res.items.isNotEmpty()) {
-                        listOf(ContentRow(title = title, items = res.items, key = "reco_$kind", offset = batch))
+                    val rows = if (gated.isNotEmpty()) {
+                        listOf(ContentRow(title = title, items = gated, key = "reco_$kind", offset = batch))
                     } else emptyList()
                     rawHomeRows = rows
                     val sort = _home.value.recoSort
