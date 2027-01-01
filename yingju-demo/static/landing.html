@@ -356,7 +356,7 @@ async function syncDlFromManifest(){
   const phone=(a.phone&&a.phone.apk_url)||(j&&j.phoneApk);
   const tv=(a.tv&&a.tv.apk_url)||(j&&j.tvNativeApk)||(j&&j.tvApk);
   const pv=(a.phone&&a.phone.latest_version)||(j&&j.version)||'1.0.50';
-  const tvv=(a.tv&&a.tv.latest_version)||'2.61.0';
+  const tvv=(a.tv&&a.tv.latest_version)||'2.62.0';
   if(phone){const el=document.getElementById('dl-phone-btn');if(el)el.setAttribute('href',phone);}
   if(tv){const el=document.getElementById('dl-tv-btn');if(el)el.setAttribute('href',tv);}
   const pe=document.getElementById('dl-phone-ver'),te=document.getElementById('dl-tv-ver');
