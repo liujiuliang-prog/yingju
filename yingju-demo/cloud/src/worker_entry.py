@@ -7215,6 +7215,120 @@ def _works_title_rows(d):
     return rows
 
 
+# ---------------------------------------------------------------- GET /v1/similar（2.62-24 P0-2）
+# 只读接口：按 tmdb_id 查 sim_{work_type}_{lang} 映射表，按 score 降序返回相似作品。
+# 严禁暴露 KV 凭证或整桶下发；仅返回 {tmdb_id, work_type, score, raw_sim}。
+# 无匹配/缺桶 → 200 []；参数非法 → 400。名称/海报由调用方按 tmdb_id 自行联查 works_tv。
+SIM_WORK_TYPES = ("movie", "series", "anime", "variety")
+SIM_LANG_ALIASES = {
+    "zh": "hans", "zh-cn": "hans", "zh-hans": "hans", "hans": "hans", "cn": "hans",
+    "zh-hant": "hant", "zh-tw": "hant", "hant": "hant",
+    "zh-hk": "yue", "yue": "yue",
+    "ja": "ja", "ko": "ko", "hi": "hi", "th": "th", "en": "en", "es": "es",
+    "fr": "fr", "de": "de", "it": "it", "ru": "ru", "other": "other",
+}
+SIM_CACHE_MAX = 2
+
+
+def _sim_lang_bucket(lang):
+    k = str(lang or "zh").strip().lower().replace("_", "-")
+    return SIM_LANG_ALIASES.get(k)
+
+
+def _sim_compact(d):
+    """把 sim_v1 桶压成 {key: [(tmdb_id, score, raw_sim), ...]}，丢弃 genre/person 等大字段。"""
+    items = d.get("items") or {}
+    out = {}
+    for k, v in items.items():
+        row = []
+        for nb in (v or []):
+            if not isinstance(nb, dict):
+                continue
+            row.append((int(nb.get("tmdb_id") or 0), nb.get("score"), nb.get("raw_sim")))
+        if row:
+            out[str(k)] = row
+    return out
+
+
+async def _sim_read_compact(env, key):
+    """直读 KV 并解析；不走 kv_json（避免整桶 14~20MB 常驻 CACHE）。manifest 自动合并分片。"""
+    try:
+        raw = to_py(await env.KV.get(key, "text"))
+        if not raw:
+            return None
+        d = json.loads(raw)
+    except Exception:
+        return None
+    if not isinstance(d, dict):
+        return None
+    if d.get("schema") == "sim_manifest_v1":
+        merged = {}
+        for sk in (d.get("shards") or []):
+            comp = await _sim_read_compact(env, str(sk))
+            if comp:
+                merged.update(comp)
+        return merged
+    return _sim_compact(d)
+
+
+async def _sim_lookup_bucket(env, bucket):
+    """isolate 内小缓存（最多 2 桶 compact，LRU 淘汰），避免每次请求重解析整桶。"""
+    cache = CACHE.get("_simcache")
+    if cache is None:
+        cache = {}
+        CACHE["_simcache"] = cache
+    if bucket in cache:
+        comp = cache.pop(bucket)
+        cache[bucket] = comp
+        return comp
+    comp = await _sim_read_compact(env, bucket)
+    if comp is None:
+        return None
+    cache[bucket] = comp
+    while len(cache) > SIM_CACHE_MAX:
+        cache.pop(next(iter(cache)))
+    return comp
+
+
+async def similar_get(env, tmdb_id_s="", work_type_s="", lang_s="", limit_s=""):
+    """GET /v1/similar：返回相似作品 JSON 数组（score 降序）；无匹配/缺桶 200 []，参数非法 400。"""
+    try:
+        tid = abs(int(str(tmdb_id_s).strip()))
+    except (TypeError, ValueError):
+        return J({"detail": "bad tmdb_id"}, 400)
+    if tid <= 0:
+        return J({"detail": "bad tmdb_id"}, 400)
+    wt = str(work_type_s or "movie").strip().lower()
+    if wt not in SIM_WORK_TYPES:
+        return J({"detail": "bad work_type"}, 400)
+    lb = _sim_lang_bucket(lang_s)
+    if lb is None:
+        return J({"detail": "bad lang"}, 400)
+    ls = "" if limit_s is None else str(limit_s).strip()
+    if ls == "":
+        limit = 10
+    else:
+        try:
+            limit = int(ls)
+        except (TypeError, ValueError):
+            return J({"detail": "bad limit"}, 400)
+        if limit < 1:
+            return J({"detail": "bad limit"}, 400)
+        limit = min(limit, 30)
+    bucket = "sim_%s_%s" % (wt, lb)
+    comp = await _sim_lookup_bucket(env, bucket)
+    if not comp:
+        return J([])
+    row = comp.get(str(tid))
+    if row is None:
+        # anime 等桶内键可能带 TV 命名空间符号（负 tmdb_id），按相反符号反查
+        row = comp.get(str(-tid))
+    if not row:
+        return J([])
+    row = sorted(row, key=lambda r: (-(r[1] or 0), r[0]))[:limit]
+    return J([{"tmdb_id": r[0], "work_type": wt, "score": r[1], "raw_sim": r[2]} for r in row])
+
+
 async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
     shared = _shared if _shared is not None else {}
     deadline = shared.get("deadline")
@@ -8885,6 +8999,9 @@ class Default(WorkerEntrypoint):
             return await hot_search_list(env, g("lang", ""), g("region", ""),
                                          g("limit", "10") or "10", _tok, _cc,
                                          str(request.headers.get("Accept-Language") or ""))
+        if path == "/v1/similar":
+            return await similar_get(env, g("tmdb_id", ""), g("work_type", "movie"),
+                                     g("lang", "zh"), g("limit", "10"))
         if path == "/v1/charts":
             return await charts_list(env, g("key", ""), g("sort", ""))
         if path == "/v1/works/master":
