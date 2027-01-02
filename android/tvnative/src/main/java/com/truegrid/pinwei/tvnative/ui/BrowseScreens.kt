@@ -88,7 +88,7 @@ private fun SectionTitle(text: String) {
 /**
  * 可聚焦的胶囊选项按钮（R44/R57 全局统一视觉语法）：
  * - focused：全屏唯一焦点环（2dp 细白/深墨描边 + FocusBg + 高亮加粗文字 + 轻微放大）；
- * - selected：降权为轻量标识（1dp 细金边 + 小圆点 + 淡金文字），绝不铺实心高亮，杜绝「两个焦点」；
+ * - selected：降权为轻量标识（6dp 中性圆点 + 文字加粗），绝不铺实心高亮或金黄，杜绝「两个焦点」；
  * - onFocused：焦点移入即生效（导航/单选类选项无需再按 OK）。
  */
 @Composable
@@ -1325,7 +1325,7 @@ fun TrendScreen(
             contentRequester = contentRequester,
             posterRequester = firstPosterRequester,
             posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
-            // M10：两页统一浮层下拉（浮层覆盖海报区、移动即确认、Back 先收起）
+            // M10：两页统一确定性网格浮层下拉（零斜跳、方向键仅移焦、OK 确认、Back 先收起）
             dropdownMode = true,
         )
         Spacer(Modifier.height(12.dp))

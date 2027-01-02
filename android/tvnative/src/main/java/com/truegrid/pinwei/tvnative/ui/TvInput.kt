@@ -254,10 +254,11 @@ internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
 internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester.Cancel
 
 /**
- * 铁律二 / 自检 2、3：全端唯一点击规则（2.62.0(70) 已验收实现，保护项，不重写）。
+ * 全端唯一点击规则（保护项，2.62.0(70) 已验收实现；singleClick 按 2.56.0 同源参数按控件语义开启）：
  * - Dpad：方向键只移焦，OK 直接触发当前聚焦项（执行 onClick）；
- * - Pointer（鼠标/空鼠）：首次左键只把唯一焦点迁移到该控件，再次左键才执行 onClick；
- *   所有按钮/胶囊/选项/菜单项/卡片/弹窗内按钮一律同一套两段式（liu 8255248125 撤销 singleClick 例外）；
+ * - Pointer（鼠标/空鼠）：默认两段式，首次左键把唯一焦点迁移到该控件，再次左键才执行 onClick；
+ *   `singleClick = true` 用于 L1/L2/L3 菜单与动作类，一次左键即完成「落焦 + 执行」；
+ *   两段式仅保留给内容卡片等高风险导航，防误触跳详情；判定只看控件语义与是否已聚焦，不看输入模式仲裁；
  * - Hover 绝不调用本方法，因此不会产生双焦点。
  */
 @Composable
@@ -269,6 +270,8 @@ fun Modifier.clickableTvRequester(
     requester: FocusRequester? = null,
     // R78：进入来源语义 id（父级菜单项 / 触发控件），覆盖层返回按 id 还焦不按坐标
     focusId: String? = null,
+    // 菜单/动作类一次左键落焦+执行；内容卡片保持默认两段式防误触
+    singleClick: Boolean = false,
     onClick: () -> Unit,
 ): Modifier {
     val fallbackRequester = remember { FocusRequester() }
@@ -287,10 +290,8 @@ fun Modifier.clickableTvRequester(
                 anchorStore.markUnfocused(owner)
             }
         }
-        // 用户原则（2026-12-31 明确，liu 8255248125 定案）：鼠标/空鼠首次左键只把唯一焦点移到该控件，
-        // 再次左键才是确认执行；D-Pad 模式 OK 仍是一次确认。全端所有控件同一套规则，禁止按控件分叉。
         .clickable(enabled = enabled) {
-            if (pointerMode && !focused) {
+            if (pointerMode && !focused && !singleClick) {
                 runCatching { owner.requestFocus() }
             } else {
                 runCatching { owner.requestFocus() }

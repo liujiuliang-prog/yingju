@@ -410,38 +410,25 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 顶栏导航胶囊也走全端统一两段式（liu 8255248125 撤销 singleClick 例外）：首次左键只移焦，再次左键才展开下拉
-        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)
-        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
+        // 三级菜单统一：鼠标一次左键即落焦 + 展开下拉，焦点进入 L3 首行同列
         rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
 
-        // 选项首次左键只落焦不切换；再次左键才确认多选；下拉保持展开
-        rule.onNodeWithTag("filter_genre_opt_b").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertEquals(setOf("a"), genrePick)
-        rule.onNodeWithTag("filter_genre_opt_b").assertIsFocused()
+        // 选项一次左键即确认多选；下拉保持展开
         rule.onNodeWithTag("filter_genre_opt_b").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(setOf("a", "b"), genrePick)
+        rule.onNodeWithTag("filter_genre_opt_b").assertIsFocused()
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
 
-        rule.onNodeWithTag("filter_genre_opt_c").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
         rule.onNodeWithTag("filter_genre_opt_c").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(setOf("a", "b", "c"), genrePick)
         rule.onNodeWithTag("filter_dropdown_genre").assertExists()
 
-        // 2.62-7：无「完成」键；多选后点触发胶囊收起（指针两段式：首键移焦，次键收起）
+        // 2.62-7：无「完成」键；多选后一次点触发胶囊收起并还焦
         rule.onAllNodesWithTag("filter_done_genre").assertCountEquals(0)
-        rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("filter_dropdown_genre").assertExists()
-        rule.onNodeWithTag("filter_summary_genre").assertIsFocused()
         rule.onNodeWithTag("filter_summary_genre").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("filter_dropdown_genre").assertCountEquals(0)

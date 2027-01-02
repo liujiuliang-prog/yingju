@@ -97,7 +97,7 @@ class Two59RegressionTest {
 
         val home = src("ui/HomeScreen.kt")
         assertTrue(home.contains("if (switching) t(\"changing\") else t(\"change_batch\")"))
-        assertTrue(home.contains("clickableTvRequester(enabled = !switching, onClick = onClick)"))
+        assertTrue(home.contains("clickableTvRequester(enabled = !switching, singleClick = true, onClick = onClick)"))
 
         // 五语「换批中…」词条齐全
         val i18n = src("ui/I18n.kt")
