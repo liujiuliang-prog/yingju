@@ -6130,25 +6130,47 @@ async def alias_ids(env, q):
     return {int(x) for x in ids if str(x).lstrip("-").isdigit()}
 
 
-async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh"):
-    """频道内搜索：本地轻快照精确命中 + 别名命中，TMDB /search/tv 兜底全网。"""
+async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh", _shared=None):
+    """频道内搜索：本地轻快照精确命中 + 别名命中，TMDB /search/tv 兜底全网。
+
+    2.62-19：_shared 由 unified_search 传入时，别名只查一次、本地标题归一化结果按快照缓存、
+    三频道共用同一次 TMDB /search/tv 响应，并在墙钟预算内才发起外部请求。
+    """
+    shared = _shared if _shared is not None else {}
+    deadline = shared.get("deadline")
+    if deadline is None:
+        deadline = _time.time() + SEARCH_BUDGET_S
+        shared["deadline"] = deadline
     d = await works_data(env)
     qq = norm(q)
-    aids = await alias_ids(env, q)   # 别名命中（六人行→1668）
-    hits = [m for m in d["items"] if m.get("type") == scope and
-            (qq in norm(m.get("title_cn")) or qq in norm(m.get("title_orig"))
-             or int(m.get("id") or 0) in aids)]
-    hits.sort(key=lambda m: (-(int(m.get("id") or 0) in aids),
-                             -(m.get("vote_avg") or 0), -(m.get("popularity") or 0)))
+    aids = shared.get("aids")
+    if aids is None:
+        aids = await alias_ids(env, q)   # 别名命中（六人行→1668）
+        shared["aids"] = aids
+    title_rows = _works_title_rows(d)
+    hits = [(m, mid) for (m, ncn, norg, mid) in title_rows
+            if m.get("type") == scope and (qq in ncn or qq in norg or mid in aids)]
+    hits.sort(key=lambda t: (-(t[1] in aids), -(t[0].get("vote_avg") or 0),
+                             -(t[0].get("popularity") or 0)))
+    hits = [t[0] for t in hits]
     out = [work_brief(m, lang) for m in hits[offset:offset + limit]]
     web, title_out = [], []
     key = await tmdb_key(env)
-    if key and q:
+    tv_data = shared.get("tv") if "tv" in shared else None
+    if "tv" not in shared:
+        # 同一请求内只取一次 TMDB /search/tv，三频道共用；超预算/失败不再补发
+        if key and q and _time.time() <= deadline:
+            try:
+                url = ("https://api.themoviedb.org/3/search/tv?api_key=" + key +
+                       "&language=" + TMDB_LANG.get(lang, "zh-CN") +
+                       "&query=" + quote(q) + "&page=" + str(offset // 20 + 1))
+                tv_data = to_py(await (await fetch(url)).json())
+            except Exception:
+                tv_data = None
+        shared["tv"] = tv_data
+    if tv_data:
         try:
-            url = ("https://api.themoviedb.org/3/search/tv?api_key=" + key +
-                   "&language=" + TMDB_LANG.get(lang, "zh-CN") +
-                   "&query=" + quote(q) + "&page=" + str(offset // 20 + 1))
-            data = to_py(await (await fetch(url)).json())
+            data = tv_data
             local = {int(m["tmdb_id"]) for m in out}
             for x in (data.get("results") or []):
                 tid = int(x.get("id") or 0)
@@ -7137,16 +7159,81 @@ def tmdb_brief(x, by_id, dn):
     return out
 
 
-async def search(env, q, limit=24, offset=0, lang="zh"):
-    light, meta, index, _, by_id = await light_ctx(env, lang)
-    people = await kv_json(env, "people")
+# 2.62-19：搜索 CPU/内存预算（秒，墙钟）。搜索路径曾因每请求解析 light+index+tags+people
+# （~27MB JSON）与三路 works_search 重复扫描触发 1102/1101。现在 tags 完全不解析、index 与 people
+# 首次解析后压成紧凑缓存，外部 TMDB 补全超过预算即跳过（只返回本地结果，不报错）。
+SEARCH_BUDGET_S = 1.8
+
+
+async def _search_name_index(env):
+    """2.62-19：搜索只需 name_exact / name_p2。index 整份 4.53MB 直读后只留这两个小字典缓存，
+    不走 kv_json（避免 30MB 整份 index 常驻 CACHE 与其它快照叠加超内存）。"""
+    if "_search_nameidx" in CACHE:
+        return CACHE["_search_nameidx"]
+    try:
+        raw = to_py(await env.KV.get("index", "text"))
+        idx = json.loads(raw) if raw else {}
+        out = (idx.get("name_exact") or {}, idx.get("name_p2") or {})
+        del idx
+    except Exception:
+        out = ({}, {})
+    CACHE["_search_nameidx"] = out
+    return out
+
+
+async def _search_people_index(env):
+    """2.62-19：people 75,481 人 / 3.86MB，整份进 CACHE 常驻过重。
+    直读 KV 首次解析后压成紧凑元组 (name_lower, name, role, movie_ids) 缓存并丢弃整份 dict。"""
+    if "_search_people" in CACHE:
+        return CACHE["_search_people"]
+    out = []
+    try:
+        raw = to_py(await env.KV.get("people", "text"))
+        ppl = json.loads(raw) if raw else {}
+        if isinstance(ppl, dict):
+            for nm, rec in ppl.items():
+                if not isinstance(rec, dict):
+                    continue
+                nm = str(nm)
+                out.append((nm.lower(), nm, str(rec.get("r") or ""), rec.get("m") or []))
+        del ppl
+    except Exception:
+        out = []
+    CACHE["_search_people"] = out
+    return out
+
+
+def _works_title_rows(d):
+    """2.62-19：works_tv 标题归一化结果随快照缓存，避免每次搜索对全量条目重复 norm（NFKC+正则）。"""
+    items = d.get("items") or []
+    ent = CACHE.get("_works_title_rows")
+    if ent and ent[0] == len(items) and ent[1] is items:
+        return ent[2]
+    rows = [(m, norm(m.get("title_cn")), norm(m.get("title_orig")), int(m.get("id") or 0))
+            for m in items]
+    CACHE["_works_title_rows"] = (len(items), items, rows)
+    return rows
+
+
+async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
+    shared = _shared if _shared is not None else {}
+    deadline = shared.get("deadline")
+    if deadline is None:
+        deadline = _time.time() + SEARCH_BUDGET_S
+        shared["deadline"] = deadline
+    # 2.62-19：搜索不需要 tags（8.2MB），也不整份解析 index；只读 light + meta（light_ctx 内建 by_id）
+    light, meta, _idx, _tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=False)
+    name_exact, name_p2 = await _search_name_index(env)
     dn = domain_names(meta)
     qq, ql = norm(q), q.strip().lower()
-    exact_ids = index["name_exact"].get(qq, [])
+    exact_ids = name_exact.get(qq, [])
     # 别名命中（六人行→Friends）：并入精确命中，电影/剧集按 by_id 自然隔离
-    aids = await alias_ids(env, q)
+    aids = shared.get("aids")
+    if aids is None:
+        aids = await alias_ids(env, q)
+        shared["aids"] = aids
     exact_ids = list(dict.fromkeys(list(exact_ids) + [i for i in aids if i in by_id]))
-    prefix_ids = index["name_p2"].get(qq[:2], []) if len(qq) >= 2 else []
+    prefix_ids = name_p2.get(qq[:2], []) if len(qq) >= 2 else []
     # 大陆合规：命中隐藏名单的 id 不取真实内容，产出文案占位卡片（搜索可见、内容不可见）
     blocked_hits = [blocked_card(i) for i in exact_ids if _cn_hidden(i)]
     exact = [by_id[i] for i in exact_ids if i in by_id]
@@ -7160,22 +7247,25 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
             title.append(m)
     key = await tmdb_key(env)
     hits = []
-    for name, rec in people.items():
-        if ql in name.lower():
-            for mid in rec["m"][:limit]:
+    # 2.62-19：people 走紧凑缓存，不再每请求 parse 3.86MB / lower() 75k 次
+    for nlow, name, role, mids in await _search_people_index(env):
+        if ql in nlow:
+            for mid in mids[:limit]:
                 if mid in by_id:
-                    hits.append({**brief(by_id[mid]), "who": rec["r"] + " · " + name})
+                    hits.append({**brief(by_id[mid]), "who": role + " · " + name})
             if len(hits) >= limit:
                 break
     # 演职员名搜索走 TMDB 全网库：低分烂片在本地库被评分准入过滤后，仍应能通过演员名找到。
     # 只取前 2 个匹配演员的作品，CPU/延迟可控；失败静默降级为本地结果。
     # 人物本体（可点开简介）走独立 /v1/person/search，不进本函数，避免 scope=all 四路并发 CPU 超限。
-    if key and q and len(hits) < limit:
+    if key and q and len(hits) < limit and _time.time() <= deadline:
         try:
             pu = ("https://api.themoviedb.org/3/search/person?api_key=" + key +
                   "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(q) + "&page=1")
             pd = to_py(await (await fetch(pu)).json())
             for person in (pd.get("results") or [])[:2]:
+                if _time.time() > deadline:
+                    break
                 pname, pid = person.get("name") or "", person.get("id")
                 if not pid:
                     continue
@@ -7203,7 +7293,7 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
 
     # 全网实时片名搜索：TMDB（豆瓣无公开搜索 API，豆瓣片库由本地快照提供）
     web, has_more, page = [], False, 1
-    if key and q:
+    if key and q and _time.time() <= deadline:
         page = offset // 20 + 1
         try:
             url = ("https://api.themoviedb.org/3/search/movie?api_key=" + key +
@@ -7239,11 +7329,18 @@ async def search(env, q, limit=24, offset=0, lang="zh"):
 
 
 async def unified_search(env, q, limit=24, offset=0, lang="zh"):
-    """全站搜索：电影 / 电视剧 / 综艺 一次返回；每条卡片带 work_type 供前端标识与筛选。"""
-    movie = await search(env, q, limit, offset, lang)
-    series = await works_search(env, q, "series", limit, offset, lang)
-    variety = await works_search(env, q, "variety", limit, offset, lang)
-    anime = await works_search(env, q, "anime", limit, offset, lang)
+    """全站搜索：电影 / 电视剧 / 综艺 一次返回；每条卡片带 work_type 供前端标识与筛选。
+
+    2.62-19：四路共用同一份共享上下文（一次别名查询、同一墙钟预算 deadline），电影路只加载一次
+    light（不再解析 tags / 整份 index），TV 三路共用同一次 TMDB /search/tv 响应；超预算自动
+    跳过外部补全只回本地结果，避免 1102。exact/title/people/related 分组语义保持不变。
+    """
+    shared = {"deadline": _time.time() + SEARCH_BUDGET_S,
+              "aids": await alias_ids(env, q)}
+    movie = await search(env, q, limit, offset, lang, _shared=shared)
+    series = await works_search(env, q, "series", limit, offset, lang, _shared=shared)
+    variety = await works_search(env, q, "variety", limit, offset, lang, _shared=shared)
+    anime = await works_search(env, q, "anime", limit, offset, lang, _shared=shared)
     out = {"query": q, "exact": [], "title": [], "people": [], "related": [],
            "has_more": any(d.get("has_more") for d in (movie, series, variety, anime)),
            "next_offset": offset + limit, "source": "all",
