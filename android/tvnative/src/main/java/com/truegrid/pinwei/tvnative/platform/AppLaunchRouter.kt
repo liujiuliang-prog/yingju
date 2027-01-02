@@ -91,7 +91,7 @@ object AppLaunchRouter {
                     resolvedPackage = pkg,
                     strategy = LaunchStrategy.DEEP_LINK_URI,
                     uriTemplates = listOf(template),
-                    category = TargetCategory.LEGAL,
+                    category = if (platform == "youtube") TargetCategory.YOUTUBE else TargetCategory.BILIBILI,
                     supportsImdb = false,
                     searchIntent = Intent.ACTION_VIEW,
                     hasKeywordDeeplink = true,
@@ -151,10 +151,13 @@ object AppLaunchRouter {
             )
         }
 
-        // 3) 稳定排序：正版在前，本地/NAS 片库居中，聚合播放器殿后；区内按 priority 降序
+        // 3) 稳定排序：在线平台（含 YouTube / B站两族）在前，本地/NAS 片库居中，聚合播放器殿后；
+        //    区内按 priority 降序。「去哪看」仍按这三组展示，YouTube 系不再标为正版平台（2.62-29）。
         val byPriority = installed.sortedByDescending { it.priorityOf(configs) }
         return@withContext buildList {
-            addAll(byPriority.filter { it.category == TargetCategory.LEGAL })
+            addAll(byPriority.filter {
+                it.category in setOf(TargetCategory.LEGAL, TargetCategory.YOUTUBE, TargetCategory.BILIBILI)
+            })
             addAll(byPriority.filter { it.category == TargetCategory.LOCAL })
             addAll(byPriority.filter { it.category == TargetCategory.PLAYER })
         }

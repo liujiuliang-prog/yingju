@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,7 +26,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,6 +51,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -344,25 +348,20 @@ fun DetailScreen(
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        // 2.62-17 最终口径：有且仅有「片花」「影评」两张独立入口卡（禁长影评）；
-                        // APP 只定关键词与语言，点击后弹本机已装全部应用自选，不预设平台。
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(t("clip_review_section"), color = TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
-                            ClipEntryCard(
-                                label = t("clip"),
-                                tag = "clip",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(clipTriggerRequester),
+                        // 2.62-30：改为两个紧凑按钮（复用 TvButton、横向并排、仅「片花」「影评」）；
+                        // 删除满宽大卡与 clip_search_hint 副标，关键词自动生成与锁焦/精准还焦不变。
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            TvButton(
+                                text = t("clip"),
                                 onClick = { openClipPicker("clip") },
+                                focusRequester = clipTriggerRequester,
+                                modifier = Modifier.testTag("detail_clip_entry_clip"),
                             )
-                            ClipEntryCard(
-                                label = t("review"),
-                                tag = "review",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(reviewTriggerRequester),
+                            TvButton(
+                                text = t("review"),
                                 onClick = { openClipPicker("review") },
+                                focusRequester = reviewTriggerRequester,
+                                modifier = Modifier.testTag("detail_clip_entry_review"),
                             )
                         }
                     }
@@ -436,32 +435,6 @@ internal fun clipDisplayTitle(titleCn: String, titleOrig: String?, uiLang: UiLan
 
 internal fun clipSearchKeyword(titleCn: String, titleOrig: String?, kind: String, uiLang: UiLang): String =
     "${clipDisplayTitle(titleCn, titleOrig, uiLang)} ${clipKindWord(kind, uiLang)}"
-
-/** 片花 / 影评入口卡（同底色 Card + 唯一白环焦点，不展示播放平台选择语义） */
-@Composable
-private fun ClipEntryCard(
-    label: String,
-    tag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(TvSpec.Card)
-            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
-            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .onFocusChanged { focused = it.isFocused }
-            .clickableTV(onClick)
-            .testTag("detail_clip_entry_$tag")
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text("⌕  $label", color = if (focused) TvSpec.FocusText else TvSpec.Text, fontSize = fs(20f), fontWeight = FontWeight.Bold)
-        Text(t("clip_search_hint"), color = TvSpec.Dim, fontSize = fs(14f))
-    }
-}
 
 /** FB-031：软标签全部显示、"/" 分隔、纯文本无边框（非按钮不加边框）。 */
 @Composable
@@ -803,19 +776,36 @@ private fun LaunchPickerDialog(
     val ctx = LocalContext.current
     val anchorStore = LocalTvFocusAnchor.current
     val firstButtonRequester = remember { FocusRequester() }
+    val scrollState = rememberScrollState()
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    // 2.62-28：按屏高与 5% overscan 安全区设置有限最大高度，内部 verticalScroll
+    // 支持遥控器 ↑↓ 与鼠标滚轮，标题/提示/「关闭」完整可见可达，杜绝半截控件。
+    val dialogMaxHeight = (screenHeightDp * 0.90f).dp
     // 规范 3.3：锁入弹窗默认焦点 + 屏蔽底层，退出时释放 Focus Trap
     LaunchedEffect(Unit) {
         anchorStore.openDialog()
         anchorFocus(firstButtonRequester, attempts = 10, intervalMs = 40L)
     }
     DisposableEffect(Unit) { onDispose { anchorStore.closeDialog() } }
-    val legalTargets = targets.filter { it.category == TargetCategory.LEGAL }
+
+    // 2.62-27 / 2.62-29：片花/影评只列本机已装 YouTube 客户端 + 哔哩哔哩客户端两族，
+    // 移除「NAS 片库」「本机应用·搜片」，不预设平台 URL；「去哪看」全量三组不变。
+    val isClipPicker = keywordAutoFill != null
+    val youtubeTargets = targets.filter { it.category == TargetCategory.YOUTUBE }
+    val bilibiliTargets = targets.filter { it.category == TargetCategory.BILIBILI }
+    val legalTargets = targets.filter {
+        it.category in setOf(TargetCategory.LEGAL, TargetCategory.YOUTUBE, TargetCategory.BILIBILI)
+    }
     val localTargets = targets.filter { it.category == TargetCategory.LOCAL }
     val playerTargets = targets.filter { it.category == TargetCategory.PLAYER }
-    // 2.62-17：片花 / 影评弹层默认落首项（首个已装应用卡）；无已装应用才落关闭按钮。
-    // 「去哪看」保持既有首焦行为，避免回归。
-    val focusFirstCard = keywordAutoFill != null && targets.isNotEmpty()
+    val visibleTargets = if (isClipPicker) youtubeTargets + bilibiliTargets else targets
+    val focusFirstCard = isClipPicker && visibleTargets.isNotEmpty()
     val firstGroup = when {
+        isClipPicker -> when {
+            youtubeTargets.isNotEmpty() -> "youtube"
+            bilibiliTargets.isNotEmpty() -> "bilibili"
+            else -> ""
+        }
         legalTargets.isNotEmpty() -> "legal"
         localTargets.isNotEmpty() -> "local"
         playerTargets.isNotEmpty() -> "player"
@@ -825,6 +815,8 @@ private fun LaunchPickerDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = dialogMaxHeight)
+                .verticalScroll(scrollState)
                 .clip(RoundedCornerShape(16.dp))
                 .background(TvSpec.Panel)
                 .padding(24.dp),
@@ -832,37 +824,41 @@ private fun LaunchPickerDialog(
         ) {
             Text(dialogTitle ?: t("picker_title"), color = TvSpec.Text, fontSize = fs(26f), fontWeight = FontWeight.Bold)
             Text(dialogSub ?: t("picker_sub").replace("%s", titleQuery), color = TvSpec.Dim, fontSize = fs(16f))
-            // 片花 / 影评：明确告知关键词已按界面语言自动填好，用户无需手填
-            keywordAutoFill?.let { kw ->
-                Text(
-                    t("clip_auto_keyword_hint").replace("%s", kw),
-                    color = TvSpec.Dim,
-                    fontSize = fs(16f),
-                    modifier = Modifier.testTag("clip_auto_keyword"),
-                )
-            }
-            if (targets.isEmpty()) {
+            // 2.62-30：删除 clip_auto_keyword_hint 提示行；关键词自动生成行为不变（仍由调用方 titleQuery 传入）
+            if (visibleTargets.isEmpty()) {
                 Text(t("clip_no_installed_app"), color = TvSpec.Dim, fontSize = fs(16f),
                     modifier = Modifier.testTag("clip_no_installed_app"))
             }
 
-            if (legalTargets.isNotEmpty()) {
-                Text(t("picker_legal"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
-                PickerCardGrid(legalTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched,
-                    firstRequester = firstButtonRequester.takeIf { focusFirstCard && firstGroup == "legal" })
-            }
-            // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
-            if (localTargets.isNotEmpty()) {
-                Text(t("picker_local"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
-                Text(t("picker_local_hint"),
-                    color = TvSpec.Dim, fontSize = fs(13f))
-                PickerCardGrid(localTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched,
-                    firstRequester = firstButtonRequester.takeIf { focusFirstCard && firstGroup == "local" })
-            }
-            if (playerTargets.isNotEmpty()) {
-                Text(t("picker_player"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
-                PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched,
-                    firstRequester = firstButtonRequester.takeIf { focusFirstCard && firstGroup == "player" })
+            if (isClipPicker) {
+                if (youtubeTargets.isNotEmpty()) {
+                    Text(t("picker_youtube_clients"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("picker_group_youtube"))
+                    PickerCardGrid(youtubeTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched,
+                        firstRequester = firstButtonRequester.takeIf { focusFirstCard && firstGroup == "youtube" })
+                }
+                if (bilibiliTargets.isNotEmpty()) {
+                    Text(t("picker_bilibili_clients"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("picker_group_bilibili"))
+                    PickerCardGrid(bilibiliTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched,
+                        firstRequester = firstButtonRequester.takeIf { focusFirstCard && firstGroup == "bilibili" })
+                }
+            } else {
+                // 「去哪看」全量三组不变；LEGAL 组改为中性「在线平台」，不把 YouTube/FreeTube/SmartTube 标成正版平台
+                if (legalTargets.isNotEmpty()) {
+                    Text(t("picker_legal"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                    PickerCardGrid(legalTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
+                }
+                // 本地 / NAS 片库：NAS 用户核心入口。明确告知用途，避免误以为能在线搜片。
+                if (localTargets.isNotEmpty()) {
+                    Text(t("picker_local"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                    Text(t("picker_local_hint"), color = TvSpec.Dim, fontSize = fs(13f))
+                    PickerCardGrid(localTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
+                }
+                if (playerTargets.isNotEmpty()) {
+                    Text(t("picker_player"), color = TvSpec.Text, fontSize = fs(18f), fontWeight = FontWeight.Bold)
+                    PickerCardGrid(playerTargets, titleQuery, stremioQuery, imdbId, ctx, onLaunched)
+                }
             }
 
             TvButton(t("picker_close"),

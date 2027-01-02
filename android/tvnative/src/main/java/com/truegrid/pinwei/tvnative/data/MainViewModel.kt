@@ -759,6 +759,9 @@ class MainViewModel : ViewModel() {
 
     /** R99：分频道个性化门槛——某频道无任何偏好信号时统一给该频道空态，不拿通用热榜充数 */
     internal fun hasRecommendPreference(kind: String): Boolean {
+        // 2.62-36：综艺/动画为「热门 · 非个性化」公开榜单（生产 /v1/filter/query 有数据），
+        // 不得被个人偏好门槛拦成空态；R99 偏好门槛仅对电影/电视剧个性化策展生效。
+        if (kind == "variety" || kind == "anime") return true
         if (!_auth.value.isLoggedIn) return true
         val box = when (kind) { "tv" -> "series"; "variety" -> "variety"; "anime" -> "anime"; else -> "movie" }
         val markHit = _myMarks.value.values.any { mw ->
@@ -778,10 +781,14 @@ class MainViewModel : ViewModel() {
     /** 2.62-15：按类别缓存已成功获取的推荐行，切到空类别后切回仍可立即看到 */
     private val recoRowsByKind = mutableMapOf<String, Pair<List<ContentRow>, Map<String, Int>>>()
 
+    /** 2.62-35：推荐批次按类型各自保存，切类型不重置、切回维持原批次原内容；仅「换一批」推进 */
+    private val recoBatchByKind = mutableMapOf<String, Int>()
+
     /** M8：无偏好时清空推荐态，不请求策展 24 部，交由空态引导 */
     internal fun clearHomeForNoPreference() {
         rawHomeRows = emptyList()
         recoRowsByKind.clear()
+        recoBatchByKind.clear()
         _tasteError.value = null
         curatedSeen.clear()
         lastRecoSignature = ""
@@ -870,6 +877,7 @@ class MainViewModel : ViewModel() {
                     } else emptyList()
                     rawHomeRows = rows
                     recoRowsByKind[kind] = rows to res.bucketCounts
+                    recoBatchByKind[kind] = batch
                     val sort = _home.value.recoSort
                     // 2.59-5：换一批若命中缓存/相同 exclude 导致返回同一批，端上自动再推进一次 batch，
                     // 确保用户每次「换一批」都确有不同条目（最多补拉 2 次，避免死循环）
@@ -900,17 +908,17 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** 切换推荐类别（电影/电视剧/综艺/动画），重置批次与手机端一致 */
+    /** 2.62-35：切换推荐类别（电影/电视剧/综艺/动画），按类型回填各自保存的批次与缓存，不重置批次 */
     fun selectRecoKind(kind: String) {
         if (kind !in RECO_KINDS.map { it.first }) return
         val cur = _home.value
         if (cur.recoKind == kind) return
-        // 2.62-15：切类别优先回填该类别缓存（切回电影/电视剧即见），同时保持 rows 不清空，
+        // 2.62-15 + 2.62-35：切类别优先回填该类别缓存与原批次，同时保持 rows 不清空，
         // 避免 RecommendContent 卸载导致焦点落回左栏「趋势」触发跳页。
         val cached = recoRowsByKind[kind]
         _home.value = cur.copy(
             recoKind = kind,
-            recoBatch = 0,
+            recoBatch = recoBatchByKind[kind] ?: 0,
             loading = true,
             error = null,
             // 有该类别缓存优先显示；无缓存时保留旧 rows，避免加载瞬间内容节点卸载
@@ -945,7 +953,9 @@ class MainViewModel : ViewModel() {
         val cur = _home.value
         if (cur.loading) return
         switchRepeat = 0
-        _home.value = cur.copy(recoBatch = cur.recoBatch + 1, error = null, switchingKey = "reco")
+        val nextBatch = cur.recoBatch + 1
+        recoBatchByKind[cur.recoKind] = nextBatch
+        _home.value = cur.copy(recoBatch = nextBatch, error = null, switchingKey = "reco")
         loadHome()
     }
 
@@ -958,6 +968,7 @@ class MainViewModel : ViewModel() {
         curatedSeen.clear()
         lastRecoSignature = ""
         switchRepeat = 0
+        recoBatchByKind[_home.value.recoKind] = 0
         _home.value = _home.value.copy(recoBatch = 0, loading = false, error = null, switchingKey = "")
         loadHome()
     }

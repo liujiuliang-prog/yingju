@@ -27,7 +27,11 @@ enum class LaunchStrategy {
  * 背景：真机反馈"ES文件浏览器不能播放"——它在在线平台确实搜不了片，但对 NAS 用户
  * 却是访问 SMB/WebDAV/本地目录的正道。故由"一刀切过滤"改为"三分类、各标用途"。
  */
-enum class TargetCategory { LEGAL, PLAYER, LOCAL }
+/**
+ * 2.62-27 / 2.62-29：片花/影评只列 YouTube 客户端 + 哔哩哔哩客户端两族；
+ * YOUTUBE / BILIBILI 不归入「正版平台」语义，「去哪看」展示时仍并入在线平台组（全量三组不变）。
+ */
+enum class TargetCategory { LEGAL, PLAYER, LOCAL, YOUTUBE, BILIBILI }
 
 /**
  * 一个目标应用的配置。
@@ -145,7 +149,7 @@ object DefaultAppRules {
                 // 029：含第三方 TV 客户端 SmartTube（稳定/测试版包名经核实）。
                 listOf("com.google.android.youtube.tv", "com.google.android.youtube",
                     "com.teamsmart.videomanager.tv", "com.teamsmart.videomanager.tv.beta"),
-                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.YOUTUBE,
                 uriTemplates = listOf("vnd.youtube://results?search_query={query}"),
                 priority = 20,   // 墙外可达优先
             ),
@@ -174,7 +178,7 @@ object DefaultAppRules {
                 // 含第三方 B站 TV 客户端（bbll/防屏蔽版/Blbl），服务端规则表下发一致（002）
                 listOf("tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd",
                     "com.xx.blbl", "com.V2.blb5", "blbl.cat3399"),
-                LaunchStrategy.DEEP_LINK_URI, TargetCategory.LEGAL,
+                LaunchStrategy.DEEP_LINK_URI, TargetCategory.BILIBILI,
                 uriTemplates = listOf("bilibili://search?keyword={query}", "bilibili://"),
                 priority = 19,   // 墙内可达优先
             ),

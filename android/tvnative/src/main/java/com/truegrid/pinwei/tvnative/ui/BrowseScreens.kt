@@ -249,7 +249,19 @@ fun DiscoverScreen(
     // 从详情页/其他 tab 返回时保留筛选条件，避免「电视剧选完返回又变回电影」
     var type by rememberSaveable { mutableStateOf("movie") }
     var sort by rememberSaveable { mutableStateOf("hot") }
-    var selectedYearEnds by rememberSaveable { mutableStateOf(listOf<Int>()) }    // H2：年代最多 2 个端点（档位索引）
+    // H2：年代最多 2 个端点；2.62-31 同时持久化年份值锚点并做跨年校验，避免末档动态化后索引漂移
+    var yearEndsSaved by rememberSaveable { mutableStateOf(listOf<Int>()) }
+    var yearEndValues by rememberSaveable { mutableStateOf(listOf<Int>()) }
+    val selectedYearEnds = remember(yearEndsSaved, yearEndValues) {
+        val mapped = yearEndValues.mapNotNull { lo ->
+            FilterSpec.YEAR_STOPS.indexOfFirst { it.lo == lo }.takeIf { it >= 0 }
+        }
+        mapped.ifEmpty { yearEndsSaved.filter { it in FilterSpec.YEAR_STOPS.indices } }
+    }
+    fun setYearEnds(indices: List<Int>) {
+        yearEndsSaved = indices
+        yearEndValues = indices.mapNotNull { FilterSpec.YEAR_STOPS.getOrNull(it)?.lo }
+    }
     var selectedScoreEnds by rememberSaveable { mutableStateOf(listOf<Double>()) } // H4：评分最多 2 个端点（档位下界）
     var selectedRegions by rememberSaveable { mutableStateOf(setOf<String>()) }
     var selectedLangs by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -264,8 +276,10 @@ fun DiscoverScreen(
         val genres: List<Any> = if (type == "movie") {
             FilterSpec.movieGenreTags(selectedGenres.toList())
         } else selectedGenres.map { it.toIntOrNull() ?: it }
-        // H2：两端点合并为单个连续区间，替代原先离散并集
-        val bands = FilterSpec.yearBandOfEndpoints(selectedYearEnds)
+        // H2 + 2.62-31：按年份值锚点校验后合并为单个连续区间，替代原先离散并集
+        val bands = FilterSpec.yearBandOfYearValues(
+            selectedYearEnds.mapNotNull { FilterSpec.YEAR_STOPS.getOrNull(it)?.lo }
+        )
         // H4：6+/7+/8+/9+ = [6,7)/[7,8)/[8,9)/[9,10]，两端点取 min 下界与 max 上界
         val (scoreMin, scoreMax) = FilterSpec.scoreRangeOfEndpoints(selectedScoreEnds)
         val body = FilterSpec.buildDiscoverBody(
@@ -392,10 +406,10 @@ fun DiscoverScreen(
                     keepDropdownAfterPick = true,
                     onPick = { v ->
                         if (v.isBlank()) {
-                            selectedYearEnds = emptyList()
+                            setYearEnds(emptyList())
                         } else {
                             v.toIntOrNull()?.let { idx ->
-                                selectedYearEnds = FilterSpec.pickRangeEndpoint(selectedYearEnds, idx)
+                                setYearEnds(FilterSpec.pickRangeEndpoint(selectedYearEnds, idx))
                             }
                         }
                     },
@@ -430,20 +444,24 @@ fun DiscoverScreen(
         )
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(TvSpec.Bg)
-            .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        CompactFilterBar(
-            dimensions = dimensions,
-            railRequester = railRequester,
-            contentRequester = contentRequester,
-            posterRequester = firstPosterRequester,
-            posterReady = !browse.loading && browse.message == null && browse.works.isNotEmpty(),
-        )
+    // 2.62-33 + 2.62-40：L2/L3 焦点迁移期间临时关闭外层页面 bringIntoView，禁止整页上卷
+    var suppressOuterScroll by remember { mutableStateOf(false) }
+    WithOuterFocusScrollGuard(suppressed = suppressOuterScroll) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(TvSpec.Bg)
+                .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            CompactFilterBar(
+                dimensions = dimensions,
+                railRequester = railRequester,
+                contentRequester = contentRequester,
+                posterRequester = firstPosterRequester,
+                posterReady = !browse.loading && browse.message == null && browse.works.isNotEmpty(),
+                onFocusTransfer = { suppressOuterScroll = it },
+            )
         Spacer(Modifier.height(14.dp))
         if (browse.loading || browse.message != null) {
             BrowseStatus(browse.loading, browse.message, browse.failed) {
@@ -455,6 +473,7 @@ fun DiscoverScreen(
                 contentRequester = firstPosterRequester,
                 firstRowUp = contentRequester,
             )
+        }
         }
     }
 }
@@ -1363,22 +1382,26 @@ fun TrendScreen(
         )
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(TvSpec.Bg)
-            .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        CompactFilterBar(
-            dimensions = dimensions,
-            railRequester = railRequester,
-            contentRequester = contentRequester,
-            posterRequester = firstPosterRequester,
-            posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
-            // M10：两页统一确定性网格浮层下拉（零斜跳、方向键仅移焦、OK 确认、Back 先收起）
-            dropdownMode = true,
-        )
+    // 2.62-33 + 2.62-40：L2/L3 焦点迁移期间临时关闭外层页面 bringIntoView，禁止整页上卷
+    var suppressOuterScroll by remember { mutableStateOf(false) }
+    WithOuterFocusScrollGuard(suppressed = suppressOuterScroll) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(TvSpec.Bg)
+                .padding(start = TvSpec.SafeHorizontal, end = 64.dp, top = TvSpec.SafeVertical, bottom = TvSpec.SafeVertical)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            CompactFilterBar(
+                dimensions = dimensions,
+                railRequester = railRequester,
+                contentRequester = contentRequester,
+                posterRequester = firstPosterRequester,
+                posterReady = !trend.loading && trend.message == null && trend.works.isNotEmpty(),
+                // M10：两页统一确定性网格浮层下拉（零斜跳、方向键仅移焦、OK 确认、Back 先收起）
+                dropdownMode = true,
+                onFocusTransfer = { suppressOuterScroll = it },
+            )
         Spacer(Modifier.height(12.dp))
         if (trend.loading) {
             BrowseStatus(true, null)
@@ -1402,6 +1425,7 @@ fun TrendScreen(
                     firstRowUp = contentRequester,
                 )
             }
+        }
         }
     }
 }

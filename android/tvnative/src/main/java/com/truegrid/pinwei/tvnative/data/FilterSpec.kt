@@ -129,15 +129,28 @@ object FilterSpec {
     /** 剧集/综艺题材选项（/v1/works/options?channel= 返回，id 为数字） */
     data class GenreOption(val id: Any, val name: String)
 
-    // ---------- 年代离散档位（网页版 YEAR_STOPS：14 档） ----------
+    // ---------- 年代离散档位（网页版 YEAR_STOPS：14 档；2.62-31 末档动态含今年） ----------
+    // minSdk 21 无 java.time API desugaring，沿用 Calendar 取当前年份（与 BOARD_YEARS 同源）
+    private val currentYear: Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
     data class YearStop(val lo: Int, val hi: Int, val label: String)
     val YEAR_STOPS = listOf(
         YearStop(1900, 1959, "dec_earlier"), YearStop(1960, 1969, "dec_60"), YearStop(1970, 1979, "dec_70"),
         YearStop(1980, 1989, "dec_80"), YearStop(1990, 1999, "dec_90"), YearStop(2000, 2009, "dec_2000"),
         YearStop(2010, 2019, "dec_2010"), YearStop(2020, 2020, "2020"), YearStop(2021, 2021, "2021"),
         YearStop(2022, 2022, "2022"), YearStop(2023, 2023, "2023"), YearStop(2024, 2024, "2024"),
-        YearStop(2025, 2025, "2025"), YearStop(2026, 2026, "2026"),
+        YearStop(2025, 2025, "2025"), YearStop(currentYear, currentYear, "$currentYear"),
     )
+
+    /** 2.62-31：按年份值（档位 lo）反查档位，供跨年锚点校验，避免索引漂移 */
+    fun yearStopOfLo(lo: Int): YearStop? = YEAR_STOPS.firstOrNull { it.lo == lo }
+
+    /** 2.62-31：按持久化的年份值锚点生成连续区间；跨年后缺失锚点自动忽略，不做索引漂移映射 */
+    fun yearBandOfYearValues(yearValues: List<Int>): List<Pair<Int, Int>> {
+        val stops = yearValues.mapNotNull { yearStopOfLo(it) }
+        if (stops.isEmpty()) return emptyList()
+        val sorted = stops.sortedBy { it.lo }
+        return listOf(sorted.first().lo to sorted.last().hi)
+    }
 
     /** M11/H4：分数离散档位，对应 [6,7) / [7,8) / [8,9) / [9,10]，label 为 opt key（UI 显示 6-7 等明确区间） */
     val SCORE_STOPS = listOf(

@@ -153,8 +153,9 @@ class R84ToR102RegressionTest {
         vm.seedMarksForTest(listOf(marked("movie"), marked("series", id = -2L)))
         assertTrue(vm.hasRecommendPreference("movie"))
         assertTrue(vm.hasRecommendPreference("tv"))
-        assertFalse("没有动画/综艺偏好信号时两栏都应被同一门槛拦下", vm.hasRecommendPreference("anime"))
-        assertFalse(vm.hasRecommendPreference("variety"))
+        // 2.62-36 覆盖 R99：综艺/动画为「热门 · 非个性化」公开榜单，不受偏好门槛拦截
+        assertTrue("2.62-36 综艺/动画热门榜须放行", vm.hasRecommendPreference("anime"))
+        assertTrue(vm.hasRecommendPreference("variety"))
         // 游客态不设个性化门槛
         val guest = freshVm()
         assertTrue(guest.hasRecommendPreference("anime"))

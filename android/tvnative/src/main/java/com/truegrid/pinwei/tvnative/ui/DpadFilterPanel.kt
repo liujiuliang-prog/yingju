@@ -16,17 +16,24 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +42,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
@@ -82,12 +91,37 @@ private const val OPTION_MIN_ITEM_DP = 112f
 private const val OPTION_GAP_DP = 10f
 
 /**
+ * 2.62-33 + 2.62-40：L2/L3 焦点迁移期间临时屏蔽外层页面 verticalScroll 的 bringIntoView 自动上卷。
+ * calculateScrollDistance 返回 0f 即「本次焦点请求不产生任何滚动距离」；
+ * L3 内部多行 verticalScroll 的焦点跟随滚动仍由下方 LaunchedEffect 显式驱动（§3.6 保留）。
+ */
+internal object NoScrollBringIntoViewSpec : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, viewportSize: Float): Float = 0f
+}
+
+/** 页面级包装：把 CompactFilterBar 的焦点迁移抑制状态映射为外层滚动容器的 BringIntoViewSpec */
+@Composable
+internal fun WithOuterFocusScrollGuard(
+    suppressed: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val defaultSpec = LocalBringIntoViewSpec.current
+    CompositionLocalProvider(
+        LocalBringIntoViewSpec provides (if (suppressed) NoScrollBringIntoViewSpec else defaultSpec),
+        content = content,
+    )
+}
+
+/**
  * 紧凑遥控器筛选栏（L2 顶部横栏 + L3 浮层下拉），三级焦点契约：
  * - L2 任意胶囊 ↑ 回 L1 左栏；←→ 同行、↑↓ 跨行按确定性网格 MenuGrid，零斜跳；
  * - L2 已展开时 ↓ 进 L3，未展开时 ↓ 直达海报区；OK/鼠标左键展开或收起；
  * - L3 选项按最小路径网格排列（等宽列 + 末行左对齐），↑↓ 严格同列、←→ 严格同行；
  *   首行 ↑ 回 L2 触发胶囊，其余 ↑ 同列上移；BACK / 右键收起并还焦触发胶囊；
- * - 展开初焦落在「触发胶囊物理正下方同列」的首行选项，不斜跳到任意已选项；
+ * - 2.62-26：展开初焦落在「当前选中值」（地区「全部」落「全部」、排序「热度」落「热度」），
+ *   无选中才落首项；不再落触发胶囊物理正下方同列的无关选项；选中变化不重拉焦点（2.62-32 双端点回归）；
+ * - 2.62-33 + 2.62-40：跨 L2 切换 / collapse 还焦 / L3 首行 ↑ 三类焦点迁移一律关闭外层
+ *   bringIntoView 自动滚动；切换先静默收起并重置下拉滚动与行偏移，保留 L3 内部焦点跟随滚动；
  * - 单选即收起；多选 / 区间维度保持展开；清空项单点收起。
  */
 @Composable
@@ -106,6 +140,8 @@ internal fun CompactFilterBar(
     leadingRequester: FocusRequester? = null,
     /** 外部注入 L2 首胶囊 requester，供左侧控件 right 直连 */
     firstSummaryRequester: FocusRequester? = null,
+    /** 2.62-33 + 2.62-40：L2/L3 焦点迁移时通知外层页面临时关闭 bringIntoView 自动滚动 */
+    onFocusTransfer: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (dimensions.isEmpty()) return
@@ -152,12 +188,42 @@ internal fun CompactFilterBar(
         ((dropdownWidthDp - OPTION_GAP_DP * (optionCols - 1)) / optionCols).dp
     } else 140.dp
 
-    /** 展开初焦：触发胶囊物理正下方同列的首行选项 */
-    val entryOptionIdx = remember(activeIdx, summaryCols, optionCols, optionCount) {
-        val firstRowLen = minOf(optionCols, optionCount)
-        val desired = MenuGrid.entryColumn(activeIdx, summaryCols, optionCols)
-        (firstRowLen - 1).coerceAtLeast(0).let { maxCol ->
-            MenuGrid.indexAt(0, desired.coerceAtMost(maxCol), optionCols, optionCount) ?: 0
+    /**
+     * 2.62-26：展开初焦落「当前选中值」（地区「全部」落「全部」、排序「热度」落「热度」），
+     * 无选中才落首项；2.62-32：仅按 active?.key 重算，选中变化绝不重拉焦点，
+     * 否则区间维度选第一个端点后焦点被强拉回，表现为「只支持单选」。
+     */
+    val entryOptionIdx = remember(active?.key) {
+        val selected = active?.selectedValues.orEmpty()
+        active?.options?.indexOfFirst { it.value in selected }?.takeIf { it >= 0 } ?: 0
+    }
+
+    /** 2.62-33 + 2.62-40：切换维度 / 收起下拉时静默重置内部滚动与行偏移 */
+    var dropdownResetToken by remember { mutableIntStateOf(0) }
+    fun silentResetDropdown() {
+        focusedOptionIdx = -1
+        rowOffsets = emptyMap()
+        dropdownResetToken++
+    }
+    LaunchedEffect(dropdownResetToken) {
+        if (dropdownResetToken > 0) runCatching { scrollState.scrollTo(0) }
+    }
+
+    // 2.62-33 + 2.62-40：焦点迁移前同步通知外层临时关闭 bringIntoView，焦点立即迁移（零延迟），
+    // 抑制窗口覆盖 bringIntoView 的异步执行帧后再恢复外层滚动；不阻塞焦点，避免焦点落空。
+    // 恢复任务走普通 Job 引用而非 Compose State，避免焦点请求后立刻触发重组干扰焦点事务。
+    val focusScope = rememberCoroutineScope()
+    val releaseJob = remember { arrayOfNulls<Job>(1) }
+    fun focusWithoutOuterScroll(target: FocusRequester?) {
+        if (target == null) return
+        onFocusTransfer(true)
+        runCatching { target.requestFocus() }
+        releaseJob[0]?.cancel()
+        releaseJob[0] = focusScope.launch {
+            // 跨过 bringIntoView 异步执行的两帧后恢复外层滚动（用帧而非 delay，避免测试时钟挂起）
+            withFrameNanos { }
+            withFrameNanos { }
+            onFocusTransfer(false)
         }
     }
 
@@ -166,12 +232,12 @@ internal fun CompactFilterBar(
         val idx = activeIdx
         expandedKey = null
         pendingReturnKey = null
-        focusedOptionIdx = -1
+        silentResetDropdown()
         if (toSummary) {
             val newIdx = dimensions.indexOfFirst { it.key == triggerKey }
             val targetIdx = if (newIdx >= 0) newIdx else idx
             if (targetIdx in summaryRequesters.indices) {
-                runCatching { summaryRequesters[targetIdx].requestFocus() }
+                focusWithoutOuterScroll(summaryRequesters[targetIdx])
             }
             if (newIdx < 0) pendingReturnKey = triggerKey
         }
@@ -179,11 +245,11 @@ internal fun CompactFilterBar(
 
     BackHandler(enabled = active != null) { collapse() }
 
-    LaunchedEffect(expandedKey, pendingFocusOption, entryOptionIdx, optionCount, dropdownWidthPx) {
+    LaunchedEffect(expandedKey, pendingFocusOption, optionCount, dropdownWidthPx) {
         if (expandedKey != null && active != null && optionRequesters.isNotEmpty()) {
             pendingFocusOption = false
             val target = entryOptionIdx.coerceIn(0, optionRequesters.lastIndex)
-            runCatching { optionRequesters[target].requestFocus() }
+            focusWithoutOuterScroll(optionRequesters[target])
         }
     }
 
@@ -206,7 +272,7 @@ internal fun CompactFilterBar(
         if (k != null && expandedKey == null) {
             pendingReturnKey = null
             val idx = dimensions.indexOfFirst { it.key == k }
-            if (idx >= 0) runCatching { summaryRequesters[idx].requestFocus() }
+            if (idx >= 0) focusWithoutOuterScroll(summaryRequesters[idx])
         }
     }
 
@@ -240,10 +306,9 @@ internal fun CompactFilterBar(
                         var hasFocus by remember(dim.key) { mutableStateOf(false) }
                         val isDefault = dim.summary == opt("all") || dim.summary == opt("any")
                         val shownText = if (isDefault) dim.label else compactFilterSummary(dim.summary)
-                        val targetOption = if (isExpanded && optionRequesters.isNotEmpty()) {
-                            val desired = MenuGrid.entryColumn(idx, summaryCols, optionCols)
-                            val maxCol = (minOf(optionCols, optionCount) - 1).coerceAtLeast(0)
-                            optionRequesters[desired.coerceAtMost(maxCol).coerceIn(0, optionRequesters.lastIndex)]
+                        // 2.62-26：展开胶囊 ↓ 与展开初焦一致，落当前选中值（无选中落首项）
+                        val targetOption = if (isExpanded) {
+                            optionRequesters.getOrNull(entryOptionIdx.coerceIn(0, optionRequesters.lastIndex))
                         } else null
                         val downReq = when {
                             targetOption != null -> targetOption
@@ -276,6 +341,8 @@ internal fun CompactFilterBar(
                                 if (expandedKey == dim.key) {
                                     collapse(toSummary = true)
                                 } else {
+                                    // 2.62-33 + 2.62-40：跨 L2 切换先静默收起旧下拉并重置滚动/行偏移
+                                    silentResetDropdown()
                                     expandedKey = onActiveKey(dim.key)
                                     pendingFocusOption = true
                                 }
@@ -362,17 +429,39 @@ internal fun CompactFilterBar(
                                         .focusProperties {
                                             left = leftIdx?.let { optionRequesters[it] }?.orCancel() ?: FocusRequester.Cancel
                                             right = rightIdx?.let { optionRequesters[it] }?.orCancel() ?: FocusRequester.Cancel
-                                            // 首行 ↑ 回 L2 触发胶囊（物理正上方），其余 ↑ 严格同列上移
-                                            up = (upIdx?.let { optionRequesters[it] }
-                                                ?: summaryRequesters.getOrNull(activeIdx))?.orCancel()
+                                            // 首行 ↑ 由下拉容器 onPreviewKeyEvent 接管（需关闭外层 bringIntoView），
+                                            // 其余 ↑ 严格同列上移；此处保持纯属性，禁止副作用
+                                            up = upIdx?.let { optionRequesters[it] }?.orCancel()
                                                 ?: FocusRequester.Cancel
                                             down = downIdx?.let { optionRequesters[it] }?.orCancel()
                                                 ?: FocusRequester.Cancel
                                         }
-                                        .onFocusChanged { focusedOptionIdx = if (it.isFocused) idx else -1 },
+                                        .onFocusChanged {
+                                            focusedOptionIdx = when {
+                                                it.isFocused -> idx
+                                                focusedOptionIdx == idx -> -1
+                                                else -> focusedOptionIdx
+                                            }
+                                        }
+                                        // 2.62-33 + 2.62-40：L3 首行 ↑ 回 L2 触发胶囊时关闭外层 bringIntoView；
+                                        // 按选项自身注册按键（纯属性 focusProperties 不可带副作用，否则会被遍历求值误触发）
+                                        .onPreviewKeyEvent { ev ->
+                                            if (upIdx == null && ev.type == KeyEventType.KeyDown &&
+                                                ev.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP
+                                            ) {
+                                                val back = summaryRequesters.getOrNull(activeIdx)
+                                                if (back != null) {
+                                                    focusWithoutOuterScroll(back)
+                                                    true
+                                                } else false
+                                            } else false
+                                        },
                                     onClick = {
                                         active.onPick(opt.value)
+                                        // 2.62-32：多选/区间维度保持展开时，鼠标点击落焦到所点选项；
+                                        // 不重拉「当前选中值」，避免双端点无法连续选择
                                         if (!keepOpen || opt.value.isBlank()) collapse(toSummary = true)
+                                        else focusWithoutOuterScroll(optionRequesters[idx])
                                     },
                                 )
                             }

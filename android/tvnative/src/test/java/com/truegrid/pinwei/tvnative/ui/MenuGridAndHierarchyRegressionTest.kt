@@ -78,7 +78,8 @@ class MenuGridAndHierarchyRegressionTest {
         val panel = src("ui/DpadFilterPanel.kt")
         assertTrue(panel.contains("MenuGrid.bestColumns("))
         assertTrue(panel.contains("MenuGrid.neighbor("))
-        assertTrue(panel.contains("MenuGrid.entryColumn("))
+        // 2.62-26 覆盖旧「物理正下方同列」初焦：初焦落当前选中值，L3 内部仍严格同列同行零斜跳
+        assertTrue(panel.contains("indexOfFirst { it.value in selected }"))
         assertTrue(panel.contains("Modifier.verticalScroll(scrollState)"))
         assertTrue(panel.contains("scrollState.animateScrollTo"))
         // 首行 ↑ 回 L2 触发胶囊，其余 ↑ 严格同列上移

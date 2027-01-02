@@ -315,11 +315,11 @@ internal fun infoBlocks(
             "回饋投訴" to "在「我的 → 回饋/投訴」填寫內容與聯絡方式，提交時自動附帶目前用戶名；也可在手機端「我提交的回饋」查看進度。",
         )
         UiLang.EN -> listOf(
-            "Six columns" to "The left rail has six columns in order: Trending / Filter / Recommend / Search / Library / Me. With a remote, moving focus is the confirmation — no OK needed to switch columns or pick filter options. Back returns to the previous level.",
+            "Six columns" to "The left rail has six columns in order: Trending / Filter / Recommend / Search / Library / My Page. With a remote, moving focus is the confirmation — no OK needed to switch columns or pick filter options. Back returns to the previous level.",
             "Browsing" to "Trending shows popular titles and charts; Filter combines type, decade, region, language and genre; Recommend suggests by your taste with Refresh; Library holds liked titles and people.",
             "Details" to "With focus on a poster, press OK to open details: overview, cast & crew, genres, and mark Like / Meh / Dislike / Watched.",
-            "Sign in" to "Guests can choose Scan to Sign In (scan with the phone app) or sign in with password under Me → Account Management or Switch Account. Marks and taste profile sync across devices after sign-in.",
-            "Feedback" to "Write your message and contact under Me → Feedback / Complaints; your username is attached automatically. You can track progress in My Feedback on the phone app.",
+            "Sign in" to "Guests can choose Scan to Sign In (scan with the phone app) or sign in with password under My Page → Account Management or Switch Account. Marks and taste profile sync across devices after sign-in.",
+            "Feedback" to "Write your message and contact under My Page → Feedback / Complaints; your username is attached automatically. You can track progress in My Feedback on the phone app.",
         )
         UiLang.JA -> listOf(
             "6つのカラム" to "左側の 6 つのカラムは「トレンド / 絞り込み / おすすめ / 検索 / ライブラリ / マイページ」の順です。方向キーでフォーカスを動かすだけで即決定し、OK は不要です。戻るキーで前の階層に戻ります。",
@@ -332,8 +332,8 @@ internal fun infoBlocks(
             "여섯 개 열" to "왼쪽 여섯 개 열은 「트렌드 / 필터 / 추천 / 검색 / 보관함 / 마이페이지」 순서입니다. 방향키로 초점을 옮기면 바로 적용되며 OK를 누를 필요가 없습니다. 뒤로 키는 이전 단계로 돌아갑니다.",
             "콘텐츠 보기" to "「트렌드」는 인기와 차트, 「필터」는 유형·연대·지역·언어·장르 조합, 「추천」은 취향 기반 추천과 「새로고침」, 「보관함」은 좋아하는 작품과 인물입니다.",
             "상세 보기" to "포스터에 포커스를 두고 OK를 누르면 상세가 열리며 줄거리·출연진·장르를 보고 「좋아요 / 보통 / 싫어요 / 봤어요」를 표시할 수 있습니다.",
-            "로그인" to "게스트는 「마이 → 계정 관리」 또는 「계정 전환」에서 「QR 로그인」(휴대폰 앱으로 스캔) 또는 비밀번호 로그인을 선택할 수 있습니다. 로그인하면 평가와 취향 프로필이 기기 간 동기화됩니다.",
-            "피드백" to "「마이 → 피드백 및 신고」에서 내용과 연락처를 입력하면 사용자 이름이 자동 첨부됩니다. 휴대폰 앱의 「내가 보낸 피드백」에서 진행 상황을 볼 수 있습니다.",
+            "로그인" to "게스트는 「마이페이지 → 계정 관리」 또는 「계정 전환」에서 「QR 로그인」(휴대폰 앱으로 스캔) 또는 비밀번호 로그인을 선택할 수 있습니다. 로그인하면 평가와 취향 프로필이 기기 간 동기화됩니다.",
+            "피드백" to "「마이페이지 → 피드백 및 신고」에서 내용과 연락처를 입력하면 사용자 이름이 자동 첨부됩니다. 휴대폰 앱의 「내가 보낸 피드백」에서 진행 상황을 볼 수 있습니다.",
         )
     }
 
@@ -349,28 +349,28 @@ internal fun infoBlocks(
             "品味" to "一份克制的觀影口味檔案：記錄你喜歡的電影、劇集與影人，越用越懂你的偏好。",
             "資料同步" to "網站與 App 資料共享，同一帳號跨裝置同步。",
             "無廣告" to "品味沒有廣告打擾，靠捐贈與少量收入維持營運。",
-            "支持我們" to "如喜歡品味，可在「我的 → 打賞我們」查看說明，或回饋建議幫助我們做得更好。",
+            "支持我們" to "如喜歡品味，可在「我的 → 抖內我們」查看說明，或回饋建議幫助我們做得更好。",
             "版本" to "目前版本 v$versionName（$versionCode）。",
         )
         UiLang.EN -> listOf(
             "Pinwei" to "A restrained taste profile for what you watch: it records the films, series and people you like, and understands you better over time.",
             "Sync" to "Website and apps share the same data; the same account syncs across devices.",
             "No ads" to "Pinwei has no ads; it runs on donations and modest income.",
-            "Support" to "If you enjoy Pinwei, see Me → Support Us, or send feedback to help us improve.",
+            "Support" to "If you enjoy Pinwei, see My Page → Donate, or send feedback to help us improve.",
             "Version" to "Current version v$versionName ($versionCode).",
         )
         UiLang.JA -> listOf(
             "品味" to "控えめな視聴好みの記録。好きな映画・ドラマ・人物を記録し、使うほど好みを理解します。",
             "データ同期" to "サイトとアプリはデータを共有し、同じアカウントで端末間同期できます。",
             "広告なし" to "品味には広告がありません。寄付とわずかな収入で運営しています。",
-            "応援" to "気に入ったら「マイページ → 応援する」でご案内を確認するか、ご意見をお寄せください。",
+            "応援" to "気に入ったら「マイページ → 開発を支援」でご案内を確認するか、ご意見をお寄せください。",
             "バージョン" to "現在のバージョン v$versionName（$versionCode）。",
         )
         UiLang.KO -> listOf(
             "품위" to "절제된 시청 취향 기록입니다. 좋아하는 영화·드라마·인물을 기록하고 사용할수록 취향을 더 잘 이해합니다.",
             "데이터 동기화" to "웹사이트와 앱이 같은 데이터를 공유하며 같은 계정으로 기기 간 동기화됩니다.",
             "광고 없음" to "품위에는 광고가 없습니다. 후원과 소량의 수익으로 운영합니다.",
-            "후원" to "품위가 마음에 들면 「마이 → 후원하기」에서 안내를 확인하거나 의견을 보내 주세요.",
+            "후원" to "품위가 마음에 들면 「마이페이지 → 후원하기」에서 안내를 확인하거나 의견을 보내 주세요.",
             "버전" to "현재 버전 v$versionName ($versionCode).",
         )
     }
@@ -388,7 +388,7 @@ internal fun infoBlocks(
         )
         UiLang.EN -> listOf(
             "Languages" to "Pinwei offers five interface languages: 简体中文 / 繁體中文 / English / 日本語 / 한국어.",
-            "Switching" to "Under Me → Settings → Display Language, move focus with the D-pad and press OK to confirm; it applies and is remembered. The default follows the system language.",
+            "Switching" to "Under My Page → Settings → Display Language, move focus with the D-pad and press OK to confirm; it applies and is remembered. The default follows the system language.",
             "Content language" to "Overviews, cast and trailer/review search keywords are returned in your chosen language, falling back to other languages when missing.",
         )
         UiLang.JA -> listOf(
@@ -398,7 +398,7 @@ internal fun infoBlocks(
         )
         UiLang.KO -> listOf(
             "언어" to "품위는 简体中文 / 繁體中文 / English / 日本語 / 한국어 다섯 가지 인터페이스 언어를 제공합니다.",
-            "전환" to "「마이 → 설정 → 표시 언어」에서 방향키로 초점을 옮기고 OK로 확인하면 적용되고 저장됩니다. 기본값은 시스템 언어를 따릅니다.",
+            "전환" to "「마이페이지 → 설정 → 표시 언어」에서 방향키로 초점을 옮기고 OK로 확인하면 적용되고 저장됩니다. 기본값은 시스템 언어를 따릅니다.",
             "콘텐츠 언어" to "줄거리·출연진·예고/리뷰 검색어는 선택한 언어로 제공되며, 없으면 다른 언어로 대체됩니다.",
         )
     }
@@ -412,7 +412,7 @@ internal fun infoBlocks(
         UiLang.HANT -> listOf(
             "支持者帳號" to "支持者帳號與專屬二維碼即將開放，敬請期待。",
             "核心免費" to "品味核心功能將始終免費，不設 VIP 門檻。",
-            "其它支持" to "回饋建議、分享給朋友，都是對品味的支持；打賞入口另行確認後開放。",
+            "其它支持" to "回饋建議、分享給朋友，都是對品味的支持；抖內入口另行確認後開放。",
         )
         UiLang.EN -> listOf(
             "Supporter account" to "Supporter accounts and a dedicated QR code are coming soon.",
@@ -422,7 +422,7 @@ internal fun infoBlocks(
         UiLang.JA -> listOf(
             "サポーターアカウント" to "サポーターアカウントと専用 QR コードは近日公開予定です。",
             "基本無料" to "品味の基本機能は常に無料で、VIP の壁はありません。",
-            "その他の応援" to "ご意見や友だちへの紹介も応援になります。投げ銭の入口は別途確認後に開放します。",
+            "その他の応援" to "ご意見や友だちへの紹介も応援になります。開発を支援の入口は別途確認後に開放します。",
         )
         UiLang.KO -> listOf(
             "서포터 계정" to "서포터 계정과 전용 QR 코드가 곧 공개됩니다.",

@@ -499,22 +499,35 @@ object ApiClient {
             d.optJSONObject("counts")?.let { c ->
                 c.keys().forEach { counts[it] = c.optInt(it) }
             }
+            // 2.62-38：/v1/search 的 people 分组可能混有作品卡，必须严格按人物特征解析，
+            // 未命中人物特征的条目改为「相关作品」，绝不把作品卡冒充 PersonHit 进「相关人物」。
+            val peopleArr = d.optJSONArray("people") ?: d.optJSONArray("persons")
+            val persons = parsePersons(peopleArr, strictPerson = true)
+            val workCardsInPeople = JSONArray()
+            peopleArr?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    if (isPersonCard(o)) continue
+                    workCardsInPeople.put(o)
+                }
+            }
             SearchResult(
                 query = d.optString("query", q),
                 exact = parseItems(d.optJSONArray("exact")),
                 title = parseItems(d.optJSONArray("title")),
-                related = parseItems(d.optJSONArray("related")),
-                people = parsePersons(d.optJSONArray("people")),
+                related = parseItems(d.optJSONArray("related")) + parseItems(workCardsInPeople),
+                people = persons,
                 counts = counts,
                 hasMore = d.optBoolean("has_more", false),
             )
         }
 
-    /** 人物搜索（/v1/person/search） */
+    /** 人物搜索（/v1/person/search）；2.62-38 补 persons 键 */
     suspend fun searchPeople(q: String, lang: String = uiLang): List<PersonHit> =
         withContext(Dispatchers.IO) {
             val d = getJson("/v1/person/search?q=${enc(q)}&limit=20&lang=$lang")
-            val arr = d.optJSONArray("results") ?: d.optJSONArray("items") ?: d.optJSONArray("people")
+            val arr = d.optJSONArray("results") ?: d.optJSONArray("items")
+                ?: d.optJSONArray("persons") ?: d.optJSONArray("people")
             parsePersons(arr)
         }
 
@@ -549,16 +562,29 @@ object ApiClient {
         out
     }
 
+    /** 2.62-38：严格区分人物本体与作品卡，防止 /v1/search people 分组把作品卡冒充 PersonHit */
+    internal fun isPersonCard(o: JSONObject): Boolean {
+        val name = o.optString("name")
+        if (name.isBlank()) return false
+        val hasPersonId = o.has("tmdb_id") || o.has("person_id") ||
+            o.optString("type").equals("person", ignoreCase = true)
+        val hasPersonProfile = o.has("profile") || o.has("profile_path") ||
+            o.has("known_for") || o.has("image")
+        return hasPersonId || hasPersonProfile
+    }
+
     /** R52：兼收线上 /v1/person/search 结构（tmdb_id / profile / known_for[]） */
-    internal fun parsePersons(arr: JSONArray?): List<PersonHit> {
+    internal fun parsePersons(arr: JSONArray?, strictPerson: Boolean = false): List<PersonHit> {
         if (arr == null) return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
             try {
                 val o = arr.getJSONObject(i)
+                if (strictPerson && !isPersonCard(o)) return@mapNotNull null
                 val rawId = o.opt("id") ?: o.opt("tmdb_id") ?: o.opt("person_id")
                 val id = (rawId as? Number)?.toString()
                     ?: o.optString("id").ifBlank { o.optString("tmdb_id") }.ifBlank { o.optString("person_id") }
-                val name = o.optString("name").ifBlank { o.optString("title") }
+                val name = if (strictPerson) o.optString("name")
+                           else o.optString("name").ifBlank { o.optString("title") }
                 if (id.isBlank() || name.isBlank()) return@mapNotNull null
                 val rawKnownFor = o.opt("known_for")
                 val knownFor = when (rawKnownFor) {
@@ -1312,10 +1338,10 @@ object ApiClient {
     )
 
     // ---------- 解析helper ----------
-    private fun parseItems(arr: JSONArray?): List<WorkItem> {
+    private fun parseItems(arr: JSONArray?, lang: String = uiLang): List<WorkItem> {
         if (arr == null) return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
-            try { parseOne(arr.getJSONObject(i)) } catch (e: Exception) { null }
+            try { parseOne(arr.getJSONObject(i), lang) } catch (e: Exception) { null }
         }
     }
 
@@ -1324,8 +1350,10 @@ object ApiClient {
      * - poster 兼收 poster / poster_url / poster_path（/v1/charts 用 poster_url）
      * - workType 兼收 work_type / type；R86 修复：anime 不再折叠成 movie（四组独立分桶）
      * - 评分兼收 douban / vote_avg / rating + rating_source（/v1/charts 用 rating+rating_source）
+     * - 2.62-34：按 UiLang 复核片名，中文界面优先中文译名（title_cn），无中文名才回退原名；
+     *   后端 brief() 同源修复由散人落表，两端对齐后自动生效。
      */
-    private fun parseOne(o: JSONObject): WorkItem {
+    private fun parseOne(o: JSONObject, lang: String = uiLang): WorkItem {
         val poster = o.optString("poster").takeIf { it.isNotBlank() }
             ?: o.optString("poster_url").takeIf { it.isNotBlank() }
             ?: o.optString("poster_path").takeIf { it.isNotBlank() }
@@ -1336,6 +1364,18 @@ object ApiClient {
             ?: o.optString("score_source").takeIf { it.isNotBlank() }
             ?: o.optString("rating_source").takeIf { it.isNotBlank() }
         val rating = o.optDouble("rating", Double.NaN).takeIf { !it.isNaN() && it > 0 }
+        // 2.62-34：按界面语言复核片名；不伪造译名，无中文名时保持原名回退
+        val isCnUi = lang.equals("zh", ignoreCase = true) || lang.equals("zh-hant", ignoreCase = true) ||
+            lang.equals("hant", ignoreCase = true)
+        val titleCn = o.optString("title_cn").takeIf { it.isNotBlank() }
+        val titleOrig = o.optString("title_orig").takeIf { it.isNotBlank() }
+            ?: o.optString("original_title").takeIf { it.isNotBlank() }
+        val displayTitle = when {
+            isCnUi && titleCn != null -> titleCn
+            !isCnUi && titleOrig != null -> titleOrig
+            else -> o.optString("title").takeIf { it.isNotBlank() }
+                ?: o.optString("name", "未命名")
+        }
         // 榜单 id 多为字符串（db1292052 / m1600421 / imdbtt…），保留 extId 避免全部塌成 0
         val rawId = o.opt("id")
         val numId = o.optLong("id", o.optLong("movie_id", 0))
@@ -1343,10 +1383,8 @@ object ApiClient {
         return WorkItem(
             id = if (extId != null) 0L else numId,
             extId = extId,
-            title = o.optString("title").takeIf { it.isNotBlank() }
-                ?: o.optString("name", "未命名"),
-            titleOrig = o.optString("title_orig").takeIf { it.isNotBlank() }
-                ?: o.optString("original_title").takeIf { it.isNotBlank() },
+            title = displayTitle,
+            titleOrig = titleOrig,
             poster = poster,
             workType = workType,
             year = o.optInt("year", 0).takeIf { it > 0 }

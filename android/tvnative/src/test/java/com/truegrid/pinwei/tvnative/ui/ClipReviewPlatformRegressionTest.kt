@@ -27,8 +27,10 @@ class ClipReviewPlatformRegressionTest {
     fun detailHasExactlyTwoClipReviewEntriesAndReusesSharedPicker() {
         val detail = src("ui/DetailScreen.kt")
         assertTrue("片花与影评必须各有独立入口", detail.contains("openClipPicker(\"clip\")") && detail.contains("openClipPicker(\"review\")"))
-        assertTrue("入口卡必须带独立 testTag", detail.contains("detail_clip_entry_\$tag") &&
-            detail.contains("tag = \"clip\"") && detail.contains("tag = \"review\""))
+        // 2.62-30 覆盖 2.62-17：改为两个紧凑 TvButton、横向并排、删除 clip_search_hint 副标
+        assertTrue("片花与影评须为两个紧凑 TvButton", detail.contains("detail_clip_entry_clip") &&
+            detail.contains("detail_clip_entry_review") && detail.contains("TvButton(") &&
+            !detail.contains("ClipEntryCard") && !detail.contains("t(\"clip_search_hint\")"))
         assertFalse("不得出现「按片名搜索」单一入口卡", detail.contains("ReviewEntryCard") || detail.contains("t(\"search_by_title\")"))
         assertFalse("禁止出现「长影评」入口", detail.contains("long_review") || detail.contains("LongReview"))
         assertTrue("必须与「去哪看」同源复用 LaunchPickerDialog", detail.contains("LaunchPickerDialog(") &&
@@ -38,7 +40,7 @@ class ClipReviewPlatformRegressionTest {
         // 弹层锁焦、默认落首项、关闭精准还焦由 LaunchPickerDialog + clipTriggerRequester 保证
         assertTrue("关闭后须按触发入口精准还焦", detail.contains("anchorFocus(trigger, attempts = 10, intervalMs = 40L)"))
         assertTrue("弹层须锁焦", detail.contains("anchorFocus(firstButtonRequester, attempts = 10, intervalMs = 40L)"))
-        assertTrue("片花/影评弹层须默认落首个应用卡", detail.contains("val focusFirstCard = keywordAutoFill != null && targets.isNotEmpty()") &&
+        assertTrue("片花/影评弹层须默认落两族首个应用卡", detail.contains("val focusFirstCard = isClipPicker && visibleTargets.isNotEmpty()") &&
             detail.contains("firstRequester = firstButtonRequester.takeIf { focusFirstCard"))
     }
 
