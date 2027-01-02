@@ -7165,42 +7165,81 @@ def tmdb_brief(x, by_id, dn):
 SEARCH_BUDGET_S = 1.8
 
 
-async def _search_name_index(env):
-    """2.62-19：搜索只需 name_exact / name_p2。index 整份 4.53MB 直读后只留这两个小字典缓存，
-    不走 kv_json（避免 30MB 整份 index 常驻 CACHE 与其它快照叠加超内存）。"""
-    if "_search_nameidx" in CACHE:
-        return CACHE["_search_nameidx"]
+# 2.62-19b：slim 快照（数据侧 _build_search_slim.py 生成，KV 直读）。电影搜索只需卡片字段
+# 与归一化片名，不需要整份 light(10.6MB→解析约 47MB)、index(4.5MB→32MB)、people(4MB→39MB)。
+SLIM_KEYS = {"zh": "light_slim", "hant": "light_slim_hant", "en": "light_slim_en",
+             "ja": "light_slim_ja", "ko": "light_slim_ko"}
+SLIM_FIELDS = ("tmdb_id", "title_cn", "title_orig", "year", "domain", "vote_avg", "vote_count",
+               "douban_score", "poster_path", "_gs", "runtime", "region", "countries",
+               "lang_tags", "_score", "_n_cn", "_n_orig")
+
+
+def _slim_row_to_m(row):
+    """slim 数组行 → 与 light item 兼容的字典（brief/unified_score 直接可用）。"""
+    return {"tmdb_id": row[0], "title_cn": row[1], "title_orig": row[2], "year": row[3],
+            "domain": row[4], "vote_avg": row[5], "vote_count": row[6], "douban_score": row[7],
+            "poster_path": row[8], "_gs": row[9], "runtime": row[10], "region": row[11],
+            "countries": row[12], "lang_tags": row[13], "_score": row[14],
+            "_n_cn": row[15], "_n_orig": row[16]}
+
+
+class _SlimMap:
+    """tmdb_id → slim 行的只读映射；取用时才转字典，避免为 2 万多条建整份 dict。"""
+    __slots__ = ("rows", "idx")
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.idx = {r[0]: r for r in rows}
+
+    def __contains__(self, k):
+        return k in self.idx
+
+    def __len__(self):
+        return len(self.idx)
+
+    def __getitem__(self, k):
+        return _slim_row_to_m(self.idx[k])
+
+    def get(self, k, default=None):
+        r = self.idx.get(k)
+        return _slim_row_to_m(r) if r is not None else default
+
+
+async def _slim_ctx(env, lang="zh"):
+    """2.62-19b：电影搜索上下文=(rows, _SlimMap)。KV 缺 slim 键时回退旧 light 快照派生。"""
+    code = LANG_KEY.get(lang or "zh", "zh")
+    ck = "_mslim_" + code
+    if ck in CACHE:
+        return CACHE[ck]
+    key = SLIM_KEYS.get(code) or "light_slim"
+    rows = None
     try:
-        raw = to_py(await env.KV.get("index", "text"))
-        idx = json.loads(raw) if raw else {}
-        out = (idx.get("name_exact") or {}, idx.get("name_p2") or {})
-        del idx
+        raw = to_py(await env.KV.get(key, "text"))
+        if raw:
+            d = json.loads(raw)
+            if isinstance(d, dict) and isinstance(d.get("rows"), list):
+                rows = d["rows"]
     except Exception:
-        out = ({}, {})
-    CACHE["_search_nameidx"] = out
+        rows = None
+    if rows is None:
+        light = await kv_json(env, snap("light", lang))
+        rows = [[m.get(k) for k in SLIM_FIELDS] for m in (light.get("items") or [])]
+    out = (rows, _SlimMap(rows))
+    CACHE[ck] = out
     return out
 
 
-async def _search_people_index(env):
-    """2.62-19：people 75,481 人 / 3.86MB，整份进 CACHE 常驻过重。
-    直读 KV 首次解析后压成紧凑元组 (name_lower, name, role, movie_ids) 缓存并丢弃整份 dict。"""
-    if "_search_people" in CACHE:
-        return CACHE["_search_people"]
-    out = []
+async def _people_slim(env):
+    """2.62-19b：影人→作品 紧凑行 name_lower\tname\trole\tids，逐行按需匹配，不解析 people 大字典。"""
+    if "_people_slim" in CACHE:
+        return CACHE["_people_slim"]
     try:
-        raw = to_py(await env.KV.get("people", "text"))
-        ppl = json.loads(raw) if raw else {}
-        if isinstance(ppl, dict):
-            for nm, rec in ppl.items():
-                if not isinstance(rec, dict):
-                    continue
-                nm = str(nm)
-                out.append((nm.lower(), nm, str(rec.get("r") or ""), rec.get("m") or []))
-        del ppl
+        raw = to_py(await env.KV.get("people_slim", "text"))
     except Exception:
-        out = []
-    CACHE["_search_people"] = out
-    return out
+        raw = ""
+    lines = raw.split("\n") if raw else []
+    CACHE["_people_slim"] = lines
+    return lines
 
 
 def _works_title_rows(d):
@@ -7335,38 +7374,58 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
     if deadline is None:
         deadline = _time.time() + SEARCH_BUDGET_S
         shared["deadline"] = deadline
-    # 2.62-19：搜索不需要 tags（8.2MB），也不整份解析 index；只读 light + meta（light_ctx 内建 by_id）
-    light, meta, _idx, _tags, by_id = await light_ctx(env, lang, need_index=False, need_tags=False)
-    name_exact, name_p2 = await _search_name_index(env)
+    # 2.62-19b：只读 slim 紧凑表（约 3.5MB JSON / 解析约 27MB），不再解析 light/index/people
+    # 大快照；原先 index 精确/前缀查表改为对归一化片名扫一遍（含大陆隐藏占位判定）。
+    rows, by_id = await _slim_ctx(env, lang)
+    meta = await kv_json(env, "meta")
     dn = domain_names(meta)
     qq, ql = norm(q), q.strip().lower()
-    exact_ids = name_exact.get(qq, [])
-    # 别名命中（六人行→Friends）：并入精确命中，电影/剧集按 by_id 自然隔离
     aids = shared.get("aids")
     if aids is None:
         aids = await alias_ids(env, q)
         shared["aids"] = aids
-    exact_ids = list(dict.fromkeys(list(exact_ids) + [i for i in aids if i in by_id]))
-    prefix_ids = name_p2.get(qq[:2], []) if len(qq) >= 2 else []
-    # 大陆合规：命中隐藏名单的 id 不取真实内容，产出文案占位卡片（搜索可见、内容不可见）
-    blocked_hits = [blocked_card(i) for i in exact_ids if _cn_hidden(i)]
-    exact = [by_id[i] for i in exact_ids if i in by_id]
-    title = []
-    for i in set(prefix_ids) - set(exact_ids):
-        if _cn_hidden(i):
-            blocked_hits.append(blocked_card(i))
-            continue
-        m = by_id.get(i)
-        if m and (qq in m.get("_n_cn", "") or qq in m.get("_n_orig", "")):
-            title.append(m)
+    exact_rows, title_rows, blocked_hits = [], [], []
+    seen_ids = set()
+    if qq:
+        allow_title = len(qq) >= 2
+        for row in rows:
+            tid = row[0]
+            is_exact = qq == row[15] or qq == row[16] or tid in aids
+            if not is_exact and not (allow_title and (qq in row[15] or qq in row[16])):
+                continue
+            if _cn_hidden(tid):
+                if tid not in seen_ids:
+                    seen_ids.add(tid)
+                    blocked_hits.append(blocked_card(tid))
+                continue
+            if tid in seen_ids:
+                continue
+            seen_ids.add(tid)
+            if is_exact:
+                exact_rows.append(row)
+            else:
+                title_rows.append(row)
     key = await tmdb_key(env)
     hits = []
-    # 2.62-19：people 走紧凑缓存，不再每请求 parse 3.86MB / lower() 75k 次
-    for nlow, name, role, mids in await _search_people_index(env):
-        if ql in nlow:
-            for mid in mids[:limit]:
-                if mid in by_id:
-                    hits.append({**brief(by_id[mid]), "who": role + " · " + name})
+    # 2.62-19b：people_slim 逐行匹配（name_lower 含查询词 → 取其作品卡片）
+    if ql:
+        for ln in await _people_slim(env):
+            tab = ln.find("\t")
+            if tab <= 0 or ql not in ln[:tab]:
+                continue
+            parts = ln.split("\t")
+            if len(parts) < 4:
+                continue
+            name, role, mids = parts[1], parts[2], parts[3]
+            for sid in mids.split(",")[:limit]:
+                try:
+                    mid = int(sid)
+                except ValueError:
+                    continue
+                mrow = by_id.idx.get(mid)
+                if mrow is None:
+                    continue
+                hits.append({**brief(_slim_row_to_m(mrow)), "who": role + " · " + name})
             if len(hits) >= limit:
                 break
     # 演职员名搜索走 TMDB 全网库：低分烂片在本地库被评分准入过滤后，仍应能通过演员名找到。
@@ -7394,16 +7453,17 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                     break
         except Exception:
             pass
-    rank = lambda rs: sorted(rs, key=lambda m: (-m.get("_score", 0),
-                                                 -(m.get("vote_count") or 0)))[:limit]
-    exact_out = [brief(m, dn, lang) for m in rank(exact)]
+    rank = lambda rs: sorted((_slim_row_to_m(r) for r in rs),
+                             key=lambda m: (-(m.get("_score") or 0),
+                                            -(m.get("vote_count") or 0)))[:limit]
+    exact_out = [brief(m, dn, lang) for m in rank(exact_rows)]
     # 大陆合规占位：合并进精确命中结果（去重），排在真实命中之后
     _seen_exact = {int(m["id"]) for m in exact_out}
     for b in blocked_hits:
         if int(b["id"]) not in _seen_exact:
             exact_out.append(b)
             _seen_exact.add(int(b["id"]))
-    title_out = [brief(m, dn, lang) for m in rank(title)]
+    title_out = [brief(m, dn, lang) for m in rank(title_rows)]
 
     # 全网实时片名搜索：TMDB（豆瓣无公开搜索 API，豆瓣片库由本地快照提供）
     web, has_more, page = [], False, 1
@@ -7437,7 +7497,7 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
             related.append(m)
     return {"exact": exact_out, "title": title_out, "related": related[:limit],
             "people": hits[:limit],
-            "keyword": [], "query": q, "has_more": has_more or offset + limit < len(prefix_ids),
+            "keyword": [], "query": q, "has_more": has_more or offset + limit < len(title_rows),
             "next_offset": offset + limit, "total": len(exact_out) + len(title_out) + len(hits),
             "source": "tmdb+local" if key else "local"}
 

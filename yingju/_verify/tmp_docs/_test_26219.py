@@ -39,6 +39,9 @@ KVFILES = {
     "light": "light.json", "meta": "meta.json", "index": "index.json",
     "people": "people.json", "works_tv": "works_tv.json",
     "work_alias": "alias.json", "tags": "tags.json",
+    "light_slim": "light_slim.json", "light_slim_en": "light_slim_en.json",
+    "light_slim_hant": "light_slim_hant.json", "light_slim_ja": "light_slim_ja.json",
+    "light_slim_ko": "light_slim_ko.json", "people_slim": "people_slim.txt",
 }
 
 
@@ -140,10 +143,13 @@ async def main():
     gets1 = list(env.KV.gets)
     check("resp_shape", all(k in r for k in ("query", "exact", "title", "people", "related", "counts")), "")
     check("no_tags_parsed", "tags" not in gets1, gets1)
-    check("light_loaded_once", gets1.count("light") == 1, gets1)
-    check("index_loaded_once", gets1.count("index") == 1, "")
-    check("people_loaded_once", gets1.count("people") == 1, "")
-    check("works_tv_once", gets1.count("works_tv") == 1, "")
+    check("no_big_light_parsed", "light" not in gets1, gets1)
+    check("no_index_parsed", "index" not in gets1, gets1)
+    check("no_people_parsed", "people" not in gets1, gets1)
+    check("slim_loaded_once", gets1.count("light_slim") == 1, gets1)
+    check("people_slim_once", gets1.count("people_slim") == 1, gets1)
+    check("no_slim_other_lang", not any(k.startswith("light_slim_") for k in gets1), gets1)
+    check("works_tv_once", gets1.count("works_tv") == 1, gets1)
     check("alias_once", gets1.count("work_alias") == 1, "")
     check("tmdb_tv_once", sum(1 for u in FETCH_LOG if "/search/tv" in u) == 1, FETCH_LOG)
     check("tmdb_person_once", sum(1 for u in FETCH_LOG if "/search/person" in u) == 1, "")
@@ -162,7 +168,7 @@ async def main():
     FETCH_LOG.clear()
     await W.unified_search(env, "螺旋", 12, 0, "zh")
     gets2 = env.KV.gets[n:]
-    check("second_req_no_reread", all(k not in gets2 for k in ("index", "people", "tags", "work_alias")), gets2)
+    check("second_req_no_reread", all(k not in gets2 for k in ("index", "people", "tags", "work_alias", "light_slim", "people_slim", "light")), gets2)
     check("second_req_tv_fetch_once", sum(1 for u in FETCH_LOG if "/search/tv" in u) == 1, "")
 
     # --- 4) 预算保护 ---
