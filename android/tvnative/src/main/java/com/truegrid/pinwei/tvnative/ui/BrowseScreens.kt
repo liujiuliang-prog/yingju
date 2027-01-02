@@ -179,12 +179,17 @@ private fun ResultRow(
     )
 }
 
-/** 加载 / 空态 / 失败态（R47：失败给红色原因 + 重试按钮，不伪装成空数据） */
+/** 加载 / 空态 / 失败态（R47：失败给红色原因 + 重试按钮，不伪装成空数据；2.62-19：重试按钮可显式锚焦） */
 @Composable
 private fun BrowseStatus(
     loading: Boolean,
     message: String?,
     failed: Boolean = false,
+    retryFocusRequester: FocusRequester? = null,
+    retryModifier: Modifier = Modifier,
+    retryFocusProps: (androidx.compose.ui.focus.FocusProperties.() -> Unit)? = null,
+    onRetryFocusChanged: (Boolean) -> Unit = {},
+    errorTestTag: String? = null,
     onRetry: (() -> Unit)? = null,
 ) {
     Box(
@@ -203,13 +208,20 @@ private fun BrowseStatus(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    // R23：ViewModel/ApiClient 直出的状态文案按当前界面语言本地化
+                    // R23 / 2.62-19：ViewModel/ApiClient 直出的状态文案按当前界面语言本地化，绝不露 URL/英文堆栈
                     I18n.localizeMessage(LocalUiLang.current, message),
                     color = if (failed) TvSpec.Danger else TvSpec.Dim,
                     fontSize = fs(20f),
+                    modifier = if (errorTestTag != null) Modifier.testTag(errorTestTag) else Modifier,
                 )
                 if (failed && onRetry != null) {
-                    TvButton(t("retry"), primary = true, onClick = onRetry)
+                    TvButton(
+                        t("retry"), primary = true, onClick = onRetry,
+                        focusRequester = retryFocusRequester,
+                        focusProps = retryFocusProps,
+                        onFocusChanged = onRetryFocusChanged,
+                        modifier = retryModifier,
+                    )
                 }
             }
         }
@@ -490,13 +502,29 @@ fun SearchScreen(
     val browse by vm.browse.collectAsState()
     val history by vm.searchHistory.collectAsState()
     val hotState by vm.hotSearchState.collectAsState()
-    var query by remember { mutableStateOf("") }
+    // 2.62-19：query 跨重组/配置变化保持，失败态不卸载搜索栏与已输入的词
+    var query by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
     val displayRequester = remember { FocusRequester() }
     val fallbackContent = remember { FocusRequester() }
     val firstContent = contentRequester ?: fallbackContent
     val editRequester = remember { FocusRequester() }
     val qrRequester = remember { FocusRequester() }
+    // 2.62-19：失败态显式锚焦「重试」按钮并把内容区入口 requester 绑定到它，
+    // 避免焦点回落到左栏「趋势」触发 LeftRail.onFocused → onTab(Trend)
+    val retryRequester = remember { FocusRequester() }
+    var retryFocused by remember { mutableStateOf(false) }
+    var fieldFocused by remember { mutableStateOf(false) }
+    var wasFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(browse.failed) {
+        if (browse.failed) {
+            anchorFocus(retryRequester, isFocused = { retryFocused }, attempts = 12, intervalMs = 40L)
+        } else if (wasFailed) {
+            // 重试成功后失败态卸载：把焦点显式带回搜索栏，不让 Compose 兜底焦点落到左栏「趋势」
+            anchorFocus(displayRequester, isFocused = { fieldFocused }, attempts = 10, intervalMs = 40L)
+        }
+        wasFailed = browse.failed
+    }
     // M13：搜索页左右双栏的显式入口焦点，避免默认几何搜索在双栏下失效
     val historyFirstRequester = remember { FocusRequester() }
     val hotFirstRequester = remember { FocusRequester() }
@@ -554,7 +582,6 @@ fun SearchScreen(
             // 避免 TextField 与显示态互相替换时焦点落空、被左栏趋势项接管而把页面切回趋势
             Box(Modifier.weight(1f)) {
                 // R73：焦点移入仅高亮；按 OK 才进入编辑态并唤出系统输入法
-                var fieldFocused by remember { mutableStateOf(false) }
                 val shape = RoundedCornerShape(12.dp)
                 Row(
                     modifier = Modifier
@@ -573,7 +600,8 @@ fun SearchScreen(
                             shape = shape,
                         )
                         .focusRequester(displayRequester)
-                        .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+                        // 2.62-19：内容区入口 requester 失败态转交「重试」按钮，其余状态仍绑搜索栏
+                        .then(if (!browse.failed) Modifier.focusRequester(firstContent) else Modifier)
                         .testTag("search_field")
                         .focusProperties {
                             left = railRequester.orCancel()
@@ -755,10 +783,24 @@ fun SearchScreen(
                     }
                 }
             }
-        } else if (browse.loading || browse.message != null || browse.works.isEmpty() && browse.people.isEmpty()) {
-            BrowseStatus(browse.loading, browse.message, browse.failed) { runSearch(query) }
+        } else if (browse.loading || browse.message != null || browse.works.isEmpty() && browse.people.isEmpty() && browse.relatedWorks.isEmpty()) {
+            BrowseStatus(
+                browse.loading, browse.message, browse.failed,
+                onRetry = { runSearch(query) },
+                retryFocusRequester = retryRequester,
+                retryModifier = Modifier
+                    .testTag("search_retry")
+                    .then(if (browse.failed) Modifier.focusRequester(firstContent) else Modifier),
+                retryFocusProps = {
+                    left = railRequester.orCancel()
+                    up = displayRequester.orCancel()
+                },
+                onRetryFocusChanged = { retryFocused = it },
+                errorTestTag = "search_error",
+            )
         } else {
-            // R51：自动按类型分类（电影/电视剧/综艺/动画 + 相关人物）
+            // R51 / 2.62-19：主结果只含 exact + title（按类型分类）+ 相关人物；
+            // related 相似片绝不混入主海报墙，如需保留则独立「相关推荐」分组并带明确标题与分隔线
             LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 classifySearchWorks(browse.works).forEach { sec ->
                     item {
@@ -777,6 +819,15 @@ fun SearchScreen(
                                     onClick = { onOpenPerson(p.id, p.name) })
                             }
                         }
+                    }
+                }
+                if (browse.relatedWorks.isNotEmpty()) {
+                    item {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(TvSpec.Border))
+                        Spacer(Modifier.height(8.dp))
+                        SectionTitle(t("related_recommendations"))
+                        Spacer(Modifier.height(8.dp))
+                        ResultRow(browse.relatedWorks, onOpenDetail, railRequester, firstRowUp = firstContent)
                     }
                 }
             }

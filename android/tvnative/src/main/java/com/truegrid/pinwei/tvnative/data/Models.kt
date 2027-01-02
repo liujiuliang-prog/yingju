@@ -166,6 +166,10 @@ data class SearchResult(
     /** 合并作品结果（精确+标题+相关，去重），供"全部"tab 展示；R52：按 (id, extId) 去重，保留字符串 id 榜单项 */
     val works: List<WorkItem>
         get() = (exact + title + related).distinctBy { Pair(it.id, it.extId) }
+
+    /** 2.62-19：主结果只含 exact + title（去重）；related 绝不混入主结果海报墙 */
+    val primaryWorks: List<WorkItem>
+        get() = (exact + title).distinctBy { Pair(it.id, it.extId) }
 }
 
 /** 人物搜索命中（/v1/person/search） */

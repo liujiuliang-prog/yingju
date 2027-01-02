@@ -73,22 +73,26 @@ object ApiClient {
     internal class RetryableServerException(val code: Int, msg: String) : RuntimeException(msg)
 
     /** 通用 GET，返回 JSONObject，失败抛异常由上层捕获 */
-    private suspend fun getJson(path: String): JSONObject = retryOnceOnTransient {
-        withContext(Dispatchers.IO) {
-            val req = Request.Builder()
-                .url(baseUrl + path)
-                .header("Origin", WEB_ORIGIN)
-                .header("Referer", "$WEB_ORIGIN/")
-                .build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    if (resp.code in 500..599) throw RetryableServerException(resp.code, "HTTP ${resp.code} for $path")
-                    throw RuntimeException("HTTP ${resp.code} for $path")
+    private suspend fun getJson(path: String, retryTransient: Boolean = true): JSONObject {
+        val fetch: suspend () -> JSONObject = {
+            withContext(Dispatchers.IO) {
+                val req = Request.Builder()
+                    .url(baseUrl + path)
+                    .header("Origin", WEB_ORIGIN)
+                    .header("Referer", "$WEB_ORIGIN/")
+                    .build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) {
+                        if (resp.code in 500..599) throw RetryableServerException(resp.code, "HTTP ${resp.code} for $path")
+                        throw RuntimeException("HTTP ${resp.code} for $path")
+                    }
+                    val body = resp.body?.string().orEmpty()
+                    JSONObject(body)
                 }
-                val body = resp.body?.string().orEmpty()
-                JSONObject(body)
             }
         }
+        // 2.62-19：搜索由 doSearch 统一做 2 次指数退避重试，此处关闭内置重试避免 3×2 放大请求
+        return if (retryTransient) retryOnceOnTransient(block = fetch) else fetch()
     }
 
     /** 通用 GET（完整 URL），用于下载页同源 version.json（与 APK 发布同源） */
@@ -158,9 +162,10 @@ object ApiClient {
         else -> "登录遇到问题，请稍后再试（可再按一次登录）"
     }
 
-    /** H9：浏览/筛选/趋势的底层错误 → 中文大白话，绝不把英文堆栈（如 Connection closed by peer）裸露到 TV */
+    /** H9 / 2.62-19：浏览/筛选/搜索的底层错误 → 中文大白话，绝不把英文堆栈或 URL/参数裸露到 TV */
     fun friendlyBrowseError(e: Throwable): String = when (e) {
         is ApiException -> e.serverMessage
+        is RetryableServerException -> "服务器忙，请按重试"
         is java.net.SocketTimeoutException -> "连接超时，请检查网络后重试"
         is java.net.UnknownHostException -> "连不上服务器，请检查家里的网络或 DNS 后再试"
         is java.io.IOException -> "网络连接中断，请稍后按重试"
@@ -481,10 +486,15 @@ object ApiClient {
      * 全站搜索（/v1/search?scope=all）：后端按 exact/title/people/related 分组。
      * scope=movie|series|variety|anime 时走单类型搜索，映射进 exact/title/related。
      */
-    suspend fun search(q: String, scope: String = "all", lang: String = uiLang): SearchResult =
+    suspend fun search(
+        q: String,
+        scope: String = "all",
+        lang: String = uiLang,
+        retryTransient: Boolean = true,
+    ): SearchResult =
         withContext(Dispatchers.IO) {
             // R52：异常上抛，不吞成空结果，由状态层区分「请求失败」与「真的没有结果」
-            val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang")
+            val d = getJson("/v1/search?q=${enc(q)}&scope=$scope&limit=40&lang=$lang", retryTransient = retryTransient)
             val counts = mutableMapOf<String, Int>()
             d.optJSONObject("counts")?.let { c ->
                 c.keys().forEach { counts[it] = c.optInt(it) }

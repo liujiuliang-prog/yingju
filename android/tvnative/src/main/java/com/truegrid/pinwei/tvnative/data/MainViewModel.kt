@@ -35,6 +35,8 @@ data class HomeState(
 data class BrowseState(
     val loading: Boolean = false,
     val works: List<WorkItem> = emptyList(),
+    /** 2.62-19：related 相似片独立分组，绝不混入主结果海报墙 */
+    val relatedWorks: List<WorkItem> = emptyList(),
     val people: List<PersonHit> = emptyList(),
     val charts: List<ChartEntry> = emptyList(),
     val hotGroups: List<HotGroup> = emptyList(),
@@ -1101,6 +1103,10 @@ class MainViewModel : ViewModel() {
     @VisibleForTesting
     internal var directSearchForTest: (suspend (String, String, String, Boolean) -> TmdbDirectClient.Outcome?)? = null
 
+    /** 2.62-19 单测注入：替代 /v1/search 网络调用（返回 null 表示走真实 ApiClient） */
+    @VisibleForTesting
+    internal var searchApiForTest: (suspend (String, String) -> SearchResult)? = null
+
     private var tmdbRemoteKeyTried = false
 
     /**
@@ -1129,50 +1135,94 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** 2.62-19：主结果严格 exact+title+people，related 独立分组且与主结果去重 */
+    private fun searchBrowseState(
+        q: String,
+        primary: List<WorkItem>,
+        people: List<PersonHit>,
+        related: List<WorkItem> = emptyList(),
+    ): BrowseState {
+        val works = primary.distinctBy { Pair(it.id, it.extId) }
+        val keys = works.map { Pair(it.id, it.extId) }.toSet()
+        val relatedOnly = related
+            .distinctBy { Pair(it.id, it.extId) }
+            .filterNot { Pair(it.id, it.extId) in keys }
+        return BrowseState(
+            works = works,
+            relatedWorks = relatedOnly,
+            people = people,
+            message = if (works.isEmpty() && people.isEmpty() && relatedOnly.isEmpty()) "没有找到「$q」相关作品" else null,
+        )
+    }
+
     /**
      * 搜索：scope=all/movie/series/variety/anime，或人名（传 personMode=true）。
      * 端上直连优先（TmdbDirectClient）→ 超时 / 429 / 无网 / 空结果自动降级回 ApiClient(/v1/search)。
+     * 2.62-19：5xx / 超时自动重试最多 2 次（指数退避 300ms→600ms），错误文案统一走 friendlyBrowseError，
+     * 绝不裸露 URL / 参数 / 英文堆栈；主结果只收 exact+title(+people)，related 独立分组。
      */
     fun doSearch(q: String, scope: String = "all") {
         if (q.isBlank()) { _browse.value = BrowseState(message = "请输入搜索词"); return }
         viewModelScope.launch {
             _browse.value = BrowseState(loading = true)
-            try {
-                withTimeout(30_000L) {
-                    maybeRefreshTmdbRemoteKey()
-                    val outcome = if (skipNetworkForTest) null else runCatching {
-                        val allow = tmdbDirectAllowed()
-                        directSearchForTest?.invoke(q, scope, ApiClient.uiLang, allow)
-                            ?: TmdbDirectClient.searchOutcome(q, scope, ApiClient.uiLang, allow)
-                    }.getOrNull()
-                    val direct = outcome?.result
-                    lastSearchChannel = outcome?.channel ?: "fallback"
-                    if (direct != null) {
-                        if (scope == "person") {
-                            _browse.value = BrowseState(
-                                people = direct.people,
-                                message = if (direct.people.isEmpty()) "没找到匹配的人名" else null,
-                            )
-                        } else {
-                            _browse.value = BrowseState(
-                                works = direct.works, people = direct.people,
-                                message = if (direct.works.isEmpty() && direct.people.isEmpty()) "没有找到「$q」相关作品" else null,
-                            )
+            var lastErr: Throwable? = null
+            var done = false
+            // 0=首次，1/2=重试；仅瞬时故障（5xx / 超时 / IO）进入下一轮，4xx 业务错误不重试
+            for (attempt in 0..2) {
+                try {
+                    val state = withTimeout(20_000L) {
+                        maybeRefreshTmdbRemoteKey()
+                        val outcome = if (skipNetworkForTest) null else runCatching {
+                            val allow = tmdbDirectAllowed()
+                            directSearchForTest?.invoke(q, scope, ApiClient.uiLang, allow)
+                                ?: TmdbDirectClient.searchOutcome(q, scope, ApiClient.uiLang, allow)
+                        }.getOrNull()
+                        val direct = outcome?.result
+                        lastSearchChannel = outcome?.channel ?: "fallback"
+                        when {
+                            direct != null -> if (scope == "person") {
+                                BrowseState(
+                                    people = direct.people,
+                                    message = if (direct.people.isEmpty()) "没找到匹配的人名" else null,
+                                )
+                            } else {
+                                searchBrowseState(q, direct.primaryWorks, direct.people, direct.related)
+                            }
+                            scope == "person" -> {
+                                val people = ApiClient.searchPeople(q)
+                                BrowseState(people = people, message = if (people.isEmpty()) "没找到匹配的人名" else null)
+                            }
+                            else -> {
+                                val r = searchApiForTest?.invoke(q, scope)
+                                    ?: ApiClient.search(q, scope, retryTransient = false)
+                                searchBrowseState(q, r.primaryWorks, r.people, r.related)
+                            }
                         }
-                    } else if (scope == "person") {
-                        val people = ApiClient.searchPeople(q)
-                        _browse.value = BrowseState(people = people, message = if (people.isEmpty()) "没找到匹配的人名" else null)
-                    } else {
-                        val r = ApiClient.search(q, scope)
-                        _browse.value = BrowseState(
-                            works = r.works, people = r.people,
-                            message = if (r.works.isEmpty() && r.people.isEmpty()) "没有找到「$q」相关作品" else null,
-                        )
                     }
+                    _browse.value = state
+                    done = true
+                    break
+                } catch (e: TimeoutCancellationException) {
+                    lastErr = e
+                } catch (e: ApiClient.RetryableServerException) {
+                    lastErr = e
+                } catch (e: java.io.IOException) {
+                    lastErr = e
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // 4xx / 解析异常等非瞬时故障不重试
+                    lastErr = e
+                    break
                 }
-            } catch (e: Exception) {
-                // R52：区分「搜索请求失败」与「没有匹配结果」，提供重试入口
-                _browse.value = BrowseState(message = "搜索失败：${e.message ?: "请重试"}", failed = true)
+                if (attempt < 2) delay(300L shl attempt) // 指数退避：300ms、600ms
+            }
+            if (!done) {
+                // R52 / 2.62-19：区分「搜索请求失败」与「没有匹配结果」，提供重试入口且文案不露 HTTP/URL
+                _browse.value = BrowseState(
+                    message = "搜索失败：${ApiClient.friendlyBrowseError(lastErr ?: Exception())}",
+                    failed = true,
+                )
             }
         }
     }
