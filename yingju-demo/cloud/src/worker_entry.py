@@ -7595,6 +7595,7 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
             pu = ("https://api.themoviedb.org/3/search/person?api_key=" + key +
                   "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(q) + "&page=1")
             pd = to_py(await (await fetch(pu)).json())
+            shared["person_data"] = pd   # 2.62-38：供 unified_search 复用，不重复请求 TMDB
             for person in (pd.get("results") or [])[:2]:
                 if _time.time() > deadline:
                     break
@@ -7690,7 +7691,7 @@ async def unified_search(env, q, limit=24, offset=0, lang="zh"):
     series = await works_search(env, q, "series", limit, offset, lang, _shared=shared)
     variety = await works_search(env, q, "variety", limit, offset, lang, _shared=shared)
     anime = await works_search(env, q, "anime", limit, offset, lang, _shared=shared)
-    out = {"query": q, "exact": [], "title": [], "people": [], "related": [],
+    out = {"query": q, "exact": [], "title": [], "people": [], "persons": [], "related": [],
            "has_more": any(d.get("has_more") for d in (movie, series, variety, anime)),
            "next_offset": offset + limit, "source": "all",
            "counts": {"movie": movie.get("total", 0), "series": series.get("total", 0),
@@ -7699,13 +7700,42 @@ async def unified_search(env, q, limit=24, offset=0, lang="zh"):
     for group in ("exact", "title", "people", "related"):
         for typ, d in (("movie", movie), ("series", series), ("variety", variety), ("anime", anime)):
             for item in d.get(group) or []:
-                key = item.get("id")
+                key = ("w", item.get("id"))
                 if key in seen_all:
                     continue
                 seen_all.add(key)
                 if not item.get("work_type"):
                     item = {**item, "work_type": typ}
                 out[group].append(item)
+    # 2.62-38：人物本体卡（/v1/person/search 同结构），前端按 isPersonCard 分入「相关人物」，
+    # 其余 people 分组作品卡进「相关作品」；related 语义不变。
+    persons = []
+    pd = shared.get("person_data")
+    if pd:
+        for x in (pd.get("results") or [])[:limit]:
+            pid = x.get("id")
+            if not pid:
+                continue
+            pp = x.get("profile_path")
+            persons.append({"tmdb_id": int(pid), "name": x.get("name") or "",
+                            "role": x.get("known_for_department") or "演员",
+                            "profile": (TMDB_IMG + pp) if pp else None,
+                            "known_for": [y.get("title") or y.get("name") for y in (x.get("known_for") or [])[:3]],
+                            "kind": "person", "source": "tmdb"})
+    elif q and _time.time() <= shared["deadline"]:
+        try:
+            r = await person_search(env, q, limit, lang)
+            persons = list(r._data.get("persons") or [])
+        except Exception:
+            persons = []
+    for pc in persons:
+        pk = ("p", pc.get("tmdb_id"))
+        if pk in seen_all:
+            continue
+        seen_all.add(pk)
+        out["persons"].append(pc)
+    if out["persons"]:
+        out["people"] = out["persons"] + out["people"]
     return out
 
 
