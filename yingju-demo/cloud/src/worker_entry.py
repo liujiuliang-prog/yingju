@@ -7780,6 +7780,12 @@ ENTITY_API_CACHE = {}
 ENTITY_API_CACHE_MAX = 64
 
 
+def _entity_cache_put(ck, result):
+    if len(ENTITY_API_CACHE) >= ENTITY_API_CACHE_MAX:
+        ENTITY_API_CACHE.pop(next(iter(ENTITY_API_CACHE)))
+    ENTITY_API_CACHE[ck] = result
+
+
 async def _wiki_search(lang, q):
     """单语言 Wikipedia 搜索：generator=search 拿标题 + QID + 缩略图。失败返回 []。"""
     url = ("https://" + lang + ".wikipedia.org/w/api.php?action=query&generator=search"
@@ -7937,9 +7943,7 @@ async def resolve_entity(env, q, kind="person", lang="zh"):
                   "local_id": canonical if canonical in people else None,
                   "matched": canonical in people, "kind": kind}]
         result = {"candidates": cands, "query": q, "kind": kind, "source": "alias+wiki"}
-        if len(ENTITY_API_CACHE) >= ENTITY_API_CACHE_MAX:
-            ENTITY_API_CACHE.pop(next(iter(ENTITY_API_CACHE)))
-        ENTITY_API_CACHE[ck] = result
+        _entity_cache_put(ck, result)
         return J(result)
 
     # 并行查四个语言版本 Wikipedia + Wikidata alias 搜索（片假名/别名专用）。
@@ -8019,7 +8023,7 @@ async def resolve_entity(env, q, kind="person", lang="zh"):
 
     cands.sort(key=lambda c: (not c["matched"], -len(c["names"])))
     result = {"candidates": cands, "query": q, "kind": kind, "source": "wikipedia+wikidata"}
-    ENTITY_API_CACHE[ck] = result
+    _entity_cache_put(ck, result)
     return J(result)
 
 
