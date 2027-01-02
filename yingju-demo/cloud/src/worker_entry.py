@@ -7266,7 +7266,7 @@ SIM_LANG_ALIASES = {
     "ja": "ja", "ko": "ko", "hi": "hi", "th": "th", "en": "en", "es": "es",
     "fr": "fr", "de": "de", "it": "it", "ru": "ru", "other": "other",
 }
-SIM_CACHE_MAX = 2
+SIMX_CACHE_MAX = 3   # isolate 内最近使用的分片数（单分片 <=0.4MB）
 
 
 def _sim_lang_bucket(lang):
@@ -7274,59 +7274,49 @@ def _sim_lang_bucket(lang):
     return SIM_LANG_ALIASES.get(k)
 
 
-def _sim_compact(d):
-    """把 sim_v1 桶压成 {key: [(tmdb_id, score, raw_sim), ...]}，丢弃 genre/person 等大字段。"""
-    items = d.get("items") or {}
-    out = {}
-    for k, v in items.items():
-        row = []
-        for nb in (v or []):
-            if not isinstance(nb, dict):
-                continue
-            row.append((int(nb.get("tmdb_id") or 0), nb.get("score"), nb.get("raw_sim")))
-        if row:
-            out[str(k)] = row
-    return out
-
-
-async def _sim_read_compact(env, key):
-    """直读 KV 并解析；不走 kv_json（避免整桶 14~20MB 常驻 CACHE）。manifest 自动合并分片。"""
+async def _simx_rows(env, base, tid):
+    """2.62-24b：sim 表由数据侧切成 simx_* 小分片（_build_sim_slim.py）。直读整桶 14~20MB 会 1102。
+    base 形如 simx_movie_en：先读几百字节清单拿分片数 n，再按 abs(tid)%n 只读一个小分片。"""
+    mc = CACHE.get("_simx_meta")
+    if mc is None:
+        mc = {}
+        CACHE["_simx_meta"] = mc
+    n = mc.get(base)
+    if n is None:
+        n = 1
+        try:
+            raw = to_py(await env.KV.get(base, "text"))
+            if raw:
+                md = json.loads(raw)
+                if isinstance(md, dict):
+                    n = int(md.get("n") or 1)
+                    if n < 1:
+                        n = 1
+        except Exception:
+            n = 1
+        mc[base] = n
+    skey = "%s_%d" % (base, abs(int(tid)) % n)
+    lru = CACHE.get("_simx_lru")
+    if lru is None:
+        lru = {}
+        CACHE["_simx_lru"] = lru
+    if skey in lru:
+        rows = lru.pop(skey)
+        lru[skey] = rows
+        return rows
+    rows = {}
     try:
-        raw = to_py(await env.KV.get(key, "text"))
-        if not raw:
-            return None
-        d = json.loads(raw)
+        raw = to_py(await env.KV.get(skey, "text"))
+        if raw:
+            d = json.loads(raw)
+            if isinstance(d, dict) and isinstance(d.get("rows"), dict):
+                rows = d["rows"]
     except Exception:
-        return None
-    if not isinstance(d, dict):
-        return None
-    if d.get("schema") == "sim_manifest_v1":
-        merged = {}
-        for sk in (d.get("shards") or []):
-            comp = await _sim_read_compact(env, str(sk))
-            if comp:
-                merged.update(comp)
-        return merged
-    return _sim_compact(d)
-
-
-async def _sim_lookup_bucket(env, bucket):
-    """isolate 内小缓存（最多 2 桶 compact，LRU 淘汰），避免每次请求重解析整桶。"""
-    cache = CACHE.get("_simcache")
-    if cache is None:
-        cache = {}
-        CACHE["_simcache"] = cache
-    if bucket in cache:
-        comp = cache.pop(bucket)
-        cache[bucket] = comp
-        return comp
-    comp = await _sim_read_compact(env, bucket)
-    if comp is None:
-        return None
-    cache[bucket] = comp
-    while len(cache) > SIM_CACHE_MAX:
-        cache.pop(next(iter(cache)))
-    return comp
+        rows = {}
+    lru[skey] = rows
+    while len(lru) > SIMX_CACHE_MAX:
+        lru.pop(next(iter(lru)))
+    return rows
 
 
 async def similar_get(env, tmdb_id_s="", work_type_s="", lang_s="", limit_s=""):
@@ -7354,16 +7344,14 @@ async def similar_get(env, tmdb_id_s="", work_type_s="", lang_s="", limit_s=""):
         if limit < 1:
             return J({"detail": "bad limit"}, 400)
         limit = min(limit, 30)
-    bucket = "sim_%s_%s" % (wt, lb)
-    comp = await _sim_lookup_bucket(env, bucket)
-    if not comp:
-        return J([])
-    row = comp.get(str(tid))
+    rows = await _simx_rows(env, "simx_%s_%s" % (wt, lb), tid)
+    row = rows.get(str(tid))
     if row is None:
         # anime 等桶内键可能带 TV 命名空间符号（负 tmdb_id），按相反符号反查
-        row = comp.get(str(-tid))
+        row = rows.get(str(-tid))
     if not row:
         return J([])
+    # 构建期每行已按 score 降序截前 30；这里再兜底排序并截 limit
     row = sorted(row, key=lambda r: (-(r[1] or 0), r[0]))[:limit]
     return J([{"tmdb_id": r[0], "work_type": wt, "score": r[1], "raw_sim": r[2]} for r in row])
 
