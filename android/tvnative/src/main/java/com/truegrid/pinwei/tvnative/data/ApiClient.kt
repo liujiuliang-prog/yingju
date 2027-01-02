@@ -1370,11 +1370,12 @@ object ApiClient {
         val titleCn = o.optString("title_cn").takeIf { it.isNotBlank() }
         val titleOrig = o.optString("title_orig").takeIf { it.isNotBlank() }
             ?: o.optString("original_title").takeIf { it.isNotBlank() }
+        val rawTitle = o.optString("title").takeIf { it.isNotBlank() }
         val displayTitle = when {
+            // 中文界面优先中文译名；非中文界面保留后端按 lang 已本地化的 title，不强行退回原名
             isCnUi && titleCn != null -> titleCn
-            !isCnUi && titleOrig != null -> titleOrig
-            else -> o.optString("title").takeIf { it.isNotBlank() }
-                ?: o.optString("name", "未命名")
+            rawTitle != null -> rawTitle
+            else -> titleCn ?: titleOrig ?: o.optString("name", "未命名")
         }
         // 榜单 id 多为字符串（db1292052 / m1600421 / imdbtt…），保留 extId 避免全部塌成 0
         val rawId = o.opt("id")
