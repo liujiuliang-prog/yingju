@@ -215,6 +215,8 @@ private fun RecoTopBar(
     onNextBatch: () -> Unit,
 ) {
     val hasRows = state.rows.isNotEmpty()
+    val sortBarFirstReq = remember { FocusRequester() }
+    val lastChipIdx = MainViewModel.RECO_KINDS.lastIndex
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,29 +227,32 @@ private fun RecoTopBar(
         Text(t("reco_kind"), color = TvSpec.Dim, fontSize = fs(18f))
         androidx.compose.foundation.layout.FlowRow(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             MainViewModel.RECO_KINDS.forEachIndexed { idx, (key, _) ->
                 RecoChip(
                     // R23：类型胶囊走五语词表（复用 I18nOptions type_*）
                     label = opt(MainViewModel.recoKindLabelKey(key)),
                     selected = state.recoKind == key,
-                    // F1/F3：方向键只移动焦点，按 OK / 点击才切换类型，避免移动即请求
+                    // 方向键只移动焦点，OK / 一次左键才切换类型
                     onClick = { onSelectKind(key) },
                     focusRequester = chipRequesters.getOrNull(idx),
-                    // R61：左栏 → 首个类型胶囊，↓ 直达海报区首卡
-                    modifier = if (idx == 0) Modifier
-                        .focusRequester(firstContentReq)
+                    // L2 横栏统一焦点链：↑ 任意胶囊回 L1；←→ 按物理顺序并与右侧排序胶囊连通；↓ 直达海报
+                    modifier = Modifier
+                        .then(if (idx == 0) Modifier.focusRequester(firstContentReq) else Modifier)
                         .focusProperties {
-                            left = railRequester.orCancel()
-                            up = railRequester.orCancel()
+                            left = (if (idx > 0) chipRequesters.getOrNull(idx - 1) else railRequester)
+                                ?.orCancel() ?: FocusRequester.Cancel
+                            right = (if (idx < lastChipIdx) chipRequesters.getOrNull(idx + 1) else sortBarFirstReq)
+                                ?.orCancel() ?: FocusRequester.Cancel
+                            up = railRequester?.orCancel() ?: FocusRequester.Cancel
                             down = if (hasRows) firstPosterRequester.orCancel() else FocusRequester.Cancel
-                        } else Modifier,
+                        },
                 )
             }
         }
         if (hasRows) {
-            // 推荐页排序：复用趋势/筛选已验收的浮层下拉（Focus Trap + OK 确认 + 精准还焦）
+            // 推荐页排序：复用统一网格浮层下拉（零斜跳 + 首行 ↑ 回触发胶囊 + 精准还焦）
             CompactFilterBar(
                 dimensions = listOf(
                     FilterDimension(
@@ -263,10 +268,14 @@ private fun RecoTopBar(
                 railRequester = railRequester,
                 posterRequester = firstPosterRequester,
                 posterReady = hasRows,
+                leadingRequester = chipRequesters.getOrNull(lastChipIdx),
+                firstSummaryRequester = sortBarFirstReq,
                 modifier = Modifier.width(190.dp),
             )
             SwitchBatchButton(
                 switching = state.switchingKey.isNotBlank() || state.loading,
+                upReq = railRequester,
+                leftReq = sortBarFirstReq,
                 onClick = onNextBatch,
             )
         }
@@ -325,10 +334,10 @@ private fun RecommendContent(
 }
 
 /**
- * R44：选项按钮统一视觉语法——
- * - focused：全屏唯一焦点环（2dp 白环 + 轻微放大，不换底色）；
- * - selected：降权为轻量标识（1dp 细边 + 小圆点 + 淡金文字），绝不做实心高亮，避免与焦点抢戏；
- * - F1/F3：方向键只移动焦点，按 OK / 点击才确立选中（onClick），避免移动即请求。
+ * L2 类型胶囊：与筛选汇总胶囊共用视觉契约——
+ * - 焦点：唯一 2dp 白环 + 1.04 缩放 + FocusText 提亮，不换底色；
+ * - 选中：6dp 中性圆点 + 文字加粗，无金、无第二种描边；
+ * - 方向键只移焦，OK / 鼠标一次左键确认切换类型。
  */
 @Composable
 private fun RecoChip(
@@ -342,7 +351,6 @@ private fun RecoChip(
     val shape = RoundedCornerShape(999.dp)
     Row(
         modifier
-            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(shape)
             .background(TvSpec.Card)
             .border(
@@ -351,21 +359,20 @@ private fun RecoChip(
                 shape,
             )
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .padding(horizontal = 18.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 7.dp)
             .semantics { this.selected = selected }
             .onFocusChanged { focused = it.isFocused }
-            // 全端统一两段式（liu 8255248125）：鼠标首次左键只移焦，再次左键才切换类型
-            .clickableTvRequester(onClick = onClick),
+            .clickableTvRequester(requester = focusRequester, singleClick = true, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
-            Box(Modifier.size(7.dp).clip(RoundedCornerShape(999.dp)).background(if (focused) TvSpec.FocusText else TvSpec.Text))
-            Spacer(Modifier.width(7.dp))
+            Box(Modifier.size(6.dp).clip(RoundedCornerShape(999.dp)).background(if (focused) TvSpec.FocusText else TvSpec.Text))
+            Spacer(Modifier.width(6.dp))
         }
         Text(
             label,
             color = if (focused) TvSpec.FocusText else TvSpec.Text,
-            fontSize = fs(20f),
+            fontSize = fs(17f),
             fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
         )
     }
@@ -373,7 +380,12 @@ private fun RecoChip(
 
 /** 2.59-5：换批期间给明确「换批中…」反馈，并禁用重复点击，避免用户以为「点了没反应」 */
 @Composable
-private fun SwitchBatchButton(switching: Boolean, onClick: () -> Unit) {
+private fun SwitchBatchButton(
+    switching: Boolean,
+    upReq: FocusRequester? = null,
+    leftReq: FocusRequester? = null,
+    onClick: () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     Box(
         Modifier
@@ -381,15 +393,19 @@ private fun SwitchBatchButton(switching: Boolean, onClick: () -> Unit) {
             .background(TvSpec.Card)
             .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(999.dp))
             .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .focusProperties {
+                up = upReq?.orCancel() ?: FocusRequester.Cancel
+                left = leftReq?.orCancel() ?: FocusRequester.Cancel
+            }
+            .padding(horizontal = 12.dp, vertical = 7.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clickableTvRequester(enabled = !switching, onClick = onClick),
+            .clickableTvRequester(enabled = !switching, singleClick = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             if (switching) t("changing") else t("change_batch"),
             color = if (focused) TvSpec.FocusText else TvSpec.Text,
-            fontSize = fs(16f),
+            fontSize = fs(17f),
             fontWeight = FontWeight.Bold,
         )
     }

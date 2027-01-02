@@ -135,9 +135,9 @@ class Two62RegressionTest {
         assertFalse(panel.contains("doneRequester"))
         assertFalse(panel.contains("filter_done_"))
         assertTrue(panel.contains("text = opt(\"filter_back_hint\")"))
-        // 2.62-6：FlowRow 视觉行列跨行移焦
-        assertTrue(panel.contains("up = optionVertical(optIdx, -1)"))
-        assertTrue(panel.contains("down = optionVertical(optIdx, 1)"))
+        // 确定性网格跨行移焦：↑↓ 严格同列、←→ 严格同行，零斜跳
+        assertTrue(panel.contains("MenuGrid.neighbor("))
+        assertTrue(panel.contains("Modifier.verticalScroll(scrollState)"))
         // 五语返回提示均非 key 外露
         UiLang.entries.forEach { lang ->
             val t = I18nOptions.t(lang, "filter_back_hint")

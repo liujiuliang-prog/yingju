@@ -191,7 +191,8 @@ class M8ToM11RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithTag("filter_summary_type").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("filter_type_opt_type_series").assertIsFocused()
+        // 展开初焦落在触发胶囊物理正下方同列首行，不斜跳到任意已选项
+        rule.onNodeWithTag("filter_type_opt_type_movie").assertIsFocused()
     }
 
     @Test

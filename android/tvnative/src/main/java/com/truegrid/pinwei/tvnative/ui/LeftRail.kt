@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -149,21 +150,21 @@ private fun RailNavItem(
     onRailFocusChanged: (Boolean) -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
+    // 三级视觉契约：焦点 = 2dp 白环 + 1.04 缩放；非焦点 = 同底色 + 1dp Border；选中 = 6dp 中性圆点
     var mod = Modifier
         .width(96.dp)   // M3：96dp 容纳英/日/韩标签（Recommend / マイページ / 마이페이지）不省略
-        // 2.54：焦点态全端统一——唯一 2dp 白色焦点环 + 轻微放大，不换底色；选中态只用中性亮字加粗，无金色
-        .then(
-            if (focused) Modifier.border(
-                width = 2.dp,
-                color = TvSpec.FocusOutline,
-                shape = RoundedCornerShape(14.dp),
-            ) else Modifier
+        .clip(RoundedCornerShape(14.dp))
+        .background(TvSpec.Bg)
+        .border(
+            width = if (focused) 2.dp else 1.dp,
+            color = if (focused) TvSpec.FocusOutline else TvSpec.Border,
+            shape = RoundedCornerShape(14.dp),
         )
         .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
     // R78：只经 clickableTvRequester 注入唯一 requester（R33：必须位于唯一 focus target 之前）
     mod = mod
-        // 仅当前选中项显式指向内容区入口，避免非选中项（如切换瞬间）引用未 attach 的 requester
-        .focusProperties { if (attachRequester != null) right = contentRequester.orCancel() }
+        // 所有栏目按 → 都可进内容区，消除切换瞬间的单向死键；仅选中项挂 railRequester 供还焦
+        .focusProperties { right = contentRequester.orCancel() }
         .padding(vertical = 4.dp, horizontal = 4.dp)
         .testTag("rail_${tab.name}")
         .semantics {
@@ -178,13 +179,27 @@ private fun RailNavItem(
             if (it.isFocused && !was) onFocused()
         }
         // 2.49-8：左栏只负责移焦/点击，不写入覆盖层返回锚点，避免账户页返回后焦点环留在「我的」
-        .clickableTvRequester(rememberAnchor = false, requester = attachRequester, onClick = onClick)
+        .clickableTvRequester(
+            rememberAnchor = false,
+            requester = attachRequester,
+            singleClick = true,
+            onClick = onClick,
+        )
     Column(
         modifier = mod,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.Text else TvSpec.Dim)
+        // 选中 6dp 中性圆点叠加在图标右上角，不增加行高（R30 紧凑左栏保持 80dp/项）
+        Box(contentAlignment = Alignment.TopEnd) {
+            RailGlyph(tab.glyph, if (focused) TvSpec.FocusText else if (selected) TvSpec.Text else TvSpec.Dim)
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(if (selected) (if (focused) TvSpec.FocusText else TvSpec.Text) else Color.Transparent),
+            )
+        }
         Text(
             tab.label(),
             color = if (focused) TvSpec.FocusText else if (selected) TvSpec.Text else TvSpec.Dim,

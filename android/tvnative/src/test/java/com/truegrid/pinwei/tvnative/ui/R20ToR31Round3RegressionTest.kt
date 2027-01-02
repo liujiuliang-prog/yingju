@@ -193,10 +193,16 @@ class R20ToR31Round3RegressionTest {
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
         // 首落点不误触发
         assertNull(picked)
-        // ↓ / ↑ 被焦点锁拦截，不逃出下拉
+        // 单行 ↓ 无下一行，焦点不逃出下拉
         dpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        rule.waitForIdle()
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
+        // 首行 ↑ 回 L2 触发胶囊（物理正上方），再 ↓ 回 L3 首行同列
         dpad(KeyEvent.KEYCODE_DPAD_UP)
+        rule.waitForIdle()
+        rule.onNodeWithTag("filter_summary_board").assertIsFocused()
+        dpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        rule.waitForIdle()
         rule.onNodeWithTag("filter_board_opt_movie").assertIsFocused()
         // F1/F3 焦点确认原则：→ 只移动焦点到「剧集」，不选中、不收起
         dpad(KeyEvent.KEYCODE_DPAD_RIGHT)

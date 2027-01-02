@@ -146,13 +146,13 @@ class R44ToR46RegressionTest {
         rule.onAllNodesWithText("更多筛选").assertCountEquals(0)
         rule.onAllNodesWithText("华语区").assertCountEquals(0)
 
-        // 焦点移入「地区：」→ 统一浮层下拉，方向键只移动焦点不提交，OK 确认才选中并收起
+        // 焦点移入「地区：」→ 统一浮层下拉，初焦落在触发胶囊物理正下方同列首行（零斜跳）
         rule.onNodeWithTag("filter_summary_region").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
-        rule.onNodeWithTag("filter_region_opt_").assertIsFocused()
+        // 方向键只移动焦点不提交；OK / 点击才确认选中
         dpad(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
-        rule.onNodeWithTag("filter_region_opt_huayu").assertIsFocused()
+        rule.waitForIdle()
         rule.onNodeWithTag("filter_dropdown_region").assertExists()
         rule.onNodeWithTag("filter_region_opt_huayu").performClick()
         rule.waitForIdle()

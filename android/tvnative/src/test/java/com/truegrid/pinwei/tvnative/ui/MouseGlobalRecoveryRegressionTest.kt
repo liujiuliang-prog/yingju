@@ -20,7 +20,9 @@ class MouseGlobalRecoveryRegressionTest {
         assertFalse("禁止自造 source 过滤", input.contains("fun isRemoteKeySource"))
         assertFalse("禁止自造 handleTvClick", input.contains("fun handleTvClick"))
         assertFalse("禁止 pendingFocus 补丁", input.contains("pendingFocus"))
-        assertTrue("保留 2.62.0 已验收两段式点击", input.contains("if (pointerMode && !focused)"))
+        assertTrue("保留 2.62.0 已验收默认两段式点击（菜单类按语义开启 singleClick）",
+            input.contains("if (pointerMode && !focused && !singleClick)") &&
+                input.contains("singleClick: Boolean = false"))
         assertTrue("保留 8px/100ms 飞鼠 Deadzone", input.contains("class PointerDeadzone"))
         assertTrue("保留根仲裁器", input.contains("fun Modifier.tvInputModeArbitrator"))
         assertTrue("保留 PointerIcon 仲裁", activity.contains("PointerIcon.TYPE_NULL"))
