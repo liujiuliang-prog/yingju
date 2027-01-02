@@ -7242,6 +7242,77 @@ async def _slim_ctx(env, lang="zh"):
     return out
 
 
+# 2.62-39c：电影搜索专用「标题索引 + 按 id 分片详情」，避免 light_slim(~27MB) 与
+# 其它端点已常驻的大快照叠加触发 1102。索引 1.13MB，详情分片最大 0.14MB，LRU 4 片。
+LIGHT_IDX_SHARDS = 32
+_LIGHT_CARD_CACHE = {}
+
+
+async def _light_idx_rows(env):
+    ent = CACHE.get("_light_idx_rows")
+    if ent is not None:
+        return ent
+    try:
+        raw = to_py(await env.KV.get("light_idx", "text"))
+        if raw:
+            rows = (json.loads(raw) or {}).get("rows") or []
+            if rows:
+                CACHE["_light_idx_rows"] = rows
+                return rows
+    except Exception:
+        pass
+    return None
+
+
+def _light_card_row_sync(tid):
+    h = abs(int(tid)) % LIGHT_IDX_SHARDS
+    rows = _LIGHT_CARD_CACHE.get(h)
+    return rows.get(int(tid)) if rows is not None else None
+
+
+async def _prefetch_light_cards(env, tids):
+    hs = sorted({abs(int(t)) % LIGHT_IDX_SHARDS for t in tids if t})
+    for h in hs:
+        if h in _LIGHT_CARD_CACHE:
+            continue
+        try:
+            raw = to_py(await env.KV.get("light_card_%d" % h, "text"))
+        except Exception:
+            continue
+        if not raw:
+            continue
+        rows = {int(r[0]): r for r in ((json.loads(raw) or {}).get("rows") or [])}
+        if len(_LIGHT_CARD_CACHE) >= 16:
+            _LIGHT_CARD_CACHE.pop(next(iter(_LIGHT_CARD_CACHE)))
+        _LIGHT_CARD_CACHE[h] = rows
+
+
+class _LightCardIndex:
+    __slots__ = ()
+
+    def get(self, tid):
+        return _light_card_row_sync(tid)
+
+
+class _LightMapView:
+    """与 _SlimMap 同接口，但按 tid 惰性读分片，不整份常驻 21,610 行。"""
+    __slots__ = ("idx",)
+
+    def __init__(self, env):
+        self.idx = _LightCardIndex()
+
+    def __contains__(self, k):
+        return self.idx.get(k) is not None
+
+    def __getitem__(self, k):
+        r = self.idx.get(k)
+        return _slim_row_to_m(r) if r is not None else None
+
+    def get(self, k, default=None):
+        r = self.idx.get(k)
+        return _slim_row_to_m(r) if r is not None else default
+
+
 async def _people_slim(env):
     """2.62-19b：影人→作品 紧凑行 name_lower\tname\trole\tids，逐行按需匹配，不解析 people 大字典。"""
     if "_people_slim" in CACHE:
@@ -7420,9 +7491,12 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
     if deadline is None:
         deadline = _time.time() + SEARCH_BUDGET_S
         shared["deadline"] = deadline
-    # 2.62-19b：只读 slim 紧凑表（约 3.5MB JSON / 解析约 27MB），不再解析 light/index/people
-    # 大快照；原先 index 精确/前缀查表改为对归一化片名扫一遍（含大陆隐藏占位判定）。
-    rows, by_id = await _slim_ctx(env, lang)
+    # 2.62-39c：优先读 1.13MB 标题索引 + 命中详情分片；缺键回退 2.62-19b slim 紧凑表。
+    idx = await _light_idx_rows(env)
+    if idx is not None:
+        rows, by_id = [], _LightMapView(env)
+    else:
+        rows, by_id = await _slim_ctx(env, lang)
     meta = await kv_json(env, "meta")
     dn = domain_names(meta)
     qq, ql = norm(q), q.strip().lower()
@@ -7434,27 +7508,44 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
     seen_ids = set()
     if qq:
         allow_title = len(qq) >= 2
-        for row in rows:
-            tid = row[0]
-            is_exact = qq == row[15] or qq == row[16] or tid in aids
-            if not is_exact and not (allow_title and (qq in row[15] or qq in row[16])):
-                continue
-            if _cn_hidden(tid):
-                if tid not in seen_ids:
-                    seen_ids.add(tid)
-                    blocked_hits.append(blocked_card(tid))
-                continue
-            if tid in seen_ids:
-                continue
-            seen_ids.add(tid)
-            if is_exact:
-                exact_rows.append(row)
-            else:
-                title_rows.append(row)
+        if idx is not None:
+            for r in idx:
+                tid, ncn, norg, sc, vc = r[0], r[1] or "", r[2] or "", r[3] or 0, r[4] or 0
+                is_exact = qq == ncn or qq == norg or tid in aids
+                if not is_exact and not (allow_title and (qq in ncn or qq in norg)):
+                    continue
+                if _cn_hidden(tid):
+                    if tid not in seen_ids:
+                        seen_ids.add(tid)
+                        blocked_hits.append(blocked_card(tid))
+                    continue
+                if tid in seen_ids:
+                    continue
+                seen_ids.add(tid)
+                (exact_rows if is_exact else title_rows).append((tid, sc, vc))
+        else:
+            for row in rows:
+                tid = row[0]
+                is_exact = qq == row[15] or qq == row[16] or tid in aids
+                if not is_exact and not (allow_title and (qq in row[15] or qq in row[16])):
+                    continue
+                if _cn_hidden(tid):
+                    if tid not in seen_ids:
+                        seen_ids.add(tid)
+                        blocked_hits.append(blocked_card(tid))
+                    continue
+                if tid in seen_ids:
+                    continue
+                seen_ids.add(tid)
+                if is_exact:
+                    exact_rows.append(row)
+                else:
+                    title_rows.append(row)
     key = await tmdb_key(env)
     hits = []
     # 2.62-19b：people_slim 逐行匹配（name_lower 含查询词 → 取其作品卡片）
     if ql:
+        pm = []
         for ln in await _people_slim(env):
             tab = ln.find("\t")
             if tab <= 0 or ql not in ln[:tab]:
@@ -7468,10 +7559,16 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                     mid = int(sid)
                 except ValueError:
                     continue
-                mrow = by_id.idx.get(mid)
-                if mrow is None:
-                    continue
-                hits.append({**brief(_slim_row_to_m(mrow)), "who": role + " · " + name})
+                pm.append((name, role, mid))
+            if len(pm) >= limit:
+                break
+        if idx is not None:
+            await _prefetch_light_cards(env, [x[2] for x in pm])
+        for name, role, mid in pm:
+            mrow = by_id.idx.get(mid)
+            if mrow is None:
+                continue
+            hits.append({**brief(_slim_row_to_m(mrow)), "who": role + " · " + name})
             if len(hits) >= limit:
                 break
     # 演职员名搜索走 TMDB 全网库：低分烂片在本地库被评分准入过滤后，仍应能通过演员名找到。
@@ -7491,6 +7588,8 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                 cu = ("https://api.themoviedb.org/3/person/" + str(pid) + "/movie_credits?api_key=" + key +
                       "&language=" + TMDB_LANG.get(lang, "zh-CN"))
                 cd = to_py(await (await fetch(cu)).json())
+                if idx is not None:
+                    await _prefetch_light_cards(env, [int(x.get("id") or 0) for x in (cd.get("cast") or [])[:limit]])
                 for x in (cd.get("cast") or [])[:limit]:
                     b = tmdb_brief(x, by_id, dn)
                     b["who"] = "演员 · " + pname
@@ -7499,17 +7598,29 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                     break
         except Exception:
             pass
-    rank = lambda rs: sorted((_slim_row_to_m(r) for r in rs),
-                             key=lambda m: (-(m.get("_score") or 0),
-                                            -(m.get("vote_count") or 0)))[:limit]
-    exact_out = [brief(m, dn, lang) for m in rank(exact_rows)]
+    def _rank_ids(rs):
+        return sorted(rs, key=lambda r: (-(r[1] or 0), -(r[2] or 0)))[:limit] if idx is not None else \
+            sorted(rs, key=lambda r: (-(r[14] or 0), -(r[6] or 0)))[:limit]
+
+    top_exact, top_title = _rank_ids(exact_rows), _rank_ids(title_rows)
+    if idx is not None:
+        await _prefetch_light_cards(env, [r[0] for r in top_exact + top_title])
+
+    def rank(rs):
+        out_m = []
+        for r in rs:
+            row = _light_card_row_sync(r[0]) if idx is not None else r
+            if row is not None:
+                out_m.append(_slim_row_to_m(row))
+        return out_m
+    exact_out = [brief(m, dn, lang) for m in rank(top_exact)]
     # 大陆合规占位：合并进精确命中结果（去重），排在真实命中之后
     _seen_exact = {int(m["id"]) for m in exact_out}
     for b in blocked_hits:
         if int(b["id"]) not in _seen_exact:
             exact_out.append(b)
             _seen_exact.add(int(b["id"]))
-    title_out = [brief(m, dn, lang) for m in rank(title_rows)]
+    title_out = [brief(m, dn, lang) for m in rank(top_title)]
 
     # 全网实时片名搜索：TMDB（豆瓣无公开搜索 API，豆瓣片库由本地快照提供）
     web, has_more, page = [], False, 1
@@ -7520,6 +7631,8 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                    "&language=" + TMDB_LANG.get(lang, "zh-CN") + "&query=" + quote(q) + "&page=" + str(page))
             resp = await fetch(url)
             data = to_py(await resp.json())
+            if idx is not None:
+                await _prefetch_light_cards(env, [int(x.get("id") or 0) for x in (data.get("results") or [])])
             for x in (data.get("results") or []):
                 web.append(tmdb_brief(x, by_id, dn))
             has_more = page < (data.get("total_pages") or 1)
