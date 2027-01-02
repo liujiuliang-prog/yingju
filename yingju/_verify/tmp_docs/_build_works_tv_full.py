@@ -43,7 +43,10 @@ KEEP = [
     "ratings", "genre_ids", "genres_cn",
 ]
 
-base = json.load(open(os.path.join(DATA_ROOT, "yingju-demo", "cloud", "snapshot", "works_tv.json"), encoding="utf-8"))
+_old_path = os.path.join(DATA_ROOT, "yingju-demo", "cloud", "snapshot", "works_tv_old.json")
+if not os.path.exists(_old_path):
+    _old_path = os.path.join(DATA_ROOT, "yingju-demo", "cloud", "snapshot", "works_tv.json")
+base = json.load(open(_old_path, encoding="utf-8"))
 supp = json.load(open(os.path.join(DATA_ROOT, "yingju-m1", "data", "tv_supp", "works_tv_supp.json"), encoding="utf-8"))
 cat = json.load(open(os.path.join(DATA_ROOT, "yingju-m1", "data", "precompute", "catalog.json"), encoding="utf-8"))
 CAT_TV = {int(x["tid"]) for x in cat["items"] if x.get("origin") == "tv"}
@@ -67,7 +70,15 @@ for m in list(base["items"]) + list(supp["items"]):
     merged.append(d)
 merged.sort(key=lambda m: -(m.get("popularity") or 0))
 
-out = {"items": merged, "meta": {"total": len(merged), "scheme": "works_tv_core_v1", "source": "works_tv+works_tv_supp"}}
+# 2.62-39：恢复旧库同构 meta，避免 works_options 题材/国别/规则维度打空
+meta = dict(base.get("meta") or {})
+meta["genres"] = {c: sorted(W.WORK_GENRE_WHITELIST[c]) for c in (base.get("meta") or {}).get("genres", W.WORK_GENRE_WHITELIST)}
+assert meta["genres"] == (base.get("meta") or {}).get("genres"), "genres mismatch with old meta"
+assert {int(k) for k in meta["genre_names"]} == (
+    set(W.WORK_GENRE_WHITELIST["series"]) | set(W.WORK_GENRE_WHITELIST["variety"])), "genre_names coverage mismatch"
+meta.update({"total": len(merged), "scheme": "works_tv_core_v1",
+             "source": "works_tv+works_tv_supp", "date": "2027-01-02 16:40"})
+out = {"items": merged, "meta": meta}
 path = os.path.join(ROOT, "yingju-demo", "cloud", "snapshot", "works_tv_full.json")
 blob = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 open(path, "wb").write(blob)

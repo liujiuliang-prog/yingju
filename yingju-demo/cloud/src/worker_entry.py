@@ -5990,7 +5990,7 @@ async def works_options(env, channel="series"):
     d = await works_data(env)
     meta = d.get("meta") or {}
     items = [m for m in d["items"] if m.get("type") == channel]
-    expose = (meta.get("genres") or {}).get(channel, [])
+    expose = (meta.get("genres") or {}).get(channel) or sorted(WORK_GENRE_WHITELIST.get(channel, set()))
     names = meta.get("genre_names") or {}
     cnames = meta.get("countries") or {}
     used = sorted({c for m in items for c in (m.get("countries") or [])})
@@ -6141,19 +6141,32 @@ async def works_search(env, q, scope="series", limit=24, offset=0, lang="zh", _s
     if deadline is None:
         deadline = _time.time() + SEARCH_BUDGET_S
         shared["deadline"] = deadline
-    d = await works_data(env)
     qq = norm(q)
     aids = shared.get("aids")
     if aids is None:
         aids = await alias_ids(env, q)   # 别名命中（六人行→1668）
         shared["aids"] = aids
-    title_rows = _works_title_rows(d)
-    hits = [(m, mid) for (m, ncn, norg, mid) in title_rows
-            if m.get("type") == scope and (qq in ncn or qq in norg or mid in aids)]
-    hits.sort(key=lambda t: (-(t[1] in aids), -(t[0].get("vote_avg") or 0),
-                             -(t[0].get("popularity") or 0)))
-    hits = [t[0] for t in hits]
-    out = [work_brief(m, lang) for m in hits[offset:offset + limit]]
+    idx = await _works_idx_rows(env)
+    if idx is not None:
+        # 2.62-39b：只读 1.33MB 标题索引 + 命中条目所属详情分片（<=0.17MB）
+        hits = [(r, int(r[0])) for r in idx
+                if r[1] == scope and (qq in (r[2] or "") or qq in (r[3] or "") or int(r[0]) in aids)]
+        hits.sort(key=lambda t: (-(t[1] in aids), -(t[0][4] or 0), -(t[0][5] or 0)))
+        cards = []
+        for _r, mid in hits[offset:offset + limit]:
+            row = await _works_card_row(env, mid)
+            if row is not None:
+                cards.append(_works_row_to_m(row))
+        out = [work_brief(m, lang) for m in cards]
+    else:
+        d = await works_data(env)
+        title_rows = _works_title_rows(d)
+        hits = [(m, mid) for (m, ncn, norg, mid) in title_rows
+                if m.get("type") == scope and (qq in ncn or qq in norg or mid in aids)]
+        hits.sort(key=lambda t: (-(t[1] in aids), -(t[0].get("vote_avg") or 0),
+                                 -(t[0].get("popularity") or 0)))
+        hits = [t[0] for t in hits]
+        out = [work_brief(m, lang) for m in hits[offset:offset + limit]]
     web, title_out = [], []
     key = await tmdb_key(env)
     tv_data = shared.get("tv") if "tv" in shared else None
@@ -7240,6 +7253,51 @@ async def _people_slim(env):
     lines = raw.split("\n") if raw else []
     CACHE["_people_slim"] = lines
     return lines
+
+
+# 2.62-39b：搜索专用「标题索引 + 按 id 分片详情」，避免 scope=all 同时解析
+# light_slim(~27MB) 与 works_tv 全量(~44MB) 叠加触发 1102。索引 1.33MB，
+# 详情分片最大 0.17MB，LRU 4 片控内存；缺键时回退旧 works_data 路径。
+WORKS_IDX_SHARDS = 32
+WORKS_CARD_FIELDS = ("id", "type", "title_cn", "title_orig", "year", "first_air_date",
+                     "countries", "country_names", "langs", "lang_tags", "vote_avg", "vote_count",
+                     "popularity", "poster_path", "seasons", "episodes", "score_source",
+                     "ratings", "genre_ids", "genres_cn")
+_WORKS_CARD_CACHE = {}
+
+
+def _works_row_to_m(row):
+    return {k: row[i] for i, k in enumerate(WORKS_CARD_FIELDS) if i < len(row)}
+
+
+async def _works_idx_rows(env):
+    ent = CACHE.get("_works_idx_rows")
+    if ent is not None:
+        return ent
+    try:
+        raw = to_py(await env.KV.get("works_tv_idx", "text"))
+        if raw:
+            rows = (json.loads(raw) or {}).get("rows") or []
+            if rows:
+                CACHE["_works_idx_rows"] = rows
+                return rows
+    except Exception:
+        pass
+    return None
+
+
+async def _works_card_row(env, mid):
+    h = abs(int(mid)) % WORKS_IDX_SHARDS
+    rows = _WORKS_CARD_CACHE.get(h)
+    if rows is None:
+        raw = to_py(await env.KV.get("works_tv_card_%d" % h, "text"))
+        if not raw:
+            return None
+        rows = {int(r[0]): r for r in ((json.loads(raw) or {}).get("rows") or [])}
+        if len(_WORKS_CARD_CACHE) >= 4:
+            _WORKS_CARD_CACHE.pop(next(iter(_WORKS_CARD_CACHE)))
+        _WORKS_CARD_CACHE[h] = rows
+    return rows.get(int(mid))
 
 
 def _works_title_rows(d):
