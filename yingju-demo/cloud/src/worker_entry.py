@@ -422,6 +422,22 @@ def series_keys(m):
     return out
 
 
+def _brief_title(m, lang="zh"):
+    """2.62-34：按界面语言取卡片显示片名。
+
+    中文界面（简/繁/粤）优先中文译名，只有无中文名时回退原名，不伪造译名；
+    其余四语取对应语言预本地化快照的 title_cn，缺则回退 title_orig。
+    """
+    code = LANG_KEY.get(lang or "zh", "zh")
+    cn = m.get("title_cn") or ""
+    orig = m.get("title_orig") or ""
+    if code in ("zh", "hant"):
+        if cn and re.search(r"[\u3400-\u9fff]", cn):
+            return cn
+        return orig or cn
+    return cn or orig
+
+
 def brief(m, dn=None, lang="zh"):
     gs = m.get("_gs")
     if gs is None:
@@ -431,7 +447,7 @@ def brief(m, dn=None, lang="zh"):
         except Exception:
             gs = []
     out = {
-        "id": m["tmdb_id"], "title": m.get("title_cn") or m.get("title_orig"),
+        "id": m["tmdb_id"], "title": _brief_title(m, lang),
         "title_orig": m.get("title_orig"), "year": m.get("year"),
         # 内容模型：当前片库均为电影，作为 Work 的特例（单季单集）
         "work_type": m.get("work_type") or "movie",
@@ -7154,12 +7170,12 @@ async def tmdb_key(env):
         return ""
 
 
-def tmdb_brief(x, by_id, dn):
+def tmdb_brief(x, by_id, dn, lang="zh"):
     tid = int(x.get("id") or 0)
     if _cn_hidden(tid):
         return blocked_card(tid)
     if tid in by_id:
-        out = brief(by_id[tid], dn)
+        out = brief(by_id[tid], dn, lang)
     else:
         pp = x.get("poster_path")
         out = {"id": tid, "title": x.get("title") or x.get("original_title"),
@@ -7568,7 +7584,7 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
             mrow = by_id.idx.get(mid)
             if mrow is None:
                 continue
-            hits.append({**brief(_slim_row_to_m(mrow)), "who": role + " · " + name})
+            hits.append({**brief(_slim_row_to_m(mrow), None, lang), "who": role + " · " + name})
             if len(hits) >= limit:
                 break
     # 演职员名搜索走 TMDB 全网库：低分烂片在本地库被评分准入过滤后，仍应能通过演员名找到。
@@ -7591,7 +7607,7 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
                 if idx is not None:
                     await _prefetch_light_cards(env, [int(x.get("id") or 0) for x in (cd.get("cast") or [])[:limit]])
                 for x in (cd.get("cast") or [])[:limit]:
-                    b = tmdb_brief(x, by_id, dn)
+                    b = tmdb_brief(x, by_id, dn, lang)
                     b["who"] = "演员 · " + pname
                     hits.append(b)
                 if len(hits) >= limit:
@@ -7634,7 +7650,7 @@ async def search(env, q, limit=24, offset=0, lang="zh", _shared=None):
             if idx is not None:
                 await _prefetch_light_cards(env, [int(x.get("id") or 0) for x in (data.get("results") or [])])
             for x in (data.get("results") or []):
-                web.append(tmdb_brief(x, by_id, dn))
+                web.append(tmdb_brief(x, by_id, dn, lang))
             has_more = page < (data.get("total_pages") or 1)
         except Exception:
             web = []
