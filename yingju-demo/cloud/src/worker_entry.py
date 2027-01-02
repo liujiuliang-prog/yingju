@@ -6033,7 +6033,15 @@ def _work_match(m, f, use_year=True, use_genre=True, use_country=True):
 
 
 async def works_options(env, channel="series"):
-    """筛选面板选项：题材白名单、国别、年代、评分边界。"""
+    """筛选面板选项：题材白名单、国别、年代、评分边界。
+    2.62-40c：优先读 13.9KB 预计算 works_tv_opt，避免冷启动解析 10MB works_tv 触发 1102；
+    缺键/坏键静默回落全量快照计算。"""
+    try:
+        opt = await kv_json(env, "works_tv_opt")
+        if isinstance(opt, dict) and channel in opt:
+            return J(opt[channel])
+    except Exception:
+        pass
     d = await works_data(env)
     meta = d.get("meta") or {}
     items = [m for m in d["items"] if m.get("type") == channel]

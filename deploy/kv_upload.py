@@ -37,6 +37,7 @@ KEYS += TREND_KEYS
 KEYS += ["catalog_precompute"]
 # 2.62-14：电影 tmdb_id → 中文题材（跨媒介桥接软信号，由 build_movie_genres.py 产出）
 KEYS += ["movie_genres"]
+KEYS += ["works_tv_opt"]
 
 
 def main():
@@ -66,6 +67,8 @@ def main():
             p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "tables", key + ".json")
         if key == "catalog_precompute":
             p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "catalog.json")
+        if key == "works_tv_opt":
+            p = os.path.join(ROOT, "yingju-m1", "data", "precompute", "works_tv_opt.json")
         if key == "bili_video_v2":
             p = os.path.join(ROOT, "yingju-m1", "data", "bili_video.json")
             if not os.path.isfile(p):
