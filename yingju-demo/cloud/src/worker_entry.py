@@ -48,6 +48,31 @@ TMDB_IMG = "https://image.tmdb.org/t/p/w342"          # 列表/海报墙：多�
 TMDB_POSTER_HD = "https://image.tmdb.org/t/p/w500"    # 详情页专用：竖版海报大图（详情图少，提升质感）
 TMDB_BACKDROP = "https://image.tmdb.org/t/p/w1280"    # 详情页顶部 hero：横版剧照大图（TV 全宽需要）
 CACHE = {}
+# 2027-01-02：isolate 级缓存按「解析后 Python 对象内存」设上限并 LRU 淘汰。
+# 实测 light 10.56MB -> 45.4MB、works_tv_full 9.65MB -> 44.3MB（约文本 4.3~4.6 倍）；
+# Workers Free 单 isolate 128MB，多端点各读一份大快照会累加触发 Error 1102。
+_CACHE_COST = {}
+_CACHE_MAX_BYTES = 72 * 1024 * 1024
+_CACHE_RAW_FACTOR = 4.5
+
+
+def _cache_trim(need=0):
+    """按插入序淘汰最旧的非派生键；测试直接 CACHE.clear() 后 _CACHE_COST 自愈。"""
+    if not CACHE:
+        _CACHE_COST.clear()
+        return
+    total = sum(_CACHE_COST.get(k, 0) for k in CACHE)
+    while total + need > _CACHE_MAX_BYTES and len(CACHE) > 1:
+        for k in CACHE:
+            if k.startswith("_"):
+                continue
+            total -= _CACHE_COST.pop(k, 0)
+            del CACHE[k]
+            break
+        else:
+            break
+
+
 _TASTE_READY = False
 
 # ---- 中国大陆合规隐藏名单（精准单片，不做内容启发式，不过敏）----
@@ -191,8 +216,14 @@ async def kv_json(env, name):
     raw = to_py(await env.KV.get(name, "text"))
     if not raw:
         raise RuntimeError("KV 缺少快照：" + name)
+    cost = int(len(raw) * _CACHE_RAW_FACTOR)
+    if cost > _CACHE_MAX_BYTES:
+        return json.loads(raw)  # 单键超预算：不常驻，避免整份塞爆 isolate
+    _cache_trim(cost)           # 先淘汰旧键，再分配解析对象
     data = json.loads(raw)
     CACHE[name] = data
+    _CACHE_COST[name] = cost
+    _cache_trim()
     return data
 
 
@@ -7746,6 +7777,7 @@ WIKI_LANGS = ("zh", "en", "ja", "ko")
 WIKI_SITELINK = {"zh": "zhwiki", "en": "enwiki", "ja": "jawiki", "ko": "kowiki"}
 WIKI_UA = "YingjuApp/1.0 (movie recommendation; free contact: yingju@example.com)"
 ENTITY_API_CACHE = {}
+ENTITY_API_CACHE_MAX = 64
 
 
 async def _wiki_search(lang, q):
@@ -7905,6 +7937,8 @@ async def resolve_entity(env, q, kind="person", lang="zh"):
                   "local_id": canonical if canonical in people else None,
                   "matched": canonical in people, "kind": kind}]
         result = {"candidates": cands, "query": q, "kind": kind, "source": "alias+wiki"}
+        if len(ENTITY_API_CACHE) >= ENTITY_API_CACHE_MAX:
+            ENTITY_API_CACHE.pop(next(iter(ENTITY_API_CACHE)))
         ENTITY_API_CACHE[ck] = result
         return J(result)
 
