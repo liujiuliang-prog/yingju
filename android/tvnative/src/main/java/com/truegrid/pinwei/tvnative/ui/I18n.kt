@@ -180,6 +180,12 @@ object I18n {
         "download_started" to "已开始下载，完成后将提示安装",
         "download_no_permission" to "请在系统设置中允许安装未知应用，或改用手机扫码",
         "download_scan_hint" to "用手机扫一扫，打开下载页", "download_qr_desc" to "下载二维码",
+        "about_app_lead" to "不是别人说好，而是你会喜欢。",
+        "about_app_p1" to "热门榜单告诉你大家都在看什么，高分榜单告诉你别人觉得什么好。但真正适合你的片子，未必在榜单上。",
+        "about_app_p2" to "我们更关心你的口味。根据你喜欢的电影、电视剧、演员和导演，推测你可能喜欢的作品，慢慢拼出属于你的观影偏好。推荐的不是“大家都说好”，而是“这部，你大概会喜欢”。",
+        "about_app_p3" to "想自己找片时，也不用被单一分类限制。年代、国家地区、题材可以多重选择、自由组合。比如想看九十年代的日本悬疑，或者近几年的欧美喜剧，几个条件一叠加，就能找到更对味的结果。",
+        "about_app_p4" to "手机、电视、Web 三端都能用。在电视上既支持遥控器，也完美支持鼠标，躺在沙发上能选，坐在桌前也能点。操作方式贴近你平时的使用习惯，会用手机和电视，就能自然上手，不用重新学习一套规则。",
+        "about_app_p5" to "找片这件事，不该靠运气，也不该只看热度和评分。愿每一次打开，都能更快找到真正想看的那一部。",
     )
 
     private val hant = mapOf(
@@ -289,6 +295,12 @@ object I18n {
         "download_started" to "已開始下載，完成後將提示安裝",
         "download_no_permission" to "請在系統設定中允許安裝未知應用程式，或改用手機掃碼",
         "download_scan_hint" to "用手機掃一掃，開啟下載頁", "download_qr_desc" to "下載二維碼",
+        "about_app_lead" to "不是別人說好，而是你會喜歡。",
+        "about_app_p1" to "熱門榜單告訴你大家都在看什麼，高分榜單告訴你別人覺得什麼好。但真正適合你的片子，未必在榜單上。",
+        "about_app_p2" to "我們更關心你的口味。根據你喜歡的電影、電視劇、演員和導演，推測你可能喜歡的作品，慢慢拼出屬於你的觀影偏好。推薦的不是「大家都說好」，而是「這部，你大概會喜歡」。",
+        "about_app_p3" to "想自己找片時，也不用被單一分類限制。年代、國家地區、題材可以多重選擇、自由組合。比如想看九十年代的日本懸疑，或者近幾年的歐美喜劇，幾個條件一疊加，就能找到更對味的結果。",
+        "about_app_p4" to "手機、電視、Web 三端都能用。在電視上既支援遙控器，也完美支援滑鼠，躺在沙發上能選，坐在桌前也能點。操作方式貼近你平時的使用習慣，會用手機和電視，就能自然上手，不用重新學習一套規則。",
+        "about_app_p5" to "找片這件事，不該靠運氣，也不該只看熱度和評分。願每一次打開，都能更快找到真正想看的那一部。",
     )
 
     private val en = mapOf(
@@ -399,6 +411,12 @@ object I18n {
         "download_started" to "Downloading — install prompt appears when done",
         "download_no_permission" to "Allow unknown-source installs in system settings, or scan with your phone",
         "download_scan_hint" to "Scan with your phone to open the download page", "download_qr_desc" to "Download QR code",
+        "about_app_lead" to "Not what everyone says is great. What you'll actually love.",
+        "about_app_p1" to "Trending charts tell you what everyone is watching. Top-rated lists tell you what other people think is good. But the title that's truly right for you may not be on either list.",
+        "about_app_p2" to "We care more about your taste. Based on the movies, TV shows, actors, and directors you like, we infer what you may enjoy and gradually piece together your personal viewing preferences. We don't recommend what “everyone says is great.” We recommend what you'll probably love.",
+        "about_app_p3" to "When you want to browse for yourself, you're not limited to a single category. Mix and match era, country or region, and genre. Looking for a Japanese mystery from the 1990s, or a recent comedy from Europe or the US? Combine a few filters and find something that fits your taste even better.",
+        "about_app_p4" to "Use it across phone, TV, and the web. On TV, it works perfectly with both a remote and a mouse, so you can pick from the couch or click at your desk. The controls follow the habits you already have. If you can use a phone and a TV, you can use this naturally, with no new rules to learn.",
+        "about_app_p5" to "Finding something to watch shouldn't depend on luck, popularity, or ratings alone. May every time you open the app bring you faster to the one you truly want to watch.",
     )
 
     private val ja = mapOf(
@@ -508,6 +526,12 @@ object I18n {
         "download_started" to "ダウンロード中です。完了後にインストールを案内します",
         "download_no_permission" to "システム設定で「不明なアプリのインストール」を許可するか、スマホで QR を読み取ってください",
         "download_scan_hint" to "スマホでスキャンしてダウンロードページへ", "download_qr_desc" to "ダウンロード QR コード",
+        "about_app_lead" to "みんなが良いと言うものではなく、あなたが好きになるもの。",
+        "about_app_p1" to "人気ランキングは、みんなが何を見ているかを教えてくれます。高評価ランキングは、他の人が何を良いと思っているかを教えてくれます。でも、本当にあなたに合う作品が、その中に含まれているとは限りません。",
+        "about_app_p2" to "私たちが大切にしているのは、あなたの好みです。好きな映画、ドラマ、俳優、監督をもとに、あなたが好きになりそうな作品を推測し、少しずつあなただけの視聴傾向を形にしていきます。おすすめするのは「みんなが良いと言う作品」ではなく、「これは、きっとあなたが好きな作品」です。",
+        "about_app_p3" to "自分で探したいときも、一つのカテゴリに縛られる必要はありません。年代、国や地域、ジャンルを複数選んで自由に組み合わせられます。たとえば90年代の日本のミステリーや、最近の欧米コメディなど、条件を重ねるほど、好みに合った作品が見つかります。",
+        "about_app_p4" to "スマートフォン、テレビ、Webの3つの環境で使えます。テレビではリモコンにもマウスにもしっかり対応しているので、ソファでくつろぎながら選ぶことも、机の前でクリックして選ぶこともできます。操作は普段の使い方に寄せてあるので、スマートフォンやテレビを使える人なら、自然に使い始められます。新しいルールを覚える必要はありません。",
+        "about_app_p5" to "作品探しは、運任せであるべきではありません。人気や評価だけに頼るものでもありません。開くたびに、本当に見たい一作へ、より早くたどり着けますように。",
     )
 
     private val ko = mapOf(
@@ -617,6 +641,12 @@ object I18n {
         "download_started" to "다운로드 중입니다. 완료 후 설치를 안내합니다",
         "download_no_permission" to "시스템 설정에서 알 수 없는 앱 설치를 허용하거나 휴대폰으로 QR을 스캔하세요",
         "download_scan_hint" to "휴대폰으로 스캔해 다운로드 페이지 열기", "download_qr_desc" to "다운로드 QR 코드",
+        "about_app_lead" to "남들이 좋다고 말하는 작품이 아니라, 당신이 좋아할 작품.",
+        "about_app_p1" to "인기 차트는 모두가 무엇을 보고 있는지 알려줍니다. 고평점 차트는 다른 사람들이 무엇을 좋다고 생각하는지 알려줍니다. 하지만 정말 당신에게 맞는 작품이 그 안에 있다고는 할 수 없습니다.",
+        "about_app_p2" to "우리는 당신의 취향을 더 중요하게 생각합니다. 좋아하는 영화, 드라마, 배우, 감독을 바탕으로 당신이 좋아할 만한 작품을 추측하고, 조금씩 당신만의 시청 취향을 완성해 갑니다. 추천하는 것은 “모두가 좋다고 말하는 작품”이 아니라 “이 작품은 아마 당신이 좋아할 작품”입니다.",
+        "about_app_p3" to "직접 찾고 싶을 때도 하나의 분류에만 묶일 필요는 없습니다. 시대, 국가와 지역, 장르를 여러 개 선택해 자유롭게 조합할 수 있습니다. 예를 들어 90년대 일본 미스터리나 최근의 유럽과 미국 코미디처럼, 조건을 겹칠수록 취향에 더 잘 맞는 결과를 찾을 수 있습니다.",
+        "about_app_p4" to "휴대폰, TV, 웹 세 가지 환경에서 모두 사용할 수 있습니다. TV에서는 리모컨은 물론 마우스도 완벽하게 지원하므로, 소파에 누워서 고를 수도 있고 책상 앞에서 클릭해 고를 수도 있습니다. 조작 방식은 평소 사용 습관에 가깝게 만들었기 때문에, 휴대폰과 TV를 사용할 수 있다면 자연스럽게 시작할 수 있습니다. 새로운 규칙을 다시 배울 필요는 없습니다.",
+        "about_app_p5" to "작품을 찾는 일이 운에 맡겨져서는 안 됩니다. 인기와 평점에만 의존해서도 안 됩니다. 열 때마다 정말 보고 싶은 작품을 더 빨리 찾을 수 있기를 바랍니다.",
     )
 
 
@@ -1147,6 +1177,12 @@ object I18nOptions {
         "qr_scan" to "扫一扫手机输入", "feedback_title" to "反馈和投诉", "feedback_hint" to "请填写反馈或投诉内容，提交时自动附带用户名",
         "feedback_submit" to "提交反馈", "feedback_sent" to "已提交，感谢反馈", "no_source_data" to "暂无数据",
         "no_liked_people" to "还没有喜欢的影人，可在作品详情页点心添加", "liked_people_hint" to "点击名字查看作品与简介",
+        "about_app_lead" to "不是别人说好，而是你会喜欢。",
+        "about_app_p1" to "热门榜单告诉你大家都在看什么，高分榜单告诉你别人觉得什么好。但真正适合你的片子，未必在榜单上。",
+        "about_app_p2" to "我们更关心你的口味。根据你喜欢的电影、电视剧、演员和导演，推测你可能喜欢的作品，慢慢拼出属于你的观影偏好。推荐的不是“大家都说好”，而是“这部，你大概会喜欢”。",
+        "about_app_p3" to "想自己找片时，也不用被单一分类限制。年代、国家地区、题材可以多重选择、自由组合。比如想看九十年代的日本悬疑，或者近几年的欧美喜剧，几个条件一叠加，就能找到更对味的结果。",
+        "about_app_p4" to "手机、电视、Web 三端都能用。在电视上既支持遥控器，也完美支持鼠标，躺在沙发上能选，坐在桌前也能点。操作方式贴近你平时的使用习惯，会用手机和电视，就能自然上手，不用重新学习一套规则。",
+        "about_app_p5" to "找片这件事，不该靠运气，也不该只看热度和评分。愿每一次打开，都能更快找到真正想看的那一部。",
     )
     private val hant = mapOf(
         "all" to "全部", "all_lang" to "全部語言", "any" to "不限", "done" to "完成",
@@ -1176,6 +1212,12 @@ object I18nOptions {
         "qr_scan" to "掃一掃手機輸入", "feedback_title" to "回饋和投訴", "feedback_hint" to "請填寫回饋或投訴內容，提交時自動附帶用戶名",
         "feedback_submit" to "提交回饋", "feedback_sent" to "已提交，感謝回饋", "no_source_data" to "暫無資料",
         "no_liked_people" to "還沒有喜歡的影人，可在作品詳情頁點心添加", "liked_people_hint" to "點名字查看作品與簡介",
+        "about_app_lead" to "不是別人說好，而是你會喜歡。",
+        "about_app_p1" to "熱門榜單告訴你大家都在看什麼，高分榜單告訴你別人覺得什麼好。但真正適合你的片子，未必在榜單上。",
+        "about_app_p2" to "我們更關心你的口味。根據你喜歡的電影、電視劇、演員和導演，推測你可能喜歡的作品，慢慢拼出屬於你的觀影偏好。推薦的不是「大家都說好」，而是「這部，你大概會喜歡」。",
+        "about_app_p3" to "想自己找片時，也不用被單一分類限制。年代、國家地區、題材可以多重選擇、自由組合。比如想看九十年代的日本懸疑，或者近幾年的歐美喜劇，幾個條件一疊加，就能找到更對味的結果。",
+        "about_app_p4" to "手機、電視、Web 三端都能用。在電視上既支援遙控器，也完美支援滑鼠，躺在沙發上能選，坐在桌前也能點。操作方式貼近你平時的使用習慣，會用手機和電視，就能自然上手，不用重新學習一套規則。",
+        "about_app_p5" to "找片這件事，不該靠運氣，也不該只看熱度和評分。願每一次打開，都能更快找到真正想看的那一部。",
     )
     private val en = mapOf(
         "all" to "All", "all_lang" to "All Languages", "any" to "Any", "done" to "Done",
@@ -1205,6 +1247,12 @@ object I18nOptions {
         "qr_scan" to "Scan to type on phone", "feedback_title" to "Feedback & Complaints", "feedback_hint" to "Write your feedback; your username is attached automatically",
         "feedback_submit" to "Submit", "feedback_sent" to "Sent, thank you", "no_source_data" to "No data yet",
         "no_liked_people" to "No favorite actors or directors yet — tap the heart on a title page", "liked_people_hint" to "Tap a name to see works and bio",
+        "about_app_lead" to "Not what everyone says is great. What you'll actually love.",
+        "about_app_p1" to "Trending charts tell you what everyone is watching. Top-rated lists tell you what other people think is good. But the title that's truly right for you may not be on either list.",
+        "about_app_p2" to "We care more about your taste. Based on the movies, TV shows, actors, and directors you like, we infer what you may enjoy and gradually piece together your personal viewing preferences. We don't recommend what “everyone says is great.” We recommend what you'll probably love.",
+        "about_app_p3" to "When you want to browse for yourself, you're not limited to a single category. Mix and match era, country or region, and genre. Looking for a Japanese mystery from the 1990s, or a recent comedy from Europe or the US? Combine a few filters and find something that fits your taste even better.",
+        "about_app_p4" to "Use it across phone, TV, and the web. On TV, it works perfectly with both a remote and a mouse, so you can pick from the couch or click at your desk. The controls follow the habits you already have. If you can use a phone and a TV, you can use this naturally, with no new rules to learn.",
+        "about_app_p5" to "Finding something to watch shouldn't depend on luck, popularity, or ratings alone. May every time you open the app bring you faster to the one you truly want to watch.",
     )
     private val ja = mapOf(
         "all" to "すべて", "all_lang" to "全言語", "any" to "指定なし", "done" to "完了",
@@ -1234,6 +1282,12 @@ object I18nOptions {
         "qr_scan" to "スキャンして入力", "feedback_title" to "フィードバック・ご意見", "feedback_hint" to "ご意見をご記入ください。ユーザー名は自動で付与されます",
         "feedback_submit" to "送信", "feedback_sent" to "送信しました", "no_source_data" to "データなし",
         "no_liked_people" to "好きな俳優・監督はまだありません。作品詳細で♡を押してください", "liked_people_hint" to "名前を押すと作品と経歴を表示",
+        "about_app_lead" to "みんなが良いと言うものではなく、あなたが好きになるもの。",
+        "about_app_p1" to "人気ランキングは、みんなが何を見ているかを教えてくれます。高評価ランキングは、他の人が何を良いと思っているかを教えてくれます。でも、本当にあなたに合う作品が、その中に含まれているとは限りません。",
+        "about_app_p2" to "私たちが大切にしているのは、あなたの好みです。好きな映画、ドラマ、俳優、監督をもとに、あなたが好きになりそうな作品を推測し、少しずつあなただけの視聴傾向を形にしていきます。おすすめするのは「みんなが良いと言う作品」ではなく、「これは、きっとあなたが好きな作品」です。",
+        "about_app_p3" to "自分で探したいときも、一つのカテゴリに縛られる必要はありません。年代、国や地域、ジャンルを複数選んで自由に組み合わせられます。たとえば90年代の日本のミステリーや、最近の欧米コメディなど、条件を重ねるほど、好みに合った作品が見つかります。",
+        "about_app_p4" to "スマートフォン、テレビ、Webの3つの環境で使えます。テレビではリモコンにもマウスにもしっかり対応しているので、ソファでくつろぎながら選ぶことも、机の前でクリックして選ぶこともできます。操作は普段の使い方に寄せてあるので、スマートフォンやテレビを使える人なら、自然に使い始められます。新しいルールを覚える必要はありません。",
+        "about_app_p5" to "作品探しは、運任せであるべきではありません。人気や評価だけに頼るものでもありません。開くたびに、本当に見たい一作へ、より早くたどり着けますように。",
     )
     private val ko = mapOf(
         "all" to "전체", "all_lang" to "전체 언어", "any" to "전체", "done" to "완료",
@@ -1263,6 +1317,12 @@ object I18nOptions {
         "qr_scan" to "스캔으로 입력", "feedback_title" to "피드백 및 신고", "feedback_hint" to "의견을 작성해 주세요. 사용자 이름은 자동으로 첨부됩니다",
         "feedback_submit" to "전송", "feedback_sent" to "전송되었습니다", "no_source_data" to "데이터 없음",
         "no_liked_people" to "좋아하는 배우·감독이 없습니다. 작품 상세에서 ♡를 눌러 주세요", "liked_people_hint" to "이름을 누르면 작품과 소개를 볼 수 있습니다",
+        "about_app_lead" to "남들이 좋다고 말하는 작품이 아니라, 당신이 좋아할 작품.",
+        "about_app_p1" to "인기 차트는 모두가 무엇을 보고 있는지 알려줍니다. 고평점 차트는 다른 사람들이 무엇을 좋다고 생각하는지 알려줍니다. 하지만 정말 당신에게 맞는 작품이 그 안에 있다고는 할 수 없습니다.",
+        "about_app_p2" to "우리는 당신의 취향을 더 중요하게 생각합니다. 좋아하는 영화, 드라마, 배우, 감독을 바탕으로 당신이 좋아할 만한 작품을 추측하고, 조금씩 당신만의 시청 취향을 완성해 갑니다. 추천하는 것은 “모두가 좋다고 말하는 작품”이 아니라 “이 작품은 아마 당신이 좋아할 작품”입니다.",
+        "about_app_p3" to "직접 찾고 싶을 때도 하나의 분류에만 묶일 필요는 없습니다. 시대, 국가와 지역, 장르를 여러 개 선택해 자유롭게 조합할 수 있습니다. 예를 들어 90년대 일본 미스터리나 최근의 유럽과 미국 코미디처럼, 조건을 겹칠수록 취향에 더 잘 맞는 결과를 찾을 수 있습니다.",
+        "about_app_p4" to "휴대폰, TV, 웹 세 가지 환경에서 모두 사용할 수 있습니다. TV에서는 리모컨은 물론 마우스도 완벽하게 지원하므로, 소파에 누워서 고를 수도 있고 책상 앞에서 클릭해 고를 수도 있습니다. 조작 방식은 평소 사용 습관에 가깝게 만들었기 때문에, 휴대폰과 TV를 사용할 수 있다면 자연스럽게 시작할 수 있습니다. 새로운 규칙을 다시 배울 필요는 없습니다.",
+        "about_app_p5" to "작품을 찾는 일이 운에 맡겨져서는 안 됩니다. 인기와 평점에만 의존해서도 안 됩니다. 열 때마다 정말 보고 싶은 작품을 더 빨리 찾을 수 있기를 바랍니다.",
     )
     private val tables = mapOf(
         UiLang.ZH to zh, UiLang.HANT to hant, UiLang.EN to en, UiLang.JA to ja, UiLang.KO to ko

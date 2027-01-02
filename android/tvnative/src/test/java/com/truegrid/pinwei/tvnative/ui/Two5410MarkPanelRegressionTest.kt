@@ -111,7 +111,10 @@ class Two5410MarkPanelRegressionTest {
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithTag("mark_watched_q").performClick()
+        // 2.69.0：单一评价入口打开面板，默认落焦评分区，下移到看过区
+        rule.onNodeWithTag("mark_like_q").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(dpad(KeyEvent.KEYCODE_DPAD_DOWN))
         rule.waitForIdle()
         rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
         rule.onNodeWithTag("mark_watched_opt_true").performClick()

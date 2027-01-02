@@ -258,21 +258,22 @@ class M8ToM11RegressionTest {
         rule.waitForIdle()
         rule.onNodeWithTag("filter_summary_reco_sort").assertExists()
         rule.onNodeWithText("匹配度").assertExists()
-        // F1/F3：焦点移到「电视剧」不触发切换
-        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.RequestFocus)
-        rule.waitForIdle()
-        assertEquals("movie", vm.home.value.recoKind)
-        // OK / 点击确认才切换类型，且加载中旧 rows 不卸载
-        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertEquals("tv", vm.home.value.recoKind)
-        assertTrue(vm.home.value.rows.isNotEmpty())
         // 排序下拉四项，OK 确认生效
         rule.onNodeWithTag("filter_summary_reco_sort").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("filter_reco_sort_opt_hot").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("hot", vm.home.value.recoSort)
+        // F1/F3：焦点移到「电视剧」不触发切换
+        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.RequestFocus)
+        rule.waitForIdle()
+        assertEquals("movie", vm.home.value.recoKind)
+        // OK / 点击确认才切换类型；2.69.0：无缓存/未取回时清空旧类别 rows，不再冒充新类别
+        rule.onNodeWithText("电视剧").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("tv", vm.home.value.recoKind)
+        assertTrue("切换类别后旧电影 rows 不得残留", vm.home.value.rows.isEmpty())
+        assertTrue("切换类别后旧电影海报不得仍在屏幕上", rule.onAllNodesWithText("甲").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

@@ -811,7 +811,9 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch {
             // R99：分频道偏好门槛（登录态某频道无信号 → 该频道空态，四栏规则一致）
             if (!hasRecommendPreference(kind)) {
-                _home.value = cur.copy(loading = false, rows = emptyList(), error = null, switchingKey = "")
+                if (_home.value.recoKind == kind) {
+                    _home.value = _home.value.copy(loading = false, rows = emptyList(), error = null, switchingKey = "")
+                }
                 return@launch
             }
             // 2.59-5：保留 switchingKey，让「换批中…」在整次请求期间持续可见
@@ -875,9 +877,11 @@ class MainViewModel : ViewModel() {
                     val rows = if (gated.isNotEmpty()) {
                         listOf(ContentRow(title = title, subtitle = subtitle, items = gated, key = "reco_$kind", offset = batch))
                     } else emptyList()
-                    rawHomeRows = rows
                     recoRowsByKind[kind] = rows to res.bucketCounts
                     recoBatchByKind[kind] = batch
+                    // 2.69.0：切类别竞态——旧类别的迟到响应只写入缓存，绝不覆盖当前已切换的类别界面
+                    if (_home.value.recoKind != kind) return@withTimeout
+                    rawHomeRows = rows
                     val sort = _home.value.recoSort
                     // 2.59-5：换一批若命中缓存/相同 exclude 导致返回同一批，端上自动再推进一次 batch，
                     // 确保用户每次「换一批」都确有不同条目（最多补拉 2 次，避免死循环）
@@ -899,11 +903,18 @@ class MainViewModel : ViewModel() {
                 }
             } catch (e: TimeoutCancellationException) {
                 switchRepeat = 0
-                _home.value = cur.copy(loading = false, error = "连接超时，请检查网络后重试", switchingKey = "")
+                val now = _home.value
+                if (now.recoKind == kind) {
+                    // 2.69.0：失败必须进入可见错误态，清掉旧类别/旧批次 rows，避免错误被内容分支吞掉
+                    _home.value = now.copy(loading = false, error = "连接超时，请检查网络后重试", rows = emptyList(), switchingKey = "")
+                }
             } catch (e: Exception) {
                 // R47：请求失败走错误态（含重试），不再与「暂无推荐内容」混淆
                 switchRepeat = 0
-                _home.value = cur.copy(loading = false, error = "推荐加载失败：${e.message ?: "请稍后重试"}", switchingKey = "")
+                val now = _home.value
+                if (now.recoKind == kind) {
+                    _home.value = now.copy(loading = false, error = "推荐加载失败：${e.message ?: "请稍后重试"}", rows = emptyList(), switchingKey = "")
+                }
             }
         }
     }
@@ -913,17 +924,16 @@ class MainViewModel : ViewModel() {
         if (kind !in RECO_KINDS.map { it.first }) return
         val cur = _home.value
         if (cur.recoKind == kind) return
-        // 2.62-15 + 2.62-35：切类别优先回填该类别缓存与原批次，同时保持 rows 不清空，
-        // 避免 RecommendContent 卸载导致焦点落回左栏「趋势」触发跳页。
+        // 2.69.0：切换类别只展示该类别自身缓存；无缓存时 rows 置空走加载态，
+        // 绝不再拿旧类别 rows 冒充新类别（曾导致「点电影却显示电视剧」且失败态被吞）
         val cached = recoRowsByKind[kind]
         _home.value = cur.copy(
             recoKind = kind,
             recoBatch = recoBatchByKind[kind] ?: 0,
             loading = true,
             error = null,
-            // 有该类别缓存优先显示；无缓存时保留旧 rows，避免加载瞬间内容节点卸载
-            rows = sortRecoRows(cached?.first ?: cur.rows, cur.recoSort),
-            bucketCounts = cached?.second ?: cur.bucketCounts,
+            rows = sortRecoRows(cached?.first ?: emptyList(), cur.recoSort),
+            bucketCounts = cached?.second ?: emptyMap(),
             switchingKey = "",
         )
         loadHome()

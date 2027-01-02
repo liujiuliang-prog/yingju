@@ -35,6 +35,8 @@
              仅声明可探测，不引导安装；未装即隐藏。 -->
         <package android:name="com.teamsmart.videomanager.tv" />
         <package android:name="com.teamsmart.videomanager.tv.beta" />
+        <!-- 2.69.0：TizenTube Cobalt（第三方开源 YouTube 客户端，包名经核实） -->
+        <package android:name="io.gh.reisxd.tizentube.cobalt" />
         <package android:name="com.crunchyroll.crunchyroid" />
         <package android:name="com.tubitv" />
         <package android:name="tv.pluto.android" />
@@ -47,6 +49,8 @@
         <package android:name="com.xx.blbl" />
         <package android:name="com.V2.blb5" />
         <package android:name="blbl.cat3399" />
+        <!-- 2.69.0：BBLL fix（包名 com.bbll.fix，经 release APK 核实；不声明 bilibili://） -->
+        <package android:name="com.bbll.fix" />
         <package android:name="com.qiyi.video" />
         <package android:name="com.qiyi.video.overlay" />
         <package android:name="com.tencent.qqlive" />

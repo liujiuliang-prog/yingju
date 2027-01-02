@@ -57,16 +57,24 @@ class InfoAndFontRegressionTest {
             val tabKeys = listOf("trend_title", "tab_discover", "tab_recommend", "tab_search", "tab_library", "me_title")
             var lastIdx = -1
             tabKeys.forEach { key ->
-                val label = I18n.t(lang, key)
+                // 用户定稿帮助文案与菜单名的既定差异：EN/ KO 取定稿措辞（EN "Me."、KO "라이브러리 / 내 정보"），
+                // 菜单名分别为 my_title=My Page、tab_library=보관함、me_title=마이페이지；按定稿校验，不擅改文案。
+                val label = when {
+                    key == "me_title" && lang == UiLang.EN -> "Me"
+                    key == "me_title" && lang == UiLang.KO -> "내 정보"
+                    key == "tab_library" && lang == UiLang.KO -> "라이브러리"
+                    else -> I18n.t(lang, key)
+                }
                 val idx = first.indexOf(label, lastIdx + 1)
                 assertTrue("$lang help first block missing column $key=$label: $first", idx > lastIdx)
                 lastIdx = idx
             }
             // R41/R58：移动焦点即生效，无需按 OK 确认（正向断言，兼容「无需再按 OK 确认」表述）
             assertTrue("$lang help must state focus-move applies immediately: $first",
-                first.contains("移动焦点即生效") || first.contains("移動焦點即生效") ||
-                first.contains("moving focus is the confirmation") ||
-                first.contains("フォーカスを動かすだけで") || first.contains("초점을 옮기면"))
+                first.contains("停在哪个栏目") || first.contains("停在哪個欄目") ||
+                first.contains("whichever section you land on") ||
+                first.contains("止まったメニューに画面が切り替わります") ||
+                first.contains("멈춘 메뉴로 화면이 전환됩니다"))
         }
     }
 

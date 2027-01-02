@@ -75,15 +75,13 @@ internal fun MarkSection(
         else -> t("not_set")
     }
     var panelOpen by remember(sectionKey) { mutableStateOf(false) }
-    var initialDimension by remember(sectionKey) { mutableStateOf("rating") }
-    var pendingRestore by remember(sectionKey) { mutableStateOf<String?>(null) }
+    var pendingRestore by remember(sectionKey) { mutableStateOf(false) }
+    // 2.69.0：两个入口（喜欢吗/看过吗）合并为一个评价入口，面板内同时含两维度
     val likeReq = remember(sectionKey) { FocusRequester() }
-    val watchedReq = remember(sectionKey) { FocusRequester() }
     val likeFocused = remember(sectionKey) { mutableStateOf(false) }
-    val watchedFocused = remember(sectionKey) { mutableStateOf(false) }
 
     // 2.54-17 根因 A：详情页覆盖层不再用 1dp 不可见锚点 + 盲移 moveFocus(Down)，
-    // 直接锚定首屏可见的「喜欢吗」胶囊；带 isFocused 校验，用户移焦后立即停止。
+    // 直接锚定首屏可见的评价胶囊；带 isFocused 校验，用户移焦后立即停止。
     if (initialFocus) {
         LaunchedEffect(sectionKey) {
             anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 16, intervalMs = 40L)
@@ -96,18 +94,15 @@ internal fun MarkSection(
         onDialogOpenChanged(panelOpen)
     }
 
-    fun closePanel(kind: String) {
+    fun closePanel() {
         panelOpen = false
-        pendingRestore = kind
+        pendingRestore = true
     }
 
     LaunchedEffect(panelOpen, pendingRestore) {
-        if (!panelOpen && pendingRestore != null) {
-            val kind = pendingRestore
-            pendingRestore = null
-            val target = if (kind == "rating") likeReq else watchedReq
-            val focused = if (kind == "rating") likeFocused else watchedFocused
-            anchorFocus(target, isFocused = { focused.value }, attempts = 10, intervalMs = 40L)
+        if (!panelOpen && pendingRestore) {
+            pendingRestore = false
+            anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 10, intervalMs = 40L)
         }
     }
 
@@ -119,8 +114,8 @@ internal fun MarkSection(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             MarkCapsule(
-                text = "${t("like_q")} $ratingLabel",
-                selected = validRating != null,
+                text = "${t("like_q")} $ratingLabel · ${t("watched_q")} $watchedLabel",
+                selected = validRating != null || watched != null,
                 requester = likeReq,
                 testTag = "mark_like_q",
                 onFocusChanged = { likeFocused.value = it },
@@ -128,22 +123,6 @@ internal fun MarkSection(
                     if (!isLoggedIn) {
                         onLoginRequired()
                     } else {
-                        initialDimension = "rating"
-                        panelOpen = true
-                    }
-                },
-            )
-            MarkCapsule(
-                text = "${t("watched_q")} $watchedLabel",
-                selected = watched != null,
-                requester = watchedReq,
-                testTag = "mark_watched_q",
-                onFocusChanged = { watchedFocused.value = it },
-                onClick = {
-                    if (!isLoggedIn) {
-                        onLoginRequired()
-                    } else {
-                        initialDimension = "watched"
                         panelOpen = true
                     }
                 },
@@ -155,7 +134,7 @@ internal fun MarkSection(
         MarkPanel(
             rating = validRating,
             watched = watched,
-            initialDimension = initialDimension,
+            initialDimension = "rating",
             showSkip = showSkip,
             backMeansSkip = backMeansSkip,
             onRating = onRating,
@@ -163,9 +142,9 @@ internal fun MarkSection(
             onWatched = onWatched,
             onSkip = {
                 onSkip()
-                closePanel(initialDimension)
+                closePanel()
             },
-            onClose = { closePanel(initialDimension) },
+            onClose = { closePanel() },
         )
     }
 }
@@ -257,13 +236,11 @@ internal fun GuessMarkChips(
         else -> t("not_set")
     }
     var panelOpen by remember(sectionKey) { mutableStateOf(false) }
-    var initialDimension by remember(sectionKey) { mutableStateOf("rating") }
-    var pendingRestore by remember(sectionKey) { mutableStateOf<String?>(null) }
+    var pendingRestore by remember(sectionKey) { mutableStateOf(false) }
+    // 2.69.0：两个入口合并为一个评价入口，面板内同时含两维度
     val likeReq = remember(sectionKey) { FocusRequester() }
-    val watchedReq = remember(sectionKey) { FocusRequester() }
     val likeFocused = remember(sectionKey) { mutableStateOf(false) }
-    val watchedFocused = remember(sectionKey) { mutableStateOf(false) }
-    // 2.54-11：进入 / 切换候选（sectionKey 变化 → remember 重置 + 本 Effect 重跑）锚定「喜欢吗」
+    // 2.54-11：进入 / 切换候选（sectionKey 变化 → remember 重置 + 本 Effect 重跑）锚定评价入口
     if (initialFocus) {
         LaunchedEffect(sectionKey) {
             anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 16, intervalMs = 40L)
@@ -273,17 +250,14 @@ internal fun GuessMarkChips(
     LaunchedEffect(panelOpen) {
         if (panelOpen) anchorStore.openDialog() else anchorStore.closeDialog()
     }
-    fun close(kind: String) {
+    fun close() {
         panelOpen = false
-        pendingRestore = kind
+        pendingRestore = true
     }
     LaunchedEffect(panelOpen, pendingRestore) {
-        if (!panelOpen && pendingRestore != null) {
-            val kind = pendingRestore
-            pendingRestore = null
-            val target = if (kind == "rating") likeReq else watchedReq
-            val focused = if (kind == "rating") likeFocused else watchedFocused
-            anchorFocus(target, isFocused = { focused.value }, attempts = 10, intervalMs = 40L)
+        if (!panelOpen && pendingRestore) {
+            pendingRestore = false
+            anchorFocus(likeReq, isFocused = { likeFocused.value }, attempts = 10, intervalMs = 40L)
         }
     }
 
@@ -295,8 +269,8 @@ internal fun GuessMarkChips(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             MarkCapsule(
-                text = "${t("like_q")} $ratingLabel",
-                selected = validRating != null,
+                text = "${t("like_q")} $ratingLabel · ${t("watched_q")} $watchedLabel",
+                selected = validRating != null || watched != null,
                 requester = likeReq,
                 testTag = "guess_like_q",
                 onFocusChanged = { likeFocused.value = it },
@@ -304,22 +278,6 @@ internal fun GuessMarkChips(
                     if (!isLoggedIn) {
                         onLoginRequired()
                     } else {
-                        initialDimension = "rating"
-                        panelOpen = true
-                    }
-                },
-            )
-            MarkCapsule(
-                text = "${t("watched_q")} $watchedLabel",
-                selected = watched != null,
-                requester = watchedReq,
-                testTag = "guess_watched_q",
-                onFocusChanged = { watchedFocused.value = it },
-                onClick = {
-                    if (!isLoggedIn) {
-                        onLoginRequired()
-                    } else {
-                        initialDimension = "watched"
                         panelOpen = true
                     }
                 },
@@ -331,7 +289,7 @@ internal fun GuessMarkChips(
         MarkPanel(
             rating = validRating,
             watched = watched,
-            initialDimension = initialDimension,
+            initialDimension = "rating",
             showSkip = true,
             backMeansSkip = true,
             onRating = onRating,
@@ -339,9 +297,9 @@ internal fun GuessMarkChips(
             onWatched = onWatched,
             onSkip = {
                 onSkip()
-                close(initialDimension)
+                close()
             },
-            onClose = { close(initialDimension) },
+            onClose = { close() },
         )
     }
 }

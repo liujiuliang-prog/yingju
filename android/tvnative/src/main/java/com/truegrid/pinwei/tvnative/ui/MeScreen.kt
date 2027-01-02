@@ -687,15 +687,50 @@ private fun UpdateSection(
     }
 }
 
-/** R56：应用简介——介绍产品定位、TMDB 评分过滤口径、双端同源与遥控器交互 */
+/** 五语「关于应用」定稿（app-about-i18n.md）：六段逐段卡片，首段标语加粗 */
 @Composable
 private fun AppIntroSection(first: FocusRequester, parentMenu: FocusRequester) {
-    val blocks = listOf(
-        opt("app_intro_title") to opt("app_intro_p1"),
-        t("me_title") to opt("app_intro_p2"),
-        t("tab_search") to opt("app_intro_p3"),
+    val paragraphs = listOf(
+        opt("about_app_lead"),
+        opt("about_app_p1"), opt("about_app_p2"), opt("about_app_p3"),
+        opt("about_app_p4"), opt("about_app_p5"),
     )
-    InfoBlockList(blocks, first, parentMenu)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        paragraphs.forEachIndexed { idx, body ->
+            AboutAppCard(
+                body = body,
+                isLead = idx == 0,
+                first = if (idx == 0) first else null,
+                parentMenu = parentMenu,
+            )
+        }
+    }
+}
+
+/** 关于应用段落卡：焦点语义与 InfoBlockCard 完全一致（2dp 白环 + 1.04 缩放 + 1dp 中性边框） */
+@Composable
+private fun AboutAppCard(body: String, isLead: Boolean, first: FocusRequester?, parentMenu: FocusRequester) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(TvSpec.Panel)
+            .border(if (focused) 2.dp else 1.dp, if (focused) TvSpec.FocusOutline else TvSpec.Border, RoundedCornerShape(10.dp))
+            .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+            .focusProperties { left = parentMenu }
+            .then(if (first != null) Modifier.focusRequester(first) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+    ) {
+        Text(
+            body,
+            color = if (focused) TvSpec.FocusText else TvSpec.Text,
+            fontSize = fs(if (isLead) 21f else 18f),
+            fontWeight = if (isLead) FontWeight.Bold else FontWeight.Normal,
+            lineHeight = 28.sp,
+        )
+    }
 }
 
 /** R55：使用帮助右侧即时渲染正文，不再重复标题与「使用帮助」按钮，也不再多按一次确认 */

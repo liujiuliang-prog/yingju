@@ -306,7 +306,7 @@ class Two49TvSpecTest {
     }
 
     @Test
-    fun pointerOnlyMouseCompletesGuessChipsWithTwoStepClicks() {
+    fun pointerOnlyMouseCompletesGuessChipsWithSingleClick() {
         var rating: String? = null
         var watched: Boolean? = null
         var skips = 0
@@ -329,57 +329,38 @@ class Two49TvSpecTest {
             }
         }
         rule.waitForIdle()
-        // 首次左键只把焦点移到胶囊，不打开面板；再次左键才打开单一 MarkPanel
-        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
-        rule.onNodeWithTag("guess_like_q").assertIsFocused()
+        // 2.69.0：鼠标单击一次即落焦并打开单一 MarkPanel
         rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
 
-        // 面板内首项「超爱」已落焦；点未聚焦的「喜欢」：首次左键只移焦，再次左键才确认，面板不关
-        rule.onNodeWithTag("fourway_opt_like").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertEquals(null, rating)
-        rule.onNodeWithTag("fourway_opt_like").assertIsFocused()
+        // 面板内点「喜欢」：单击即提交，面板不关
         rule.onNodeWithTag("fourway_opt_like").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("like", rating)
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
 
-        // 同屏「看过吗」：首次点「没看过」只移焦 → 再次点确认，面板不关
-        rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertEquals(null, watched)
-        rule.onNodeWithTag("mark_watched_opt_false").assertIsFocused()
+        // 同屏「看过吗」：单击「没看过」即提交，面板不关且不覆盖偏好
         rule.onNodeWithTag("mark_watched_opt_false").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(false, watched)
         assertEquals("like", rating)
         rule.onNodeWithTag("mark_done").assertExists()
 
-        // 「完成」同样两段确认后关闭面板
-        rule.onNodeWithTag("mark_done").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("mark_done").assertIsFocused()
+        // 「完成」单击即关闭面板
         rule.onNodeWithTag("mark_done").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
 
-        // 跳过按钮同样两段确认，且不改写已有评价
+        // 重新打开，单击「跳过」生效且不改写已有评价
         rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        rule.onNodeWithTag("guess_like_q").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("fourway_skip").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertEquals(0, skips)
-        rule.onNodeWithTag("fourway_skip").assertIsFocused()
         rule.onNodeWithTag("fourway_skip").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(1, skips)
         assertEquals(false, watched)
+        assertEquals("like", rating)
     }
 
     @Test

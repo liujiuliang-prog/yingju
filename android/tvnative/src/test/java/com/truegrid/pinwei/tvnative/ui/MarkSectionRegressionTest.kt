@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 
 /**
  * 全 APP 统一评价组件（详情页 / 口味测试猜片页共用）回归，2.54-10 单一 MarkPanel：
- * - 两个胶囊打开同一个面板，四态 + 看过两态同屏平铺；
+ * - 2.69.0：单一评价入口打开同一个面板，四态 + 看过两态同屏平铺；
  * - 点选即提交对应维度、面板不关闭；跳过 = unknown，不写 mark；
  * - 两个维度互不覆盖，与 liu 8223879346 / 8225300740 / 8258057167 一致。
  */
@@ -61,13 +61,20 @@ class MarkSectionRegressionTest {
         rule.waitForIdle()
         assertEquals(false, dialogOpen)
 
-        // 看过胶囊：打开单一面板，默认落焦「看过」；方向键只移焦，不提交
-        rule.onNodeWithTag("mark_watched_q").performClick()
+        // 2.69.0：仅一个评价入口，打开单一 MarkPanel，默认落焦评分区「超爱」
+        rule.onAllNodesWithTag("mark_watched_q").assertCountEquals(0)
+        rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
         rule.onNodeWithTag("mark_watched_dialog").assertExists()
-        rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
+        rule.onNodeWithTag("fourway_opt_favorite").assertIsFocused()
         assertEquals(true, dialogOpen)
+        // 下移到「看过吗」首项，方向键只移焦、不提交
+        rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
+            ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
+        )
+        rule.waitForIdle()
+        rule.onNodeWithTag("mark_watched_opt_true").assertIsFocused()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
         )
@@ -86,7 +93,7 @@ class MarkSectionRegressionTest {
         assertEquals(true, dialogOpen)
 
         // 跳过 = unknown，不写 mark、不改 watched，并关闭面板
-        rule.onNodeWithTag("watched_skip").performClick()
+        rule.onNodeWithTag("fourway_skip").performClick()
         rule.waitForIdle()
         assertEquals(1, skips)
         assertNull(rating)
@@ -94,7 +101,7 @@ class MarkSectionRegressionTest {
         rule.onAllNodesWithTag("fourway_rating_dialog").assertCountEquals(0)
         assertEquals(false, dialogOpen)
 
-        // 偏好胶囊：同一面板，跳过标签随触发胶囊切换为 fourway_skip
+        // 再次打开同一面板，跳过仍走 fourway_skip
         rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").assertExists()
@@ -126,7 +133,7 @@ class MarkSectionRegressionTest {
                 }
             }
         }
-        rule.onNodeWithTag("mark_watched_q").performClick()
+        rule.onNodeWithTag("mark_like_q").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("fourway_rating_dialog").performKeyPress(
             ComposeKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))

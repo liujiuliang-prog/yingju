@@ -146,9 +146,11 @@ object DefaultAppRules {
             ),
             AppTargetConfig(
                 "youtube", "YouTube",
-                // 029：含第三方 TV 客户端 SmartTube（稳定/测试版包名经核实）。
+                // 029：含第三方 TV 客户端 SmartTube（稳定/测试版包名经核实）；
+                // 2.69.0：补 TizenTube Cobalt（第三方开源 YouTube 客户端，包名经 APK/仓库核实）。
                 listOf("com.google.android.youtube.tv", "com.google.android.youtube",
-                    "com.teamsmart.videomanager.tv", "com.teamsmart.videomanager.tv.beta"),
+                    "com.teamsmart.videomanager.tv", "com.teamsmart.videomanager.tv.beta",
+                    "io.gh.reisxd.tizentube.cobalt"),
                 LaunchStrategy.DEEP_LINK_URI, TargetCategory.YOUTUBE,
                 uriTemplates = listOf("vnd.youtube://results?search_query={query}"),
                 priority = 20,   // 墙外可达优先
@@ -176,8 +178,9 @@ object DefaultAppRules {
             AppTargetConfig(
                 "bilibili", "哔哩哔哩",
                 // 含第三方 B站 TV 客户端（bbll/防屏蔽版/Blbl），服务端规则表下发一致（002）
+                // 2.69.0：补 BBLL fix（包名 com.bbll.fix，经 release APK 核实；该客户端不声明 bilibili://，只能走白名单）
                 listOf("tv.danmaku.bili", "com.bilibili.tv", "tv.danmaku.bilibilihd",
-                    "com.xx.blbl", "com.V2.blb5", "blbl.cat3399"),
+                    "com.xx.blbl", "com.V2.blb5", "blbl.cat3399", "com.bbll.fix"),
                 LaunchStrategy.DEEP_LINK_URI, TargetCategory.BILIBILI,
                 uriTemplates = listOf("bilibili://search?keyword={query}", "bilibili://"),
                 priority = 19,   // 墙内可达优先

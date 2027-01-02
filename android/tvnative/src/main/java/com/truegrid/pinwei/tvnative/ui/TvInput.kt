@@ -254,11 +254,11 @@ internal val LocalTvFocusAnchor = compositionLocalOf { TvFocusAnchorStore() }
 internal fun FocusRequester?.orCancel(): FocusRequester = this ?: FocusRequester.Cancel
 
 /**
- * 全端唯一点击规则（保护项，2.62.0(70) 已验收实现；singleClick 按 2.56.0 同源参数按控件语义开启）：
+ * 全端唯一点击规则（2.69.0 收口）：
  * - Dpad：方向键只移焦，OK 直接触发当前聚焦项（执行 onClick）；
- * - Pointer（鼠标/空鼠）：默认两段式，首次左键把唯一焦点迁移到该控件，再次左键才执行 onClick；
- *   `singleClick = true` 用于 L1/L2/L3 菜单与动作类，一次左键即完成「落焦 + 执行」；
- *   两段式仅保留给内容卡片等高风险导航，防误触跳详情；判定只看控件语义与是否已聚焦，不看输入模式仲裁；
+ * - Pointer（鼠标/空鼠）：左键一次即完成「落焦 + 执行」，全端所有控件（菜单/胶囊/卡片/
+ *   按钮/我的菜单/库页）同一套规则，不再按控件分叉两段式（2.66.0 分叉导致除菜单外
+ *   其余控件首次点击只落焦不执行，被判定为鼠标完全失效）；
  * - Hover 绝不调用本方法，因此不会产生双焦点。
  */
 @Composable
@@ -270,19 +270,16 @@ fun Modifier.clickableTvRequester(
     requester: FocusRequester? = null,
     // R78：进入来源语义 id（父级菜单项 / 触发控件），覆盖层返回按 id 还焦不按坐标
     focusId: String? = null,
-    // 菜单/动作类一次左键落焦+执行；内容卡片保持默认两段式防误触
-    singleClick: Boolean = false,
+    // 保留参数兼容既有调用点；2.69.0 起行为统一（一次左键即执行），参数不再参与判定
+    @Suppress("UNUSED_PARAMETER") singleClick: Boolean = false,
     onClick: () -> Unit,
 ): Modifier {
     val fallbackRequester = remember { FocusRequester() }
     val owner = requester ?: fallbackRequester
     val anchorStore = LocalTvFocusAnchor.current
-    val pointerMode = LocalTvInputMode.current == TvInputMode.Pointer
-    var focused by remember { mutableStateOf(false) }
     return this
         .focusRequester(owner)
         .onFocusChanged {
-            focused = it.isFocused
             if (it.isFocused) {
                 anchorStore.markFocused(owner)
                 if (rememberAnchor) anchorStore.rememberAnchor(owner, focusId)
@@ -291,12 +288,9 @@ fun Modifier.clickableTvRequester(
             }
         }
         .clickable(enabled = enabled) {
-            if (pointerMode && !focused && !singleClick) {
-                runCatching { owner.requestFocus() }
-            } else {
-                runCatching { owner.requestFocus() }
-                onClick()
-            }
+            // 全端统一：指针左键一次即落焦并执行，不再区分菜单/内容
+            runCatching { owner.requestFocus() }
+            onClick()
         }
 }
 

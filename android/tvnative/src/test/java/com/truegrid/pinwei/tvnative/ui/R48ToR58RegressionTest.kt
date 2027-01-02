@@ -130,12 +130,12 @@ class R48ToR58RegressionTest {
         rule.onNodeWithText("使用帮助").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
         rule.onAllNodesWithText("使用帮助").assertCountEquals(1)
-        rule.onNodeWithText("遥控器方向键移动焦点即生效、无需再按 OK 确认", substring = true).assertExists()
+        rule.onNodeWithText("用遥控器方向键移动焦点，停在哪个栏目", substring = true).assertExists()
         // R56：应用简介即时展示正文
         rule.onNodeWithText("应用简介").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.waitForIdle()
-        // B7（v2.65.4）：TMDB 单源口径，不再承诺多源综合
-        rule.onNodeWithText("按 TMDB 评分过滤低分作品", substring = true).assertExists()
+        // 2.69.0：应用简介已换为五语定稿六段（首段标语），不再显示旧 TMDB 文案
+        rule.onNodeWithText("不是别人说好，而是你会喜欢。", substring = true).assertExists()
     }
 
     @Test

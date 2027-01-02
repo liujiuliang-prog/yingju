@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
  * - 3.1 输入模式仲裁键码集合（方向键/OK/返回/标准键盘，排除音量与媒体键）
  * - 3.2 飞鼠 Deadzone 防抖（1~3px 微抖不打断遥控器；>8px 或窗口内累计越阈才切 Pointer）
  * - 铁律二 Dpad 点击未聚焦控件时同一次完成 Focus 迁移 + Click；
- *   Pointer（鼠标/空鼠）首次左键只迁移焦点，再次左键才执行；两者各自都能独立操作
+ *   Pointer（鼠标/空鼠）左键一次即落焦并执行（2.69.0 统一）；两者各自都能独立操作
  * - 3.3 弹窗焦点记忆与精准还焦、底层按键屏蔽
  */
 @RunWith(AndroidJUnit4::class)
@@ -155,7 +155,7 @@ class InputModeAndFocusAnchorTest {
     }
 
     @Test
-    fun pointerModeFirstClickFocusesSecondClickExecutes() {
+    fun pointerModeSingleClickFocusesAndExecutes() {
         var clicksA = 0
         var clicksB = 0
         rule.setContent {
@@ -181,24 +181,17 @@ class InputModeAndFocusAnchorTest {
             }
         }
         rule.waitForIdle()
-        // 首次左键：只迁移唯一焦点，不执行
-        rule.onNodeWithTag("btn_a").performClick()
-        rule.waitForIdle()
-        assertEquals(0, clicksA)
-        rule.onNodeWithTag("btn_a").assertIsFocused()
-        // 再次左键才是确认
+        // 2.69.0 全端统一：鼠标左键一次即落焦并执行
         rule.onNodeWithTag("btn_a").performClick()
         rule.waitForIdle()
         assertEquals(1, clicksA)
+        rule.onNodeWithTag("btn_a").assertIsFocused()
 
-        // 点未聚焦的 B：首次同样只落焦，不执行
-        rule.onNodeWithTag("btn_b").performClick()
-        rule.waitForIdle()
-        assertEquals(0, clicksB)
-        rule.onNodeWithTag("btn_b").assertIsFocused()
+        // 点未聚焦的 B：同一次点击完成焦点迁移 + 业务响应，不产生双焦点
         rule.onNodeWithTag("btn_b").performClick()
         rule.waitForIdle()
         assertEquals(1, clicksB)
+        rule.onNodeWithTag("btn_b").assertIsFocused()
         assertEquals(
             1,
             rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().size,
@@ -298,8 +291,8 @@ class InputModeAndFocusAnchorTest {
     }
 
     @Test
-    fun pointerTwoStageAppliesUniformlyToEveryControl() {
-        // liu 8255248125：撤销 singleClick 例外，所有控件（含顶栏胶囊）一律两段式
+    fun pointerSingleClickAppliesUniformlyToEveryControl() {
+        // 2.69.0：全端统一一次单击即落焦并执行，不再区分菜单/内容/我的/库页
         var normalClicks = 0
         var topBarClicks = 0
         rule.setContent {
@@ -324,23 +317,15 @@ class InputModeAndFocusAnchorTest {
             }
         }
         rule.waitForIdle()
-        // 顶栏胶囊同样两段式：首次左键只移焦，再次左键才执行
-        rule.onNodeWithTag("top_bar_chip").performClick()
-        rule.waitForIdle()
-        assertEquals(0, topBarClicks)
-        rule.onNodeWithTag("top_bar_chip").assertIsFocused()
         rule.onNodeWithTag("top_bar_chip").performClick()
         rule.waitForIdle()
         assertEquals(1, topBarClicks)
+        rule.onNodeWithTag("top_bar_chip").assertIsFocused()
 
-        // 普通控件同样两段式：首次左键只移焦，再次左键才确认
-        rule.onNodeWithTag("two_step").performClick()
-        rule.waitForIdle()
-        assertEquals(0, normalClicks)
-        rule.onNodeWithTag("two_step").assertIsFocused()
         rule.onNodeWithTag("two_step").performClick()
         rule.waitForIdle()
         assertEquals(1, normalClicks)
+        rule.onNodeWithTag("two_step").assertIsFocused()
     }
 
     @Composable

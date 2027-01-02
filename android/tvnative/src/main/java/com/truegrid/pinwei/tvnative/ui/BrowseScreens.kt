@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -548,6 +549,8 @@ fun SearchScreen(
     val historyFirstRequester = remember { FocusRequester() }
     val hotFirstRequester = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val view = LocalView.current
+    var editFocused by remember { mutableStateOf(false) }
     val firstLeft = Modifier.focusProperties {
         left = railRequester.orCancel()
         up = railRequester.orCancel()
@@ -576,12 +579,24 @@ fun SearchScreen(
         }
     }
 
+    // 2.69.0：进入编辑态必须真正拉起系统输入法——原实现向空 View 请求输入法恒为空操作，
+    // 遥控器按 OK 进编辑态后没有任何键盘可输入。改为对真实 View restartInput + showSoftInput，并多帧重试落焦。
     LaunchedEffect(editing) {
         if (editing) {
-            runCatching { editRequester.requestFocus() }
+            anchorFocus(editRequester, isFocused = { editFocused }, attempts = 12, intervalMs = 40L)
+            view.post {
+                runCatching {
+                    val imm = view.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                        as? android.view.inputmethod.InputMethodManager
+                    imm?.restartInput(view)
+                    imm?.showSoftInput(view, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+        } else {
             runCatching {
-                val imm = context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
-                imm?.showSoftInput(null, 0)
+                val imm = view.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                    as? android.view.inputmethod.InputMethodManager
+                imm?.hideSoftInputFromWindow(view.windowToken, 0)
             }
         }
     }
@@ -652,6 +667,7 @@ fun SearchScreen(
                             .fillMaxWidth()
                             .focusRequester(editRequester)
                             .testTag("search_edit")
+                            .onFocusChanged { editFocused = it.isFocused }
                             .then(firstLeft)
                             // 2.50-5：编辑态同样使用全端唯一 2dp FocusOutline 焦点环
                             .border(2.dp, TvSpec.FocusOutline, RoundedCornerShape(12.dp)),

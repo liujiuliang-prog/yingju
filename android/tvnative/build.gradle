@@ -25,9 +25,10 @@ android {
         applicationId 'com.truegrid.pinwei.tvnative'
         minSdk 21          // 覆盖 Android 5.0+ 国产电视/盒子（目标机 Android 8）
         targetSdk 34
-        // 2.62-26~41 端上一批 14 项自测全绿后交包（liu #10 8301852512）
-        versionCode 82
-        versionName '2.68.0'
+        // 2.69.0：12 项真机问题一次性收口（统一单击、搜索输入、片花影评入口、评价入口合并、推荐切类/错误态、
+        // 趋势三级菜单落焦、卡面简介移除）+ 应用简介五语 + 使用帮助五语；248 项单测全绿后出包。
+        versionCode 83
+        versionName '2.69.0'
         // 配对码显示口径（用户已定）：测试版显示，正式版改为 false 隐藏。
         buildConfigField "boolean", "SHOW_PAIR_CODE", "true"
     }

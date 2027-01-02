@@ -57,18 +57,12 @@ class SearchPointerClickTest {
         rule.waitForIdle()
         assertEquals(RailTab.Search, tab)
 
-        // 首次左键：移焦到搜索栏，留在搜索页
+        // 2.69.0：单击一次即落焦并进入编辑态，留在搜索页
         rule.onNodeWithTag("search_field").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        assertEquals("首次点击不得切回趋势", RailTab.Search, tab)
-        rule.onNodeWithTag("search_field").assertIsFocused()
-
-        // 再次左键：进入编辑态，仍留在搜索页
-        rule.onNodeWithTag("search_field").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
+        assertEquals("单击搜索栏不得切回趋势", RailTab.Search, tab)
         rule.onNodeWithTag("search_edit").assertExists()
         rule.onNodeWithTag("search_edit").assertIsFocused()
-        assertEquals("进入编辑态不得切回趋势", RailTab.Search, tab)
     }
 
     @Test

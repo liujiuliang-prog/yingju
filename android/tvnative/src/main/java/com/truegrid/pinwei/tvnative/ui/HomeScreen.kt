@@ -46,6 +46,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -96,6 +97,29 @@ fun RecommendScreen(
             likedPeople.first.isNotEmpty() || likedPeople.second.isNotEmpty()
         )
     val isCalibrated = auth.isLoggedIn && auth.user?.calibrated == true
+    // 2.69.0：只有 rows 确实属于当前类别才渲染，杜绝跨类别残留（切电影显示电视剧）
+    val rowsMatchKind = state.rows.isNotEmpty() && state.rows.all { it.key == "reco_${state.recoKind}" }
+    // 2.69.0：错误态/空态按钮显式接入焦点链，遥控器可达、鼠标单击即执行
+    val retryRequester = remember { FocusRequester() }
+    val emptyPrimaryRequester = remember { FocusRequester() }
+    val emptySecondaryRequester = remember { FocusRequester() }
+    var retryFocused by remember { mutableStateOf(false) }
+    var emptyFocused by remember { mutableStateOf(false) }
+
+    // 错误态出现且当前无内容时把焦点锚定到「重试」，避免焦点悬在胶囊或落空
+    val errorVisible = !rowsMatchKind && !state.loading && (state.error != null || tasteError != null)
+    LaunchedEffect(errorVisible, state.recoKind) {
+        if (errorVisible && !railFocused.value) {
+            anchorFocus(retryRequester, isFocused = { retryFocused }, attempts = 16, intervalMs = 40L)
+        }
+    }
+    val emptyGuideVisible = !rowsMatchKind && !state.loading && state.error == null && tasteError == null &&
+        !(hasPref || isCalibrated)
+    LaunchedEffect(emptyGuideVisible, state.recoKind, auth.isLoggedIn) {
+        if (emptyGuideVisible && !railFocused.value) {
+            anchorFocus(emptyPrimaryRequester, isFocused = { emptyFocused }, attempts = 16, intervalMs = 40L)
+        }
+    }
 
     LaunchedEffect(hasPref, auth.isLoggedIn, auth.user?.calibrated, tasteError) {
         when {
@@ -148,9 +172,17 @@ fun RecommendScreen(
         // 切换空类别不会卸载焦点节点导致落回左栏「趋势」跳页
         RecoTopBar(
             state = state,
+            hasRows = rowsMatchKind,
             railRequester = railRequester,
             firstContentReq = firstContentReq,
             firstPosterRequester = firstPosterRequester,
+            downTarget = when {
+                rowsMatchKind -> firstPosterRequester
+                state.loading -> null
+                state.error != null || tasteError != null -> retryRequester
+                hasPref || isCalibrated -> null
+                else -> emptyPrimaryRequester
+            },
             chipRequesters = chipRequesters,
             onSelectKind = { kind ->
                 // 切换期间禁止首卡锚定抢走类型胶囊焦点
@@ -161,7 +193,7 @@ fun RecommendScreen(
             onSelectSort = { vm.selectRecoSort(it) },
             onNextBatch = { vm.nextRecoBatch() },
         )
-        if (tasteError != null && state.rows.isNotEmpty()) {
+        if (tasteError != null && rowsMatchKind) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -178,7 +210,7 @@ fun RecommendScreen(
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
-                state.rows.isNotEmpty() -> RecommendContent(
+                rowsMatchKind -> RecommendContent(
                     state = state,
                     inputMode = inputMode,
                     firstPosterRequester = firstPosterRequester,
@@ -188,8 +220,16 @@ fun RecommendScreen(
                     onFirstFocus = { anchored = true },
                 )
                 state.loading -> LoadingState()
-                tasteError != null -> ErrorState(t("reco_taste_failed") + "：" + tasteError) { vm.retryLoadTaste() }
-                state.error != null -> ErrorState(state.error!!) { vm.loadHome() }
+                tasteError != null -> ErrorState(
+                    t("reco_taste_failed") + "：" + tasteError,
+                    focusRequester = retryRequester,
+                    onFocusChanged = { retryFocused = it },
+                ) { vm.retryLoadTaste() }
+                state.error != null -> ErrorState(
+                    state.error!!,
+                    focusRequester = retryRequester,
+                    onFocusChanged = { retryFocused = it },
+                ) { vm.loadHome() }
                 // 2.62-15：空态文案区分「本类别暂无」与「确实未测」
                 hasPref || isCalibrated -> CategoryEmptyState()
                 else -> EmptyState(
@@ -197,6 +237,9 @@ fun RecommendScreen(
                     calibrated = auth.user?.calibrated == true,
                     onLogin = onLogin,
                     onOpenTasteQuiz = onOpenTasteQuiz,
+                    primaryRequester = emptyPrimaryRequester,
+                    secondaryRequester = emptySecondaryRequester,
+                    onAnyFocusChanged = { emptyFocused = it },
                 )
             }
         }
@@ -206,15 +249,16 @@ fun RecommendScreen(
 @Composable
 private fun RecoTopBar(
     state: com.truegrid.pinwei.tvnative.data.HomeState,
+    hasRows: Boolean,
     railRequester: FocusRequester?,
     firstContentReq: FocusRequester,
     firstPosterRequester: FocusRequester,
+    downTarget: FocusRequester?,
     chipRequesters: List<FocusRequester>,
     onSelectKind: (String) -> Unit,
     onSelectSort: (String) -> Unit,
     onNextBatch: () -> Unit,
 ) {
-    val hasRows = state.rows.isNotEmpty()
     val sortBarFirstReq = remember { FocusRequester() }
     val lastChipIdx = MainViewModel.RECO_KINDS.lastIndex
     Row(
@@ -240,13 +284,16 @@ private fun RecoTopBar(
                     // L2 横栏统一焦点链：↑ 任意胶囊回 L1；←→ 按物理顺序并与右侧排序胶囊连通；↓ 直达海报
                     modifier = Modifier
                         .then(if (idx == 0) Modifier.focusRequester(firstContentReq) else Modifier)
+                        .testTag("reco_chip_$key")
                         .focusProperties {
                             left = (if (idx > 0) chipRequesters.getOrNull(idx - 1) else railRequester)
                                 ?.orCancel() ?: FocusRequester.Cancel
-                            right = (if (idx < lastChipIdx) chipRequesters.getOrNull(idx + 1) else sortBarFirstReq)
+                            right = (if (idx < lastChipIdx) chipRequesters.getOrNull(idx + 1)
+                                else if (hasRows) sortBarFirstReq else null)
                                 ?.orCancel() ?: FocusRequester.Cancel
                             up = railRequester?.orCancel() ?: FocusRequester.Cancel
-                            down = if (hasRows) firstPosterRequester.orCancel() else FocusRequester.Cancel
+                            // 有内容→首卡；错误态/空态→对应主按钮；加载中→Cancel
+                            down = downTarget?.orCancel() ?: FocusRequester.Cancel
                         },
                 )
             }
@@ -423,14 +470,26 @@ private fun LoadingState() {
 }
 
 @Composable
-private fun ErrorState(msg: String, retry: () -> Unit) {
+private fun ErrorState(
+    msg: String,
+    focusRequester: FocusRequester? = null,
+    onFocusChanged: (Boolean) -> Unit = {},
+    retry: () -> Unit,
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t("load_failed"), color = TvSpec.Text, fontSize = fs(28f), fontWeight = FontWeight.Bold)
             SpacerH(8.dp)
             Text(msg, color = TvSpec.Danger, fontSize = fs(16f))
             SpacerH(16.dp)
-            TvButton(t("retry"), primary = true, onClick = retry)
+            TvButton(
+                t("retry"),
+                primary = true,
+                onClick = retry,
+                focusRequester = focusRequester,
+                onFocusChanged = onFocusChanged,
+                modifier = Modifier.testTag("reco_retry"),
+            )
         }
     }
 }
@@ -442,6 +501,9 @@ private fun EmptyState(
     calibrated: Boolean,
     onLogin: () -> Unit,
     onOpenTasteQuiz: () -> Unit,
+    primaryRequester: FocusRequester? = null,
+    secondaryRequester: FocusRequester? = null,
+    onAnyFocusChanged: (Boolean) -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -456,12 +518,22 @@ private fun EmptyState(
             SpacerH(20.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (!isLoggedIn) {
-                    TvButton(t("reco_login_action"), primary = true, onClick = onLogin)
+                    TvButton(
+                        t("reco_login_action"),
+                        primary = true,
+                        onClick = onLogin,
+                        focusRequester = primaryRequester,
+                        onFocusChanged = onAnyFocusChanged,
+                        modifier = Modifier.testTag("reco_empty_login"),
+                    )
                 }
                 TvButton(
                     if (calibrated) t("taste_retry") else t("taste_start"),
                     primary = isLoggedIn,
                     onClick = onOpenTasteQuiz,
+                    focusRequester = if (isLoggedIn) primaryRequester else secondaryRequester,
+                    onFocusChanged = onAnyFocusChanged,
+                    modifier = Modifier.testTag("reco_empty_taste"),
                 )
             }
         }

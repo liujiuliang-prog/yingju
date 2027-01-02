@@ -315,7 +315,7 @@ class R47RecommendAndFilterRegressionTest {
     }
 
     @Test
-    fun selectRecoKindKeepsRowsSoFocusNodeIsNotUnmounted() = runTest(dispatcher.scheduler) {
+    fun selectRecoKindNeverShowsOldKindRowsWhileLoading() = runTest(dispatcher.scheduler) {
         val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
         stub.start()
         ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
@@ -331,13 +331,14 @@ class R47RecommendAndFilterRegressionTest {
             }
             vm.selectRecoKind("tv")
             runCurrent()
-            // 请求已发出但尚未完成：旧 rows 必须仍在，保证 RecommendContent 不被整块卸载
-            assertTrue("切类型加载中必须保留旧 rows，避免焦点销毁回落左栏趋势页", vm.home.value.rows.isNotEmpty())
+            // 2.69.0：请求已发出但尚未完成：旧类别 rows 必须清空，绝不能拿旧类别内容冒充新类别
+            assertTrue("切类型加载中必须清掉旧类别 rows（点电影显示电视剧的根因）", vm.home.value.rows.isEmpty())
             assertTrue(vm.home.value.loading)
             assertEquals("tv", vm.home.value.recoKind)
             gate.complete(Unit)
             runCurrent()
             assertEquals(3, vm.home.value.rows.first().items.size)
+            assertEquals("reco_tv", vm.home.value.rows.first().key)
         } finally {
             stub.stop()
         }
@@ -455,5 +456,78 @@ class R47RecommendAndFilterRegressionTest {
         val (animeItems, animeTotal) = vm.excludeAnimeWorks(items, 99, "anime")
         assertEquals("anime 频道不过滤且保留后端 total", 3, animeItems.size)
         assertEquals(99, animeTotal)
+    }
+    @Test
+    fun staleKindResponseDoesNotOverwriteCurrentKind() = runTest(dispatcher.scheduler) {
+        val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+            val vm = freshVm()
+            vm.seedHomeForTest(
+                HomeState(
+                    loading = false,
+                    rows = listOf(ContentRow(title = "电影推荐", items = sampleBatch().items.take(2), key = "reco_movie")),
+                )
+            )
+            val tvGate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val movieGate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            vm.curatedForTest = { kind, _, _, _, _ ->
+                if (kind == "tv") {
+                    tvGate.await()
+                    ApiClient.CuratedResult(items = sampleBatch().items.take(3))
+                } else {
+                    movieGate.await()
+                    ApiClient.CuratedResult(items = sampleBatch().items.take(5))
+                }
+            }
+            vm.selectRecoKind("tv")
+            runCurrent()
+            vm.selectRecoKind("movie")
+            runCurrent()
+            movieGate.complete(Unit)
+            runCurrent()
+            assertEquals("movie", vm.home.value.recoKind)
+            assertEquals("reco_movie", vm.home.value.rows.first().key)
+            assertEquals(5, vm.home.value.rows.first().items.size)
+            // 旧类别 tv 的迟到响应只入缓存，绝不覆盖当前电影界面
+            tvGate.complete(Unit)
+            runCurrent()
+            assertEquals("movie", vm.home.value.recoKind)
+            assertEquals("reco_movie", vm.home.value.rows.first().key)
+            assertEquals(5, vm.home.value.rows.first().items.size)
+            // 切回 tv 命中缓存立即显示，无需等网络
+            vm.selectRecoKind("tv")
+            runCurrent()
+            assertEquals("reco_tv", vm.home.value.rows.first().key)
+            assertEquals(3, vm.home.value.rows.first().items.size)
+        } finally {
+            stub.stop()
+        }
+    }
+
+    @Test
+    fun selectRecoKindFailureClearsRowsAndSurfacesError() = runTest(dispatcher.scheduler) {
+        val stub = MiniHttpServer { _, _, _, _ -> 200 to "{}" }
+        stub.start()
+        ApiClient.baseUrl = "http://127.0.0.1:${stub.port}"
+        try {
+            val vm = freshVm()
+            vm.seedHomeForTest(
+                HomeState(
+                    loading = false,
+                    rows = listOf(ContentRow(title = "电影推荐", items = sampleBatch().items.take(2), key = "reco_movie")),
+                )
+            )
+            vm.curatedForTest = { _, _, _, _, _ -> throw RuntimeException("503") }
+            vm.selectRecoKind("tv")
+            runCurrent()
+            assertEquals("tv", vm.home.value.recoKind)
+            assertTrue("失败后 loading 必须结束", !vm.home.value.loading)
+            assertTrue("失败必须写入可见错误", vm.home.value.error?.contains("推荐加载失败") == true)
+            assertTrue("失败后不得残留旧类别 rows，否则错误态被内容分支吞掉", vm.home.value.rows.isEmpty())
+        } finally {
+            stub.stop()
+        }
     }
 }

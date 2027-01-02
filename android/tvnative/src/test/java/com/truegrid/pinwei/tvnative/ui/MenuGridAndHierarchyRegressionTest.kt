@@ -120,9 +120,9 @@ class MenuGridAndHierarchyRegressionTest {
         assertTrue(panel.contains("singleClick = true"))
         assertTrue(rail.contains("singleClick = true"))
         assertTrue(home.contains("singleClick = true"))
-        // 基类默认仍为两段式，保护项不破
-        assertTrue(input.contains("singleClick: Boolean = false"))
-        assertTrue(input.contains("if (pointerMode && !focused && !singleClick)"))
+        // 2.69.0：全端统一单击即执行，不再有两段式分叉
+        assertTrue(!input.contains("!singleClick"))
+        assertTrue(input.contains("// 全端统一：指针左键一次即落焦并执行，不再区分菜单/内容"))
         // L2 横栏左右连通（推荐页类型胶囊 ↔ 排序胶囊）
         assertTrue(home.contains("leadingRequester = chipRequesters.getOrNull(lastChipIdx)"))
         assertTrue(home.contains("firstSummaryRequester = sortBarFirstReq"))

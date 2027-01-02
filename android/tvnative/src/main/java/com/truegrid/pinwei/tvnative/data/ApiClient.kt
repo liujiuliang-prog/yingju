@@ -1215,6 +1215,9 @@ object ApiClient {
                             category = when (o.optString("category").lowercase()) {
                                 "player" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.PLAYER
                                 "local" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.LOCAL
+                                // 2.69.0：服务端规则表支持 youtube / bilibili 两族，片花/影评分组才能拿到入口
+                                "youtube" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.YOUTUBE
+                                "bilibili" -> com.truegrid.pinwei.tvnative.platform.TargetCategory.BILIBILI
                                 else -> com.truegrid.pinwei.tvnative.platform.TargetCategory.LEGAL
                             },
                             uriTemplates = uris,

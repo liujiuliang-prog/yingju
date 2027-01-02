@@ -142,9 +142,9 @@ class Two48UiRegressionTest {
             }
         }
         rule.waitForIdle()
-        // 两个胶囊入口，不再平铺四+三选项
+        // 2.69.0：评价入口合并为一个（不再有第二个「看过吗」胶囊），也不平铺四+三选项
         rule.onNodeWithTag("guess_like_q").assertExists()
-        rule.onNodeWithTag("guess_watched_q").assertExists()
+        rule.onAllNodesWithTag("guess_watched_q").assertCountEquals(0)
         rule.onAllNodesWithTag("guess_rating_favorite").assertCountEquals(0)
 
         // 2.54-10 单一 MarkPanel：点「喜欢吗」落焦首项「超爱」，OK 直接提交且面板不关

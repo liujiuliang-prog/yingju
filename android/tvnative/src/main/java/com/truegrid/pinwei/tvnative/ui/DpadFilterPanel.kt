@@ -85,6 +85,12 @@ internal data class FilterDimension(
     val keepDropdownAfterPick: Boolean = false,
 )
 
+/** 2.69.0：遥控器确认键判定（中心 OK / 键盘回车 / 小键盘回车） */
+private fun isConfirmKeyCode(keyCode: Int): Boolean =
+    keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+        keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+        keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+
 private const val SUMMARY_MIN_ITEM_DP = 96f
 private const val SUMMARY_GAP_DP = 6f
 private const val OPTION_MIN_ITEM_DP = 112f
@@ -245,11 +251,17 @@ internal fun CompactFilterBar(
 
     BackHandler(enabled = active != null) { collapse() }
 
-    LaunchedEffect(expandedKey, pendingFocusOption, optionCount, dropdownWidthPx) {
+    LaunchedEffect(expandedKey, pendingFocusOption, optionCount, dropdownWidthPx, entryOptionIdx) {
         if (expandedKey != null && active != null && optionRequesters.isNotEmpty()) {
             pendingFocusOption = false
             val target = entryOptionIdx.coerceIn(0, optionRequesters.lastIndex)
-            focusWithoutOuterScroll(optionRequesters[target])
+            // 2.69.0：真机首帧 L3 选项可能尚未完成布局/挂载，requestFocus 会静默失败；
+            // 连续多帧重试直到焦点真正落进选项（focusedOptionIdx >= 0），避免下拉出现却进不去。
+            repeat(12) {
+                if (focusedOptionIdx >= 0) return@LaunchedEffect
+                withFrameNanos { }
+                focusWithoutOuterScroll(optionRequesters[target])
+            }
         }
     }
 
@@ -506,6 +518,13 @@ private fun FilterSummaryChip(
             .graphicsLayer { val s = if (hasFocus) 1.04f else 1f; scaleX = s; scaleY = s }
             .testTag(testTag)
             .then(if (contentRequester != null) Modifier.focusRequester(contentRequester) else Modifier)
+            // 2.69.0：OK 由菜单节点显式裁决（KeyDown 执行一次、KeyUp 吞掉），
+            // 不依赖 clickable 的按键时序，确保遥控器按 OK 必能展开/收起下拉
+            .onPreviewKeyEvent { ev ->
+                if (!isConfirmKeyCode(ev.nativeKeyEvent.keyCode)) return@onPreviewKeyEvent false
+                if (ev.type == KeyEventType.KeyDown) onClick()
+                true
+            }
             .clickableTvRequester(requester = requester, singleClick = true, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -561,6 +580,12 @@ private fun FilterOptionChip(
             .testTag(testTag)
             .onFocusChanged { hasFocus = it.isFocused }
             .semantics { selected = isSel }
+            // 2.69.0：L3 选项同样显式裁决 OK，避免遥控器确认无响应
+            .onPreviewKeyEvent { ev ->
+                if (!isConfirmKeyCode(ev.nativeKeyEvent.keyCode)) return@onPreviewKeyEvent false
+                if (ev.type == KeyEventType.KeyDown) onClick()
+                true
+            }
             .clickableTvRequester(requester = requester, singleClick = true, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
